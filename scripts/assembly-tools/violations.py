@@ -191,7 +191,7 @@ def _mate_pairs(A, k, lat=1.5, ov=0.5, drawn=False):
                 w = pos - hp; t0 = float(np.dot(w, hd))
                 if abs(t0) > ln + hl + 1 or float(np.linalg.norm(w - t0 * hd)) > lat: continue
                 _hf = float(np.dot(d, hd)) * ln / 2; a, b = sorted((t0 - _hf, t0 + _hf))   # 돌기 pos 는 길이의 가운데(K3) → 구간은 pos ± len/2
-                if min(b, hl) - max(a, -hl) > ov: pairs.add(frozenset((id(q), id(h))))
+                if min(b, hl / 2) - max(a, -hl / 2) > ov: pairs.add(frozenset((id(q), id(h))))   # 구멍 pos 도 깊이의 가운데 → 구간 ±hl/2(occupied_holes 와 같음). ±hl 로 재면 끝이 맞닿기만 한 돌기를 꽂힘으로 셌다(mantis 17번 2단블록 ↔ 25프레임 분리 오탐)
     return pairs, {id(q): q for q in allp}
 
 def split_bad(A):

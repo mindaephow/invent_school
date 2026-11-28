@@ -32,7 +32,6 @@
   //   free : 어느 구멍에도 안 들어간 돌기(방향·위치가 안 맞거나 그냥 비어 있는 것) — 같은 부품의 안 쓰는 돌기일 수도 있다
   function check(parts, connectorsByName, opt) {
     const tolAxis = (opt && opt.axisTol) || 1.2;   // 돌기 축과 구멍 축이 이 거리 안에서 겹쳐야 한다(mm)
-    const tolDepth = (opt && opt.depthTol) || 1.0; // 돌기 뿌리가 구멍 끝을 이만큼까지 넘어가도 본다
     const minIn = (opt && opt.minIn) || 1.0;       // 돌기 끝이 구멍 안으로 들어가 있어야 하는 최소 깊이(mm)
     const W = parts.map((pt) => ({ pt, conn: connectorsByName[pt.n], world: connectorsByName[pt.n] ? worldConnectors(pt, connectorsByName[pt.n]) : null }));
     const mated = [], free = [], noData = [];
@@ -57,7 +56,8 @@
             const half = (hole.len || 0) / 2;
             const tip = along + (peg.len || 0) / 2, base = along - (peg.len || 0) / 2;
             // 돌기 끝이 구멍 안으로 최소 minIn(mm)은 들어가 있어야 결합이다(입구에 닿기만 한 것·떠 있는 것은 제외)
-            if (tip < -half + minIn || base > half - 0.5 + tolDepth) return;
+            // 뿌리 쪽도 같다: 돌기가 구멍 반대쪽 끝(+half)을 지나 밖에 있으면 결합이 아니다 — 겹침이 minIn 이상이어야 한다(옛 기준 half+0.5 는 T축 머리 면이 구멍 입구에 닿기만 한 긴 돌기를 결합으로 셌다, mantis 13번 TA12F ↔ 515 h23)
+            if (tip < -half + minIn || base > half - minIn) return;
             hits.push({ part: a.pt.key || a.pt.n, peg: peg.id, into: b.pt.key || b.pt.n, hole: hole.id, lateral: Math.round(lateral * 10) / 10 });
           });
         });
