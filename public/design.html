@@ -112,10 +112,10 @@
   button.discard.armed{color:var(--warn); background:var(--warn-bg); border-color:var(--warn); font-weight:700;}
   .level-badge{font-size:13px; font-weight:500; color:var(--ink-soft); background:var(--blueprint-soft); padding:6px 12px; border-radius:999px;}
 
-  .layout{display:grid; grid-template-columns:260px minmax(0,1fr); gap:20px; align-items:start;}
+  .layout{display:grid; grid-template-columns:var(--side-w,260px) minmax(0,1fr); gap:20px; align-items:start; position:relative;}
   .layout > *{min-width:0;}   /* 3D 화면 안의 번호 버튼 줄(35개)이 안 줄어들어 칸이 1500px 로 늘고 휴대폰에서 오른쪽이 가로로 넘치던 문제(2026-10-26) */
   @media (max-width:560px){ .layout{grid-template-columns:minmax(0,1fr);} }
-  @media (min-width:561px) and (max-width:900px){ .layout{grid-template-columns:220px minmax(0,1fr); gap:8px;} }   /* 태블릿: 부품·번호 칸을 좁혀 3D 와 나란히(사용자 2026-11-30) */
+  @media (min-width:561px) and (max-width:900px){ .layout{grid-template-columns:var(--side-w,220px) minmax(0,1fr); gap:14px;} }   /* 태블릿: 부품·번호 칸을 좁혀 3D 와 나란히(사용자 2026-11-30) */
 
   .sidebar > section{
     background:var(--panel); border:1px solid var(--panel-border); border-radius:14px;
@@ -330,8 +330,8 @@
   /* 조립도 재생 중: 큐보 스튜디오 3D 위의 칩·버튼을 모두 숨긴다(사용자 2026-11-30) */
   body.asm-playing .scene-wrap > :is(.scene-title, .view-tools, .side-cards, .rule-bar, .viewcube-wrap, .right-stack){visibility:hidden !important;}
   body.asm-playing .scene-wrap > :is(.view-tools, .side-cards, .rule-bar, .viewcube-wrap, .right-stack) *{visibility:hidden !important;}
-  /* 학생 조립 보기: 왼쪽 번호 버튼을 3개씩(사용자 2026-11-30) — 조립도가 없어 숨길 때(display:none)는 그대로 숨는다 */
-  .layout.asm-screen:has(#asmAdminRow[hidden]) #asmSteps:not([style*="display: none"]){display:grid !important; grid-template-columns:repeat(3,1fr);}
+  /* 조립 보기(학생·선생님·관리자 모두): 왼쪽 번호 버튼을 3개씩(사용자 2026-11-30·12-01) — 조립도가 없어 숨길 때(display:none)는 그대로 숨는다 */
+  .layout.asm-screen #asmSteps:not([style*="display: none"]){display:grid !important; grid-template-columns:repeat(3,1fr);}
   /* 설명 패널은 3D 화면(스케치북) 아래에 둔다 — 화면 위에 떠서 부품을 가리지 않게(관리자 지시 2026-10-04) */
   .asm-stage-bar{position:relative; z-index:4; background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:6px 8px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:5px;}
   .asm-stage-note{font-size:12.5px; line-height:1.35; color:var(--ink); margin:0;}
@@ -400,6 +400,13 @@
 
   .controls{display:flex; flex-wrap:wrap; align-items:center; gap:10px;}
   .layout.no-side .sidebar{display:none;}
+  /* 부품·번호 칸과 3D 사이 경계선: 끌어서 너비를 바꾸고, 두 번 누르면 원래대로(사용자 2026-12-01). 휴대폰(위아래 배치)에는 없다 */
+  .side-grip{position:absolute; top:0; bottom:0; left:var(--side-w,260px); width:20px; z-index:30; cursor:col-resize; touch-action:none; display:flex; align-items:center; justify-content:center;}
+  .side-grip::after{content:""; width:5px; height:56px; border-radius:3px; background:#b8c4da;}
+  .side-grip:hover::after, .side-grip.dragging::after{background:#2D5BFF;}
+  .layout.no-side .side-grip{display:none;}
+  @media (max-width:560px){ .side-grip{display:none;} }
+  @media (min-width:561px) and (max-width:900px){ .side-grip{left:var(--side-w,220px); width:14px;} }   /* 태블릿은 칸 사이가 14px */
   .side-head{position:sticky; top:0; z-index:2; background:var(--bg); padding:2px 0 10px; display:flex; align-items:center; justify-content:space-between;}
   .side-head b{font-size:15px;}
   .side-head button{font-size:20px; line-height:1; padding:4px 12px; font-weight:700;}
@@ -537,6 +544,7 @@
   </div>
 
   <div class="layout">
+    <div class="side-grip" id="sideGrip" role="separator" aria-orientation="vertical" aria-label="부품 칸 너비 조절" title="끌어서 너비 바꾸기 · 두 번 누르면 원래대로"></div>
     <aside class="sidebar">
       <div class="side-head"><b>부품</b><button id="foldSide" class="ghost" type="button" aria-label="부품 목록 접기" title="부품 목록 접기">«</button></div>
       <section class="mission">
@@ -4484,6 +4492,24 @@
   foldSideBtn.addEventListener('click', () => setSidebarHidden(true));
   unfoldSideBtn.addEventListener('click', () => setSidebarHidden(false));
   try { if (localStorage.getItem('ivs-parts-hidden') === '1') setSidebarHidden(true); } catch (e) {}
+
+  // 부품·번호 칸 너비 끌어 바꾸기 (바꾼 너비는 이 브라우저에 기억)
+  (function(){
+    const grip = document.getElementById('sideGrip');
+    const apply = (w) => {
+      if (w) layoutEl.style.setProperty('--side-w', Math.round(Math.max(180, Math.min(w, 600, window.innerWidth * 0.6))) + 'px');
+      else layoutEl.style.removeProperty('--side-w');
+    };
+    const save = () => { try { const w = parseInt(layoutEl.style.getPropertyValue('--side-w'), 10); if (w) localStorage.setItem('ivs-side-w', String(w)); else localStorage.removeItem('ivs-side-w'); } catch (e) {} };
+    let start = null;
+    grip.addEventListener('pointerdown', (e) => { e.preventDefault(); start = { x: e.clientX, w: layoutEl.querySelector('.sidebar').getBoundingClientRect().width }; grip.setPointerCapture(e.pointerId); grip.classList.add('dragging'); });
+    grip.addEventListener('pointermove', (e) => { if (start && e.clientX !== start.x) apply(start.w + e.clientX - start.x); });
+    const end = () => { if (!start) return; start = null; grip.classList.remove('dragging'); save(); };
+    grip.addEventListener('pointerup', end);
+    grip.addEventListener('pointercancel', end);
+    grip.addEventListener('dblclick', () => { apply(0); save(); });
+    try { const w = parseInt(localStorage.getItem('ivs-side-w'), 10); if (w) apply(w); } catch (e) {}
+  })();
 
   document.getElementById('clearBtn').addEventListener('click', () => {
     stopPlay();
