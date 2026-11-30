@@ -1,6 +1,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>발명융합과학교실</title>
+<link rel="apple-touch-icon" href="/icons/invent-180.png">
+<script>
+// 학교 QR(?school=)로 들어오면 그 학교용 바로가기 설정을 붙이고, 브라우저의 설치 신호는 놓치지 않게 먼저 받아 둔다.
+(function () {
+  const school = (new URLSearchParams(location.search).get('school') || '').trim();
+  if (!school) return;
+  const add = (tag, attrs) => document.head.appendChild(Object.assign(document.createElement(tag), attrs));
+  add('link', { rel: 'manifest', href: '/api/app-manifest?school=' + encodeURIComponent(school) });
+  add('meta', { name: 'apple-mobile-web-app-title', content: school });
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.ivsInstallEvent = e; });
+})();
+</script>
 <script>try { const t = localStorage.getItem('ivsTheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
@@ -7371,18 +7383,57 @@
   // ---------- 학교 QR 첫 화면: [조립도 보기] / [작품검사 받기] ----------
   function workOnlyFlag(){ try { return sessionStorage.getItem('ivsWorkOnly') === '1'; } catch (e) { return false; } }
   function landingDone(school){ try { return sessionStorage.getItem('ivsLandingDone') === school; } catch (e) { return false; } }
+  // 바로가기 설치: 브라우저가 설치 창을 줄 수 있으면 바로 띄우고, 아니면(아이폰·카카오톡 안 화면 등) 기기에 맞는 방법을 알려 준다.
+  function setupInstallButton(){
+    const btn = startBody.querySelector('#lndInstall'), help = startBody.querySelector('#lndInstallHelp');
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) { btn.hidden = true; return; }
+    const say = (text) => { help.textContent = text; help.hidden = false; };
+    window.addEventListener('appinstalled', () => { btn.hidden = true; say('✅ 설치했어요. 다음부터는 아이콘을 눌러 들어오세요.'); }, { once: true });
+    btn.addEventListener('click', async () => {
+      const ua = navigator.userAgent;
+      const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (/KAKAOTALK/i.test(ua)) {
+        say('카카오톡 안에서는 설치할 수 없어요. 다른 브라우저로 여는 중이에요. 열린 화면에서 다시 눌러 주세요.');
+        location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+        return;
+      }
+      const ev = window.ivsInstallEvent;
+      if (ev) { window.ivsInstallEvent = null; ev.prompt(); return; }
+      if (/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)) say('이 앱 안에서는 설치할 수 없어요. 메뉴에서 "다른 브라우저로 열기"를 누른 뒤 다시 눌러 주세요.');
+      else if (ios) say('1. 사파리의 공유 버튼(네모에서 위로 화살표)을 눌러요.\n2. "홈 화면에 추가"를 눌러요.\n3. 오른쪽 위 "추가"를 눌러요.');
+      else if (/Android/i.test(ua)) say('브라우저 메뉴(⋮ 또는 ≡)에서 "홈 화면에 추가" 또는 "앱 설치"를 눌러 주세요. 이미 설치했다면 홈 화면에 아이콘이 있어요.');
+      else say('크롬·엣지의 주소창 오른쪽 설치 아이콘을 누르거나, 메뉴에서 "앱 설치"를 눌러 주세요. 이미 설치했다면 앱 목록에 있어요.');
+    });
+  }
+
   function showSchoolLanding(school){
     mode = 'guest'; accessToken = SUPABASE_KEY; student = null; project = null;
     [nameInput, pbSaveBtn, pbLoadBtn].forEach(el => { el.hidden = true; });
     projectBar.hidden = true;
     startOverlay.hidden = false;
     startBody.innerHTML = `
-      <h2>${esc(school)}</h2>
+      <h2><span id="lndSchool">${esc(school)}</span><span id="lndSubj"></span></h2>
       <div id="lndNotice" hidden style="background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; padding:12px; margin:8px 0; font-size:14px; white-space:pre-wrap;"></div>
       <p class="note">무엇을 할까요?</p>
-      <button id="lndView" class="primary" type="button" style="width:100%; padding:16px; font-size:16px; margin-top:8px;">🧩 조립도 보기</button>
-      <button id="lndWork" class="primary" type="button" style="width:100%; padding:16px; font-size:16px; margin-top:12px;">📸 작품검사 받기</button>
-      <p class="note" style="margin-top:12px;">작품검사: 만든 작품의 사진·영상을 올리면 선생님이 통과나 답변을 남겨 줘요.</p>`;
+      <button id="lndView" class="primary" type="button" style="width:100%; padding:16px; font-size:16px; margin-top:8px;">🧩 조립도</button>
+      <button id="lndFaq" class="primary" type="button" hidden style="width:100%; padding:16px; font-size:16px; margin-top:12px;">❓ FAQ (로봇이 안 움직여요)</button>
+      <button id="lndWork" class="primary" type="button" style="width:100%; padding:16px; font-size:16px; margin-top:12px;">📸 과제제출</button>
+      <p class="note" style="margin-top:12px;">과제제출: 본인 확인 후, 만든 작품의 사진·영상을 올리면 선생님이 통과나 답변을 남겨 줘요.</p>
+      <button id="lndInstall" class="ghost" type="button" style="width:100%; padding:12px; margin-top:8px;">📲 바로가기 설치</button>
+      <div id="lndInstallHelp" class="note" hidden style="margin-top:8px; white-space:pre-line;"></div>`;
+    setupInstallButton();
+    // 학교가 열어 둔 과목을 학교 이름 옆에 보여준다. FAQ 는 로봇 과목이 열린 학교만.
+    guestAllowedSubjects(school).then((keys) => {
+      const el = startBody.querySelector('#lndSubj'); if (!el) return;
+      el.textContent = keys.length ? ' · ' + keys.map(k => SUBJECT_LABELS[k]).join(', ') : '';
+      // 아이폰 홈 화면의 이름·아이콘 (안드로이드·PC 는 app/api/app-manifest 가 같은 규칙으로 정한다)
+      const title = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (title && keys.length && keys.length < 3) title.content = school + ' ' + keys.map(k => SUBJECT_LABELS[k]).join('·');
+      const kind = keys.length === 1 && (keys[0] === 'robot' || keys[0] === 'goldberg') ? keys[0] : 'invent';
+      document.querySelector('link[rel="apple-touch-icon"]').href = '/icons/' + kind + '-180.png';
+      startBody.querySelector('#lndFaq').hidden = !keys.includes('robot');
+    });
+    startBody.querySelector('#lndFaq').addEventListener('click', () => { location.href = 'robot-theory.html?faq&school=' + encodeURIComponent(school); });
     db.rpc('school_notice', { p_school: school }).then(({ data }) => {
       const el = startBody.querySelector('#lndNotice'); if (!data || !el) return;
       const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
@@ -7418,7 +7469,7 @@
     startBody.querySelector('#lndWork').addEventListener('click', () => {
       try { sessionStorage.setItem('ivsWorkOnly', '1'); } catch (e) {}
       mode = 'student'; accessToken = null;
-      showLoginStep('내 QR 코드를 카메라로 찍거나, 내 아이디와 비밀번호를 넣어 주세요.');
+      showLoginStep('본인 확인: 내 QR 코드를 찍거나 갤러리에서 고르거나, 내 아이디와 비밀번호를 넣어 주세요.');
     });
   }
 

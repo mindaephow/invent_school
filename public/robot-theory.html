@@ -781,6 +781,8 @@ toc(!narrow());
 const hash = decodeURIComponent(location.hash.slice(1)).split('/');   // '번호' 또는 '교구/권/번호'
 if (hash[1] === 'FAQ') location.replace('robot-theory.html?faq#' + hash[2]);   // 예전 FAQ 탭 주소
 if (faqOnly) { document.title = 'FAQ — 발명융합과학교실'; $('q').placeholder = '🔍 FAQ 검색'; document.body.classList.add('faq'); document.querySelectorAll('.bar [data-view]').forEach(b => b.remove()); $('full').remove(); toc(!narrow()); document.querySelector('.tabs').insertAdjacentHTML('beforebegin', '<h1 class="pagetitle">❓ FAQ — 자주 묻는 질문</h1>'); }   // FAQ: 위 단추 없음
+const fromSchool = new URLSearchParams(location.search).get('school');   // 학교 QR 첫 화면에서 온 경우 그 화면으로 돌아간다
+if (fromSchool) { const back = document.querySelector('.bar a'); back.href = 'design.html?school=' + encodeURIComponent(fromSchool); back.textContent = '← 돌아가기'; }
 $('list').after($('tocbtn')); $('tocbtn').textContent = document.body.classList.contains('toc-on') ? '◀ 접기' : '▶ 펼치기';   // 목차는 옆의 접기 손잡이로만
 if (hash.length === 3 && KITS[hash[0]]) tab = { kit: hash[0], vol: hash[1] === '전체' ? '' : hash[1] };
 if (faqOnly && !tab.kit) tab = { kit: Object.keys(KITS)[0], vol: '' };   // FAQ 는 교구를 골라서 본다
