@@ -29,6 +29,7 @@
   // 버튼
   // (관리자 지시 2026-10-04) 버튼 줄은 3D 화면 위에 떠서 부품을 가리지 않도록 스케치북 바로 아래, 설명 패널 위에 둔다
   const dock = document.createElement('div');
+  dock.id = 'noteDock';
   dock.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;';
   { const bar0 = document.getElementById('asmStageBar'); if (bar0) bar0.parentNode.insertBefore(dock, bar0); else wrap.parentNode.insertBefore(dock, wrap.nextSibling); }   // 순서: 스케치북 → 버튼 줄 → 설명 패널
   function mkBtn(text, title) {

@@ -428,7 +428,7 @@
   .unfold-side[hidden]{display:none;}
   @media (min-width:561px){
     body{padding-block:12px; margin-block:0;}
-    .app{height:calc(100vh - 24px); display:flex; flex-direction:column;}
+    .app{height:calc(100vh - 24px); height:calc(100dvh - 24px); display:flex; flex-direction:column;}   /* 태블릿의 100vh 는 주소창만큼 커서 위 나가기 줄이 밀려 나갔다(사용자 2026-12-01) */
     .layout{flex:1; min-height:0; grid-template-rows:minmax(0, 1fr); align-items:stretch;}
     .layout.no-side{grid-template-columns:minmax(0,1fr);}
     .sidebar, .stage{min-height:0; overflow-y:auto; overflow-anchor:none; overscroll-behavior:contain; padding:2px 6px 2px 2px;}
@@ -440,7 +440,10 @@
     .layout.asm-screen.no-side{grid-template-rows:minmax(0,1fr);}
     .layout.asm-screen > .stage, .layout.asm-screen > .sidebar{min-height:0; overflow-y:auto; overscroll-behavior:contain;}
     .layout.asm-screen > .stage{order:-1;}
-    .layout.asm-screen .scene-wrap{aspect-ratio:auto; height:calc(100% - 44px);}   /* 남긴 44px 는 3D 밖을 밀어 아래 버튼으로 내려가는 자리 */
+    .layout.asm-screen .scene-wrap{aspect-ratio:auto; height:calc(100% - 44px);}   /* 남긴 44px = 바로 아래 스샷·그리기·메모·재생 버튼 한 줄 */
+    .layout.asm-screen .scene-hint.below{display:none;}   /* 마우스 조작 설명이 버튼 줄을 화면 밖으로 밀었다(사용자 2026-12-01) */
+    .layout.asm-screen #noteDock{flex-wrap:nowrap !important; justify-content:flex-start !important; overflow-x:auto; flex-shrink:0; scrollbar-width:thin;}
+    .layout.asm-screen #noteDock button{flex:none; white-space:nowrap;}
     .layout.asm-screen #asmOrderHead, .layout.asm-screen #asmOrderList{display:none !important;}   /* 번호 설명은 3D 아래에 있으므로 아래 칸은 번호 버튼부터 */
     .layout.asm-screen .view-tools{gap:4px;} .layout.asm-screen .view-tools button{padding:4px 8px; font-size:11px;}
   }
@@ -2155,20 +2158,32 @@
   }
   const sameVersions = (a, b) => { const ka = Object.keys(a || {}), kb = Object.keys(b || {}); return ka.length === kb.length && ka.every(k => verEq(a[k], b[k])); };
   const changedIds = (old, now) => Object.keys(now).filter(k => !verEq((old || {})[k], now[k]));
+  // 부품 600여 개를 한 번에 받으면 서버 시간 제한(손님 3초)을 넘겨, 저장본이 없는 휴대폰은 3D 가 비었다(2026-12-01).
+  // id 만 먼저 받고 40개씩 나눠 받는다.
   async function fetchCatalogRows(onlyIds){
     const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken };
-    const idFilter = Array.isArray(onlyIds) ? `&id=in.(${onlyIds.join(',')})` : '';
-    // spec(3D 모델 원본)은 부품 50개 합쳐 17MB라 로딩이 오래 걸리던 주범 — 설계 화면은 미리 저장된
-    // thumbnail3d만 쓰므로 spec을 빼고 필요한 필드만 골라서 받는다. 이 형식이 안 통하면 예전 방식으로 대신 받는다.
+    const base = `${SUPABASE_URL}/rest/v1/ivs_part_catalog`;
     const lightSel = 'id,name:data->>name,icon:data->>icon,category:data->>category,volumes:data->volumes,color:data->>color,size:data->>size,image_svg:data->>image_svg,image_svg_diagonal:data->>image_svg_diagonal,primary_image:data->>primary_image,thumbnail3d:data->>thumbnail3d,connectors:data->connectors';
-    let res = await fetch(`${SUPABASE_URL}/rest/v1/ivs_part_catalog?select=${encodeURIComponent(lightSel)}&data->>subject=eq.robot${idFilter}`, { headers });
-    if (res.ok) {
-      const rows = (await res.json() || []).map(r => ({ id: r.id, data: { name: r.name, icon: r.icon, category: r.category, volumes: r.volumes, color: r.color, size: r.size, image_svg: r.image_svg, image_svg_diagonal: r.image_svg_diagonal, primary_image: r.primary_image, thumbnail3d: r.thumbnail3d, connectors: r.connectors } }));
-      return { rows, light: true };
+    const get = async (url) => { let res = await fetch(url, { headers }); if (res.status >= 500) res = await fetch(url, { headers }); return res.ok ? res.json() : null; };
+    let ids = onlyIds;
+    if (!Array.isArray(ids)) {
+      ids = [];
+      for (let from = 0; ; from += 1000) {   // 서버는 한 번에 1000행까지만 준다
+        const page = await get(`${base}?select=id&order=id&limit=1000&offset=${from}`);
+        if (!page) return null;
+        ids.push(...page.map(r => r.id));
+        if (page.length < 1000) break;
+      }
     }
-    res = await fetch(`${SUPABASE_URL}/rest/v1/ivs_part_catalog?select=id,data&data->>subject=eq.robot`, { headers });
-    if (!res.ok) return null;
-    return { rows: await res.json(), light: false };
+    const chunks = [];
+    for (let i = 0; i < ids.length; i += 40) chunks.push(ids.slice(i, i + 40));
+    const rows = [];
+    for (let i = 0; i < chunks.length; i += 4) {
+      const got = await Promise.all(chunks.slice(i, i + 4).map(c => get(`${base}?select=${encodeURIComponent(lightSel)}&data->>subject=eq.robot&id=in.(${c.join(',')})`)));
+      if (got.some(g => !g)) return null;
+      got.forEach(g => rows.push(...g));
+    }
+    return { rows: rows.map(r => ({ id: r.id, data: { name: r.name, icon: r.icon, category: r.category, volumes: r.volumes, color: r.color, size: r.size, image_svg: r.image_svg, image_svg_diagonal: r.image_svg_diagonal, primary_image: r.primary_image, thumbnail3d: r.thumbnail3d, connectors: r.connectors } })), light: true };
   }
   async function loadRobotPartsFromDb(){
     if (SUBJECT !== 'robot' || !accessToken) return;
