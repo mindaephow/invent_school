@@ -1749,6 +1749,7 @@
       if ($('asmMarkShot')) $('asmMarkShot').hidden = false; }   // 📸 스샷은 누구나(2026-10-16 사용자 지시)
     $('asmStageBar').hidden = false;
     $('historyPanel').hidden = true;
+    $('clearBtn').hidden = true;   // 초기화는 직접 설계할 때만 필요하다(사용자 지시 2026-11-30)
     b.axes(true);
     $('asmSlider').max = String(last());
     buildStepButtons();
@@ -1774,6 +1775,7 @@
     if ($('asmMarkMove2')) $('asmMarkMove2').hidden = $('asmMarkShot').hidden = true;
     $('asmStageBar').hidden = true;
     $('historyPanel').hidden = false;
+    $('clearBtn').hidden = false;
     if (b) b.axes(false);
     if (b) { b.guides([]); if (b.bands) b.bands([]); b.restore(snapshot || []); b.setViewing(false); }
     { const cb = $('connToggle'); if (connAutoOn && cb && cb.getAttribute('aria-pressed') === 'true') cb.click(); connAutoOn = false; } // 자동으로 켠 연결점은 닫을 때 같이 끈다(손으로 켠 건 그대로)

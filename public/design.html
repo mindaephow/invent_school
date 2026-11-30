@@ -1,6 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>발명융합과학교실</title>
+<script>try { const t = localStorage.getItem('ivsTheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
   :root{
@@ -455,7 +456,6 @@
       <a href="/" id="backLink" class="level-badge" style="text-decoration:none;">← 처음으로</a>
       <button id="discardBtn" class="level-badge discard" type="button" hidden>저장 안 하고 나가기</button>
       <button id="asmExitBtn" class="level-badge discard" type="button" hidden>조립도 나가기</button>
-      <div style="flex-basis:100%; height:0;"></div>
       <div class="level-badge" id="topCtx">3D · 코어 구조 (판·기둥·직선길)</div>
     </div>
     <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2D5BFF"/><path d="M6 10 L20 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 23 L26 19" stroke="#fff" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="6.5" r="3" fill="#FF6A3D"/></svg>발명융합과학교실</div>
@@ -631,6 +631,8 @@
           <button id="clearBtn" type="button" class="ghost" title="스케치북을 싹 비우고 새로 시작해요">🔄 초기화</button>
           <button id="edgeToggle" type="button" class="on" aria-pressed="true" title="부품 테두리 선을 켜고 꺼요">▭ 테두리</button>
           <button id="arBtn" type="button" title="지금 만든 모양을 태블릿 카메라 화면 위에 올려서 책상 위에 실제 크기로 놓고 볼 수 있어요(AR)">📱 AR 보기</button>
+          <button id="themeBtn" type="button" title="밝은 화면과 어두운 화면을 골라요">🌙 어둡게</button>
+          <button id="studentViewBtn" type="button" hidden title="학생에게 보이는 화면을 확인해요">👩‍🎓 학생</button>
         </div>
         <div class="side-cards">
           <div class="part-list" id="partList">
@@ -1875,11 +1877,14 @@
     try { const p = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); return !!(p.app_metadata && p.app_metadata.role === 'admin'); }
     catch (e) { return false; }
   }
-  window.__ivsIsAdmin = () => { try { return !!accessToken && isAdminToken(accessToken); } catch (e) { return false; } }; // 위치 표시하기·수정스샷도 관리자에게만 보인다
+  const STUDENT_VIEW = new URLSearchParams(location.search).get('studentView') === '1'; // 학생 화면 미리보기(👩‍🎓 학생 버튼) — 관리자용 표시를 전부 끈다
+  window.__ivsIsAdmin = () => { try { return !STUDENT_VIEW && !!accessToken && isAdminToken(accessToken); } catch (e) { return false; } }; // 위치 표시하기·수정스샷도 관리자에게만 보인다
   function refreshConnBtn(){
-    let admin = false;
-    try { admin = !!accessToken && isAdminToken(accessToken); } catch (e) { /* 아직 로그인 전 */ }
-    connBtn.hidden = SUBJECT !== 'robot' || !admin;
+    connBtn.hidden = SUBJECT !== 'robot' || !window.__ivsIsAdmin();
+    let staff = false;
+    try { staff = !STUDENT_VIEW && (mode === 'teacher' || window.__ivsIsAdmin()); } catch (e) { /* 아직 준비 전 */ }
+    document.getElementById('studentViewBtn').hidden = !staff;
+    try { document.getElementById('edgeToggle').hidden = STUDENT_VIEW || (mode === 'student' && !window.__ivsIsAdmin()); } catch (e) { /* 아직 준비 전 */ }   // 테두리 버튼은 학생에게 안 보인다(사용자 지시 2026-11-30)
   }
   connBtn.hidden = true;
   setInterval(refreshConnBtn, 1500); // 로그인·로그아웃이 여러 경로라 가볍게 주기적으로 맞춘다
@@ -2390,6 +2395,36 @@
   const roomLine = new THREE.LineSegments(roomEdges, new THREE.LineBasicMaterial({ color: gridColor, transparent: true, opacity: 0.35 }));
   roomLine.position.set(0, CEIL_Y / 2, 0);
   scene.add(roomLine);
+
+  // 테마 선택: 고른 값은 이 기기에 기억한다(안 고르면 기기 설정을 따른다). 새로고침 없이 바닥 격자 색까지 바꾼다.
+  const themeBtn = document.getElementById('themeBtn');
+  const isDarkTheme = () => (document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark';
+  function syncTheme(){
+    themeBtn.textContent = isDarkTheme() ? '☀️ 밝게' : '🌙 어둡게';
+    const c = new THREE.Color(cssVar('--grid-line')), a = floorGrid.geometry.attributes.color;
+    for (let i = 0; i < a.count; i++) a.setXYZ(i, c.r, c.g, c.b);
+    a.needsUpdate = true;
+    roomLine.material.color.copy(c);
+  }
+  themeBtn.addEventListener('click', () => {
+    const next = isDarkTheme() ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('ivsTheme', next); } catch (e) {}
+    syncTheme();
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncTheme);
+  syncTheme();
+
+  // 학생 화면 미리보기: 같은 화면을 studentView=1 로 겹침창에 연다(지금 작업 화면은 그대로 둔다).
+  document.getElementById('studentViewBtn').addEventListener('click', () => {
+    const u = new URL(location.href); u.searchParams.set('studentView', '1');
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:var(--bg);';
+    box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px;background:var(--blueprint);color:#fff;font-weight:700;"><span>👩‍🎓 학생이 보는 화면</span><button type="button">✕ 닫기</button></div><iframe title="학생이 보는 화면" style="flex:1;width:100%;border:0;"></iframe>';
+    box.querySelector('iframe').src = u.href;
+    box.querySelector('button').addEventListener('click', () => box.remove());
+    document.body.appendChild(box);
+  });
 
   const world = new CANNON.World();
   world.gravity.set(0, -700, 0);
@@ -6949,9 +6984,9 @@
     nameInput.value = data.name;
     restoreParts([]);
     lastSavedKey = projectKey();
-    pbStudent.textContent = student.name + (mode === 'teacher' ? ' 선생님' : ' 학생');
+    pbStudent.textContent = STUDENT_VIEW ? '미리보기 학생' : student.name + (mode === 'teacher' ? ' 선생님' : ' 학생');
     pbSave.textContent = '';
-    submitBtn.hidden = mode === 'teacher';
+    submitBtn.hidden = mode === 'teacher' && !STUDENT_VIEW;
     workBtn.hidden = submitBtn.hidden;
     discardBtn.hidden = false;
     projectBar.hidden = false;
@@ -7141,7 +7176,7 @@
     try {
       const { data: { session } } = await tdb.auth.getSession();
       const isAdmin = !!(session && session.user.app_metadata && session.user.app_metadata.role === 'admin');
-      if (!isAdmin) return;
+      if (!isAdmin || STUDENT_VIEW) return;
       const section = document.getElementById('partsLabSection');
       if (section) section.hidden = false;
       const btn = document.getElementById('partsLabBtn');
