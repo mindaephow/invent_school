@@ -1508,7 +1508,7 @@
     { const myStep0 = step; setTimeout(() => { if (step === myStep0 && b.relabelGroups) b.relabelGroups(def.steps[myStep0 - 1] && def.steps[myStep0 - 1].groupSwap); }, 120); } // 그룹 이름은 왼쪽부터 1번
     { const myStep = step, myTh = sv ? sv.theta : th, myPh = sv ? sv.phi : ph, mySrc = sv ? 'admin' : (st && st.camSrc ? st.camSrc : ''); // 교재 시점 = 단계 데이터의 방향·높이각 + 화면에 맞춘 보는 중심·거리. 카메라가 자리 잡은 뒤(0.15초) 저장해 하단 표시줄이 지금 시점과 비교한다
       setTimeout(() => { if (step !== myStep || !b.camState) return; const cs = b.camState(); baseCam = { step: myStep, th: myTh, ph: myPh, target: cs.target, radius: cs.radius, src: mySrc }; }, 150); }
-    if (!sv && b.fitCenter) { const myStepC = step; setTimeout(() => { if (step !== myStepC) return; if (b.fitCenter() && baseCam && baseCam.step === myStepC) { const cs2 = b.camState(); baseCam.target = cs2.target; } }, 1000); } // 관리자가 저장한 📷 시점이 없으면 보는 중심을 보이는 부품 전체의 가운데로 자동으로 맞춘다(상시 자동, E11 ①)
+    if (!sv && b.fitCenter) { const myStepC = step, openedAt = Date.now(); setTimeout(() => { if (step !== myStepC || lastTouch >= openedAt) return; if (b.fitCenter() && baseCam && baseCam.step === myStepC) { const cs2 = b.camState(); baseCam.target = cs2.target; } }, 1000); } // 관리자가 저장한 📷 시점이 없으면 보는 중심을 보이는 부품 전체의 가운데로 자동으로 맞춘다(상시 자동, E11 ①)
     const n = total();
     const curSt = step >= 1 ? def.steps[step - 1] : null, realN = def.steps.filter((q) => !q.label).length; // 창고·불러오기 같은 label 단계는 단계 번호에 넣지 않는다(사용자 지시 2026-10-04)
     $('asmLabel').textContent = step === 0 ? '시작 전' : (step === last() ? '완성!' : (curSt && curSt.label ? curSt.label : stepTag(step) + ' / ' + realN + ' 단계'));
@@ -1534,20 +1534,9 @@
       } }
   }
 
-  // 항상 중앙(사용자 지시 2026-11-21 "번호를 누르는 순간이 아니라 항상 중앙에 둬"): 조립 보기를 보는 동안 0.3초마다 보는 중심을 보이는 부품 전체의 가운데로 맞춘다.
-  //   부품이 움직이거나 단계가 바뀌어도 늘 가운데에 있고, 회전·확대는 중심이 안 바뀌어 그대로다. 마우스를 누르고 있는 동안·관리자가 📷 로 저장한 시점이 있는 단계에서는 건드리지 않는다. 하단 규칙 바의 '중심 위치'를 끄면(fitCenter 안) 쉰다.
-  (function keepCentered() {
-    let down = false;
-    window.addEventListener('pointerdown', () => { down = true; }, true);
-    window.addEventListener('pointerup', () => { down = false; }, true);
-    window.addEventListener('pointercancel', () => { down = false; }, true);
-    setInterval(() => {
-      try {
-        if (down || !viewing || savedCams[step]) return;
-        const b = bridge(); if (b && b.fitCenter && b.fitCenter() && baseCam && baseCam.step === step && b.camState) baseCam.target = b.camState().target;   // 교재 시점 표시줄(📷 비교)도 같은 중심으로 — 안 그러면 카메라 칸이 어긋남으로 뜬다
-      } catch (e) { /* 화면이 아직 없으면 다음 턴에 */ }
-    }, 300);
-  })();
+  // 중심 맞춤은 번호를 열 때 한 번만(사용자 지시 2026-11-30): 그 뒤에는 돌려 보거나 밀어 본 화면을 건드리지 않는다. 열고 1초 안에 사용자가 3D 화면을 만졌으면 그 한 번도 건너뛴다.
+  let lastTouch = 0;
+  ['pointerdown', 'wheel'].forEach((ev) => window.addEventListener(ev, (e) => { if (e.target && e.target.id === 'sceneCanvas') lastTouch = Date.now(); }, { capture: true, passive: true }));
 
   function stop() {
     clearInterval(timer); clearTimeout(timer); timer = null; timerDir = 0;
@@ -1563,7 +1552,7 @@
     step = Math.max(0, Math.min(last(), target));
     render();
   }
-  // 스마트폰(폭 760px 이하)은 한 열이라 부품 패널이 위에 쌓이고 3D 화면이 맨 아래로 밀린다(사용자 2026-10-26: "부품이 화면을 다 차지하고 번호를 선택해도 오른쪽이 하나도 안 보임")
+  // 스마트폰(폭 560px 이하, 태블릿은 두 열로 번호와 3D 를 함께 본다 — 사용자 2026-11-30)은 한 열이라 부품 패널이 위에 쌓이고 3D 화면이 맨 아래로 밀린다(사용자 2026-10-26: "부품이 화면을 다 차지하고 번호를 선택해도 오른쪽이 하나도 안 보임")
   // — 번호를 고르면 부품 패널을 접고(접은 상태를 저장하지는 않는다) 3D 화면을 맨 위로 보여 준다. 다시 펼치려면 3D 화면 왼쪽 위 "☰ 부품", 번호 이동은 3D 화면의 이전·다음 버튼.
   // 조립도를 연 동안 맨 위 오른쪽에 "로봇 · N권 · M차시 차시명"을 보여 준다(권·차시를 바꾸면 따라 바뀜, 닫으면 지움) — 사용자 2026-10-26
   let lessonCtx = null;
@@ -1573,7 +1562,7 @@
     window.__ivsSetTopCtx(lessonCtx ? '로봇 · ' + lessonCtx.cat + ' · ' + lessonCtx.volume + '권 · ' + lessonCtx.session + '차시 · ' + lessonCtx.title : '');   // 예: 로봇 · 큐보 · 3권 · 2차시 · 조향자동차 (사용자 2026-10-26: 로봇·카테고리·권·차시·차시명 전부)
   }
   function showStageOnPhone() {
-    if (!window.matchMedia || !window.matchMedia('(max-width:760px)').matches) return;
+    if (!window.matchMedia || !window.matchMedia('(max-width:560px)').matches) return;
     const lay = document.querySelector('.layout'), unfold = document.getElementById('unfoldSide'), stage = document.querySelector('.stage');
     if (lay) lay.classList.add('no-side');
     if (unfold) unfold.hidden = false;
@@ -1749,7 +1738,6 @@
       if ($('asmMarkShot')) $('asmMarkShot').hidden = false; }   // 📸 스샷은 누구나(2026-10-16 사용자 지시)
     $('asmStageBar').hidden = false;
     $('historyPanel').hidden = true;
-    $('clearBtn').hidden = true;   // 초기화는 직접 설계할 때만 필요하다(사용자 지시 2026-11-30)
     b.axes(true);
     $('asmSlider').max = String(last());
     buildStepButtons();
@@ -1775,7 +1763,6 @@
     if ($('asmMarkMove2')) $('asmMarkMove2').hidden = $('asmMarkShot').hidden = true;
     $('asmStageBar').hidden = true;
     $('historyPanel').hidden = false;
-    $('clearBtn').hidden = false;
     if (b) b.axes(false);
     if (b) { b.guides([]); if (b.bands) b.bands([]); b.restore(snapshot || []); b.setViewing(false); }
     { const cb = $('connToggle'); if (connAutoOn && cb && cb.getAttribute('aria-pressed') === 'true') cb.click(); connAutoOn = false; } // 자동으로 켠 연결점은 닫을 때 같이 끈다(손으로 켠 건 그대로)
@@ -1972,6 +1959,7 @@
     isViewing() { return viewing; },
     isAssemblyScreen() { return !DESIGN_ONLY && (ASSEMBLY_ONLY || viewing || lessonFound); },   // 조립도가 있는 차시를 고른 상태 = 조립도 화면(번호를 누르기 전에도) — 위쪽 나가기 버튼·라벨 기준(사용자 2026-10-26)
     setViewSlot(n) { if (!viewing || !def || step < 1 || step >= last()) return; viewSlot = (n === slotOfStep(step) || n === viewSlot) ? null : n; render(); },
+    home() { if (!viewing || !def) return; stop(); go(step); },   // 위쪽 "⌂ 처음": 이 번호를 처음 눌렀을 때 모습(부품·시점)으로(사용자 2026-11-30)
   };
   // 새로고침 버튼으로 다시 열었으면, 보던 차시(분류·권·차시 선택)와 단계를 자동으로 다시 연다
   (function restoreAfterReload() {
