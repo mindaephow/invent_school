@@ -946,7 +946,7 @@
 <script>
 (function(){
   const rail = document.getElementById('tabletScroll'), thumb = rail.firstElementChild;
-  const tablet = () => navigator.maxTouchPoints > 0 && window.innerWidth >= 561 && window.innerWidth <= 1366;
+  const tablet = () => matchMedia('(pointer: coarse)').matches && window.innerWidth >= 561 && window.innerWidth <= 1366;   // 터치가 되는 PC(마우스가 주 입력)에는 안 보인다
   // 움직일 대상: 화면 전체가 넘치면 화면, 아니면 넘치는 오른쪽 작업 칸
   const target = () => [document.scrollingElement, document.querySelector('.stage')].find((el) => el && el.scrollHeight - el.clientHeight > 2);
   let el = null, drag = false;
@@ -2578,6 +2578,8 @@
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;background:var(--bg);';
     box.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px;background:var(--blueprint);color:#fff;font-weight:700;"><span>👩‍🎓 학생이 보는 화면</span><button type="button">✕ 닫기</button></div><iframe title="학생이 보는 화면" style="flex:1;width:100%;border:0;"></iframe>';
+    // 겹침창은 새로 여는 화면이라, 지금 고른 차시·번호를 새로고침 복원 자리(sessionStorage, 겹침창과 함께 씀)에 넘긴다
+    try { if (u.searchParams.get('view') !== 'design' && window.__ivsAsmPlace) sessionStorage.setItem('ivs-asm-restore', JSON.stringify(window.__ivsAsmPlace())); } catch (e) { /* 못 넘기면 처음 차시로 열린다 */ }
     box.querySelector('iframe').src = u.href;
     box.querySelector('button').addEventListener('click', () => box.remove());
     document.body.appendChild(box);

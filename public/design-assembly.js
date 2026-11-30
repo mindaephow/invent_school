@@ -1970,6 +1970,8 @@
     setViewSlot(n) { if (!viewing || !def || step < 1 || step >= last()) return; viewSlot = (n === slotOfStep(step) || n === viewSlot) ? null : n; render(); },
     home() { if (!viewing || !def) return; stop(); go(step); },   // 위쪽 "⌂ 처음": 이 번호를 처음 눌렀을 때 모습(부품·시점)으로(사용자 2026-11-30)
   };
+  // 지금 고른 차시·번호 — 👩‍🎓 학생 미리보기가 같은 곳을 열 때 쓴다(사용자 2026-12-01 "왜 다른 곳으로 가")
+  window.__ivsAsmPlace = () => ({ sel: [...document.querySelectorAll('select')].slice(0, 3).map((x) => x.value), step: viewing ? step : 0 });
   // 새로고침 버튼으로 다시 열었으면, 보던 차시(분류·권·차시 선택)와 단계를 자동으로 다시 연다
   (function restoreAfterReload() {
     let st = null; try { st = JSON.parse(sessionStorage.getItem('ivs-asm-restore') || 'null'); sessionStorage.removeItem('ivs-asm-restore'); } catch (e) { st = null; }
