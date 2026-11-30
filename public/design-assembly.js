@@ -1523,12 +1523,12 @@
     { const myJ = step; jointDraft = null; if (jointSel === '__new') jointSel = null; setTimeout(() => { if (step === myJ && isAdm()) { paintJoints(); paintJointPanel(); } }, 300); }   // 부품이 자리 잡은 뒤 관절을 칠한다
     paintStatus();
     curSlot = (step >= 1 && step < last() && def.steps[step - 1] && def.steps[step - 1].slot !== undefined) ? def.steps[step - 1].slot : ((step === last() && step >= 1 && def.finalSlot !== undefined) ? def.finalSlot : -1); setStudioTitle(true); if (b.setSlot) b.setSlot(curSlot); // (완성 화면의 작업 창고는 조립도 데이터 finalSlot)
-    { const hs = step >= 1 && def.steps[step - 1] ? def.steps[step - 1].history : ''; if (hs) $('asmNote').textContent += '  ▸ ' + hs; } // 내역: 창고로 갔는지 불러왔는지(단계 번호에는 넣지 않는다)
+    { const hs = step >= 1 && def.steps[step - 1] ? def.steps[step - 1].history : ''; if (hs) $('asmNote').appendChild(Object.assign(document.createElement('span'), { className: 'asm-store', textContent: '  ▸ ' + hs })); } // 내역: 창고로 갔는지 불러왔는지(단계 번호에는 넣지 않는다)
     if (missing.length) $('asmNote').textContent += ' (부품을 못 찾았어요: ' + missing.join(', ') + ')';
     // 화면 아래 단계 설명 칸에도 "작업 창고 N · 어디서 무엇을 가져오는지"를 한 줄 더 보여 준다(사용자 지시 2026-10-04: 각 번호마다 작업공간과 가져온 곳이 보여야 한다)
     { const sn = $('asmStageNote'); const hs2 = step >= 1 && def.steps[step - 1] ? def.steps[step - 1].history : '';
       if (sn && (curSlot >= 0 || hs2)) {
-        const ln = document.createElement('div'); ln.style.cssText = 'margin-top:4px; font-weight:800; color:#1e3a8a; font-size:13px;';
+        const ln = document.createElement('div'); ln.className = 'asm-store'; ln.style.cssText = 'margin-top:4px; font-weight:800; color:#1e3a8a; font-size:13px;';
         ln.textContent = (curSlot >= 0 ? '작업 창고 ' + curSlot : '') + (hs2 ? (curSlot >= 0 ? ' · ' : '') + hs2 : '');
         sn.appendChild(ln);
       } }
@@ -1629,7 +1629,8 @@
     const el = document.querySelector('.scene-title');
     if (!el) return;
     if (el.dataset.orig === undefined) el.dataset.orig = el.textContent;
-    el.textContent = (on && def && def.category === '큐보') ? '큐보 스튜디오' + (curSlot >= 0 ? ' · 창고 ' + curSlot + '번' : '') : el.dataset.orig; // 지금 작업하는 창고 자리(사용자 지시 2026-10-04: 2번을 선택한 다음 조립한다)
+    el.textContent = (on && def && def.category === '큐보') ? '큐보 스튜디오' : el.dataset.orig;
+    if (on && def && def.category === '큐보' && curSlot >= 0) el.appendChild(Object.assign(document.createElement('span'), { className: 'asm-store', textContent: ' · 창고 ' + curSlot + '번' })); // 지금 작업하는 창고 자리(사용자 지시 2026-10-04: 2번을 선택한 다음 조립한다)
   }
   // ── 큐보 부품 전체 리스트(사용자 지시 2026-10-03): 등록된 큐보 부품 전부를 한 화면에 펼쳐 둔다. 조립도 엔진을 그대로 써서(닫기·부품 창·번호·🟢 연결점) 단계 하나짜리 가짜 조립도로 연다.
   let catAny = null;

@@ -106,6 +106,9 @@
   .tb-left{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
   button.discard{border:1px solid var(--panel-border); background:transparent; cursor:pointer; font-family:inherit;}
   button.discard[hidden]{display:none;}
+  #edgeToggle[hidden]{display:none !important;}
+  body.ivs-student-chrome .right-stack, body.ivs-student-chrome .asm-store, body.ivs-student-chrome #viewHome{display:none !important;}
+  @media (max-width:720px){ body.ivs-student-chrome .scene-title{display:none !important;} } /* 휴대폰에서는 제목이 부품 목록에 가려 글자 조각만 보인다 */
   button.discard.armed{color:var(--warn); background:var(--warn-bg); border-color:var(--warn); font-weight:700;}
   .level-badge{font-size:13px; font-weight:500; color:var(--ink-soft); background:var(--blueprint-soft); padding:6px 12px; border-radius:999px;}
 
@@ -1946,7 +1949,11 @@
     let staff = false;
     try { staff = !STUDENT_VIEW && (mode === 'teacher' || window.__ivsIsAdmin()); } catch (e) { /* 아직 준비 전 */ }
     document.getElementById('studentViewBtn').hidden = !staff;
-    try { document.getElementById('edgeToggle').hidden = STUDENT_VIEW || (mode === 'student' && !window.__ivsIsAdmin()); } catch (e) { /* 아직 준비 전 */ }   // 테두리 버튼은 학생에게 안 보인다(사용자 지시 2026-11-30)
+    try {   // 테두리 버튼·창고(패널과 "창고 N번" 글자)는 학생·손님에게 안 보인다(사용자 지시 2026-11-30)
+      const forStudent = STUDENT_VIEW || (mode !== 'teacher' && !window.__ivsIsAdmin());
+      document.getElementById('edgeToggle').hidden = forStudent;
+      document.body.classList.toggle('ivs-student-chrome', forStudent);
+    } catch (e) { /* 아직 준비 전 */ }
   }
   connBtn.hidden = true;
   setInterval(refreshConnBtn, 1500); // 로그인·로그아웃이 여러 경로라 가볍게 주기적으로 맞춘다
