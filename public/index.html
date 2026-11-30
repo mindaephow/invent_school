@@ -826,8 +826,11 @@
   // 학생이 QR을 스캔하면 design.html이 자동으로 로그인하는 URL(비밀번호가 URL에 그대로 담기는 건
   // 의도된 것 — 지금 화면·인쇄로 보여주는 비밀번호와 같은 신뢰수준). QR 생성은 로컬 vendor 라이브러리
   // (qrcode-generator, 외부 API 호출 없음)로 만든다. PIN을 모르면(재설정 전 기존 계정) QR도 못 만든다.
+  // 학생에게 나눠주는 QR 주소. 개발 서버(localhost)에서 만들어도 휴대폰에서 열리도록 실제 사이트 주소를 쓴다.
+  function qrOrigin(){ return /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? 'https://invent-school-sigma.vercel.app' : location.origin; }
+
   function loginQrUrl(loginId, pin){
-    return `${location.origin}/design.html?sid=${encodeURIComponent(loginId)}&spin=${encodeURIComponent(pin)}`;
+    return `${qrOrigin()}/design.html?sid=${encodeURIComponent(loginId)}&spin=${encodeURIComponent(pin)}`;
   }
   function loginQrImgTag(loginId, pin, cellSize){
     try {
@@ -878,7 +881,7 @@
     const current = new Set(Array.isArray(saved) ? saved : SUBJECTS.map(s => s.k));
     const overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px;';
-    const qrUrl = `${location.origin}/design.html?school=${encodeURIComponent(school)}`;
+    const qrUrl = `${qrOrigin()}/design.html?school=${encodeURIComponent(school)}`;
     let qrImg = '<span class="note">QR 생성 실패</span>';
     try { const qr = qrcode(0, 'M'); qr.addData(qrUrl); qr.make(); qrImg = qr.createImgTag(6, 24); } catch (err) { /* 위 기본 문구 유지 */ }
     overlay.innerHTML = `
@@ -985,7 +988,7 @@
   function openQrStickerModal(school){
     const COLS = 3, ROWS = 7; // A4 한 장 칸 수(고정, 사용자 지시 2026-11-24: 칸 수 입력 없음)
     let qrImg = '';
-    try { const qr = qrcode(0, 'M'); qr.addData(`${location.origin}/design.html?school=${encodeURIComponent(school)}`); qr.make(); qrImg = qr.createImgTag(4, 0); } catch (err) { qrImg = '<span>QR 생성 실패</span>'; }
+    try { const qr = qrcode(0, 'M'); qr.addData(`${qrOrigin()}/design.html?school=${encodeURIComponent(school)}`); qr.make(); qrImg = qr.createImgTag(4, 0); } catch (err) { qrImg = '<span>QR 생성 실패</span>'; }
     const overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px;';
     const rowHtml = (k, label, previewId) => `
