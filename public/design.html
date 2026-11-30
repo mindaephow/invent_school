@@ -6841,7 +6841,7 @@
       <div id="wkList"></div></div>`;
     document.body.appendChild(o);
     const g = (id) => o.querySelector('#' + id);
-    const close = () => { if (standalone) { try { sessionStorage.removeItem('ivsWorkOnly'); sessionStorage.removeItem('ivsLandingDone'); } catch (e) {} logout('수고했어요!'); } else o.remove(); };
+    const close = () => { if (standalone) { try { sessionStorage.removeItem('ivsWorkOnly'); sessionStorage.removeItem('ivsLandingDone'); } catch (e) {} const home = entrySchoolUrl(); if (home) db.auth.signOut().finally(() => { location.href = home; }); else logout('수고했어요!'); } else o.remove(); };
     g('wkClose').addEventListener('click', close);
     o.addEventListener('click', (e) => { if (!standalone && e.target === o) close(); });
     async function loadList(){
@@ -6959,10 +6959,14 @@
     setStatus(data.parts && data.parts.length ? '저장된 작업을 불러왔어요. 이어서 만들어보세요.' : '부품을 배치하고 재생을 눌러보세요.', null);
   }
 
+  // 학교 QR 로 들어온 탭의 첫 화면 주소. 학생은 나가면 여기로 돌아온다(사용자 2026-12-01). 학교 QR 로 온 적이 없으면 ''.
+  function entrySchoolUrl(){
+    try { const s = sessionStorage.getItem('ivsEntrySchool'); return s ? 'design.html?school=' + encodeURIComponent(s) : ''; } catch (e) { return ''; }
+  }
   // ----- 로그인 화면 -----
   function showLoginStep(message){
     startBody.innerHTML = `
-      <button class="ghost" type="button" onclick="location.href='/'" style="margin-bottom:14px; width:100%;">🏠 메인으로</button>
+      <button class="ghost" type="button" id="loginHomeBtn" style="margin-bottom:14px; width:100%;">${entrySchoolUrl() ? '← 돌아가기' : '🏠 메인으로'}</button>
       <h2>발명융합과학교실</h2>
       <p class="note">선생님이 알려준 아이디와 비밀번호로 로그인하세요.</p>
       <form id="loginForm">
@@ -7049,6 +7053,7 @@
     };
     camFile.addEventListener('change', readQr);
     pickFile.addEventListener('change', readQr);
+    document.getElementById('loginHomeBtn').addEventListener('click', () => { try { sessionStorage.removeItem('ivsWorkOnly'); sessionStorage.removeItem('ivsLandingDone'); } catch (e) {} location.href = entrySchoolUrl() || '/'; });
     const idInput = document.getElementById('loginId');
     if (idInput) idInput.focus();
   }
@@ -7154,6 +7159,7 @@
     try { const keep = new URLSearchParams(location.search); ['sid', 'spin', 'school'].forEach(k => keep.delete(k)); window.history.replaceState(null, '', location.pathname + (keep.toString() ? '?' + keep.toString() : '')); } catch (e) { /* 주소 정리 실패는 무시 */ }
     if (workOnlyFlag()) { startOverlay.hidden = true; projectBar.hidden = true; openWorkModal(true); return; }
     const allowed = await allowedSubjects();
+    try { sessionStorage.setItem('ivsStudentSubjects', JSON.stringify(allowed)); } catch (e) {}   // 설계 종류 선택 화면이 열린 과목만 보여 준다
     if (allowed.includes(SUBJECT)) { openDraft(); notifyFeedback(); return; }
     const explicit = new URLSearchParams(location.search).get('subject');
     if (!explicit && allowed.length) { location.replace('design.html?subject=' + allowed[0]); return; }
@@ -7176,6 +7182,7 @@
     const snap = await tdb.collection('teachers').get(); // 선생님 정보가 있는 계정만 보임
     if (!snap.docs.length) return false;
     mode = 'teacher';
+    try { sessionStorage.removeItem('ivsEntrySchool'); } catch (e) {}
     accessToken = session.access_token;
     student = { id: session.user.id, name: snap.docs[0].data().name || '' };
     backLink.href = 'index.html';
@@ -7525,7 +7532,7 @@
     const reviewId = new URLSearchParams(location.search).get('review');
     if (reviewId && await startReview(reviewId)) return;
     // 학교 QR(주소에 school): 어느 기기·계정 상태든 그 학교의 손님으로만 본다. 로그인한 학생·선생님 세션이 남아 있어도 손님 화면이 먼저다.
-    { const p = new URLSearchParams(location.search); if ((p.get('school') || '').trim() && !(p.get('sid') && p.get('spin'))) { const sc = guestSchool(); if (landingDone(sc) || p.get('subject') && p.get('view') === '1') await enterAsGuest(sc); else showSchoolLanding(sc); return; } }
+    { const p = new URLSearchParams(location.search); if ((p.get('school') || '').trim() && !(p.get('sid') && p.get('spin'))) { const sc = guestSchool(); try { sessionStorage.setItem('ivsEntrySchool', sc); } catch (e) {} if (landingDone(sc) || p.get('subject') && p.get('view') === '1') await enterAsGuest(sc); else showSchoolLanding(sc); return; } }
     const { data: { session } } = await db.auth.getSession();
     if (session && await loadStudent()) { accessToken = session.access_token; await enterAsStudent(); return; }
     if (session) await db.auth.signOut();
