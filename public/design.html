@@ -6991,6 +6991,15 @@
         const hit = window.jsQR && window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' });
         const u = hit && new URL(hit.data, location.href);
         const sid = u && (u.searchParams.get('sid') || '').trim(), spin = u && (u.searchParams.get('spin') || '').trim();
+        // 학교 QR: 로그인 화면에서 골라도 그 학교 첫 화면으로 들어간다(QR 의 주소는 따라가지 않고 학교 이름만 쓴다).
+        // 본인 QR 은 과제제출에서만 필요하다 — 그 본인 확인 중에 학교 QR 을 고르면 이유를 알려 준다.
+        const school = u && (u.searchParams.get('school') || '').trim();
+        if (school && !(sid && spin)) {
+          if (workOnlyFlag()) { msgEl.className = 'err'; msgEl.textContent = '이건 학교 QR이에요. 과제제출에는 내 QR이나 내 아이디·비밀번호가 필요해요.'; return; }
+          try { sessionStorage.removeItem('ivsLandingDone'); } catch (e2) {}
+          location.href = 'design.html?school=' + encodeURIComponent(school);
+          return;
+        }
         if (!sid || !spin) throw new Error('no qr');
         document.getElementById('loginId').value = sid;
         document.getElementById('loginPin').value = spin;
