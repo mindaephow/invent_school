@@ -405,7 +405,8 @@ section.plain > h2{margin-bottom:28px;}
 .card .eyebrow{font-size:12.5px; font-weight:600; color:var(--ink-3); margin:0 0 10px; letter-spacing:0;}
 
 .compare{display:grid; grid-template-columns:1fr 1fr; gap:16px;}
-@media (max-width:760px){ .compare{grid-template-columns:1fr;} }
+/* 태블릿은 좌우로, 휴대폰만 위아래(사용자 2026-12-01) */
+@media (max-width:520px){ .compare{grid-template-columns:1fr;} }
 .col{background:var(--panel); border:1px solid var(--line); border-radius:24px; padding:32px;}
 .col.hl{background:var(--dark); border-color:var(--dark); color:var(--on-dark); box-shadow:var(--shadow-m);}
 .col h3{margin:0 0 20px; font-size:14px; font-weight:600; color:var(--ink-3); letter-spacing:0;}
@@ -416,7 +417,8 @@ section.plain > h2{margin-bottom:28px;}
 .col li::before{content:"–"; color:var(--ink-3); font-weight:600;}
 .col.hl li{color:var(--on-dark); font-weight:500; border-top-color:rgba(255,255,255,0.12);}
 .col.hl li::before{content:"✓"; color:#8FB0FF; font-weight:700;}
-@media (max-width:760px){ .col{padding:24px;} }
+@media (max-width:760px){ .col{padding:18px 14px;} .col li{font-size:14px; gap:8px; padding:11px 0;} .compare{gap:10px;} }
+@media (max-width:520px){ .col{padding:24px;} }
 
 .steps{display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; counter-reset:step;}
 @media (max-width:960px){ .steps{grid-template-columns:repeat(2, 1fr);} }
@@ -528,6 +530,32 @@ footer a{color:inherit;}
 .cta-actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
 @media (max-width:760px){ .cta{margin-top:80px; padding:48px 22px; border-radius:26px;} }
 footer{padding:40px 0 56px; text-align:center; color:var(--ink-3); font-size:13.5px; letter-spacing:0;}
+/* 태블릿·휴대폰: 버리는 여백을 줄인다(사용자 2026-12-01) */
+@media (max-width:1366px){
+  .hero{padding:32px 28px 36px;}
+  h1{margin:14px 0 12px; line-height:1.34;}
+  .lead{margin-bottom:20px;}
+  .roll-dots{margin-bottom:14px;}
+  .summary{padding:20px 24px;}
+  section{padding-top:44px;}
+  section > .eyebrow{margin-bottom:8px;}
+  h2{margin-bottom:10px;}
+  .section-lead{margin-bottom:18px; max-width:none;}
+  section.plain > h2{margin-bottom:16px;}
+  .card, .step, .method{padding:20px;}
+  .step::before{margin-bottom:20px;}
+  .step::after{left:20px; top:44px;}
+  .tabpanel, .tabpanel.block{padding:20px; min-height:0; margin-top:12px;}
+  .stat{padding:16px;}
+  .topic-list{margin-top:16px;}
+  .subject-feature{margin-top:16px; padding:20px;}
+  .faq summary{padding-top:15px; padding-bottom:15px;}
+  .cta{margin-top:48px; padding:36px 22px;}
+  footer{padding:24px 0 32px;}
+  body #faq > h2{margin-bottom:16px;}
+}
+@media (min-width:761px) and (max-width:1366px){ .col{padding:20px 22px;} .col h3{margin-bottom:12px;} .col li{padding:10px 0;} }
+@media (min-width:521px) and (max-width:760px){ .col h3{margin-bottom:10px;} }
 footer a{font-weight:600; color:var(--ink-2); text-decoration:none;}
 footer a:hover{text-decoration:underline;}
 #faq > h2{margin-bottom:36px;}
