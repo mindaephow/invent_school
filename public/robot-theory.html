@@ -62,6 +62,7 @@
   .find{display:flex; flex-direction:column; gap:10px; margin:.6em 0;} .find button{display:flex; justify-content:space-between; align-items:center; gap:12px; font:inherit; text-align:left; border:2px solid #8884; border-radius:14px; padding:12px 16px; cursor:pointer; background:var(--bg); color:var(--ink);}
   .find .partpic{width:130px; height:72px; object-fit:contain; flex:none; background:#fff; border-radius:8px; padding:4px;}
   figure > .partpic{max-width:100%; max-height:220px; background:#fff; border-radius:12px; padding:8px;}
+  .partrow{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:flex-end;} .partrow figure{flex:1 1 96px; max-width:180px; min-width:0;} .partrow figure > .partpic{width:100%; height:110px; object-fit:contain;}
   .frame{display:grid; grid-template-columns:2em 1fr; margin:0 auto; max-width:100%;} .frame .cols{grid-column:2; display:flex;} .frame .rows{display:flex; flex-direction:column;} .frame .cols b, .frame .rows b{flex:1; display:flex; align-items:center; justify-content:center; font-size:.8em;} .frame .partpic{width:100%; display:block;}
   .findnav button{font:inherit; font-size:.85em; border:2px solid var(--border); border-radius:10px; padding:.3em .9em; cursor:pointer; background:var(--bg); color:var(--ink);}
   .trail{font-size:.75em; color:var(--ink-soft);} .answer{font-size:1.6em; text-align:center; border:3px solid #2E9E44; border-radius:16px; padding:.5em;}
@@ -604,6 +605,103 @@ const KITS = { '큐보': { '1권': '큐보 1권', '2권': '큐보 2권', '3권':
 /* 로봇 선택 드롭다운(이론·FAQ): 교구비교(kit-compare.html)와 같은 이름·순서. 내용이 아직 없는 교구는 비활성 */
 const FAQ_KITS = ['큐보', '큐보플러스', '타미주니어', '에이스랩', '프로보 커넥트', '프로보 익사이팅', '프로보 말랑코딩', '프로보 테크닉', '메타', '로보로보', 'X로보', 'EQ로봇', 'J로보'];
 const bookOf = key => key.includes('#') ? key.split('#')[0] : `큐보 ${key[0]}권`;
+/* 설명 그림 보강(사용자 2026-12-01 "이미지가 없어서 직관적이지 않은 것"). 부품은 교재 부품 사진(PART_PIC), 원리는 간단한 선 그림.
+   키 = '이론 제목/장 소제목'. 그림은 그 장의 첫 설명(lead) 바로 아래에 들어간다. */
+const parts = (...a) => '<div class="partrow">' + a.map(([name, cap]) => `<figure>${partImg(name)}<figcaption>${cap || name}</figcaption></figure>`).join('') + '</div>';
+const fig = (w, h, label, inner, width) => `<figure><svg viewBox="0 0 ${w} ${h}" width="${width || w}" role="img" aria-label="${label}">${inner}</svg></figure>`;
+const txt = (x, y, s, style) => `<text x="${x}" y="${y}" text-anchor="middle"${style ? ` style="${style}"` : ''}>${s}</text>`;
+/* 화살표: 선 + 삼각 머리 */
+function arrow(x1, y1, x2, y2, c = '#F28C28', w = 6) {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = w * 2.4, p = (d, r) => `${(x2 + Math.cos(a + d) * r).toFixed(1)} ${(y2 + Math.sin(a + d) * r).toFixed(1)}`;
+  return `<path d="M${x1} ${y1}L${p(Math.PI, h * .7)}" stroke="${c}" stroke-width="${w}" fill="none"/><path d="M${p(0, 0)}L${p(2.6, h)}L${p(-2.6, h)}Z" fill="${c}"/>`;
+}
+/* 빙 도는 화살표: dir 1 = 시계 방향 */
+function spin(cx, cy, r, dir, c = '#F28C28') {
+  const pt = d => [cx + r * Math.cos(d * Math.PI / 180), cy + r * Math.sin(d * Math.PI / 180)];
+  const a = dir > 0 ? 200 : -20, b = dir > 0 ? 330 : -150, [x1, y1] = pt(a), [x2, y2] = pt(b), [px, py] = pt(b - dir * 12);
+  return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 0 ${dir > 0 ? 1 : 0} ${px.toFixed(1)} ${py.toFixed(1)}" stroke="${c}" stroke-width="5" fill="none"/>` + arrow(px, py, x2 + (x2 - px) * .5, y2 + (y2 - py) * .5, c, 5);
+}
+/* 위에서 본 로봇(위쪽이 앞): l·r = 바퀴가 도는 방향 1 앞 / -1 뒤, c = 가운데 위 (x, y) */
+function topBot(x, y, l, r) {
+  const wheel = (wx, d) => `<rect x="${wx}" y="${y + 10}" width="16" height="50" rx="6" fill="#2B2F36"/>` + arrow(wx + 8, y + (d > 0 ? 58 : 12), wx + 8, y + (d > 0 ? 2 : 68), d > 0 ? '#2E9E44' : '#E0463C', 5);
+  return `<rect x="${x - 28}" y="${y}" width="56" height="70" rx="10" class="box"/><circle cx="${x - 12}" cy="${y + 9}" r="4" fill="#555"/><circle cx="${x + 12}" cy="${y + 9}" r="4" fill="#555"/>` + wheel(x - 48, l) + wheel(x + 32, r);
+}
+/* 네 칸을 따로 그려 좁은 화면에서는 두 줄로 내려간다(글자가 작아지지 않게) */
+const MOVES = '<div class="partrow">' + [[1, 1, '앞으로', 0], [-1, -1, '뒤로', 0], [-1, 1, '왼쪽으로 돌기', -1], [1, -1, '오른쪽으로 돌기', 1]]
+  .map(([l, r, s, d]) => fig(150, 150, s, topBot(75, 40, l, r) + (d ? spin(75, 40, 24, d) : '') + txt(75, 140, s))).join('') + '</div><p><small>초록 = 앞으로 도는 바퀴 · 빨강 = 뒤로 도는 바퀴</small></p>';
+const SPINPIC = fig(520, 175, '같은 방향이면 곧게 가고 반대 방향이면 제자리에서 돈다',
+  topBot(130, 55, 1, 1) + arrow(130, 48, 130, 8) + txt(130, 160, '같은 방향 → 곧게') + topBot(390, 55, -1, 1) + spin(390, 50, 34, -1) + txt(390, 160, '반대 방향 → 제자리 돌기'));
+const AVOID = fig(560, 200, '왼쪽에 장애물이 있으면 오른쪽으로 피한다',
+  `<rect x="40" y="15" width="90" height="42" rx="6" fill="#A87B4B"/>` + txt(85, 42, '장애물', 'fill:#fff') + topBot(130, 105, 1, -1) + `<path d="M115 103L70 62L110 60Z" fill="#FF6A3D" opacity=".4"/>` + arrow(165, 95, 245, 55) + txt(130, 195, '왼쪽 센서가 발견')
+  + `<rect x="430" y="15" width="90" height="42" rx="6" fill="#A87B4B"/>` + txt(475, 42, '장애물', 'fill:#fff') + topBot(430, 105, -1, 1) + `<path d="M445 103L490 62L450 60Z" fill="#FF6A3D" opacity=".4"/>` + arrow(395, 95, 315, 55) + txt(430, 195, '오른쪽 센서가 발견'));
+const DROP = fig(560, 190, '바닥이 있으면 빛이 돌아오고 낭떠러지면 돌아오지 않는다',
+  `<rect x="20" y="120" width="210" height="22" fill="#A87B4B"/><rect x="70" y="55" width="100" height="34" rx="8" class="box"/><circle cx="85" cy="103" r="16" fill="#2B2F36"/>` + arrow(150, 90, 150, 117) + arrow(172, 117, 172, 90, '#2E9E44') + txt(125, 170, '바닥 있음 → 돌아옴 → 앞으로')
+  + `<rect x="300" y="120" width="130" height="22" fill="#A87B4B"/><rect x="370" y="55" width="100" height="34" rx="8" class="box"/><circle cx="385" cy="103" r="16" fill="#2B2F36"/>` + arrow(452, 90, 452, 165) + txt(482, 140, '?', 'font-size:30px;fill:#E0463C') + txt(420, 188, '낭떠러지 → 안 돌아옴 → 멈추고 피함'));
+const MOTORIN = fig(460, 180, 'N극과 S극 자석 사이에서 감은 전선이 돈다',
+  `<rect x="20" y="40" width="80" height="100" rx="8" fill="#E0463C"/>` + txt(60, 100, 'N', 'fill:#fff;font-size:34px') + `<rect x="360" y="40" width="80" height="100" rx="8" fill="#2F6FD6"/>` + txt(400, 100, 'S', 'fill:#fff;font-size:34px')
+  + `<rect x="165" y="62" width="130" height="56" rx="4" fill="none" stroke="#C77B30" stroke-width="7"/><path d="M230 118V160" stroke="#C77B30" stroke-width="7"/><path d="M110 90H350" stroke="#9AA0A6" stroke-width="3" stroke-dasharray="8 6"/>` + spin(230, 80, 62, 1) + txt(230, 176, '감은 전선(코일)'));
+const FLEMING = fig(440, 230, '왼손법칙: 엄지는 힘, 검지는 자석, 가운뎃손가락은 전기 방향. 서로 직각',
+  `<circle cx="190" cy="140" r="14" fill="#F5C9A3" stroke="#8C6D3F" stroke-width="2"/>` + arrow(190, 126, 190, 30, '#E0463C', 8) + txt(190, 20, '엄지: 밀리는 힘') + arrow(204, 140, 320, 140, '#2F6FD6', 8) + txt(362, 134, '검지: 자석') + txt(362, 156, '(N → S)') + arrow(180, 150, 105, 205, '#E8962E', 8) + txt(100, 226, '가운뎃손가락: 전기'));
+const SERVOPIC = fig(360, 175, '서보모터는 정한 각도까지만 돌고 멈춘다',
+  `<path d="M70 140A110 110 0 0 1 290 140" fill="none" stroke="#9AA0A6" stroke-width="3" stroke-dasharray="7 6"/><path d="M180 140L258 62" stroke="#F28C28" stroke-width="10" stroke-linecap="round"/><path d="M180 140L180 42" stroke="#9AA0A6" stroke-width="6" stroke-linecap="round" opacity=".5"/><circle cx="180" cy="140" r="16" fill="#2B2F36"/>` + spin(180, 120, 62, 1) + txt(285, 50, '여기까지!') + txt(180, 172, '원하는 위치에서 멈춤'));
+const GEARDIR = fig(380, 180, '맞물린 두 기어는 서로 반대 방향으로 돈다',
+  gear(130, 90, 46, 20) + gear(228, 90, 46, 20) + spin(130, 90, 66, 1) + spin(228, 90, 66, -1, '#2F6FD6') + txt(179, 175, '맞닿으면 반대로 돌아요'));
+const TRACK = fig(460, 130, '바퀴 여러 개를 긴 띠로 감은 캐터필러',
+  `<rect x="60" y="25" width="340" height="76" rx="38" fill="none" stroke="#2B2F36" stroke-width="14" stroke-dasharray="16 5"/>${[98, 186, 274, 362].map(x => `<circle cx="${x}" cy="63" r="27" fill="#9AA0A6"/><circle cx="${x}" cy="63" r="6" fill="#555"/>`).join('')}` + txt(230, 127, '바퀴들을 긴 띠로 감았어요'));
+const LEDPIC = fig(300, 190, 'LED 의 긴 다리가 플러스, 짧은 다리가 마이너스',
+  `<path d="M115 80V55a35 35 0 0 1 70 0V80Z" fill="#FF5A4D" stroke="#B3261E" stroke-width="2"/><rect x="110" y="80" width="80" height="10" fill="#B3261E"/><path d="M135 90V175M165 90V140" stroke="#9AA0A6" stroke-width="6"/>` + txt(85, 150, '긴 다리 +') + txt(225, 130, '짧은 다리 −'));
+const CAPPIC = fig(480, 170, '전해, 세라믹, 탄탈 콘덴서 모양',
+  `<rect x="55" y="25" width="60" height="75" rx="10" fill="#2F6FD6"/><rect x="97" y="25" width="12" height="75" fill="#C9CDD4"/><path d="M72 100V140M98 100V122" stroke="#9AA0A6" stroke-width="5"/>` + txt(52, 138, '+') + txt(85, 162, '전해')
+  + `<circle cx="240" cy="62" r="30" fill="#E8962E"/><path d="M228 90V135M252 90V135" stroke="#9AA0A6" stroke-width="5"/>` + txt(240, 162, '세라믹')
+  + `<path d="M365 95V60a30 32 0 0 1 60 0V95Z" fill="#F2C230"/><path d="M380 95V140M410 95V122" stroke="#9AA0A6" stroke-width="5"/>` + txt(358, 138, '+') + txt(395, 162, '탄탈'));
+const TANK = fig(440, 150, '콘덴서는 전기를 잠깐 모았다가 내보내는 작은 물통과 비슷하다',
+  `<path d="M170 30V115H270V30" class="l"/><rect x="173" y="62" width="94" height="50" fill="#7EC8F2"/>` + arrow(60, 40, 162, 60, '#2F6FD6') + arrow(278, 98, 385, 98, '#2F6FD6') + txt(80, 25, '들어오고') + txt(222, 140, '잠깐 담아 두었다가') + txt(370, 128, '고르게 내보내요'));
+const TOUCHPIC = fig(460, 165, '누르지 않으면 두 판이 떨어져 있고 누르면 닿는다',
+  `<rect x="40" y="55" width="140" height="12" fill="#E8962E"/><rect x="40" y="100" width="140" height="12" fill="#9AA0A6"/>` + txt(110, 145, '안 누름: 떨어짐 (신호 없음)')
+  + arrow(350, 12, 350, 66, '#E0463C') + `<path d="M280 70Q350 108 420 70" fill="none" stroke="#E8962E" stroke-width="12"/><rect x="280" y="100" width="140" height="12" fill="#9AA0A6"/><circle cx="350" cy="95" r="7" fill="#FFD84D"/>` + txt(350, 145, '누름: 닿음 (신호 있음)'));
+const CHANNEL = fig(520, 150, '리모컨과 로봇의 번호가 같아야 움직인다',
+  [[30, '#2F6FD6', '1'], [95, '#E8962E', '2']].map(([y, c, n]) => `<rect x="40" y="${y - 18}" width="110" height="40" rx="14" fill="#2B2F36"/>${txt(95, y + 9, '리모컨 ' + n, 'fill:#fff')}<rect x="370" y="${y - 18}" width="110" height="40" rx="8" fill="${c}"/>${txt(425, y + 9, '로봇 ' + n, 'fill:#fff')}` + arrow(162, y + 2, 358, y + 2, c)).join('') + txt(260, 145, '같은 번호끼리만 말을 들어요'));
+const CODE = fig(420, 100, '누른 순서대로 앞으로, 오른쪽 돌기, 앞으로',
+  [[60, '⬆', '① 앞으로'], [210, '↻', '② 오른쪽 돌기'], [360, '⬆', '③ 앞으로']].map(([x, k, s]) => `<rect x="${x - 32}" y="6" width="64" height="58" rx="12" class="box"/>${txt(x, 47, k, 'font-size:34px')}${txt(x, 92, s)}`).join('') + arrow(104, 35, 164, 35) + arrow(254, 35, 316, 35));
+
+const MORE = {
+  '로봇의 구조/크게 4부분': () => parts(['215프레임', '몸: 프레임'], ['IR센서', '감각: 센서'], ['메인보드', '두뇌: 메인보드'], ['DC모터', '움직임: 모터']),
+  '로봇의 두뇌 — 메인보드/메인보드란': () => parts(['IR센서', '① 들어오기: 센서'], ['메인보드', '② 정하기: 메인보드'], ['DC모터', '③ 나가기: 모터']),
+  '로봇의 두뇌 — 메인보드/버튼과 꽂는 곳': () => boardPic() + '<p><small>큐보 메인보드의 버튼 자리 예</small></p>',
+  '로봇의 두뇌 — 메인보드/모드 고르기': () => boardPic('MODE') + '<p><small>큐보 메인보드의 MODE 버튼 자리 예</small></p>',
+  '로봇의 두뇌 — 메인보드/버튼으로 코딩하기': () => CODE,
+  '에너지와 전기/에너지는 모습을 바꿔요': () => parts(['메인보드', '전기를 받아'], ['DC모터', '움직임으로'], ['LED', '빛으로']),
+  '건전지: 직렬과 병렬/건전지 알기': () => BATTSIGN,
+  '전자부품의 종류/꽂는 방향이 있을까?': () => LEDPIC,
+  '콘덴서/콘덴서란': () => TANK,
+  '콘덴서/종류': () => CAPPIC,
+  'LED/LED란': () => LEDPIC + parts(['LED', '교구의 LED']),
+  '센서: 로봇의 감각/센서란': () => parts(['IR센서', '적외선 센서'], ['Touch센서', '터치 센서']),
+  '적외선 센서/발광과 수광': () => parts(['IR센서', '적외선 센서']),
+  '터치 센서/터치 센서란': () => parts(['Touch센서', '터치 센서']) + TOUCHPIC,
+  'DC 모터/모터란': () => parts(['DC모터', 'DC 모터'], ['작은바퀴', '바퀴를 끼우면 굴러가요']),
+  'DC 모터/도는 원리': () => MOTORIN,
+  'DC 모터/왼손으로 알아보기': () => FLEMING,
+  '서보모터/서보모터란': () => parts(['서보모터'], ['서보혼', '서보혼(날개)']) + SERVOPIC,
+  '기어/기어란': () => parts(['작은기어', '작은 기어'], ['큰기어', '큰 기어']) + GEARDIR,
+  '로봇의 이동 방법/바퀴와 캐터필러': () => parts(['중간바퀴', '바퀴'], ['캐터필러', '캐터필러']),
+  '캐터필러/캐터필러란': () => TRACK + parts(['캐터필러', '띠(캐터필러)'], ['스프라켓', '띠를 돌리는 바퀴(스프라켓)']),
+  '로봇의 회전/두 모터의 방향': () => MOVES,
+  '로봇의 회전/왜 방향이 바뀔까?': () => SPINPIC,
+  '로봇의 제어와 리모컨/자율형과 조종형': () => parts(['IR센서', '스스로: 센서를 보고'], ['리모컨', '조종: 리모컨으로']),
+  '로봇의 제어와 리모컨/리모컨은 어떻게 말을 전할까?': () => LINK,
+  '로봇의 제어와 리모컨/리모컨의 버튼': () => parts(['리모컨']),
+  '채널 맞추기/채널이란': () => CHANNEL,
+  '어보이더의 원리/센서와 모터': () => AVOID,
+  '드롭체커의 원리/센서와 모터': () => DROP,
+};
+TOPICS.forEach(t => t.pages.forEach(p => {
+  const key = `${t.title}/${p.sub}`, add = MORE[key];
+  if (!add) return;
+  const body = p.body;
+  p.body = () => { const h = body(), i = h.indexOf('<p class="lead">'), end = i < 0 ? 0 : h.indexOf('</p>', i) + 4; return h.slice(0, end) + add() + h.slice(end); };
+  p.pic = true;
+}));
 const ALL = [...TOPICS, ...KIT_TOPICS];
 ALL.forEach((t, i) => { t.id = i; });
 TOPICS.reduce((no, t) => { t.no = no; return no + t.pages.length; }, 1);   // 공통 탭에서의 시작 번호
