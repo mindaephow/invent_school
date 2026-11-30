@@ -41,6 +41,7 @@
   const shotBtn = mkBtn('📸 스샷', '지금 화면을 사진으로 복사·저장해요(📍 표시가 있으면 번호와 이동 목록도 붙여요)'); shotBtn.id = 'asmMarkShot'; shotBtn.hidden = true; // 조립 보기 중에만 보인다(design-assembly.js)
   const drawBtn = mkBtn('✏️ 그리기', '켜고 스케치북 위에 손으로 그려요');
   const memoBtn = mkBtn('📝 메모', '켜고 스케치북을 누르면 메모지가 붙어요');
+  { const pb = document.getElementById('asmPlayBtns'); if (pb) dock.appendChild(pb); }   // 재생 버튼 4개는 메모 오른쪽(사용자 2026-12-01)
 
   // 그리기 옵션줄
   const bar = document.createElement('div');

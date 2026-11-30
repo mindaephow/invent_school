@@ -406,5 +406,10 @@ function setTab(t) { document.querySelectorAll('#tabs button').forEach(b => b.cl
 document.getElementById('tabs').onclick = e => { if (e.target.dataset.tab) setTab(e.target.dataset.tab); };
 setTab('리벳');
 </script>
+<script>
+// 학교 QR 첫 화면에서 온 경우 그 화면으로 돌아간다(로봇이론과 같은 방식, 사용자 2026-12-01)
+{ const sc = new URLSearchParams(location.search).get('school');
+  if (sc) { const back = document.querySelector('.back-link'); back.href = 'design.html?school=' + encodeURIComponent(sc); back.textContent = '← 돌아가기'; } }
+</script>
 </body>
 </html>

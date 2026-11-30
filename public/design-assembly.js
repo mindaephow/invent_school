@@ -1731,6 +1731,7 @@
       if ($('asmMarkMove2')) $('asmMarkMove2').hidden = !adm;   // 📍 표시하기는 관리자만
       if ($('asmMarkShot')) $('asmMarkShot').hidden = false; }   // 📸 스샷은 누구나(2026-10-16 사용자 지시)
     $('asmStageBar').hidden = false;
+    $('asmPlayBtns').hidden = false;
     $('historyPanel').hidden = true;
     b.axes(true);
     $('asmSlider').max = String(last());
@@ -1756,6 +1757,7 @@
     const mm = $('asmMarkMove2'); if (mm && mm.dataset.on === '1') { mm.dataset.on = '0'; mm.textContent = '📍 표시하기'; mm.style.background = mm.style.color = ''; if (b) b.markMove(false); } // 닫을 땐 사진 없이 끈다
     if ($('asmMarkMove2')) $('asmMarkMove2').hidden = $('asmMarkShot').hidden = true;
     $('asmStageBar').hidden = true;
+    $('asmPlayBtns').hidden = true;
     $('historyPanel').hidden = false;
     if (b) b.axes(false);
     if (b) { b.guides([]); if (b.bands) b.bands([]); b.restore(snapshot || []); b.setViewing(false); }

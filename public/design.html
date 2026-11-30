@@ -328,8 +328,14 @@
   /* 학생(관리자 줄이 숨은) 조립 보기: 3D 아래 안내·버튼·번호 설명을 붙인다(사용자 2026-11-30) */
   .layout.asm-screen > .stage:has(> #asmAdminRow[hidden]){gap:6px;}
   /* 조립도 재생 중: 큐보 스튜디오 3D 위의 칩·버튼을 모두 숨긴다(사용자 2026-11-30) */
-  body.asm-playing .scene-wrap > :is(.scene-title, .view-tools, .side-cards, .rule-bar, .viewcube-wrap, .right-stack){visibility:hidden !important;}
-  body.asm-playing .scene-wrap > :is(.view-tools, .side-cards, .rule-bar, .viewcube-wrap, .right-stack) *{visibility:hidden !important;}
+  body.asm-playing .scene-wrap > :is(.scene-title, .view-tools, .side-cards, .rule-bar, .right-stack){visibility:hidden !important;}   /* 시점 정육면체는 재생 중에도 보인다(사용자 2026-12-01) */
+  body.asm-playing .scene-wrap > :is(.view-tools, .side-cards, .rule-bar, .right-stack) *{visibility:hidden !important;}
+  /* 메모 오른쪽의 재생 버튼 4개 — 조립 보기 중에만 */
+  #asmPlayBtns{display:contents;}
+  #asmPlayBtns[hidden]{display:none !important;}
+  #asmPlayBtns button{padding:6px 12px; font-size:12px; font-weight:600; border-radius:999px; background:var(--panel); border:1px solid var(--panel-border); color:var(--ink);}
+  /* 장전·발사 줄: inline display:flex 가 hidden 을 눌러 다른 조립도에도 남던 문제 */
+  #asmHingeBar[hidden], #asmFireBar[hidden]{display:none !important;}
   /* 조립 보기(학생·선생님·관리자 모두): 왼쪽 번호 버튼을 3개씩(사용자 2026-11-30·12-01) — 조립도가 없어 숨길 때(display:none)는 그대로 숨는다 */
   .layout.asm-screen #asmSteps:not([style*="display: none"]){display:grid !important; grid-template-columns:repeat(3,1fr);}
   /* 설명 패널은 3D 화면(스케치북) 아래에 둔다 — 화면 위에 떠서 부품을 가리지 않게(관리자 지시 2026-10-04) */
@@ -411,6 +417,9 @@
   @media (min-width:561px){
     .layout.asm-screen.no-side > .stage .scene-wrap{aspect-ratio:auto; height:calc(100% - 190px); min-height:240px;}
     .layout.asm-screen.no-side > .stage .asm-stage-bar{position:sticky; bottom:0; z-index:25; flex-shrink:0;}
+    /* 학생·선생님 조립 보기: 아래 줄(버튼·설명·번호)이 스크롤 없이 다 보이게 3D 가 남는 높이를 쓴다(사용자 2026-12-01). 관리자 줄이 있으면 예전 크기 그대로 */
+    .layout.asm-screen > .stage:has(> #asmAdminRow[hidden]) > .scene-wrap{aspect-ratio:auto; flex:1 1 0; height:auto; min-height:240px;}
+    .layout.asm-screen > .stage:has(> #asmAdminRow[hidden]) > :not(.scene-wrap){flex-shrink:0;}
   }
   .side-head{position:sticky; top:0; z-index:2; background:var(--bg); padding:2px 0 10px; display:flex; align-items:center; justify-content:space-between;}
   .side-head b{font-size:15px;}
@@ -582,13 +591,11 @@
                 <button id="asmNext" class="ghost" type="button" title="다음 단계" style="flex:1;">▶</button>
                 <button id="asmLast" class="ghost" type="button" title="완성" style="flex:1;">⏭</button>
               </div>
-              <div style="display:flex; gap:4px;">
-                <button id="asmReverse" class="ghost" type="button" style="flex:1;" title="이번 번호부터 거꾸로 재생해요">◀ 역재생</button>
-                <button id="asmPlay" class="ghost" type="button" style="flex:1;" title="이번 번호부터 끝까지 재생해요">▶ 재생</button>
-              </div>
-              <div style="display:flex; gap:4px;">
-                <button id="asmPlayOne" class="ghost" type="button" style="flex:1;" title="지금 보고 있는 번호만 화살표 → 결합까지 한 번 재생하고 멈춰요">▶ 이 번호만 재생</button>
-                <button id="asmPlayAll" class="ghost" type="button" style="flex:1;" title="1번부터 마지막 번호까지 처음부터 끝까지 재생해요">▶ 처음부터 전체 재생</button>
+              <div id="asmPlayBtns" hidden><!-- design-notes.js 가 메모 버튼 오른쪽으로 옮긴다(사용자 2026-12-01) -->
+                <button id="asmReverse" type="button" title="이번 번호부터 거꾸로 재생해요">◀ 역재생</button>
+                <button id="asmPlay" type="button" title="이번 번호부터 끝까지 재생해요">▶ 재생</button>
+                <button id="asmPlayOne" type="button" title="지금 보고 있는 번호만 화살표 → 결합까지 한 번 재생하고 멈춰요">▶ 이 번호만 재생</button>
+                <button id="asmPlayAll" type="button" title="1번부터 마지막 번호까지 처음부터 끝까지 재생해요">▶ 처음부터 전체 재생</button>
               </div>
               <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin:2px 0 4px;">재생 속도
                 <input id="asmSpeed" type="range" min="0.5" max="3" step="0.25" value="1" style="flex:1;" aria-label="재생 속도">
@@ -7122,7 +7129,7 @@
   }
   function openGuest(){
     restoreParts([]);
-    pbStudent.textContent = '손님 · 조립도 보기';
+    pbStudent.textContent = DESIGN_VIEW ? '손님 · 설계도' : '손님 · 조립도 보기';
     pbSave.textContent = '';
     [nameInput, pbSaveBtn, pbLoadBtn].forEach(el => { el.hidden = true; });
     submitBtn.hidden = false;
@@ -7133,7 +7140,7 @@
     backLink.href = 'design-select.html';
     startOverlay.hidden = true;
     refreshExitButtons();
-    setStatus('조립도를 볼 수 있어요. 과제를 내려면 위의 [과제 제출하기]를 누르세요.', null);
+    setStatus((DESIGN_VIEW ? '설계해 볼 수 있어요(저장은 안 돼요).' : '조립도를 볼 수 있어요.') + ' 과제를 내려면 위의 [과제 제출하기]를 누르세요.', null);
     loadRobotData();
   }
   // 손님 → 로그인 화면(과제용)
@@ -7469,15 +7476,20 @@
       <h2><span id="lndSchool">${esc(school)}</span><span id="lndSubj"></span></h2>
       <div id="lndNotice" hidden style="background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; padding:12px; margin:8px 0; font-size:14px; white-space:pre-wrap;"></div>
       <p class="note">무엇을 할까요?</p>
-      <button id="lndView" class="primary" type="button" style="width:100%; padding:16px; font-size:16px; margin-top:8px;">🧩 조립도</button>
+      <button id="lndDesign" class="primary" type="button" style="width:100%; padding:16px; font-size:16px; margin-top:8px;">📐 설계도</button>
+      <button id="lndView" class="primary" type="button" style="width:100%; padding:16px; font-size:16px; margin-top:12px;">🧩 조립도</button>
+      <button id="lndCompare" class="primary" type="button" hidden style="width:100%; padding:16px; font-size:16px; margin-top:12px;">⚖️ 교구비교</button>
+      <button id="lndTheory" class="primary" type="button" hidden style="width:100%; padding:16px; font-size:16px; margin-top:12px;">💡 로봇이론</button>
       <button id="lndFaq" class="primary" type="button" hidden style="width:100%; padding:16px; font-size:16px; margin-top:12px;">❓ FAQ (로봇이 안 움직여요)</button>
       <button id="lndWork" class="primary" type="button" style="width:100%; padding:16px; font-size:16px; margin-top:12px;">📸 과제제출</button>
       <p class="note" style="margin-top:12px;">과제제출: 본인 확인 후, 만든 작품의 사진·영상을 올리면 선생님이 통과나 답변을 남겨 줘요.</p>
       <button id="lndInstall" class="ghost" type="button" style="width:100%; padding:12px; margin-top:8px;">📲 바로가기 설치</button>
       <div id="lndInstallHelp" class="note" hidden style="margin-top:8px; white-space:pre-line;"></div>`;
     setupInstallButton();
-    // 학교가 열어 둔 과목을 학교 이름 옆에 보여준다. FAQ 는 로봇 과목이 열린 학교만.
+    // 학교가 열어 둔 과목을 학교 이름 옆에 보여준다. 교구비교·로봇이론·FAQ 는 로봇 과목이 열린 학교만.
+    let subjectKeys = [];
     guestAllowedSubjects(school).then((keys) => {
+      subjectKeys = keys;
       const el = startBody.querySelector('#lndSubj'); if (!el) return;
       el.textContent = keys.length ? ' · ' + keys.map(k => SUBJECT_LABELS[k]).join(', ') : '';
       // 아이폰 홈 화면의 이름·아이콘 (안드로이드·PC 는 app/api/app-manifest 가 같은 규칙으로 정한다)
@@ -7485,9 +7497,16 @@
       if (title && keys.length && keys.length < 3) title.content = school + ' ' + keys.map(k => SUBJECT_LABELS[k]).join('·');
       const kind = keys.length === 1 && (keys[0] === 'robot' || keys[0] === 'goldberg') ? keys[0] : 'invent';
       document.querySelector('link[rel="apple-touch-icon"]').href = '/icons/' + kind + '-180.png';
-      startBody.querySelector('#lndFaq').hidden = !keys.includes('robot');
+      ['#lndCompare', '#lndTheory', '#lndFaq'].forEach((id) => { startBody.querySelector(id).hidden = !keys.includes('robot'); });
     });
     startBody.querySelector('#lndFaq').addEventListener('click', () => { location.href = 'robot-theory.html?faq&school=' + encodeURIComponent(school); });
+    startBody.querySelector('#lndTheory').addEventListener('click', () => { location.href = 'robot-theory.html?school=' + encodeURIComponent(school); });
+    startBody.querySelector('#lndCompare').addEventListener('click', () => { location.href = 'kit-compare.html?school=' + encodeURIComponent(school); });
+    startBody.querySelector('#lndDesign').addEventListener('click', async () => {
+      const keys = subjectKeys.length ? subjectKeys : await guestAllowedSubjects(school);
+      try { sessionStorage.setItem('ivsLandingDone', school); sessionStorage.removeItem('ivsWorkOnly'); } catch (e) {}
+      location.href = 'design.html?subject=' + (keys[0] || 'robot') + '&view=design&school=' + encodeURIComponent(school);
+    });
     db.rpc('school_notice', { p_school: school }).then(({ data }) => {
       const el = startBody.querySelector('#lndNotice'); if (!data || !el) return;
       const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
