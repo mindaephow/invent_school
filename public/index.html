@@ -783,14 +783,15 @@
     return body;
   }
 
-  // 새로 발급한 비밀번호는 이 화면에서만 보관한다 (서버에는 저장되지 않아 새로고침하면 다시 볼 수 없음 → 재설정)
+  // 이번 화면에서 새로 발급한 비밀번호(QR·인쇄에 쓴다). 지난 비밀번호는 눈 버튼이 서버 보관 값을 가져와 보여 준다.
   const issuedPins = {};
+  const pinEye = {};   // 눈 버튼 상태: studentId → 보여 주는 비밀번호 또는 false(가림). 없으면 방금 발급한 것만 보인다.
   let credIssuesCourse = '';
   let credIssues = [];   // 전체 재설정 뒤 확인이 필요한 학생 목록 [{ name, loginId, note }]
   async function issueAccountsFor(courseId){
     try {
       const { issued } = await studentAccountsApi({ action: 'create', courseId });
-      issued.forEach(i => { issuedPins[i.studentId] = i.pin; });
+      issued.forEach(i => { issuedPins[i.studentId] = i.pin; delete pinEye[i.studentId]; });
       return issued.length;
     } catch (err) {
       alert('학생은 등록됐지만 로그인 계정을 만들지 못했어요: ' + err.message + '\n아래 "학생 로그인 정보"에서 다시 만들 수 있어요.');
@@ -832,13 +833,41 @@
   function loginQrUrl(loginId, pin){
     return `${qrOrigin()}/design.html?sid=${encodeURIComponent(loginId)}&spin=${encodeURIComponent(pin)}`;
   }
+  const loginIdNum = (loginId) => (/(\d{6})[bc]?$/.exec(loginId) || [])[1] || '';   // 아이디의 학년·반·번호 숫자 6자리(무작위 아이디는 없음)
+  // QR 아래 글자: 지금 고른 수업의 학교명(한글) + 숫자 6자리. 예: 내동초 010101 (사용자 2026-12-01)
+  function loginQrCaption(loginId){
+    const num = loginIdNum(loginId);
+    return num ? [classForAttend.selectedOptions[0]?.dataset.school || '', num].filter(Boolean).join(' ') : '';
+  }
+  // [QR 저장]: QR 과 아래 글자를 한 장의 PNG 로 내려받는다(사용자 2026-12-01)
+  function saveLoginQr(loginId, pin){
+    try {
+      const qr = qrcode(0, 'M');
+      qr.addData(loginQrUrl(loginId, pin));
+      qr.make();
+      const n = qr.getModuleCount(), cell = 10, m = cell * 4, size = n * cell + m * 2, num = loginQrCaption(loginId);
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size + (num ? 56 : 0);
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = '#000';
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) g.fillRect(m + x * cell, m + y * cell, cell, cell);
+      if (num) { g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(num, size / 2, size + 16, size - 20); }
+      const a = document.createElement('a');
+      a.href = c.toDataURL('image/png'); a.download = 'QR_' + loginId + '.png';
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (err) { alert('QR 을 저장하지 못했어요: ' + err.message); }
+  }
   function loginQrImgTag(loginId, pin, cellSize){
     try {
       const qr = qrcode(0, 'M');
       qr.addData(loginQrUrl(loginId, pin));
       qr.make();
       cellSize = cellSize || 3;
-      return qr.createImgTag(cellSize, cellSize * 4); // margin(여백)은 QR 인식률을 위한 권장 여유 영역, 라이브러리 기본값과 동일
+      const img = qr.createImgTag(cellSize, cellSize * 4); // margin(여백)은 QR 인식률을 위한 권장 여유 영역, 라이브러리 기본값과 동일
+      // QR 아래에 학교명 + 아이디의 학년·반·번호 숫자 6자리(영어 빼고, 사용자 2026-12-01). 무작위 아이디는 숫자 규칙이 없어 붙이지 않는다.
+      const num = loginQrCaption(loginId);
+      return num ? `<span style="display:inline-block; text-align:center;">${img}<span style="display:block; font-weight:700; letter-spacing:1px;">${escapeHtml(num)}</span></span>` : img;
     } catch (err) { return '<span class="note">QR 생성 실패</span>'; }
   }
 
@@ -1165,8 +1194,8 @@
       overlay.innerHTML = `<div style="background:#fff; border-radius:16px; padding:22px; max-width:380px; width:100%; max-height:92vh; overflow:auto; text-align:center;">
         <h3 style="font-size:17px; margin-bottom:12px;">${escapeHtml(d.name)} 로그인 정보</h3>
         ${loginId ? `<p style="margin:4px 0;">아이디 <b>${escapeHtml(loginId)}</b></p>
-          <p style="margin:4px 0;">비밀번호 ${pin ? `<b>${escapeHtml(pin)}</b>` : '<span class="note">●●●●●● (재설정하면 새로 볼 수 있어요)</span>'}</p>
-          <div style="margin:12px 0;">${pin ? loginQrImgTag(loginId, pin, 5) : '<span class="note">(재설정 후 QR이 나와요)</span>'}</div>`
+          <p style="margin:4px 0;">비밀번호 ${pin ? `<b>${escapeHtml(pin)}</b>` : '<span class="note">●●●●●● (반 전체 보기의 👁 로 볼 수 있어요)</span>'}</p>
+          <div style="margin:12px 0;">${pin ? loginQrImgTag(loginId, pin, 5) + '<div style="margin-top:8px;"><button type="button" class="ghost" id="studentQrSave">QR 저장</button></div>' : '<span class="note">(재설정 후 QR이 나와요)</span>'}</div>`
           : '<p class="note" style="margin:8px 0 14px;">아직 로그인 계정이 없어요.</p>'}
         <p class="note" id="studentQrMsg" style="min-height:18px; margin-bottom:10px;"></p>
         <div style="display:flex; gap:8px; justify-content:center;">
@@ -1174,13 +1203,15 @@
           <button type="button" class="primary" id="studentQrClose">닫기</button>
         </div></div>`;
       overlay.querySelector('#studentQrClose').addEventListener('click', close);
+      const save = overlay.querySelector('#studentQrSave');
+      if (save) save.addEventListener('click', () => saveLoginQr(loginId, pin));
       const btn = overlay.querySelector('#studentQrReset');
       btn.addEventListener('click', () => {
         const run = async () => {
           btn.disabled = true;
           try {
             const { issued } = await studentAccountsApi({ action: 'reset', studentId });
-            issued.forEach(i => { issuedPins[i.studentId] = i.pin; });
+            issued.forEach(i => { issuedPins[i.studentId] = i.pin; delete pinEye[i.studentId]; });
           } catch (err) { alert('처리하지 못했어요: ' + err.message); }
           await renderAttendTable();
           paint();
@@ -1223,6 +1254,28 @@
     });
   }
 
+  // 비밀번호 칸: 값(또는 ●●●●●●)과 눈 버튼(사용자 2026-12-01)
+  function pinCellHtml(id){
+    const pin = pinEye[id] === false ? '' : (pinEye[id] || issuedPins[id] || '');
+    const label = pin ? '비밀번호 가리기' : '비밀번호 보기';
+    return `${pin ? `<b>${escapeHtml(pin)}</b>` : '<span class="note">●●●●●●</span>'} <button type="button" class="ghost" data-pin-eye="${escapeHtml(id)}" data-shown="${pin ? 1 : 0}" title="${label}" aria-label="${label}" style="font-size:13px; padding:2px 7px;">👁</button>`;
+  }
+  async function togglePinEye(btn){
+    const id = btn.dataset.pinEye, cell = btn.parentElement;
+    if (btn.dataset.shown === '1') pinEye[id] = false;
+    else if (issuedPins[id]) delete pinEye[id];
+    else {
+      btn.disabled = true;
+      try {
+        const { pin } = await studentAccountsApi({ action: 'reveal', studentId: id });
+        if (!pin) { btn.disabled = false; alert('보관된 비밀번호가 없어요. 출석부에서 그 학생의 [QR] → 재설정을 한 번 하면 그때부터 볼 수 있어요.'); return; }
+        pinEye[id] = pin;
+      } catch (err) { btn.disabled = false; alert('비밀번호를 가져오지 못했어요: ' + err.message); return; }
+    }
+    cell.innerHTML = pinCellHtml(id);
+    cell.querySelector('[data-pin-eye]').addEventListener('click', (e) => togglePinEye(e.currentTarget));
+  }
+
   // 아이디·비밀번호·QR 은 평소에 보이지 않는다(사용자 지시 2026-11-24). 학생을 골라 [QR] 을 누르면 그 학생 것만 창으로 보여 주고,
   // 수업 반 전체 보기는 [반 전체 보기] 를 눌렀을 때만 펼친다.
   let credDocs = [];
@@ -1237,14 +1290,14 @@
         <td class="num">${escapeHtml(d.number || '')}</td>
         <td>${escapeHtml(d.name)}</td>
         <td>${loginId ? `<b>${escapeHtml(loginId)}</b>` : '<span class="note">아직 없음</span>'}</td>
-        <td>${pin ? `<b>${escapeHtml(pin)}</b>` : (loginId ? '<span class="note">●●●●●●</span>' : '')}</td>
-        <td>${pin ? loginQrImgTag(loginId, pin, 3) : (loginId ? '<span class="note">(재설정 후 인쇄)</span>' : '')}</td>
+        <td style="white-space:nowrap;">${loginId ? pinCellHtml(s.id) : ''}</td>
+        <td>${pin ? loginQrImgTag(loginId, pin, 3) + ` <button type="button" class="ghost" data-qr-save="${escapeHtml(s.id)}" style="font-size:12px; padding:3px 8px; vertical-align:middle;">QR 저장</button>` : (loginId ? '<span class="note">(재설정 후 인쇄)</span>' : '')}</td>
         <td style="white-space:nowrap;"><button type="button" class="ghost" data-cred-edit="${escapeHtml(s.id)}" style="font-size:12px; padding:3px 8px;">수정</button> <button type="button" class="ghost" data-cred-del="${escapeHtml(s.id)}" style="font-size:12px; padding:3px 8px;">삭제</button></td>
       </tr>`;
     }).join('');
     credArea.innerHTML = `
       <h3 style="font-size:14px;">반 전체 로그인 정보</h3>
-      <p class="note">비밀번호와 QR은 만들거나 재설정한 직후에만 볼 수 있어요. 새 학기에 명단이 바뀌었으면 전체 재설정을 누르세요(기존 비밀번호·QR은 못 써요). 한 학생만 재설정하려면 출석부에서 그 학생의 [QR] 을 누르세요.</p>
+      <p class="note">비밀번호는 👁 를 누르면 보여요(예전에 만든 계정은 한 번 재설정해야 보여요). QR은 만들거나 재설정한 직후에만 나와요. 새 학기에 명단이 바뀌었으면 전체 재설정을 누르세요(기존 비밀번호·QR은 못 써요). 한 학생만 재설정하려면 출석부에서 그 학생의 [QR] 을 누르세요.</p>
       ${credIssues.length && credIssuesCourse === classForAttend.value ? `<div style="margin:10px 0; padding:10px 12px; border:1px solid #f59e0b; background:#fffbeb; border-radius:10px;"><b style="font-size:13px;">확인이 필요한 학생 ${credIssues.length}명</b><ul style="margin:6px 0 0; padding-left:18px; font-size:13px;">${credIssues.map(i => `<li>${escapeHtml(i.name || '')}${i.loginId ? ' (' + escapeHtml(i.loginId) + ')' : ''} — ${escapeHtml(i.note)}</li>`).join('')}</ul></div>` : ''}
       <div class="table-wrap"><table>
         <thead><tr><th>번호</th><th>이름</th><th>아이디</th><th>비밀번호</th><th>QR</th><th>관리</th></tr></thead>
@@ -1255,6 +1308,11 @@
         <button type="button" class="ghost" id="resetAllBtn">전체 재설정 (새 학기)</button>
       </div>`;
 
+    credArea.querySelectorAll('[data-qr-save]').forEach(b => b.addEventListener('click', () => {
+      const s = credDocs.find(x => x.id === b.dataset.qrSave);
+      if (s && issuedPins[s.id]) saveLoginQr(s.row.login_id, issuedPins[s.id]);
+    }));
+    credArea.querySelectorAll('[data-pin-eye]').forEach(b => b.addEventListener('click', () => togglePinEye(b)));
     credArea.querySelectorAll('[data-cred-edit]').forEach(b => b.addEventListener('click', () => openStudentEditModal(b.dataset.credEdit)));
     credArea.querySelectorAll('[data-cred-del]').forEach(b => b.addEventListener('click', () => {
       armAction(b, '정말 삭제? (계정·출석·작품 기록도 지워져요)', async () => {
@@ -1272,7 +1330,7 @@
         btn.textContent = '재설정 중...';
         try {
           const { issued, issues } = await studentAccountsApi({ action: 'reset_course', courseId: classForAttend.value });
-          issued.forEach(i => { issuedPins[i.studentId] = i.pin; });
+          issued.forEach(i => { issuedPins[i.studentId] = i.pin; delete pinEye[i.studentId]; });
           credIssues = issues || [];
           credIssuesCourse = classForAttend.value;
         } catch (err) { alert('처리하지 못했어요: ' + err.message); }

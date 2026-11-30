@@ -333,6 +333,7 @@
   /* 메모 오른쪽의 재생 버튼 4개 — 조립 보기 중에만 */
   #asmPlayBtns{display:contents;}
   #asmPlayBtns[hidden]{display:none !important;}
+  #asmPlayBtns button:disabled{opacity:.45; cursor:default;}
   #asmPlayBtns button{padding:6px 12px; font-size:12px; font-weight:600; border-radius:999px; background:var(--panel); border:1px solid var(--panel-border); color:var(--ink);}
   /* 장전·발사 줄: inline display:flex 가 hidden 을 눌러 다른 조립도에도 남던 문제 */
   #asmHingeBar[hidden], #asmFireBar[hidden]{display:none !important;}
@@ -418,13 +419,13 @@
     .layout.asm-screen.no-side > .stage .scene-wrap{aspect-ratio:auto; height:calc(100% - 190px); min-height:240px;}
     .layout.asm-screen.no-side > .stage .asm-stage-bar{position:sticky; bottom:0; z-index:25; flex-shrink:0;}
     /* 학생·선생님 조립 보기: 아래 줄(버튼·설명·번호)이 스크롤 없이 다 보이게 3D 가 남는 높이를 쓴다(사용자 2026-12-01). 관리자 줄이 있으면 예전 크기 그대로 */
-    .layout.asm-screen > .stage:has(> #asmAdminRow[hidden]) > .scene-wrap{aspect-ratio:auto; flex:1 1 0; height:auto; min-height:240px;}
+    .layout.asm-screen > .stage:has(> #asmAdminRow[hidden]) > .scene-wrap{aspect-ratio:auto; flex:1 1 0; height:auto; min-height:140px;}   /* 칸이 넘치면 3D 위에서는 손가락 스크롤이 안 돼 위로 못 간다 */
     .layout.asm-screen > .stage:has(> #asmAdminRow[hidden]) > :not(.scene-wrap){flex-shrink:0;}
   }
   .side-head{position:sticky; top:0; z-index:2; background:var(--bg); padding:2px 0 10px; display:flex; align-items:center; justify-content:space-between;}
   .side-head b{font-size:15px;}
   .side-head button{font-size:20px; line-height:1; padding:4px 12px; font-weight:700;}
-  .unfold-side{align-self:flex-start; font-weight:600;}
+  .unfold-side{align-self:center; font-weight:600;}
   .unfold-side[hidden]{display:none;}
   @media (min-width:561px){
     body{padding-block:12px; margin-block:0;}
@@ -436,16 +437,24 @@
   @media (max-width:560px){   /* 좁은 화면(폴드·휴대폰) 조립도: 위 3D · 아래 번호 칸을 한 화면에 함께 두고 각각 따로 스크롤(사용자 2026-11-30 "동시에 볼 수가 없어") */
     body:has(.layout.asm-screen){padding-block:6px; margin-block:0;}
     .app:has(> .layout.asm-screen){height:calc(100dvh - 12px); display:flex; flex-direction:column;}
-    .layout.asm-screen{flex:1; min-height:0; grid-template-rows:minmax(0,3fr) minmax(0,2fr); gap:6px; align-items:stretch;}
+    .layout.asm-screen{flex:1; min-height:0; grid-template-rows:minmax(0,2fr) minmax(0,1fr); gap:6px; align-items:stretch;}
     .layout.asm-screen.no-side{grid-template-rows:minmax(0,1fr);}
     .layout.asm-screen > .stage, .layout.asm-screen > .sidebar{min-height:0; overflow-y:auto; overscroll-behavior:contain;}
     .layout.asm-screen > .stage{order:-1;}
-    .layout.asm-screen .scene-wrap{aspect-ratio:auto; height:calc(100% - 44px);}   /* 남긴 44px = 바로 아래 스샷·그리기·메모·재생 버튼 한 줄 */
+    /* 3D 는 남는 높이만 쓰고, 버튼 줄·설명·번호 줄이 늘 보인다(사용자 2026-12-01) */
+    .layout.asm-screen > .stage{gap:4px;}
+    .layout.asm-screen > .stage > .scene-wrap{aspect-ratio:auto; flex:1 1 0; height:auto; min-height:150px;}
+    .layout.asm-screen > .stage > :not(.scene-wrap){flex-shrink:0;}
+    .layout.asm-screen > .stage > .asm-stage-bar{position:sticky; bottom:0; z-index:25; padding:4px 6px; gap:3px;}
+    .layout.asm-screen .asm-stage-note{font-size:11.5px; max-height:2.7em; overflow-y:auto;}   /* 설명은 두 줄, 넘치면 밀어 본다 */
+    .layout.asm-screen #asmOrderHead, .layout.asm-screen #asmOrderList{display:none !important;}   /* 번호 설명은 3D 아래에 있으므로 아래 칸은 번호 버튼부터 */
+    .layout.asm-screen .view-tools{gap:4px;} .layout.asm-screen .view-tools button{padding:4px 8px; font-size:11px;}
+  }
+  /* 휴대폰·태블릿·낮은 화면: 마우스 설명은 숨기고 버튼은 한 줄(옆으로 밀기) — 3D 칸이 넘치지 않게(사용자 2026-12-01) */
+  @media (max-width:900px), (max-width:1366px) and (max-height:800px){
     .layout.asm-screen .scene-hint.below{display:none;}   /* 마우스 조작 설명이 버튼 줄을 화면 밖으로 밀었다(사용자 2026-12-01) */
     .layout.asm-screen #noteDock{flex-wrap:nowrap !important; justify-content:flex-start !important; overflow-x:auto; flex-shrink:0; scrollbar-width:thin;}
     .layout.asm-screen #noteDock button{flex:none; white-space:nowrap;}
-    .layout.asm-screen #asmOrderHead, .layout.asm-screen #asmOrderList{display:none !important;}   /* 번호 설명은 3D 아래에 있으므로 아래 칸은 번호 버튼부터 */
-    .layout.asm-screen .view-tools{gap:4px;} .layout.asm-screen .view-tools button{padding:4px 8px; font-size:11px;}
   }
   @media (max-width:900px){ .rule-bar{flex-wrap:nowrap; overflow-x:auto; pointer-events:auto;} .rule-bar > *{flex:none;} }   /* 좁은 화면: 관리자 검사 칩은 한 줄(옆으로 밀기)로 두어 3D 를 덮지 않게 */
   button.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:700;}
@@ -533,6 +542,7 @@
 <div class="app">
   <header class="topbar">
     <div class="tb-left">
+      <button id="unfoldSide" class="ghost unfold-side" type="button" aria-label="부품 목록 펼치기" title="부품 목록 펼치기" hidden>☰ 부품</button>
       <a href="/" id="backLink" class="level-badge" style="text-decoration:none;">← 처음으로</a>
       <button id="discardBtn" class="level-badge discard" type="button" hidden>저장 안 하고 나가기</button>
       <button id="asmExitBtn" class="level-badge discard" type="button" hidden>조립도 나가기</button>
@@ -595,6 +605,8 @@
                 <button id="asmLast" class="ghost" type="button" title="완성" style="flex:1;">⏭</button>
               </div>
               <div id="asmPlayBtns" hidden><!-- design-notes.js 가 메모 버튼 오른쪽으로 옮긴다(사용자 2026-12-01) -->
+                <button id="asmPause" type="button" title="재생을 잠시 멈춰요. 다시 누르면 이어서 재생해요" disabled>⏸ 잠시 멈춤</button>
+                <button id="asmStop" type="button" title="재생을 끝내요" disabled>⏹ 중지</button>
                 <button id="asmReverse" type="button" title="이번 번호부터 거꾸로 재생해요">◀ 역재생</button>
                 <button id="asmPlay" type="button" title="이번 번호부터 끝까지 재생해요">▶ 재생</button>
                 <button id="asmPlayOne" type="button" title="지금 보고 있는 번호만 화살표 → 결합까지 한 번 재생하고 멈춰요">▶ 이 번호만 재생</button>
@@ -699,7 +711,6 @@
     </aside>
 
     <main class="stage">
-      <button id="unfoldSide" class="ghost unfold-side" type="button" aria-label="부품 목록 펼치기" title="부품 목록 펼치기" hidden>☰ 부품</button>
       <div class="scene-wrap">
         <canvas id="sceneCanvas"></canvas>
         <div class="scene-title">스케치북</div>

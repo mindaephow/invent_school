@@ -1538,13 +1538,24 @@
   let lastTouch = 0;
   ['pointerdown', 'wheel'].forEach((ev) => window.addEventListener(ev, (e) => { if (e.target && e.target.id === 'sceneCanvas') lastTouch = Date.now(); }, { capture: true, passive: true }));
 
+  // 잠시 멈춤: 하던 결합 동작까지만 마치고, 다음에 할 일(heldNext)을 들고 있다가 "계속 재생"에서 이어 간다
+  let paused = false, heldNext = null;
+  function later(fn, ms) { timer = setTimeout(() => { if (paused) heldNext = fn; else fn(); }, ms); }
+  function paintPause() {
+    if (!$('asmPause')) return;
+    $('asmPause').disabled = $('asmStop').disabled = !timerDir;
+    $('asmPause').textContent = paused ? '▶ 계속 재생' : '⏸ 잠시 멈춤';
+  }
+  function togglePause() {
+    if (!timerDir) return;
+    paused = !paused;
+    if (!paused && heldNext) { const fn = heldNext; heldNext = null; fn(); }
+    paintPause();
+  }
   function stop() {
     clearInterval(timer); clearTimeout(timer); timer = null; timerDir = 0;
+    paused = false; heldNext = null; paintPause();
     document.body.classList.remove('asm-playing');
-    $('asmPlay').textContent = '▶ 재생';
-    $('asmReverse').textContent = '◀ 역재생';
-    if ($('asmPlayOne')) $('asmPlayOne').textContent = '▶ 이 번호만 재생';
-    if ($('asmPlayAll')) $('asmPlayAll').textContent = '▶ 처음부터 전체 재생';
     playAll = false;
     const br = bridge(); if (br && br.guideDots) br.guideDots(true); // 멈추면 초록 점이 다시 보인다
   }
@@ -1581,10 +1592,10 @@
     if (dir > 0 && step === 0) step = 1; // 빈 판에서 바로 첫 단계 화살표부터
     render();
     timerDir = dir;
+    paintPause();
     document.body.classList.add('asm-playing'); // 재생 중에는 3D 화면 위 칩·버튼을 숨긴다(stop 에서 되돌림)
     if (b && b.guideDots) b.guideDots(false); // 재생 중에는 화살표만(초록 점 숨김)
     if (dir > 0) {
-      if (playOnly) $('asmPlayOne').textContent = '⏸ 멈춤'; else $('asmPlay').textContent = '⏸ 멈춤';
       const tick = () => {
         if (timerDir !== 1) return;
         // 결합: 부품마다 순서 번호(joinOrder)가 있으면 작은 번호부터 하나씩(14단계: 15프레임이 올라가 결합 → 그다음 부시)
@@ -1594,7 +1605,7 @@
           if (timerDir !== 1) return;
           if (k >= orders.length) { afterJoin(); return; }
           b.combineNew(Math.max(150, jm - 150), orders[k]);
-          timer = setTimeout(() => joinOne(k + 1), jm);
+          later(() => joinOne(k + 1), jm);
         };
         const afterJoin = () => {
           if (timerDir !== 1) return;
@@ -1603,22 +1614,21 @@
           if (next > last()) { stop(); return; }
           go(next); // 다음 단계 화살표 표시
           if (next === last()) { stop(); return; }
-          timer = setTimeout(tick, arrowMs());
+          later(tick, arrowMs());
         };
         joinOne(0);
       };
-      timer = setTimeout(tick, arrowMs());
+      later(tick, arrowMs());
     } else {
-      $('asmReverse').textContent = '⏸ 멈춤';
       const back = () => {
         if (timerDir !== -1) return;
         const next = step - 1;
         if (next < 0) { stop(); return; }
         go(next);
         if (next === 0) { stop(); return; }
-        timer = setTimeout(back, PLAY_MS / speed);
+        later(back, PLAY_MS / speed);
       };
-      timer = setTimeout(back, PLAY_MS / speed);
+      later(back, PLAY_MS / speed);
     }
   }
 
@@ -1821,9 +1831,10 @@
     if ($('asmPlayAll')) $('asmPlayAll').addEventListener('click', () => {
       if (playAll) { stop(); return; }   // 재생 중에 다시 누르면 멈춤
       stop(); go(0); play(1);            // 빈 판에서 시작하면 play 가 1번 화살표부터 보여 준다
-      playAll = true; $('asmPlayAll').textContent = '⏸ 멈춤'; $('asmPlay').textContent = '▶ 재생';
+      playAll = true;
     });
     $('asmReverse').addEventListener('click', () => play(-1));
+    if ($('asmPause')) { $('asmPause').addEventListener('click', togglePause); $('asmStop').addEventListener('click', stop); }
     $('asmSlider').addEventListener('input', (e) => { stop(); go(Number(e.target.value)); });
     $('asmCombine').addEventListener('click', () => {
       const r = bridge().combineSelected();

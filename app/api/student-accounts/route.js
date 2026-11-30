@@ -5,6 +5,7 @@
 //
 // POST { action: 'create', courseId }   수업의 계정 없는 학생 전원에게 아이디+비밀번호 발급
 // POST { action: 'reset', studentId }   비밀번호 재발급 (계정이 없으면 새로 발급)
+// POST { action: 'reveal', studentId }  선생님 화면 눈 버튼: 보관해 둔 비밀번호를 돌려준다(보관 전에 만든 계정은 pin: null)
 // POST { action: 'remove_student', studentId } 학생 한 명과 로그인 계정 삭제
 // POST { action: 'remove_course', courseId }  수업 삭제 시 학생 로그인 계정까지 함께 정리
 // 헤더: Authorization: Bearer <선생님 access_token>
@@ -51,6 +52,26 @@ async function schoolCodeOf(sb, courseId, teacherId) {
 function genPin() {
   return String(crypto.randomInt(0, 1000000)).padStart(6, '0')
 }
+// 비밀번호 보관(사용자 2026-12-01): 로그인 계정의 app_metadata.pin_enc 에 AES-256-GCM 으로 암호화해 둔다.
+// 키는 서버에만 있는 SERVICE_ROLE 키에서 뽑고, 계정 id 를 함께 묶어 다른 계정에 옮겨 붙인 값은 열리지 않는다.
+// SERVICE_ROLE 키를 바꾸면 옛 보관 값은 열리지 않는다 → 재설정하면 다시 보관된다.
+const pinKey = () => Buffer.from(crypto.hkdfSync('sha256', process.env.SUPABASE_SERVICE_ROLE_KEY, 'invent-school', 'student-pin', 32))
+function sealPin(userId, pin) {
+  const iv = crypto.randomBytes(12)
+  const c = crypto.createCipheriv('aes-256-gcm', pinKey(), iv)
+  c.setAAD(Buffer.from(userId))
+  const enc = Buffer.concat([c.update(pin, 'utf8'), c.final()])
+  return Buffer.concat([iv, c.getAuthTag(), enc]).toString('base64')
+}
+function openPin(userId, sealed) {
+  try {
+    const b = Buffer.from(sealed, 'base64')
+    const d = crypto.createDecipheriv('aes-256-gcm', pinKey(), b.subarray(0, 12), { authTagLength: 16 })
+    d.setAAD(Buffer.from(userId))
+    d.setAuthTag(b.subarray(12, 28))
+    return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8')
+  } catch { return null }
+}
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
@@ -94,6 +115,9 @@ async function issueAccount(sb, student, code) {
       if (/duplicate|unique/i.test(upErr.message)) continue
       throw new Error(upErr.message)
     }
+    // 계정 id 가 있어야 암호화할 수 있어 만든 뒤에 보관한다. 보관에 실패해도 발급은 유효하다(눈 버튼만 "재설정 필요"로 나온다).
+    const { error: keepErr } = await sb.auth.admin.updateUserById(data.user.id, { app_metadata: { pin_enc: sealPin(data.user.id, pin) } })
+    if (keepErr) console.error('student pin keep failed', keepErr.message)
     return { studentId: student.id, name: student.data?.name || '', number: student.data?.number || '', loginId, pin }
   }
   throw new Error('아이디를 만들지 못했습니다. 다시 시도해주세요.')
@@ -115,11 +139,12 @@ async function resetOne(sb, s, code) {
     return { issued, name: issued.name, note: noteFor(issued.loginId) }
   }
   const pin = genPin()
+  const keep = { pin_enc: sealPin(s.user_id, pin) } // 비밀번호를 바꾸는 같은 요청에 실어 보관 값이 어긋나지 않게 한다
   let loginId = s.login_id
   let changed = false
   if (want && want !== s.login_id) {
     for (const cand of [want, want + 'b', want + 'c']) {
-      const { error: e1 } = await sb.auth.admin.updateUserById(s.user_id, { email: `${cand}@${EMAIL_DOMAIN}`, password: pin, email_confirm: true })
+      const { error: e1 } = await sb.auth.admin.updateUserById(s.user_id, { email: `${cand}@${EMAIL_DOMAIN}`, password: pin, email_confirm: true, app_metadata: keep })
       if (e1) {
         if (/already|registered|exists/i.test(e1.message)) continue
         throw new Error(e1.message)
@@ -136,7 +161,7 @@ async function resetOne(sb, s, code) {
     }
   }
   if (!changed) {
-    const { error } = await sb.auth.admin.updateUserById(s.user_id, { password: pin })
+    const { error } = await sb.auth.admin.updateUserById(s.user_id, { password: pin, app_metadata: keep })
     if (error) throw new Error(error.message)
   }
   return { issued: info(loginId, pin), name: s.data?.name || '', note: noteFor(loginId) }
@@ -199,6 +224,16 @@ export async function POST(request) {
       const issued = results.filter((r) => r.issued).map((r) => r.issued)
       const issues = results.filter((r) => r.note).map((r) => ({ studentId: r.studentId ?? r.issued?.studentId, name: r.name ?? r.issued?.name ?? '', loginId: r.issued?.loginId ?? '', note: r.note }))
       return json({ issued, issues })
+    }
+
+    if (action === 'reveal') {
+      const { data: s } = await sb.from('ivs_students').select('id, course_id, user_id').eq('id', body.studentId).maybeSingle()
+      if (!s || !(await ownedCourse(sb, s.course_id, who.teacherId))) return json({ error: '내 수업의 학생이 아닙니다.' }, 403)
+      if (!s.user_id) return json({ pin: null })
+      const { data, error } = await sb.auth.admin.getUserById(s.user_id)
+      if (error) throw new Error(error.message)
+      const sealed = data?.user?.app_metadata?.pin_enc
+      return json({ pin: sealed ? openPin(s.user_id, sealed) : null })
     }
 
     // 학생 한 명 삭제: 로그인 계정까지 지운다. 출석·작품·과제검사·답변 기록은 DB 의 ON DELETE CASCADE 로 함께 지워진다.
