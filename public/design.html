@@ -121,6 +121,9 @@
   .mission .lesson-done{display:inline-block; margin-left:6px; font-size:11px; font-weight:700; color:#fff; background:#16a34a; border-radius:999px; padding:2px 8px; vertical-align:2px; white-space:nowrap;}
   .mission .lesson-done[hidden]{display:none;}
   .mission summary .lesson-tag{white-space:nowrap;}
+  .mission summary{flex-wrap:wrap; row-gap:4px;}   /* 첫 줄 권·완료, 둘째 줄 차시 이름(사용자 2026-11-30) */
+  .mission summary .lesson-title{order:1; flex-basis:100%;}
+  .mission .lesson-done{margin-left:0;}
   .mission .lesson-sub{font-size:13px; color:var(--blueprint); font-weight:600; margin:0 0 8px;}
   .mission h3{font-size:14px; font-weight:700; color:var(--blueprint); margin:12px 0 4px;}
   .mission .lesson-steps-head{display:flex; align-items:center; justify-content:space-between; gap:8px;}
@@ -201,7 +204,7 @@
   #selectedLabel{font-weight:600; color:var(--ink);}
 
   /* 조립 보기의 부품 창은 작게: 폭 250px, 버튼·글자 축소 (사용자 지시 2026-10-03 "모달이 너무 커") */
-  .selected-controls.asm-compact{width:min(250px, calc(100% - 32px)); padding:10px; border-radius:12px;}
+  .selected-controls.asm-compact{width:min(390px, calc(100% - 32px)); padding:12px; border-radius:12px;}
   .asm-compact .modal-head{margin-bottom:6px;}
   .asm-compact .modal-head p{font-size:13px;}
   .asm-compact #closeSelected{padding:2px 8px; font-size:14px;}
@@ -215,9 +218,22 @@
   .asm-compact .rotate-row button{padding:5px 0; font-size:12px;}
   .asm-compact .axis-row .axis-tag{min-height:30px; font-size:14px;}
   .asm-compact .axis-hint{font-size:9px;}
+  /* 조립 보기: 부품을 고르면 작은 메뉴만 — 홀번호보기·이동하기·돌리기·상세보기 (사용자 지시 2026-11-30) */
+  #asmSelMenu{display:flex; gap:4px; margin:0 0 6px;} #asmSelMenu[hidden]{display:none;}
+  #asmSelMenu button{flex:1; padding:6px 0; font-size:12px; white-space:nowrap;} #asmSelMenu button.on{background:#dbeafe;}
+  #selectedControls:is([data-view="menu"],[data-view="num"],[data-view="move"],[data-view="rotate"]) > :not(:where(.modal-head, #asmSelMenu)){display:none !important;}
+  #selectedControls[data-view="num"] > #asmNumLegend:not([hidden]){display:block !important;}
+  #selectedControls[data-view="move"] > .nudge-step{display:flex !important;}
+  #selectedControls[data-view="move"] > .nudge-grid{display:grid !important;}
+  #selectedControls[data-view="move"] > #nudgeInfo{display:block !important;}
+  #asmResetMove{display:none; width:100%; margin:0 0 8px; padding:6px 0; font-size:12px;}
+  #selectedControls:is([data-view="move"],[data-view="rotate"]) > #asmResetMove{display:block !important;}
+  #selectedControls:is([data-view="move"],[data-view="rotate"]) > #axisBlock{display:block !important;}
+  #selectedControls:is([data-view="move"],[data-view="rotate"]) :is(#movePanel, .rot-hint, .mode-row){display:none !important;}   /* 이동·돌리기는 위 메뉴 단추로 고른다 */
   .nudge-step{display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; margin:0 0 6px;} .nudge-step input{width:72px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:8px; font:inherit; text-align:right;}
   .nudge-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;}
   .nudge-grid button{padding:8px 2px; font-size:12px;}
+  #nudgeInfo{display:none; white-space:pre-line; margin:0 0 8px; font-size:12px; font-weight:700; color:#1e3a8a; font-variant-numeric:tabular-nums;}
   .rotate-row{display:flex; gap:6px; margin-bottom:8px;}
   .rotate-row[hidden]{display:none;}
   .rotate-row button{flex:1;}
@@ -272,6 +288,8 @@
   .required-row.ok .req-count{color:var(--success);}
   .required-row.short .req-count{color:var(--warn);}
   .required-row{flex-wrap:wrap;}
+  /* 단계 설명은 오른쪽(#asmStageNote)에만 보인다 — 왼쪽 목록은 지금 번호의 교재 그림 단추만(사용자 2026-11-30) */
+  #asmOrderList li{display:none !important;} #asmOrderList li:has(> button[aria-current="step"]){display:flex !important;} #asmOrderList li > button[data-step]{display:none !important;}
   .asm-stage-note, #asmNote{white-space:pre-line;} /* 단계 설명 안의 줄바꿈(사용 부품 줄)을 그대로 보여 준다 */
   .required-row .req-diff{flex:0 0 100%; padding-left:14px; font-size:11.5px; font-weight:700; color:var(--warn);}
   .history-panel{background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; box-shadow:var(--shadow); font-size:13px;}
@@ -291,7 +309,14 @@
   #sceneCanvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
   /* 조립 보기 단계 줄: 3D 화면 위에 항상 떠 있어서 스크롤해도 순서가 보인다 */
   /* hidden 속성이 display:flex 에 눌려 조립 보기를 닫아도 바가 남던 문제 */
-  #asmBar[hidden], .asm-stage-bar[hidden]{display:none !important;}
+  #asmBar[hidden], .asm-stage-bar[hidden], #asmAdminRow[hidden], #asmAdminRow3[hidden]{display:none !important;}
+  /* 학생(관리자 줄이 숨은) 조립 보기: 3D 아래 안내·버튼·번호 설명을 붙인다(사용자 2026-11-30) */
+  .layout.asm-screen > .stage:has(> #asmAdminRow[hidden]){gap:6px;}
+  /* 조립도 재생 중: 큐보 스튜디오 3D 위의 칩·버튼을 모두 숨긴다(사용자 2026-11-30) */
+  body.asm-playing .scene-wrap > :is(.scene-title, .view-tools, .side-cards, .rule-bar, .viewcube-wrap, .right-stack){visibility:hidden !important;}
+  body.asm-playing .scene-wrap > :is(.view-tools, .side-cards, .rule-bar, .viewcube-wrap, .right-stack) *{visibility:hidden !important;}
+  /* 학생 조립 보기: 왼쪽 번호 버튼을 3개씩(사용자 2026-11-30) — 조립도가 없어 숨길 때(display:none)는 그대로 숨는다 */
+  .layout.asm-screen:has(#asmAdminRow[hidden]) #asmSteps:not([style*="display: none"]){display:grid !important; grid-template-columns:repeat(3,1fr);}
   /* 설명 패널은 3D 화면(스케치북) 아래에 둔다 — 화면 위에 떠서 부품을 가리지 않게(관리자 지시 2026-10-04) */
   .asm-stage-bar{position:relative; z-index:4; background:var(--panel); border:1px solid var(--panel-border); border-radius:12px; padding:6px 8px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:5px;}
   .asm-stage-note{font-size:12.5px; line-height:1.35; color:var(--ink); margin:0;}
@@ -697,6 +722,13 @@
           <p><span class="drag-handle">⠿</span>선택한 부품: <span id="selectedLabel"></span></p>
           <button id="closeSelected" class="ghost">✕</button>
         </div>
+        <div id="asmSelMenu" hidden>
+          <button type="button" class="ghost" data-sel="num">🔢 홀번호보기</button>
+          <button type="button" class="ghost" data-sel="move">✥ 이동하기</button>
+          <button type="button" class="ghost" data-sel="rotate">⟳ 돌리기</button>
+          <button type="button" class="ghost" data-sel="ungroup" hidden>🔓 그룹 풀기</button>
+          <button type="button" class="ghost" data-sel="detail">📋 상세보기</button>
+        </div>
         <div id="selCoord" hidden style="margin:2px 0 6px; display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:#1e3a8a; font-variant-numeric:tabular-nums;"><span id="selCoordText" style="flex:1"></span><button type="button" id="selCoordCopy" class="ghost" title="이 좌표를 복사해요" style="padding:3px 8px; font-size:12px; white-space:nowrap;">📋 복사</button></div>
         <div id="asmFaceInfo" hidden style="margin:4px 0 8px; font-size:13px; line-height:1.55; color:#374151;"></div>
         <div id="asmNumLegend" hidden style="margin:-2px 0 6px; font-size:12px; font-weight:700;"></div>
@@ -729,6 +761,8 @@
           <button id="mvDown">▼ 높이</button>
           <button id="mvFwd">앞</button>
         </div>
+        <div id="nudgeInfo"></div>
+        <button type="button" id="asmResetMove" class="ghost" onclick="document.getElementById('asmReset').click()" title="움직이거나 돌린 부품을 이 단계의 처음 자리로">↺ 원위치</button>
         <div id="axisBlock">
           <div class="rotate-row axis-row">
             <span class="axis-label">축</span>
@@ -1949,6 +1983,7 @@
   }
   // 움직인 뒤 겹치면 되돌린다. 전부 막히진 않게, 겹치지 않는 축으로만 미끄러지듯 움직인다(x→z→y 순).
   function guardRobotMove(part, prev){
+    if (assemblyListParts.indexOf(part) >= 0) return; // 조립 보기 부품은 끼운 채 겹쳐 있는 게 정상이라 이동도 막지 않는다(돌리기와 같다)
     if (!overlappingPart(part)) return;
     const p = part.body.position;
     const target = { x: p.x, y: p.y, z: p.z };
@@ -2815,7 +2850,7 @@
       partFaceTags.traverse(o => { if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
       partFaceTags = null;
     }
-    if (!selected || selected.isGroup || selected.isMarker || !selected.asmLabel || showPartNumbers) return; // 번호를 켜면 면 이름표는 숨겨 번호가 가려지지 않게 한다
+    if (!selected || selected.isGroup || selected.isMarker || !selected.asmLabel || showPartNumbers || selViewNow() !== 'detail') return; // 번호를 켜면 면 이름표는 숨겨 번호가 가려지지 않게 한다
     const def = defOf(selected);
     const q = selected.body.quaternion;
     const qq = new THREE.Quaternion(q.x, q.y, q.z, q.w);
@@ -2967,7 +3002,7 @@
       });
       axisGizmo = null;
     }
-    if (!selected || selected.isMarker) return;
+    if (!selected || selected.isMarker || selViewNow() === 'menu' || selViewNow() === 'num') return;
     const def = defOf(selected);
     // 화살표 굵기·길이는 골드버그의 큰 부품(250mm) 기준이라 작은 로봇 부품에는 너무 굵었다 — 부품 크기에 비례해 줄인다(큰 부품은 그대로).
     const k = Math.min(1, Math.max(0.3, Math.max(def.w, def.h, def.d) / 120));
@@ -3392,12 +3427,40 @@
   });
   document.getElementById('pinLenInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('pinLenApply').click(); });
 
+  // 조립 보기의 부품 창 보기: menu(메뉴만) · num(홀번호만) · move(이동) · detail(전체). 그 밖의 화면은 항상 전체('')
+  let selView = 'menu';
+  const selViewNow = () => selectedControls.dataset.view || 'detail';
+  const selectedAsmGroup = () => (selected && selected.isGroup && assemblyGroups.find(g => g.on && g.parts === selected.members)) || null;
+  function applySelView(){
+    const demo = !!(window.__ivsAssembly && window.__ivsAssembly.isViewing());
+    selectedControls.dataset.view = demo ? selView : '';
+    const menu = document.getElementById('asmSelMenu');
+    menu.hidden = !demo;
+    menu.querySelector('[data-sel="num"]').hidden = !(selected && !selected.isGroup && !selected.isMarker && selected.asmLabel);
+    menu.querySelectorAll('[data-sel]').forEach(b => b.classList.toggle('on', b.dataset.sel === selView));
+    menu.querySelector('[data-sel="ungroup"]').hidden = !selectedAsmGroup();
+    paintNudgeInfo();
+    if (selected) selectedLabel.textContent = (selected.isGroup ? `${selected.set.label} 전체 · 부품 ${selected.members.length}개` : (selected.asmLabel ? selected.asmLabel : `${PART_DEFS[selected.type].label} · ${MOUNT_LABEL[selected.mount]}`)) + (selViewNow() === 'detail' ? groupTagOf(selected) : '');   // 조립 보기: 상세보기에서만 창고·그룹을 같이 보여 준다
+  }
+  document.getElementById('asmSelMenu').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-sel]');
+    if (!b) return;
+    if (b.dataset.sel === 'ungroup') {   // 오른쪽 창고 카드의 그룹 해제와 같다(다시 묶기도 그 카드에서)
+      const g = selectedAsmGroup(); if (!g) return;
+      g.on = false; select(null); refreshGroupChip(); setStatus('그룹을 풀었어요. 부품을 하나씩 움직일 수 있어요.', 'success'); return;
+    }
+    selView = selView === b.dataset.sel ? 'menu' : b.dataset.sel;   // 같은 단추를 다시 누르면 메뉴만
+    showPartNumbers = selView === 'num'; numFaceKey = null; paintNumBtn();
+    if (selView === 'move' || selView === 'rotate') document.querySelector('#axisBlock [data-mode="' + selView + '"]').click();
+    applySelView(); updateAxisGizmo(); refreshFaceInfo(true);
+  });
+
   function select(p){
     if (p && !p.isGroup && !p.isMarker && assemblyGroups.length && window.__ivsAssembly && window.__ivsAssembly.isViewing()) {
       const grp = assemblyGroups.find(g => g.on && g.parts.includes(p));
       if (grp) p = (selected && selected.isGroup && selected.members === grp.parts) ? selected : makeGroupProxy(grp.parts, grp.name + ' · 부품 ' + grp.parts.length + '개', { id: null, label: grp.name });
     }
-    if (p !== selected) activeAxis = null;
+    if (p !== selected) { activeAxis = null; if (window.__ivsAssembly && window.__ivsAssembly.isViewing()) { selView = 'menu'; showPartNumbers = false; numFaceKey = null; paintNumBtn(); } }
     syncAxisButtons();
     selected = p;
     try { if (typeof window.__ivsOnPartSelect === 'function') window.__ivsOnPartSelect(); } catch (e) { /* 알림 실패는 무시 */ }
@@ -3408,8 +3471,6 @@
     modalBackdrop.hidden = !p || demoMode; // 조립 보기에선 뒷배경을 깔지 않아 부품을 계속 끌 수 있다
     document.getElementById('asmDemoBlock').hidden = !demoMode; // 🔗 결합·움직임 방식·원위치는 이 창 안에
     if (p) {
-      selectedLabel.textContent = p.isGroup ? `${p.set.label} 전체 · 부품 ${p.members.length}개` : (p.asmLabel ? p.asmLabel : `${PART_DEFS[p.type].label} · ${MOUNT_LABEL[p.mount]}`);
-      selectedLabel.textContent += groupTagOf(p);   // 조립 보기: 어느 창고·그룹의 부품인지 같이 보여 준다(관리자 지시 2026-10-05)
       const baseMount = p.mount.startsWith('wall') ? 'wall' : p.mount;
       document.querySelectorAll('#selectedMountSelect .mount-btn').forEach(b => b.classList.toggle('active', b.dataset.mount === baseMount));
       document.getElementById('connectToPanel').hidden = !isConnectorType(p.type);
@@ -3427,6 +3488,7 @@
       goalBtn.hidden = !!p.isGroup || mk || SUBJECT !== 'goldberg'; // 도착 지점은 골드버그에만 있다(로봇·항공엔 없음)
       goalBtn.textContent = p.isGoal ? '✅ 도착 지점 해제하기' : '🏁 도착 지점으로 정하기';
     }
+    applySelView();
     updateSelectionOutline();
     refreshFaceInfo(true);
     updatePanelLabels();
@@ -4271,6 +4333,20 @@
   }
   document.getElementById('posApply').addEventListener('click', applyPosInput);
   posInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') applyPosInput(); });
+  // 이동하기: 처음 자리(옮기기 전)와 거기서 옮긴 양(mm). 사람이 옮긴 것만 더한다(시연 움직임은 세지 않는다).
+  function paintNudgeInfo(){
+    const el = document.getElementById('nudgeInfo');
+    if (!selected || !selected.body) { el.textContent = ''; return; }
+    const p = selected.body.position, m = selected.moved || { x: 0, y: 0, z: 0 }, r1 = (v) => Math.round(v * 10) / 10 || 0;
+    const way = (v, plus, minus) => (r1(v) < 0 ? minus : plus) + ' ' + Math.abs(r1(v));
+    el.textContent = '이동 · ' + way(m.x, '우', '좌') + ' · ' + way(m.y, '위', '아래') + ' · ' + way(m.z, '앞', '뒤') + ' (mm)\n'
+      + '기준(처음 자리) · x ' + r1(p.x - m.x) + '  y ' + r1(p.y - m.y) + '  z ' + r1(p.z - m.z);
+  }
+  function noteMoved(part, prev){
+    const p = part.body.position, m = part.moved || (part.moved = { x: 0, y: 0, z: 0 });
+    m.x += p.x - prev.x; m.y += p.y - prev.y; m.z += p.z - prev.z;
+    paintNudgeInfo();
+  }
   function nudge(dx, dy, dz){
     if (!selected) return;
     unjoin(selected);
@@ -4282,6 +4358,7 @@
     let nz = Math.min(Math.max(p.z + dz, -ROOM_HALF + 8), ROOM_HALF - 8);
     selected.body.position.set(nx, ny, nz);
     guardRobotMove(selected, prev);
+    noteMoved(selected, prev);
   }
   // 이동량(mm): 입력칸에 쓴 값만큼 좌·우·높이·앞·뒤 버튼이 움직인다(사용자 지시 2026-10-12 "미세하게 움직이고 싶을 때 숫자를 입력하고 방향을 선택"). 비었거나 0 이하면 기본 20.
   const nudgeStepEl = document.getElementById('nudgeStep');
@@ -4599,6 +4676,7 @@
       fit(z, p.z, -ROOM_HALF + 8, ROOM_HALF - 8)
     );
     guardRobotMove(selected, prev);
+    noteMoved(selected, prev);
   }
 
   // ----- 조립 보기 시연: 선생님이 부품을 눌러서 끌어 보여 준다(저장 안 됨) -----
@@ -4641,6 +4719,15 @@
       const prev = { x: p0.x, y: p0.y, z: p0.z };
       const hit = new THREE.Vector3();
       const g = 2.5;
+      if (dragAxis) {
+        const t = axisParam(e, dragAxis.P0, dragAxis.a);
+        if (t === null) return;
+        const d = Math.round(t - dragAxis.t0), P0 = dragAxis.P0, a = dragAxis.a;
+        moveSelectedTo(P0.x + a.x * d, P0.y + a.y * d, P0.z + a.z * d);
+        const s0 = { x: p0.x, y: p0.y, z: p0.z };
+        demoSnapToTarget(selected); noteMoved(selected, s0);
+        return;
+      }
       {
         const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -p0.y);
         if (!raycaster.ray.intersectPlane(plane, hit)) return;
@@ -4648,6 +4735,7 @@
       }
       guardRobotMove(selected, prev);
       demoSnapToTarget(selected);
+      noteMoved(selected, prev);
       return;
     }
     if (dragRotateState) {
@@ -4944,7 +5032,14 @@
       const hits = raycaster.intersectObjects(parts.map(p => p.mesh), true);
       let o = hits.length ? hits[0].object : null;
       while (o && !o.userData.partRef) o = o.parent;
-      if (o) { select(o.userData.partRef); draggingPart = true; return; } // 눌러서 바로 끌 수 있게
+      if (o) { // 눌러서 바로 끌 수 있게
+        select(o.userData.partRef); draggingPart = true;
+        if (activeAxis && axisMode === 'move') { // 축을 골랐으면 그 축으로만 끈다(Y 면 위·아래)
+          const P0 = new THREE.Vector3().copy(selected.body.position), a = AXIS_DIR[activeAxis], t0 = axisParam(e, P0, a);
+          if (t0 !== null) dragAxis = { P0, a, t0 };
+        }
+        return;
+      }
     }
     if (selected && !playing && !panning) {   // "✋ 이동" 중에는 부품 위를 끌어도 부품만 떼어 옮기지 않고 지금 모습 그대로 화면 자리만 옮긴다(사용자 2026-11-30)
       raycaster.setFromCamera(ndcFromEvent(e), camera);
@@ -5429,8 +5524,27 @@
   }
   function projectKey(){ return JSON.stringify(project.data.parts) + '|' + project.data.name; }
 
-  db.auth.onAuthStateChange((event, session) => { if (mode === 'student') accessToken = session ? session.access_token : null; });
-  tdb.auth.onAuthStateChange((event, session) => { if (mode === 'teacher') accessToken = session ? session.access_token : null; });
+  // 로그인 라이브러리는 저장된 로그인을 잠깐 못 읽어도 빈 값(INITIAL_SESSION, null)을 보낸다 — 그때 열쇠를 지우면 로그인돼 있는데 깨진 화면이 된다. 실제 로그아웃(SIGNED_OUT)일 때만 지운다.
+  db.auth.onAuthStateChange((event, session) => { if (mode === 'student' && (session || event === 'SIGNED_OUT')) accessToken = session ? session.access_token : null; });
+  tdb.auth.onAuthStateChange((event, session) => { if (mode === 'teacher' && (session || event === 'SIGNED_OUT')) accessToken = session ? session.access_token : null; });
+
+  // 로그인 정보가 사라지면 3D 대신 단순 그림이 보이는 깨진 화면이 된다 — 그런 화면은 두지 않는다(사용자 지시 2026-11-30):
+  // 저장된 로그인이 있으면 화면을 한 번 새로 불러오고, 없으면(또는 방금 새로 불러왔는데도 그대로면) 로그인 화면을 띄운다.
+  let loginLostBusy = false;
+  async function guardLostLogin(){
+    if (mode !== 'teacher' || accessToken || loginLostBusy) return;
+    loginLostBusy = true;
+    try {
+      const { data: { session } } = await tdb.auth.getSession();
+      if (mode !== 'teacher' || accessToken) return;
+      const last = Number(sessionStorage.getItem('ivsLoginReload') || 0);
+      if (session && Date.now() - last > 60000) { sessionStorage.setItem('ivsLoginReload', String(Date.now())); location.reload(); return; }
+      mode = 'student';
+      startOverlay.hidden = false;
+      showLoginStep('로그인이 풀렸어요. 아래 [선생님 화면으로] 에서 다시 로그인해 주세요.');
+    } finally { loginLostBusy = false; }
+  }
+  setInterval(guardLostLogin, 1000);
 
   // 화면을 닫는 중에도 보낼 수 있도록 fetch keepalive PATCH 한 가지 경로만 쓴다
   // 저장 요청이 겹쳐도 한 번에 하나씩 (새 설계가 두 번 만들어지는 것을 막는다)
@@ -6798,7 +6912,8 @@
   // ----- 로그인 화면 -----
   function showLoginStep(message){
     startBody.innerHTML = `
-      <h2>골드버그 설계</h2>
+      <button class="ghost" type="button" onclick="location.href='/'" style="margin-bottom:14px; width:100%;">🏠 메인으로</button>
+      <h2>발명융합과학교실</h2>
       <p class="note">선생님이 알려준 아이디와 비밀번호로 로그인하세요.</p>
       <form id="loginForm">
         <label for="loginId">아이디</label>
@@ -6807,10 +6922,14 @@
         <input id="loginPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" required>
         <button id="loginBtn" class="primary" type="submit" style="margin-top:14px; width:100%;">로그인</button>
       </form>
-      <button id="qrPickBtn" class="ghost" type="button" style="margin-top:10px; width:100%;">📷 내 QR 사진으로 로그인</button>
+      <button id="qrPickBtn" class="ghost" type="button" style="margin-top:10px; width:100%;">📷 QR로 로그인</button>
+      <div id="qrChoice" hidden>
+        <button id="qrCamBtn" class="ghost" type="button" style="margin-top:8px; width:100%;">📸 카메라로 찍기</button>
+        <button id="qrAlbumBtn" class="ghost" type="button" style="margin-top:8px; width:100%;">🖼 갤러리에서 선택</button>
+      </div>
+      <input id="qrCamFile" type="file" accept="image/*" capture="environment" hidden>
       <input id="qrPickFile" type="file" accept="image/*" hidden>
-      <p class="${message ? 'note' : 'err'}" id="loginMsg" ${message ? '' : 'hidden'} style="margin-top:12px;">${esc(message || '')}</p>
-      <p class="note" style="margin-top:16px;"><a href="index.html">선생님 화면으로</a></p>`;
+      <p class="${message ? 'note' : 'err'}" id="loginMsg" ${message ? '' : 'hidden'} style="margin-top:12px;">${esc(message || '')}</p>`;
     const form = document.getElementById('loginForm');
     const msgEl = document.getElementById('loginMsg');
     form.addEventListener('submit', async (e) => {
@@ -6841,9 +6960,13 @@
     // 폰에 보관한 내 QR 사진(또는 지금 카메라로 찍은 사진)에서 QR 을 읽어 아이디·비밀번호를 채우고 로그인한다.
     const pickBtn = document.getElementById('qrPickBtn');
     const pickFile = document.getElementById('qrPickFile');
-    pickBtn.addEventListener('click', () => { pickFile.value = ''; pickFile.click(); });
-    pickFile.addEventListener('change', async () => {
-      const file = pickFile.files && pickFile.files[0];
+    const camFile = document.getElementById('qrCamFile');
+    const choice = document.getElementById('qrChoice');
+    pickBtn.addEventListener('click', () => { choice.hidden = !choice.hidden; });
+    document.getElementById('qrCamBtn').addEventListener('click', () => { camFile.value = ''; camFile.click(); });
+    document.getElementById('qrAlbumBtn').addEventListener('click', () => { pickFile.value = ''; pickFile.click(); });
+    const readQr = async (e) => {
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
       msgEl.hidden = false; msgEl.className = 'note'; msgEl.textContent = 'QR을 읽는 중이에요...';
       try {
@@ -6864,7 +6987,9 @@
         msgEl.className = 'err';
         msgEl.textContent = '내 QR 코드를 읽지 못했어요. QR이 잘 보이게 다시 찍거나, 아이디와 비밀번호를 넣어주세요.';
       }
-    });
+    };
+    camFile.addEventListener('change', readQr);
+    pickFile.addEventListener('change', readQr);
     const idInput = document.getElementById('loginId');
     if (idInput) idInput.focus();
   }

@@ -1540,6 +1540,7 @@
 
   function stop() {
     clearInterval(timer); clearTimeout(timer); timer = null; timerDir = 0;
+    document.body.classList.remove('asm-playing');
     $('asmPlay').textContent = '▶ 재생';
     $('asmReverse').textContent = '◀ 역재생';
     if ($('asmPlayOne')) $('asmPlayOne').textContent = '▶ 이 번호만 재생';
@@ -1580,6 +1581,7 @@
     if (dir > 0 && step === 0) step = 1; // 빈 판에서 바로 첫 단계 화살표부터
     render();
     timerDir = dir;
+    document.body.classList.add('asm-playing'); // 재생 중에는 3D 화면 위 칩·버튼을 숨긴다(stop 에서 되돌림)
     if (b && b.guideDots) b.guideDots(false); // 재생 중에는 화살표만(초록 점 숨김)
     if (dir > 0) {
       if (playOnly) $('asmPlayOne').textContent = '⏸ 멈춤'; else $('asmPlay').textContent = '⏸ 멈춤';
@@ -1855,7 +1857,9 @@
         rd.id = 'asmCamRead'; rd.style.cssText = 'font-size:11px; color:#6b7280; margin:3px 2px 0; line-height:1.3;';
         bar.appendChild(rd);
         let last = '';
+        rd.hidden = true;
         setInterval(() => {
+          rd.hidden = !isAdm(); if (rd.hidden) return;   // 카메라 정보 줄은 관리자만(사용자 2026-11-30)
           if (!viewing) return;
           const b3 = bridge(); if (!b3 || !b3.camState || !b3.camDistance) return;
           const c = b3.camState(), d = b3.camDistance();

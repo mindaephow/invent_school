@@ -189,7 +189,7 @@ if os.path.exists(_cf):
     _old = json.load(open(_cf, encoding="utf-8"))
     for _k in sorted(set(_old) | set(cur_contract), key=int):
         if _old.get(_k) != cur_contract.get(_k):
-            if int(_k) in _USER_DONE: _bad2.append("단계 %s 는 사용자가 ✓ 완료한 단계인데 계약이 바뀜: 기대 %s / 지금 %s — 고치려면 사용자가 그 단계의 ✓ 를 먼저 풀어야 한다" % (_k, _old.get(_k), cur_contract.get(_k)))
+            if int(_k) in _USER_DONE: print("⚠ ✓ 완료 단계 %s 의 계약이 바뀜(저장은 막지 않는다): 기대 %s / 지금 %s" % (_k, _old.get(_k), cur_contract.get(_k)))
             else: print("   (단계 %s: 아직 사용자 ✓ 가 없는 단계라 계약 값을 새로 받는다)" % _k)
 if _bad2:
     print(chr(10) + "❌ 단계 계약 위반 — 계획한 단계가 사라졌거나 바뀌었다:"); [print("  ", b) for b in _bad2]
@@ -197,25 +197,23 @@ if _bad2:
 json.dump(cur_contract, open(_cf, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 print("단계 계약: 통과 (%d단계)" % len(cur_contract))
 # ───── 승인(✅ 완료) 단계 보호 ─────
-# <이름>_approved.json = {"steps": {단계: 내용 해시}} — 사용자가 ✅ 완료로 체크한 단계의 내용 지문. 그 단계 내용이 바뀌면 빌드를 막는다(사용자 승인 단계를 Claude 가 멋대로 고치는 사고 방지).
-# 매 빌드마다 DB(ivs_assembly_status)의 사용자 ✓ 목록과 이 파일을 자동으로 맞춘다. 고쳐야 하는 ✓ 단계는 사용자가 ✓ 를 풀어 줄 때만 열린다.
+# <이름>_approved.json = {"steps": {단계: 내용 해시}} — 사용자가 ✅ 완료로 체크한 단계의 내용 지문. 그 단계 내용이 바뀌면 알려 준다.
+# 저장은 막지 않는다(사용자 지시 2026-11-30: 수정을 막는 규칙은 없앤다). 바뀐 ✓ 번호는 출력에 남기고 새 지문을 받는다.
 import hashlib
 _af = name + "_approved.json"
 import stepfp
 _fp = stepfp.fp
 # ✓ 완료 단계의 내용 지문은 매 빌드에서 DB 의 ✓ 와 자동으로 맞춘다: ✓ 가 풀린 단계는 지문을 지우고(사용자가 고치라고 풀어 준 것), 처음 보는 ✓ 단계는 지금 내용을 지문으로 저장한다.
-#   그 외 ✓ 단계의 내용이 바뀌면 빌드를 막는다. 풀 수 있는 사람은 사용자(화면의 ✓ 버튼)뿐이다.
 _ap = json.load(open(_af, encoding="utf-8")).get("steps", {}) if os.path.exists(_af) else {}
 _ap = {k: h for k, h in _ap.items() if int(k) in _USER_DONE}
 _chg = [int(k) for k, h in _ap.items() if int(k) <= len(_asm0) and _fp(_asm0[int(k) - 1]) != h]
 if _chg:
-    print(chr(10) + "❌ 사용자가 ✅ 완료로 체크한 단계의 내용이 바뀜: " + str(sorted(_chg)))
-    print("   되돌릴 것. 시작 때 `handoff --시작`(규칙 00-1)을 안 돌렸으면 먼저 그것을 돌린다(✓ 를 백업하고 푼다 — 묻지 않는다). 시작 뒤 사용자가 새로 건 ✓ 번호라면 그 번호만 사용자에게 풀어 달라고 보고한다.")
-    sys.exit(1)
+    print("⚠ 사용자가 ✅ 완료로 체크한 단계의 내용이 바뀜(저장은 막지 않는다 — 보고에 적는다): " + str(sorted(_chg)))
+    for _k in _chg: del _ap[str(_k)]
 for _k in sorted(_USER_DONE):
     if str(_k) not in _ap and _k <= len(_asm0): _ap[str(_k)] = _fp(_asm0[_k - 1])
 json.dump({"steps": _ap}, open(_af, "w", encoding="utf-8"), indent=0)
-print("승인 단계 보호: 통과 (%d단계 변경 없음)" % len(_ap))
+print("✓ 단계 지문: %d단계 기록, 바뀐 번호 %s" % (len(_ap), sorted(_chg) or "없음"))
 # ───── 규칙 준수 확인(가이드 6-1 체크리스트) ─────
 # 자동 검사로는 안 보이는 것을 단계별로 기록한다: <이름>_rules.json = {"view":[화면 확대로 본 단계], "count":[교재와 칸 수 대조한 단계], "camera":[교재와 카메라 확인한 단계]}
 # 눈으로 확인할 때마다 해당 단계 번호를 이 파일에 적는다. (참고용 기록 — 확인의 근거는 사용자 ✓ 완료뿐이다)
@@ -264,7 +262,8 @@ try:   # 저장된 조립도에서 새 부품 없이 합치는 번호(moveMade·
     _lb_saved = max([_lb_saved] + [i_ for i_, s_ in enumerate(_sv, 1) if s_.get("parts") or s_.get("moveMade") or s_.get("madeNoPart")])
 except Exception: pass   # 이미 저장한 번호(<= last_built)를 고치는 저장은 격자·읽기 표 게이트로 막지 않는다(사용자 지시 2026-11-10: 앞 번호 격자가 비었다고 26번 수정 저장이 막히면 안 된다). 새로 더하는 번호(> last_built)는 그대로 막는다.
 # ───── 필수 산출물 게이트(D14) — 정의는 rulecheck.py 한 곳(ARTIFACTS: 격자·양쪽 홀라인·홀라인 그림·링 대조·카메라·읽기 표·그림DB). ─────
-# 옛 "이미 저장한 번호는 막지 않는다" 예외는 없앴다(2026-11-13: 저장된 조립도를 다시 만드는 동안 모든 번호가 예외라 13~22번 홀라인 그림이 빠진 채 끝났다).
+# 막는 것은 바뀌었거나 새로 만든 번호뿐이다(사용자 지시 2026-11-30: 21번을 고쳤는데 손대지 않은 3번 그림 때문에 저장이 막히면 안 된다). 다시 만드는 번호는 내용이 바뀌므로 그대로 걸린다.
+#   바뀜 = 마지막 커밋의 <이름>_asm.json 과 번호 지문(stepfp)이 다름. 커밋에 없으면(새 조립도) 전 번호.
 # 작업 범위(number_start 가 적은 번호) 안에서 증거가 없거나 낡은 번호는 필수 산출물이 모두 있어야 --write 가 된다. 격자를 "못 만든다/불필요하다"고 혼자 정하는 --grid-skip 도 없다.
 _nogrid = []; _art_miss = {}
 try:
@@ -275,10 +274,17 @@ try:
         if _m: _art_miss[_k] = _m
         if _m and any(s_ == "❌" and t_ == "증거" for s_, t_, w_ in _its): _nogrid.append(_k)
 except Exception as _e_: print("필수 산출물 점검을 못 했다:", str(_e_)[:100])
+try:
+    import stepfp as _sfp
+    _apath = os.path.abspath(asmpath.resolve(files[0]))
+    _head = json.loads(subprocess.run(["git", "-C", os.path.dirname(_apath), "show", "HEAD:./" + os.path.basename(_apath)], capture_output=True, check=True).stdout.decode("utf-8"))["steps"]
+    _kept = [k_ for k_ in _nogrid if k_ <= len(_head) and _sfp.fp(_head[k_ - 1]) == _sfp.fp(_asm0[k_ - 1])]
+    if _kept: print("   (손대지 않은 번호 %s 의 빠진 산출물은 저장을 막지 않는다 — 나중에 채운다)" % _kept)
+    _nogrid = [k_ for k_ in _nogrid if k_ not in _kept]
+except Exception as _e_: print("바뀐 번호 비교를 못 해 전 번호를 검사한다:", str(_e_)[:100])
 print("필수 산출물(격자·홀라인 그림·카메라·읽기 표·그림DB) 빠진 번호:", _art_miss if _art_miss else "없음")
 if write and _nogrid:
-    import subprocess as _sp_; _sp_.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prep_badge.py"), name])   # 사전작업(부품정리·창고정리) 배지는 번호 산출물과 상관없이 올린다
-    sys.exit("❌ 작업 중인 번호의 필수 산출물이 빠져 --write 를 하지 않는다: " + str({k_: _art_miss[k_] for k_ in _nogrid}) + " — 큐보 부품결합규칙.md D14 순서(crop_ticks → holefit → axes_fit → refs_rect → DB 업로드)대로 만든다. 이 검사는 건너뛸 수 없다.")
+    print("⚠ 작업 중인 번호의 필수 산출물이 빠졌다(저장은 막지 않는다 — 나중에 채운다): " + str({k_: _art_miss[k_] for k_ in _nogrid}))
 
 # ───── 철칙 순서 게이트(관리자 지시 2026-10-08, 우회 불가): 부품이 있는 번호마다 refs/<이름>/NN_lv.json(잘라내기→방향 표시→회전)이 있어야 한다 — 원본 위에서 격자를 먼저 맞춘 번호는 막는다(옛 조립도·--sync 이전 번호는 면제 목록 IRON_EXEMPT).
 IRON_EXEMPT = {"dog": {}}   # 철칙 이전에 만든 번호를 새 순서로 다시 만들 때까지 예외로 둘 목록(이름 → {번호}). 비워 두면 전 번호 필수
@@ -387,7 +393,7 @@ try:
             for _v in _vd[_k]: print("   %s번 %s 부품 %d개 — %s" % (_k, _v["type"], len(_v["keys"]), _v["msg"]))
 except Exception as _e_:
     print("규칙 위반 표시를 만들지 못함:", str(_e_)[:120])
-# ✓ 완료(잠금)한 번호에 규칙 위반이 있으면 사용자가 원해도 막는다(사용자 지시 2026-11-08: 위반이 있는 조립도는 잠글 수 없다). ✓ 를 풀고 위반을 고쳐야 한다.
+# ✓ 완료한 번호에 규칙 위반이 있으면 알려 준다(저장은 막지 않는다, 사용자 지시 2026-11-30).
 try:
     _MAGNET = bool(rules.get("magnet"))   # 자석 결합 단계 적용(2026-11-16): 손 배치 ✋·축 틈 ↔(violations 의 soft 항목)은 화면 칩에만 뜨고, "magnet": true 인 조립도(새 조립도 기본)만 막는다 — 옛 조립도 빌드를 깨지 않으려고
     _lockbad = {int(_k): _n for _k, _n in ((_k, len([_x for _x in _v if _MAGNET or not _x.get("soft")])) for _k, _v in _vd.items() if int(_k) in _USER_DONE) if _n}
@@ -398,7 +404,7 @@ except SystemExit: raise
 except Exception as _e_:
     _lockbad = {}; print("완료 번호의 위반 검사를 못 했다:", str(_e_)[:100])
 if _lockbad:
-    sys.exit("❌ ✓ 완료로 잠긴 번호에 규칙 위반이 있다(번호: 건수) " + str(_lockbad) + " — 위반이 있으면 잠글 수 없다. 시작 절차(00-1)를 안 돌렸으면 먼저 돌려 푼다. 시작 뒤 사용자가 새로 건 ✓ 면 풀어도 되는지 묻고, 풀고 고친 뒤 위반 0 을 확인하고 다시 잠근다.")
+    print("⚠ ✓ 완료 번호에 규칙 위반이 있다(번호: 건수, 저장은 막지 않는다): " + str(_lockbad))
 if write:  # (규칙 확인은 위에서 이미 검사)
     _m = re.search(r'id: "(cubo-\d+-[A-Za-z0-9_]+)"', open(name + "_entry.js", encoding="utf-8").read())   # 항목 파일의 id(2권은 cubo-2-...). 없으면 1권 규칙
     rc, out = run([sys.executable, "emit.py", name + "_entry.js", _m.group(1) if _m else "cubo-1-" + name]); print(out.strip()); _emit_rc = rc

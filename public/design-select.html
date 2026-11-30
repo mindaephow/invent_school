@@ -108,7 +108,9 @@
     <div id="viewPickGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
       <a id="goDesign" class="subject-card" style="text-align:center;"><span class="icon">📐</span><span class="title">설계도</span></a>
       <a id="goAssembly" class="subject-card" style="text-align:center;"><span class="icon">🧩</span><span class="title">조립도</span></a>
-      <a id="goCompare" class="subject-card" href="kit-compare.html" style="text-align:center;display:none;grid-column:1 / -1;"><span class="icon">⚖️</span><span class="title">교구비교</span></a>
+      <a id="goCompare" class="subject-card" href="kit-compare.html" style="text-align:center;display:none;"><span class="icon">⚖️</span><span class="title">교구비교</span></a>
+      <a id="goTheory" class="subject-card" href="robot-theory.html" style="text-align:center;display:none;"><span class="icon">💡</span><span class="title">로봇이론</span></a>
+      <a id="goFaq" class="subject-card" href="robot-theory.html?faq" style="text-align:center;display:none;"><span class="icon">❓</span><span class="title">FAQ</span></a>
     </div>
     <button id="viewPickClose" type="button" style="margin-top:14px;width:100%;padding:10px;border:0;background:none;color:#64748b;cursor:pointer;font-size:14px;">취소</button>
   </div>
@@ -124,7 +126,7 @@
       document.getElementById('viewPickTitle').textContent = card.querySelector('.title').textContent;
       document.getElementById('goDesign').href = base + '&view=design';
       document.getElementById('goAssembly').href = base + '&view=assembly';
-      document.getElementById('goCompare').style.display = base.indexOf('subject=robot') >= 0 ? 'flex' : 'none';   // 교구비교는 로봇만
+      ['goCompare', 'goTheory', 'goFaq'].forEach((id) => { document.getElementById(id).style.display = base.indexOf('subject=robot') >= 0 ? 'flex' : 'none'; });   // 교구비교·로봇이론·FAQ 는 로봇만
       pick.style.display = 'flex';
     });
   });

@@ -1,0 +1,791 @@
+<!doctype html>
+<!--
+  로봇이론 — 만든 의도 (사용자 지시 2026-11-30)
+  · 각 교재의 이론 부분을 모아 중복을 합친 뒤 HTML PPT 로 보여 준다.
+  · 관리자에게는 어느 교구·어느 권의 몇 차시 내용이 PPT 에 들어갔는지 보여 줘 빠진 것을 알 수 있게 한다.
+  · 초등학생 수준의 쉬운 말로, 특정 교구(예: 큐보)에 국한하지 않고 누구에게나 통하게 설명한다(사용자 지시 2026-11-30). 교구에만 해당하는 이론은 따로 분류해(KIT_TOPICS) 교구·권 탭과 검색으로 본다.
+  · 문장은 교재를 옮겨 적지 않고 간추려 다시 썼고, 교재의 사진·그림은 넣지 않는다.
+  · 설명이 부족한 이론은 교재에 없는 내용도 보충하고(그 장은 관리자에게 표시), 이론 하나를 여러 장으로 나눈다. 목차는 이론마다 시작 번호를 보여 준다(사용자 지시 2026-11-30).
+  · 교재를 더 넣을 때: 아래 HOWTO(관리자 반영표의 “앞으로 하는 방법”) 순서를 따른다. 내용은 TOPICS, 차시는 BOOK_LIST(robot-theory-books.js).
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇이론 — 발명융합과학교실</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+  :root{ color-scheme:light dark; --bg:#F3F5F9; --surface:#FFFFFF; --border:#E1E5EE; --ink:#1E2433; --ink-soft:#5B6478; --accent:#3452C7; --accent-soft:#E3E8FB; --accent-ink:#FFFFFF; --warm:#F28C28; --shadow:0 8px 24px rgba(30,36,51,0.08); }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){ --bg:#121722; --surface:#1A2130; --border:#2A3244; --ink:#E9ECF4; --ink-soft:#9AA3BC; --accent:#7D93FF; --accent-soft:#212B4A; --accent-ink:#0E1220; --shadow:0 8px 24px rgba(0,0,0,0.45); }
+  }
+  :root[data-theme="light"]{ color-scheme:only light; }
+  :root[data-theme="dark"]{ color-scheme:dark; --bg:#121722; --surface:#1A2130; --border:#2A3244; --ink:#E9ECF4; --ink-soft:#9AA3BC; --accent:#7D93FF; --accent-soft:#212B4A; --accent-ink:#0E1220; --shadow:0 8px 24px rgba(0,0,0,0.45); }
+  *{box-sizing:border-box;}
+  body{ background:var(--bg); color:var(--ink); margin:0; font-family:'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; word-break:keep-all; letter-spacing:-0.01em; }
+  button{font:inherit; cursor:pointer;}
+  .bar{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px 16px;}
+  .bar a{font-size:13px; color:var(--ink-soft); text-decoration:none; margin-right:auto;}
+  .bar button, .nav button{border:1px solid var(--border); background:var(--surface); color:var(--ink); border-radius:10px; padding:7px 14px; font-size:14px; font-weight:600;}
+  .bar button.on{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+  body:not(.is-admin) .adminonly{display:none !important;}
+  .tabs{display:flex; flex-wrap:wrap; align-items:center; gap:8px; max-width:1360px; margin:0 auto; padding:0 16px 10px;}
+  .tabs #kits{display:flex; flex-wrap:wrap; align-items:center; gap:6px;} .tabs .sep{color:var(--ink-soft);}
+  .tabs button{border:1px solid var(--border); background:var(--surface); color:var(--ink); border-radius:999px; padding:6px 14px; font-size:14px; font-weight:600;}
+  .tabs button.on{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+  .tabs button:disabled{opacity:.4; cursor:default;}
+  body.faq .nav{display:none;}
+  #kitsel{font:inherit; font-size:16px; font-weight:700; padding:7px 14px; border-radius:999px; border:2px solid var(--accent); background:var(--surface); color:var(--ink); cursor:pointer;}
+  .pagetitle{max-width:1360px; margin:0 auto; padding:0 16px 10px; font-size:26px; line-height:1.3;}
+  #tocbtn{writing-mode:vertical-rl; position:sticky; top:8px; align-self:flex-start; flex:none; font:inherit; font-size:13px; font-weight:700; padding:12px 6px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--ink-soft); cursor:pointer;}
+  @media (max-width:760px){ body.toc-on #tocbtn{position:fixed; left:min(280px,80vw); top:8px; z-index:11;} }
+  .tabs input{margin-left:auto; flex:0 1 260px; min-width:160px; font:inherit; font-size:14px; padding:7px 12px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--ink);}
+  .deck{max-width:1360px; margin:0 auto; padding:0 16px 16px; display:flex; gap:14px; align-items:flex-start;}
+  #show, #cover{flex:1; min-width:0;}
+  .slide{background:var(--surface); border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); min-height:calc(100dvh - 200px); padding:clamp(18px,4vw,48px); display:flex; flex-direction:column; gap:18px; font-size:clamp(15px,1.9vw,21px); line-height:1.6;}
+  .slide .part{font-size:.75em; font-weight:700; color:var(--accent);}
+  .slide h1{margin:0; font-size:clamp(26px,4.2vw,44px); line-height:1.25; text-wrap:balance;}
+  .slide h2{margin:-10px 0 0; font-size:1.15em;} .slide h2 small{font-size:.7em; font-weight:600; color:var(--ink-soft); margin-left:.4em;}
+  .slide .dense table{font-size:.72em; line-height:1.35;} .slide .dense th, .slide .dense td{padding:.12em .7em;}
+  .slide .dense .cards{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));} .slide .dense .ic{font-size:1.4em;}
+  .chips{display:grid; grid-template-columns:repeat(auto-fit,minmax(66px,1fr)); gap:8px;}
+  .chip{border:1px solid #777; border-radius:12px; padding:6px 4px; text-align:center; font-size:.75em; font-weight:700;} .chip b{display:block; font-size:2.2em; line-height:1.2;}
+  .card figure svg{width:100%;} .card details b{display:inline;}
+  .sum{text-align:center; font-size:1.25em;} .sum b{color:var(--accent);} .sum small{font-size:.65em; color:var(--ink-soft);}
+  .keys{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; text-align:center;}
+  .keys svg{width:100%; max-width:120px; margin:0 auto;}
+  .keys .card b{display:inline; font-size:inherit;}
+  @media (max-width:760px){ .keys{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  .checks{display:grid; gap:10px;}
+  .checks label{display:flex; gap:14px; align-items:center; border:2px solid #8884; border-radius:14px; padding:12px 16px; cursor:pointer;}
+  .find{display:flex; flex-direction:column; gap:10px; margin:.6em 0;} .find button{display:flex; justify-content:space-between; align-items:center; gap:12px; font:inherit; text-align:left; border:2px solid #8884; border-radius:14px; padding:12px 16px; cursor:pointer; background:var(--bg); color:var(--ink);}
+  .find .partpic{width:130px; height:72px; object-fit:contain; flex:none; background:#fff; border-radius:8px; padding:4px;}
+  figure > .partpic{max-width:100%; max-height:220px; background:#fff; border-radius:12px; padding:8px;}
+  .frame{display:grid; grid-template-columns:2em 1fr; margin:0 auto; max-width:100%;} .frame .cols{grid-column:2; display:flex;} .frame .rows{display:flex; flex-direction:column;} .frame .cols b, .frame .rows b{flex:1; display:flex; align-items:center; justify-content:center; font-size:.8em;} .frame .partpic{width:100%; display:block;}
+  .findnav button{font:inherit; font-size:.85em; border:2px solid var(--border); border-radius:10px; padding:.3em .9em; cursor:pointer; background:var(--bg); color:var(--ink);}
+  .trail{font-size:.75em; color:var(--ink-soft);} .answer{font-size:1.6em; text-align:center; border:3px solid #2E9E44; border-radius:16px; padding:.5em;}
+  .blink2{animation:blink2 2.4s step-end infinite;}   /* 두 번 깜빡이고 쉰다 */
+  @keyframes blink2{0%{fill:#F06CA8} 12%{fill:#D5D8DD} 25%{fill:#F06CA8} 37%,100%{fill:#D5D8DD}}
+  .checks input{width:26px; height:26px; flex:none; accent-color:#2E9E44;}
+  .checks label:has(:checked){border-color:#2E9E44; background:#2E9E4418;}
+  .slide summary{cursor:pointer; color:var(--accent); font-weight:700;}
+  .slide ul{margin:0; padding-left:1.2em;} .slide li{margin:.15em 0;}
+  .lead{margin:0; padding:.7em 1em; border-left:6px solid var(--warm); background:var(--accent-soft); border-radius:8px;}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px;}
+  .card{border:1px solid var(--border); border-radius:14px; padding:12px 16px; background:var(--bg);}
+  .card b{display:block; color:var(--accent); margin-bottom:2px;}
+  .card .ic{font-size:1.9em; line-height:1.2;}
+  .flow{display:flex; flex-wrap:wrap; align-items:stretch; justify-content:center; gap:8px;}
+  .flow .card{flex:1 1 160px; text-align:center;} .flow i{align-self:center; font-style:normal; font-size:1.5em; color:var(--warm);}
+  .tw{overflow-x:auto;}
+  table{border-collapse:collapse; width:100%; font-size:.9em;}
+  th,td{border:1px solid var(--border); padding:.35em .7em; text-align:left; vertical-align:top;}
+  th{background:var(--accent-soft);}
+  figure{margin:0; text-align:center;} figure svg{max-width:100%; height:auto;} figcaption{font-size:.75em; color:var(--ink-soft);}
+  svg text{fill:var(--ink); font-size:15px; font-weight:700;} svg .l{stroke:var(--ink); stroke-width:3; fill:none;} svg .box{fill:var(--accent-soft); stroke:var(--accent); stroke-width:2;}
+  .src{margin-top:auto; font-size:.65em; color:var(--ink-soft); border-top:1px dashed var(--accent); padding-top:8px;}
+  .nav{display:flex; align-items:center; justify-content:center; gap:14px; padding:12px 0 0;}
+  .nav span{min-width:76px; text-align:center; font-variant-numeric:tabular-nums;}
+  .nav button:disabled{opacity:.35; cursor:default;}
+  .toc{display:flex; flex-direction:column; gap:6px;}
+  .toc button{text-align:left; border:1px solid var(--border); background:var(--bg); color:var(--ink); border-radius:10px; padding:6px 10px; font-size:.9em; line-height:1.4;}
+  .toc button.sub{margin-left:18px; padding-top:6px; padding-bottom:6px; font-weight:700;}
+  .toc button.on{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+  #list{display:none; width:230px; flex:none; position:sticky; top:8px; max-height:calc(100dvh - 16px); overflow-y:auto; padding:10px;}
+  body.toc-on:not(.v-cover) #list{display:block;}
+  @media (max-width:760px){ #list{position:fixed; left:0; top:0; max-height:none; height:100dvh; width:min(280px,80vw); z-index:10; border-radius:0 18px 18px 0;} }
+  #cover{display:none;}
+  body.v-cover #cover{display:block;} body.v-cover #show{display:none;}
+  .panel{background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:18px; font-size:14px; line-height:1.6;}
+  .panel h2{margin:18px 0 8px; font-size:17px;} .panel h2:first-child{margin-top:0;}
+  .panel table{min-width:640px; font-size:13px;}
+  .panel .at{display:inline-block; margin-left:8px; font-size:12px; font-weight:400; color:var(--ink-soft);}
+  .panel details{border-bottom:1px solid var(--border); padding:8px 0;} .panel summary{cursor:pointer;} .panel details .tw{margin-top:8px;}
+  .panel td a{display:inline-block; margin-right:6px; color:var(--accent); font-weight:700; cursor:pointer; text-decoration:underline;}
+  .st{display:inline-block; border-radius:999px; padding:1px 10px; font-size:12px; font-weight:700; white-space:nowrap;}
+  .st.ok{background:#DCF5E3; color:#12703A;} .st.miss{background:#FFE3DC; color:#B3260F;} .st.none{background:#ECEEF3; color:#555E70;} .st.todo{background:#FFF1CC; color:#8A5A00;}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="design-select.html">← 설계 선택으로</a>
+  <button type="button" id="tocbtn">☰ 목차</button>
+  <button type="button" data-view="cover" class="adminonly">📋 교재 반영표</button>
+  <button type="button" id="full">⛶ 전체화면</button>
+</div>
+<div class="tabs"><span id="kits"></span><input type="search" id="q" placeholder="🔍 이론 검색 (예: 저항, 모터)" aria-label="이론 검색"></div>
+<main class="deck">
+  <nav id="list" class="panel" aria-label="목차"></nav>
+  <div id="show">
+    <section class="slide" id="slide"></section>
+    <div class="nav"><button type="button" id="prev">◀ 이전</button><span id="num"></span><button type="button" id="next">다음 ▶</button></div>
+  </div>
+  <div id="cover" class="panel adminonly"></div>
+</main>
+<script src="robot-theory-books.js"></script>
+<script src="robot-theory-parts.js"></script>
+<script>
+const card =(t, b, ic) => `<div class="card">${ic ? `<div class="ic">${ic}</div>` : ''}<b>${t}</b>${b}</div>`;
+const cards = (...a) => `<div class="cards">${a.map(x => card(...x)).join('')}</div>`;
+const flow = (...a) => `<div class="flow">${a.map(x => card(...x)).join('<i>▶</i>')}</div>`;
+const ul = (...a) => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+const lead = t => `<p class="lead">${t}</p>`;
+const table = (head, rows) => `<div class="tw"><table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+const bulb = (x, y) => `<circle cx="${x}" cy="${y}" r="16" fill="#FFD84D" stroke="#C99A00" stroke-width="2"/>`;
+const cell = (x, y) => `<rect x="${x}" y="${y - 12}" width="62" height="24" rx="5" class="box"/><text x="${x + 31}" y="${y + 5}" text-anchor="middle">1.5V</text>`;
+const SERIES = `<figure><svg viewBox="0 0 560 190" width="560" role="img" aria-label="직렬연결과 병렬연결">
+<path class="l" d="M40 130V50H220V130H40"/>${bulb(130, 50)}${cell(55, 130)}${cell(140, 130)}<text x="130" y="180" text-anchor="middle">직렬: 더 밝다 (힘 2배)</text>
+<path class="l" d="M340 100V40H520V100H340M390 100V75H470V125H390V100"/>${bulb(430, 40)}${cell(399, 75)}${cell(399, 125)}<text x="430" y="180" text-anchor="middle">병렬: 더 오래 (2배)</text></svg></figure>`;
+const IR = `<figure><svg viewBox="0 0 560 170" width="560" role="img" aria-label="적외선 센서 원리">
+<rect x="20" y="30" width="70" height="30" rx="10" class="box"/><text x="55" y="22" text-anchor="middle">발광</text><rect x="20" y="95" width="70" height="30" rx="10" fill="#444"/><text x="55" y="150" text-anchor="middle">수광</text>
+<path d="M92 45L220 20V70Z" fill="#FF6A3D" opacity=".45"/><text x="155" y="150" text-anchor="middle">물체 없음 → 안 돌아옴</text>
+<rect x="320" y="30" width="70" height="30" rx="10" class="box"/><rect x="320" y="95" width="70" height="30" rx="10" fill="#444"/>
+<path d="M392 45L500 20V70Z" fill="#FF6A3D" opacity=".45"/><path d="M500 55V100L392 110Z" fill="#FF6A3D" opacity=".45"/><rect x="502" y="10" width="16" height="115" fill="#A87B4B"/><text x="430" y="150" text-anchor="middle">물체 있음 → 돌아옴</text></svg></figure>`;
+const gear = (x, y, r, n) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#E8962E" stroke-width="12" stroke-dasharray="${(Math.PI * r / n).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${r - 8}" fill="#F5B455"/><circle cx="${x}" cy="${y}" r="5" fill="#555"/>`;
+const GEARS = `<figure><svg viewBox="0 0 560 190" width="560" role="img" aria-label="감속기어와 가속기어">
+${gear(60, 80, 24, 12)}${gear(160, 80, 70, 36)}<text x="120" y="180" text-anchor="middle">작은→큰 : 감속</text>
+${gear(370, 80, 70, 36)}${gear(470, 80, 24, 12)}<text x="410" y="180" text-anchor="middle">큰→작은 : 가속</text></svg></figure>`;
+
+/* 이론 하나 = TOPICS 한 항목. 장은 필요한 만큼 pages 에 넣는다: P(소제목, 내용, 교재에 없는 보충이 있으면 true).
+   src = 이 이론에 내용이 들어간 교재 차시 열쇠 (LESSONS 의 열쇠와 같다) */
+/* 저항 색: 이름 → [색, 숫자] */
+const RC = { 검정: ['#161616', 0], 갈색: ['#8B4A1F', 1], 빨강: ['#E02020', 2], 주황: ['#F57C00', 3], 노랑: ['#FFD600', 4], 초록: ['#2E9E44', 5], 파랑: ['#1E66D0', 6], 보라: ['#7B3FB5', 7], 회색: ['#9E9E9E', 8], 흰색: ['#FFFFFF', 9], 금색: ['#C9A227'], 은색: ['#C0C0C0'] };
+/* 색띠 4개를 가진 저항 그림. notes 를 주면 띠마다 아래에 [제목, 값] 설명을 붙인다 */
+function resistor(names, notes) {
+  const xs = [170, 240, 310, 420];
+  return `<figure><svg viewBox="0 0 600 ${notes ? 215 : 110}" width="${notes ? 560 : 380}" role="img" aria-label="색띠 ${names.join(' ')} 저항">
+<path d="M10 55H130M470 55H590" stroke="#9AA0A6" stroke-width="7"/><rect x="125" y="15" width="350" height="80" rx="30" fill="#E8CFA0" stroke="#8C6D3F" stroke-width="2"/>
+${names.map((n, i) => `<rect x="${xs[i] - 14}" y="15" width="28" height="80" fill="${RC[n][0]}" stroke="#555" stroke-width="1"/>`).join('')}
+${notes ? notes.map(([t, v], i) => { const x = [90, 235, 370, 505][i]; return `<path d="M${xs[i]} 100L${x} 140" stroke="#F28C28" stroke-width="2" fill="none"/><text x="${x}" y="160" text-anchor="middle">${names[i]}</text><text x="${x}" y="182" text-anchor="middle" style="font-size:13px;font-weight:600">${t}</text><text x="${x}" y="208" text-anchor="middle" style="font-size:22px;fill:var(--accent)">${v}</text>`; }).join('') : ''}</svg></figure>`;
+}
+const chip = n => `<div class="chip" style="background:${RC[n][0]};color:${['노랑', '흰색', '회색', '금색', '은색', '주황'].includes(n) ? '#161616' : '#fff'}"><b>${RC[n][1]}</b>${n}</div>`;
+const PIPES = `<figure><svg viewBox="0 0 600 170" width="600" role="img" aria-label="넓은 길과 좁은 길의 물 흐름">
+<path d="M20 30H260V110H20Z" fill="#7EC8F2"/><path d="M340 30H420L440 60H500L520 30H580V110H520L500 80H440L420 110H340Z" fill="#7EC8F2"/>
+<path d="M20 30H260M20 110H260M340 30H420L440 60H500L520 30H580M340 110H420L440 80H500L520 110H580" class="l"/>
+<path d="M50 50H220M50 70H220M50 90H220" stroke="#0B5C94" stroke-width="4" stroke-dasharray="26 10"/><path d="M355 70H560" stroke="#0B5C94" stroke-width="4" stroke-dasharray="10 16"/>
+<text x="140" y="140" text-anchor="middle">저항이 작다</text><text x="140" y="162" text-anchor="middle">전류가 많이 흘러요</text><text x="460" y="140" text-anchor="middle">저항이 크다</text><text x="460" y="162" text-anchor="middle">전류가 조금 흘러요</text></svg></figure>`;
+const quiz = (names, answer) => `<div class="card">${resistor(names)}<div>${names.join(' · ')}</div><details><summary>정답 보기</summary>${answer}</details></div>`;
+const dense = h => `<div class="dense">${h}</div>`;   // 항목이 많은 장
+const P = (sub, body, extra) => ({ sub, body, extra: !!extra });
+const T = (part, title, src, ...pages) => ({ part, title, src, pages });
+const TOPICS = [
+  T('시작', '🤖 로봇이론', [],
+    P('', () => lead('교재에서 배우는 로봇 이야기를 한곳에 모았어요.') + cards(['로봇 알아보기', '뜻 · 구조 · 종류', '🤖'], ['두뇌와 에너지', '메인보드 · 전기', '🔋'], ['전자부품과 센서', '저항 · LED · 센서', '💡'], ['움직임과 제어', '모터 · 기어 · 리모컨', '⚙️']))),
+
+  T('로봇 알아보기', '로봇이란 무엇일까?', ['1-1'],
+    P('로봇의 뜻', () => lead('사람 대신 위험하고 힘든 일을 해 주는 <b>스스로 일하는 기계</b>예요. 알아차리고, 생각하고, 움직여요.')
+      + flow(['알아차리기', '센서로 주변을 알아차려요', '👀'], ['생각하기', '어떻게 할지 정해요', '🧠'], ['움직이기', '정한 대로 움직여요', '🦾'])
+      + '<p>이렇게 일하는 세탁기, 냉장고, 커피 자판기도 로봇이라고 할 수 있어요.</p>'),
+    P('우리 주변에서 찾아보기', () => lead('로봇은 꼭 사람처럼 생기지 않아도 돼요. 세 가지 일을 하는지 살펴봐요.')
+      + table(['기계', '알아차리기', '생각하기', '움직이기'], [['청소 로봇', '벽과 물건을 알아차림', '어느 쪽으로 갈지 정함', '방향을 바꿔 청소'], ['자동문', '다가온 사람을 알아차림', '문을 열지 정함', '문이 열림'], ['에어컨', '방의 온도를 잼', '더 시원해야 하는지 정함', '바람 세기를 바꿈']])
+      + '<p>우리 집에서 비슷한 기계를 하나 더 찾아볼까요?</p>', true),
+    P('로봇이라는 말과 3원칙', () => lead('“로봇”은 1920년 체코 작가 카렐 차페크의 연극에서 처음 나왔어요. “힘든 일”이라는 체코 말에서 온 이름이에요.')
+      + '<b>로봇이 지킬 세 가지 약속</b> (아시모프라는 작가의 이야기에서)' + ul('① 사람을 다치게 하지 않아요.', '② 사람의 말을 잘 들어요. (단, ①을 어기는 말은 안 돼요.)', '③ 자기 몸을 지켜요. (단, ①과 ②를 어기면 안 돼요.)')
+      + '<p>이야기 속에서 생각해 낸 약속이에요. 내가 로봇을 만든다면 어떤 약속을 넣고 싶나요?</p>', true)),
+
+  T('로봇 알아보기', '로봇의 구조', ['1-8'],
+    P('크게 4부분', () => lead('로봇은 복잡해 보여도 크게 4부분이에요.')
+      + cards(['몸 (기구부)', '로봇의 모양을 만들고 부품을 지켜요.', '🦴'], ['감각 (센서부)', '주변을 알아차려 두뇌에 알려요.', '👂'], ['두뇌 (제어부)', '어떻게 움직일지 정해요.', '🧠'], ['움직임 (구동부)', '두뇌가 시키는 대로 움직여요.', '🦿'])),
+    P('사람과 견주어 보기', () => table(['부분', '사람이라면', '로봇 교구에서는'], [['몸 (기구부)', '뼈와 몸', '프레임, 블록 같은 조립 부품'], ['감각 (센서부)', '눈·귀·피부', '적외선 센서, 터치 센서'], ['두뇌 (제어부)', '머리', '메인보드'], ['움직임 (구동부)', '팔다리 근육', 'DC모터, 서보모터, 기어, 바퀴']])
+      + lead('감각이 알아차리면 → 두뇌가 정하고 → 팔다리가 움직여요. 몸은 모두를 받쳐 줘요.'), true)),
+
+  T('로봇 알아보기', '로봇의 종류', ['1-7'],
+    P('쓰는 곳에 따라', () => lead('로봇은 하는 일에 따라 <b>사람을 돕는 로봇</b>과 <b>공장 로봇</b>으로 나눠요.')
+      + table(['구분', '하는 일', '예'], [['생활을 돕는 로봇 (개인 서비스용)', '집에서 함께 지내며 도와요', '공부, 청소, 요리, 애완 로봇'], ['전문가를 돕는 로봇 (전문 서비스용)', '병원·군대·농장의 어려운 일', '수술, 살피기, 우주, 불 끄기 로봇'], ['공장 로봇 (제조업용)', '공장에서 물건을 만들어요', '자동차·화면·약 만드는 로봇']])),
+    P('어떤 일을 할까?', () => cards(['요리 로봇', '두 팔로 재료를 옮기고 음식을 만들어요.', '🍳'], ['소방 로봇', '뜨겁고 위험한 곳에서 물을 뿌려요.', '🚒'], ['자동차 조립 로봇', '공장에서 로봇 팔이 차를 조립해요. 같은 일을 지치지 않고 똑같이 해내요.', '🏭'])
+      + '<p>요리·소방·자동차 조립 로봇은 위 표의 어느 칸일까요?</p>', true)),
+
+  T('로봇 알아보기', '특수 목적 로봇', ['2-9', '1-11'],
+    P('왜 필요할까?', () => lead('사람이 가기 힘든 곳, 위험한 곳, 아주 꼼꼼해야 하는 일에 써요.')
+      + cards(['군대 로봇', '위험한 곳을 먼저 살피고 짐을 날라요.', '🛡️'], ['병원 로봇', '아주 작은 곳을 치료하는 것을 도와요.', '🏥'], ['탐험 로봇', '우주, 깊은 바다처럼 먼 곳을 알아봐요.', '🔭'], ['구조 로봇', '무너지거나 불난 곳에서 사람을 찾아요.', '🚑'])),
+    P('땅과 병원에서', () => cards(['SUGV', '미국에서 만든 살펴보기 로봇. 폭탄처럼 위험한 것을 치울 때 써요.', '🛡️'], ['BIG DOG', '군인 대신 무거운 짐을 나르는 네발 로봇 (미국)', '🐕'], ['다빈치', '의사가 조종하는 수술 로봇. 손으로 하기 어려운 곳을 꼼꼼히 수술해요.', '🏥'])),
+    P('바다와 우주에서', () => cards(['해미래', '우리나라 로봇. 바닷속 6,000m까지 내려가 살펴봐요.', '🌊'], ['큐리오시티', '미국 우주 기관(NASA)의 로봇. 2012년 화성에 도착했어요.', '🚀'])
+      + ul('깊은 바다는 물이 누르는 힘이 아주 커요. 6,000m에서는 땅 위의 약 600배예요.', '화성은 아주 멀어서 신호가 가는 데 몇 분 넘게 걸려요. 그래서 로봇이 스스로 정할 줄도 알아야 해요.'), true)),
+
+  T('로봇 알아보기', '탐사 로봇', ['2-10'],
+    P('장소가 다르면 모양도 달라요', () => lead('탐험 로봇은 우주, 깊은 바다, 아주 춥거나 뜨거운 곳에 가요. 왜 생김새가 다를까요?')
+      + table(['로봇', '가는 곳', '움직이는 방법'], [['볼케이노봇 (미국 NASA)', '화산', '바퀴 2개'], ['극지만유자호 (중국)', '눈·얼음', '네 바퀴'], ['크랩스터 (한국)', '바닷속', '다리 6개']])),
+    P('볼케이노봇과 극지만유자호', () => cards(['볼케이노봇', '길이 17.78cm, 폭 30.48cm의 작은 로봇. 뜨거운 용암이 지나간 틈을 살펴 과학자에게 알려요. 2014년 5월 킬라우에아 화산의 땅속 25m까지 내려갔어요.', '🌋'], ['극지만유자호', '무게 200kg. 25km 떨어진 곳까지 다녀요. 위치를 아는 장치와 날씨 재는 장치를 달고, 얼음이 갈라진 곳을 살펴봐요.', '🧊'])),
+    P('크랩스터', () => lead('게(crab)와 바닷가재(lobster)를 합친 이름이에요. 한국해양과학기술원이 만들었어요.')
+      + ul('다리 6개로 바다 바닥을 기어 다녀요.', '앞다리 2개는 팔처럼 써요.', '소리로 앞을 살피는 장치와 카메라 여러 대를 달았어요.', '바닷속 200m까지 들어가요.')
+      + '<p>바닥을 기어 다니면 물속에서 어떤 점이 좋을까요?</p>')),
+
+  T('로봇 알아보기', '배틀로봇', ['1-10'],
+    P('배틀로봇이란', () => lead('상대 로봇을 부수거나 경기장 밖으로 밀어내는 경기용 로봇이에요.')
+      + ul('영국 TV에 나와 유명해졌고, 미국·일본·캐나다·유럽에서도 경기가 열려요.', '힘이 아주 세서 튼튼한 유리로 둘러싼 경기장에서 겨루기도 해요.')),
+    P('공격형과 수비형', () => cards(['공격형', '강한 무기를 달아 먼저 공격해요. 대회에서 우승을 많이 해요.', '⚔️'], ['수비형', '막다가 빈틈이 보이면 밀거나 뒤집어요.', '🛡️'])),
+    P('내 배틀로봇 생각하기', () => table(['고민', '이렇게 해 볼 수 있어요'], [['잘 뒤집혀요', '몸을 낮고 넓게 만들어요'], ['잘 밀려요', '기어로 미는 힘을 키워요'], ['부품이 빠져요', '여러 곳을 단단히 고정해요']])
+      + '<p>경기 전에는 정해진 규칙을 꼭 확인하고, 사람 쪽으로 움직이지 않아요.</p>', true)),
+
+  T('로봇 알아보기', '영화 속의 로봇', ['2-11'],
+    P('첫 관심', () => lead('1927년 영화 <b>메트로폴리스</b>에 사람을 닮은 로봇 “마리아”가 나와 인기를 끌었어요.')
+      + '<p>그 뒤 영화 만드는 기술이 좋아지면서, 상상 속 과학 이야기 영화에 로봇이 많이 나왔어요.</p>'),
+    P('대표 영화', () => cards(['아이로봇', '로봇의 세 가지 약속을 두고 벌어지는 이야기', '🎬'], ['아이언맨', '사람이 입는 강한 로봇 옷 이야기', '🎬'], ['터미네이터', '미래에서 온 로봇 이야기', '🎬'], ['트랜스포머', '자동차가 로봇으로 변하는 이야기', '🎬'])
+      + lead('영화 속 로봇은 상상이 많이 들어 있어요. 실제 로봇과 무엇이 같고 다른지 이야기해 봐요.'), true)),
+
+  T('두뇌와 에너지', '로봇의 두뇌 — 메인보드', ['1-2', '3-p10'],
+    P('메인보드란', () => lead('메인보드는 <b>로봇의 두뇌</b>예요. 센서가 알려 준 것을 보고 어떻게 움직일지 정해요.')
+      + flow(['들어오기 (INPUT)', '적외선 센서 · 터치 센서', '📥'], ['메인보드', '생각해서 정해요', '🧠'], ['나가기 (OUTPUT)', 'LED · 서보모터 · DC모터', '📤'])
+      + ul('메인보드의 판에는 <b>전기가 다니는 길</b>이 그려져 있어요.', '가장 똑똑한 부품은 <b>아주 작은 컴퓨터 칩</b>이에요.'), true),
+    P('로봇마다 달라요', () => lead('메인보드에 <b>들어 있는 기능과 부품</b>은 로봇마다 달라요.')
+      + cards(['안에 들어 있는 방식', '리모컨 신호를 받는 부품(수신기)이 메인보드 안에 이미 들어 있어요.', '📦'], ['꽂아 쓰는 방식', '수신기를 따로 메인보드에 꽂아서 써요.', '🔌'])
+      + '<p>내 로봇의 메인보드는 어느 쪽인지, 어떤 부품을 더 꽂을 수 있는지 살펴봐요.</p>', true),
+    P('버튼과 꽂는 곳', () => dense(lead('로봇마다 이름과 개수는 조금씩 다르지만, 하는 일은 비슷해요.')
+      + table(['이름', '하는 일'], [['전원 (POWER)', '켜고 끄기'], ['모드 (MODE)', '움직이는 방식 고르기'], ['시작 (START)', '로봇 움직이기 시작'], ['다시 (RESET)', '처음 상태로 되돌리기'], ['모터 꽂는 곳', '바퀴를 돌릴 모터 연결'], ['들어오는 곳 (INPUT)', '센서 연결'], ['나가는 곳 (OUTPUT)', '불빛(LED)·모터처럼 움직일 것 연결'], ['컴퓨터 꽂는 곳 (USB)', '컴퓨터에서 만든 명령 넣기']])), true),
+    P('모드 고르기', () => lead('메인보드의 <b>버튼을 눌러</b> 로봇이 어떻게 움직일지 정해요. 이 움직이는 방식을 <b>모드</b>라고 해요.')
+      + cards(['리모컨 모드', '사람이 리모컨으로 조종해요.', '🎮'], ['자동 모드', '센서를 보고 스스로 움직여요.', '🤖'], ['계속 돌기 모드', '모터가 계속 돌아요.', '🔄'])
+      + '<p>보통 순서: 전원 켜기 → 모드 고르기 → 시작. 내 로봇에는 어떤 모드가 있는지 살펴봐요.</p>', true),
+    P('버튼으로 코딩하기', () => lead('<b>코딩</b>은 로봇에게 할 일을 <b>순서대로</b> 알려 주는 것이에요. 메인보드의 버튼을 눌러 코딩해요.')
+      + flow(['1. 버튼 누르기', '할 움직임을 순서대로 눌러 넣어요', '👆'], ['2. 기억하기', '메인보드가 순서를 기억해요', '🧠'], ['3. 시작', '로봇이 그 순서대로 움직여요', '▶️'])
+      + '<p>예: 앞으로 → 오른쪽으로 돌기 → 앞으로<br>누르는 방법은 로봇마다 달라요. 컴퓨터로 코딩해서 넣는 로봇도 있어요.</p>', true)),
+
+  T('두뇌와 에너지', '에너지와 전기', ['1-3'],
+    P('에너지의 종류', () => dense(lead('<b>에너지</b>는 무언가를 움직이거나 일하게 하는 힘이에요. 로봇은 주로 <b>전기 에너지</b>를 써요.')
+      + cards(['풍력', '부는 바람', '🌬️'], ['수력', '떨어지는 물', '💧'], ['열', '뜨거운 열', '🔥'], ['빛', '햇빛과 전등 빛', '☀️'], ['화학', '음식·연료·건전지 속', '🧪'], ['원자력', '아주 작은 원자에서', '⚛️'], ['신재생', '써도 다시 생기는 햇빛·바람 같은 것', '♻️'], ['전기', '콘센트·건전지', '⚡'])), true),
+    P('전기를 알게 된 이야기', () => flow(['탈레스', '그리스 철학자. 호박(보석)을 문지르면 가벼운 것이 달라붙는 것을 알았어요.', '✨'], ['약 2천 년 뒤', '달라붙는 까닭이 “전기” 때문이라는 것을 알게 됐어요.', '⏳'], ['이름', '전기를 영어로 electricity 라고 해요. 호박을 뜻하는 그리스 말 “일렉트론”에서 왔어요.', '🔤'])
+      + lead('해 보기: 풍선을 머리카락에 문지르면 머리카락이 따라와요. 이것이 <b>정전기</b>예요.'), true),
+    P('에너지는 모습을 바꿔요', () => lead('로봇 안에서 에너지가 어떻게 바뀌는지 따라가 봐요.')
+      + flow(['건전지', '화학 에너지', '🔋'], ['메인보드', '전기 에너지', '⚡'], ['모터 · LED', '움직임 · 빛', '⚙️'])
+      + table(['기계', '전기가 바뀌는 것'], [['선풍기', '움직임'], ['전등', '빛'], ['전기다리미', '열'], ['스피커', '소리']]), true)),
+
+  T('두뇌와 에너지', '건전지: 직렬과 병렬', ['1-3', '1-p26'],
+    P('건전지 알기', () => lead('작은 로봇과 리모컨은 흔히 <b>1.5V 건전지</b>로 움직여요.')
+      + cards(['개수', '기계마다 필요한 개수가 달라요. 뚜껑이나 설명서를 확인해요.', '🔋'], ['+ 와 −', '볼록 튀어나온 쪽이 +, 평평한 쪽이 − 예요.', '➕'], ['V (볼트)', '전기를 밀어 주는 힘(전압). 숫자가 클수록 세요.', '💪']), true),
+    P('연결하는 두 가지 방법', () => SERIES
+      + table(['연결', '미는 힘', '전구', '쓰는 시간'], [['1개', '1.5V', '보통', '보통'], ['직렬 2개 (한 줄로)', '3V (2배)', '더 밝아요', '1개일 때와 비슷'], ['병렬 2개 (나란히)', '1.5V (그대로)', '1개일 때와 같아요', '2배 오래']]), true),
+    P('+ 와 − 찾기', () => lead('건전지에는 <b>+ 쪽</b>과 <b>− 쪽</b>이 있어요. 넣기 전에 먼저 찾아봐요.') + BATTSIGN + '<p>건전지 칸 안에 + − 표시가 있으면 <b>똑같이</b> 맞춰 넣어요.</p>', true),
+    P('넣는 법', () => lead('보통 <b>스프링이 있는 쪽이 −</b> 예요. − 쪽을 먼저 넣어요.') + BATTPUSH + ul('뚜껑을 열고 → ① ② ③ 순서로 넣고 → 뚜껑을 닫아요.', '뺄 때는 스프링을 누르며 + 쪽을 먼저 들어 올려요.'), true),
+    P('지킬 것', () => ul('+ 와 − 방향을 반드시 맞춰요.', '새 건전지와 쓰던 건전지를 섞지 않아요.', '오래 쓰지 않을 때는 빼 두어요.', '+ 와 − 를 쇠붙이로 바로 잇지 않아요. 뜨거워져요.', '다 쓴 건전지는 폐건전지 수거함에 넣어요.'), true)),
+
+  T('전자부품과 센서', '전자부품의 종류', ['2-4'],
+    P('메인보드 속 부품', () => lead('메인보드에는 작은 부품이 많아요. 저마다 맡은 일이 달라요.')
+      + table(['부품', '하는 일'], [['저항', '전기가 조금만 흐르게 해요'], ['가변저항', '막는 정도를 바꿔요 (라디오 소리 크기)'], ['콘덴서', '전기를 잠깐 모아 둬요'], ['다이오드', '전기를 한쪽으로만 보내요'], ['LED', '전기가 바르게 흐르면 빛나요'], ['트랜지스터', '약한 신호를 키우거나 켜고 꺼요'], ['IC칩', '여러 부품이 하는 일을 작은 칩에 모았어요']])),
+    P('꽂는 방향이 있을까?', () => lead('+ 와 − 가 정해진 부품은 거꾸로 꽂으면 안 돼요.')
+      + cards(['방향이 있어요', '전해콘덴서, 다이오드, LED', '↔️'], ['방향이 없어요', '저항, 세라믹콘덴서', '🔁']))),
+
+  T('전자부품과 센서', '저항', ['2-7'],
+    P('저항이란', () => lead('저항은 전류가 흐르는 길을 <b>좁혀서</b> 전류의 양을 줄이는 부품이에요. 크기 단위는 <b>옴(Ω)</b>.')
+      + PIPES + '<p>LED 같은 부품에 전류가 너무 많이 흐르면 망가질 수 있어요. 저항이 앞에서 막아 보호해 줘요.</p>', true),
+    P('색띠 읽는 법', () => lead('저항에는 숫자 대신 <b>색띠 4개</b>가 있어요. 금색(또는 은색) 띠를 <b>오른쪽</b>에 두고 왼쪽부터 읽어요.')
+      + resistor(['갈색', '검정', '빨강', '금색'], [['① 첫째 숫자', '1'], ['② 둘째 숫자', '0'], ['③ 0을 몇 개 붙일까', '00'], ['④ 정확한 정도', '±5%']])
+      + '<div class="sum"><b>10</b> 뒤에 <b>0을 2개</b> → <b>1000Ω</b> = <b>1kΩ</b> <small>(k는 1000이라는 뜻)</small></div>', true),
+    P('색마다 정해진 숫자', () => lead('색 하나가 숫자 하나예요. 3번째 띠에서는 그 숫자만큼 <b>0을 붙여요</b>.')
+      + `<div class="chips">${Object.keys(RC).slice(0, 10).map(chip).join('')}</div>`
+      + '<p>외우는 법: <b>검 · 갈</b> → 무지개 <b>빨 · 주 · 노 · 초 · 파 · 보</b> → <b>회 · 흰</b></p>', true),
+    P('마지막 띠는 무엇일까?', () => lead('공장에서 만든 저항은 값이 아주 조금씩 달라요. 마지막 띠는 <b>얼마까지 달라도 괜찮은지</b> 알려 줘요.')
+      + table(['마지막 띠', '표시', '1,000Ω 저항이라면 이 사이면 합격'], [['금색', '±5%', '<b>950 ~ 1,050</b>Ω'], ['은색', '±10%', '<b>900 ~ 1,100</b>Ω'], ['갈색', '±1%', '<b>990 ~ 1,010</b>Ω']])
+      + '<p>“±”는 더 크거나 작아도 된다는 표시예요. 숫자가 작을수록 더 정확한 저항이에요.</p>', true),
+    P('직접 읽어 보기', () => lead('색을 보고 몇 Ω인지 맞혀 봐요.') + '<div class="cards">'
+      + quiz(['빨강', '빨강', '갈색', '금색'], '빨 2 · 빨 2 → 22, 0을 1개 → <b>220Ω</b> (±5%)')
+      + quiz(['노랑', '보라', '주황', '금색'], '노 4 · 보 7 → 47, 0을 3개 → 47,000Ω = <b>47kΩ</b> (±5%)')
+      + quiz(['갈색', '검정', '주황', '은색'], '갈 1 · 검 0 → 10, 0을 3개 → 10,000Ω = <b>10kΩ</b> (±10%)') + '</div>', true)),
+
+  T('전자부품과 센서', '콘덴서', ['2-12'],
+    P('콘덴서란', () => lead('콘덴서는 전기를 <b>잠깐 모아 두었다가</b> 내보내서, 전기가 고르게 흐르게 도와요.')
+      + ul('작은 물통을 떠올려 봐요. 물을 담았다가 필요할 때 내보내요.', '설계 그림에서는 ─┤├─ 모양으로 그려요.', '“커패시터”라고도 불러요.'), true),
+    P('종류', () => cards(['전해 콘덴서', '+ − 방향이 있고 긴 다리가 +. 거꾸로 연결하면 터질 수 있어요.', '🔋'], ['세라믹 콘덴서', '아주 작은 네모 모양. 방향이 없어요. IC칩 옆에 많이 붙어요.', '▫️'], ['탄탈 콘덴서', '탄탈륨이라는 재료로 만들어 성능이 좋지만 비싸요. 방향이 있어요.', '🟠']), true)),
+
+  T('전자부품과 센서', 'LED', ['2-8'],
+    P('LED란', () => lead('LED는 <b>전기를 받으면 빛을 내는</b> 작은 부품이에요.')
+      + ul('+ 와 − 를 바르게 연결해야만 빛나요.', '새 LED는 보통 <b>긴 다리가 +</b> 예요.', '“빛을 내는 다이오드”라는 영어의 첫 글자를 딴 이름이에요.'), true),
+    P('좋은 점과 쓰는 곳', () => cards(['전기를 적게 써요', '전구·형광등보다 훨씬 적게', '⚡'], ['오래 써요', '약 50,000~100,000시간', '⏳'], ['색이 다양해요', '여러 색을 만들 수 있어요', '🌈'], ['환경에 좋아요', '형광등과 달리 수은을 쓰지 않아요', '🌱'])
+      + '<p>쓰는 곳: 자동차 불빛, 거리 장식, TV 화면</p>')),
+
+  T('전자부품과 센서', '센서: 로봇의 감각', ['2-1'],
+    P('센서란', () => lead('센서는 <b>로봇의 눈·귀·피부</b>예요. 주변을 알아차리게 해 줘요.')
+      + table(['사람의 감각', '비슷한 센서'], [['눈으로 보기', '카메라, 빛 센서, 적외선 센서'], ['귀로 듣기', '마이크(소리 센서)'], ['코로 냄새 맡기', '가스 센서, 음주 측정기'], ['혀로 맛보기', '맛 센서'], ['손으로 만지기', '터치 센서']])
+      + '<p>사람이 살기 어려운 곳에서도 로봇이 일할 수 있게 도와줘요.</p>', true),
+    P('생활 속의 센서', () => cards(['음주 측정기', '숨 속에 술 성분이 얼마나 있는지 재요.', '🍺'], ['자동차 후방 센서', '사람 귀에 안 들리는 소리(초음파)로 뒤에 무엇이 있는지 알려요.', '🚗'], ['방범 센서', '몰래 들어온 사람의 움직임을 알아차려요.', '🚨'], ['소방 로봇 센서', '1,000도가 넘는 화재 현장에서 사람을 찾아요.', '🚒'])),
+  ),
+
+  T('전자부품과 센서', '적외선 센서', ['2-2', '2-5'],
+    P('발광과 수광', () => lead('<b>적외선</b>은 눈에 보이지 않는 빛이에요. 내보내는 <b>보내는 쪽(발광)</b>과 <b>받는 쪽(수광)</b>이 짝이에요.')
+      + cards(['보내는 쪽 (발광)', '+ − 를 바르게 연결해야 빛을 보내요.', '🔦'], ['받는 쪽 (수광)', '빛을 얼마나 받았는지 알아차려요.', '📥']), true),
+    P('물체를 알아차리는 원리', () => IR + lead('빛이 물체에 부딪혀 <b>돌아오면</b> “앞에 무언가 있다”고 알아요.')),
+    P('알아 두면 좋아요', () => ul('TV 리모컨도 적외선을 써요. 어떤 휴대폰 카메라로 보면 리모컨 앞의 빛이 보이기도 해요.', '검은 물체는 빛을 적게 되돌려서 알아차리기 어려울 수 있어요.', '햇빛이 강한 곳에서는 센서가 헷갈릴 수 있어요.') + '<p>내 로봇의 센서가 어떤 색을 잘 알아차리는지 실험해 봐요.</p>', true)),
+
+  T('전자부품과 센서', '터치 센서', ['3-p11'],
+    P('터치 센서란', () => lead('터치 센서는 <b>누르거나 손을 대면</b> 메인보드에 알려 주는 센서예요.')
+      + cards(['누르는 방식 (감압)', '떨어져 있던 두 판이, 누르면 서로 닿아요.', '👇'], ['손대는 방식 (정전)', '사람 몸에 있는 약한 전기를 알아차려요.', '📱'])),
+    P('어디에 쓸까?', () => table(['', '누르는 방식', '손대는 방식'], [['신호가 생기는 때', '누르는 힘이 있을 때', '손이 닿을 때'], ['장갑을 끼면', '눌리면 돼요', '안 될 수 있어요'], ['쓰는 예', '누름 버튼, 옛날 터치 화면', '스마트폰, 태블릿']])
+      + '<p>우리 주변에서 터치 센서를 쓰는 곳 3가지를 찾아 이야기해 봐요.</p>', true)),
+
+  T('움직임', 'DC 모터', ['1-5'],
+    P('모터란', () => lead('모터는 전기를 받으면 <b>빙글빙글 도는</b> 기계예요.')
+      + ul('휴대폰 진동, 청소기, 선풍기, 세탁기, 에어컨에 모터가 있어요.', '장난감과 작은 로봇은 건전지로 돌리는 <b>DC 모터</b>를 많이 써요.')),
+    P('특징', () => cards(['방향', '전기가 흐르는 방향을 바꾸면 반대로 돌아요', '🔁'], ['빠르기', '전기가 세면 더 빨리 돌아요', '🚀'], ['소리', '돌 때 소리가 커요', '🔊'])),
+    P('도는 원리', () => lead('모터 속에는 <b>자석</b>(N극·S극)과 <b>돌돌 감은 전선</b>(코일)이 있어요.')
+      + flow(['전선에 전기', '감은 전선이 자석으로 변해요', '🧲'], ['밀고 당기기', '같은 극은 밀고 다른 극은 당겨요', '↔️'], ['회전', '모터가 돌아요', '🔄'])),
+    P('왼손으로 알아보기', () => lead('왼손 손가락 세 개를 서로 엇갈리게 펴면, 전선이 어느 쪽으로 밀리는지 알 수 있어요. (플레밍의 왼손법칙)')
+      + table(['손가락', '가리키는 것'], [['엄지', '전선이 밀리는 쪽'], ['검지', '자석의 힘이 향하는 쪽 (N극 → S극)'], ['가운뎃손가락', '전기가 흐르는 쪽']])
+      + '<p>전기가 반대로 흐르면 밀리는 쪽도 반대! 그래서 모터가 거꾸로 돌아요.</p>', true)),
+
+  T('움직임', '서보모터', ['3-p12'],
+    P('서보모터란', () => lead('서보모터는 <b>원하는 만큼만 돌고 멈출 수 있는</b> 모터예요. 서보는 “따라간다”는 뜻이에요.')
+      + cards(['쓰는 곳', '감시 카메라, 프린터, 물건 만드는 기계', '🏭'], ['크기', '마이크로 · 미니 · 스탠더드', '📏'], ['로봇에서는', '팔·다리의 관절이나 집게에 써요', '💪'])),
+    P('속은 어떻게 생겼을까?', () => lead('작은 상자 안에 <b>모터 + 기어 + 회로</b>가 함께 들어 있어요.')
+      + table(['', 'DC 모터', '서보모터'], [['움직임', '계속 빙글빙글', '정한 곳까지만 돌고 멈춤'], ['어울리는 곳', '바퀴', '로봇 팔, 집게, 방향 조절']]), true)),
+
+  T('움직임', '기어', ['1-12'],
+    P('기어란', () => lead('기어는 <b>톱니바퀴</b>예요. 톱니끼리 맞물려 돌면서 힘을 옆으로 전해 줘요.')
+      + ul('이가 맞물려서 미끄러지지 않고 힘을 잘 전해요.', '맞닿은 두 기어는 서로 <b>반대 방향</b>으로 돌아요.', '속도, 힘, 회전 방향을 바꿀 수 있어요.'), true),
+    P('감속기어와 가속기어', () => GEARS
+      + table(['', '빠르기', '힘'], [['느리게 하는 기어 (감속)', '3배 느려져요', '3배 세져요'], ['빠르게 하는 기어 (가속)', '3배 빨라져요', '3배 약해져요']])
+      + '<p>큰 기어의 이가 작은 기어의 3배면, 작은 기어가 3바퀴 돌 때 큰 기어는 1바퀴 돌아요.</p>', true),
+    P('기어의 종류', () => table(['기어', '특징'], [['평기어', '납작하게 나란히 맞물려요. 가장 흔해요'], ['래크와 피니언', '도는 움직임을 곧게 왔다 갔다 하는 움직임으로 바꿔요'], ['베벨기어', '비스듬한 톱니로 꺾어서 힘을 전해요'], ['웜기어', '나사처럼 생긴 막대가 기어를 돌려요'], ['헬리컬기어', '톱니가 비스듬해서 조용해요'], ['스크류기어', '엇갈린 두 막대 사이에서 힘을 전해요']]))),
+
+  T('움직임', '로봇의 이동 방법', ['1-9'],
+    P('바퀴와 캐터필러', () => lead('한 자리에서 일하는 로봇도 있고, 움직이며 일하는 로봇도 있어요.')
+      + table(['방법', '좋은 점', '아쉬운 점'], [['🛞 바퀴', '다른 방식보다 빠름', '계단·험한 길이 어려움'], ['🚜 캐터필러', '울퉁불퉁한 길, 경사, 계단을 다님', '바퀴보다 느림']]), true),
+    P('걸어서 이동', () => cards(['2족 보행', '두 발로 균형을 잡으며 걸어요. (한국의 휴보, 일본의 아시모)', '🚶'], ['다족 보행', '곤충의 걸음을 흉내 내 여러 다리로 장애물을 넘어요.', '🕷️'])
+      + '<p>다리가 많으면 넘어지지 않기가 더 쉬울까요? 두 발과 네 발로 서 보며 비교해 봐요.</p>', true)),
+
+  T('움직임', '캐터필러', ['2-6'],
+    P('캐터필러란', () => lead('여러 바퀴를 긴 띠로 감아 굴러가게 한 장치예요. “무한궤도”라고도 해요.')
+      + ul('땅에 닿는 면이 넓어 진흙이나 눈에 덜 빠져요.', '띠가 턱을 걸치며 넘어가요.') + cards(['전차', '', '🪖'], ['굴착기', '', '🏗️'], ['불도저', '', '🚜'], ['눈 다지는 차', '', '❄️']), true),
+    P('탱크라는 이름', () => lead('약 100년 전 큰 전쟁(1차 세계대전) 때, 영국은 구덩이와 가시철망, 미끄러운 땅을 지날 차가 필요했어요.')
+      + ul('캐터필러 트랙터를 만들던 농기계 회사와 함께, 몰래 전차를 만들었어요.', '만드는 사람들에게는 비밀을 지키려고 “물통(TANK) 차”라고 했어요.', '그래서 지금도 전차를 <b>탱크</b>라고 불러요.'))),
+
+  T('움직임', '로봇의 회전', ['1-6'],
+    P('두 모터의 방향', () => lead('양쪽 바퀴에 모터가 하나씩 있는 로봇은, <b>도는 방향</b>으로 움직임이 정해져요.')
+      + table(['움직임', '왼쪽 모터', '오른쪽 모터'], [['⬆ 앞으로', '앞으로 돌기', '앞으로 돌기'], ['⬇ 뒤로', '뒤로 돌기', '뒤로 돌기'], ['⬅ 왼쪽으로 돌기', '뒤로 돌기', '앞으로 돌기'], ['➡ 오른쪽으로 돌기', '앞으로 돌기', '뒤로 돌기']])),
+    P('왜 방향이 바뀔까?', () => flow(['같은 방향', '두 바퀴가 같이 밀어 곧게 가요', '⬆'], ['반대 방향', '한쪽은 앞으로, 한쪽은 뒤로 밀어 제자리에서 돌아요', '🔄'])
+      + '<p>해 보기: 리모컨으로 네 가지 움직임을 해 보며 바퀴를 살펴봐요. 곧게 가지 않으면 모터 연결과 방향을 확인해요.</p>', true)),
+
+  T('제어', '로봇의 제어와 리모컨', ['1-4', '1-11'],
+    P('자율형과 조종형', () => lead('로봇을 움직이는 방법은 두 가지예요.')
+      + cards(['스스로 움직이기 (자율형)', '로봇이 주변을 알아차리고 알아서 움직여요.', '🤖'], ['사람이 조종하기 (조종형)', '사람이 선이나 리모컨으로 시키는 대로 움직여요.', '🎮'])),
+    P('무선 조종형 로봇', () => lead('위험한 곳에 가서 카메라와 센서로 본 것을 사람에게 알려 주고, 사람이 시키는 대로 움직여요.')
+      + cards(['수술 로봇', '다빈치. 어려운 곳을 꼼꼼히 수술해요.', '🏥'], ['살펴보기 로봇', 'SUGV. 폭탄처럼 위험한 것을 치울 때 써요.', '🛡️'])),
+    P('리모컨은 어떻게 말을 전할까?', () => lead('리모컨(Remote Controller)은 로봇을 선 없이 조종하는 장치예요.')
+      + table(['방법', '이런 점이 있어요'], [['적외선', '눈에 안 보이는 빛. 사이가 가려지면 잘 안 돼요'], ['RF (전파)', '벽 같은 것이 있어도 전해져요'], ['블루투스', '가까이에서 선 없이 연결해요. (무선 이어폰)'], ['지그비', '전기를 아껴 쓰며 선 없이 연결해요']]), true),
+    P('리모컨의 버튼', () => lead('리모컨마다 모양은 달라도, 버튼이 하는 일은 비슷해요.')
+      + table(['버튼', '하는 일'], [['화살표 버튼', '앞 · 뒤 · 왼쪽 · 오른쪽'], ['기능 버튼', '팔 움직이기처럼 다른 동작'], ['번호(채널) 버튼', '채널 번호 정하기'], ['확인 버튼', '고른 것 정하기']]), true)),
+
+  T('제어', '채널 맞추기', ['1-4'],
+    P('리모컨과 메인보드 연결', () => LINK + flow(['1. 전원', '건전지를 넣고 로봇을 켜요', '🔋'], ['2. 모드', '메인보드에서 리모컨 모드를 골라요', '🧠'], ['3. 번호', '리모컨의 채널 번호를 맞춰요', '🔢'], ['4. 확인', '버튼을 눌러 로봇이 움직이는지 봐요', '✅'])
+      + '<p>수신기가 따로 있는 로봇은 <b>수신기를 메인보드에 먼저 꽂아요</b>.</p>', true),
+    P('채널이란', () => lead('보통 <b>리모컨에서 채널 번호를 정할 수 있어요</b>. 리모컨과 로봇의 번호가 같아야 내 말을 들어요.')
+      + flow(['1. 번호 정하기', '리모컨에서 채널 번호를 정해요', '1️⃣'], ['2. 짝짓기', '로봇이 그 번호를 기억하게 해요', '🤝'], ['3. 확인', '움직여서 내 로봇인지 확인해요', '✅'])
+      + '<p>누르는 순서는 교구마다 달라요. 설명서를 보고 따라 해요.</p>', true),
+    P('여럿이 함께 쓸 때', () => lead('친구와 번호가 같으면 한 리모컨에 두 로봇이 움직일 수 있어요. <b>서로 다른 번호</b>를 써요.')
+      + ul('연결이 안 되면 처음부터 다시 해요.', '신호가 섞이면 메인보드 전원을 끄고, 번호를 확인한 뒤 다시 짝지어요.') + '<p>나의 번호: ________</p>', true)),
+
+  T('제어', '어보이더의 원리', ['2-5'],
+    P('어보이더란', () => lead('앞을 막는 것(장애물)을 피해 다니는 로봇이에요. 식탁과 의자를 피해 다니는 청소로봇이 대표예요.')
+      + cards(['앞이 비었을 때', '보낸 빛이 돌아오지 않아요.', '⭕'], ['앞에 무언가 있을 때', '빛이 부딪혀 돌아와요.', '🧱'])),
+    P('센서와 모터', () => lead('앞의 적외선 센서 2개가 어느 쪽에 장애물이 있는지 알려 줘요.')
+      + table(['상황', '바퀴', '로봇'], [['앞에 아무것도 없음', '두 바퀴 모두 앞으로', '앞으로 가요'], ['왼쪽에 무언가 있음', '왼쪽은 앞으로, 오른쪽은 뒤로', '오른쪽으로 피해요'], ['오른쪽에 무언가 있음', '오른쪽은 앞으로, 왼쪽은 뒤로', '왼쪽으로 피해요']]))),
+
+  T('제어', '드롭체커의 원리', ['2-3'],
+    P('드롭체커란', () => lead('적외선 센서 2개로 낭떠러지를 알아차려 떨어지지 않는 로봇이에요.')
+      + cards(['바닥이 있으면', '빛이 돌아와 센서에 신호가 들어와요.', '🟩'], ['낭떠러지면', '빛이 돌아오지 않아 신호가 없어요.', '🕳️'])),
+    P('센서와 모터', () => table(['상황', '동작'], [['양쪽 모두 바닥이 있음', '앞으로 가요'], ['왼쪽이 낭떠러지', '잠깐 뒤로 → 오른쪽으로 돌아요'], ['오른쪽이 낭떠러지', '잠깐 뒤로 → 왼쪽으로 돌아요']])
+      + lead('어보이더는 빛이 <b>돌아오면</b> 피하고, 드롭체커는 빛이 <b>안 돌아오면</b> 피해요.'), true)),
+];
+/* 건전지 넣는 그림 (큐보 1권 26쪽을 보고 직접 그림) */
+const batt = (x, y, signs, down) => `<rect x="${x + 7}" y="${down ? y + 69 : y - 7}" width="12" height="8" rx="2" fill="#1B4FA8"/><rect x="${x}" y="${y}" width="26" height="70" rx="6" fill="#2F6FD6" stroke="#1B4FA8"/>${signs ? `<text x="${x + 13}" y="${y + 20}" text-anchor="middle" style="fill:#fff;font-size:20px">${down ? '−' : '+'}</text><text x="${x + 13}" y="${y + 62}" text-anchor="middle" style="fill:#fff;font-size:20px">${down ? '+' : '−'}</text>` : ''}`;
+/* 옆에서 본 건전지: 왼쪽 끝이 −, 오른쪽 꼭지가 + */
+const sideCell = (x, y, tilt) => `<g transform="rotate(${tilt || 0} ${x} ${y + 22})"><rect x="${x}" y="${y}" width="110" height="44" rx="7" fill="#2F6FD6" stroke="#1B4FA8"/><rect x="${x + 109}" y="${y + 13}" width="11" height="18" rx="3" fill="#1B4FA8"/><text x="${x + 20}" y="${y + 31}" text-anchor="middle" style="fill:#fff;font-size:26px">−</text><text x="${x + 90}" y="${y + 31}" text-anchor="middle" style="fill:#fff;font-size:26px">+</text></g>`;
+const BATTSIGN = `<figure><svg viewBox="0 0 460 130" width="520" role="img" aria-label="건전지의 플러스와 마이너스">
+${sideCell(150, 40)}<path d="M285 62H320M140 62H105" stroke="#F28C28" stroke-width="3"/>
+<text x="55" y="58" text-anchor="middle" style="font-size:30px">−</text><text x="55" y="88" text-anchor="middle">평평한 쪽</text><text x="390" y="58" text-anchor="middle" style="font-size:30px">+</text><text x="390" y="88" text-anchor="middle">볼록한 쪽</text></svg></figure>`;
+/* 건전지 칸(옆에서 본 모습): 왼쪽 스프링, 오른쪽 쇠판. len = 스프링 길이(눌리면 짧다) */
+const slot = (x, len) => `<path d="M${x} 60V150H${x + 190}V60" fill="none" stroke="#6B7280" stroke-width="8"/><path d="M${x + 4} 122${[1, 2, 3, 4].map(i => `L${x + 4 + len * (i - .5) / 4} 104L${x + 4 + len * i / 4} 140`).join('')}" fill="none" stroke="#8A9099" stroke-width="4"/><rect x="${x + 177}" y="108" width="9" height="30" fill="#C9A227"/>`;
+const BATTPUSH = `<figure><svg viewBox="0 0 680 195" width="760" role="img" aria-label="스프링 쪽에 마이너스를 먼저 대고 눌러 넣기">
+${slot(10, 48)}${sideCell(58, 62, -22)}<path d="M88 10L52 36" stroke="#F28C28" stroke-width="5"/><path d="M38 46l22-4-11-15Z" fill="#F28C28"/>
+${slot(245, 22)}${sideCell(267, 62, -18)}<path d="M385 20H325" stroke="#F28C28" stroke-width="6"/><path d="M308 20l20-11v22Z" fill="#F28C28"/>
+${slot(480, 37)}${sideCell(521, 101)}<path d="M610 28V70" stroke="#F28C28" stroke-width="6"/><path d="M610 90l-11-21h22Z" fill="#F28C28"/>
+<text x="105" y="180" text-anchor="middle">① − 를 스프링에 먼저</text><text x="340" y="180" text-anchor="middle">② 스프링을 꾹 눌러요</text><text x="575" y="180" text-anchor="middle">③ + 쪽을 내려 쏙!</text></svg></figure>`;
+/* 리모컨 번호판: on 에 적은 버튼에 색을 칠한다 */
+const keypad = (on, blink) => `<svg viewBox="0 0 126 150" width="120" role="img" aria-label="번호판의 ${on} 버튼">${['1', '2', '3', '4', '5', '6', '7', '8', 'A', 'OK', '↵', 'B'].map((k, i) => { const x = 4 + (i % 3) * 41, y = 4 + Math.floor(i / 3) * 37; return `<rect${blink && k === on ? ' class="blink2"' : ''} x="${x}" y="${y}" width="36" height="30" rx="9" fill="${k === on ? '#F06CA8' : '#D5D8DD'}"/><text x="${x + 18}" y="${y + 21}" text-anchor="middle" style="fill:#161616">${k}</text>`; }).join('')}</svg>`;
+const keys = (...a) => '<div class="keys">' + a.map(([k, t, blink]) => `<div class="card">${keypad(k, blink)}<div>${t}</div></div>`).join('') + '</div>';
+const LINK = `<figure><svg viewBox="0 0 620 150" width="420" role="img" aria-label="리모컨이 보낸 신호를 메인보드가 받는 그림">
+<path d="M60 35H150Q185 40 190 80Q195 115 170 112Q155 110 140 90H70Q55 110 40 112Q15 115 20 80Q25 40 60 35Z" fill="#2B2F36"/><circle cx="65" cy="65" r="12" fill="#2F9BE0"/><circle cx="145" cy="65" r="12" fill="#F2A72A"/>
+<path d="M240 45q25 25 0 50M285 35q35 35 0 70M330 25q45 45 0 90" fill="none" stroke="#F28C28" stroke-width="5"/>
+<rect x="440" y="30" width="150" height="90" rx="12" fill="#2B2F36"/><circle cx="470" cy="60" r="9" fill="#F2C230"/><circle cx="505" cy="60" r="9" fill="#F2C230"/><circle cx="455" cy="95" r="7" fill="#E0463C"/>
+<text x="105" y="142" text-anchor="middle">리모컨 (보내기)</text><text x="285" y="142" text-anchor="middle">신호</text><text x="515" y="142" text-anchor="middle">수신기·메인보드 (받기)</text></svg></figure>`;
+/* DC 모터 선은 메인보드 <양옆>에 꽂는다 (위에서 본 그림, 큐보 1권 25쪽·3권 10쪽) */
+const motor = x => `<rect x="${x}" y="90" width="90" height="64" rx="12" fill="#2B2F36"/><circle cx="${x + 45}" cy="122" r="14" fill="#8A9099"/><text x="${x + 45}" y="185" text-anchor="middle">DC 모터</text>`;
+const MOTORWIRE = `<figure><svg viewBox="0 0 620 265" width="620" role="img" aria-label="DC 모터 선을 메인보드의 왼쪽 옆면과 오른쪽 옆면에 꽂기">
+${motor(5)}${motor(525)}
+<rect x="180" y="10" width="260" height="220" rx="14" fill="#4A505A"/><rect x="212" y="28" width="66" height="30" rx="4" fill="#111"/><rect x="342" y="28" width="66" height="30" rx="4" fill="#111"/>
+<circle cx="225" cy="195" r="20" fill="#F2C230"/><circle cx="310" cy="198" r="13" fill="#F2C230"/><circle cx="370" cy="198" r="13" fill="#F2C230"/>
+<path d="M95 122H156M525 122H464" fill="none" stroke="#9AA0A6" stroke-width="8"/>
+<rect x="152" y="111" width="30" height="22" rx="5" fill="#E9ECF1" stroke="#6B7280"/><rect x="438" y="111" width="30" height="22" rx="5" fill="#E9ECF1" stroke="#6B7280"/>
+<circle cx="180" cy="122" r="34" fill="none" stroke="#F28C28" stroke-width="4" stroke-dasharray="8 6"/><circle cx="440" cy="122" r="34" fill="none" stroke="#F28C28" stroke-width="4" stroke-dasharray="8 6"/>
+<text x="232" y="130" text-anchor="middle" style="fill:#fff;font-size:22px">L</text><text x="388" y="130" text-anchor="middle" style="fill:#fff;font-size:22px">R</text>
+<text x="310" y="115" text-anchor="middle" style="fill:#fff">양옆에 꽂아요</text>
+${[218, 374].map(x => `<rect x="${x}" y="142" width="28" height="28" rx="4" fill="#111" stroke="#F2C230" stroke-width="2" stroke-dasharray="5 3"/>${[[8, 150], [20, 150], [8, 162], [20, 162]].map(([a, b]) => `<circle cx="${x + a}" cy="${b}" r="3" fill="#F2C230"/>`).join('')}`).join('')}<text x="310" y="161" text-anchor="middle" style="fill:#F2C230;font-size:13px">예전 자리</text>
+<rect x="208" y="218" width="34" height="24" rx="5" fill="#E9ECF1" stroke="#6B7280"/><circle cx="225" cy="230" r="7" fill="#111"/><path d="M209 214l32 32M241 214l-32 32" stroke="#E0463C" stroke-width="5"/><text x="252" y="257" style="fill:#E0463C">← 모터 잭처럼 생겨도 안 돼요</text></svg></figure>`;
+/* 같은 그림에 모터 선을 꽂으면 안 되는 위쪽 자리를 X 로 표시 */
+const MOTORWRONG = MOTORWIRE.replace('</svg>', `${[245, 375].map(x => `<path d="M${x - 17} 26l34 34M${x + 17} 26l-34 34" stroke="#E0463C" stroke-width="7"/>`).join('')}<text x="310" y="83" text-anchor="middle" style="fill:#fff">✕ 모터 자리 아니에요</text></svg>`);
+/* 채널 맞추는 번호판 순서 (큐보 1권 45쪽) — 채널 장과 FAQ 에서 함께 쓴다 */
+const CHKEYS = () => keys(['1', '① 원하는 번호를 눌러요. 버튼에 불이 켜져요.'], ['OK', '② <b>OK</b> 를 눌러요.'], ['1', '③ 그 번호의 불이 <b>두 번 깜빡</b>이면 성공!', true], ['↵', '④ <b>↵</b> 를 누르면 내 번호를 다시 볼 수 있어요.']);
+/* 메인보드와 리모컨 연결 (선생님 설명 2026-11-30: 전원을 먼저 켜지 않고, R 을 누른 채 전원을 켠다) — 채널 장과 FAQ 에서 함께 쓴다 */
+const PAIRPIC = `<figure><svg viewBox="0 0 640 200" width="560" role="img" aria-label="리모컨 R 버튼을 누른 채 메인보드 전원 버튼 켜기">
+<path d="M60 40H180Q225 45 232 95Q238 140 205 138Q185 135 170 110H75Q60 135 38 138Q8 140 14 95Q20 45 60 40Z" fill="#2B2F36"/><circle cx="62" cy="75" r="13" fill="#2F9BE0"/><circle cx="180" cy="75" r="22" fill="#F2A72A"/><text x="180" y="83" text-anchor="middle" style="fill:#161616;font-size:22px">R</text><circle cx="180" cy="75" r="32" fill="none" stroke="#E0463C" stroke-width="4" stroke-dasharray="8 6"/>
+<path d="M270 60q22 25 0 50M310 50q32 35 0 70M350 40q40 45 0 90" fill="none" stroke="#F28C28" stroke-width="5"/>
+<rect x="430" y="20" width="190" height="130" rx="14" fill="#4A505A"/><circle cx="475" cy="98" r="22" fill="#F2C230"/><circle cx="475" cy="98" r="33" fill="none" stroke="#E0463C" stroke-width="4" stroke-dasharray="8 6"/><text x="475" y="52" text-anchor="middle" style="fill:#fff;font-size:15px">전원</text><circle cx="545" cy="125" r="13" fill="#F2C230"/><circle cx="590" cy="125" r="13" fill="#F2C230"/>
+<text x="125" y="185" text-anchor="middle">① R 을 계속 눌러요</text><text x="525" y="185" text-anchor="middle">② 누른 채 전원 켜기</text></svg></figure>`;
+const PAIR = () => PAIRPIC
+  + '<ol><li><b>메인보드 전원</b>은 <b>끈 채</b>로 시작해요.</li><li>리모컨 <b>번호</b>를 설정해요.</li><li>리모컨 <b>R</b> 버튼을 <b>계속</b> 눌러요. (메인보드를 향해)</li><li>R 을 누른 채 메인보드 <b>전원</b>을 켜요.</li><li>그대로 <b>기다려요</b>. 불이 <b>깜빡</b>이면 R 을 떼요.</li></ol>';
+/* 조립 확인은 다른 것을 다 확인한 뒤에 한다(선생님 설명 2026-11-30) — 두 FAQ 의 마지막 장 */
+const ASMCHECK = (head = '다 확인했는데 <b>안 움직이거나 이상하면</b><br>그때 <b>조립</b>을 확인해요.', ...first) => lead(head) + checks(...first, Q('<b>책</b> 그림과 <b>똑같이</b> 조립했나요?', '책의 <b>1번 그림부터</b> 하나씩 로봇과 대 봐요.'), Q('선이 <b>끊어지지</b> 않았나요?', '선을 <b>처음부터 끝까지</b> 눈으로 따라가며 봐요.'), Q('<b>바퀴</b>가 잘 도나요?', '<b>메인보드 전원</b>을 끄고 <b>손으로 살살</b> 돌려 봐요.'), Q('<b>빠진 부품</b>이 없나요?', '로봇 만들기 <b>첫 쪽의 LIST</b> 와 개수를 비교해요.'))
+  + '<p class="lead">어디가 틀렸는지 모르겠으면 <b>과제 제출</b>로 가서<br>선생님께 <b>사진</b>과 <b>영상</b>을 제출해요.</p>';
+/* 점검 문장 아래에 붙이는 답: 어디에 있고 어떻게 하는지 */
+const Q = (q, a) => q + '<br><small>' + a + '</small>';
+/* 메인보드 버튼 자리 (큐보 3권 10쪽). on 에 적은 버튼에 표시한다 */
+const boardPic = (...on) => `<figure><svg viewBox="0 0 360 215" style="width:360px" role="img" aria-label="메인보드의 ${on.join(', ')} 버튼 자리">
+<rect x="20" y="10" width="320" height="195" rx="14" fill="#2B2F36"/>${[['RESET', 70, 65, 13], ['전원', 85, 150, 24], ['MODE', 195, 155, 15], ['시작', 275, 155, 15]].map(([k, x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#F2C230"/><text x="${x}" y="${y + r + 28}" text-anchor="middle" style="fill:#fff;font-size:14px">${k}</text>` + (on.includes(k) ? `<circle cx="${x}" cy="${y}" r="${r + 10}" fill="none" stroke="#E0463C" stroke-width="5"/>` : '')).join('')}</svg></figure>`;
+/* 메인보드 건전지 넣는 법: 이론 장과 FAQ 에서 함께 쓴다 */
+const MAININ = () => MAINBATT + ul('메인보드의 커버를 벗겨요.', '두 칸에 2개씩 넣어요. <b>한 칸의 두 개는 + 방향이 서로 반대</b>예요.', '− 쪽을 먼저 대고 눌러 넣은 뒤, 커버를 닫아요.');
+const SEESIGN = '<br><small><b>볼록</b>한 쪽이 <b>+</b>, <b>평평</b>한 쪽이 <b>−</b>. <b>스프링</b>에는 <b>−</b> 가 닿아요.</small>';
+const SEENEW = '<br><small>눈으로는 알 수 없어요. <b>포장을 새로 뜯은</b> 건전지로 바꿔 보세요.</small>';
+/* ↵ 버튼 위치: 리모컨 가운데 숫자판, 맨 아랫줄의 OK 오른쪽 */
+const ENTERPIC = keys(['↵', '① 리모컨 숫자판의 <b>↵</b> 를 눌러요.'], ['3', '② <b>숫자판의 번호 버튼</b>에 <b>불</b>이 켜져요. 그림처럼 3 에 켜지면 <b>내 번호는 3</b>.']);
+/* 배터리 확인: 안 움직일 때도 이상하게 움직일 때도 원인이라 두 FAQ 에서 함께 쓴다(선생님 설명 2026-11-30) */
+const BATTMAIN = () => BATTSIGN + checks(Q('메인보드에 건전지가 <b>4개</b> 있나요?', '<b>커버</b>를 벗겨서 세어 봐요. 두 칸에 <b>2개씩</b>이에요.'), '메인보드 건전지 <b>+ −</b> 방향이 맞나요?' + SEESIGN + '<br><small>한 칸의 두 개는 + 방향이 <b>서로 반대</b>예요.</small>', '메인보드 건전지가 <b>새 건전지</b>인가요?' + SEENEW, Q('<b>전원</b>을 켜면 메인보드에 <b>불</b>이 들어오나요?', '<b>큰 노란 버튼</b>을 눌러요. 불이 없으면 건전지를 확인해요.'))
+      + boardPic('전원') + '<h2>건전지 넣는 법</h2>' + MAININ()
+      + '<p class="lead">불이 켜져도 안 움직이면 <b>새 건전지</b>로 바꿔요.<br><b>서보모터</b>는 건전지 힘을 많이 써요.</p>';
+/* 리모컨 건전지 넣는 법: 이론 장과 FAQ 에서 함께 쓴다 */
+const REMOTEIN = () => REMOTEBATT + ul('리모컨 뒷면 커버를 벗겨요.', '<b>− 쪽을 스프링에 먼저</b> 대고 꾹 누르며, + 쪽을 내려 넣어요. (2개)', '커버를 다시 닫아요.');
+const BATTREMOTE = () => BATTSIGN + checks(Q('리모컨에 건전지가 <b>2개</b> 있나요?', '리모컨 <b>뒷면 커버</b>를 벗겨서 세어 봐요.'), '리모컨 건전지 <b>+ −</b> 방향이 맞나요?' + SEESIGN, '리모컨 건전지가 <b>새 건전지</b>인가요?' + SEENEW, Q('<b>↵</b> 를 누르면 숫자판의 <b>내 번호 버튼</b>에 <b>불</b>이 켜지나요?', '불이 <b>하나도</b> 안 켜지면 새 건전지로 바꿔요.')) + ENTERPIC + '<h2>건전지 넣는 법</h2>' + REMOTEIN()
+      + '<p class="lead">힘이 없으면 부모님께 말해요.<br><b>“배터리가 부족해서 로봇이 움직이지 않으니 새 건전지를 준비해 주세요”</b></p>';
+/* 점검표: 답을 알려 주지 않고, 하나씩 확인하며 표시한다 */
+const checks = (...a) => '<div class="checks">' + a.map(t => `<label><input type="checkbox"><span>${t}</span></label>`).join('') + '</div>';
+const board = x => `<rect x="${x}" y="95" width="160" height="115" rx="12" fill="#2B2F36"/><rect x="${x + 10}" y="108" width="66" height="90" rx="6" fill="#4A505A"/><rect x="${x + 84}" y="108" width="66" height="90" rx="6" fill="#4A505A"/>`;
+const MAINBATT = `<figure><svg viewBox="0 0 640 260" width="640" role="img" aria-label="메인보드에 건전지 넣는 세 단계">
+${board(20)}<rect x="55" y="25" width="150" height="55" rx="8" fill="#6B7280"/><path d="M70 90L120 55" stroke="#F28C28" stroke-width="4" fill="none"/><path d="M121 54l-15 3 9 11Z" fill="#F28C28"/>
+${board(240)}${batt(256, 18, true, true)}${batt(292, 30, true)}${batt(330, 18, true, true)}${batt(366, 30, true)}<path d="M320 112v26" stroke="#F28C28" stroke-width="5"/><path d="M320 150l-10-14h20Z" fill="#F28C28"/>
+${board(460)}${batt(474, 118, true, true)}${batt(508, 118, true)}${batt(548, 118, true, true)}${batt(582, 118, true)}<rect x="465" y="25" width="150" height="55" rx="8" fill="#6B7280"/><path d="M540 55v26" stroke="#F28C28" stroke-width="5"/><path d="M540 93l-10-14h20Z" fill="#F28C28"/>
+<text x="100" y="240" text-anchor="middle">① 커버 벗기기</text><text x="320" y="240" text-anchor="middle">② 4개 넣기 (방향 주의)</text><text x="540" y="240" text-anchor="middle">③ 커버 닫기</text></svg></figure>`;
+const spring = (x, y) => `<path d="M${x} ${y}l18 5-18 6 18 5-18 6" stroke="#C9CDD4" stroke-width="3" fill="none"/>`;
+const REMOTEBATT = `<figure><svg viewBox="0 0 560 265" width="520" role="img" aria-label="리모컨에 건전지 두 개 넣기">
+<path d="M130 20H430Q500 25 520 140Q540 235 475 232Q440 230 400 175H160Q120 230 85 232Q20 235 40 140Q60 25 130 20Z" fill="#2B2F36"/>
+<rect x="112" y="55" width="50" height="125" rx="10" fill="#4A505A"/><rect x="398" y="55" width="50" height="125" rx="10" fill="#4A505A"/>
+${batt(124, 68, true)}${batt(410, 68, true)}${spring(128, 144)}${spring(414, 144)}
+<path d="M150 160L235 125M410 160L325 125" stroke="#F28C28" stroke-width="3" fill="none"/><text x="280" y="105" text-anchor="middle" style="fill:#fff">스프링 쪽이 −</text>
+<text x="280" y="258" text-anchor="middle">리모컨 뒷면 — 두 개 모두 + 가 위, − 가 아래(스프링)</text></svg></figure>`;
+/* 교구 특징 — 그 교구에만 맞는 내용(버튼·모드·개수 등)은 여기에 넣는다. 교구 탭에서는 공통 이론(base) 뒤에 이어 보이고, base 가 없는 FAQ 점검표는 로봇 선택 화면의 FAQ(?faq)에만 보인다 */
+/* 부품 그림: 교재 구성 부품 리스트 (robot-theory-parts.js). 이름의 띄어쓰기는 무시한다 */
+const partImg = name => `<img class="partpic" src="${PART_PIC[name.replace(/ /g, '')]}" alt="${name}">`;
+/* 프레임: 교재 그림 둘레에 줄 번호와 구멍 번호를 붙인다 */
+function framePic(r, c) {
+  const nums = n => Array.from({ length: n }, (_, i) => `<b>${i + 1}</b>`).join('');
+  return `<figure><div class="frame" style="width:${Math.min(520, c * 56)}px"><div class="cols">${nums(c)}</div><div class="rows">${nums(r)}</div>${partImg(`${r}${c}프레임`)}</div></figure>`;
+}
+/* 부품 이름 찾기: [질문, [고를 말, 다음 질문 또는 답]...]. 답은 글자 하나, 프레임은 [줄, 구멍] 으로 만든다 (큐보 1~3권 구성 부품 리스트의 이름) */
+/* 고를 말 옆의 그림: 이름표 → 교재 부품 그림 */
+const ICON = {
+  frame: '35프레임', corner: '90도프레임', angle: '135도프레임', arc: '반원프레임',
+  blocks: '3단블록', block2: '2단블록', block3: '3단블록', bracket: '2열브라켓', bracket1: '1열브라켓', bracket2: '2열브라켓', eye: '눈블록',
+  small: '리벳', rivet: '리벳', bush: '부시', axle: '축', taxle: 'T축', bolt: '12볼트', short: '8볼트', long: '12볼트', nut: '너트',
+  gear: '큰기어', wheel: '작은바퀴', tire: '작은바퀴', notch: '데코바퀴', thick: '중간바퀴', gsmall: '작은기어', gbig: '큰기어', ghex: '육각큰기어', sprocket: '스프라켓', track: '캐터필러',
+  elec: '메인보드', motor: 'DC모터', dc: 'DC모터', servo: '서보모터', board: '메인보드', remote: '리모컨', sensor: 'IR센서', ir: 'IR센서', led: 'LED', touch: 'Touch센서', cable: '3P케이블',
+  horn: '서보혼', hornbar: '서보혼', hornround: '둥근서보혼', sbolt: '서보고정볼트',
+};
+const iconImg = k => partImg(Array.isArray(k) ? `${k[0]}${k[1]}프레임` : ICON[k]);
+const holes = (r, ...cs) => ['한 줄에 구멍이 몇 개인가요?', ...cs.map(c => [`${c}개`, { r, c }, [r, c]])];
+const FIND = ['어떤 부품인가요?',
+  ['구멍이 많은 판이나 막대 (프레임)', ['어떤 모양인가요?',
+    ['곧은 네모', ['긴 쪽을 옆으로 놓아요. 구멍이 몇 줄인가요?', ['1줄', holes(1, 5, 7, 9, 15), [1, 5]], ['2줄', holes(2, 5, 7, 9, 15), [2, 5]], ['3줄', holes(3, 5, 7, 9, 15), [3, 5]], ['5줄', holes(5, 9, 15), [5, 9]], ['7줄', holes(7, 13), [7, 13]]], 'frame'],
+    ['ㄴ 모양', '90도 프레임', 'corner'], ['비스듬히 꺾임', '135도 프레임', 'angle'], ['둥글게 휨', '반원 프레임', 'arc']], 'frame'],
+  ['블록 · 브라켓', ['어떤 모양인가요?',
+    ['돌기가 튀어나온 블록', ['옆에 뚫린 구멍이 몇 개인가요?', ['2개', '2단 블록', 'block2'], ['3개', '3단 블록', 'block3']], 'block3'],
+    ['ㄱ 모양으로 꺾인 받침', ['구멍이 몇 줄인가요?', ['1줄', '1열 브라켓', 'bracket1'], ['2줄', '2열 브라켓', 'bracket2']], 'bracket'],
+    ['동그란 접시 모양', '눈 블록', 'eye']], 'blocks'],
+  ['끼우거나 조이는 작은 것 · 축', ['어떻게 생겼나요?',
+    ['구멍에 끼우는 것 (끝이 갈라졌어요)', '리벳', 'rivet'], ['축 끝에 끼우는 마개', '부시', 'bush'],
+    ['긴 막대', ['한쪽 끝에 머리가 있나요?', ['있어요', 'T 축', 'taxle'], ['없어요', '축', 'axle']], 'axle'],
+    ['쇠 나사나 너트', ['어떤 것인가요?', ['짧은 나사', '8 볼트', 'short'], ['긴 나사', '12 볼트', 'long'], ['구멍 뚫린 너트', '너트', 'nut']], 'bolt']], 'small'],
+  ['바퀴 · 톱니', ['어떤 것인가요?',
+    ['바퀴', ['어떻게 생겼나요?', ['타이어가 끼워져 있어요', '작은 바퀴', 'tire'], ['타이어가 없고 테두리에 홈이 있어요', '데코 바퀴', 'notch'], ['두껍고 무늬가 있어요', '중간 바퀴', 'thick']], 'wheel'],
+    ['톱니바퀴', ['어떤 것인가요?', ['작아요', '작은 기어', 'gsmall'], ['크고 가운데 구멍이 + 모양', '큰 기어', 'gbig'], ['크고 가운데 구멍이 육각 모양', '육각 큰 기어', 'ghex']], 'gear'],
+    ['뾰족한 세모 톱니', '스프라켓', 'sprocket'], ['이어 붙이는 조각', '캐터필러', 'track']], 'gear'],
+  ['선이나 버튼, 전기가 쓰이는 것', ['어떤 것인가요?',
+    ['모터', ['어떤 모터인가요?', ['돌기가 튀어나왔어요', 'DC 모터', 'dc'], ['MS-800 글씨가 있어요', '서보 모터', 'servo']], 'motor'],
+    ['버튼이 있고 선을 꽂는 큰 상자', '메인보드', 'board'], ['게임기처럼 손에 들고 누르는 것', '리모컨', 'remote'],
+    ['글씨가 써 있는 작고 길쭉한 상자', ['앞에 뭐라고 써 있나요?', ['IR SENSOR', 'IR 센서', 'ir'], ['LED SENSOR', 'LED', 'led'], ['TOUCH SENSOR', 'Touch 센서', 'touch']], 'sensor'],
+    ['양쪽에 꽂는 선', '3P 케이블', 'cable'],
+    ['MS-800 모터에 다는 것', ['어떻게 생겼나요?', ['긴 막대', '서보혼', 'hornbar'], ['둥근 판', '둥근 서보혼', 'hornround'], ['작은 나사', '서보 고정볼트', 'sbolt']], 'horn']], 'elec']];
+const ABOUT = {
+  '메인보드': '로봇의 <b>머리</b>예요. 모터 선과 센서 선을 여기에 꽂아요.',
+  '리모컨': '게임기가 아니에요. <b>로봇을 조종</b>하는 것이에요.',
+  'DC 모터': '전기로 <b>빙글빙글</b> 돌아요. 바퀴를 돌려요.',
+  '서보 모터': '정한 <b>각도</b>만큼 움직이는 모터예요.',
+  'IR 센서': '앞에 <b>무엇이 있는지</b> 알아채는 센서예요.',
+  'LED': '<b>불</b>이 켜지는 부품이에요.',
+  'Touch 센서': '<b>눌리는 것</b>을 알아채는 센서예요.',
+  '3P 케이블': '센서와 메인보드를 <b>잇는 선</b>이에요.',
+};
+let found = [];   // 지금까지 고른 번호
+function finderHTML() {
+  let node = FIND; const said = [];
+  for (const i of found) { said.push(node[i][0]); node = node[i][1]; }
+  const nav = found.length ? '<p class="findnav"><button type="button" data-find="back">◀ 이전</button> <button type="button" data-find="reset">처음부터</button></p>' : '';
+  const trail = said.length ? `<p class="trail">${said.join(' › ')}</p>` : '';
+  const color = '<p class="trail">※ 색깔은 다를 수 있어요. <b>모양</b>을 보세요.</p>';
+  if (Array.isArray(node)) return trail + lead(node[0]) + `<div class="find">${node.slice(1).map((o, i) => `<button type="button" data-find="${i + 1}"><span>${o[0]}</span>${iconImg(o[2])}</button>`).join('')}</div>` + color + nav;
+  const name = typeof node === 'string' ? node : `${node.r}${node.c} 프레임`;
+  return trail + (node.r ? framePic(node.r, node.c) : '<figure>' + partImg(name) + '</figure>') + `<p class="answer">정답: <b>${name}</b></p>` + (ABOUT[name] ? lead(ABOUT[name]) : '') + lead('책의 <b>구성 부품 리스트</b>에서 같은 모양인지 확인해요.') + color + nav;
+}
+const K = (kit, base, title, src, ...pages) => ({ ...T(kit + (base ? ' 특징' : ' FAQ'), title, src, ...pages), kit, base });   // base: 이 특징을 덧붙일 공통 이론 제목. 비우면 FAQ 항목
+const KIT_TOPICS = [
+  K('큐보', '로봇의 두뇌 — 메인보드', '큐보 메인보드 (1권)', ['1-2'],
+    P('1권 버튼과 단자', () => boardPic() + table(['이름', '하는 일'], [['전원 스위치', '켜고 끄기'], ['MODE', '모드 고르기'], ['시작', '로봇 움직이기 시작'], ['RESET', '처음 상태로 되돌리기'], ['왼쪽·오른쪽 모터', 'DC모터를 꽂는 곳'], ['DC 모터 입력 단자', '옆면에 있어요']]) + MOTORWIRE + '<p>모터 선은 메인보드 <b>양옆</b>에 꽂아요.<br>큰 노란 버튼 <b>아래 잭</b>은 <b>쓰면 안 되는 곳</b>!</p>', true),
+    P('1권 모드 4가지', () => lead('파란 불의 위치가 지금 모드를 알려 줘요.') + boardPic('MODE') + '<p>내 로봇의 <b>작동방법</b>을 보고 <b>MODE</b> 버튼으로 골라요.</p>'
+      + table(['켜진 불', '모드'], [['● ○ ○ ○', '모터 계속 돌기 (무한회전)'], ['○ ● ○ ○', '리모컨으로 앞으로 돌기 (정회전)'], ['○ ○ ● ○', '리모컨으로 거꾸로 돌기 (역회전)'], ['○ ○ ○ ●', '모터 따로따로 움직이기 (독립제어)']]))),
+  K('큐보', '건전지: 직렬과 병렬', '큐보 건전지 넣기', ['1-p26'],
+    P('건전지 몇 개?', () => lead('<b>AA 1.5V</b> 건전지를 써요.') + cards(['메인보드', '건전지 <b>4개</b>', '🧠'], ['리모컨', '건전지 <b>2개</b>', '🎮'])),
+    P('메인보드에 넣기', () => BATTSIGN + '<p>' + SEESIGN.replace('<br>', '') + '</p>' + MAININ() + boardPic('전원') + '<p><b>전원</b>(큰 노란 버튼)을 켜면 메인보드에 <b>불</b>이 들어와요.' + SEENEW + '</p>', true),
+    P('리모컨에 넣기', () => BATTSIGN + '<p>' + SEESIGN.replace('<br>', '') + '</p>' + REMOTEIN() + ENTERPIC + '<p><b>↵</b> 를 눌러도 불이 하나도 안 켜지면 건전지를 확인해요.' + SEENEW + '</p>', true)),
+  K('큐보', '로봇의 제어와 리모컨', '큐보 리모컨 버튼', ['1-4', '1-11'],
+    P('리모컨 버튼', () => lead('큐보 리모컨은 눈에 안 보이는 빛(<b>적외선</b>)으로 말을 전해요.')
+      + table(['버튼', '하는 일'], [['▲ ▼ ◀ ▶', '앞 · 뒤 · 왼쪽 · 오른쪽'], ['F1 ~ F4, R', '기능 선택'], ['1~8, A, B', '채널 고르기'], ['OK, ↵', '채널 정하기 · 확인하기']]) + ENTERPIC)),
+  K('큐보', '채널 맞추기', '큐보 리모컨 연결', ['1-4'],
+    P('채널 맞추는 버튼', () => CHKEYS()
+      + '<p>번호는 1~8, A+1~8, B+1~8 중에서 골라요. 안 되면 처음부터 다시 해요.</p>'),
+    P('메인보드와 연결', () => PAIR() + '<p><b>한 사람씩</b> 차례로 해요.</p>'),
+    P('여럿이 함께', () => lead('채널이 <b>24개</b>라서 24명이 각자 로봇을 조종할 수 있어요.')
+      + ul('친구와 다른 번호를 써요.', '신호가 섞이면 메인보드 전원을 끄고, 리모컨 채널을 확인한 뒤 다시 연결해요.') + '<p>나의 리모컨 채널: ________</p>')),
+  K('큐보', '드롭체커의 원리', '큐보 드롭체커 동작', ['2-3'],
+    P('드롭체커 동작', () => table(['상황', '동작'], [['양쪽 모두 바닥이 있음', '앞으로 가요'], ['왼쪽이 낭떠러지', '2초 뒤로 → 오른쪽으로 돌아요'], ['오른쪽이 낭떠러지', '2초 뒤로 → 왼쪽으로 돌아요']]))),
+  K('큐보', '로봇의 두뇌 — 메인보드', '큐보 메인보드 (3권)', ['3-p10'],
+    P('3권 버튼과 단자', () => boardPic() + table(['이름', '하는 일'], [['POWER', '전원 켜고 끄기'], ['MODE', '프로그램 모드 고르기'], ['START', '로봇 시작'], ['RESET', '메인보드를 처음 상태로'], ['L / R MOTOR', '왼쪽·오른쪽 DC모터'], ['INPUT (A B C R)', '적외선 센서 · 터치 센서'], ['OUTPUT (1 2 3 4)', 'LED · 서보모터'], ['모드 표시 불 4개', '지금 모드를 알려 줘요'], ['USB', '프로그램 넣기 (다운로드 세트 필요)']]) + MOTORWIRE + '<p>모터 선은 메인보드 <b>양옆</b>에 꽂아요.<br>큰 노란 버튼 <b>아래 잭</b>은 <b>쓰면 안 되는 곳</b>!</p>', true)),
+  K('큐보', '서보모터', '큐보 서보모터', ['3-p12'],
+    P('서보모터', () => cards(['크기', '보통(스탠더드) 크기', '📏'], ['힘', '힘이 센 고토크 서보모터', '💪']))),
+  K('큐보', '', '내 로봇이 안 움직여요', [],
+    P('① 책 확인', () => lead('<b>책</b>부터! 조립 마지막에 <b>작동방법</b>이 있어요.') + flow(['1. 조립', '로봇을 다 만들어요', '🔧'], ['2. 작동방법', '꼭 읽어요', '📖'], ['3. 움직이기', '적힌 대로 해요', '▶️']) + checks(Q('<b>책</b>을 폈나요?', '책 앞쪽 <b>조립 순서</b>에서 내 로봇의 쪽수를 찾아요. (1·2권 2~3쪽, 3권 6~7쪽)'), Q('<b>작동방법</b>을 읽었나요?', '내 로봇의 <b>조립이 끝나는 곳</b>에 있어요.'), Q('적힌 <b>순서대로</b> 했나요?', '첫 줄부터 <b>하나씩</b> 읽고 따라 해요.'))),
+    P('① 책 확인 · 모드', () => lead('모드는 <b>여러 가지</b>예요.<br>마음대로 고르지 말고 <b>작동방법</b>을 봐요.') + boardPic('MODE') + checks(Q('<b>작동방법</b>의 모드를 봤나요?', '내 로봇의 작동방법에 <b>어떤 모드</b>인지 적혀 있어요.'), Q('MODE 버튼으로 <b>그 모드</b>를 골랐나요?', '<b>MODE</b> 버튼을 눌러, 작동방법과 <b>같은 불</b>이 켜지게 해요.'))),
+    P('② 배터리-메인보드 확인', BATTMAIN),
+    P('③ 배터리-리모컨 확인', BATTREMOTE),
+    P('④ 리모컨 확인', () => ENTERPIC + LINK + checks(Q('<b>↵</b> 를 눌러 <b>내 번호</b>가 맞는지 확인했나요?', '<b>숫자판</b>에 불이 켜지는 번호가 내 번호예요. 다르면 <b>번호를 다시</b> 맞춰요.'), Q('리모컨이 <b>메인보드</b>를 향하나요?', '리모컨 <b>앞</b>을 로봇의 메인보드 쪽으로 해요.'), Q('그 사이를 <b>가리지</b> 않았나요?', '손, 책, 친구가 <b>사이에</b> 있으면 비켜요.'))),
+    P('⑤ 메인보드 확인 · 모드 설정', () => boardPic('전원', 'MODE', '시작') + checks(Q('<b>전원</b>을 켰나요?', '<b>큰 노란 버튼</b>이 전원이에요. 켜면 불이 들어와요.'), Q('<b>책</b>에 나온 대로 <b>내 로봇의 동작 모드</b>를 설정했나요?', '<b>작동방법</b>을 보고 <b>MODE</b> 버튼을 눌러 맞춰요.'), Q('<b>모드 불</b> 위치가 맞나요?', '불이 <b>몇 번째</b>에 켜졌는지 작동방법과 비교해요.'), Q('<b>시작</b> 버튼을 눌렀나요?', '아래쪽 <b>오른쪽</b> 노란 버튼이에요.'))),
+    P('⑤ 메인보드 확인 · 모터 선', () => MOTORWIRE + checks(Q('모터 선을 <b>꽂았나요?</b>', '그림처럼 메인보드 <b>양옆</b>에 꽂아요.'), Q('<b>끝까지 꾹</b> 꽂았나요?', '선의 <b>끝(플라스틱 부분)</b>을 잡고 눌러요. 줄을 잡지 않아요.'), Q('큰 노란 버튼 <b>아래 잭</b>은 <b>쓰면 안 되는 곳</b>! 비었나요?', '거기에 꽂혀 있으면 <b>빼서 양옆</b>에 꽂아요.'))),
+    P('⑥ 리모컨과 메인보드 연결 확인', () => lead('<b>연결이 끊긴 것</b>일 수 있어요.') + LINK + boardPic('전원') + checks(Q('<b>메인보드 전원</b>을 <b>껐나요?</b>', '리모컨이 아니에요. <b>메인보드</b>의 <b>큰 노란 버튼</b>으로 꺼요. 불이 꺼졌는지 봐요.'))),
+    P('⑥ 리모컨과 메인보드 연결 확인 · 번호 맞추기', CHKEYS),
+    P('⑥ 리모컨과 메인보드 연결 확인 · 연결하기', PAIR),
+    P('⑦ 조립 확인 · 틀린 곳 찾기', () => ASMCHECK('조립에서 <b>틀린 곳</b>을 찾아요.', Q('<b>①②③④⑤⑥</b>이 모두 <b>정상</b>인가요?', '하나라도 아니면 <b>왼쪽 목록</b>에서 그 번호를 다시 해요.')))),
+  K('큐보', '', '내 로봇이 이상하게 움직여요', [],
+    P('가장 먼저: 배터리-메인보드', () => lead('이상하게 움직이면 <b>건전지부터!</b>') + BATTMAIN()),
+    P('가장 먼저: 배터리-리모컨', BATTREMOTE),
+    P('모터 선 자리', () => MOTORWRONG + checks(Q('모터 선이 <b>모터 자리</b>에 꽂혀 있나요?', '메인보드 <b>양옆</b>이에요.'), Q('<b>왼쪽 모터는 L</b>, <b>오른쪽 모터는 R</b> 인가요?', '선을 따라가서 <b>어느 모터</b>인지 봐요. 바뀌었으면 서로 바꿔 꽂아요.'), Q('큰 노란 버튼 <b>아래 잭</b>은 <b>쓰면 안 되는 곳</b>! 비었나요?', '거기에 꽂혀 있으면 <b>빼서 양옆</b>에 꽂아요.')) + '<p>예전 로봇은 <b>위쪽 L · R 핀</b>에 꽂기도 해요.</p>'),
+    P('방향이 달라요', () => MOTORWIRE + boardPic('MODE') + checks(Q('<b>모터 방향</b>이 책과 같나요?', '책 그림에서 모터가 <b>어느 쪽</b>을 보는지 비교해요.'), Q('<b>모드</b>가 맞나요?', '<b>작동방법</b>을 보고 <b>MODE</b> 버튼으로 맞춰요.'), Q('로봇의 <b>앞쪽</b>이 맞나요?', '책의 <b>완성 그림</b>에서 앞이 어디인지 봐요.'))),
+    P('느리거나 멈춰요', () => MOTORWIRE + checks(Q('<b>건전지 뚜껑</b>을 꼭 닫았나요?', '<b>딱</b> 걸릴 때까지 눌러요.'), Q('<b>바퀴</b>가 뻑뻑하지 않나요?', '<b>메인보드 전원</b>을 끄고 손으로 돌려 봐요. 안 돌면 <b>살짝 빼서</b> 틈을 만들어요.'), Q('선이 바퀴에 <b>닿지</b> 않나요?', '닿으면 선을 <b>안쪽</b>으로 옮겨요.'), Q('<b>모터 선</b>이 헐겁지 않나요?', '메인보드 <b>양옆</b>의 선을 <b>꾹</b> 눌러요.'))),
+    P('혼자서 움직여요', () => ENTERPIC + boardPic('MODE') + checks(Q('친구와 <b>다른 채널</b>인가요?', '<b>↵</b> 를 눌러 켜지는 번호를 친구와 비교해요. 같으면 번호를 바꿔요.'), Q('<b>계속 돌기</b> 모드가 아닌가요?', '1권은 <b>첫 번째</b> 불이 계속 돌기예요. <b>MODE</b> 버튼으로 바꿔요.'), Q('채널을 <b>다시</b> 맞췄나요?', '아래 그림의 <b>①②③④</b> 대로 해요.')) + CHKEYS() + '<h2>메인보드와 연결하기</h2>' + PAIR()),
+    P('센서가 이상해요', () => checks(Q('<b>센서 선</b> 자리가 맞나요?', '<b>IR 센서·터치 센서</b>는 <b>입력(INPUT)</b>, <b>LED</b> 는 <b>출력(OUTPUT)</b>. 몇 번 자리인지는 책을 봐요. <b>검은 선</b>은 <b>▼</b> 쪽이에요.'), Q('<b>왼쪽·오른쪽</b>이 바뀌지 않았나요?', '책 그림의 <b>자리 글자·번호</b>와 똑같이 꽂아요.'), Q('센서 앞을 <b>가리지</b> 않았나요?', '선이나 부품이 <b>앞에</b> 있으면 치워요.'), Q('<b>햇빛</b>이 너무 세지 않나요?', '<b>그늘</b>에서 해 봐요.'), Q('바닥이 <b>검은색</b>은 아닌가요?', '<b>밝은 바닥</b>에서 해 봐요.'))),
+    P('마지막: 조립 확인', () => ASMCHECK())),
+  K('큐보', '', '부품 이름을 모르겠어요', [],
+    P('이름 찾기', () => { found = []; return '<div id="finder">' + finderHTML() + '</div>'; }),
+    P('프레임 이름 읽는 법', () => framePic(3, 5) + lead('<b>3</b>줄, 한 줄에 구멍 <b>5</b>개 → <b>35 프레임</b><br>앞 숫자는 <b>줄 수</b>, 뒤 숫자는 <b>한 줄의 구멍 수</b>예요.')
+      + checks(Q('<b>긴 쪽</b>을 옆으로 놓았나요?', '그림처럼 <b>길게 눕혀요</b>.'), Q('<b>줄 수</b>를 세었나요?', '<b>위에서 아래로</b> 세요.'), Q('<b>한 줄의 구멍 수</b>를 세었나요?', '<b>왼쪽에서 오른쪽으로</b> 세요.'), Q('두 숫자를 <b>붙여서</b> 읽었나요?', '3 과 5 → <b>35 프레임</b>.'))),
+    P('책에서 찾는 곳', () => lead('책 앞쪽 <b>구성 부품 리스트</b>에 부품 <b>그림</b>과 <b>이름</b>이 있어요.')
+      + table(['교재', '펴는 쪽'], [['큐보 1권', '<b>6 ~ 7쪽</b>'], ['큐보 2권', '<b>6 ~ 7쪽</b>'], ['큐보 3권', '<b>2 ~ 3쪽</b>']])
+      + '<p>로봇 만들기 <b>첫 쪽의 LIST</b>에는 그 로봇에 필요한 부품 <b>이름</b>과 <b>개수</b>가 있어요.</p>')),
+  K('큐보', '', '리모컨 번호를 모르겠어요', [],
+    P('내 번호 확인', () => ENTERPIC + checks(Q('리모컨의 <b>↵</b> 버튼을 눌렀나요?', '숫자판 맨 아랫줄, <b>OK 오른쪽</b>이에요.'), Q('<b>숫자판</b>에서 <b>불이 켜진 번호</b>를 봤나요? 그게 <b>내 번호</b>예요.', '번호를 <b>책에 적어</b> 두면 좋아요.'), Q('<b>숫자판</b>에 불이 <b>하나도</b> 안 켜지면 <b>리모컨 건전지</b>를 확인했나요?', '아래 <b>건전지 넣는 법</b>대로 새 건전지를 넣어요.')) + '<h2>건전지 넣는 법</h2>' + REMOTEIN()),
+    P('번호 다시 맞추기', () => CHKEYS())),
+  K('큐보', '', '리모컨 배터리가 다 되었나요?', [],
+    P('배터리-리모컨', () => BATTREMOTE())),
+];
+/* 교구·권 탭: 탭 이름 → 교재 이름. 새 교구를 반영하면 여기에 더한다 */
+const KITS = { '큐보': { '1권': '큐보 1권', '2권': '큐보 2권', '3권': '큐보 3권' } };
+/* 로봇 선택 드롭다운(이론·FAQ): 교구비교(kit-compare.html)와 같은 이름·순서. 내용이 아직 없는 교구는 비활성 */
+const FAQ_KITS = ['큐보', '큐보플러스', '타미주니어', '에이스랩', '프로보 커넥트', '프로보 익사이팅', '프로보 말랑코딩', '프로보 테크닉', '메타', '로보로보', 'X로보', 'EQ로봇', 'J로보'];
+const bookOf = key => key.includes('#') ? key.split('#')[0] : `큐보 ${key[0]}권`;
+const ALL = [...TOPICS, ...KIT_TOPICS];
+ALL.forEach((t, i) => { t.id = i; });
+TOPICS.reduce((no, t) => { t.no = no; return no + t.pages.length; }, 1);   // 공통 탭에서의 시작 번호
+/* 장 번호는 지금 보는 목록에서 이론을 이어서 매긴다 (이론이 10번에서 시작해 3장이면 다음 이론은 13번) */
+const SLIDES = [];
+let SHOWN = TOPICS, tab = { kit: '', vol: '' }, query = '';
+const faqOnly = new URLSearchParams(location.search).has('faq');   // 로봇 선택 화면의 FAQ: 같은 화면에서 FAQ 만 보인다
+const textOf = t => `${t.part} ${t.title} ${t.pages.map(x => x.sub + ' ' + x.body()).join(' ')}`.replace(/<[^>]+>/g, '').toLowerCase();
+/* 공통 이론 t 에 교구 kit 의 특징 장(books 에 해당하는 것)을 덧붙인 것. 덧붙일 것이 없으면 t 그대로 */
+function withKit(t, kit, books) {
+  const add = KIT_TOPICS.filter(k => k.kit === kit && k.base === t.title && k.src.some(x => books.includes(bookOf(x))));
+  if (!add.length) return t;
+  return { ...t, mine: kit, src: [...new Set([...t.src, ...add.flatMap(k => k.src)])],
+    pages: [...t.pages, ...add.flatMap(k => k.pages.map(x => ({ ...x, sub: `${kit}에서는 · ${x.sub}`, of: k.id })))] };
+}
+const booksOf = kit => Object.values(KITS[kit]);
+const extras = kit => KIT_TOPICS.filter(t => !t.base && (!kit || t.kit === kit));
+function pick() {
+  const match = t => query.split(/\s+/).every(w => textOf(t).includes(w));
+  if (faqOnly) return query ? extras().filter(match) : extras(tab.kit);
+  if (query) return TOPICS.map(t => Object.keys(KITS).reduce((m, k) => withKit(m, k, booksOf(k)), t)).filter(match);
+  if (!tab.kit) return TOPICS;
+  const books = tab.vol ? [KITS[tab.kit][tab.vol]] : booksOf(tab.kit);
+  return TOPICS.map(t => withKit(t, tab.kit, books)).filter(t => t.src.some(k => books.includes(bookOf(k))));
+}
+
+/* 교재 차시 목록. page 가 없으면 그 차시에는 이론 쪽을 찾지 못한 것 */
+const L = (book, key, no, robot, topic, page) => ({ book, key, no, robot, topic, page });
+const LESSONS = [
+  L('큐보 1권', '1-1', '1차시', '토끼·양팔저울', '로봇이란 무엇일까?', 12), L('큐보 1권', '1-2', '2차시', '풍차', '로봇의 두뇌 - 메인보드', 25), L('큐보 1권', '1-3', '3차시', '로봇팽이', '로봇의 에너지', 34), L('큐보 1권', '1-4', '4차시', '3륜 바이크', '로봇의 제어 - 리모컨1', 45),
+  L('큐보 1권', '1-5', '5차시', '축구로봇', '로봇의 구동 - 모터', 54), L('큐보 1권', '1-6', '6차시', '오토건', '로봇의 회전', 63), L('큐보 1권', '1-7', '7차시', '조종형 비행기', '로봇의 종류', 72), L('큐보 1권', '1-8', '8차시', '롤링봇', '로봇의 구조', 81),
+  L('큐보 1권', '1-9', '9차시', '배틀로봇', '로봇의 이동 방법', 90), L('큐보 1권', '1-10', '10차시', '꼬마기사', '배틀로봇', 99), L('큐보 1권', '1-11', '11차시', '포뮬러 원', '로봇의 제어 - 리모컨2', 109), L('큐보 1권', '1-12', '12차시', '강아지로봇', '로봇의 구동 - 기어', 119),
+  L('큐보 1권', '1-p26', '2차시 앞', '-', '건전지 넣기', 26),
+  ...['스피드바이크|로봇의 감각기관 - 센서|12', '투석기|적외선 센서|21', '드롭체커|드롭체커 원리|30', '사마귀로봇|전자부품|39', '어보이더|어보이더 원리|49', '창작로봇1|캐터필러|57', '배틀로봇|전자부품 - 저항|59', '오토타깃|LED|68', '바이킹|특수 목적 로봇|80', '트레일러|특수 목적 로봇 2|89', '볼링머신|영화 속의 로봇들|99', '창작로봇2|전자부품 - 콘덴서|108']
+    .map((s, i) => { const [r, t, p] = s.split('|'); return L('큐보 2권', '2-' + (i + 1), (i + 1) + '차시', r, t, +p); }),
+  L('큐보 3권', '3-p10', '앞부분', '-', '메인보드', 10), L('큐보 3권', '3-p11', '앞부분', '-', '터치센서', 11), L('큐보 3권', '3-p12', '앞부분', '-', '서보모터', 12),
+  ...['배틀바이크', '조향자동차', '해머배틀', '장갑차', '미니덤프', '창작로봇1', '석궁봇', '빅핸드', '집게로봇', '오토투석기', '큐보바이크', '창작로봇2'].map((r, i) => L('큐보 3권', '3-' + (i + 1), (i + 1) + '차시', r, '', null)),
+];
+/* 다른 교재의 차시 목록은 robot-theory-books.js (BOOK_LIST). 슬라이드에 넣으면 src 에 '교재이름#번호' 를 적는다. */
+function otherBook(b) {
+  const probo = b.name.startsWith('프로보');
+  const rows = b.lessons.map(([no, title, theme, have]) => {
+    const n = slidesOf(b.name + '#' + no), mat = have || (probo && b.pdf ? '교재 PDF' : '');
+    return { no, title, theme, mat, n, st: n.length ? ['ok', '반영'] : mat ? ['todo', '확인 안 함'] : ['none', '자료 없음'] };
+  });
+  const count = c => rows.filter(r => r.st[0] === c).length;
+  const sum = [['ok', '반영'], ['todo', '확인 안 함'], ['none', '자료 없음']].filter(([c]) => count(c)).map(([c, t]) => `<span class="st ${c}">${t} ${count(c)}</span>`).join(' ');
+  return `<details><summary><b>${b.name}</b> · ${rows.length}차시 ${sum || `<span class="st none">차시 목록 없음 (등록 파일 ${b.files}개)</span>`} ${stamps(b.name, BOOK_LIST_AT)}</summary>` + (rows.length ? `<div class="tw"><table><tr><th>번호</th><th>차시</th><th>주제</th><th>가진 자료</th><th>PPT 슬라이드</th><th>상태</th></tr>${rows.map(r =>
+    `<tr><td>${r.no}</td><td>${esc(r.title)}</td><td>${esc(r.theme) || '-'}</td><td>${r.mat || '-'}</td><td>${r.n.map(link).join('') || '-'}</td><td><span class="st ${r.st[0]}">${r.st[1]}</span></td></tr>`).join('')}</table></div>` : '') + '</details>';
+}
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+/* 교재가 추가될 때 하는 순서 (사용자 지시 2026-11-30) — 관리자 반영표에 보인다. 이 순서의 원본은 여기 한 곳. */
+const HOWTO = [
+  '<b>반영표 갱신</b>: 교재관리에 새 책이 등록되면 <code>python scripts/robot-theory-books.py</code> 로 차시 목록을 다시 만들고, 이미 반영한 차시의 번호가 바뀌지 않았는지 확인해요.',
+  '<b>내용 추출</b>: 새 책에서 이론 쪽을 찾아요. PDF 는 필요한 부분만 받아요.',
+  '<b>기존 내용과 비교</b>: 같은 내용이면 슬라이드는 그대로 두고, 그 이론의 출처(src)에 차시 열쇠(교재이름#번호)만 더해요.',
+  '<b>추가할 내용</b>: 기존 이론에 없는 설명이 있으면 그 이론에 넣어요. 장이 늘면 뒤 번호는 이어서 밀려요.',
+  '<b>새 주제</b>: 기존에 없는 주제면 새 이론으로 추가해요.',
+  '<b>쓰는 방법</b>: 초등학생이 알아들을 쉬운 말로 쓰고, 공통 이론은 어느 로봇에나 통하는 설명으로 쓰고, 그 교구에만 맞는 내용은 <code>KIT_TOPICS</code>(교구 특징)에 덧붙일 공통 이론 제목과 함께 넣어요. 교구 탭에서는 공통 이론 뒤에 이어서 보여요. 교구 FAQ 점검표는 덧붙일 제목 없이 넣으면 로봇 선택 화면의 FAQ 에 보여요. FAQ 는, 답을 알려 주지 않고 확인할 것만 적어요. 새 교구는 <code>KITS</code> 에 탭을 더해요.',
+  '<b>마무리</b>: 그 책의 이론 반영 시각을 <code>REFLECTED</code> 에 적어요. 문장은 간추려 다시 쓰고 교재 사진은 넣지 않아요. 교재에 없는 보충은 그 장에 표시하고, 교재와 다르게 쓴 곳은 “확인이 필요한 곳”에 적어요. 반영표에서 상태를 확인해요.',
+];
+/* 책마다 이론을 추출해 비교·반영한 시각. 그 책 작업을 마칠 때 '책이름': 'YYYY-MM-DD HH:MM' 으로 적는다 (큐보 첫 반영은 시각 기록이 없어 날짜만) */
+const REFLECTED = { '큐보 1권': '2026-11-30', '큐보 2권': '2026-11-30', '큐보 3권': '2026-11-30' };
+const stamps = (book, listAt) => `<small class="at">목록 갱신 ${listAt} · 이론 반영 ${REFLECTED[book] || '안 함'}</small>`;
+/* 교재와 다르게 쓴 곳 — 선생님 확인 필요 */
+const NOTES = [
+  '1단계 53쪽: 채널 설정이 “전원을 켠 뒤 R 을 누른 채 RESET” 으로 되어 있어요. PPT 에는 선생님 설명(R 을 누른 채 전원 켜기)을 넣었어요.',
+  '2단계 108쪽: 세라믹 콘덴서를 “탄탈륨을 유전체로” 한다고 되어 있어, 그 문장은 PPT에 넣지 않았어요. (세라믹을 유전체로 쓰는 부품이라는 것은 작성자 판단)',
+  '2단계 57쪽: 최초의 전차가 “M1”로 되어 있어(보통 Mark I 로 알려짐 — 작성자 판단) 전차 이름은 넣지 않았어요.',
+  '1단계 99쪽: 배틀로봇 TV 방송 시작이 “1997년”으로 되어 있어(1998년 방영으로 알고 있음 — 작성자 판단) 연도는 넣지 않았어요.',
+  '2단계 99쪽: 영화 연도가 포스터와 맞지 않아 보여 연도는 넣지 않았어요.',
+  '2단계 108쪽: 쪽 번호가 68로 인쇄돼 있어요. 1단계 119쪽은 기어 설명의 소제목이 “DC 모터의 원리”예요.',
+  '3단계: 앞부분(10~12쪽)의 이론 3개만 확인했어요. 차시 안쪽은 일부 쪽(차시 끝의 동작 프로그램, 창작로봇)만 확인했어요.',
+];
+
+const $ = id => document.getElementById(id);
+function isAdminUser() {   // design.html·kit-compare.html 과 같은 기준: 로그인 토큰의 app_metadata.role === 'admin'
+  try {
+    for (const store of [localStorage, sessionStorage]) for (let i = 0; i < store.length; i++) {
+      const k = store.key(i); if (!/auth/i.test(k)) continue;
+      const j = JSON.parse(store.getItem(k)); const tok = j && (j.access_token || (j.currentSession && j.currentSession.access_token)); if (!tok) continue;
+      const p = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      if (p.app_metadata && p.app_metadata.role === 'admin') return true;
+    }
+  } catch (e) { /* 로그인 정보를 못 읽으면 일반 사용자로 본다 */ }
+  return false;
+}
+const slidesOf = key => ALL.filter(t => t.src.includes(key));   // 그 차시가 들어간 이론
+const link = t => `<a data-topic="${t.id}">${t.kit ? '특징: ' + t.title : t.no + '번'}</a>`;
+const srcText = key => { const l = LESSONS.find(x => x.key === key); return l ? `${l.book} ${l.no}${l.robot !== '-' ? ' ' + l.robot : ''} (${l.page}쪽)` : key; };
+let at = 0;
+function view(v) {
+  document.body.classList.toggle('v-cover', v === 'cover');
+  document.querySelectorAll('.bar [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+}
+const narrow = () => matchMedia('(max-width:760px)').matches;   // 좁은 화면에서는 목차가 위에 덮여 나오고, 고르면 닫힌다
+function toc(open) { document.body.classList.toggle('toc-on', open); $('tocbtn').classList.toggle('on', open); $('tocbtn').textContent = open ? '◀ 접기' : '▶ 펼치기'; }
+const move = d => { if (!faqOnly) go(at + d); };
+function go(i) {
+  at = Math.max(0, Math.min(SLIDES.length - 1, i));
+  const s = SLIDES[at];
+  if (!s) { $('slide').innerHTML = `<p class="lead">“${esc(query)}” 이(가) 들어간 이론이 없어요.</p>`; $('num').textContent = '0 / 0'; $('prev').disabled = $('next').disabled = true; return view('show'); }
+  const t = s.topic;
+  $('slide').innerHTML = (faqOnly ? '' : `<div class="part">${t.part}</div>`) + `<h1>${t.title}</h1>` + (faqOnly ? groupsOf(t).find(g => g.pages.includes(s.n)).pages.map(n => `<h2>${t.pages[n].sub}</h2>${t.pages[n].body()}`).join('')   // FAQ 는 넘기지 않고, 고른 항목을 한 화면에 모두 보인다
+      : (s.sub ? `<h2>${s.sub} <small>${s.n + 1} / ${t.pages.length}</small></h2>` : '') + s.body())
+    + (t.src.length ? `<div class="src adminonly">출처: ${t.src.map(srcText).join(' · ')}${s.extra ? ' · ＋ 이 장에는 교재에 없는 설명을 보충했어요' : ''}</div>` : '');
+  $('num').textContent = `${at + 1} / ${SLIDES.length}`; $('prev').disabled = at === 0; $('next').disabled = at === SLIDES.length - 1;
+  history.replaceState(null, '', '#' + (tab.kit && !query ? `${tab.kit}/${tab.vol || '전체'}/` : '') + (at + 1));   // 새로고침해도 같은 탭·장 view('show');
+  $('list').querySelectorAll('button:not(.sub)').forEach((b, n) => { const on = SHOWN[n] === t; b.classList.toggle('on', on); if (on) b.scrollIntoView({ block: 'nearest' }); });
+  $('list').querySelectorAll('button.sub').forEach(b => { const on = b.dataset.pages.split(' ').includes(String(at)); b.classList.toggle('on', on); if (on) b.scrollIntoView({ block: 'nearest' }); });
+  window.scrollTo(0, 0);
+}
+/* FAQ 의 고를 수 있는 항목: 장 이름이 '① 책 확인 · 모드' 꼴이면 '① 책' 하나로 묶고, 번호가 없으면 장 하나가 한 항목 */
+const isFaq = t => !!t.kit && !t.base;
+function groupsOf(t) {
+  const groups = new Map();
+  t.pages.forEach((x, n) => {
+    const m = x.sub.match(/^([①-⑨])\s*([^·]+)/), key = m ? m[1] : n;
+    if (!groups.has(key)) groups.set(key, { name: m ? `${m[1]} ${m[2].replace('확인', '').trim()}` : x.sub.replace(/^(가장 먼저|마지막):\s*/, ''), pages: [] });
+    groups.get(key).pages.push(n);
+  });
+  return [...groups.values()];
+}
+const subToc = t => !isFaq(t) ? '' : groupsOf(t).map(g => `<button type="button" class="sub" data-go="${t.first + g.pages[0]}" data-pages="${g.pages.map(n => t.first + n).join(' ')}">${g.name}</button>`).join('');
+function rebuild() {
+  SHOWN = pick(); SLIDES.length = 0;
+  SHOWN.forEach(t => { t.first = SLIDES.length; t.pages.forEach((x, n) => SLIDES.push({ ...x, topic: t, n })); });
+  $('list').innerHTML = `<div class="toc">${SHOWN.map((t, i) => `<button type="button" data-go="${t.first}">${faqOnly ? i + 1 : t.first + 1}. ${t.title}${faqOnly ? '' : `<br><small>${t.part} · ${t.pages.length}장${t.mine ? ` · <b>+ ${t.mine} 특징</b>` : ''}</small>`}</button>${subToc(t)}`).join('') || '<p>찾는 이론이 없어요.</p>'}</div>`;
+  const btn = (kit, vol, label, on) => `<button type="button" data-kit="${kit}" data-vol="${vol}" class="${on && !query ? 'on' : ''}">${label}</button>`;
+  const has = k => faqOnly ? extras(k).length : KITS[k];   // 아직 내용이 없는 교구는 고를 수 없다
+  $('kits').innerHTML = `<select id="kitsel" aria-label="로봇 선택">${faqOnly ? '' : '<option value="">공통</option>'}${FAQ_KITS.map(k => `<option value="${k}"${tab.kit === k ? ' selected' : ''}${has(k) ? '' : ' disabled'}>${k}${has(k) ? '' : ' (준비 중)'}</option>`).join('')}</select>`
+    + (tab.kit && !faqOnly ? '<span class="sep">›</span>' + btn(tab.kit, '', '전체', !tab.vol) + Object.keys(KITS[tab.kit]).map(v => btn(tab.kit, v, v, tab.vol === v)).join('') : '');
+}
+function openTopic(t) {   // 반영표에서 누른 이론이 보이는 탭으로 가서 연다
+  query = ''; $('q').value = '';
+  tab = t.kit ? { kit: t.kit, vol: Object.keys(KITS[t.kit]).find(v => t.src.some(k => bookOf(k) === KITS[t.kit][v])) || '' } : { kit: '', vol: '' };
+  rebuild();
+  const x = SHOWN.find(y => y.title === (t.base || t.title));
+  go(x.first + (t.base ? x.pages.findIndex(p => p.of === t.id) : 0));
+}
+function renderCover() {
+  const rows = LESSONS.map(l => {
+    const n = slidesOf(l.key);
+    const st = n.length ? ['ok', '반영'] : l.page ? ['miss', '빠짐'] : ['none', '차시 이론 못 찾음'];
+    return { l, n, st };
+  });
+  const books = [...new Set(LESSONS.map(l => l.book))];
+  const miss = rows.filter(r => r.st[0] === 'miss').length;
+  $('cover').innerHTML = `<h2>교재 반영표 (관리자)</h2><div>이론 쪽 ${rows.filter(r => r.l.page).length}개 중 반영 ${rows.filter(r => r.n.length).length}개 · <b>빠짐 ${miss}개</b>. 슬라이드 번호를 누르면 이동해요.</div>`
+    + `<h2>앞으로 하는 방법 (책이 추가되면)</h2><ol>${HOWTO.map(h => `<li>${h}</li>`).join('')}</ol>`
+    + books.map(b => `<h2>${b} ${stamps(b, '2026-11-30')}</h2><div class="tw"><table><tr><th>차시</th><th>로봇</th><th>교재의 이론</th><th>교재 쪽</th><th>PPT 슬라이드</th><th>상태</th></tr>${rows.filter(r => r.l.book === b).map(({ l, n, st }) =>
+      `<tr><td>${l.no}</td><td>${l.robot}</td><td>${l.topic || '-'}</td><td>${l.page || '-'}</td><td>${n.map(link).join('') || '-'}</td><td><span class="st ${st[0]}">${st[1]}</span></td></tr>`).join('')}</table></div>`).join('')
+    + `<h2>다른 교재 (${BOOK_LIST.length}권 · ${BOOK_LIST.reduce((a, b) => a + b.lessons.length, 0)}차시) — 교재 이름을 누르면 차시가 펼쳐져요</h2>` + BOOK_LIST.map(otherBook).join('')
+    + `<h2>확인이 필요한 곳</h2><ul>${NOTES.map(n => `<li>${n}</li>`).join('')}</ul>`;
+}
+if (isAdminUser()) { document.body.classList.add('is-admin'); renderCover(); }
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) { if (narrow()) toc(false); return go(+g.dataset.go); }
+  const l = e.target.closest('[data-topic]'); if (l) { if (narrow()) toc(false); return openTopic(ALL[+l.dataset.topic]); }
+  const f = e.target.closest('[data-find]'); if (f) {
+    const v = f.dataset.find; if (v === 'back') found.pop(); else if (v === 'reset') found = []; else found.push(+v);
+    $('finder').innerHTML = finderHTML(); return;
+  }
+  const k = e.target.closest('[data-kit]'); if (k) { query = ''; $('q').value = ''; tab = { kit: k.dataset.kit, vol: k.dataset.vol }; rebuild(); go(0); return toc(!narrow() || !!tab.kit); }
+  if (e.target.closest('#tocbtn')) { const open = !document.body.classList.contains('toc-on') || document.body.classList.contains('v-cover'); view('show'); return toc(open); }
+  const v = e.target.closest('[data-view]'); if (v) view(document.body.classList.contains('v-cover') ? 'show' : v.dataset.view);   // 반영표는 다시 누르면 닫힌다
+  if (narrow() && !e.target.closest('#list, .tabs')) toc(false);
+});
+$('prev').onclick = () => move(-1); $('next').onclick = () => move(1);
+$('full').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); };
+$('kits').addEventListener('change', e => { query = ''; $('q').value = ''; tab = { kit: e.target.value, vol: '' }; rebuild(); go(0); });
+$('q').addEventListener('input', () => { query = $('q').value.trim().toLowerCase(); rebuild(); go(0); toc(!narrow() || !!query); });
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'SELECT') return;
+  if (e.target.tagName === 'INPUT' && (e.target.type !== 'checkbox' || e.key === ' ')) return;
+  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); move(1); }
+  if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); move(-1); }
+});
+let sx = null, sy = 0;
+$('slide').addEventListener('touchstart', e => { sx = e.target.closest('.tw') ? null : e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$('slide').addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - sy) * 1.5) move(dx < 0 ? 1 : -1); sx = null; });
+toc(!narrow());
+const hash = decodeURIComponent(location.hash.slice(1)).split('/');   // '번호' 또는 '교구/권/번호'
+if (hash[1] === 'FAQ') location.replace('robot-theory.html?faq#' + hash[2]);   // 예전 FAQ 탭 주소
+if (faqOnly) { document.title = 'FAQ — 발명융합과학교실'; $('q').placeholder = '🔍 FAQ 검색'; document.body.classList.add('faq'); document.querySelectorAll('.bar [data-view]').forEach(b => b.remove()); $('full').remove(); toc(!narrow()); document.querySelector('.tabs').insertAdjacentHTML('beforebegin', '<h1 class="pagetitle">❓ FAQ — 자주 묻는 질문</h1>'); }   // FAQ: 위 단추 없음
+$('list').after($('tocbtn')); $('tocbtn').textContent = document.body.classList.contains('toc-on') ? '◀ 접기' : '▶ 펼치기';   // 목차는 옆의 접기 손잡이로만
+if (hash.length === 3 && KITS[hash[0]]) tab = { kit: hash[0], vol: hash[1] === '전체' ? '' : hash[1] };
+if (faqOnly && !tab.kit) tab = { kit: Object.keys(KITS)[0], vol: '' };   // FAQ 는 교구를 골라서 본다
+rebuild();
+go((parseInt(hash[hash.length - 1], 10) || 1) - 1);
+</script>
+</body>
+</html>
