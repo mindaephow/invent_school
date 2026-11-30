@@ -892,6 +892,7 @@
         <p class="note" id="schoolSubjMsg" style="margin:8px 0 14px; min-height:18px;"></p>
         <div style="text-align:center; margin-bottom:14px;" id="schoolQrBox">${qrImg}</div>
         <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" class="ghost" id="schoolQrSave">QR 저장</button>
           <button type="button" class="ghost" id="schoolQrPrint">QR 스티커 출력</button>
           <button type="button" class="primary" id="schoolSubjClose">닫기</button>
         </div>
@@ -925,6 +926,19 @@
     overlay.querySelector('#schoolSubjClose').addEventListener('click', close);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
     overlay.querySelector('#schoolQrPrint').addEventListener('click', () => { close(); openQrStickerModal(school); });
+    // QR 그림을 PNG 파일로 저장(흰 여백 4칸 포함)
+    overlay.querySelector('#schoolQrSave').addEventListener('click', () => {
+      try {
+        const qr = qrcode(0, 'M'); qr.addData(qrUrl); qr.make();
+        const n = qr.getModuleCount(), cell = 16, pad = cell * 4;
+        const cv = document.createElement('canvas'); cv.width = cv.height = n * cell + pad * 2;
+        const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.fillStyle = '#000';
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) cx.fillRect(pad + c * cell, pad + r * cell, cell, cell);
+        const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = `${school}_학생접속QR.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        msgEl.textContent = 'QR 그림을 저장했어요.';
+      } catch (err) { msgEl.textContent = 'QR을 저장하지 못했어요: ' + err.message; }
+    });
   }
 
   // 학교 QR 스티커 출력: 스티커 용지(A4 칸 나누기)에 학교 QR + 손으로 적을 칸을 인쇄한다.
