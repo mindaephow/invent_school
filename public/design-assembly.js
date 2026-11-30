@@ -1552,21 +1552,12 @@
     step = Math.max(0, Math.min(last(), target));
     render();
   }
-  // 스마트폰(폭 560px 이하, 태블릿은 두 열로 번호와 3D 를 함께 본다 — 사용자 2026-11-30)은 한 열이라 부품 패널이 위에 쌓이고 3D 화면이 맨 아래로 밀린다(사용자 2026-10-26: "부품이 화면을 다 차지하고 번호를 선택해도 오른쪽이 하나도 안 보임")
-  // — 번호를 고르면 부품 패널을 접고(접은 상태를 저장하지는 않는다) 3D 화면을 맨 위로 보여 준다. 다시 펼치려면 3D 화면 왼쪽 위 "☰ 부품", 번호 이동은 3D 화면의 이전·다음 버튼.
   // 조립도를 연 동안 맨 위 오른쪽에 "로봇 · N권 · M차시 차시명"을 보여 준다(권·차시를 바꾸면 따라 바뀜, 닫으면 지움) — 사용자 2026-10-26
   let lessonCtx = null;
   function paintTopCtx() {
     if (typeof window.__ivsRefreshExitButtons === 'function') window.__ivsRefreshExitButtons(); // 위 왼쪽 나가기 버튼도 조립도를 여닫을 때 바뀐다(조립도 나가기 / 저장하고·저장 안 하고 나가기)
     if (typeof window.__ivsSetTopCtx !== 'function') return;
     window.__ivsSetTopCtx(lessonCtx ? '로봇 · ' + lessonCtx.cat + ' · ' + lessonCtx.volume + '권 · ' + lessonCtx.session + '차시 · ' + lessonCtx.title : '');   // 예: 로봇 · 큐보 · 3권 · 2차시 · 조향자동차 (사용자 2026-10-26: 로봇·카테고리·권·차시·차시명 전부)
-  }
-  function showStageOnPhone() {
-    if (!window.matchMedia || !window.matchMedia('(max-width:560px)').matches) return;
-    const lay = document.querySelector('.layout'), unfold = document.getElementById('unfoldSide'), stage = document.querySelector('.stage');
-    if (lay) lay.classList.add('no-side');
-    if (unfold) unfold.hidden = false;
-    if (stage) stage.scrollIntoView({ block: 'start' });
   }
   // 재생: 화살표 표시 → 결합 → 다음 단계 화살표 표시 → 결합 … 을 쭉 이어서 보여준다(재생 중에는 초록 점을 숨기고 화살표만).
   // 역재생은 단계를 거꾸로 한 칸씩 넘긴다.
@@ -1929,7 +1920,7 @@
       stop();
       const n = Number(b.dataset.step);
       if (!viewing) await open();
-      if (viewing) { go(n); showStageOnPhone(); }
+      if (viewing) { go(n); }
     });
   });
 

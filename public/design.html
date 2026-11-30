@@ -58,7 +58,10 @@
       --pin:#F27C78;
     }
   }
-  :root[data-theme="dark"]{
+  /* 휴대폰 브라우저의 자동 어둡게가 "밝게" 선택을 덮지 않도록 지원 색을 알린다(갤럭시 폴드, 사용자 2026-11-30) */
+  :root{color-scheme:light dark;}
+  :root[data-theme="light"]{color-scheme:only light;}
+  :root[data-theme="dark"]{color-scheme:dark;
     --bg:#0E1626; --grid-line:#3C5079; --panel:#141F35; --panel-border:#24314F;
     --ink:#E8EDF5; --ink-soft:#96A3BC; --accent:#FF8659; --accent-ink:#1A0F08;
     --blueprint:#6FA0FF; --blueprint-soft:#1C2C4D; --pillar:#8A8E96; --straight:#EDE3C6;
@@ -369,6 +372,18 @@
     .layout.no-side{grid-template-columns:minmax(0,1fr);}
     .sidebar, .stage{min-height:0; overflow-y:auto; overflow-anchor:none; overscroll-behavior:contain; padding:2px 6px 2px 2px;}
   }
+  @media (max-width:560px){   /* 좁은 화면(폴드·휴대폰) 조립도: 위 3D · 아래 번호 칸을 한 화면에 함께 두고 각각 따로 스크롤(사용자 2026-11-30 "동시에 볼 수가 없어") */
+    body:has(.layout.asm-screen){padding-block:6px; margin-block:0;}
+    .app:has(> .layout.asm-screen){height:calc(100dvh - 12px); display:flex; flex-direction:column;}
+    .layout.asm-screen{flex:1; min-height:0; grid-template-rows:minmax(0,3fr) minmax(0,2fr); gap:6px; align-items:stretch;}
+    .layout.asm-screen.no-side{grid-template-rows:minmax(0,1fr);}
+    .layout.asm-screen > .stage, .layout.asm-screen > .sidebar{min-height:0; overflow-y:auto; overscroll-behavior:contain;}
+    .layout.asm-screen > .stage{order:-1;}
+    .layout.asm-screen .scene-wrap{aspect-ratio:auto; height:calc(100% - 44px);}   /* 남긴 44px 는 3D 밖을 밀어 아래 버튼으로 내려가는 자리 */
+    .layout.asm-screen #asmOrderHead, .layout.asm-screen #asmOrderList{display:none !important;}   /* 번호 설명은 3D 아래에 있으므로 아래 칸은 번호 버튼부터 */
+    .layout.asm-screen .view-tools{gap:4px;} .layout.asm-screen .view-tools button{padding:4px 8px; font-size:11px;}
+  }
+  @media (max-width:900px){ .rule-bar{flex-wrap:nowrap; overflow-x:auto; pointer-events:auto;} .rule-bar > *{flex:none;} }   /* 좁은 화면: 관리자 검사 칩은 한 줄(옆으로 밀기)로 두어 3D 를 덮지 않게 */
   button.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:700;}
   button.ghost{background:transparent;}
   button.toggle.on{background:var(--blueprint); border-color:var(--blueprint); color:#fff;}
@@ -6520,6 +6535,7 @@
   function refreshExitButtons(){
     const asm = !!(window.__ivsAssembly && window.__ivsAssembly.isAssemblyScreen && window.__ivsAssembly.isAssemblyScreen());   // 조립도가 있는 차시를 고르면 번호를 누르기 전부터 조립도 화면
     document.getElementById('clearBtn').hidden = asm;   // 초기화는 직접 설계할 때만 필요하다(사용자 지시 2026-11-30)
+    document.querySelector('.layout').classList.toggle('asm-screen', asm);   // 좁은 화면의 위 3D·아래 번호 배치용
     if (mode !== 'guest' && (!student || (mode !== 'student' && mode !== 'teacher'))) return;   // 로그인 전·검토 화면은 그대로 둔다(손님은 조립도 나가기를 쓴다)
     backLink.hidden = asm;
     discardBtn.hidden = asm;
