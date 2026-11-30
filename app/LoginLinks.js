@@ -37,7 +37,7 @@ export default function LoginLinks({ variant }) {
 
   let content
   if (variant === 'hero') {
-    if (known.teacher) content = <a className="btn primary big" href="/index.html">선생님 화면으로</a>
+    if (known.teacher) content = null
     else if (known.student) content = <a className="btn primary big" href="/design.html">설계하기로 이어가기</a>
     else content = <a className="btn primary big" href="/design.html">학생 로그인</a>
   } else if (!loggedIn) {

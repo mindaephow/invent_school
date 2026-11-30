@@ -12,11 +12,59 @@ const COMPARE = {
   right: ['문제를 스스로 발견하는 데서 시작한다', '만들어보고 고쳐보며 답을 찾아간다', '실패는 다음 아이디어의 재료가 된다'],
 }
 
+// 수업 진행 방식 뒤에 같은 틀로 붙는 큰 항목들
+const BASES = [
+  {
+    id: 'how',
+    eyebrow: '수업 운영의 바탕',
+    title: '교육심리학을 바탕으로 수업을 운영합니다',
+    lead: '약간의 도움으로 해낼 수 있는 수준에서 도전하게 하고(근접발달영역), 도움은 필요한 만큼만 주고 점점 줄입니다(비계). 대신 만들어주지 않고, 스스로 찾아 해결하도록 돕습니다.',
+    leftTitle: '그냥 로봇수업',
+    left: ['설명서대로 완성하면 끝난다', '막히면 선생님이 해결해준다', '시간 안에 끝내도록 재촉한다', '모두 같은 작품, 같은 진도로 나간다', '결과물을 칭찬한다'],
+    right: ['불편한 점을 찾아 바꾸고 고쳐본다', '"몇 번까지 맞았어?" 질문과 단계별 힌트로 스스로 찾게 한다', '아이마다 다른 속도를 기다려준다', '대부분 해내고 한두 군데서 막히는 수준에 맞춰 진도를 조절한다', '과정과 바꿔본 방법을 칭찬한다'],
+  },
+  {
+    eyebrow: '수업 구성의 원리',
+    title: '근육이 자라는 순서에 맞춰 수업을 구성합니다',
+    lead: '실제 근육은 몸에서 가까운 쪽부터 자랍니다. 어깨에서 손가락까지 먼저 힘이 생기고, 그다음에 정교함이 생깁니다. 교구의 조립 방식도 힘을 써서 잡기 → 정밀하게 잡기 → 돌리기와 양손 협응의 순서에 맞춰 구성합니다. 발달 속도는 아이마다 다릅니다.',
+    leftTitle: '발달 순서를 고려하지 않은 구성',
+    left: ['손 발달과 상관없이 교구를 고른다', '한 가지 조립 방식만 경험한다', '손에 버거운 동작부터 시작하기도 한다'],
+    right: ['블럭형: 손가락으로 끼우고 누르며 먼저 성공을 경험한다', '리벳형: 정확한 구멍에 맞춰 꽂고 고정한다', '볼트너트형: 한 손으로 잡고 한 손으로 돌려 조인다'],
+    grow: [
+      ['어깨', '팔 전체를 크게 움직이는 힘'],
+      ['팔꿈치', '팔을 굽히고 펴며 위치를 맞추는 힘'],
+      ['손목', '손목을 받치고 돌리는 힘'],
+      ['손가락', '집고 끼우는 힘, 그다음 정교한 움직임'],
+    ],
+  },
+  {
+    eyebrow: '동기와 성취의 원리',
+    title: '작은 성공과 미션 달성으로 한 단계씩 올라갑니다',
+    growLead: '교육심리학의 스몰윈(작은 성공)과 미션 달성의 심리를 적용합니다. 번호 하나를 해낼 때마다 성취를 느끼고, 미션을 달성하며 "나는 할 수 있다"는 자신감으로 다음 단계에 도전합니다. 단계는 학년이 아니라 아이의 실제 수준과 경험으로 나눕니다.',
+    grow: [
+      ['관찰·인지', '미션: 설명서를 보며 모양과 순서를 관찰하고, 틀린 곳을 스스로 찾아 작동시킵니다.'],
+      ['응용', '미션: 배운 원리를 바꿔보고, 같은 기능을 다른 방법으로 만들어 비교합니다.'],
+      ['설계·발명', '미션: 불편한 점을 문제로 정하고, 직접 설계해 만들고 설명합니다.'],
+    ],
+    training: '관찰하고, 순서를 따라가고, 스스로 문제를 찾아 해결하는 힘이 모든 공부의 바탕이 됩니다.',
+  },
+  {
+    eyebrow: '수업의 약속',
+    title: '아이가 마음 놓고 도전하는 교실을 만듭니다',
+    growLead: '틀려도, 느려도 괜찮다고 믿어야 질문하고 다시 해볼 수 있습니다. 수업을 시작할 때 아이들과 이렇게 약속합니다.',
+    grow: [
+      ['속도는 모두 달라요', '자기 속도에 맞춰 만들고, 친구와 비교하지 않습니다.'],
+      ['대신 만들어주지 않아요', '스스로 해냈을 때의 성취를 지킬 수 있게, 질문과 힌트로 돕습니다.'],
+      ['친구는 선생님처럼 도와요', '내 것을 보여주고, 다른 점을 찾게 알려주고, 기다려줍니다.'],
+    ],
+  },
+]
+
 const FLOW = [
   ['다양한 경험하기', '과학, 항공, 우주, 로봇 등 다양한 활동을 직접 해봅니다. 경험이 쌓여야 문제도 보입니다.'],
-  ['불편함 마주하기', '해보는 과정에서 생기는 불편함, 막히는 순간을 많이많이 겪어봅니다. 불편함이 곧 발명의 출발점입니다.'],
-  ['문제 해결해보기', '브레인스토밍, 마인드맵, SCAMPER 같은 도구로 아이디어를 내고 직접 만들어봅니다.'],
-  ['고쳐보기', '안 되면 왜 안 됐는지 살펴보고 다시 만들어봅니다. 실패는 다음 아이디어의 재료입니다.'],
+  ['문제 발견하기', '해보는 과정에서 불편함과 생각대로 움직이지 않는 순간을 많이많이 겪어보고, 무엇이 다른지 말해봅니다. 불편함이 곧 발명의 출발점입니다.'],
+  ['원인 찾고 해결하기', '"왜 안 될까?"를 묻고 어디까지 맞았는지 나눠 확인합니다. 브레인스토밍, 마인드맵, SCAMPER 같은 도구로 아이디어를 내고 직접 만들어봅니다.'],
+  ['고치고 다시 확인하기', '고친 뒤 다시 실행해보고, 안 되면 처음 과정부터 반복합니다. 실패는 다음 아이디어의 재료입니다.'],
 ]
 
 const SCAMPER = [
@@ -45,7 +93,8 @@ const ADDSUB = {
 const METHODS = [
   ['브레인스토밍', '비판하지 않고, 떠오르는 아이디어를 되도록 많이 자유롭게 쏟아내는 방법입니다. 엉뚱한 생각이 좋은 아이디어의 출발점이 되기도 합니다.'],
   ['마인드맵', '중심 주제에서 가지를 뻗어가며 떠오른 생각을 그림처럼 정리하는 방법입니다. 생각의 연결과 빈틈이 눈에 보입니다.'],
-  ['코딩', '아이디어를 컴퓨터가 이해하는 명령으로 옮겨 실제로 작동하게 만드는 방법입니다.'],
+  ['코딩적 사고', '아이디어를 컴퓨터가 이해하는 명령으로 옮겨 실제로 작동하게 만드는 방법입니다.'],
+  ['디자인씽킹', '사용하는 사람의 마음에 공감해 문제를 정의하고, 아이디어를 내고, 간단히 만들어 시험해보며 고쳐가는 방법입니다.'],
   ['기초 발명 10대 원리', '여러 발명에서 반복해서 나타나는 기본적인 발상 원리를 정리한 것으로, 발명을 시작하는 첫 도구가 됩니다.'],
   ['트리즈(TRIZ)의 40가지 발명원리', '수많은 특허를 분석해 정리한 창의적 문제해결 이론(러시아 알트슐러)의 핵심 도구로, 문제를 푸는 40가지 발명 원리를 배웁니다.'],
 ]
@@ -71,6 +120,8 @@ const FAQ = [
   ['수업은 어떻게 신청하나요?', '방과후의 경우 학교에서 신청 안내가 나갑니다.'],
   ['학교, 문화센터, 기업에서 수업을 요청하려면 어떻게 하나요?', 'PHONE'],
   ['집에서도 온라인 설계실을 쓸 수 있나요?', '수업에 참여하는 학생은 집에서도 설계가 가능합니다.'],
+  ['아이가 막히면 선생님이 만들어주나요?', '대신 만들어주지 않습니다. 어디까지 맞았는지 묻고 단계별 힌트를 주어 스스로 찾도록 돕습니다.'],
+  ['저학년이나 처음 하는 아이도 따라갈 수 있나요?', '단계를 학년이 아니라 아이의 실제 수준과 경험에 맞춰 나누고, 아이마다 자기 속도로 진행합니다.'],
   ['결석하면 보강이 되나요?', '학교 규정에 따릅니다.'],
   ['수강료는 얼마인가요?', '수업을 진행하는 단체와 협의합니다.'],
 ]
@@ -311,6 +362,20 @@ a{color:inherit;}
 h1{font-size:clamp(26px, 4.1vw, 42px); line-height:1.42; margin:22px 0 20px; letter-spacing:-0.042em; font-weight:700; word-break:keep-all; text-wrap:balance;}
 h1 em{font-style:normal; color:var(--blue-ink); background:linear-gradient(transparent 64%, var(--hl) 64%); padding:0 2px; border-radius:2px;}
 .lead{font-size:clamp(16px, 1.9vw, 18px); color:var(--ink-2); margin:0 0 34px; max-width:520px; text-wrap:pretty;}
+/* 첫 화면 큰 제목 4문장이 5초씩 번갈아 나온다. 높이는 가장 긴 문장에 맞춰 고정 */
+.roll{display:grid;}
+.roll > span{grid-area:1 / 1; opacity:0; animation:roll 20s infinite;}
+.roll > span:nth-child(2){animation-delay:5s;}
+.roll > span:nth-child(3){animation-delay:10s;}
+.roll > span:nth-child(4){animation-delay:15s;}
+@keyframes roll{0%{opacity:0; transform:translateY(16px);} 3%,23%{opacity:1; transform:none;} 26%,100%{opacity:0; transform:translateY(-16px);}}
+.roll-dots{display:flex; gap:8px; margin:0 0 20px;}
+.roll-dots i{width:8px; height:8px; border-radius:4px; background:var(--line); animation:rolldot 20s infinite;}
+.roll-dots i:nth-child(2){animation-delay:5s;}
+.roll-dots i:nth-child(3){animation-delay:10s;}
+.roll-dots i:nth-child(4){animation-delay:15s;}
+@keyframes rolldot{0%,24.9%{width:24px; background:var(--blue-ink);} 25%,100%{width:8px; background:var(--line);}}
+@media (prefers-reduced-motion: reduce){ .roll > span{animation:none;} .roll > span:first-child{opacity:1;} .roll-dots{display:none;} }
 .hero-cta{display:flex; gap:10px; flex-wrap:wrap;}
 .ball-art{position:absolute; right:32px; bottom:28px; width:min(38%, 380px); z-index:1;}
 @media (max-width:1100px){ .ball-art{display:none;} .hero-inner{max-width:680px;} }
@@ -356,6 +421,7 @@ section.plain > h2{margin-bottom:28px;}
 .steps{display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; counter-reset:step;}
 @media (max-width:960px){ .steps{grid-template-columns:repeat(2, 1fr);} }
 @media (max-width:560px){ .steps{grid-template-columns:1fr;} }
+@media (min-width:720px){ .steps.three{grid-template-columns:repeat(3, 1fr);} }
 .step{background:var(--panel); border:1px solid var(--line); border-radius:24px; padding:28px; position:relative;}
 .step::before{
   counter-increment:step; content:counter(step, decimal-leading-zero);
@@ -494,6 +560,46 @@ function BallArt() {
   )
 }
 
+function renderBase(b) {
+  return (
+          <section key={b.title} id={b.id}>
+            <p className="eyebrow">{b.eyebrow}</p>
+            <h2>{b.title}</h2>
+            {b.lead && <p className="section-lead">{b.lead}</p>}
+            {b.left && (
+              <div className="compare">
+                <div className="col">
+                  <h3>{b.leftTitle}</h3>
+                  <ul>{b.left.map((t) => <li key={t}>{t}</li>)}</ul>
+                </div>
+                <div className="col hl">
+                  <h3>발명융합과학교실</h3>
+                  <ul>{b.right.map((t) => <li key={t}>{t}</li>)}</ul>
+                </div>
+              </div>
+            )}
+            {b.grow && (
+              <>
+                <p className="section-lead" style={b.left ? { marginTop: 40 } : undefined}>{b.growLead}</p>
+                <div className={b.grow.length === 3 ? 'steps three' : 'steps'}>
+                  {b.grow.map(([title, desc]) => (
+                    <div className="step" key={title}>
+                      <h3>{title}</h3>
+                      <p>{desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+            {b.training && (
+              <p className="summary" style={{ marginTop: 40 }}>
+                이 과정은 <em>공부를 하기 위한 기본 훈련</em>을 하는 과정입니다. {b.training}
+              </p>
+            )}
+          </section>
+  )
+}
+
 export default function Home() {
   return (
     <>
@@ -520,9 +626,13 @@ export default function Home() {
         <div className="hero">
           <div className="hero-inner">
             <span className="kicker">발명융합과학교실 수업 소개</span>
-            <h1>
-              이론을 전달하는 <em>주입식 수업</em>이 아니라, 원리를 전달하고 <em>스스로 실습하고 느끼며</em> 실패를 통해 문제해결방법을 찾아보는 <em>체험형 수업</em>입니다
+            <h1 className="roll">
+              <span>이론을 전달하는 <em>주입식 수업</em>이 아니라, 원리를 전달하고 <em>스스로 실습하고 느끼며</em> 실패를 통해 문제해결방법을 찾아보는 <em>체험형 수업</em>입니다</span>
+              <span><em>교육심리학</em>을 바탕으로, 대신 만들어주지 않고 <em>스스로 해결</em>하도록 돕는 수업입니다</span>
+              <span><em>근육이 자라는 순서</em>에 맞춰, 쉬운 조립에서 <em>정교한 조립</em>으로 나아가는 수업입니다</span>
+              <span><em>작은 성공</em>과 <em>미션 달성</em>을 거치며, <em>공부를 하기 위한 기본 훈련</em>을 하는 수업입니다</span>
             </h1>
+            <div className="roll-dots" aria-hidden="true"><i /><i /><i /><i /></div>
             <p className="lead">
               발명 수업의 성패는 거창한 재료보다, 문제를 발견하는 관점과 실패를 두려워하지 않고 만들어보는 과정을 설계하는 데 달려 있습니다.
             </p>
@@ -538,11 +648,13 @@ export default function Home() {
           결국 발명융합과학교실은 <em>다양한 경험</em>을 하면서 <em>불편함</em>을 많이많이 겪어보고, 그 <em>문제를 스스로 해결</em>해보는 수업입니다.
         </p>
 
-        <section id="how">
+        {renderBase(BASES[0])}
+
+        <section>
           <p className="eyebrow">다른 수업과 무엇이 다른가요</p>
           <h2>비슷해 보이지만, 수업을 진행하는 방식이 다릅니다</h2>
           <p className="section-lead">
-            발명융합과학교실은 다양한 과학 수업과 비슷해 보이지만, 지식을 전달하는 데서 끝나지 않습니다. 발명 수업의 성패는 거창한 재료보다 문제를 발견하는 관점과, 실패를 두려워하지 않고 만들어보는 과정을 설계하는 데 달려 있다고 생각하기 때문입니다.
+            발명융합과학교실은 다양한 과학 수업과 비슷해 보이지만, 지식을 전달하는 데서 끝나지 않습니다.
           </p>
           <div className="compare">
             <div className="col">
@@ -559,7 +671,7 @@ export default function Home() {
         <section>
           <p className="eyebrow">수업의 흐름</p>
           <h2>경험하고, 불편함을 만나고, 해결해봅니다</h2>
-          <p className="section-lead">문제를 해결하는 방식을 배워보는 것이 수업의 중심입니다. 다양한 경험 속에서 마주친 불편함이 그대로 문제 해결의 재료가 됩니다.</p>
+          <p className="section-lead">문제를 해결하는 방식을 배워보는 것이 수업의 중심입니다. 코딩의 디버깅처럼 문제를 찾고, 원인을 좁혀, 고치고 다시 확인합니다.</p>
           <div className="steps">
             {FLOW.map(([title, desc]) => (
               <div className="step" key={title}>
@@ -569,6 +681,8 @@ export default function Home() {
             ))}
           </div>
         </section>
+
+        {BASES.slice(1).map(renderBase)}
 
         <section>
           <p className="eyebrow">발상법</p>
@@ -603,8 +717,8 @@ export default function Home() {
 
         <section>
           <p className="eyebrow">문제 해결 방법</p>
-          <h2>문제를 해결하는 방식을 배웁니다</h2>
-          <p className="section-lead">아이디어를 넓히고, 정리하고, 실제로 움직이게 만드는 다섯 가지 도구를 배웁니다.</p>
+          <h2>아이디어를 넓히는 도구를 배웁니다</h2>
+          <p className="section-lead">아이디어를 넓히고, 정리하고, 실제로 움직이게 만드는 여섯 가지 도구를 배웁니다.</p>
           <div className="methods">
             {METHODS.map(([title, desc]) => (
               <div className="method" key={title}>
