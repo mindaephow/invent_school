@@ -1191,6 +1191,38 @@
     paint();
   }
 
+  // [반 전체 보기] 표의 [수정]: 학생 기본 정보를 고친다. 아이디는 그대로이고, 학년·반·번호에 맞춰 바꾸려면 [QR] 의 재설정을 쓴다.
+  function openStudentEditModal(studentId){
+    const s = credDocs.find(x => x.id === studentId);
+    if (!s) return;
+    const d = s.data();
+    const fields = [['grade', '학년'], ['classLabel', '반'], ['number', '번호'], ['name', '이름'], ['phone', '전화번호'], ['notes', '특이사항']];
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px;';
+    overlay.innerHTML = `<form style="background:#fff; border-radius:16px; padding:22px; max-width:380px; width:100%; max-height:92vh; overflow:auto;">
+      <h3 style="font-size:17px; margin-bottom:12px;">학생 정보 수정</h3>
+      ${fields.map(([k, label]) => `<div style="margin-bottom:8px;"><label>${label}</label><input name="f_${k}" value="${escapeHtml(d[k] || '')}" autocomplete="off" style="width:100%;"></div>`).join('')}
+      <p class="note">아이디·비밀번호는 바뀌지 않아요.</p>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:10px;">
+        <button type="button" class="ghost" data-close>취소</button>
+        <button type="submit" class="primary">저장</button>
+      </div></form>`;
+    document.body.appendChild(overlay);
+    const close = () => overlay.remove();
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    overlay.querySelector('[data-close]').addEventListener('click', close);
+    const form = overlay.querySelector('form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const patch = {};
+      fields.forEach(([k]) => { patch[k] = form.elements['f_' + k].value.trim(); });
+      try { await db.collection('students').doc(studentId).update(patch); }
+      catch (err) { alert('저장하지 못했어요: ' + err.message); return; }
+      close();
+      renderAttendTable();
+    });
+  }
+
   // 아이디·비밀번호·QR 은 평소에 보이지 않는다(사용자 지시 2026-11-24). 학생을 골라 [QR] 을 누르면 그 학생 것만 창으로 보여 주고,
   // 수업 반 전체 보기는 [반 전체 보기] 를 눌렀을 때만 펼친다.
   let credDocs = [];
@@ -1207,6 +1239,7 @@
         <td>${loginId ? `<b>${escapeHtml(loginId)}</b>` : '<span class="note">아직 없음</span>'}</td>
         <td>${pin ? `<b>${escapeHtml(pin)}</b>` : (loginId ? '<span class="note">●●●●●●</span>' : '')}</td>
         <td>${pin ? loginQrImgTag(loginId, pin, 3) : (loginId ? '<span class="note">(재설정 후 인쇄)</span>' : '')}</td>
+        <td style="white-space:nowrap;"><button type="button" class="ghost" data-cred-edit="${escapeHtml(s.id)}" style="font-size:12px; padding:3px 8px;">수정</button> <button type="button" class="ghost" data-cred-del="${escapeHtml(s.id)}" style="font-size:12px; padding:3px 8px;">삭제</button></td>
       </tr>`;
     }).join('');
     credArea.innerHTML = `
@@ -1214,13 +1247,23 @@
       <p class="note">비밀번호와 QR은 만들거나 재설정한 직후에만 볼 수 있어요. 새 학기에 명단이 바뀌었으면 전체 재설정을 누르세요(기존 비밀번호·QR은 못 써요). 한 학생만 재설정하려면 출석부에서 그 학생의 [QR] 을 누르세요.</p>
       ${credIssues.length && credIssuesCourse === classForAttend.value ? `<div style="margin:10px 0; padding:10px 12px; border:1px solid #f59e0b; background:#fffbeb; border-radius:10px;"><b style="font-size:13px;">확인이 필요한 학생 ${credIssues.length}명</b><ul style="margin:6px 0 0; padding-left:18px; font-size:13px;">${credIssues.map(i => `<li>${escapeHtml(i.name || '')}${i.loginId ? ' (' + escapeHtml(i.loginId) + ')' : ''} — ${escapeHtml(i.note)}</li>`).join('')}</ul></div>` : ''}
       <div class="table-wrap"><table>
-        <thead><tr><th>번호</th><th>이름</th><th>아이디</th><th>비밀번호</th><th>QR</th></tr></thead>
+        <thead><tr><th>번호</th><th>이름</th><th>아이디</th><th>비밀번호</th><th>QR</th><th>관리</th></tr></thead>
         <tbody>${rows}</tbody>
       </table></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
         <button type="button" class="ghost" id="printCredBtn">로그인 정보 인쇄</button>
         <button type="button" class="ghost" id="resetAllBtn">전체 재설정 (새 학기)</button>
       </div>`;
+
+    credArea.querySelectorAll('[data-cred-edit]').forEach(b => b.addEventListener('click', () => openStudentEditModal(b.dataset.credEdit)));
+    credArea.querySelectorAll('[data-cred-del]').forEach(b => b.addEventListener('click', () => {
+      armAction(b, '정말 삭제? (계정·출석·작품 기록도 지워져요)', async () => {
+        b.disabled = true;
+        try { await studentAccountsApi({ action: 'remove_student', studentId: b.dataset.credDel }); }
+        catch (err) { alert('삭제하지 못했어요: ' + err.message); }
+        renderAttendTable();
+      });
+    }));
 
     document.getElementById('resetAllBtn').addEventListener('click', (e) => {
       const btn = e.currentTarget;

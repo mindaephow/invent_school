@@ -5,6 +5,7 @@
 //
 // POST { action: 'create', courseId }   수업의 계정 없는 학생 전원에게 아이디+비밀번호 발급
 // POST { action: 'reset', studentId }   비밀번호 재발급 (계정이 없으면 새로 발급)
+// POST { action: 'remove_student', studentId } 학생 한 명과 로그인 계정 삭제
 // POST { action: 'remove_course', courseId }  수업 삭제 시 학생 로그인 계정까지 함께 정리
 // 헤더: Authorization: Bearer <선생님 access_token>
 //
@@ -198,6 +199,19 @@ export async function POST(request) {
       const issued = results.filter((r) => r.issued).map((r) => r.issued)
       const issues = results.filter((r) => r.note).map((r) => ({ studentId: r.studentId ?? r.issued?.studentId, name: r.name ?? r.issued?.name ?? '', loginId: r.issued?.loginId ?? '', note: r.note }))
       return json({ issued, issues })
+    }
+
+    // 학생 한 명 삭제: 로그인 계정까지 지운다. 출석·작품·과제검사·답변 기록은 DB 의 ON DELETE CASCADE 로 함께 지워진다.
+    if (action === 'remove_student') {
+      const { data: s } = await sb.from('ivs_students').select('id, course_id, user_id').eq('id', body.studentId).maybeSingle()
+      if (!s || !(await ownedCourse(sb, s.course_id, who.teacherId))) return json({ error: '내 수업의 학생이 아닙니다.' }, 403)
+      if (s.user_id) {
+        const { error: e1 } = await sb.auth.admin.deleteUser(s.user_id)
+        if (e1) throw new Error(e1.message)
+      }
+      const { error } = await sb.from('ivs_students').delete().eq('id', s.id)
+      if (error) throw new Error(error.message)
+      return json({ ok: true })
     }
 
     if (action === 'remove_course') {
