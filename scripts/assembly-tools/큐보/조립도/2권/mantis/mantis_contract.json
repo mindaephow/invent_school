@@ -69,7 +69,7 @@
 },
 "10": {
 "parts": {
-"작은바퀴": 1
+"데코바퀴": 1
 },
 "noPart": false
 },
@@ -88,7 +88,9 @@
 "noPart": false
 },
 "13": {
-"parts": {},
+"parts": {
+"부시": 1
+},
 "noPart": false
 },
 "14": {
@@ -148,76 +150,124 @@
 "noPart": false
 },
 "22": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "23": {
-"parts": {},
-"noPart": true
+"parts": {
+"2단블록": 2
+},
+"noPart": false
 },
 "24": {
-"parts": {},
-"noPart": true
+"parts": {
+"데코바퀴": 1
+},
+"noPart": false
 },
 "25": {
-"parts": {},
-"noPart": true
+"parts": {
+"19프레임": 1,
+"부시": 1
+},
+"noPart": false
 },
 "26": {
-"parts": {},
-"noPart": true
+"parts": {
+"큰기어": 1,
+"T축": 2
+},
+"noPart": false
 },
 "27": {
-"parts": {},
-"noPart": true
+"parts": {
+"부시": 1
+},
+"noPart": false
 },
 "28": {
-"parts": {},
-"noPart": true
+"parts": {
+"2단블록": 2,
+"3단블록": 1
+},
+"noPart": false
 },
 "29": {
-"parts": {},
-"noPart": true
+"parts": {
+"29프레임": 1
+},
+"noPart": false
 },
 "30": {
-"parts": {},
-"noPart": true
+"parts": {
+"DC모터": 1,
+"3단블록": 1
+},
+"noPart": false
 },
 "31": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 1,
+"19프레임": 1,
+"부시": 1
+},
+"noPart": false
 },
 "32": {
 "parts": {},
 "noPart": true
 },
 "33": {
-"parts": {},
-"noPart": true
+"parts": {
+"59프레임": 1
+},
+"noPart": false
 },
 "34": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 4,
+"39프레임": 1,
+"59프레임": 1
+},
+"noPart": false
 },
 "35": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"59프레임": 1
+},
+"noPart": false
 },
 "36": {
-"parts": {},
-"noPart": true
+"parts": {
+"눈블록": 2,
+"리벳": 2,
+"15프레임": 1
+},
+"noPart": false
 },
 "37": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 2,
+"큰기어": 2,
+"작은바퀴": 2,
+"작은기어": 2,
+"부시": 2
+},
+"noPart": false
 },
 "38": {
 "parts": {},
 "noPart": true
 },
 "39": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인보드": 1
+},
+"noPart": false
 },
 "40": {
 "parts": {},
