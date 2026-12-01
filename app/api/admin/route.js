@@ -7,6 +7,7 @@
 // POST { action: 'list' }                                           선생님 전체 목록 (이메일, 수업/학생 수 포함) — 관리자만
 // POST { action: 'set_approved', teacherId, approved }              선생님 승인 / 승인 취소 — 관리자만
 // POST { action: 'create_teacher', name, email, phone?, password? } 본사에서 선생님 등록 (바로 승인됨) — 관리자만
+// POST { action: 'set_profile_published', teacherId, publish, updatedAt?, badges? } 선생님 소개·분야 인증 공개 / 공개 내리기 — 관리자만
 // POST { action: 'delete_teacher', teacherId }                      선생님 삭제 (수업·학생·학생 로그인 계정·과제까지 함께 삭제) — 관리자만
 // POST { action: 'list_parts', light?, stripSpecFiles? }                     부품 카탈로그 목록 (light: 이름·아이콘·과목만 /
 //   stripSpecFiles: spec.shapes는 남기되 각 도형의 fileDataUrl만 빼서 목록 응답을 가볍게 함 — 3D 모양은 코드로 별도 구현)
@@ -26,6 +27,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
+import { toPublicProfile, toBadges } from '../../teachers/profile'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -90,13 +92,17 @@ async function inBatches(items, size, fn) {
 }
 
 async function listTeachers(sb) {
-  const [rows, courses, students, users] = await Promise.all([
+  const [rows, courses, students, users, profiles] = await Promise.all([
     sb.from('ivs_teachers').select('id, data, approved, created_at').order('created_at', { ascending: false }),
     sb.from('ivs_courses').select('id, teacher_id'),
     sb.from('ivs_students').select('course_id'),
     usersById(sb),
+    // 소개 표가 아직 없으면(supabase/teacher_profiles.sql 실행 전) 소개 없이 목록만 보여준다
+    sb.from('ivs_teacher_profiles').select('teacher_id, data, published, published_at, updated_at'),
   ])
   if (rows.error) throw new Error(rows.error.message)
+  const profileOf = {}
+  ;(profiles.data || []).forEach((p) => { profileOf[p.teacher_id] = p })
   const courseOwner = {}
   const courseCount = {}
   ;(courses.data || []).forEach((c) => { courseOwner[c.id] = c.teacher_id; courseCount[c.teacher_id] = (courseCount[c.teacher_id] || 0) + 1 })
@@ -112,6 +118,13 @@ async function listTeachers(sb) {
     createdAt: r.created_at,
     courseCount: courseCount[r.id] || 0,
     studentCount: studentCount[r.id] || 0,
+    profile: profileOf[r.id] ? {
+      draft: toPublicProfile(r.data?.name, profileOf[r.id].data),
+      published: !!profileOf[r.id].published,
+      badges: toBadges(profileOf[r.id].published?.badges),
+      changed: !profileOf[r.id].published || new Date(profileOf[r.id].updated_at) > new Date(profileOf[r.id].published_at),
+      updatedAt: profileOf[r.id].updated_at,
+    } : null,
   }))
 }
 
@@ -392,6 +405,28 @@ export async function POST(request) {
       const { data, error } = await sb.from('ivs_teachers').update({ approved: body.approved }).eq('id', body.teacherId).select('id').maybeSingle()
       if (error) throw new Error(error.message)
       if (!data) return json({ error: '선생님을 찾지 못했습니다.' }, 404)
+      return json({ ok: true, teachers: await listTeachers(sb) })
+    }
+
+    if (body?.action === 'set_profile_published') {
+      const { teacherId, publish, updatedAt } = body
+      if (typeof teacherId !== 'string' || typeof publish !== 'boolean') return json({ error: '잘못된 요청입니다.' }, 400)
+      let change = { published: null, published_at: null }
+      if (publish) {
+        const [t, p] = await Promise.all([
+          sb.from('ivs_teachers').select('data, approved').eq('id', teacherId).maybeSingle(),
+          sb.from('ivs_teacher_profiles').select('data, updated_at').eq('teacher_id', teacherId).maybeSingle(),
+        ])
+        if (t.error || p.error) throw new Error((t.error || p.error).message)
+        if (!t.data?.approved || !p.data) return json({ error: '승인된 선생님의 소개만 공개할 수 있어요.' }, 400)
+        // 본사가 읽은 뒤에 선생님이 고쳤으면, 보지 않은 내용이 공개되지 않게 막는다
+        if (p.data.updated_at !== updatedAt) return json({ error: '선생님이 방금 내용을 고쳤어요. 새로고침해서 다시 확인해주세요.' }, 409)
+        // 분야별 인증은 본사만 정한다(선생님이 적은 data 에서는 읽지 않는다)
+        change = { published: { ...toPublicProfile(t.data.data?.name, p.data.data), badges: toBadges(body.badges) }, published_at: new Date().toISOString() }
+      }
+      const { data, error } = await sb.from('ivs_teacher_profiles').update(change).eq('teacher_id', teacherId).select('teacher_id').maybeSingle()
+      if (error) throw new Error(error.message)
+      if (!data) return json({ error: '소개를 찾지 못했습니다.' }, 404)
       return json({ ok: true, teachers: await listTeachers(sb) })
     }
 

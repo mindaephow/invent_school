@@ -233,6 +233,7 @@
     <button class="tab-btn" data-tab="notice">안내</button>
     <button class="tab-btn" data-tab="assign">과제</button>
     <button class="tab-btn" data-tab="curriculum">커리큘럼</button>
+    <button class="tab-btn" data-tab="profile">내 소개</button>
     <button class="tab-btn" id="textbooksTabBtn" data-tab="textbooks" hidden>교재관리</button>
     <button class="tab-btn" id="partsTabBtn" data-tab="parts" hidden>부품 관리</button>
     <a class="tab-btn" id="designTabLink" href="design-select.html" style="text-decoration:none; cursor:pointer;">설계&amp;조립도</a>
@@ -278,6 +279,36 @@
         </div>
         <div id="noticeList" style="margin-top:14px;"></div>
       </div>
+    </div>
+  </section>
+
+  <section id="tab-profile" hidden>
+    <div class="card">
+      <h3 style="font-size:15px;">인증선생님 소개</h3>
+      <p class="note">저장하면 본사에서 확인하고 인증한 뒤 홈페이지의 인증선생님 화면에 보여요. 이름과 아래 항목만 공개돼요.</p>
+      <p class="note" id="profileState"></p>
+      <label style="font-size:13px; display:block;">사진</label>
+      <img id="profilePhotoView" alt="내 사진 미리보기" hidden style="width:96px; height:96px; border-radius:50%; object-fit:cover; margin:6px 0;">
+      <input id="profilePhoto" type="file" accept="image/*" style="margin-bottom:10px;">
+      <label style="font-size:13px;">선생님 소개</label>
+      <textarea id="profileIntro" rows="5" maxlength="1000" style="width:100%;"></textarea>
+      <label style="font-size:13px; display:block; margin-top:10px;">활동 지역</label>
+      <div id="profileRegions" style="display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:4px;"></div>
+      <label style="font-size:13px; display:block; margin-top:10px;">세부 지역 (예: 군포, 안양, 의왕)</label>
+      <input id="profileAreas" maxlength="200" style="width:100%;">
+      <label style="font-size:13px; display:block; margin-top:10px;">누적 지도 수 (명)</label>
+      <input id="profileTotal" type="number" min="0" max="100000" style="max-width:160px;">
+      <label style="font-size:13px; display:block; margin-top:10px;">현 지도 수 (명)</label>
+      <input id="profileCurrent" type="number" min="0" max="100000" style="max-width:160px;">
+      <label style="font-size:13px; display:block; margin-top:10px;">지도 경력 (예: 10년)</label>
+      <input id="profileCareer" maxlength="100" style="width:100%;">
+      <label style="font-size:13px; display:block; margin-top:10px;">방과후 경력 (예: 7년)</label>
+      <input id="profileAfterCareer" maxlength="100" style="width:100%;">
+      <label style="font-size:13px; display:block; margin-top:10px;">보유 자격증 (한 줄에 하나)</label>
+      <textarea id="profileCerts" rows="3" style="width:100%;"></textarea>
+      <label style="font-size:13px; display:block; margin-top:10px;">출강 학교 (한 줄에 하나)</label>
+      <textarea id="profileSchools" rows="3" style="width:100%;"></textarea>
+      <div style="display:flex; gap:8px; align-items:center; margin-top:10px;"><button type="button" class="primary" id="profileSave" disabled>저장</button><span class="note" id="profileMsg"></span></div>
     </div>
   </section>
 
@@ -4530,6 +4561,83 @@
     renderNotices();
   });
 
+  // ---------- 내 소개(인증선생님) ----------
+  // 지역 목록은 app/teachers/profile.js 의 REGIONS 와 같아야 한다.
+  const PROFILE_REGIONS = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+  const $pf = (id) => document.getElementById(id);
+  $pf('profileRegions').innerHTML = PROFILE_REGIONS.map((r) => `<label style="display:flex; align-items:center; gap:4px; width:auto; margin:0;"><input type="checkbox" value="${r}" style="width:auto;">${r}</label>`).join('');
+  const profileLines = (id) => $pf(id).value.split('\n').map((s) => s.trim()).filter(Boolean);
+
+  let profilePhotoData = '';
+  function showProfilePhoto(){
+    const v = $pf('profilePhotoView');
+    v.hidden = !profilePhotoData;
+    if (profilePhotoData) v.src = profilePhotoData; else v.removeAttribute('src');
+  }
+  // 고른 사진은 가운데를 정사각형으로 잘라 400px JPEG 로 줄인다
+  $pf('profilePhoto').addEventListener('change', async () => {
+    const file = $pf('profilePhoto').files[0];
+    if (!file) return;
+    try {
+      const bmp = await createImageBitmap(file);
+      const side = Math.min(bmp.width, bmp.height);
+      const c = document.createElement('canvas');
+      c.width = c.height = 400;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 400);
+      g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 400, 400);
+      profilePhotoData = c.toDataURL('image/jpeg', 0.85);
+      showProfilePhoto();
+      $pf('profileMsg').textContent = '저장을 눌러야 사진이 반영돼요.';
+    } catch (e) { $pf('profileMsg').textContent = '이 사진은 열 수 없어요. JPG나 PNG 사진을 골라주세요.'; }
+  });
+
+  async function openProfileTab(){
+    $pf('profileSave').disabled = true;
+    $pf('profileMsg').textContent = '';
+    $pf('profileState').textContent = '불러오는 중…';
+    const { data: row, error } = await db.client.from('ivs_teacher_profiles').select('data, published, published_at, updated_at').eq('teacher_id', state.teacherId).maybeSingle();
+    if (error) { $pf('profileState').textContent = '소개를 불러오지 못했어요: ' + error.message; return; }
+    const d = (row && row.data) || {};
+    profilePhotoData = d.photo || '';
+    $pf('profilePhoto').value = '';
+    showProfilePhoto();
+    $pf('profileIntro').value = d.intro || '';
+    $pf('profileAreas').value = d.areas || '';
+    $pf('profileTotal').value = d.totalStudents || '';
+    $pf('profileCurrent').value = d.currentStudents || '';
+    $pf('profileCareer').value = d.career || '';
+    $pf('profileAfterCareer').value = d.afterSchoolCareer || '';
+    $pf('profileCerts').value = (d.certificates || []).join('\n');
+    $pf('profileSchools').value = (d.schools || []).join('\n');
+    $pf('profileRegions').querySelectorAll('input').forEach((c) => { c.checked = (d.regions || []).includes(c.value); });
+    $pf('profileState').textContent = !row ? '아직 작성한 소개가 없어요.'
+      : !row.published ? '인증 대기 중이에요.'
+      : new Date(row.updated_at) > new Date(row.published_at) ? '공개 중이에요. 수정한 내용은 본사 인증 후 바뀌어요.'
+      : '인증되어 공개 중이에요.';
+    $pf('profileSave').disabled = false;
+  }
+
+  $pf('profileSave').addEventListener('click', async () => {
+    $pf('profileSave').disabled = true;
+    const data = {
+      photo: profilePhotoData,
+      intro: $pf('profileIntro').value.trim(),
+      regions: [...$pf('profileRegions').querySelectorAll('input:checked')].map((c) => c.value),
+      areas: $pf('profileAreas').value.trim(),
+      totalStudents: Number($pf('profileTotal').value) || 0,
+      currentStudents: Number($pf('profileCurrent').value) || 0,
+      career: $pf('profileCareer').value.trim(),
+      afterSchoolCareer: $pf('profileAfterCareer').value.trim(),
+      certificates: profileLines('profileCerts'),
+      schools: profileLines('profileSchools'),
+    };
+    const { error } = await db.client.from('ivs_teacher_profiles').upsert({ teacher_id: state.teacherId, data, updated_at: new Date().toISOString() });
+    if (error) { $pf('profileMsg').textContent = '저장하지 못했어요: ' + error.message; $pf('profileSave').disabled = false; return; }
+    await openProfileTab();
+    $pf('profileMsg').textContent = '저장했어요.';
+  });
+
   // ---------- tabs ----------
   document.querySelectorAll('button.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -4543,6 +4651,8 @@
       document.getElementById('tab-assign').hidden = btn.dataset.tab !== 'assign';
       if (btn.dataset.tab === 'assign') { openAssignTab(); loadWorkChecks(); }
       document.getElementById('tab-curriculum').hidden = btn.dataset.tab !== 'curriculum';
+      document.getElementById('tab-profile').hidden = btn.dataset.tab !== 'profile';
+      if (btn.dataset.tab === 'profile') openProfileTab();
       document.getElementById('tab-parts').hidden = btn.dataset.tab !== 'parts';
       document.getElementById('tab-textbooks').hidden = btn.dataset.tab !== 'textbooks';
       if (btn.dataset.tab === 'home') renderHome();

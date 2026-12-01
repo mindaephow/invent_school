@@ -116,6 +116,10 @@
       <div id="pendingList"></div>
     </section>
     <section class="card">
+      <h3 style="font-size:16px;">선생님 소개 인증<span class="count warn" id="profileCount">0</span></h3>
+      <div id="profileList"></div>
+    </section>
+    <section class="card">
       <h3 style="font-size:16px;">승인된 선생님<span class="count" id="approvedCount">0</span></h3>
       <div id="approvedList"></div>
     </section>
@@ -175,7 +179,26 @@
     }
     return `<div class="row"><div class="who"><b>${esc(t.name || '(이름 없음)')}</b><span>${sub}</span></div><div class="acts">${acts}</div></div>`;
   }
+  // 분야별 인증 목록은 app/teachers/profile.js 의 BADGES 와 같아야 한다.
+  const BADGES = ['심리', '발명', '과학', '로봇', '골드버그', '항공', '로켓'];
+  function profileHtml(t){
+    const p = t.profile, d = p.draft;
+    const lines = [
+      ['소개', d.intro], ['활동 지역', [d.regions.join(', '), d.areas].filter(Boolean).join(' - ')], ['누적 지도 수', d.totalStudents ? d.totalStudents + '명' : ''], ['현 지도 수', d.currentStudents ? d.currentStudents + '명' : ''],
+      ['지도 경력', d.career], ['방과후 경력', d.afterSchoolCareer],
+      ['보유 자격증', d.certificates.join(', ')], ['출강 학교', d.schools.join(', ')],
+    ].map(([k, v]) => `<span><strong>${k}</strong> ${esc(v || '-')}</span>`).join('');
+    const state = !p.published ? '인증 대기' : p.changed ? '공개 중 · 수정 인증 대기' : '공개 중';
+    const img = d.photo ? `<img src="${esc(d.photo)}" alt="선생님 사진" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">` : '<span><strong>사진</strong> -</span>';
+    const checks = '<span><strong>분야 인증</strong> ' + BADGES.map((b) => `<label style="display:inline-flex; align-items:center; gap:3px; width:auto; margin:0 10px 0 0;"><input type="checkbox" value="${b}" ${p.badges.includes(b) ? 'checked' : ''} style="width:auto;">${b}</label>`).join('') + '</span>';
+    const acts = `<button class="primary" data-publish="${esc(t.id)}" data-updated="${esc(p.updatedAt)}">${p.changed ? '인증하고 공개' : '분야 인증 저장'}</button>`
+      + (p.published ? `<button class="ghost" data-unpublish="${esc(t.id)}" data-armed-text="한 번 더 누르면 내려가요">공개 내리기</button>` : '');
+    return `<div class="row"><div class="who" style="white-space:pre-line;"><b>${esc(t.name || '(이름 없음)')} · ${state}</b>${img}${lines}${checks}</div><div class="acts">${acts}</div></div>`;
+  }
   function render(teachers){
+    const profiles = teachers.filter((t) => t.approved && t.profile);
+    $('profileCount').textContent = profiles.filter((t) => t.profile.changed).length;
+    $('profileList').innerHTML = profiles.length ? profiles.map(profileHtml).join('') : '<p class="empty">작성된 선생님 소개가 없어요.</p>';
     const pending = teachers.filter((t) => !t.approved);
     const approved = teachers.filter((t) => t.approved);
     $('pendingCount').textContent = pending.length;
@@ -206,14 +229,22 @@
   body.addEventListener('click', (e) => {
     const a = e.target.closest('[data-approve]');
     if (a) { disarm(); run({ action: 'set_approved', teacherId: a.dataset.approve, approved: true }); return; }
-    const btn = e.target.closest('[data-revoke], [data-delete]');
+    const p = e.target.closest('[data-publish]');
+    if (p) {
+      disarm();
+      const badges = [...p.closest('.row').querySelectorAll('input[type=checkbox]:checked')].map((c) => c.value);
+      run({ action: 'set_profile_published', teacherId: p.dataset.publish, publish: true, updatedAt: p.dataset.updated, badges });
+      return;
+    }
+    const btn = e.target.closest('[data-revoke], [data-delete], [data-unpublish]');
     if (!btn) return;
-    const isDelete = btn.hasAttribute('data-delete');
-    const id = isDelete ? btn.dataset.delete : btn.dataset.revoke;
-    const key = (isDelete ? 'delete:' : 'revoke:') + id;
+    const { revoke, delete: del, unpublish } = btn.dataset;
+    const key = del ? 'delete:' + del : unpublish ? 'unpublish:' + unpublish : 'revoke:' + revoke;
     if (armed && armed.key === key) {
       disarm();
-      run(isDelete ? { action: 'delete_teacher', teacherId: id } : { action: 'set_approved', teacherId: id, approved: false });
+      run(del ? { action: 'delete_teacher', teacherId: del }
+        : unpublish ? { action: 'set_profile_published', teacherId: unpublish, publish: false }
+        : { action: 'set_approved', teacherId: revoke, approved: false });
       return;
     }
     disarm();
