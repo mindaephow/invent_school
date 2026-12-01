@@ -7,7 +7,7 @@
 // POST { action: 'list' }                                           선생님 전체 목록 (이메일, 수업/학생 수 포함) — 관리자만
 // POST { action: 'set_approved', teacherId, approved }              선생님 승인 / 승인 취소 — 관리자만
 // POST { action: 'create_teacher', name, email, phone?, password? } 본사에서 선생님 등록 (바로 승인됨) — 관리자만
-// POST { action: 'set_profile_published', teacherId, publish, updatedAt?, badges? } 선생님 소개·분야 인증 공개 / 공개 내리기 — 관리자만
+// POST { action: 'set_profile_published', teacherId, publish, updatedAt?, badges?, afterSchoolVerified?, activeCheckedAt? } 선생님 소개·분야 인증 공개 / 공개 내리기 — 관리자만
 // POST { action: 'delete_teacher', teacherId }                      선생님 삭제 (수업·학생·학생 로그인 계정·과제까지 함께 삭제) — 관리자만
 // POST { action: 'list_parts', light?, stripSpecFiles? }                     부품 카탈로그 목록 (light: 이름·아이콘·과목만 /
 //   stripSpecFiles: spec.shapes는 남기되 각 도형의 fileDataUrl만 빼서 목록 응답을 가볍게 함 — 3D 모양은 코드로 별도 구현)
@@ -27,7 +27,8 @@
 
 import { createClient } from '@supabase/supabase-js'
 import crypto from 'crypto'
-import { toPublicProfile, toBadges } from '../../teachers/profile'
+import { toPublicProfile, toBadges, activeDate } from '../../teachers/profile'
+import { crossCheck } from '../../teachers/crosscheck'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -91,6 +92,17 @@ async function inBatches(items, size, fn) {
   return out
 }
 
+// 선생님이 올린 증명서. 비공개 저장소라 1시간짜리 주소를 만들어 본사에게만 준다.
+async function teacherDocs(sb, teacherId) {
+  const store = sb.storage.from('teacher-docs')
+  const { data: files } = await store.list(teacherId, { sortBy: { column: 'name', order: 'asc' } })
+  if (!files?.length) return []
+  const { data: signed } = await store.createSignedUrls(files.map((f) => `${teacherId}/${f.name}`), 3600)
+  // hash: 저장소가 파일 내용으로 만든 값(eTag)+크기 — 크로스 체크가 같은 파일인지 비교한다
+  const hashOf = Object.fromEntries(files.map((f) => [f.name, f.metadata?.eTag ? `${f.metadata.eTag}:${f.metadata.size}` : '']))
+  return (signed || []).filter((s) => s.signedUrl).map((s) => { const name = s.path.split('/').pop(); return { name, url: s.signedUrl, hash: hashOf[name] || '' } })
+}
+
 async function listTeachers(sb) {
   const [rows, courses, students, users, profiles] = await Promise.all([
     sb.from('ivs_teachers').select('id, data, approved, created_at').order('created_at', { ascending: false }),
@@ -108,6 +120,11 @@ async function listTeachers(sb) {
   ;(courses.data || []).forEach((c) => { courseOwner[c.id] = c.teacher_id; courseCount[c.teacher_id] = (courseCount[c.teacher_id] || 0) + 1 })
   const studentCount = {}
   ;(students.data || []).forEach((s) => { const t = courseOwner[s.course_id]; if (t) studentCount[t] = (studentCount[t] || 0) + 1 })
+  const docsOf = {}
+  await inBatches(Object.keys(profileOf), 10, async (id) => { docsOf[id] = await teacherDocs(sb, id) })
+  const checks = crossCheck((rows.data || []).filter((r) => profileOf[r.id]).map((r) => ({
+    id: r.id, name: r.data?.name || '', profile: toPublicProfile(r.data?.name, profileOf[r.id].data), docs: docsOf[r.id] || [],
+  })))
   return (rows.data || []).map((r) => ({
     id: r.id,
     name: r.data?.name || '',
@@ -124,6 +141,11 @@ async function listTeachers(sb) {
       badges: toBadges(profileOf[r.id].published?.badges),
       changed: !profileOf[r.id].published || new Date(profileOf[r.id].updated_at) > new Date(profileOf[r.id].published_at),
       updatedAt: profileOf[r.id].updated_at,
+      docs: docsOf[r.id] || [],
+      checks: checks[r.id],
+      afterSchoolVerified: profileOf[r.id].published?.afterSchoolVerified === true,
+      activeCheckedAt: activeDate(profileOf[r.id].published?.activeCheckedAt),
+      activeExpired: !!profileOf[r.id].published?.activeCheckedAt && !activeDate(profileOf[r.id].published.activeCheckedAt),
     } : null,
   }))
 }
@@ -422,7 +444,14 @@ export async function POST(request) {
         // 본사가 읽은 뒤에 선생님이 고쳤으면, 보지 않은 내용이 공개되지 않게 막는다
         if (p.data.updated_at !== updatedAt) return json({ error: '선생님이 방금 내용을 고쳤어요. 새로고침해서 다시 확인해주세요.' }, 409)
         // 분야별 인증은 본사만 정한다(선생님이 적은 data 에서는 읽지 않는다)
-        change = { published: { ...toPublicProfile(t.data.data?.name, p.data.data), badges: toBadges(body.badges) }, published_at: new Date().toISOString() }
+        const profile = toPublicProfile(t.data.data?.name, p.data.data)
+        // 방과후 경력은 본사가 경력증명서를 확인했다고 표시한 것만 공개한다
+        const afterSchoolVerified = body.afterSchoolVerified === true
+        if (!afterSchoolVerified) profile.afterSchoolCareer = ''
+        // 현직 확인 날짜: 비우면 표시하지 않는다. 1년이 지났거나 앞날인 날짜는 받지 않는다
+        const activeCheckedAt = activeDate(body.activeCheckedAt)
+        if (body.activeCheckedAt && !activeCheckedAt) return json({ error: '현직 확인 날짜는 오늘까지의 최근 1년 안이어야 해요.' }, 400)
+        change = { published: { ...profile, afterSchoolVerified, activeCheckedAt, badges: toBadges(body.badges) }, published_at: new Date().toISOString() }
       }
       const { data, error } = await sb.from('ivs_teacher_profiles').update(change).eq('teacher_id', teacherId).select('teacher_id').maybeSingle()
       if (error) throw new Error(error.message)
@@ -475,6 +504,9 @@ export async function POST(request) {
         const { data: students } = await sb.from('ivs_students').select('user_id').in('course_id', courseIds).not('user_id', 'is', null)
         await inBatches(students || [], 10, (s) => sb.auth.admin.deleteUser(s.user_id))
       }
+      // 저장소의 증명서 파일은 DB 연쇄 삭제로 지워지지 않으므로 먼저 지운다
+      const docs = await teacherDocs(sb, teacherId)
+      if (docs.length) await sb.storage.from('teacher-docs').remove(docs.map((d) => `${teacherId}/${d.name}`))
       // 선생님 계정 삭제 → 수업, 학생, 출석·과제 기록, 커리큘럼이 연쇄 삭제됨
       const { error } = await sb.auth.admin.deleteUser(teacherId)
       if (error) throw new Error(error.message)

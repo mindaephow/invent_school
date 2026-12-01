@@ -181,19 +181,28 @@
   }
   // 분야별 인증 목록은 app/teachers/profile.js 의 BADGES 와 같아야 한다.
   const BADGES = ['심리', '발명', '과학', '로봇', '골드버그', '항공', '로켓'];
+  // 크로스 체크 결과(서버 app/teachers/crosscheck.js): 빨강 = 다른 선생님과 똑같은 것, 주황 = 대조해 볼 것
+  function checksHtml(list){
+    const line = (c) => `<span style="display:block; color:${c.warn ? '#D92D20' : '#B45309'};">${c.warn ? '⚠' : '●'} ${esc(c.text)}</span>`;
+    return '<span><strong>크로스 체크</strong> ' + (list.length ? list.map(line).join('') : '<span style="color:#067647;">✓ 다른 선생님과 겹치는 것이 없어요.</span>') + '</span>';
+  }
   function profileHtml(t){
     const p = t.profile, d = p.draft;
     const lines = [
       ['소개', d.intro], ['활동 지역', [d.regions.join(', '), d.areas].filter(Boolean).join(' - ')], ['누적 지도 수', d.totalStudents ? d.totalStudents + '명' : ''], ['현 지도 수', d.currentStudents ? d.currentStudents + '명' : ''],
       ['지도 경력', d.career], ['방과후 경력', d.afterSchoolCareer],
-      ['보유 자격증', d.certificates.join(', ')], ['출강 학교', d.schools.join(', ')],
+      ['보유 자격증', d.certificates.join(', ')], ['출강 이력', d.schools.join(' / ')],
     ].map(([k, v]) => `<span><strong>${k}</strong> ${esc(v || '-')}</span>`).join('');
     const state = !p.published ? '인증 대기' : p.changed ? '공개 중 · 수정 인증 대기' : '공개 중';
     const img = d.photo ? `<img src="${esc(d.photo)}" alt="선생님 사진" style="width:80px; height:80px; border-radius:50%; object-fit:cover;">` : '<span><strong>사진</strong> -</span>';
     const checks = '<span><strong>분야 인증</strong> ' + BADGES.map((b) => `<label style="display:inline-flex; align-items:center; gap:3px; width:auto; margin:0 10px 0 0;"><input type="checkbox" value="${b}" ${p.badges.includes(b) ? 'checked' : ''} style="width:auto;">${b}</label>`).join('') + '</span>';
+    const docs = '<span><strong>증명서</strong> ' + (p.docs.length ? p.docs.map((f, i) => `<a href="${esc(f.url)}" target="_blank" rel="noopener" style="margin-right:10px;">증명서 ${i + 1} (${esc(f.name.split('.').pop().toUpperCase())})</a>`).join('') : '-') + '</span>';
+    const career = `<span><label style="display:inline-flex; align-items:center; gap:4px; width:auto; margin:0;"><input type="checkbox" data-after-school ${p.afterSchoolVerified ? 'checked' : ''} style="width:auto;">방과후 경력 증빙 확인함: 경력증명서, 또는 이름·전화번호가 실린 학교 안내문·홈페이지 캡처 (체크해야 방과후 경력이 공개돼요)</label></span>`;
+    // 현직 방과후 강사 확인은 매년: 확인한 날짜를 넣으면 1년 동안 카드에 표시된다
+    const active = `<span><label style="display:inline-flex; align-items:center; gap:6px; width:auto; margin:0;">현직 방과후 강사 확인한 날짜 <input type="date" data-active value="${esc(p.activeCheckedAt)}" style="width:auto;"></label> (올해 재직 증빙을 확인한 날. 1년 동안 표시, 비우면 표시 안 함)${p.activeExpired ? '<span style="display:block; color:#D92D20;">⚠ 확인한 지 1년이 지나 표시가 꺼졌어요. 다시 확인해 주세요.</span>' : ''}</span>`;
     const acts = `<button class="primary" data-publish="${esc(t.id)}" data-updated="${esc(p.updatedAt)}">${p.changed ? '인증하고 공개' : '분야 인증 저장'}</button>`
       + (p.published ? `<button class="ghost" data-unpublish="${esc(t.id)}" data-armed-text="한 번 더 누르면 내려가요">공개 내리기</button>` : '');
-    return `<div class="row"><div class="who" style="white-space:pre-line;"><b>${esc(t.name || '(이름 없음)')} · ${state}</b>${img}${lines}${checks}</div><div class="acts">${acts}</div></div>`;
+    return `<div class="row"><div class="who" style="white-space:pre-line;"><b>${esc(t.name || '(이름 없음)')} · ${state}</b>${img}${lines}${docs}${checksHtml(p.checks)}${career}${active}${checks}</div><div class="acts">${acts}</div></div>`;
   }
   function render(teachers){
     const profiles = teachers.filter((t) => t.approved && t.profile);
@@ -233,7 +242,9 @@
     if (p) {
       disarm();
       const badges = [...p.closest('.row').querySelectorAll('input[type=checkbox]:checked')].map((c) => c.value);
-      run({ action: 'set_profile_published', teacherId: p.dataset.publish, publish: true, updatedAt: p.dataset.updated, badges });
+      const afterSchoolVerified = p.closest('.row').querySelector('[data-after-school]').checked;
+      const activeCheckedAt = p.closest('.row').querySelector('[data-active]').value;
+      run({ action: 'set_profile_published', teacherId: p.dataset.publish, publish: true, updatedAt: p.dataset.updated, badges, afterSchoolVerified, activeCheckedAt });
       return;
     }
     const btn = e.target.closest('[data-revoke], [data-delete], [data-unpublish]');

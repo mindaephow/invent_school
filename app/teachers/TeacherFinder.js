@@ -102,6 +102,9 @@ export default function TeacherFinder({ teachers, phone }) {
                 <dt>활동 지역</dt><dd>{[t.regions.join(', '), t.areas].filter(Boolean).join(' - ') || '-'}</dd>
               </dl>
               {/* 활동 지역까지만 보여주고 나머지는 눌러서 편다 */}
+              {t.activeCheckedAt && (
+                <p className="teacher-active"><strong>현직 방과후 강사</strong> ({t.activeCheckedAt.slice(0, 7).replace('-', '.')} 확인)<br />성범죄·아동학대 관련 범죄 전력 조회 대상</p>
+              )}
               <details className="teacher-more">
                 <summary />
                 <dl>
@@ -110,7 +113,7 @@ export default function TeacherFinder({ teachers, phone }) {
                   <dt>지도 경력</dt><dd>{t.career || '-'}</dd>
                   <dt>방과후 경력</dt><dd>{t.afterSchoolCareer || '-'}</dd>
                   <dt>보유 자격증</dt><dd>{t.certificates.join(', ') || '-'}</dd>
-                  <dt>출강 학교</dt><dd>{t.schools.join(', ') || '-'}</dd>
+                  <dt>출강 이력</dt><dd>{t.schools.join(' / ') || '-'}</dd>
                 </dl>
                 <p className="teacher-intro">{t.intro}</p>
                 {/* 선생님 연락처는 공개하지 않고 문의는 본사가 받는다 */}

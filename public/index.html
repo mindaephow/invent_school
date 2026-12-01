@@ -285,6 +285,7 @@
   <section id="tab-profile" hidden>
     <div class="card">
       <h3 style="font-size:15px;">인증선생님 소개</h3>
+      <p role="note" style="border:2px solid #D92D20; border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.6; margin:8px 0 12px;"><strong style="color:#D92D20;">⚠ 사실과 다른 내용이나 위조한 증명서를 등록하지 마세요.</strong><br><strong>20년 경력의 방과후 전문가가 모든 서류를 직접 검토합니다.</strong><br>등록한 내용은 크로스 체크 기능으로 다른 등록 강사들의 정보와 대조해 확인합니다. 허위로 확인되면 인증이 취소됩니다.</p>
       <p class="note">저장하면 본사에서 확인하고 인증한 뒤 홈페이지의 인증선생님 화면에 보여요. 이름과 아래 항목만 공개돼요.</p>
       <p class="note" id="profileState"></p>
       <label style="font-size:13px; display:block;">사진</label>
@@ -306,9 +307,15 @@
       <input id="profileAfterCareer" maxlength="100" style="width:100%;">
       <label style="font-size:13px; display:block; margin-top:10px;">보유 자격증 (한 줄에 하나)</label>
       <textarea id="profileCerts" rows="3" style="width:100%;"></textarea>
-      <label style="font-size:13px; display:block; margin-top:10px;">출강 학교 (한 줄에 하나)</label>
-      <textarea id="profileSchools" rows="3" style="width:100%;"></textarea>
+      <label style="font-size:13px; display:block; margin-top:10px;">출강 이력 (한 줄에 하나: 년도, 학교명, 과목)</label>
+      <textarea id="profileSchools" rows="4" style="width:100%;" placeholder="2025, 청계초, 로봇"></textarea>
+      <p class="note">같은 해에 같은 학교·과목을 다른 선생님도 적으면 크로스 체크에 이유가 표시돼요. 여러 반을 운영했다면 본인이 증빙해 주세요.</p>
       <div style="display:flex; gap:8px; align-items:center; margin-top:10px;"><button type="button" class="primary" id="profileSave" disabled>저장</button><span class="note" id="profileMsg"></span></div>
+      <h3 style="font-size:15px; margin-top:22px;">증명서 등록</h3>
+      <p class="note">보유 자격증, 방과후 강사 경력증명서, 출강 증명서를 올려 주세요. 방과후 경력은 증명 자료를 보낸 것만 인증돼요. 경력증명서가 없으면 본인 이름과 전화번호가 실린 해당 학교 안내문이나, 학교 홈페이지 미리보기 화면을 캡처한 사진처럼 증명할 수 있는 것을 올려 주세요. 출강 이력은 실제 수업 모습과 출강 증명서 등을, 보유 자격증은 제출한 자격증을 확인합니다. 현직 방과후 강사인지는 매년 확인하니 올해 출강(위촉·계약)을 증명하는 자료도 올려 주세요. 본사만 확인하고 홈페이지에는 공개되지 않아요. (JPG·PNG·PDF, 파일당 5MB)</p>
+      <input id="profileDoc" type="file" accept="image/jpeg,image/png,application/pdf" multiple disabled>
+      <p class="note" id="profileDocMsg"></p>
+      <div id="profileDocList"></div>
     </div>
   </section>
 
@@ -4596,6 +4603,9 @@
     $pf('profileSave').disabled = true;
     $pf('profileMsg').textContent = '';
     $pf('profileState').textContent = '불러오는 중…';
+    $pf('profileDoc').disabled = true;
+    $pf('profileDocMsg').textContent = '';
+    $pf('profileDocList').innerHTML = '';
     const { data: row, error } = await db.client.from('ivs_teacher_profiles').select('data, published, published_at, updated_at').eq('teacher_id', state.teacherId).maybeSingle();
     if (error) { $pf('profileState').textContent = '소개를 불러오지 못했어요: ' + error.message; return; }
     const d = (row && row.data) || {};
@@ -4616,9 +4626,59 @@
       : new Date(row.updated_at) > new Date(row.published_at) ? '공개 중이에요. 수정한 내용은 본사 인증 후 바뀌어요.'
       : '인증되어 공개 중이에요.';
     $pf('profileSave').disabled = false;
+    await loadProfileDocs();
   }
 
+  // 증명서는 비공개 저장소의 내 폴더에 올린다. 저장소 이름에는 한글을 못 써서 "시각_난수.확장자"로 둔다.
+  const docStore = () => db.client.storage.from('teacher-docs');
+  const DOC_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'application/pdf': 'pdf' };
+  async function loadProfileDocs(){
+    const { data, error } = await docStore().list(state.teacherId, { sortBy: { column: 'name', order: 'asc' } });
+    if (error) { $pf('profileDocMsg').textContent = '증명서 목록을 불러오지 못했어요: ' + error.message; return; }
+    $pf('profileDocList').innerHTML = data.length ? data.map((f, i) => {
+      const when = new Date(Number(f.name.split('_')[0]));
+      const label = `증명서 ${i + 1} · ${isNaN(when) ? '' : when.toLocaleDateString('ko-KR')} · ${f.name.split('.').pop().toUpperCase()}`;
+      return `<div style="display:flex; gap:8px; align-items:center; margin-top:6px;"><span style="flex:1;">${escapeHtml(label)}</span><button type="button" class="ghost" data-doc-view="${escapeHtml(f.name)}">보기</button><button type="button" class="ghost" data-doc-del="${escapeHtml(f.name)}">삭제</button></div>`;
+    }).join('') : '<p class="note">등록한 증명서가 없어요.</p>';
+    $pf('profileDoc').disabled = false;
+  }
+  $pf('profileDoc').addEventListener('change', async () => {
+    const files = [...$pf('profileDoc').files];
+    if (!files.length) return;
+    $pf('profileDoc').disabled = true;
+    $pf('profileDocMsg').textContent = '올리는 중…';
+    let failed = '';
+    for (const file of files) {
+      if (!DOC_EXT[file.type] || file.size > 5 * 1024 * 1024) { failed = file.name + ': JPG·PNG·PDF, 5MB 이하만 올릴 수 있어요.'; continue; }
+      const path = `${state.teacherId}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${DOC_EXT[file.type]}`;
+      const { error } = await docStore().upload(path, file, { contentType: file.type });
+      if (error) failed = file.name + ': ' + error.message;
+    }
+    // 소개를 아직 저장하지 않았어도 본사 화면에 보이도록 빈 소개 줄을 만든다(있으면 그대로 둔다)
+    await db.client.from('ivs_teacher_profiles').upsert({ teacher_id: state.teacherId }, { onConflict: 'teacher_id', ignoreDuplicates: true });
+    $pf('profileDoc').value = '';
+    $pf('profileDocMsg').textContent = failed ? '올리지 못한 파일이 있어요. ' + failed : '등록했어요.';
+    await loadProfileDocs();
+  });
+  $pf('profileDocList').addEventListener('click', async (e) => {
+    const view = e.target.closest('[data-doc-view]'), del = e.target.closest('[data-doc-del]');
+    if (view) {
+      const tab = window.open('', '_blank');
+      const { data, error } = await docStore().createSignedUrl(`${state.teacherId}/${view.dataset.docView}`, 300);
+      if (error) { if (tab) tab.close(); $pf('profileDocMsg').textContent = '열지 못했어요: ' + error.message; }
+      else if (tab) tab.location = data.signedUrl;
+    } else if (del) {
+      if (!confirm('이 증명서를 삭제할까요?')) return;
+      const { error } = await docStore().remove([`${state.teacherId}/${del.dataset.docDel}`]);
+      $pf('profileDocMsg').textContent = error ? '삭제하지 못했어요: ' + error.message : '삭제했어요.';
+      await loadProfileDocs();
+    }
+  });
+
   $pf('profileSave').addEventListener('click', async () => {
+    // 형식은 app/teachers/crosscheck.js 의 history() 와 같아야 대조된다
+    const bad = profileLines('profileSchools').find((l) => !/^(19|20)\d\d\s*년?\s*,\s*[^,]+,\s*[^,]+$/.test(l));
+    if (bad) { $pf('profileMsg').textContent = `출강 이력은 "년도, 학교명, 과목" 으로 적어 주세요: ${bad}`; return; }
     $pf('profileSave').disabled = true;
     const data = {
       photo: profilePhotoData,

@@ -315,6 +315,7 @@ footer a:hover{text-decoration:underline;}
 .teacher-list dl{display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin:18px 0 0; font-size:15px;}
 .teacher-list dt{color:var(--ink-3); font-weight:600;}
 .teacher-list dd{margin:0;}
+.teacher-active{margin:10px 0 0;padding:8px 10px;border:1px solid #067647;border-radius:10px;color:#067647;font-size:13px;line-height:1.5}
 .teacher-ask{display:block; margin-top:18px; padding:12px; text-align:center; font-size:14.5px; font-weight:700; color:var(--blue-ink); background:var(--blue-soft); border:1px solid var(--blue-line); border-radius:12px; text-decoration:none;}
 `
 

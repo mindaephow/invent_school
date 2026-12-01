@@ -22,3 +22,15 @@ drop policy if exists teacher_profiles_own on public.ivs_teacher_profiles;
 create policy teacher_profiles_own on public.ivs_teacher_profiles for all to authenticated
   using (teacher_id = auth.uid() and exists (select 1 from public.ivs_teachers t where t.id = auth.uid() and t.approved))
   with check (teacher_id = auth.uid() and exists (select 1 from public.ivs_teachers t where t.id = auth.uid() and t.approved));
+
+-- 자격증·경력증명서·출강 증명서: 비공개 저장소. 선생님은 자기 폴더(선생님 id)만, 본사는 서버(service role)가 잠깐 쓰는 주소로 봄
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('teacher-docs', 'teacher-docs', false, 5242880, array['image/jpeg', 'image/png', 'application/pdf'])
+on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "teacher-docs own" on storage.objects;
+create policy "teacher-docs own" on storage.objects for all to authenticated
+  using (bucket_id = 'teacher-docs' and (storage.foldername(name))[1] = auth.uid()::text
+    and exists (select 1 from public.ivs_teachers t where t.id = auth.uid() and t.approved))
+  with check (bucket_id = 'teacher-docs' and (storage.foldername(name))[1] = auth.uid()::text
+    and exists (select 1 from public.ivs_teachers t where t.id = auth.uid() and t.approved));
