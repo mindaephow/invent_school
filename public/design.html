@@ -659,6 +659,8 @@
         <h2>연결 부품</h2>
         <div class="part-grid">
           <button class="part-card" data-type="hinge"><span class="part-icon hinge"></span>경첩</button>
+          <button class="part-card" data-type="bracket1"><span class="part-icon hinge"></span>1열브라켓</button>
+          <button class="part-card" data-type="bracket2"><span class="part-icon hinge"></span>2열브라켓</button>
           <button class="part-card" data-type="lbracket"><svg class="part-icon-svg" viewBox="0 0 56 16" style="height:20px" aria-hidden="true"><rect x="0" y="3" width="22" height="10" class="svg-bracket"/><rect x="34" y="3" width="22" height="10" class="svg-bracket"/><rect x="20" y="0" width="16" height="16" rx="1.5" class="svg-bracket"/><circle cx="28" cy="8" r="5" class="svg-bracket-line"/></svg>ㄱ자연결대</button>
           <button class="part-card" data-type="tape"><span class="part-icon tape"></span>종이테이프</button>
           <button class="part-card" data-type="pin"><svg class="part-icon-svg" viewBox="0 0 12 30" style="height:26px" aria-hidden="true"><rect x="3" y="0" width="6" height="30" rx="3" class="svg-pin"/><rect x="5" y="4" width="2" height="22" rx="1" class="svg-pin-hi"/></svg>핀</button>
@@ -1776,10 +1778,10 @@
   const robotModelLoading = new Map(); // partId → Promise
   const robotCores = new Map();        // partId → 몸통 상자 목록 | null(검사 안 함) — design-collision.js 규칙
   function robotModelKnown(type){ return type && type.indexOf('robot:') === 0 ? robotModelCache.get(type.slice(6)) : null; }
-  function ensureRobotModel(partId){
+  function ensureRobotModel(partId, info){ // info: 로봇 부품 목록에 없는 부품(콜로지칼)의 { name, thumbnail3d }
     if (robotModelCache.has(partId)) return Promise.resolve(robotModelCache.get(partId));
     if (robotModelLoading.has(partId)) return robotModelLoading.get(partId);
-    const cached = robotPartsCache.find(x => x.id === partId);
+    const cached = info || robotPartsCache.find(x => x.id === partId);
     const viewerReady = () => window.__partsLabViewer && window.__partsLabViewer.buildPartGeometryData;
     const job = (async () => {
       try {
@@ -2055,6 +2057,71 @@
     if (part.userSpawn) { liftOutOfOverlap(part); part.userSpawn = false; }
     if (selected === part) updateSelectionOutline();
   }
+  // ----- 골드버그 부품 모양 = 부품 관리의 콜로지칼 3D 모델(부품 이름이 PART_DEFS 의 label 과 같은 것) -----
+  // 물리·끼우기 동작은 그대로 두고 보이는 모양과 목록 그림만 바꾼다. 콜로지칼에 없는 부품(옛 경첩)은 코드로 그린 모양 그대로다.
+  const goldbergModels = new Map(); // type → 모델 데이터
+  async function loadGoldbergModels(){
+    if (!accessToken) return;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/ivs_part_catalog?select=id,name:data->>name,thumbnail3d:data->>thumbnail3d&data->>subject=eq.goldberg&data->>category=not.is.null`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken }
+      });
+      if (!res.ok) return;
+      await Promise.all((await res.json()).map(async (r) => {
+        const type = Object.keys(PART_DEFS).find(t => PART_DEFS[t].label === r.name);
+        if (!type || !r.thumbnail3d) return;
+        const card = document.querySelector('.part-card[data-type="' + type + '"]');
+        if (card && card.firstElementChild) {
+          const img = document.createElement('img');
+          img.className = 'part-icon-svg part-icon-robot'; img.style.objectFit = 'contain'; img.alt = ''; img.src = r.thumbnail3d;
+          card.firstElementChild.replaceWith(img);
+        }
+        const data = await ensureRobotModel(r.id, r);
+        if (!data) return;
+        goldbergModels.set(type, data);
+        parts.filter(p => p.type === type).forEach(swapGoldbergMesh);
+      }));
+    } catch (err) { console.error('콜로지칼 부품 불러오기 실패', err); }
+  }
+  function swapGoldbergMesh(part){
+    const data = goldbergModels.get(part.type);
+    if (!data || !parts.includes(part) || part.mesh.userData.goldbergModel) return;
+    let g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(data.position.slice(), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(data.normal.slice(), 3));
+    if (data.index) g.setIndex(new THREE.BufferAttribute(data.index.slice(), 1));
+    const b = data.bbox;
+    // 부품 위치 = 몸통 가운데. 모델 밑면(클립은 핀 끝)이 restY 만큼 아래에 오게 맞춘다
+    g.translate(-(b.min[0] + b.max[0]) / 2, -b.min[1] - restY(part.type), -(b.min[2] + b.max[2]) / 2);
+    const color = new THREE.Color(data.color).multiplyScalar(0.72); // 조명이 밝게 만드는 만큼 낮춘다(로봇 부품과 같음)
+    const mat = new THREE.MeshStandardMaterial({ color, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    if (isPanelType(part.type) || isPillarType(part.type) || isStraightType(part.type)) { // 아랫면은 살짝 어둡게(윗면과 구분)
+      const n = g.getAttribute('normal'), cols = new Float32Array(n.count * 3), tint = new THREE.Color(BOTTOM_TINT).r;
+      for (let i = 0; i < n.count; i++) cols.fill(n.getY(i) < -0.99 ? tint : 1, i * 3, i * 3 + 3);
+      g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      mat.vertexColors = true;
+    }
+    const m = new THREE.Mesh(g, mat);
+    const edge = new THREE.LineSegments(new THREE.EdgesGeometry(g, data.edgeAngle || 20), robotEdgeMaterial);
+    edge.raycast = () => {};
+    edge.userData.edgeLine = true;
+    m.add(edge);
+    if (isPanelType(part.type) || isPillarType(part.type)) {
+      // 누르기 판정은 구멍이 없는 상자로 — 뚫린 구멍 가운데를 눌러도 그 판·기둥이 잡혀야 구멍 선택이 된다
+      const def = PART_DEFS[part.type], proxy = new THREE.Mesh(new THREE.BoxGeometry(def.w, def.h, def.d));
+      m.raycast = (rc, hits) => { proxy.matrixWorld.copy(m.matrixWorld); const found = []; proxy.raycast(rc, found); found.forEach(h => { h.object = m; hits.push(h); }); };
+    }
+    if (part.type === 'pin') m.scale.y = part.len / PART_DEFS.pin.h;
+    const old = part.mesh;
+    m.userData.partRef = part;
+    m.userData.goldbergModel = true;
+    m.position.copy(old.position);
+    m.quaternion.copy(old.quaternion);
+    if (panelLabels && panelLabels.parent === old) m.add(panelLabels);
+    scene.remove(old);
+    scene.add(m);
+    part.mesh = m;
+  }
   // ----- 부품끼리 겹침 방지: 홀에 돌기가 끼워지는 것 외에는 서로를 통과할 수 없다 -----
   const COLLISION_TOL = 0.05; // mm — 맞닿는 것은 겹침이 아니다. 겹침은 물리적으로 허용하지 않고, 이 값은 계산 오차만 거른다(사용자 2026-11-05)
   function coresOf(part){ return part && part.type && part.type.indexOf('robot:') === 0 ? (robotCores.get(part.type.slice(6)) || null) : null; }
@@ -2100,7 +2167,7 @@
     for (let i = 0; i < 60 && overlappingPart(part); i++) part.body.position.y += 10;
   }
   function upgradeRobotMesh(part){
-    if (!part.type || part.type.indexOf('robot:') !== 0) return;
+    if (!part.type || part.type.indexOf('robot:') !== 0) { swapGoldbergMesh(part); return; }
     const known = robotModelKnown(part.type);
     if (known) { swapRobotMesh(part, known); return; }
     if (robotModelCache.has(part.type.slice(6))) return; // 모델이 없는 부품
@@ -2713,14 +2780,14 @@
   function isPillarType(type){ return type === 'pillar' || type === 'pillarHalf'; }
   function isStraightType(type){ return type === 'straight' || type === 'straightHalf'; }
   const BOTTOM_TINT = 0xcfcfcf; // 타공판·기둥·직선길 아랫면에 씌우는 살짝 어두운 색조(윗면과 구분용)
-  function isConnectorType(type){ return isPillarType(type) || type === 'hinge' || type === 'lbracket' || type === 'clip' || type === 'pin' || type === 'basket'; }
+  function isConnectorType(type){ return isPillarType(type) || /^(hinge|bracket)/.test(type) || type === 'lbracket' || type === 'clip' || type === 'pin' || type === 'basket'; }
   // 부품마다 크기가 다른 것(핀 길이)까지 반영한 치수
   function defOf(p){ const d = PART_DEFS[p.type]; return (p.type === 'pin' && p.len) ? Object.assign({}, d, { h: p.len }) : d; }
 
   function partColor(type){
     if (PART_DEFS[type] && PART_DEFS[type].color) return PART_DEFS[type].color;
     if (isPillarType(type)) return cssVar('--pillar');
-    if (type === 'hinge') return cssVar('--hinge');
+    if (type.startsWith('hinge') || type.startsWith('bracket')) return cssVar('--hinge');
     if (type === 'tape') return cssVar('--tape');
     if (type === 'lbracket') return cssVar('--bracket');
     if (type === 'clip') return cssVar('--clip');
@@ -3202,7 +3269,7 @@
   })();
 
   // ----- 사용 부품 목록: 화면 구석에 놓은 부품을 이름과 번호로 보여 주고, 누르면 그 부품이 선택된다
-  const PART_SHORT = { panel: '타공판 대', panelHalf: '타공판 1/2', panelQuarter: '타공판 1/4', pillar: '기둥', pillarHalf: '기둥 1/2', hinge: '경첩', lbracket: 'ㄱ자연결대', tape: '종이테이프', clip: '클립', pin: '핀', straight: '직선길', straightHalf: '직선길 1/2', basket: '바구니', marble: '구슬' };
+  const PART_SHORT = { panel: '타공판 대', panelHalf: '타공판 1/2', panelQuarter: '타공판 1/4', pillar: '기둥', pillarHalf: '기둥 1/2', hinge: '경첩', bracket1: '1열브라켓', bracket2: '2열브라켓', lbracket: 'ㄱ자연결대', tape: '종이테이프', clip: '클립', pin: '핀', straight: '직선길', straightHalf: '직선길 1/2', basket: '바구니', marble: '구슬' };
   const partListEl = document.getElementById('partList'), partListBody = document.getElementById('partListBody');
   function setPartListFolded(folded){
     partListEl.classList.toggle('folded', folded);
@@ -3510,8 +3577,11 @@
     const np = base.addScaledVector(u, mm / 2);
     part.body.position.set(np.x, np.y, np.z);
     part.len = mm;
-    part.mesh.geometry.dispose();
-    part.mesh.geometry = new THREE.CylinderGeometry(HOLE_R_WORLD, HOLE_R_WORLD, mm, 20);
+    if (part.mesh.userData.goldbergModel) part.mesh.scale.y = mm / PART_DEFS.pin.h;
+    else {
+      part.mesh.geometry.dispose();
+      part.mesh.geometry = new THREE.CylinderGeometry(HOLE_R_WORLD, HOLE_R_WORLD, mm, 20);
+    }
     const sh = part.body.shapes[0];
     sh.halfExtents.set(PART_DEFS.pin.w / 2, mm / 2, PART_DEFS.pin.d / 2);
     sh.updateConvexPolyhedronRepresentation();
@@ -3789,7 +3859,8 @@
     }
 
     const shape = type === 'marble' ? new CANNON.Sphere(MARBLE_R) : new CANNON.Box(new CANNON.Vec3(def.w / 2, def.h / 2, def.d / 2));
-    const body = new CANNON.Body({ mass: 0, shape: (isStraightType(type) || type === 'basket') ? undefined : shape });
+    const body = new CANNON.Body({ mass: 0, shape: (isStraightType(type) || type === 'basket' || def.colliders) ? undefined : shape });
+    if (def.colliders) def.colliders.forEach(c => body.addShape(new CANNON.Box(new CANNON.Vec3(c.size[0] / 2, c.size[1] / 2, c.size[2] / 2)), new CANNON.Vec3(c.at[0], c.at[1], c.at[2])));   // 경첩·브라켓: ㄴ자 등 실제 찬 곳만
     if (isStraightType(type)) {
       // H 모양 단면 그대로: 아래쪽 바닥 판 + 양옆 레일 (구슬은 두 레일 사이 바닥 위를 구른다)
       body.addShape(new CANNON.Box(new CANNON.Vec3(def.w / 2, RAMP_FLOOR_T / 2, def.d / 2)), new CANNON.Vec3(0, RAMP_FLOOR_Y, 0));
@@ -4294,11 +4365,12 @@
     const lx = firstHoleAt(pdef.w) + colIdx * GRID_UNIT;
     const lz = firstHoleAt(pdef.d) + rowIdx * GRID_UNIT;
     const worldPoint = panelPart.mesh.localToWorld(new THREE.Vector3(lx, pdef.h / 2, lz));
-    placeOnHole(holePick.type, panelPart, worldPoint, holePick.target);
+    const hp = holePick;
+    holePick = null;
     updatePanelLabels();
     document.getElementById('holeCoordRow').hidden = true;
     document.getElementById('holeCoordInput').value = '';
-    holePick = null;
+    finishHoleChoice(hp, worldPoint);
   }
   document.getElementById('holeCoordApply').addEventListener('click', applyHoleCoord);
   document.getElementById('holeCoordInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') applyHoleCoord(); });
@@ -5305,14 +5377,18 @@
   function placeOnHole(type, panelPart, worldPoint, existingTarget){
     const pdef = PART_DEFS[panelPart.type];
     const local = panelPart.mesh.worldToLocal(worldPoint.clone());
-    const holeSnap = (v, size) => {
+    const wing1 = PART_DEFS[type].wings ? PART_DEFS[type].wings[0].holes : null;   // 경첩·브라켓: 첫째 날개의 구멍들 — 판 가장자리 밖으로 나가지 않게 고른 구멍을 안쪽으로 당긴다
+    const wOffs = (a) => wing1 ? wing1.map(h => Math.round((h[a] - wing1[0][a]) / GRID_UNIT)) : [0];
+    const holeSnap = (v, size, offs) => {
       const n = holeCount(size);
       const first = firstHoleAt(size);
-      const k = Math.min(Math.max(Math.round((v - first) / GRID_UNIT), 0), n - 1);
+      let k = Math.round((v - first) / GRID_UNIT);
+      k = Math.min(Math.max(k, -Math.min(...offs)), n - 1 - Math.max(...offs));
+      k = Math.min(Math.max(k, 0), n - 1);
       return first + k * GRID_UNIT;
     };
-    const lx = holeSnap(local.x, pdef.w);
-    const lz = holeSnap(local.z, pdef.d);
+    const lx = holeSnap(local.x, pdef.w, wOffs(0));
+    const lz = holeSnap(local.z, pdef.d, wOffs(2));
     const panelQuat = panelPart.mesh.quaternion;
     const pinLen = type === 'pin' ? ((existingTarget && existingTarget.len) || PIN_DEFAULT_LEN) : 0;
 
@@ -5334,8 +5410,9 @@
         worldPos = panelPart.mesh.localToWorld(new THREE.Vector3(lx, pdef.h / 2 + BASKET_H / 2, lz));
       }
     } else {
-      const lift = type === 'pin' ? pinLen / 2 - PIN_IN : ((type === 'clip' || type === 'lbracket') ? PART_DEFS[type].h / 2 : 0); // 클립·ㄱ자연결대는 판 위에 얹히고 핀만 구멍에 들어간다. 핀은 한쪽 끝 1cm만 구멍 속에 들어가고 나머지는 판 위로 선다
-      worldPos = panelPart.mesh.localToWorld(new THREE.Vector3(lx, pdef.h / 2 + lift, lz));
+      const wing = wing1 ? [wing1[0][0], wing1[0][2]] : null; // 경첩·브라켓: 첫째 날개의 기준 구멍이 고른 구멍 위에 오게 판 위에 얹는다
+      const lift = type === 'pin' ? pinLen / 2 - PIN_IN : ((type === 'clip' || type === 'lbracket' || wing) ? PART_DEFS[type].h / 2 : 0); // 클립·ㄱ자연결대는 판 위에 얹히고 핀만 구멍에 들어간다. 핀은 한쪽 끝 1cm만 구멍 속에 들어가고 나머지는 판 위로 선다
+      worldPos = panelPart.mesh.localToWorld(new THREE.Vector3(lx - (wing ? wing[0] : 0), pdef.h / 2 + lift, lz - (wing ? wing[1] : 0)));
       if (type === 'lbracket' || type === 'clip' || type === 'pin') {
         // 아래로 꽂은 핀 끝이 바닥을 뚫고 내려가면 안 되므로, 핀 끝이 바닥에 닿는 높이까지만 들어가고 나머지는 위로 뜬다
         const n = new THREE.Vector3(0, 1, 0).applyQuaternion(panelQuat);
@@ -5364,6 +5441,41 @@
     placed.body.quaternion.set(quat.x, quat.y, quat.z, quat.w);
     setStatus(`${PART_DEFS[type].label}을(를) 구멍에 꽂았어요.`, 'success');
     select(placed);
+    return placed;
+  }
+
+  // 경첩·브라켓 둘째 날개: 이미 꽂은 부품의 둘째 날개 면에 다른 타공판을 맞붙인다 — 타공판이 움직이고(면이 맞닿고 구멍이 겹친다), 부품은 그대로다.
+  function placeSecondWing(part, board, worldPoint){
+    const def = PART_DEFS[part.type], w = def.wings[1], bdef = PART_DEFS[board.type];
+    const local = board.mesh.worldToLocal(worldPoint.clone());
+    const pq = new THREE.Quaternion(part.body.quaternion.x, part.body.quaternion.y, part.body.quaternion.z, part.body.quaternion.w);
+    const n = new THREE.Vector3(w.n[0], w.n[1], w.n[2]);
+    const rel = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), n.clone().negate());   // 타공판 윗면이 날개 면을 마주 보게
+    const relInv = rel.clone().invert();
+    const offs = w.holes.map(h => { const v = new THREE.Vector3(h[0] - w.holes[0][0], h[1] - w.holes[0][1], h[2] - w.holes[0][2]).applyQuaternion(relInv); return [Math.round(v.x / GRID_UNIT), Math.round(v.z / GRID_UNIT)]; });
+    const snap = (v, size, o) => { const cnt = holeCount(size), first = firstHoleAt(size); let k = Math.round((v - first) / GRID_UNIT); k = Math.min(Math.max(k, -Math.min(...o)), cnt - 1 - Math.max(...o)); k = Math.min(Math.max(k, 0), cnt - 1); return first + k * GRID_UNIT; };
+    const lx = snap(local.x, bdef.w, offs.map(o => o[0])), lz = snap(local.z, bdef.d, offs.map(o => o[1]));
+    const partPos = new THREE.Vector3(part.body.position.x, part.body.position.y, part.body.position.z);
+    const contact = new THREE.Vector3(w.holes[0][0], w.holes[0][1] - def.h / 2, w.holes[0][2]).applyQuaternion(pq).add(partPos);   // 날개 면 위 기준 구멍 자리
+    const qB = pq.clone().multiply(rel);
+    const posB = contact.clone().sub(new THREE.Vector3(lx, bdef.h / 2, lz).applyQuaternion(qB));
+    board.body.position.set(posB.x, posB.y, posB.z);
+    board.body.quaternion.set(qB.x, qB.y, qB.z, qB.w);
+    setStatus(`${def.label}의 둘째 날개에 타공판을 이었어요.`, 'success');
+    select(board);
+  }
+  function startSecondWing(placed, firstPanel){
+    const wd = placed && PART_DEFS[placed.type].wings;
+    if (!wd || wd.length < 2) return;
+    if (!parts.some(p => isPanelType(p.type) && p !== firstPanel)) { setStatus(`${PART_DEFS[placed.type].label}의 다른 쪽을 이으려면 타공판을 하나 더 놓고 '타공판에 연결'을 다시 누르세요.`, 'warn'); return; }
+    select(null);
+    holePick = { type: placed.type, panel: null, target: placed, second: true, first: firstPanel };
+    document.getElementById('holeCoordRow').hidden = true;
+    setStatus(`${PART_DEFS[placed.type].label}의 다른 쪽에 이을 두 번째 타공판을 탭하세요 (건너뛰려면 빈 곳 탭)`, 'warn');
+  }
+  function finishHoleChoice(hp, worldPoint){
+    if (hp.second) { placeSecondWing(hp.target, hp.panel, worldPoint); return; }
+    startSecondWing(placeOnHole(hp.type, hp.panel, worldPoint, hp.target), hp.panel);
   }
 
   function handleSelectClick(e){
@@ -5388,7 +5500,7 @@
 
     if (holePick) {
       if (!holePick.panel) {
-        const panelMeshes = parts.filter(p => isPanelType(p.type) && p !== holePick.target).map(p => p.mesh);
+        const panelMeshes = parts.filter(p => isPanelType(p.type) && p !== holePick.target && p !== holePick.first).map(p => p.mesh);
         const hits = raycaster.intersectObjects(panelMeshes);
         if (hits.length) {
           holePick.panel = hits[0].object.userData.partRef;
@@ -5401,10 +5513,11 @@
         }
       } else {
         const hits = raycaster.intersectObject(holePick.panel.mesh, false);
-        if (hits.length) placeOnHole(holePick.type, holePick.panel, hits[0].point, holePick.target);
+        const hp = holePick;
+        holePick = null;
         updatePanelLabels();
         document.getElementById('holeCoordRow').hidden = true;
-        holePick = null;
+        if (hits.length) finishHoleChoice(hp, hits[0].point);
       }
       return;
     }
@@ -5536,6 +5649,7 @@
   // 불러와서, 있으면 design-robot-categories.js의 기본값을 덮어쓴다(없으면 기본값 그대로 둔다).
   // 카테고리와 부품은 서로 기다릴 필요가 없어 동시에 받고, 둘 다 끝난 뒤 한 번 더 화면을 맞춘다.
   async function loadRobotData(){
+    if (SUBJECT === 'goldberg') return loadGoldbergModels();
     await Promise.all([loadRobotCategoriesFromDb(), loadRobotPartsFromDb()]);
     refreshRobotPalette();
   }
@@ -5555,6 +5669,7 @@
         if (C && sv) C.set('robot-categories:v1', { rows, vers: sv, savedAt: Date.now() });
       }
       const categories = (rows || [])
+        .filter(r => ((r.data && r.data.subject) || 'robot') === 'robot')   // 골드버그 브랜드(콜로지칼)는 로봇 분류 목록에 넣지 않는다
         .map(r => ({ id: r.id, name: r.data && r.data.name, volumes: r.data && r.data.volumes }))
         .filter(c => c.name && Number.isInteger(c.volumes) && c.volumes > 0)
         .filter(c => c.name !== '공개수업');   // 공개수업 자료는 조립도가 없다 — 조립도 분류 목록에서 뺀다(사용자 2026-11-25)

@@ -2956,6 +2956,7 @@
     lsSet('ivs.partSubjectTab', partSubjectTab); lsSet('ivs.partCategoryTab', null);
     document.getElementById('partSubjectTabs').querySelectorAll('[data-subject-tab]').forEach((b) => b.classList.toggle('current', b === btn));
     renderParts(allParts);
+    renderCategories();
   });
   document.getElementById('partCategoryTabs').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-category-tab]');
@@ -3077,15 +3078,16 @@
       }
     });
     let html = '';
-    if (partSubjectTab === 'robot') {
+    // 로봇은 늘, 다른 과목(골드버그 콜로지칼 등)은 등록한 카테고리가 있으면 브랜드 탭을 보여준다
+    if (partSubjectTab === 'robot' || robotCategories.some((c) => c.subject === partSubjectTab)) {
       // 등록된 카테고리(브랜드)는 부품이 아직 하나도 없어도 전부 탭으로 보여준다
-      const catKeys = robotCategories.filter((c) => c.subject === 'robot').map((c) => c.id);
+      const catKeys = robotCategories.filter((c) => c.subject === partSubjectTab).map((c) => c.id);
       Array.from(byCategoryKey.keys()).forEach((k) => { if (!catKeys.includes(k)) catKeys.push(k); });
       if (!partCategoryTab || !catKeys.includes(partCategoryTab)) partCategoryTab = catKeys[0] || null;
       catTabsEl.hidden = catKeys.length === 0;
       catTabsEl.innerHTML = catKeys.map((k) => `<button type="button" class="${k === partCategoryTab ? 'current' : ''}" data-category-tab="${escapeHtml(k)}">${escapeHtml(categoryLabel(k) || (byCategoryKey.get(k) && byCategoryKey.get(k).label) || '기타')}</button>`).join('');
       const g = partCategoryTab ? byCategoryKey.get(partCategoryTab) : null;
-      html = g ? sensorSummaryHtml(g) + renderGroupHtml(g) : '';
+      html = g ? (partSubjectTab === 'robot' ? sensorSummaryHtml(g) : '') + renderGroupHtml(g) : '';
       document.getElementById('partListEmpty').hidden = !!g;
     } else {
       catTabsEl.hidden = true;
@@ -4314,10 +4316,11 @@
     return `<div class="design-row" style="align-items:flex-start;"><div class="item-main"><div class="item-title">${escapeHtml(c.name)}</div><div class="item-sub">${c.volumes}권</div>${desc}</div><div style="display:flex; gap:8px;"><button type="button" class="ghost" data-edit-category="${escapeHtml(c.id)}">수정</button><button type="button" class="ghost" data-delete-category="${escapeHtml(c.id)}">삭제</button></div></div>`;
   }
   function renderCategories(){
-    document.getElementById('categoryListEmpty').hidden = robotCategories.length > 0;
-    if (!robotCategories.length) { document.getElementById('categoryListArea').innerHTML = ''; fillPartCategoryOptions(); return; }
+    const shown = robotCategories.filter((c) => c.subject === partSubjectTab);   // 위 과목 탭에서 고른 과목의 카테고리만
+    document.getElementById('categoryListEmpty').hidden = shown.length > 0;
+    if (!shown.length) { document.getElementById('categoryListArea').innerHTML = ''; fillPartCategoryOptions(); return; }
     const bySubject = new Map();
-    robotCategories.forEach((c) => { const k = c.subject; if (!bySubject.has(k)) bySubject.set(k, []); bySubject.get(k).push(c); });
+    shown.forEach((c) => { const k = c.subject; if (!bySubject.has(k)) bySubject.set(k, []); bySubject.get(k).push(c); });
     document.getElementById('categoryListArea').innerHTML = Array.from(bySubject.entries()).map(([subject, items]) =>
       `<div class="item-sub" style="font-weight:700; margin:10px 0 2px;">${escapeHtml(PART_SUBJECT_LABEL[subject] || subject)}</div>${items.map(categoryRowHtml).join('')}`
     ).join('');

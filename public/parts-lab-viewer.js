@@ -37,8 +37,8 @@ function darken(hex, factor) {
   const b = Math.floor((hex & 255) * factor);
   return (r << 16) | (g << 8) | b;
 }
-function addEdgeOutline(mesh, colorHex) {
-  const edges = new THREE.EdgesGeometry(mesh.geometry, 1);
+function addEdgeOutline(mesh, colorHex, angle) {   // angle = 이 각도보다 크게 꺾인 모서리만 선(부품 모양의 edgeAngle, 없으면 1도 — 곡면이 촘촘한 부품은 선이 뭉친다)
+  const edges = new THREE.EdgesGeometry(mesh.geometry, angle || 1);
   mesh.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: darken(colorHex, 0.55) })));
 }
 function makeAxesRods(size) {
@@ -316,7 +316,7 @@ function meshFromShapes(list) {
   if (!result) return null;
   const finalColor = materialColorForShape(base[0], 0);
   result.material = new THREE.MeshBasicMaterial({ color: finalColor });
-  addEdgeOutline(result, finalColor);
+  addEdgeOutline(result, finalColor, base[0].edgeAngle);
   paints.forEach((s) => {
     const g = buildShapeGeometry(s); g.applyMatrix4(paintMatrix(s));
     const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: materialColorForShape(s, 0) }));
@@ -505,6 +505,7 @@ async function buildPartGeometryData(shapesData) {
     normal: new Float32Array(geo.attributes.normal.array),
     index: geo.index ? new Uint32Array(geo.index.array) : null,
     color: materialColorForShape(baseList[0], 0),
+    edgeAngle: baseList[0].edgeAngle,
     bbox: { min: [b.min.x, b.min.y, b.min.z], max: [b.max.x, b.max.y, b.max.z] },
     // 색칠 조각: 부품 본체와 같은 좌표(가운데 맞추기 전)로 구운 점·면과 자기 색
     paints: paintList.map((s) => {

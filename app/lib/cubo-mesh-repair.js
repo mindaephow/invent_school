@@ -7,9 +7,9 @@ const keyOf = (x, y, z) => Math.round(x * Q) + ',' + Math.round(y * Q) + ',' + M
 // 같은 평면 위 삼각형 하나를 변 위 점들까지 넣어 귀 자르기로 나눈다(변 위 점이 만드는 넓이 0 조각은 만들지 않는다)
 function splitTriangle(ring) {
   const n = ring.length
-  // 가장 넓게 퍼진 두 축으로 투영
-  const axes = [0, 1, 2].map((c) => { const v = ring.map((p) => p[c]); return Math.max(...v) - Math.min(...v) })
-  const order = [0, 1, 2].sort((a, b) => axes[b] - axes[a]), u = order[0], w = order[1]
+  // 면의 법선(뉴웰)이 가장 큰 축을 버리고 나머지 두 축으로 투영 — "가장 넓게 퍼진 두 축"은 기울어진 면에서 선으로 눌려 조각이 빠질 수 있다
+  const nv = [0, 1, 2].map((c) => { const a = (c + 1) % 3, b = (c + 2) % 3; let s = 0; for (let i = 0; i < n; i++) { const p = ring[i], q = ring[(i + 1) % n]; s += (p[a] - q[a]) * (p[b] + q[b]) } return Math.abs(s) })
+  const [u, w] = [0, 1, 2].filter((c) => c !== nv.indexOf(Math.max(...nv)))
   const pt = (i) => [ring[i][u], ring[i][w]]
   const area2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
   let total = 0; for (let i = 0; i < n; i++) total += area2([0, 0], pt(i), pt((i + 1) % n))
