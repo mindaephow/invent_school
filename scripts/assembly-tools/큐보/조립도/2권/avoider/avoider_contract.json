@@ -28,84 +28,156 @@
 "noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은기어": 1,
+"부시": 1
+},
+"noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"37프레임": 1,
+"리벳": 2,
+"39프레임": 1,
+"8볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 4,
+"35프레임": 1
+},
+"noPart": false
 },
 "8": {
 "parts": {},
 "noPart": true
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"작은바퀴": 1,
+"부시": 1
+},
+"noPart": false
 },
 "10": {
 "parts": {},
 "noPart": true
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"큰기어": 1,
+"부시": 1
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 3,
+"115프레임": 1
+},
+"noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 4,
+"15프레임": 2
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"2단블록": 6,
+"DC모터": 1,
+"315프레임": 1,
+"작은기어": 2,
+"T축": 2,
+"3단블록": 1,
+"큰기어": 2,
+"부시": 3,
+"37프레임": 1,
+"리벳": 13,
+"39프레임": 1,
+"8볼트": 1,
+"너트": 1,
+"35프레임": 1,
+"축": 1,
+"작은바퀴": 1,
+"115프레임": 1,
+"15프레임": 2
+},
+"noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"37프레임": 1
+},
+"noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"37프레임": 1,
+"27프레임": 1
+},
+"noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"29프레임": 2,
+"리벳": 4,
+"2열브라켓": 2,
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "18": {
 "parts": {},
 "noPart": true
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 8,
+"27프레임": 2
+},
+"noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"39프레임": 1
+},
+"noPart": false
 },
 "21": {
-"parts": {},
-"noPart": true
+"parts": {
+"37프레임": 2,
+"리벳": 8,
+"3단블록": 4
+},
+"noPart": false
 },
 "22": {
-"parts": {},
-"noPart": true
+"parts": {
+"59프레임": 1
+},
+"noPart": false
 },
 "23": {
-"parts": {},
-"noPart": true
+"parts": {
+"59프레임": 1
+},
+"noPart": false
 },
 "24": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 3,
+"15프레임": 1,
+"눈블록": 2
+},
+"noPart": false
 },
 "25": {
 "parts": {},

@@ -199,7 +199,10 @@ def check(name, only=None):
             elif k in _dbmiss: items.append((bad, "그림DB", "로컬 그림이 DB 에 없음: %s — 올리고(viewer_snippets.md 3) 화면을 새로 불러와 🖼 장수를 확인한다" % ", ".join(sorted(_dbmiss[k]))))
             else: items.append(("✅", "그림DB", "로컬 그림이 모두 DB 에 있음"))
         if rules.get("ring_cells") and glob.glob(os.path.join(R, "fits", "%02d_*.json" % k)):   # 책 링 ↔ 칸·줄 대조(cellmap.py, 사용자 지시 2026-11-10): 격자는 카메라만 풀려는 것이 아니라 링이 몇 칸·몇 줄 구멍인지 정해 모델의 결합 구멍과 맞추려는 것이다(D2·D4·D8)
-            items.append(("✅", "링 대조", "책 링↔칸·줄 대조 그림 있음(NN_4)") if os.path.exists(os.path.join(R, "%02d_4.jpg" % k)) else (bad, "링 대조", "책 링↔칸·줄 대조 그림(NN_4.jpg)이 없음 — python cellmap.py %s %d 로 만들어 읽기 표 '링'·모델 결합 구멍과 맞춘다(record_check.py 가 자동으로 돌린다)" % (name, k)))
+            _pl = [json.load(open(_f, encoding="utf-8")).get("pts", []) for _f in glob.glob(os.path.join(R, "fits", "%02d_*.json" % k))]   # cellmap.py 와 같은 조건: 판 격자(점 4↑·칸 2↑·줄 2↑)가 하나도 없으면 NN_4 를 만들 수 없다(D14: 판 격자가 있는 번호만 필수)
+            _plate = any(len(q) >= 4 and len({a[0] for a in q}) >= 2 and len({a[1] for a in q}) >= 2 for q in _pl)
+            if not _plate and not os.path.exists(os.path.join(R, "%02d_4.jpg" % k)): items.append(("⚠", "링 대조", "한 줄 격자뿐이라 NN_4 를 만들 수 없다 — 링 칸은 책 확대에서 센다"))
+            else: items.append(("✅", "링 대조", "책 링↔칸·줄 대조 그림 있음(NN_4)") if os.path.exists(os.path.join(R, "%02d_4.jpg" % k)) else (bad, "링 대조", "책 링↔칸·줄 대조 그림(NN_4.jpg)이 없음 — python cellmap.py %s %d 로 만들어 읽기 표 '링'·모델 결합 구멍과 맞춘다(record_check.py 가 자동으로 돌린다)" % (name, k)))
         if rules.get("both_holelines") and k >= int(rules.get("both_holelines_from", 1)) and glob.glob(os.path.join(R, "fits", "%02d_*.json" % k)):   # 양쪽 홀라인(규칙 0번 체크리스트 3, D2, 사용자 지시 2026-11-10): 받는 쪽·끼우는 쪽 구멍 격자를 모두 만든다 — 한쪽뿐이면 ❌, 못 만든 이유를 판단과정에 "⚠ 양쪽" 으로 적으면 ⚠
             _nf = len(glob.glob(os.path.join(R, "fits", "%02d_*.json" % k)))
             _why = str((read.get(str(k)) or {}).get("판단과정", ""))

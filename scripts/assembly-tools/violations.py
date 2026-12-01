@@ -52,7 +52,7 @@ def nohole_bad(A, tol=1.5, minlen=10.0):
         try: pose = {id(q): stepchecks.pose_at(A, q, k) for q in allp}
         except Exception: continue   # 옛 형식(구멍 id 가 다른) 조립도는 자세를 못 구하면 건너뛴다
         for i, s in enumerate(A.steps[k - 1].parts):
-            if s.n not in ("T축", "축") or not s.conn: continue
+            if s.n not in ("T축", "축") or not s.conn or id(s) not in pose: continue   # 그 번호에 놓였지만 숨긴 막대(14번 창고 보관 복사본)는 자세가 없다 — 빠뜨리면 KeyError 로 점검 전체가 빠진다
             for g in s.conn.get("pegs", []):
                 ln = float(g.get("len") or 0)
                 if ln < minlen: continue
