@@ -1,0 +1,1 @@
+{"id":"152eddc8-5c2d-42e8-9f4d-38b8e8d04b48","connectors":{"note":"콜로지칼 바구니","pegs":[{"r":5,"id":"p1","dir":[1,0,0],"len":10,"pos":[22.5,15,0]},{"r":5,"id":"p2","dir":[-1,0,0],"len":10,"pos":[-22.5,15,0]}],"size":[65,30,50],"holes":[{"r":5,"id":"h1","dir":[0,-1,0],"len":10,"pos":[0,0,0],"through":false}],"confidence":"auto"}}
