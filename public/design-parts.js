@@ -3,6 +3,14 @@ window.IVS_PART_DEFS = {
   panel:        { label: '타공판(12×12)', w: 250, h: 10, d: 250 }, // 구멍 12×12개(지름 10, 간격 20) + 사이사이·테두리 홈(폭 10) 13줄 = 한 변 25cm
   panelHalf:    { label: '타공판(6×12)',  w: 250, h: 10, d: 130 }, // half, cut along one axis
   panelQuarter: { label: '타공판(6×6)',   w: 130, h: 10, d: 130 }, // quartered
+  panelTiny:    { label: '타공판(3×3)',   w: 70,  h: 10, d: 70 },   // 구멍 3×3개(지름 10, 간격 20) — 사용자 2026-12-02 '타공판 33자리'
+  frame135:     { label: '135도 프레임', w: 166.6, h: 10, d: 66.6 }, // 곧은 팔 구멍 6 + 꺾인 팔 구멍 4(모서리 공유), 폭 20·두께 10, 꺾임 45°
+  frameArc:     { label: '반원프레임',   w: 140, h: 10, d: 64.9 },  // 호 위 구멍 9개(간격 20), 폭 20·두께 10
+  leafHinge:    { label: '경첩날개',     w: 58,  h: 18, d: 40 },    // 같은 날개 2개를 마디가 엇갈리게 맞물려 핀(또는 나사 40)으로 잇는다
+  screw20:      { label: '나사(20)',     w: 11.8, h: 20, d: 11.8 }, // 판 2장용
+  screw30:      { label: '나사(30)',     w: 11.8, h: 30, d: 11.8 }, // 판 3장용
+  screw40:      { label: '나사(40)',     w: 11.8, h: 40, d: 11.8 }, // 판 4장·경첩 축용
+  nut:          { label: '너트',         w: 11.8, h: 2,  d: 11.8 }, // 동그란 너트
   pillar:       { label: '기둥(12칸)',    w: 240, h: 10, d: 20 },  // one full row of the panel: 12 holes
   pillarHalf:   { label: '기둥(6칸)',     w: 120, h: 10, d: 20 },  // half-length pillar: 6 holes
   // 경첩·브라켓은 타공판 두 장을 잇는다. wings[i] = { n: 판에 닿는 면의 바깥 방향, holes: 그 날개의 구멍들 [x, 바닥에서 높이 y, z](부품 가운데 기준 x·z) — 첫째 구멍이 기준 }.

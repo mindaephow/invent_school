@@ -181,6 +181,7 @@
   .part-icon.mset{width:26px; height:26px; margin:0 auto 5px; background:none; border:7px solid var(--blueprint); border-radius:0;}
   .part-icon.dset{width:26px; height:26px; margin:0 auto 5px; background:none; border:7px solid var(--blueprint); border-right:0; border-radius:0;}
   .part-icon.lset{width:26px; height:26px; margin:0 auto 5px; background:none; border-left:7px solid var(--blueprint); border-bottom:7px solid var(--blueprint); border-radius:0;}
+  .part-icon.rampset{height:44px; background:no-repeat center/contain url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 44'><rect x='4' y='3' width='9' height='38' rx='1' fill='%23b8c4d6' stroke='%236b7a94'/><g fill='%23d9a441' stroke='%238a6420' stroke-width='1.2'><rect x='9' y='10' width='11' height='9' rx='2'/></g><g transform='rotate(14 14 16)'><rect x='8' y='13' width='66' height='6' rx='1.5' fill='%23e6c98a' stroke='%238a6420'/><g stroke='%238a6420' stroke-width='.8'><path d='M20 13v6M32 13v6M44 13v6M56 13v6M68 13v6'/></g></g><circle cx='72' cy='37' r='3.2' fill='%232B6C99'/></svg>");}
   .part-icon.pin-start{width:26px; margin:0 auto 5px; border-radius:50%; border:3px solid var(--ink-soft); background:transparent;}
   .part-icon.pin-goal{width:22px; margin:0 auto 5px; background:var(--accent); clip-path:polygon(0 0, 100% 50%, 0 100%);}
   .part-icon.marble{width:26px; margin:0 auto 5px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffffff 0%, #7CCBF0 35%, #2B6C99 100%);}
@@ -590,6 +591,7 @@
           <div id="assemblyBox" hidden style="margin:8px 0;">
             <button id="asmAllParts" class="ghost" type="button" hidden style="width:100%; margin:0 0 8px;" title="큐보 부품 전부를 한 화면에 펼쳐서 보여요(🟢 연결점 버튼으로 구멍·돌기 확인)">🧩 큐보 부품 전체 리스트</button>
             <button id="asmJoint" class="ghost" type="button" hidden style="width:100%; margin:0 0 8px;" title="스냅핏 결합, 프레임+리벳, 프레임+블록이 어떻게 끼워지는지 3D 로 보여요">🔩 결합원리</button>
+            <div id="asmPractice" hidden style="display:none; margin:0 0 8px;"><div style="font-size:13px; color:#555; margin:0 0 4px;">✏️ 설계도 세트 조립 연습</div><div style="display:grid; grid-template-columns:repeat(2,1fr); gap:6px;"><button type="button" class="ghost asm-practice-btn" data-n="1">연습 1 ㄴ셋</button><button type="button" class="ghost asm-practice-btn" data-n="2">연습 2 ㄱ셋</button><button type="button" class="ghost asm-practice-btn" data-n="3">연습 3 ㅁ셋 1</button><button type="button" class="ghost asm-practice-btn" data-n="4">연습 4 ㅁ셋 2</button><button type="button" class="ghost asm-practice-btn" data-n="5">연습 5 ㄷ셋 1</button><button type="button" class="ghost asm-practice-btn" data-n="6">연습 6 ㄷ셋 2</button><button type="button" class="ghost asm-practice-btn" data-n="7">연습 7 ㄷ셋 3</button><button type="button" class="ghost asm-practice-btn" data-n="8">연습 8 의자세트</button></div></div>
             <button class="ghost asm-topic" data-asm-topic="안움직여요~ (FAQ)" type="button" hidden style="width:100%; margin:0 0 8px;">❓ 안움직여요~ (FAQ)</button>
             <button class="ghost asm-topic" data-asm-topic="리모컨 번호코딩" type="button" hidden style="width:100%; margin:0 0 8px;">🎮 리모컨 번호코딩</button>
             <button class="ghost asm-topic" data-asm-topic="메인보드 코딩" type="button" hidden style="width:100%; margin:0 0 8px;">💻 메인보드 코딩</button>
@@ -635,6 +637,21 @@
             </details>
           </div>
           <div class="lesson-steps-head"><h3>따라하기</h3><button id="openSampleBtn" class="ghost" type="button" hidden>샘플 열기</button></div>
+          <div id="lessonAsmBar" hidden style="margin:8px 0;padding:8px;border:1px solid var(--line,#c9c6bd);border-radius:8px;">
+            <div id="lessonAsmTabs" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;"></div>
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px;">🧩 <span id="lessonAsmStepHead">미션 1 · 조립 순서</span> <span id="lessonAsmNo" style="font-weight:400;"></span></div>
+            <div id="lessonAsmNums" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            <button id="lessonAsmAll" class="ghost" type="button" style="width:100%;margin-top:6px;">완성보기</button>
+            <p id="lessonAsmTxt" style="margin:6px 0 8px;font-size:13px;line-height:1.5;"></p>
+            <div style="margin:0 0 8px;padding:6px 8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;">
+              <div id="lessonAsmMisHead" style="font-weight:700;font-size:13px;margin-bottom:2px;">🎯 미션 1</div>
+              <p id="lessonAsmMission" style="margin:0;font-size:13px;line-height:1.5;"></p>
+            </div>
+            <div id="lessonAsmCondBox" hidden style="margin:0 0 8px;padding:6px 8px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;">
+              <div style="font-weight:700;font-size:13px;margin-bottom:2px;">📌 주어진 조건</div>
+              <ul id="lessonAsmCond" style="margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;"></ul>
+            </div>
+          </div>
           <ol class="lesson-steps"></ol>
           <button id="startFollowBtn" class="primary" type="button" hidden>🖍 따라하기 시작</button>
         </details>
@@ -648,12 +665,19 @@
           <button class="part-card" data-type="panel"><span class="part-icon panel"></span>전체(12×12)</button>
           <button class="part-card" data-type="panelHalf"><span class="part-icon panel"></span>1/2(6×12)</button>
           <button class="part-card" data-type="panelQuarter"><span class="part-icon panel"></span>1/4(6×6)</button>
+          <button class="part-card" data-type="panelTiny"><span class="part-icon panel"></span>(3×3)</button>
         </div>
 
         <h2>베이스 — 기둥</h2>
         <div class="part-grid">
           <button class="part-card" data-type="pillar"><svg class="part-icon-svg" viewBox="0 0 12 30" style="height:30px" aria-hidden="true"><rect x="4" y="0" width="4" height="2" class="svg-pillar"/><rect x="4" y="28" width="4" height="2" class="svg-pillar"/><rect x="0" y="2" width="12" height="26" rx="1" class="svg-pillar"/><circle cx="6" cy="4.0" r="2.3" class="svg-hole"/><circle cx="6" cy="8.4" r="2.3" class="svg-hole"/><circle cx="6" cy="12.8" r="2.3" class="svg-hole"/><circle cx="6" cy="17.2" r="2.3" class="svg-hole"/><circle cx="6" cy="21.6" r="2.3" class="svg-hole"/><circle cx="6" cy="26.0" r="2.3" class="svg-hole"/></svg>전체(12칸)</button>
           <button class="part-card" data-type="pillarHalf"><svg class="part-icon-svg" viewBox="0 0 12 20" style="height:20px" aria-hidden="true"><rect x="4" y="0" width="4" height="2" class="svg-pillar"/><rect x="4" y="18" width="4" height="2" class="svg-pillar"/><rect x="0" y="2" width="12" height="16" rx="1" class="svg-pillar"/><circle cx="6" cy="4.0" r="2.3" class="svg-hole"/><circle cx="6" cy="10.0" r="2.3" class="svg-hole"/><circle cx="6" cy="16.0" r="2.3" class="svg-hole"/></svg>1/2(6칸)</button>
+        </div>
+
+        <h2>프레임</h2>
+        <div class="part-grid">
+          <button class="part-card" data-type="frame135"><span class="part-icon hinge"></span>135도 프레임</button>
+          <button class="part-card" data-type="frameArc"><span class="part-icon hinge"></span>반원프레임</button>
         </div>
 
         <h2>연결 부품</h2>
@@ -663,6 +687,11 @@
           <button class="part-card" data-type="bracket2"><span class="part-icon hinge"></span>2열브라켓</button>
           <button class="part-card" data-type="lbracket"><svg class="part-icon-svg" viewBox="0 0 56 16" style="height:20px" aria-hidden="true"><rect x="0" y="3" width="22" height="10" class="svg-bracket"/><rect x="34" y="3" width="22" height="10" class="svg-bracket"/><rect x="20" y="0" width="16" height="16" rx="1.5" class="svg-bracket"/><circle cx="28" cy="8" r="5" class="svg-bracket-line"/></svg>ㄱ자연결대</button>
           <button class="part-card" data-type="tape"><span class="part-icon tape"></span>종이테이프</button>
+          <button class="part-card" data-type="leafHinge"><span class="part-icon hinge"></span>경첩날개</button>
+          <button class="part-card" data-type="screw20"><span class="part-icon hinge"></span>나사(20)</button>
+          <button class="part-card" data-type="screw30"><span class="part-icon hinge"></span>나사(30)</button>
+          <button class="part-card" data-type="screw40"><span class="part-icon hinge"></span>나사(40)</button>
+          <button class="part-card" data-type="nut"><span class="part-icon hinge"></span>너트</button>
           <button class="part-card" data-type="pin"><svg class="part-icon-svg" viewBox="0 0 12 30" style="height:26px" aria-hidden="true"><rect x="3" y="0" width="6" height="30" rx="3" class="svg-pin"/><rect x="5" y="4" width="2" height="22" rx="1" class="svg-pin-hi"/></svg>핀</button>
           <button class="part-card" data-type="clip"><svg class="part-icon-svg" viewBox="0 0 42 30" style="height:26px" aria-hidden="true"><rect x="16" y="20" width="10" height="10" class="svg-clip"/><rect x="4" y="12" width="34" height="8" class="svg-clip"/><rect x="0" y="4" width="4" height="16" class="svg-clip"/><rect x="38" y="4" width="4" height="16" class="svg-clip"/><rect x="0" y="0" width="10.5" height="4" class="svg-clip"/><rect x="31.5" y="0" width="10.5" height="4" class="svg-clip"/></svg>클립(레일고정핀)</button>
         </div>
@@ -704,6 +733,7 @@
           <button class="part-card" id="addD2Set" type="button"><span class="part-icon dset"></span>ㄷ셋 2</button>
           <button class="part-card" id="addD3Set" type="button"><span class="part-icon dset"></span>ㄷ셋 3</button>
           <button class="part-card" id="addChairSet" type="button"><span class="part-icon dset"></span>의자세트</button>
+          <button class="part-card" id="addRampSet" type="button"><span class="part-icon rampset"></span>클립에 끼운 직선길</button>
         </div>
         <p class="part-note">세트는 여러 부품을 이미 조립한 채로 한 번에 놓아요. ㄴ셋: 바닥판 + ㄱ자연결대 2개 + 세운 벽판. ㄱ셋: ㄴ셋을 위아래로 뒤집은 모양(벽 위쪽에 판). ㅁ셋 1: 바닥판·위쪽 판·앞벽·뒷벽으로 만든 상자(옆에서 보면 네모). ㅁ셋 2: ㅁ셋 1을 Z축으로 90° 돌린 것. ㄷ셋 1: 바닥판과 위쪽 판이 뒷벽 하나에 이어진 모양(ㅁ셋 1에서 앞벽을 뺀 것). ㄷ셋 2: ㄷ셋 1을 X축으로 90° 돌린 것. ㄷ셋 3: ㄷ셋 2를 X축으로 180° 뒤집은 것. 의자세트: ㄷ셋 3 위에 ㄴ셋을 올리고 의자 판과 다리(앞·뒷벽)를 연결대 4개로 이은 것.</p>
         </details>
@@ -784,6 +814,7 @@
           <button type="button" class="ghost" data-sel="move">✥ 이동하기</button>
           <button type="button" class="ghost" data-sel="rotate">⟳ 돌리기</button>
           <button type="button" class="ghost" data-sel="ungroup" hidden>🔓 그룹 풀기</button>
+          <button type="button" class="ghost" data-sel="delete" hidden>🗑 삭제</button>
           <button type="button" class="ghost" data-sel="detail">📋 상세보기</button>
         </div>
         <div id="selCoord" hidden style="margin:2px 0 6px; display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700; color:#1e3a8a; font-variant-numeric:tabular-nums;"><span id="selCoordText" style="flex:1"></span><button type="button" id="selCoordCopy" class="ghost" title="이 좌표를 복사해요" style="padding:3px 8px; font-size:12px; white-space:nowrap;">📋 복사</button></div>
@@ -980,13 +1011,18 @@
   const PART_DEFS = window.IVS_PART_DEFS; // 부품 정의는 design-parts.js로 분리됨
   // 설계 종류(design-select.html에서 넘어옴). 골드버그만 실제 커리큘럼·부품이 있고, 로봇·항공은 같은 화면에 빈 상태로 들어간다.
   const SUBJECT = (new URLSearchParams(location.search).get('subject') || 'goldberg').toLowerCase();
+  const ASM_VIEW = new URLSearchParams(location.search).get('view') === 'assembly';   // 조립도 화면
+  const ROBOT_LIKE = SUBJECT === 'robot' || (SUBJECT === 'goldberg' && ASM_VIEW);   // 큐보처럼 카테고리·권·차시 + 등록 부품(3D)을 쓰는 화면(콜로지칼 조립도 2026-12-02)
+  const CAT_SUBJECT = SUBJECT === 'goldberg' ? 'goldberg' : 'robot';   // 분류·교재·부품을 이 종류 것만 쓴다
+  const CATALOG_KEY = CAT_SUBJECT === 'goldberg' ? 'goldberg-catalog:v1' : 'robot-catalog:v1';
+  window.__ivsSubjectLabel = SUBJECT === 'goldberg' ? '골드버그' : '로봇';
   const DESIGN_VIEW = new URLSearchParams(location.search).get('view') === 'design';   // 설계 종류 선택에서 "설계도"로 들어옴
   const SUBJECT_LABEL ={ goldberg: '골드버그', robot: '로봇', aviation: '항공', rocket: '로켓' }[SUBJECT] || '골드버그';
   // 맨 위 오른쪽 배지: "3D · 코어 구조(판·기둥·직선길)"는 골드버그 설명이라 로봇·항공에는 없다(사용자 2026-10-26). 로봇은 조립도를 열었을 때 "로봇 · 권 · 차시명"을 그 자리에 보여 준다(design-assembly.js 가 __ivsSetTopCtx 로 채운다). 자리는 유지(가운데 로고가 안 밀리게).
   (function () {
     const el = document.getElementById('topCtx');
     if (!el) return;
-    const goldberg = SUBJECT === 'goldberg';
+    const goldberg = SUBJECT === 'goldberg' && !ASM_VIEW;
     if (!goldberg) { el.textContent = ''; el.style.visibility = 'hidden'; }
     window.__ivsSetTopCtx = function (text) { if (goldberg) return; el.textContent = text || ''; el.style.visibility = text ? 'visible' : 'hidden'; };
   })();
@@ -1026,7 +1062,7 @@
     // "11차시까지 보이는데?" — 13개를 등록했는데 드롭다운이 고정 12개(0~11차시)로만 떠서 마지막
     // 차시(12차시)를 아예 고를 수 없었음).
     function sessionCountFor(categoryId, volume){
-      const tb = textbooksCache.find(t => t.subject === 'robot' && t.category === categoryId && Number(t.volume) === Number(volume));
+      const tb = textbooksCache.find(t => t.subject === CAT_SUBJECT && t.category === categoryId && Number(t.volume) === Number(volume));
       return tb ? Math.max(sessionsPerVolume, tb.chapters.length) : sessionsPerVolume;
     }
     // 사용자 지시: "0차시부터" — 준비 단계(오리엔테이션 등)를 1차시 앞에 둘 수 있게 0차시부터 시작한다.
@@ -1037,6 +1073,61 @@
       for (let i = 0; i < count; i++) { const o = document.createElement('option'); o.value = i; o.textContent = i + '차시'; sessionSel.appendChild(o); }
       if ([...sessionSel.options].some((o) => o.value === cur)) sessionSel.value = cur;
     }
+    let lessonAsmN = 0, lessonAsmApplied = false;
+    let lessonAsmM = -1;   // 보고 있는 확장 미션 번호(없으면 -1)
+    function lessonAsmShow(lesson, n, m, force){
+      const total = lesson.sample.length, missions = lesson.asmMissions || [];
+      const prevN = lessonAsmN, prevM = lessonAsmM;
+      lessonAsmM = (m === undefined) ? -1 : m;
+      const mission = lessonAsmM >= 0 ? missions[lessonAsmM] : null, msteps = mission && mission.steps && mission.steps.length ? mission.steps : null;   // 단계가 있는 미션(길 3개 이어붙이기): 1번부터 다시 만든다(사용자 지시 2026-12-03)
+      lessonAsmN = msteps ? Math.max(1, Math.min(msteps.length, n || 1)) : lessonAsmM >= 0 ? total : Math.max(0, Math.min(total, n));
+      const parts = msteps ? mission.parts.slice(0, msteps[lessonAsmN - 1].count) : lessonAsmM >= 0 ? missions[lessonAsmM].parts : lesson.sample.slice(0, lessonAsmN);
+      // 구슬은 조립 부품이 아니라 "구슬놓기" 단계다: 완성한 직선길의 지금 기울기·위치에서 위쪽 끝 자리를 계산해 놓는다(사용자 지시 2026-12-03)
+      const marbleStep = lesson.sample.length && lesson.sample[total - 1].type === 'marble';
+      const showMarble = msteps ? !!msteps[lessonAsmN - 1].marble : (lessonAsmM >= 0 || (marbleStep && lessonAsmN === total));
+      const keepParts = msteps ? (!force && showMarble && prevM === lessonAsmM && lessonAsmApplied && prevN === lessonAsmN - 1)
+        : (!force && marbleStep && lessonAsmM < 0 && prevM < 0 && lessonAsmApplied && prevN >= total - 1 && lessonAsmN === total);   // 완성 뒤 구슬놓기만 누르면 학생이 고친 기울기·위치를 그대로 둔다
+      try {
+        if (!keepParts) restoreParts(parts.filter(x => x.type !== 'marble'), {}, true);
+        lessonAsmApplied = true;
+        if (showMarble && window.__ivsPlaceMarbleOnRamp) window.__ivsPlaceMarbleOnRamp();
+      } catch (e) { /* 장면이 아직 준비 전 */ }
+      document.getElementById('lessonAsmNo').textContent = msteps ? '· 미션 ' + (lessonAsmM + 2) + ' (' + lessonAsmN + ' / ' + msteps.length + ')' : lessonAsmM >= 0 ? '· 지금은 미션 ' + (lessonAsmM + 2) + ' 화면' : lessonAsmN === total ? (marbleStep ? '(구슬놓기 · 완성)' : '(완성 · ' + total + '개)') : '(' + lessonAsmN + ' / ' + total + ')';
+      document.getElementById('lessonAsmTxt').textContent = msteps ? msteps[lessonAsmN - 1].label : lessonAsmM >= 0 ? missions[lessonAsmM].label : (lesson.asmLabels && lesson.asmLabels[lessonAsmN - 1]) || '번호를 눌러 순서대로 조립을 보세요.';
+      document.getElementById('lessonAsmMission').textContent = mission ? (mission.goal || '') : (lesson.asmMission || lesson.mission || '');   // 미션마다 자기 목표·조건·조립 순서를 따로 보여 준다(사용자 지시 2026-12-03)
+      document.getElementById('lessonAsmMisHead').textContent = '🎯 미션 ' + (lessonAsmM + 2);
+      document.getElementById('lessonAsmStepHead').textContent = '미션 ' + (lessonAsmM + 2) + ' · 조립 순서';
+      const conds = (lesson.asmConditions || []).concat(lessonAsmM >= 0 ? (missions[lessonAsmM].conditions || []) : []);   // 주어진 조건(공통 + 미션별)
+      document.getElementById('lessonAsmCond').innerHTML = conds.map(c => '<li>' + c + '</li>').join('');
+      document.getElementById('lessonAsmCondBox').hidden = !conds.length;
+      const nums = document.getElementById('lessonAsmNums');
+      const tabs = document.getElementById('lessonAsmTabs');
+      const btnCount = msteps ? msteps.length : total, btnMode = msteps ? 'm' + lessonAsmM : 'base';
+      if (nums.children.length !== btnCount || nums.dataset.mode !== btnMode) {   // 번호 버튼 1, 2, 3 … (사용자 지시 2026-12-03)
+        nums.innerHTML = ''; nums.dataset.mode = btnMode;
+        for (let i = 1; i <= btnCount; i++) { const b = document.createElement('button'); b.type = 'button'; const mb = msteps ? !!msteps[i - 1].marble : (marbleStep && i === total); b.textContent = mb ? '구슬놓기' : i; b.dataset.n = i; b.style.cssText = mb ? 'height:34px;padding:0 10px;' : 'width:34px;height:34px;padding:0;'; nums.appendChild(b); }
+      }
+      if (tabs.children.length !== missions.length + 1) {   // 미션 1 · 2 · 3 … 탭(미션 1 = 기본 조립)
+        tabs.innerHTML = '';
+        for (let i = -1; i < Math.min(5, missions.length); i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '미션 ' + (i + 2); b.dataset.m = i; b.style.cssText = 'height:34px;padding:0 12px;'; tabs.appendChild(b); }
+      }
+      [...nums.children].forEach(b => { b.className = ((lessonAsmM < 0 || msteps) && Number(b.dataset.n) === lessonAsmN) ? 'primary' : 'ghost'; });
+      [...tabs.children].forEach(b => { b.className = Number(b.dataset.m) === lessonAsmM ? 'primary' : 'ghost'; });
+    }
+    function lessonAsmSync(volume, session){
+      const bar = document.getElementById('lessonAsmBar'); if (!bar) return;
+      const lesson = (window.IVS_LESSONS || [])[0];
+      const on = ASM_VIEW && SUBJECT === 'goldberg' && lesson && lesson.sample && lesson.asmFor && lesson.asmFor.volume === volume && lesson.asmFor.session === session;
+      const was = !bar.hidden;
+      bar.hidden = !on;
+      if (on && !was) setTimeout(() => lessonAsmShow(lesson, lesson.sample.length, undefined, true), 400);   // 먼저 완성된 모습부터
+      else if (!on && lessonAsmApplied) { lessonAsmApplied = false; try { restoreParts([], {}, true); } catch (e) { /* 무시 */ } }
+    }
+    (function wireLessonAsm(){
+      const lesson = () => (window.IVS_LESSONS || [])[0];
+      document.getElementById('lessonAsmBar').addEventListener('click', (e) => { const b = e.target.closest('button[data-n],button[data-m]'); if (!b) return; if (b.dataset.m !== undefined) { const mi = Number(b.dataset.m); if (mi < 0) lessonAsmShow(lesson(), lesson().sample.length, undefined, true); else lessonAsmShow(lesson(), 1, mi); } else lessonAsmShow(lesson(), Number(b.dataset.n), lessonAsmM >= 0 && (lesson().asmMissions[lessonAsmM].steps || []).length ? lessonAsmM : undefined); });
+      document.getElementById('lessonAsmAll').addEventListener('click', () => { const ms = lessonAsmM >= 0 ? (lesson().asmMissions[lessonAsmM].steps || []) : []; if (ms.length) lessonAsmShow(lesson(), ms.length, lessonAsmM, true); else lessonAsmShow(lesson(), lesson().sample.length, undefined, true); });
+    })();
     function update(){
       const cat = currentCategory();
       const session = Number(sessionSel.value);
@@ -1046,6 +1137,10 @@
       const chapter = findTextbookChapter(cat.id, volume, session);
       card.querySelector('.lesson-tag').textContent = cat.name + ' ' + volSel.value + '권';
       card.querySelector('.lesson-title').textContent = session + '차시' + (chapter && chapter.title ? (' · ' + chapter.title) : ' · 아직 등록된 실습이 없어요');
+      // 교재관리에 적은 차시의 원리·설명을 제목 아래에 보여준다(사용자 지시 2026-12-02)
+      card.querySelector('.lesson-sub').textContent = chapter && chapter.principle ? '원리 · ' + chapter.principle : '';
+      card.querySelector('.lesson-concept').textContent = chapter && chapter.desc ? chapter.desc : '';
+      lessonAsmSync(volume, session);   // 조립도 화면 1차시: 샘플 부품을 한 단계씩 쌓아 보여 주는 "조립 순서"(사용자 지시 2026-12-02)
       if (window.__ivsAsmPaintDone) window.__ivsAsmPaintDone();   // 제목 오른쪽 '완료' 표시는 조립도의 모든 번호가 ✓ 완료일 때 조립 보기 쪽이 켠다
       if (window.__ivsAssembly) window.__ivsAssembly.onLessonChange(cat, volume, chapter && chapter.title, session);
       if (window.__renderVolumeParts) window.__renderVolumeParts(cat.id, volume);
@@ -1204,12 +1299,12 @@
 
   // 로봇·항공은 아직 부품이 정의되어 있지 않아 팔레트를 비운 상태로 보여준다(골드버그 부품 정의는 그대로 둔다)
   (function renderPalette(){
-    if (SUBJECT === 'goldberg') return;
+    if (SUBJECT === 'goldberg' && !ASM_VIEW) return;
     document.querySelectorAll('.side-group.palette').forEach(el => { el.hidden = true; });
     const roadmapEl = document.querySelector('.roadmap');
     if (roadmapEl) roadmapEl.hidden = true;
     const playPanelEl = document.getElementById('playPanel');
-    if (playPanelEl) playPanelEl.hidden = true; // 구슬 재생·기록·초시계 컨트롤은 골드버그 전용
+    if (playPanelEl && SUBJECT !== 'goldberg') playPanelEl.hidden = true; // 구슬 재생·기록·초시계 컨트롤은 골드버그 전용 — 골드버그 조립도에서는 재생이 되어야 한다(사용자 지시 2026-12-03)
     const sidebar = document.querySelector('.sidebar');
     if (sidebar) {
       const empty = document.createElement('section');
@@ -1520,6 +1615,8 @@
           def.shapeKind = 'nut';
           def.nutR = 5; def.nutH = 3;
           def.w = def.nutR * 2; def.h = def.nutH; def.d = def.nutR * 2;
+        } else if (p.name.includes('나사')) {
+          // 콜로지칼 나사: 등록된 3D 모델 그대로 쓴다(따로 만든 모양 없음)
         } else {
           def.shapeKind = 'stud'; // 부시·리벳
           def.studR = Math.max(dims.w, dims.d) / 2 || 3;
@@ -1596,6 +1693,9 @@
   // 이름에 들어있는 낱말로 대충 갈래를 나눈다(프레임/블록/바퀴/...). 위에서부터 먼저 맞는 갈래로 들어가고,
   // 아무 데도 안 맞으면 "기타"로 묶는다.
   const ROBOT_PART_GROUPS = [
+    { title: '타공판', test: n => n.includes('타공판') },
+    { title: '기둥', test: n => n.includes('기둥') },
+    { title: '길', test: n => /길(\(|$)/.test(n) },
     { title: '프레임', test: n => n.includes('프레임') },
     { title: '브라켓', test: n => n.includes('브라켓') },
     { title: '블록', test: n => n.includes('블록') },
@@ -1604,8 +1704,12 @@
     { title: '축', test: n => n.includes('축') },
     { title: '모터·서보', test: n => n.includes('모터') || n.includes('서보') },
     { title: '센서', test: n => n.includes('센서') },
-    { title: '볼트·너트·부속', test: n => n.includes('볼트') || n.includes('너트') || n.includes('리벳') || n.includes('부시') }
+    { title: '볼트·너트·부속', test: n => n.includes('볼트') || n.includes('너트') || n.includes('나사') || n.includes('리벳') || n.includes('부시') },
+    { title: '연결 부품', test: n => n.includes('연결대') || n === '클립' || n === '핀' || n.includes('경첩') },
+    { title: '기타 장치', test: n => n.includes('구슬') || n.includes('바구니') || n.includes('종이테이프') }
   ];
+  // 타공판·기둥·길은 크기(괄호 안 숫자 곱)가 작은 것부터 늘어놓는다.
+  function sizeKey(name){ const m = String(name || '').match(/\(([^)]*)\)/); return m ? (m[1].match(/\d+/g) || []).reduce((a, b) => a * Number(b), 1) : 0; }
   function robotPartGroupTitle(name){
     const n = name || '';
     const rule = ROBOT_PART_GROUPS.find(r => r.test(n));
@@ -1665,6 +1769,7 @@
       const ka = frameSortKey(a.name), kb = frameSortKey(b.name);
       return ka[0] - kb[0] || ka[1] - kb[1];
     });
+    ['타공판', '기둥', '길'].forEach(t => { if (groups.has(t)) groups.get(t).sort((a, b) => sizeKey(a.name) - sizeKey(b.name)); });
     const order = ROBOT_PART_GROUPS.map(g => g.title).concat('기타').filter(t => groups.has(t));
     const cardHtml = p => {
       const type = registerRobotPartDef(p);
@@ -1678,10 +1783,15 @@
     ).join('') + '<p class="part-note">부품을 누르거나 3D 화면으로 끌어서 놓아보세요. 실제 부품 생김새와는 다를 수 있어요.</p>';
     el.querySelectorAll('.part-card').forEach(wirePartCard);
     renderRobotPart3DThumbnails();
+    if (SUBJECT === 'goldberg' && !dr) {   // 조립도 화면 부품 목록 맨 아래에 세트(사용자 지시 2026-12-03)
+      el.insertAdjacentHTML('beforeend', '<div class="part-group-title">세트</div><div class="part-grid"><button class="part-card" id="addRampSetAsm" type="button"><span class="part-icon rampset"></span>클립에 끼운 직선길</button></div>');
+      document.getElementById('addRampSetAsm').addEventListener('click', () => addSet('rampclip'));
+      fillRampSetIcon();
+    }
   }
   // 부품을 놓거나 지우거나 불러올 때마다 팔레트의 남은 수량 표시를 다시 계산한다.
   function refreshRobotPalette(){
-    if (SUBJECT !== 'robot') return;
+    if (!ROBOT_LIKE) return;
     const picker = document.querySelector('.lesson-picker');
     if (!picker) return;
     if (window.__designRobot) { if (window.__relabelDesignRobots) window.__relabelDesignRobots(); renderVolumeParts(null, null); return; }
@@ -1704,7 +1814,7 @@
     // 등록 부품만" — 차시에 아직 아무것도 안 등록됐다고 해서 조용히 권 전체 누적 목록으로 바뀌면 안 됨,
     // 그 상황엔 그냥 "없어요"라고 정확히 보여줘야 함). 교재 자체가 아직 없는 카테고리·권만 예전처럼 권
     // 전체 누적 목록을 보여준다.
-    const tb = session != null ? textbooksCache.find(t => t.subject === 'robot' && t.category === categoryId && Number(t.volume) === Number(volume)) : null;
+    const tb = session != null ? textbooksCache.find(t => t.subject === CAT_SUBJECT && t.category === categoryId && Number(t.volume) === Number(volume)) : null;
     if (tb) {
       const chapter = findTextbookChapter(categoryId, volume, session);
       const chapterParts = (chapter && Array.isArray(chapter.parts)) ? chapter.parts : [];
@@ -1785,9 +1895,9 @@
     const viewerReady = () => window.__partsLabViewer && window.__partsLabViewer.buildPartGeometryData;
     const job = (async () => {
       try {
-        if (!accessToken || !cached || !cached.thumbnail3d) return null; // 3D 모델이 있는 부품만(저장 시 썸네일도 같이 만들어진다)
+        if (!accessToken || !cached) return null; // 썸네일이 없는 부품(바구니)도 spec 에 모양이 있으면 모델을 만든다(아래에서 shapes 없으면 null)
         // 이 컴퓨터에 저장해 둔 3D 모델(만들어 둔 점·면 데이터)이 있고 썸네일 지문이 같으면 받지도 만들지도 않고 바로 쓴다
-        const C = window.IVS_CACHE, ver = C ? C.hash(cached.thumbnail3d) + '|paint6' : null;
+        const C = window.IVS_CACHE, ver = C ? C.hash(cached.thumbnail3d || ('nothumb:' + cached.name)) + '|paint6' : null;
         if (C) { const hit = await C.get('robot-model:' + partId); if (hit && hit.ver === ver && hit.data && hit.data.position) { perfMark('modelFromCache'); return hit.data; } }
         for (let i = 0; i < 40 && !viewerReady(); i++) await new Promise(r => setTimeout(r, 250)); // 3D 모듈이 아직 로딩 중이면 잠깐 기다린다
         if (!viewerReady()) return null;
@@ -1795,7 +1905,7 @@
         let spec = null;
         if (C) {
           try {
-            const [pm, cat] = await Promise.all([C.get('part-model:' + partId), C.get('robot-catalog:v1')]);
+            const [pm, cat] = await Promise.all([C.get('part-model:' + partId), C.get(CATALOG_KEY)]);
             if (pm && pm.full && pm.full.spec && cat && cat.vers && cat.vers[partId] !== undefined && verEq(pm.fp, cat.vers[partId])) spec = pm.full.spec;
           } catch (e) { /* 저장본이 없으면 아래에서 받는다 */ }
         }
@@ -1843,7 +1953,7 @@
     if (done) preloadToastTimer = setTimeout(() => { if (preloadToastEl) preloadToastEl.hidden = true; }, 1800);
   }
   function lessonPartIds(categoryId, volume, session){
-    const tb = session != null ? textbooksCache.find(t => t.subject === 'robot' && t.category === categoryId && Number(t.volume) === Number(volume)) : null;
+    const tb = session != null ? textbooksCache.find(t => t.subject === CAT_SUBJECT && t.category === categoryId && Number(t.volume) === Number(volume)) : null;
     if (tb) {
       const chapter = findTextbookChapter(categoryId, volume, session);
       return ((chapter && Array.isArray(chapter.parts)) ? chapter.parts : []).map(cp => cp.partId);
@@ -1852,7 +1962,7 @@
     return cumulativePartsAtVolume(rawItems, volume).filter(p => p.qty != null).map(p => p.id);
   }
   function scheduleModelPreload(categoryId, volume, session){
-    if (SUBJECT !== 'robot' || !accessToken || !robotPartsCache.length) return;
+    if (!ROBOT_LIKE || !accessToken || !robotPartsCache.length) return;
     const ids = [...new Set(lessonPartIds(categoryId, volume, session))].filter(id => { const c = robotPartsCache.find(x => x.id === id); return c && c.thumbnail3d && !robotModelCache.has(id); });
     const key = ids.join(',');
     if (!ids.length || key === preloadKey) return;
@@ -2022,7 +2132,7 @@
   const STUDENT_VIEW = new URLSearchParams(location.search).get('studentView') === '1'; // 학생 화면 미리보기(👩‍🎓 학생 버튼) — 관리자용 표시를 전부 끈다
   window.__ivsIsAdmin = () => { try { return !STUDENT_VIEW && !!accessToken && isAdminToken(accessToken); } catch (e) { return false; } }; // 위치 표시하기·수정스샷도 관리자에게만 보인다
   function refreshConnBtn(){
-    connBtn.hidden = SUBJECT !== 'robot' || !window.__ivsIsAdmin();
+    connBtn.hidden = !ROBOT_LIKE || !window.__ivsIsAdmin();
     let staff = false;
     try { staff = !STUDENT_VIEW && (mode === 'teacher' || window.__ivsIsAdmin()); } catch (e) { /* 아직 준비 전 */ }
     document.getElementById('studentViewBtn').hidden = !staff;
@@ -2060,6 +2170,16 @@
   // ----- 골드버그 부품 모양 = 부품 관리의 콜로지칼 3D 모델(부품 이름이 PART_DEFS 의 label 과 같은 것) -----
   // 물리·끼우기 동작은 그대로 두고 보이는 모양과 목록 그림만 바꾼다. 콜로지칼에 없는 부품(옛 경첩)은 코드로 그린 모양 그대로다.
   const goldbergModels = new Map(); // type → 모델 데이터
+  const goldbergThumbs = {};        // type → 부품 실물 3D 썸네일(세트 카드 그림에 그대로 쓴다)
+  function fillRampSetIcon(){       // "클립에 끼운 직선길" 세트 카드: 새로 그리지 않고 클립·직선길 실물 3D 그림을 나란히 보여 준다
+    if (!goldbergThumbs.clip || !goldbergThumbs.straight) return;
+    document.querySelectorAll('.part-icon.rampset').forEach(el => {
+      const box = document.createElement('div');
+      box.className = 'part-icon-svg'; box.style.cssText = 'display:flex;align-items:center;justify-content:center;gap:2px;height:52px;';
+      box.innerHTML = '<img alt="" style="height:100%;max-width:48%;object-fit:contain" src="' + goldbergThumbs.clip + '"><img alt="" style="height:100%;max-width:48%;object-fit:contain" src="' + goldbergThumbs.straight + '">';
+      el.replaceWith(box);
+    });
+  }
   async function loadGoldbergModels(){
     if (!accessToken) return;
     try {
@@ -2069,13 +2189,23 @@
       if (!res.ok) return;
       await Promise.all((await res.json()).map(async (r) => {
         const type = Object.keys(PART_DEFS).find(t => PART_DEFS[t].label === r.name);
-        if (!type || !r.thumbnail3d) return;
-        const card = document.querySelector('.part-card[data-type="' + type + '"]');
-        if (card && card.firstElementChild) {
-          const img = document.createElement('img');
-          img.className = 'part-icon-svg part-icon-robot'; img.style.objectFit = 'contain'; img.alt = ''; img.src = r.thumbnail3d;
-          card.firstElementChild.replaceWith(img);
+        if (!type) return;
+        if (!r.thumbnail3d) {   // 저장된 썸네일이 없는 부품(바구니): 3D 모델로 지금 그려서 카드에 쓴다(부품 관리와 같은 renderShapesThumbnail)
+          try {
+            for (let i = 0; i < 40 && !(window.__partsLabViewer && window.__partsLabViewer.renderShapesThumbnail); i++) await new Promise(rs => setTimeout(rs, 250));
+            const sr = await fetch(`${SUPABASE_URL}/rest/v1/ivs_part_catalog?select=spec:data->spec&id=eq.${encodeURIComponent(r.id)}`, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken } });
+            const sp = sr.ok ? ((await sr.json())[0] || {}).spec : null;
+            if (sp && Array.isArray(sp.shapes) && sp.shapes.length) r.thumbnail3d = await window.__partsLabViewer.renderShapesThumbnail(sp.shapes, 88);
+          } catch (e) { console.error('썸네일 그리기 실패: ' + r.name, e); }
         }
+        if (r.thumbnail3d) { goldbergThumbs[type] = r.thumbnail3d; fillRampSetIcon(); }
+        const pc = robotPartsCache.find(x => x.id === r.id); if (pc && r.thumbnail3d && !pc.thumbnail3d) pc.thumbnail3d = r.thumbnail3d;   // 이후 목록을 다시 그려도 3D 그림이 나오게
+        if (r.thumbnail3d) document.querySelectorAll('.part-card[data-type="' + type + '"]').forEach(card => {   // 숨은 카드·권별 부품 카드 모두
+          if (!card.firstElementChild || card.firstElementChild.dataset.g3d) return;
+          const img = document.createElement('img');
+          img.className = 'part-icon-svg part-icon-robot'; img.style.objectFit = 'contain'; img.alt = ''; img.src = r.thumbnail3d; img.dataset.g3d = '1';
+          card.firstElementChild.replaceWith(img);
+        });
         const data = await ensureRobotModel(r.id, r);
         if (!data) return;
         goldbergModels.set(type, data);
@@ -2298,26 +2428,26 @@
     for (let i = 0; i < ids.length; i += 40) chunks.push(ids.slice(i, i + 40));
     const rows = [];
     for (let i = 0; i < chunks.length; i += 4) {
-      const got = await Promise.all(chunks.slice(i, i + 4).map(c => get(`${base}?select=${encodeURIComponent(lightSel)}&data->>subject=eq.robot&id=in.(${c.join(',')})`)));
+      const got = await Promise.all(chunks.slice(i, i + 4).map(c => get(`${base}?select=${encodeURIComponent(lightSel)}&data->>subject=eq.${CAT_SUBJECT}&id=in.(${c.join(',')})`)));
       if (got.some(g => !g)) return null;
       got.forEach(g => rows.push(...g));
     }
     return { rows: rows.map(r => ({ id: r.id, data: { name: r.name, icon: r.icon, category: r.category, volumes: r.volumes, color: r.color, size: r.size, image_svg: r.image_svg, image_svg_diagonal: r.image_svg_diagonal, primary_image: r.primary_image, thumbnail3d: r.thumbnail3d, connectors: r.connectors } })), light: true };
   }
   async function loadRobotPartsFromDb(){
-    if (SUBJECT !== 'robot' || !accessToken) return;
+    if (!ROBOT_LIKE || !accessToken) return;
     const C = window.IVS_CACHE;
     perfMark('catalogStart');
     try {
       // 교재는 부품과 상관없이 받을 수 있으니 부품을 기다리지 않고 동시에 요청한다.
       const textbooksPromise = loadTextbooksFromDb();
-      const hit = C ? await C.get('robot-catalog:v1') : null;
+      const hit = C ? await C.get(CATALOG_KEY) : null;
       const usable = !!(hit && Array.isArray(hit.rows) && hit.rows.length);
       if (usable) { applyCatalogRows(hit.rows); perfMark('catalogFromCache'); }
       const refresh = (async () => {
         // 저장본이 있으면 행 버전만 먼저 받아 비교한다 — 같으면 끝, 다르면 바뀐 부품만 받아 저장본에 합친다.
-        const sv = usable && hit.vers ? await fetchRowVersions('ivs_part_catalog', '&data->>subject=eq.robot') : null;
-        if (sv && sameVersions(hit.vers, sv)) { perfMark('catalogUnchanged'); if (C && JSON.stringify(hit.vers) !== JSON.stringify(sv)) C.set('robot-catalog:v1', Object.assign({}, hit, { vers: sv })); return; }   // 예전 모양의 버전이면 새 모양으로 바꿔 둔다
+        const sv = usable && hit.vers ? await fetchRowVersions('ivs_part_catalog', '&data->>subject=eq.' + CAT_SUBJECT) : null;
+        if (sv && sameVersions(hit.vers, sv)) { perfMark('catalogUnchanged'); if (C && JSON.stringify(hit.vers) !== JSON.stringify(sv)) C.set(CATALOG_KEY, Object.assign({}, hit, { vers: sv })); return; }   // 예전 모양의 버전이면 새 모양으로 바꿔 둔다
         let got, changed = [];
         if (sv) {
           const ids = changedIds(hit.vers, sv); changed = ids;
@@ -2330,20 +2460,20 @@
         }
         if (!got) got = await fetchCatalogRows();
         if (!got) return;
-        got.vers = sv || (got.light ? await fetchRowVersions('ivs_part_catalog', '&data->>subject=eq.robot') : null);
+        got.vers = sv || (got.light ? await fetchRowVersions('ivs_part_catalog', '&data->>subject=eq.' + CAT_SUBJECT) : null);
         const th = (r) => (C ? C.hash(r.data && r.data.thumbnail3d) : '');
         const ver = C ? C.hash(JSON.stringify(got.rows.map(r => [r.id, r.data && r.data.name, r.data && r.data.category, r.data && r.data.volumes, r.data && r.data.color, r.data && r.data.size, r.data && r.data.icon, r.data && r.data.connectors, th(r)]))) : null;
         perfMark('catalogFromNetwork');
         // 행 버전이 바뀐 부품은 화면에 보이는 값(이름·썸네일)이 같아도 3D 모양(spec)만 바뀌었을 수 있다 — 저장해 둔 3D 모델을 지워 다음에 새로 만든다(2026-10-31 서보모터: spec 만 고쳤더니 조립 화면이 옛 모양을 계속 썼다)
         if (usable && C) changed.forEach(id => { C.del('robot-model:' + id); robotModelCache.delete(id); });
-        if (usable && hit.ver === ver) { if (C && got.light && got.vers) C.set('robot-catalog:v1', { rows: got.rows, ver, vers: got.vers, savedAt: Date.now() }); return; } // 달라진 값이 없어도 새 행 버전은 저장한다(안 하면 바뀔 때마다 계속 "바뀜"으로 보고 다시 받는다)
+        if (usable && hit.ver === ver) { if (C && got.light && got.vers) C.set(CATALOG_KEY, { rows: got.rows, ver, vers: got.vers, savedAt: Date.now() }); return; } // 달라진 값이 없어도 새 행 버전은 저장한다(안 하면 바뀔 때마다 계속 "바뀜"으로 보고 다시 받는다)
         // 썸네일이 바뀐 부품은 저장해 둔 3D 모델도 낡은 것 — 지운다(다음에 놓을 때 새로 받는다)
         if (usable && C) {
           const old = new Map(hit.rows.map(r => [r.id, th(r)]));
           got.rows.forEach(r => { if (old.has(r.id) && old.get(r.id) !== th(r)) { C.del('robot-model:' + r.id); robotModelCache.delete(r.id); } });
         }
         applyCatalogRows(got.rows);
-        if (C && got.light) C.set('robot-catalog:v1', { rows: got.rows, ver, vers: got.vers || null, savedAt: Date.now() });
+        if (C && got.light) C.set(CATALOG_KEY, { rows: got.rows, ver, vers: got.vers || null, savedAt: Date.now() });
         if (usable) refreshRobotPalette(); // 캐시로 먼저 그렸다면 최신으로 다시 그린다
       })();
       if (usable) refresh.catch(() => {}); else await refresh;
@@ -2396,7 +2526,7 @@
   // (categoryId, 권, 차시)에 해당하는 차시 데이터(제목·필요 부품)를 찾는다 — 교재가 아직 없거나 그
   // 차시까지 등록 안 됐으면 null(호출한 쪽에서 예전처럼 대체 문구/누적 부품 목록을 씀).
   function findTextbookChapter(categoryId, volume, session){
-    const tb = textbooksCache.find(t => t.subject === 'robot' && t.category === categoryId && Number(t.volume) === Number(volume));
+    const tb = textbooksCache.find(t => t.subject === CAT_SUBJECT && t.category === categoryId && Number(t.volume) === Number(volume));
     if (!tb) return null;
     // 차시 선택은 0차시부터 시작하므로(사용자 지시: "0차시부터"), 배열의 0번째 항목이 바로 0차시다.
     return tb.chapters[Number(session)] || null;
@@ -2507,6 +2637,12 @@
   }
   // 하단 규칙 바: 상시 검사가 켜져 있는지·위반이 몇 건인지 보여 주고, 눌러서 켜고 끈다(사용자 지시 2026-11-09). 검사 자체는 아래 기존 코드가 한다
   const RULE_CHIPS = [{ id: 'overlap', name: '겹침', types: ['overlap'] }, { id: 'link', name: '연결점', types: ['mark', 'hand', 'link', 'float'] }, { id: 'bond', name: '결합 규칙', types: ['bond'] }, { id: 'gap', name: '틈', types: ['gap'] }, { id: 'protrude', name: '돌출', types: ['protrude'] }, { id: 'orient', name: '방향', types: ['orient'] }, { id: 'store', name: '창고', types: ['store'] }, { id: 'cam', name: '카메라 방향', types: ['cam'] }, { id: 'fake', name: '가짜 안내점', types: ['fake'] }, { id: 'axle', name: '축 위치', types: ['axle'] }, { id: 'occupied', name: '막힌홀', types: ['occupied'] }, { id: 'nohole', name: '모터 구멍', types: ['nohole'] }, { id: 'split', name: '분리', types: ['split'] }, { id: 'floor', name: '바닥 아래', types: ['floor'] }, { id: 'center', name: '중심 위치', types: ['center'] }, { id: 'mismatch', name: '도구-화면', types: ['mismatch'] }];   // auto: 위반 건수 대신 '자동'(번호를 열 때마다 fitCenter 가 화면 가운데로 맞춤)
+  // 브랜드(큐보·콜로지칼 …)마다 기준이 따로다(사용자 지시 2026-12-02): 기본 물리법칙(겹침·바닥·중력)은 같지만 안내점·연결점 위치, 결합 규칙은 브랜드마다 다르다.
+  // 여기에 이름이 있는 브랜드는 적힌 칩만 쓴다(큐보 K절 전용 칩 — 결합 규칙·틈·돌출·방향·창고·축 위치·모터 구멍 — 은 뺀다). 이름이 없는 브랜드는 전부 쓴다. 칩을 늘릴 때는 그 브랜드의 기준 문서(규칙집 1번 규칙)와 같이 정한다.
+  const BRAND_RULE_CHIPS = { '콜로지칼': ['overlap', 'link', 'fake', 'cam', 'occupied', 'split', 'floor', 'center', 'mismatch'] };
+  const ruleBrand = () => { try { return (window.__ivsAsmBrand && window.__ivsAsmBrand()) || ''; } catch (e) { return ''; } };
+  const chipApplies = (c) => { const l = BRAND_RULE_CHIPS[ruleBrand()]; return !l || l.includes(c.id); };
+  window.__ivsRenderRuleBar = () => renderRuleBar();
   // 칩에 마우스를 올리면 무슨 검사인지 보여 주는 설명(사용자 지시 2026-11-09). [이름, 하는 일, 걸리면 화면에서]
   const RULE_DESC = {
     writelock: ['빌드 쓰기 잠김', '빌드가 조립도 파일을 쓰려는데 다른 프로세스(주로 Claude 앱의 git 조회)가 파일을 잡아 막힌 일을 기록(scripts/assembly-tools/.open_retry.log)에서 읽어요.', '빨간 칩이면 잡은 프로세스·스냅샷 차이가 기록에 있어요 — Claude 가 그 기록으로 원인을 고친 뒤 기록을 비우면 초록으로 돌아와요.'],
@@ -2532,15 +2668,16 @@
   let ruleOff = new Set(); try { ruleOff = new Set(JSON.parse(localStorage.getItem('ivs-rule-off') || '[]')); } catch (e) { /* */ }
   let lastViolRaw = [], floorBad = false;
   const ruleAdmin = () => { try { return !!(window.__ivsIsAdmin && window.__ivsIsAdmin()); } catch (e) { return false; } };   // 조립 모니터링 바·끄기는 관리자 전용(사용자 지시 2026-11-09)
-  const ruleIsOff = (type) => ruleAdmin() && RULE_CHIPS.some(c => ruleOff.has(c.id) && c.types.includes(type));
+  const ruleIsOff = (type) => RULE_CHIPS.some(c => c.types.includes(type) && (!chipApplies(c) || (ruleAdmin() && ruleOff.has(c.id))));   // 그 브랜드에 없는 칩의 검사는 꺼진 것으로 본다
   function renderRuleBar() {
     const bar = document.getElementById('ruleBar'); if (!bar) return;
     if (!ruleAdmin()) { bar.innerHTML = ''; return; }
     const st = ruleStatusChips();   // 포니테일 사다리는 가장 우선이라 맨 앞(사용자 지시 2026-11-09)
-    bar.innerHTML = st.pt + RULE_CHIPS.map(c => {
+    const own = !!BRAND_RULE_CHIPS[ruleBrand()];   // 브랜드 전용 칩 목록이 있으면 큐보 조립 도구 상태(상시검사·빌드 쓰기)는 보여 주지 않는다
+    bar.innerHTML = st.pt + RULE_CHIPS.filter(chipApplies).map(c => {
       const off = ruleOff.has(c.id), n = lastViolRaw.filter(v => c.types.includes(v.type)).length + (c.id === 'floor' && floorBad && !lastViolRaw.some(v => v.type === 'floor') ? 1 : 0);
       return '<button type="button" data-rule="' + c.id + '" class="' + (off ? 'off' : (n ? 'bad' : '')) + '" data-tip="' + c.id + '" data-on="' + (off ? 0 : 1) + '">' + (off ? '○ ' : '<span style="color:#16a34a">●</span> ') + c.name + (off ? ' 꺼짐' : (c.auto ? ' 자동' : ' ' + n)) + '</button>';
-    }).join('') + st.ac + st.wl;
+    }).join('') + (own ? '' : st.ac + st.wl);
   }
   // Claude 쪽 상시 감시(포니테일 사다리·상시검사)는 public/_rule_status.json 을 읽어 보여 준다 — 켜고 끄는 칩이 아니라 지금 돌고 있는지만 표시
   let ruleStatus = {};
@@ -2776,7 +2913,7 @@
   function holeCount(size){ return Math.round((size - GRID_UNIT / 2) / GRID_UNIT); }
   function firstHoleAt(size){ return -size / 2 + HOLE_EDGE; }
 
-  function isPanelType(type){ return type === 'panel' || type === 'panelHalf' || type === 'panelQuarter'; }
+  function isPanelType(type){ return type === 'panel' || type === 'panelHalf' || type === 'panelQuarter' || type === 'panelTiny'; }
   function isPillarType(type){ return type === 'pillar' || type === 'pillarHalf'; }
   function isStraightType(type){ return type === 'straight' || type === 'straightHalf'; }
   const BOTTOM_TINT = 0xcfcfcf; // 타공판·기둥·직선길 아랫면에 씌우는 살짝 어두운 색조(윗면과 구분용)
@@ -3166,9 +3303,56 @@
     updatePartNumberTags(); // 카메라·자세가 바뀌면 번호도 맞는 면으로 다시 붙인다
     updatePartFaceTags();
   }
+  // 클립에 끼운 직선길을 고르면 양 끝에 ▲▼(그 끝을 올리고 내려 기울이기)와 가운데에 ◀▶(클립에 끼운 채 길을 따라 좌우로 밀기)를 보여 준다(사용자 지시 2026-12-03)
+  let rampGizmo = null, rampHits = [], rampClickEat = false;
+  function updateRampGizmo(){
+    if (rampGizmo) { scene.remove(rampGizmo); rampGizmo.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); rampGizmo = null; }
+    rampHits = [];
+    if (!selected || selected.isMarker || selected.isGroup || !isStraightType(selected.type) || !selected.joined || playing) return;
+    const def = defOf(selected), half = def.w / 2;
+    const q = new THREE.Quaternion(selected.body.quaternion.x, selected.body.quaternion.y, selected.body.quaternion.z, selected.body.quaternion.w);
+    const ex = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
+    const g = new THREE.Group();
+    const mk = (color, dir, pos, act, label) => {
+      const mat = new THREE.MeshBasicMaterial({ color, transparent: true, depthTest: false });
+      const arrow = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 14, 8), mat); shaft.position.y = -4;
+      const head = new THREE.Mesh(new THREE.ConeGeometry(8, 18, 14), mat); head.position.y = 10;
+      shaft.renderOrder = 21; head.renderOrder = 21; arrow.add(shaft); arrow.add(head);
+      arrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      arrow.position.copy(pos); g.add(arrow);
+      const hit = new THREE.Mesh(new THREE.SphereGeometry(15, 10, 8), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
+      hit.position.copy(pos); hit.renderOrder = 22; hit.userData.rampAct = act; g.add(hit); rampHits.push(hit);
+    };
+    const UP = new THREE.Vector3(0, 1, 0), DN = new THREE.Vector3(0, -1, 0);
+    const L = ex.clone().multiplyScalar(-half), R = ex.clone().multiplyScalar(half);
+    mk(0xF59E0B, UP, L.clone().add(new THREE.Vector3(0, 34, 0)), 'leftUp');
+    mk(0xF59E0B, DN, L.clone().add(new THREE.Vector3(0, -34, 0)), 'leftDown');
+    mk(0xF59E0B, UP, R.clone().add(new THREE.Vector3(0, 34, 0)), 'rightUp');
+    mk(0xF59E0B, DN, R.clone().add(new THREE.Vector3(0, -34, 0)), 'rightDown');
+    mk(0x0EA5E9, ex.clone().multiplyScalar(-1), ex.clone().multiplyScalar(-34).add(new THREE.Vector3(0, 40, 0)), 'slideL');
+    mk(0x0EA5E9, ex.clone(), ex.clone().multiplyScalar(34).add(new THREE.Vector3(0, 40, 0)), 'slideR');
+    g.position.copy(selected.body.position);
+    scene.add(g); rampGizmo = g;
+  }
+  function rampAct(act){
+    const sel = selected; if (!sel || !sel.joined) return;
+    if (act === 'slideL' || act === 'slideR') {
+      const lim = defOf(sel).w / 2 - 15;
+      sel.joinSlide = Math.max(-lim, Math.min(lim, (sel.joinSlide || 0) + (act === 'slideR' ? 10 : -10)));
+      applyJoins();
+      setStatus('직선길을 클립에 끼운 채 ' + (act === 'slideR' ? '오른쪽' : '왼쪽') + '으로 밀었어요.', 'success');
+    } else {
+      const left = act.indexOf('left') === 0, up = /Up$/.test(act);
+      setRotAxis('z', getRot(sel).z + ((left === up) ? -5 : 5));   // 왼쪽 끝을 올리거나 오른쪽 끝을 내리면 z 가 줄어든다(5°씩)
+      setStatus('직선길 기울기: ' + fmtNum(-getRot(sel).z) + '°', 'success');
+    }
+    updateRampGizmo();
+  }
   function updateAxisGizmo(){
     updatePartFaceTags();
     updatePartNumberTags();
+    updateRampGizmo();
     if (axisGizmo) {
       scene.remove(axisGizmo);
       axisGizmo.traverse(o => {
@@ -3269,7 +3453,7 @@
   })();
 
   // ----- 사용 부품 목록: 화면 구석에 놓은 부품을 이름과 번호로 보여 주고, 누르면 그 부품이 선택된다
-  const PART_SHORT = { panel: '타공판 대', panelHalf: '타공판 1/2', panelQuarter: '타공판 1/4', pillar: '기둥', pillarHalf: '기둥 1/2', hinge: '경첩', bracket1: '1열브라켓', bracket2: '2열브라켓', lbracket: 'ㄱ자연결대', tape: '종이테이프', clip: '클립', pin: '핀', straight: '직선길', straightHalf: '직선길 1/2', basket: '바구니', marble: '구슬' };
+  const PART_SHORT = { panel: '타공판 대', panelHalf: '타공판 1/2', panelQuarter: '타공판 1/4', panelTiny: '타공판 3×3', pillar: '기둥', pillarHalf: '기둥 1/2', hinge: '경첩', bracket1: '1열브라켓', bracket2: '2열브라켓', lbracket: 'ㄱ자연결대', tape: '종이테이프', clip: '클립', pin: '핀', straight: '직선길', straightHalf: '직선길 1/2', basket: '바구니', marble: '구슬' };
   const partListEl = document.getElementById('partList'), partListBody = document.getElementById('partListBody');
   function setPartListFolded(folded){
     partListEl.classList.toggle('folded', folded);
@@ -3609,20 +3793,24 @@
   let selView = 'menu';
   const selViewNow = () => selectedControls.dataset.view || 'detail';
   const selectedAsmGroup = () => (selected && selected.isGroup && assemblyGroups.find(g => g.on && g.parts === selected.members)) || null;
+  // 작은 부품 메뉴는 큐보 조립 보기 중이거나, 골드버그 조립도의 "조립 순서" 바가 켜져 있을 때 쓴다(사용자 지시 2026-12-03 "큐보 조립도처럼")
+  function asmCompactOn(){ const b = document.getElementById('lessonAsmBar'); return !!(window.__ivsAssembly && window.__ivsAssembly.isViewing()) || !!(b && !b.hidden) || (SUBJECT === 'goldberg' && ASM_VIEW); }   // 골드버그 조립도 화면은 차시와 관계없이 작은 메뉴
   function applySelView(){
-    const demo = !!(window.__ivsAssembly && window.__ivsAssembly.isViewing());
+    const demo = asmCompactOn();
     selectedControls.dataset.view = demo ? selView : '';
     const menu = document.getElementById('asmSelMenu');
     menu.hidden = !demo;
     menu.querySelector('[data-sel="num"]').hidden = !(selected && !selected.isGroup && !selected.isMarker && selected.asmLabel);
     menu.querySelectorAll('[data-sel]').forEach(b => b.classList.toggle('on', b.dataset.sel === selView));
     menu.querySelector('[data-sel="ungroup"]').hidden = !selectedAsmGroup();
+    menu.querySelector('[data-sel="delete"]').hidden = !(demo && !(window.__ivsAssembly && window.__ivsAssembly.isViewing()) && selected && !selected.isMarker);   // 골드버그 조립도에서만 삭제(사용자 지시 2026-12-03)
     paintNudgeInfo();
     if (selected) selectedLabel.textContent = (selected.isGroup ? `${selected.set.label} 전체 · 부품 ${selected.members.length}개` : (selected.asmLabel ? selected.asmLabel : `${PART_DEFS[selected.type].label} · ${MOUNT_LABEL[selected.mount]}`)) + (selViewNow() === 'detail' ? groupTagOf(selected) : '');   // 조립 보기: 상세보기에서만 창고·그룹을 같이 보여 준다
   }
   document.getElementById('asmSelMenu').addEventListener('click', (e) => {
     const b = e.target.closest('[data-sel]');
     if (!b) return;
+    if (b.dataset.sel === 'delete') { document.getElementById('deletePart').click(); return; }
     if (b.dataset.sel === 'ungroup') {   // 오른쪽 창고 카드의 그룹 해제와 같다(다시 묶기도 그 카드에서)
       const g = selectedAsmGroup(); if (!g) return;
       g.on = false; select(null); refreshGroupChip(); setStatus('그룹을 풀었어요. 부품을 하나씩 움직일 수 있어요.', 'success'); return;
@@ -3638,16 +3826,16 @@
       const grp = assemblyGroups.find(g => g.on && g.parts.includes(p));
       if (grp) p = (selected && selected.isGroup && selected.members === grp.parts) ? selected : makeGroupProxy(grp.parts, grp.name + ' · 부품 ' + grp.parts.length + '개', { id: null, label: grp.name });
     }
-    if (p !== selected) { activeAxis = null; if (window.__ivsAssembly && window.__ivsAssembly.isViewing()) { selView = 'menu'; showPartNumbers = false; numFaceKey = null; paintNumBtn(); } }
+    if (p !== selected) { activeAxis = null; if (asmCompactOn()) { selView = 'menu'; showPartNumbers = false; numFaceKey = null; paintNumBtn(); } }
     syncAxisButtons();
     selected = p;
     try { if (typeof window.__ivsOnPartSelect === 'function') window.__ivsOnPartSelect(); } catch (e) { /* 알림 실패는 무시 */ }
-    const demoMode = !!(window.__ivsAssembly && window.__ivsAssembly.isViewing()); // 조립 보기 시연 중엔 부품 창 없이 끌어서 움직인다
+    const demoMode = asmCompactOn(); // 조립 보기 시연 중엔 부품 창 없이 끌어서 움직인다
     selectedControls.classList.toggle('asm-compact', demoMode);
     document.querySelectorAll('#axisBlock [data-mode]').forEach(b => { b.textContent = (p && p.isGroup ? '그룹 ' : '') + (b.dataset.mode === 'rotate' ? '돌리기' : '이동'); }); // 그룹을 골랐을 땐 "그룹 돌리기 / 그룹 이동"(묶음 전체에 적용된다)
     selectedControls.hidden = !p; refreshGroupChip();   // 고른 부품·그룹이 속한 창고 그룹 줄을 파랗게 강조(사용자 지시 2026-10-12)
     modalBackdrop.hidden = !p || demoMode; // 조립 보기에선 뒷배경을 깔지 않아 부품을 계속 끌 수 있다
-    document.getElementById('asmDemoBlock').hidden = !demoMode; // 🔗 결합·움직임 방식·원위치는 이 창 안에
+    document.getElementById('asmDemoBlock').hidden = !(window.__ivsAssembly && window.__ivsAssembly.isViewing()); // 골드버그 조립 순서에는 결합·원위치 줄이 없다 — 🔗 결합·움직임 방식·원위치는 이 창 안에
     if (p) {
       const baseMount = p.mount.startsWith('wall') ? 'wall' : p.mount;
       document.querySelectorAll('#selectedMountSelect .mount-btn').forEach(b => b.classList.toggle('active', b.dataset.mount === baseMount));
@@ -4265,7 +4453,7 @@
       const c = r.joined;
       if (!c) return;
       const cq = new THREE.Quaternion(c.body.quaternion.x, c.body.quaternion.y, c.body.quaternion.z, c.body.quaternion.w);
-      const off = new THREE.Vector3(0, CLIP_JOIN_Y, 0).applyQuaternion(cq);
+      const off = new THREE.Vector3(r.joinSlide || 0, CLIP_JOIN_Y, 0).applyQuaternion(cq);   // joinSlide: 클립에 끼운 채 길을 따라 좌우로 민 거리(mm)
       r.body.position.set(c.body.position.x + off.x, c.body.position.y + off.y, c.body.position.z + off.z);
       const rq = cq.multiply(CLIP_TO_RAMP);
       r.body.quaternion.set(rq.x, rq.y, rq.z, rq.w);
@@ -4274,7 +4462,7 @@
   }
   function unjoin(p){
     if (!p || !p.joined) return;
-    p.joined = null;
+    p.joined = null; p.joinSlide = 0;
     setStatus('직선길이 클립에서 빠졌어요.', 'warn');
   }
   let joinPick = null; // 클립에 끼울 직선길을 골라 둔 상태
@@ -4300,6 +4488,12 @@
       const q = quatFromRot(p.rot);
       p.body.quaternion.set(q.x, q.y, q.z, q.w);
     });
+    const madeSet = parts.slice(-set.parts.length);
+    set.parts.forEach((sp, i) => {   // join: 세트 안의 클립에 끼운 직선길 — 클립이 직선길의 기울기를 갖게 한다
+      if (!Number.isInteger(sp.join) || !madeSet[sp.join]) return;
+      const r = madeSet[i], c = madeSet[sp.join], rq = r.body.quaternion, cq = new THREE.Quaternion(rq.x, rq.y, rq.z, rq.w).multiply(RAMP_TO_CLIP);
+      r.joined = c; c.body.quaternion.set(cq.x, cq.y, cq.z, cq.w); c.rot = null;
+    });
     select(null);
     setStatus(set.label + '을(를) 놓았어요. 부품 ' + set.parts.length + '개가 조립된 채로 들어왔어요.', 'success');
   }
@@ -4311,6 +4505,7 @@
   document.getElementById('addD2Set').addEventListener('click', () => addSet('dset2'));
   document.getElementById('addD3Set').addEventListener('click', () => addSet('dset3'));
   document.getElementById('addChairSet').addEventListener('click', () => addSet('chair'));
+  document.getElementById('addRampSet').addEventListener('click', () => addSet('rampclip'));
 
   function removePart(p){
     parts.forEach(x => { if (x.joined === p) x.joined = null; });
@@ -5211,6 +5406,12 @@
     dragAxis = null;
     dragRotateState = null;
     ringDrag = null;
+    rampClickEat = false;
+    if (!playing && !panning && e.button === 0 && selected && rampHits.length) {   // 클립에 끼운 직선길의 ▲▼◀▶ 누르기
+      raycaster.setFromCamera(ndcFromEvent(e), camera);
+      const rh = raycaster.intersectObjects(rampHits, false)[0];
+      if (rh) { rampAct(rh.object.userData.rampAct); rampClickEat = true; return; }
+    }
     if (!playing && !panning && e.button === 0 && selected && !selected.isMarker && axisRings.length && axisMode === 'rotate') {
       raycaster.setFromCamera(ndcFromEvent(e), camera);
       const hit = raycaster.intersectObjects(axisRings, false)[0];
@@ -5305,7 +5506,8 @@
         pointerDown = false;
         return;
       }
-      if (pointerDown && !moved && !draggingPart && e.button !== 1 && e.button !== 2) handleSelectClick(e);
+      if (pointerDown && !moved && !draggingPart && !rampClickEat && e.button !== 1 && e.button !== 2) handleSelectClick(e);
+      rampClickEat = false;
       if (pointerDown && !moved && e.button === 2) placeMarbleAt(e); // 오른쪽 클릭(끌지 않았을 때): 그 자리에 구슬을 놓거나 옮긴다
       pointerDown = false;
       draggingPart = false;
@@ -5314,6 +5516,24 @@
       ringDrag = null;
     }
   });
+  // 조립도 "구슬놓기": 직선길(클립에 끼운 것)의 지금 기울기·위치에서 높은 쪽 끝 자리를 계산해 구슬을 놓는다
+  window.__ivsPlaceMarbleOnRamp = function(){
+    const ramp = parts.find(p => isStraightType(p.type) && p.joined) || parts.find(p => isStraightType(p.type));
+    if (!ramp) return false;
+    const q = new THREE.Quaternion(ramp.body.quaternion.x, ramp.body.quaternion.y, ramp.body.quaternion.z, ramp.body.quaternion.w);
+    const ex = new THREE.Vector3(1, 0, 0).applyQuaternion(q), ny = new THREE.Vector3(0, 1, 0).applyQuaternion(q), nz = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
+    const half = defOf(ramp).w / 2 - 4.2, sgn = ex.y >= 0 ? 1 : -1;   // 높은 쪽 끝에서 4.2mm 안쪽
+    const P = ramp.body.position, pos = new THREE.Vector3(P.x, P.y, P.z).addScaledVector(ex, sgn * half).addScaledVector(ny, 2.4).addScaledVector(nz, -2.91);
+    const existing = parts.find(x => x.type === 'marble');
+    if (existing) existing.body.position.set(pos.x, pos.y, pos.z);
+    else {
+      bulkRestoring = true;
+      try { addPart('marble', { x: pos.x, y: pos.y, z: pos.z, mount: 'floor' }); } finally { bulkRestoring = false; }
+      refreshRobotPalette();
+      refreshPartList();   // "사용 부품" 숫자·목록에 구슬을 넣는다
+    }
+    return true;
+  };
   function placeMarbleAt(e){
     if (playing) return;
     if (SUBJECT !== 'goldberg') return; // 구슬 굴리기는 골드버그 전용 — 로봇·항공에는 없다
@@ -5621,6 +5841,7 @@
       selectionOutline.quaternion.copy(selected.body.quaternion);
     }
     if (axisGizmo && selected) axisGizmo.position.copy(selected.body.position);
+    if (rampGizmo && selected) rampGizmo.position.copy(selected.body.position);
     if (selected && !selected.isMarker && !selectedControls.hidden && activeAxis && axisMode === 'move') refreshAxisPanel();
     balls.forEach(b => {
       b.mesh.position.copy(b.body.position);
@@ -5649,12 +5870,13 @@
   // 불러와서, 있으면 design-robot-categories.js의 기본값을 덮어쓴다(없으면 기본값 그대로 둔다).
   // 카테고리와 부품은 서로 기다릴 필요가 없어 동시에 받고, 둘 다 끝난 뒤 한 번 더 화면을 맞춘다.
   async function loadRobotData(){
-    if (SUBJECT === 'goldberg') return loadGoldbergModels();
+    if (SUBJECT === 'goldberg' && !ASM_VIEW) return loadGoldbergModels();
     await Promise.all([loadRobotCategoriesFromDb(), loadRobotPartsFromDb()]);
     refreshRobotPalette();
+    if (SUBJECT === 'goldberg') await loadGoldbergModels();   // 골드버그 조립도 화면도 장면의 부품을 부품 관리의 실제 3D 모델로 바꾼다(사용자 지시 2026-12-03 "부품이 왜 3D가 아니야")
   }
   async function loadRobotCategoriesFromDb(){
-    if (SUBJECT !== 'robot' || !accessToken) return;
+    if (!ROBOT_LIKE || !accessToken) return;
     try {
       // 저장본이 있고 행 버전이 같으면 본문을 받지 않는다
       const C = window.IVS_CACHE, sv = await fetchRowVersions('ivs_robot_categories'), hit = C ? await C.get('robot-categories:v1') : null;
@@ -5669,7 +5891,7 @@
         if (C && sv) C.set('robot-categories:v1', { rows, vers: sv, savedAt: Date.now() });
       }
       const categories = (rows || [])
-        .filter(r => ((r.data && r.data.subject) || 'robot') === 'robot')   // 골드버그 브랜드(콜로지칼)는 로봇 분류 목록에 넣지 않는다
+        .filter(r => ((r.data && r.data.subject) || 'robot') === CAT_SUBJECT)   // 골드버그 브랜드(콜로지칼)는 로봇 분류 목록에 넣지 않는다
         .map(r => ({ id: r.id, name: r.data && r.data.name, volumes: r.data && r.data.volumes }))
         .filter(c => c.name && Number.isInteger(c.volumes) && c.volumes > 0)
         .filter(c => c.name !== '공개수업');   // 공개수업 자료는 조립도가 없다 — 조립도 분류 목록에서 뺀다(사용자 2026-11-25)
@@ -5717,6 +5939,7 @@
         quat: [p.body.quaternion.x, p.body.quaternion.y, p.body.quaternion.z, p.body.quaternion.w].map(round5)
       };
       if (p.joined) o.join = parts.indexOf(p.joined);
+      if (p.joined && p.joinSlide) o.slide = round3(p.joinSlide);
       if (p.set) o.set = [p.set.id, p.set.label];
       if (p.type === 'pin') o.len = p.len;
       if (p.isGoal) o.goal = true;
@@ -5748,7 +5971,12 @@
       made[i] = p;
     });
     (list || []).forEach((d, i) => {
-      if (made[i] && Number.isInteger(d.join) && made[d.join] && made[d.join].type === 'clip') made[i].joined = made[d.join];
+      if (made[i] && Number.isInteger(d.join) && made[d.join] && made[d.join].type === 'clip') {
+        made[i].joined = made[d.join]; if (d.slide) made[i].joinSlide = d.slide;
+        // 끼운 직선길은 매 프레임 클립 자세를 따라가므로, 직선길의 기울기를 클립이 갖게 한다(클립이 안 기울어 있으면 길이 수평으로 펴진다)
+        const sq = made[i].body.quaternion, cq = new THREE.Quaternion(sq.x, sq.y, sq.z, sq.w).multiply(RAMP_TO_CLIP);
+        made[d.join].body.quaternion.set(cq.x, cq.y, cq.z, cq.w); made[d.join].rot = null;
+      }
     });
     bulkRestoring = false;
     select(null);

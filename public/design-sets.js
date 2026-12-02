@@ -84,5 +84,13 @@ window.IVS_SETS = (function(){
       rot: [sp.rot[0], sp.rot[1], sp.rot[2] + 90]
     }))
   };
+  // 클립에 끼운 직선길 = 클립 하나에 직선길을 끼워 건 모양(벽 위쪽 높이). join: 같은 세트의 몇 번째 부품(클립)에 끼웠는지. 클립을 기울이면 길이 같이 기울고, 길은 클립에 끼운 채 좌우로 밀 수 있다.
+  SETS.rampclip = {
+    label: '클립에 끼운 직선길',
+    parts: [
+      { type: 'clip',     pos: [-110, 248, -224],   rot: [90, 0, 0] },
+      { type: 'straight', pos: [-110, 248, -206.8], rot: [0, 0, -10], join: 0 }
+    ]
+  };
   return SETS;
 })();

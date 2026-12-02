@@ -1569,7 +1569,7 @@
   function paintTopCtx() {
     if (typeof window.__ivsRefreshExitButtons === 'function') window.__ivsRefreshExitButtons(); // 위 왼쪽 나가기 버튼도 조립도를 여닫을 때 바뀐다(조립도 나가기 / 저장하고·저장 안 하고 나가기)
     if (typeof window.__ivsSetTopCtx !== 'function') return;
-    window.__ivsSetTopCtx(lessonCtx ? '로봇 · ' + lessonCtx.cat + ' · ' + lessonCtx.volume + '권 · ' + lessonCtx.session + '차시 · ' + lessonCtx.title : '');   // 예: 로봇 · 큐보 · 3권 · 2차시 · 조향자동차 (사용자 2026-10-26: 로봇·카테고리·권·차시·차시명 전부)
+    window.__ivsSetTopCtx(lessonCtx ? (window.__ivsSubjectLabel || '로봇') + ' · ' + lessonCtx.cat + ' · ' + lessonCtx.volume + '권 · ' + lessonCtx.session + '차시 · ' + lessonCtx.title : '');   // 예: 로봇 · 큐보 · 3권 · 2차시 · 조향자동차 (사용자 2026-10-26: 로봇·카테고리·권·차시·차시명 전부)
   }
   // 재생: 화살표 표시 → 결합 → 다음 단계 화살표 표시 → 결합 … 을 쭉 이어서 보여준다(재생 중에는 초록 점을 숨기고 화살표만).
   // 역재생은 단계를 거꾸로 한 칸씩 넘긴다.
@@ -1653,14 +1653,17 @@
   function syncAllPartsBtn() {
     const box = $('assemblyBox'), btn = $('asmAllParts');
     if (!box || !btn) return;
-    const zero = !!(catAny && catAny.name === '큐보' && lessonSession === 0); // 큐보 0차시(준비, 부품 알아보기)에서만, 학생도 본다
+    const nm = catAny && catAny.name, cubo = nm === '큐보', colo = nm === '콜로지칼';
+    const zero = !!((cubo || colo) && lessonSession === 0); // 큐보·콜로지칼 0차시(준비, 부품 알아보기)에서만, 학생도 본다(콜로지칼 2026-12-02: 부품 전체 리스트·결합원리만)
     btn.hidden = !zero;
+    if (zero) btn.textContent = '🧩 ' + nm + ' 부품 전체 리스트';
     if (!viewing) box.hidden = DESIGN_ONLY || (!lessonFound && !zero);
     const jb = $('asmJoint');
     if (jb) jb.hidden = !zero;
-    document.querySelectorAll('.asm-topic').forEach((b) => { b.hidden = !zero; }); // 리모컨 번호코딩·메인보드 코딩·서보모터 코딩·조립방법 버튼도 0차시에서만(내용은 나중에 lesson-topic.html 에 채운다)
+    const pr = $('asmPractice'); if (pr) { pr.hidden = !(zero && colo); pr.style.display = (zero && colo) ? '' : 'none'; } // 콜로지칼 0차시: 연습 1~8(설계도 세트 8개, 사용자 2026-12-02)
+    document.querySelectorAll('.asm-topic').forEach((b) => { b.hidden = !(zero && cubo); }); // 리모컨 번호코딩·메인보드 코딩·서보모터 코딩·조립방법 버튼도 0차시에서만(내용은 나중에 lesson-topic.html 에 채운다)
     const rb = $('asmRulesBox'); // 📖 큐보 조립 방식도 0차시에서만(사용자 지시 2026-10-20)
-    if (rb) rb.hidden = !zero;
+    if (rb) rb.hidden = !(zero && cubo);
   }
   // 결합원리(사용자 지시 2026-10-20): 스냅핏 결합·프레임+리벳·프레임+블록을 3D 단면으로 보여 주는 학생용 창(joint-principle.html)을 덮개 안에 연다.
   function openOverlay(src, title) { // 학생용 안내 창(덮개 + iframe + 닫기)
@@ -1681,9 +1684,9 @@
     fr.style.cssText = 'flex:1;border:0;border-radius:12px;background:#fff;width:100%;';
     ov.appendChild(bar); ov.appendChild(fr); document.body.appendChild(ov);
   }
-  function openJointPrinciple() { openOverlay('joint-principle.html', '결합원리'); }
+  function openJointPrinciple() { openOverlay(catAny && catAny.name === '콜로지칼' ? 'joint-principle-colo.html' : 'joint-principle.html', '결합원리'); } // 콜로지칼은 자기 부품(돌기·구멍)을 끼워 보는 화면
   setInterval(syncAllPartsBtn, 1500); // 로그인이 늦게 끝나도 버튼이 맞게 나타난다
-  const ALL_PARTS_ORDER = ['15프레임', '17프레임', '19프레임', '25프레임', '27프레임', '29프레임', '35프레임', '37프레임', '39프레임', '59프레임', '115프레임', '215프레임', '315프레임', '515프레임', '713프레임', '90도 프레임', '135도 프레임', '반원프레임', '2단블록', '3단블록', '1열브라켓', '2열브라켓', '리벳', '축', 'T축', '부시', '너트', '8볼트', '12볼트', '서보고정볼트', '작은기어', '큰기어', '육각큰기어', '작은바퀴', '중간바퀴', '데코바퀴', '눈블록', 'DC모터', '서보모터', '서보혼', '둥근서보혼', 'IR센서', 'LED센서', '터치센서', '메인보드', '스프라켓', '캐터필러', '큐보분리기'];
+  const ALL_PARTS_ORDER = ['15프레임', '17프레임', '19프레임', '25프레임', '27프레임', '29프레임', '35프레임', '37프레임', '39프레임', '59프레임', '115프레임', '215프레임', '315프레임', '515프레임', '713프레임', '90도 프레임', '135도 프레임', '반원프레임', '2단블록', '3단블록', '1열브라켓', '2열브라켓', '리벳', '축', 'T축', '부시', '너트', '8볼트', '12볼트', '서보고정볼트', '작은기어', '큰기어', '육각큰기어', '작은바퀴', '중간바퀴', '데코바퀴', '눈블록', 'DC모터', '서보모터', '서보혼', '둥근서보혼', 'IR센서', 'LED센서', '터치센서', '메인보드', '스프라켓', '캐터필러', '큐보분리기', '타공판(12×12)', '타공판(6×12)', '타공판(6×6)', '타공판(3×3)', '기둥(12칸)', '기둥(6칸)', '직선길(12칸)', '직선길(6칸)', 'ㄱ자연결대', '1열브라켓', '2열브라켓', '핀', '클립', '바구니', '구슬', '종이테이프', '나사(20)', '나사(30)', '나사(40)', '너트', '경첩날개'];
   const ALL_PARTS_FLIP = { '육각큰기어': [180, 0, 0] }; // 목록에서 육각이 위로 보이게 뒤집어 놓을 부품(사용자 지시 2026-10-03)
   function buildAllPartsDef() {
     const b = bridge();
@@ -1705,7 +1708,7 @@
     });
     if (!parts.length) return null;
     const cam = { theta: 0, phi: 0.45, focus: [[-HALF, 0, -HALF], [maxX, 0, z + rowD]], axes: [-HALF, 0, -HALF] };
-    return { id: 'cubo-all-parts', category: '큐보', volume: 0, chapter: '큐보 부품 전체 리스트', camera: { theta: 0, phi: 0.45, radius: Math.max(520, (maxX + HALF + z + HALF + rowD) * 0.42), target: [(maxX - HALF) / 2, 0, (z + rowD - HALF) / 2] }, steps: [{ note: '큐보 부품 전체 리스트 (' + parts.length + '종) — 부품을 누르면 이름과 면 번호가 나와요. 🟢 연결점 버튼으로 구멍·돌기를 확인하세요.', parts, cam }] };
+    return { id: 'cubo-all-parts', category: catAny.name, volume: 0, chapter: catAny.name + ' 부품 전체 리스트', camera: { theta: 0, phi: 0.45, radius: Math.max(520, (maxX + HALF + z + HALF + rowD) * 0.42), target: [(maxX - HALF) / 2, 0, (z + rowD - HALF) / 2] }, steps: [{ note: catAny.name + ' 부품 전체 리스트 (' + parts.length + '종) — 부품을 누르면 이름과 면 번호가 나와요. 🟢 연결점 버튼으로 구멍·돌기를 확인하세요.', parts, cam }] };
   }
   async function openAllParts() {
     if (viewing) close();
@@ -1781,6 +1784,7 @@
     $('asmClose').addEventListener('click', close);
     if ($('asmAllParts')) $('asmAllParts').addEventListener('click', openAllParts);
     if ($('asmJoint')) $('asmJoint').addEventListener('click', openJointPrinciple);
+    document.querySelectorAll('.asm-practice-btn').forEach((b) => b.addEventListener('click', () => openOverlay('practice-colo.html#' + b.dataset.n, '조립 연습 ' + b.dataset.n)));
     document.querySelectorAll('.asm-topic').forEach((b) => b.addEventListener('click', () => openOverlay('lesson-topic.html?t=' + encodeURIComponent(b.dataset.asmTopic), b.dataset.asmTopic)));
     const mm2 = $('asmMarkMove2');
     const toggleMark = () => { const on = mm2.dataset.on !== '1'; mm2.dataset.on = on ? '1' : '0'; mm2.style.background = on ? '#f97316' : ''; mm2.style.color = on ? '#fff' : ''; mm2.textContent = on ? '📍 끝내기' : '📍 표시하기'; bridge().markMove(on); notice(on ? '표시 모드를 켰어요. 화면의 부품을 누르면 누른 자리에 주황 표시가 생기고, 다시 누르면 지워져요. 끝나면 [끝내기]를 누르세요.' : '표시 모드를 껐어요. 표시한 곳을 사진으로 남기려면 [수정스샷]을 누르세요.'); };
@@ -1943,6 +1947,7 @@
   });
 
   // 차시 카드에서 카테고리·권·차시를 바꿀 때마다 design.html이 알려준다 — 맞는 조립 데이터가 있을 때만 버튼을 보여준다.
+  window.__ivsAsmBrand = () => (catAny && catAny.name) || '';
   window.__ivsAssembly = {
     onLessonChange(cat, volume, chapterTitle, session) {
       const box = $('assemblyBox');
@@ -1954,6 +1959,7 @@
       window.__asmQtyOverride = (found && found.qtyOverride) || null; // 조립도 쪽 부품 개수가 책과 다를 때 {부품 이름: 개수}(design.html 의 필요 부품·사용 부품이 이 개수를 기준으로 하고 책 개수는 괄호로만 알린다)
       catId = found ? cat.id : null;
       catAny = cat;
+      if (typeof window.__ivsRenderRuleBar === 'function') window.__ivsRenderRuleBar(); // 하단 규칙 바 칩은 브랜드마다 다르다
       lessonSession = Number(session);
       lessonFound = !!found;
       lessonCtx = DESIGN_ONLY ? null : { cat: cat.name, volume: Number(volume), session: Number(session), title };   // 조립도가 없는 차시(0차시 등)도 라벨은 보여 준다

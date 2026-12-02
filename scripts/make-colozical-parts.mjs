@@ -8,6 +8,9 @@ import fs from 'node:fs'
 import Module from 'manifold-3d'
 import { makeKit, trianglesToStl } from '../app/lib/cubo-mesh-kit.js'
 import { checkMesh, conformTJunctions } from '../app/lib/cubo-mesh-repair.js'
+import { arcGeometry } from '../app/lib/cubo-arc-frame-mesh.js'
+import { addCounterbores } from '../app/lib/colozical-counterbore.js'
+const wasm = await Module(); wasm.setup()
 
 const R = 5, SEG = 20
 
@@ -170,29 +173,52 @@ function tape() {
   return { kit, color: '#E4D9B8', size: `${X * 2}×${H}×${Z * 2}mm`, box: [X * 2, H, Z * 2], holes: [], pegs: [] }
 }
 
-// 경첩(사용자 2026-12-02 '경첩 모양으로, 붙어 있는'): 한 덩어리 — 양쪽 날개(40×10×40, 구멍 2×2 지름 10·간격 20)가 가운데 마디(지름 16, 폭 40)로 붙어 있고, 마디에 접는 축 구멍(지름 10)과 마디 경계 홈이 있다.
-// 축은 가운데, 두 날개의 가까운 구멍 간격 40 = 타공판 간격의 배수. 길이 100. 바닥 y=0.
-const wasm = await Module(); wasm.setup()
-function hingeFull() {
-  const M = wasm.Manifold, L = 40, T = 10, W = 40, JR = 8, AX = 50, N = 32
-  const topA = Math.PI - Math.asin((T - JR) / JR), side = [[L, 0]]
-  for (let a = -Math.PI / 2; a < topA - 1e-6; a += 2 * Math.PI / N) side.push([AX + JR * Math.cos(a), JR + JR * Math.sin(a)])
-  side.push([AX + JR * Math.cos(topA), T], [L, T])
-  const lugA = new wasm.CrossSection([side]).extrude(W).translate([0, 0, -W / 2])   // 가운데 마디 전체(폭 40)
-  const wing = M.cube([L, T, W], false).translate([0, 0, -W / 2])
+// 경첩 날개(사용자 2026-12-02 '실제 부품으로 만들 수 있어야 해', '완전히 접혀야 해', '15도마다 걸리게'): 날개 2개(같은 모양, 하나를 180° 돌려 끼움) + 핀(길이 40) 1개로 된 진짜 경첩.
+// 날개 = 판 위에 얹는 납작 판(50×10×40, 구멍 2×2 지름 10) + 마디 2개(지름 16, 폭 10 칸 4개 중 1·3번째). 두 날개의 마디가 엇갈려 맞물리고, 마디 구멍(지름 10.4)에 핀을 꽂아 축으로 쓴다.
+// 접는 축은 날개 윗면 높이(바닥에서 10): 날개를 판 위에 올려 접으면 두 날개 윗면이 맞닿으면서 판 두 장이 평행하게 완전히 접힌다. 가까운 구멍은 축에서 15, 구멍 간격 20(타공판 두 장을 딱 붙이면 가장자리에서 구멍까지 15).
+// 출력용 여유: 마디 사이 0.9mm 띄우고(톱니 높이 0.6 + 여유 0.3), 날개 판은 반대 날개 마디에서 0.6mm 떨어뜨린다. 마주 보는 마디 면에 15° 간격 톱니(높이 0.6)를 새겨 딸깍 걸린다(같은 모양 날개를 돌려 끼워도 톱니가 서로 맞물리도록 한 면은 위상이 반대).
+function hingeLeaf() {
+  const M = wasm.Manifold, T = 10, W = 40, KR = 8, AXY = T, G0 = 0.9, TA = 0.6, CL = 0.6, SHIFT = 21   // SHIFT = 모델 가운데 맞추기(x -50~8 → 가운데 -21)
+  const slots = [[-20, -10 - G0 / 2], [G0 / 2, 10 - G0 / 2]]   // 이 날개의 마디 z 구간
+  const parts = [M.cube([50 - (KR + CL), T, W], false).translate([-50, 0, -W / 2])]
+  for (const [z0, z1] of slots) parts.push(M.cube([KR + CL + 0.5, T, z1 - z0], false).translate([-(KR + CL) - 0.5, 0, z0]), M.cylinder(z1 - z0, KR, KR, 48, false).rotate([0, 0, 3.75]).translate([0, AXY, z0]))
+  // 톱니: 마주 보는 면(안쪽 면 3곳)마다 15°마다 높이 TA 삼각 톱니. 각도 θ = 축 둘레(+x 에서 시작), 꼭대기 3.75°+15k — 180° 돌린 짝은 꼭대기 11.25°+15k 가 되어 서로 맞물림
+  const faces = [[-10 - G0 / 2, 1], [G0 / 2, -1], [10 - G0 / 2, 1]], R1 = 6.2, R2 = 7.8, pt = (r, th, z) => [r * Math.cos(th * Math.PI / 180), AXY + r * Math.sin(th * Math.PI / 180), z]
+  for (const [zf, d] of faces) for (let k = 0; k < 24; k++) {
+    const b0 = -3.75 + 15 * k, b1 = b0 + 15, c = b0 + 7.5, pts = []
+    for (const r of [R1, R2]) pts.push(pt(r, b0, zf - d * 0.2), pt(r, b0, zf), pt(r, b1, zf - d * 0.2), pt(r, b1, zf), pt(r, c, zf - d * 0.2), pt(r, c, zf + d * TA))
+    parts.push(M.hull(pts))
+  }
   const down = (x, z) => M.cylinder(T + 2, R, R, SEG, true).rotate([90, 0, 0]).translate([x, T / 2, z])
-  const at = [[10, -10], [10, 10], [30, -10], [30, 10]]
-  let body = M.union([wing, lugA, wing.translate([2 * AX - L, 0, 0]), lugA.mirror([1, 0, 0]).translate([2 * AX, 0, 0])])
-  for (const [x, z] of at) body = body.subtract(down(x, z)).subtract(down(2 * AX - x, z))
-  body = body.subtract(M.cylinder(W + 2, R, R, SEG, true).translate([AX, JR, 0]))
-  for (const z of [-10, 10]) body = body.subtract(M.cylinder(0.4, JR + 0.6, JR + 0.6, 48, true).subtract(M.cylinder(0.4, JR - 0.4, JR - 0.4, 48, true)).translate([AX, JR, z]))   // 마디 경계 홈
-  body = body.translate([-AX, 0, 0])
-  const mesh = body.getMesh(), tris = new Float32Array(mesh.triVerts.length * 3)
-  for (let i = 0; i < mesh.triVerts.length; i++) for (let k = 0; k < 3; k++) tris[i * 3 + k] = mesh.vertProperties[mesh.triVerts[i] * mesh.numProp + k]
-  const holes = []
-  for (const sx of [-1, 1]) for (const [x, z] of at) holes.push({ id: 'h' + (holes.length + 1), pos: [sx * (AX - x), 0, z], dir: [0, -1, 0], r: R, len: T, through: true })
-  holes.push({ id: 'h9', pos: [0, JR, -W / 2], dir: [0, 0, 1], r: R, len: W, through: true })
-  return { kit: { result: () => tris }, color: '#7C8699', edgeAngle: 17, size: `${2 * AX}×${JR * 2}×${W}mm, 양쪽 날개 구멍 2×2(지름 10mm, 간격 20mm), 가운데 마디에 접는 축 구멍 지름 10mm`, box: [2 * AX, JR * 2, W], holes, pegs: [] }
+  const at = [[-15, -10], [-15, 10], [-35, -10], [-35, 10]]
+  let body = M.union(parts)
+  for (const [x, z] of at) body = body.subtract(down(x, z))
+  body = body.subtract(M.cylinder(W + 2, 5.2, 5.2, 32, true).translate([0, AXY, 0])).translate([SHIFT, 0, 0])   // 핀이 지나는 마디 구멍(지름 10.4)
+  const holes = at.map(([x, z], i) => ({ id: 'h' + (i + 1), pos: [x + SHIFT, 0, z], dir: [0, -1, 0], r: R, len: T, through: true }))
+  holes.push({ id: 'h5', pos: [SHIFT, AXY, -W / 2], dir: [0, 0, -1], r: 5.2, len: W, through: true })
+  return { kit: { result: () => toTris(body) }, color: '#7C8699', edgeAngle: 17, size: `58×18×40mm, 날개 판 50×10×40(구멍 2×2 지름 10), 마디 2개(지름 16, 핀 구멍 10.4) — 같은 모양 2개를 마디가 엇갈리게 맞물려 핀(40)으로 잇는다. 마주 보는 면에 15° 톱니`, box: [58, AXY + KR, W], holes, pegs: [] }
+}
+
+// 나사·너트(사용자 2026-12-02 '결합할 수 있는 나사', 콜로지칼 두께 1cm): 구멍 양쪽 끝의 지름 12·깊이 2 홈에 나사 머리와 너트가 쏙 들어간다.
+// 나사(N장용): 전체 길이 N×10 — 머리(지름 11.8·높이 2, 윗면 십자 홈)가 위쪽 홈에, 몸통(지름 9)이 판 N장을 지나 아래 끝이 맨 아래 면과 같은 높이. 너트: 동그란 모양(큐보처럼, 바깥 지름 11.8·높이 2) + 지름 9 구멍. 바닥 y=0.
+const toTris = (body) => { const mesh = body.getMesh(), tris = new Float32Array(mesh.triVerts.length * 3); for (let i = 0; i < mesh.triVerts.length; i++) for (let k = 0; k < 3; k++) tris[i * 3 + k] = mesh.vertProperties[mesh.triVerts[i] * mesh.numProp + k]; return tris }
+const SCREW_R = 4.5, CAP_R = 5.9, CAP_H = 2, CORE_R = 3.8, CREST_R = 4.7, PITCH = 3, NUT_HOLE_R = 4.8   // 나사산: 속 지름 7.6, 산 끝 지름 9.4(구멍 지름 10 보다 작게), 피치 3, 오른나사(위로 갈수록 반시계로 비틀림 = 시계로 돌리면 들어감)
+function screw(n) {
+  const M = wasm.Manifold, L = n * 10
+  const prof = wasm.CrossSection.circle(CORE_R, 24).add(wasm.CrossSection.circle(CREST_R - CORE_R + 0.9, 12).translate([CORE_R - 0.9, 0]))   // 속 원 + 한쪽으로 튀어나온 산
+  const SL = L - CAP_H + 0.01, turns = SL / PITCH
+  const shaft = prof.extrude(SL, Math.ceil(turns * 24), turns * 360, [1, 1])
+  let body = M.union([shaft, M.cylinder(CAP_H, CAP_R, CAP_R, 24, false).translate([0, 0, L - CAP_H])])
+  body = body.subtract(M.cube([8, 1.5, 2], true).translate([0, 0, L - 0.5])).subtract(M.cube([1.5, 8, 2], true).translate([0, 0, L - 0.5]))   // 십자 홈(깊이 1)
+  body = body.rotate([-90, 0, 0])
+  const pegs = [{ id: 'p1', pos: [0, L, 0], dir: [0, -1, 0], r: SCREW_R, len: L }]
+  return { kit: { result: () => toTris(body) }, color: '#B0B5BD', edgeAngle: 17, size: '길이 ' + L + 'mm(판 ' + n + '장용), 머리 지름 12·높이 2, 몸통 지름 9(나사산 끝 9.4, 피치 3, 오른나사)', box: [CAP_R * 2, L, CAP_R * 2], holes: [], pegs }
+}
+function nut() {
+  const M = wasm.Manifold
+  const body = M.cylinder(CAP_H, CAP_R, CAP_R, 24, false).subtract(M.cylinder(CAP_H + 2, NUT_HOLE_R, NUT_HOLE_R, 24, true).translate([0, 0, CAP_H / 2])).rotate([-90, 0, 0])
+  const holes = [{ id: 'h1', pos: [0, 0, 0], dir: [0, -1, 0], r: NUT_HOLE_R, len: CAP_H, through: true }]
+  return { kit: { result: () => toTris(body) }, noCb: true, color: '#B0B5BD', edgeAngle: 17, size: '동그란 너트 바깥 지름 12·높이 2, 구멍 지름 9.6(나사산이 지나가게)', box: [CAP_R * 2, CAP_H, CAP_R * 2], holes, pegs: [] }
 }
 
 // 1열·2열 브라켓(사용자 2026-12-02): 큐보 ㄴ자 브라켓을 콜로지칼 규격으로 — 큐보 치수를 2배(두께 5→10, 폭 10→20, 구멍 간격 10→20, 구멍 지름 10). 폭 방향 구멍 열 수 = cols.
@@ -234,6 +260,30 @@ function bracketL(cols, tall, hy) {
 }
 
 const write = process.argv.includes('--write')
+// 135도 프레임·반원프레임(사용자 2026-12-02 '큐보에 있는 135도 프레임과 원형프레임도 콜로지칼 규격에 맞게'): 큐보 규격(app/lib/cubo-bent-frame-mesh.js·cubo-arc-frame-mesh.js, 구멍 간격 10·폭 10·두께 5)을 정확히 2배 = 콜로지칼 기둥과 같은 구멍 간격 20·폭 20·두께 10·구멍 지름 10(양쪽 지름 12·깊이 2 홈).
+// 구멍 수·모양은 큐보 그대로: 135도 = 곧은 팔 구멍 6개 + 꺾인 팔 구멍 4개(모서리 구멍 C 는 공유, 합 9개, 꺾임 45° = 안쪽각 135°), 반원 = 호 위 9개(이웃 현 20, 양 끝 구멍 120 떨어짐). 평면 윤곽을 만들어 위로 두께 10 뽑는다(구멍은 모두 아래 방향).
+function planFrame(cs, holesXY, color, size) {   // cs: 평면(X, Y) 단면, holesXY: [[X, Y]] — 평면 (X, Y) → 부품 (x, y 두께, z = -Y), 가운데 맞추기
+  const T = 10, b = cs.bounds(), cx = (b.min[0] + b.max[0]) / 2, cy = (b.min[1] + b.max[1]) / 2
+  let c = cs
+  for (const [X, Y] of holesXY) c = c.subtract(wasm.CrossSection.circle(R, SEG).translate([X, Y]))
+  const body = c.translate([-cx, -cy]).extrude(T).rotate([-90, 0, 0])
+  const holes = holesXY.map(([X, Y], i) => ({ id: 'h' + (i + 1), pos: [X - cx, 0, -(Y - cy)], dir: [0, -1, 0], r: R, len: T, through: true }))
+  return { kit: { result: () => toTris(body) }, raw: true, color, edgeAngle: 17, size, box: [b.max[0] - b.min[0], T, b.max[1] - b.min[1]], holes, pegs: [] }
+}
+function bent135() {
+  const P = 20, W = 10, MG = 10, th = Math.PI / 4, c = Math.cos(th), s = Math.sin(th), jx = W * (1 - c) / s   // 곧은 팔 끝 = (6-1)·20+10 = 110
+  const XE = 5 * P + MG, LS = 3 * P + MG, CS = wasm.CrossSection
+  const A = CS.square([XE + jx, 2 * W]).translate([-jx, -W])
+  const B = CS.square([LS + jx, 2 * W]).translate([-jx, -W]).rotate(180 - 45)   // 꺾인 팔을 뒤로 jx 연장 — 바깥 모서리 쐐기 틈 메움(큐보 윤곽 J2 와 같음)
+  const holesXY = [...Array(6)].map((_, k) => [k * P, 0]).concat([...Array(3)].map((_, k) => [-(k + 1) * P * c, (k + 1) * P * s]))
+  return planFrame(A.add(B), holesXY, '#8C8F96', '곧은 팔 구멍 6개 + 꺾인 팔 구멍 4개(모서리 구멍 공유, 합 9개), 구멍 간격 20, 폭 20, 두께 10, 꺾임 45°(안쪽각 135°), 구멍 지름 10')
+}
+function arcFrame() {
+  const g = arcGeometry(), sc = 2, pts = g.outer.map(([x, z]) => [x * sc, -z * sc]).reverse()
+  return planFrame(new wasm.CrossSection([pts]), g.holes.map(([x, z]) => [x * sc, -z * sc]), '#8C8F96', '호 위 구멍 9개(이웃 구멍 간격 20, 양 끝 구멍 120 떨어짐), 호 띠 폭 20, 두께 10, 양 끝 아래로 곧은 발 10, 구멍 지름 10')
+}
+// 연결점 pos 는 길이의 가운데(큐보 규칙 5_부품사전 K3: 구멍·돌기 pos = 길이 가운데 → 두께의 중간에 표시, 사용자 2026-12-02). 모델에서는 돌기=뿌리, 구멍=입구 기준으로 만들고 등록할 때 옮긴다.
+const centerConn = (pegs, holes) => ({ posMode: 'center', pegs: pegs.map((p) => ({ ...p, pos: p.pos.map((v, i) => +(v + p.dir[i] * p.len / 2).toFixed(4)) })), holes: holes.map((h) => ({ ...h, pos: h.pos.map((v, i) => +(v - h.dir[i] * h.len / 2).toFixed(4)) })) })
 const [outDir, ...only] = process.argv.slice(2).filter((a) => a !== '--write')
 if (!outDir) { console.error('사용: node scripts/make-colozical-parts.mjs <저장 폴더> [부품 이름 …] [--write]'); process.exit(1) }
 fs.mkdirSync(outDir, { recursive: true })
@@ -246,9 +296,9 @@ if (write) {
   if (cats.length !== 1) throw new Error(`콜로지칼 카테고리 ${cats.length}개 (1개여야 함)`)
   categoryId = cats[0].id
 }
-for (const [name, make] of [['기둥(12칸)', () => pillar(12)], ['기둥(6칸)', () => pillar(6)], ['핀', pin], ['ㄱ자연결대', bracket], ['직선길(12칸)', () => straight(12)], ['직선길(6칸)', () => straight(6)], ['클립', clip], ['바구니', basket], ['구슬', marble], ['종이테이프', tape], ['경첩', hingeFull], ['1열브라켓', () => bracketL(1, 60, [30, 50])], ['2열브라켓', () => bracketL(2, 50, [20, 40])]]) {
+for (const [name, make] of [['기둥(12칸)', () => pillar(12)], ['기둥(6칸)', () => pillar(6)], ['핀', pin], ['ㄱ자연결대', bracket], ['직선길(12칸)', () => straight(12)], ['직선길(6칸)', () => straight(6)], ['클립', clip], ['바구니', basket], ['구슬', marble], ['종이테이프', tape], ['경첩날개', hingeLeaf], ['135도 프레임', bent135], ['반원프레임', arcFrame], ['1열브라켓', () => bracketL(1, 60, [30, 50])], ['2열브라켓', () => bracketL(2, 50, [20, 40])], ['나사(20)', () => screw(2)], ['나사(30)', () => screw(3)], ['나사(40)', () => screw(4)], ['너트', nut]]) {
   if (only.length && !only.includes(name)) continue
-  const m = make(), t = conformTJunctions(m.kit.result()), r = checkMesh(t)
+  const m = make(), t0 = (name==="경첩날개" || m.raw) ? m.kit.result() : conformTJunctions(m.kit.result()), t = m.holes.length && !m.noCb ? await addCounterbores(t0, m.holes) : t0, r = checkMesh(t)   // 구멍 양쪽 끝 지름 12·깊이 2 홈
   const stl = Buffer.from(trianglesToStl(t))
   { const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (let i = 0; i < t.length; i += 3) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], t[i + a]); mx[a] = Math.max(mx[a], t[i + a]) } console.log('  실제 상자(모델 x·y·z):', mx.map((v, a) => (v - mn[a]).toFixed(1)).join('×'), '범위 x', mn[0].toFixed(1), mx[0].toFixed(1), 'y', mn[1].toFixed(1), mx[1].toFixed(1), 'z', mn[2].toFixed(1), mx[2].toFixed(1)) }
   fs.writeFileSync(`${outDir}/${name}.stl`, stl)
@@ -256,7 +306,7 @@ for (const [name, make] of [['기둥(12칸)', () => pillar(12)], ['기둥(6칸)'
   if (!write) continue
   if (r.open || r.same || !(r.volume > 0)) throw new Error(name + ': 규격 검사 실패 — 등록하지 않는다')
   const rows = await (await api(`ivs_part_catalog?data->>name=eq.${encodeURIComponent(name)}&data->>subject=eq.goldberg&select=*`)).json()
-  if (rows.length === 0 && /^(경첩|[12]열브라켓)/.test(name)) { // 새 부품은 빈 행을 먼저 만든다
+  if (rows.length === 0 && /^(경첩날개|135도 프레임|반원프레임|[12]열브라켓|나사|너트)/.test(name)) { // 새 부품은 빈 행을 먼저 만든다
     rows.push(...await (await api('ivs_part_catalog', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ data: { name, icon: '', subject: 'goldberg', category: categoryId, volumes: [], primary_image: 'front', createdAt: Date.now() } }) })).json())
   }
   if (rows.length !== 1) throw new Error(`${name}: 행 ${rows.length}개 (1개여야 함)`)
@@ -265,7 +315,7 @@ for (const [name, make] of [['기둥(12칸)', () => pillar(12)], ['기둥(6칸)'
   fs.writeFileSync(new URL(`./DB백업/콜로지칼_${name}_${Date.now()}.json`, import.meta.url), JSON.stringify(row))
   const data = { ...row.data, category: categoryId, size: m.size,
     spec: { ...(row.data.spec || {}), boreRadius: R, shapes: [{ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: m.color, fileName: name + '.stl', brightness: 100, ...(m.edgeAngle ? { edgeAngle: m.edgeAngle } : {}), fileDataUrl: 'data:application/octet-stream;base64,' + stl.toString('base64') }] },
-    connectors: { note: '콜로지칼 ' + name, size: m.box, pegs: m.pegs, holes: m.holes, confidence: 'auto' }, thumbnail3d: null }
+    connectors: { note: '콜로지칼 ' + name, size: m.box, ...centerConn(m.pegs, m.holes), confidence: 'auto' }, thumbnail3d: null }
   const res = await api(`ivs_part_catalog?id=eq.${row.id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ data }) })
   console.log('  →', row.id, res.status, '등록됨')
 }

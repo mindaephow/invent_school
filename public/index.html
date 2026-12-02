@@ -3392,6 +3392,9 @@
   // 브라켓끼리 모아져있어야지~~ 프레임은 프레임끼리". datalist는 <optgroup> 헤더를 못 보여주지만, 같은
   // 갈래끼리 목록에서 이어서 나오게는 할 수 있다.
   const PART_PICKER_GROUPS = [
+    { title: '타공판', test: (n) => n.includes('타공판') },
+    { title: '기둥', test: (n) => n.includes('기둥') },
+    { title: '길', test: (n) => /길(\(|$)/.test(n) },
     { title: '프레임', test: (n) => n.includes('프레임') },
     { title: '브라켓', test: (n) => n.includes('브라켓') },
     { title: '블록', test: (n) => n.includes('블록') },
@@ -3400,8 +3403,12 @@
     { title: '축', test: (n) => n.includes('축') },
     { title: '모터·서보', test: (n) => n.includes('모터') || n.includes('서보') },
     { title: '센서', test: (n) => n.includes('센서') },
-    { title: '볼트·너트·부속', test: (n) => n.includes('볼트') || n.includes('너트') || n.includes('리벳') || n.includes('부시') },
+    { title: '볼트·너트·부속', test: (n) => n.includes('볼트') || n.includes('너트') || n.includes('나사') || n.includes('리벳') || n.includes('부시') },
+    { title: '연결 부품', test: (n) => n.includes('연결대') || n === '클립' || n === '핀' || n.includes('경첩') },
+    { title: '기타 장치', test: (n) => n.includes('구슬') || n.includes('바구니') || n.includes('종이테이프') },
   ];
+  // 타공판·기둥·길은 크기(괄호 안 숫자 곱)가 작은 것부터
+  function sizeKey(name){ const m = String(name || '').match(/\(([^)]*)\)/); return m ? (m[1].match(/\d+/g) || []).reduce((a, b) => a * Number(b), 1) : 0; }
   function partGroupIndex(name){
     const n = name || '';
     const idx = PART_PICKER_GROUPS.findIndex((g) => g.test(n));
@@ -3411,6 +3418,7 @@
     return list.slice().sort((a, b) => {
       const ga = partGroupIndex(a.name), gb = partGroupIndex(b.name);
       if (ga !== gb) return ga - gb;
+      if (ga < 3 && sizeKey(a.name) !== sizeKey(b.name)) return sizeKey(a.name) - sizeKey(b.name);
       const ka = partSortKey(a.name), kb = partSortKey(b.name);
       if (ka[0] !== kb[0]) return ka[0] - kb[0];
       if (ka[0] === 0) return ka[1] - kb[1];
@@ -3581,6 +3589,12 @@
         <button type="button" class="ghost" data-chapter-up="1" ${i === 0 ? 'disabled' : ''}>▲</button>
         <button type="button" class="ghost" data-chapter-down="1" ${i === tb.chapters.length - 1 ? 'disabled' : ''}>▼</button>
         <button type="button" class="ghost${confirmingDeleteChapterId === c.id ? ' danger-armed' : ''}" data-chapter-delete="1">${deleteLabel}</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px; padding-left:34px;">
+        <span class="item-sub" style="flex:none;" title="이 차시에서 배우는 과학 원리">원리</span>
+        <input type="text" value="${escapeHtml(c.principle || '')}" data-chapter-principle="1" style="flex:0 0 150px; font-size:12px;" placeholder="예: 중력">
+        <span class="item-sub" style="flex:none;">설명</span>
+        <input type="text" value="${escapeHtml(c.desc || '')}" data-chapter-desc="1" style="flex:1; font-size:12px;" placeholder="원리를 쉽게 설명 (학생에게 보여 줄 글)">
       </div>
       <div ${expanded ? '' : 'hidden'}>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; margin-bottom:6px;">
@@ -3943,6 +3957,16 @@
   });
   // 제목 입력은 포커스를 잃을 때(blur) 저장 — 글자 하나 칠 때마다 서버에 저장하지 않는다.
   document.getElementById('textbookChaptersList').addEventListener('change', (e) => {
+    const metaInput = e.target.closest('[data-chapter-principle],[data-chapter-desc]');
+    if (metaInput) {
+      const tb = currentTextbook();
+      if (!tb) return;
+      const row = metaInput.closest('[data-chapter-id]');
+      const key = metaInput.dataset.chapterPrinciple ? 'principle' : 'desc';
+      const arr = tb.chapters.map((c) => c.id === row.dataset.chapterId ? Object.assign({}, c, { [key]: metaInput.value.trim() }) : c);
+      saveChapters(tb, arr);
+      return;
+    }
     const titleInput = e.target.closest('[data-chapter-title]');
     if (titleInput) {
       const tb = currentTextbook();
