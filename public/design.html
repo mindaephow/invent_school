@@ -991,6 +991,7 @@
 <script src="design-assembly.js"></script>
 <script src="design-collision.js"></script>
 <script src="design-robot-categories.js"></script>
+<script src="eq-part-groups.js"></script>
 <script src="design-notes.js" defer></script>
 <!-- 태블릿 오른쪽 스크롤바(사용자 2026-12-01): 터치 기기의 기본 스크롤바는 숨고 끌 수 없어, 3D 화면이 손가락 스크롤을 가져가면 위로 못 올라갔다 -->
 <style>
@@ -1808,7 +1809,8 @@
     const items = dr ? rawItems : cumulativePartsAtVolume(rawItems, volume);
     const groups = new Map();
     items.forEach(p => {
-      const title = robotPartGroupTitle(p.name);
+      const eq = window.ivsEqGroup(p);
+      const title = eq ? eq.title : robotPartGroupTitle(p.name);
       if (!groups.has(title)) groups.set(title, []);
       groups.get(title).push(p);
     });
@@ -1817,7 +1819,9 @@
       return ka[0] - kb[0] || ka[1] - kb[1];
     });
     ['타공판', '기둥', '길'].forEach(t => { if (groups.has(t)) groups.get(t).sort((a, b) => sizeKey(a.name) - sizeKey(b.name)); });
-    const order = ROBOT_PART_GROUPS.map(g => g.title).concat('기타').filter(t => groups.has(t));
+    const isEq = !!window.ivsEqGroup(items[0]);
+    if (isEq) groups.forEach(list => list.sort(window.ivsEqCompare));
+    const order = (isEq ? window.IVS_EQ_GROUP_TITLES : ROBOT_PART_GROUPS.map(g => g.title).concat('기타')).filter(t => groups.has(t));
     const cardHtml = p => {
       const robotType = registerRobotPartDef(p);
       // 콜로지칼은 이름이 같은 설계 화면 부품으로 놓는다 — 그래야 구멍 끼우기·클립 결합·겹침 검사가 된다(사용자 2026-12-04)

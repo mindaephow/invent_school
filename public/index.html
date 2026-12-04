@@ -5,6 +5,7 @@
 <script src="/vendor/qrcode-generator.js"></script>
 <script src="db-shim.js"></script>
 <script src="local-cache.js"></script>
+<script src="eq-part-groups.js"></script>
 <style>
   :root{
     --bg:#F3F5F9;
@@ -3424,6 +3425,8 @@
   }
   function sortPartsForPicker(list){
     return list.slice().sort((a, b) => {
+      const ea = window.ivsEqGroup(a), eb = window.ivsEqGroup(b);
+      if (ea || eb) return ea && eb ? window.ivsEqCompare(a, b) : (ea ? 1 : -1); // EQ로봇은 EQ 갈래 순
       const ga = partGroupIndex(a.name), gb = partGroupIndex(b.name);
       if (ga !== gb) return ga - gb;
       if (ga < 3 && sizeKey(a.name) !== sizeKey(b.name)) return sizeKey(a.name) - sizeKey(b.name);
@@ -3623,15 +3626,16 @@
   // 남아있어서 불편함 — 리스트에서 빨리 찾아서 선택만"). 검색어는 열 때마다 비워서 남지 않게 한다.
   function renderQuickAddPartPanel(){
     const q = document.getElementById('quickAddPartSearch').value.trim().toLowerCase();
-    const groupTitles = PART_PICKER_GROUPS.map((g) => g.title).concat(['기타']);
-    const groupOf = (name) => { const i = partGroupIndex(name); return i >= PART_PICKER_GROUPS.length ? '기타' : PART_PICKER_GROUPS[i].title; };
     const source = quickAddShowAll ? quickAddPartsAll : quickAddParts;
-    const present = new Set(source.map((p) => groupOf(p.name)));
+    const generic = PART_PICKER_GROUPS.map((g) => g.title).concat(['기타']);
+    const groupTitles = source.length && source.every((p) => window.ivsEqGroup(p)) ? window.IVS_EQ_GROUP_TITLES : Array.from(new Set(generic.concat(window.IVS_EQ_GROUP_TITLES)));
+    const groupOf = (p) => { const eq = window.ivsEqGroup(p); if (eq) return eq.title; const i = partGroupIndex(p.name); return i >= PART_PICKER_GROUPS.length ? '기타' : PART_PICKER_GROUPS[i].title; };
+    const present = new Set(source.map(groupOf));
     const tabs = ['전체'].concat(groupTitles.filter((t) => present.has(t)));
     if (!tabs.includes(quickAddPartTab)) quickAddPartTab = '전체';
     const tabBtn = (t) => `<button type="button" data-qa-tab="${escapeHtml(t)}" class="${t === quickAddPartTab ? 'primary' : 'ghost'}" style="padding:2px 9px; font-size:12px;">${escapeHtml(t)}</button>`;
     document.getElementById('quickAddPartTabs').innerHTML = tabs.map(tabBtn).join('');
-    const list = source.filter((p) => (quickAddPartTab === '전체' || groupOf(p.name) === quickAddPartTab) && (!q || String(p.name).toLowerCase().includes(q)));
+    const list = source.filter((p) => (quickAddPartTab === '전체' || groupOf(p) === quickAddPartTab) && (!q || String(p.name).toLowerCase().includes(q)));
     document.getElementById('quickAddPartChips').innerHTML = list.length
       ? list.map((p) => `<button type="button" data-qa-part="${escapeHtml(p.name)}" class="ghost" style="padding:3px 9px; font-size:12px;${p.name === quickAddPartPickedName ? ' outline:2px solid #2b6be0;' : ''}">${escapeHtml(p.name)}</button>`).join('')
       : '<span class="item-sub">일치하는 부품이 없어요.</span>';
