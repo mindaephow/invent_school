@@ -52,18 +52,18 @@ const crossPoly = (L, w) => [[L, -w], [L, w], [w, w], [w, L], [-w, L], [-w, w], 
 const squarePoly = (cx, cz, s) => [[cx - s / 2, cz - s / 2], [cx + s / 2, cz - s / 2], [cx + s / 2, cz + s / 2], [cx - s / 2, cz + s / 2]]
 
 // 볼트: len = 8 또는 12 (머리 밑면에서 끝까지의 몸통 길이)
-export function boltTriangles(len, seg = 24) {
+export function boltTriangles(len, seg = 24, std = BOLT_STD) {
   const kit = makeKit(seg)
-  const { shaftR: R, tipChamfer: c, head: h, cross } = BOLT_STD
+  const { shaftR: R, tipChamfer: c, head: h, cross } = std
   revolve(kit, [[0, -len], [R - c, -len], [R, -len + c], [R, 0], [h.r, 0], [h.r, h.edge], [h.topR, h.h]])
   topWithRecesses(kit, h.topR, h.h, [crossPoly(cross.len, cross.w)], cross.depth)
   return kit.result()
 }
 
 // 너트: 바닥 y=0 (아래 턱) → 위로 몸통, 가운데 나사 구멍
-export function nutTriangles(seg = 24) {
+export function nutTriangles(seg = 24, std = BOLT_STD) {
   const kit = makeKit(seg)
-  const n = BOLT_STD.nut
+  const n = std.nut
   revolve(kit, [[n.boreR, 0], [n.flangeR, 0], [n.flangeR, n.flangeH], [n.bodyR, n.flangeH], [n.bodyR, n.flangeH + n.bodyH], [n.boreR, n.flangeH + n.bodyH], [n.boreR, 0]])
   return kit.result()
 }

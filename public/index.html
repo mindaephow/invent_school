@@ -3097,6 +3097,7 @@
       document.getElementById('partListEmpty').hidden = parts.length > 0;
     }
     document.getElementById('partListArea').innerHTML = html;
+    syncRegenBrand();
     renderPart3DThumbnails();
   }
   // spec.shapes가 있는 부품의 목록 썸네일을 실제 3D 렌더로 채운다. renderParts()가 다시 불릴 때마다
@@ -3182,6 +3183,13 @@
     regenBrandSel.innerHTML = '<option value="">전체 브랜드</option>' + Array.from(seen.entries()).sort((a, b) => a[1].localeCompare(b[1], 'ko')).map(([k, l]) => `<option value="${escapeHtml(k)}">${escapeHtml(l)}</option>`).join('');
     regenBrandSel.value = seen.has(keep) ? keep : '';
   }
+  // 브랜드 탭을 바꾸면 썸네일 대상도 그 브랜드로 맞춘다(사용자 2026-12-04 '콜로지칼 부품만 나와야 하는거야'). 같은 탭에서 직접 바꾼 선택(전체 브랜드 등)은 그대로 둔다.
+  function syncRegenBrand(){
+    const k = partCategoryTab ? partCategoryTab.replace(/^__subject__/, '') : partSubjectTab;
+    if (k === regenBrandSel.dataset.tab || !Array.from(regenBrandSel.options).some((o) => o.value === k)) return;
+    regenBrandSel.dataset.tab = k; regenBrandSel.value = k;
+    const o = document.getElementById('regenPickBox'); if (o) o.remove();
+  }
   // 썸네일은 매일 그리는 게 아니라서 평소엔 접어 두고, 버튼을 눌렀을 때만 펼친다(사용자 2026-10-30 "항상 있을 필요 없자나").
   document.getElementById('regenToggleBtn').addEventListener('click', (e) => {
     const panel = document.getElementById('regenPanel'), open = panel.hidden;
@@ -3231,7 +3239,7 @@
     box.id = 'regenPickBox';
     box.style.cssText = 'margin:6px 0 10px;padding:10px;border:1px solid #d6dbe6;border-radius:10px;background:#fff;';
     box.innerHTML = '<div style="display:flex;flex-wrap:wrap;gap:6px 14px;max-height:200px;overflow:auto;">'
-      + list.map((p) => `<label style="font-size:13px;white-space:nowrap;"><input type="checkbox" value="${escapeHtml(p.id)}"> ${escapeHtml(p.name)}</label>`).join('')
+      + list.map((p) => `<label style="font-size:13px;white-space:nowrap;display:flex;align-items:center;gap:4px;margin:0;"><input type="checkbox" style="width:auto;margin:0;padding:0;" value="${escapeHtml(p.id)}"> ${escapeHtml(p.name)}</label>`).join('')
       + '</div><div style="margin-top:8px;display:flex;gap:8px;"><button type="button" class="ghost" id="regenPickGo">고른 것 그리기</button><button type="button" class="ghost" id="regenPickToggleAll">전체 선택/해제</button><button type="button" class="ghost" id="regenPickClose">닫기</button></div>';
     document.getElementById('regenThumbsMsg').parentElement.after(box);
     document.getElementById('regenPickGo').addEventListener('click', () => {
@@ -4184,7 +4192,7 @@
       // 같은 이름(DC모터 등)이 브랜드마다 있어서, 제목 위에 "로봇 · 프로보 커넥트"까지만 적는다(사용자 2026-10-30, 권·개수는 넣지 않음).
       const modalWhere = [(PART_SUBJECT_LABEL[p.subject] || p.subject), p.category ? categoryLabel(p.category) : ''].filter(Boolean).join(' · ');
       document.getElementById('imgModalTitle').innerHTML = (modalWhere ? '<div style="font-size:12px; font-weight:700; color:var(--ink-soft); margin-bottom:2px;">' + escapeHtml(modalWhere) + '</div>' : '') + partTitleHtml(p);
-      document.getElementById('imgModalBody').innerHTML = '<canvas id="imgModal3dCanvas" width="600" height="600" style="width:100%;max-width:600px;aspect-ratio:1;touch-action:none;"></canvas><div class="note" id="imgModalNote" style="margin-top:6px;">불러오는 중...</div>';
+      document.getElementById('imgModalBody').innerHTML = '<div style="position:relative;max-width:600px;margin:0 auto;"><canvas id="imgModal3dCanvas" width="600" height="600" style="display:block;width:100%;aspect-ratio:1;touch-action:none;"></canvas></div><div class="note" id="imgModalNote" style="margin-top:6px;">불러오는 중...</div>';
       document.getElementById('imgModalBackdrop').hidden = false;
       // allParts는 stripSpecFiles로 받아와서(위 loadParts 참고) 'import' 도형이면 fileDataUrl이 빠져있다 —
       // 실제로 그려야 하는 지금만 이 부품 하나를 get_part로 온전히 다시 받는다(목록 전체를 다시 무겁게
@@ -4777,4 +4785,5 @@
 <link rel="modulepreload" href="https://unpkg.com/three-mesh-bvh@0.9.15/src/index.js">
 <link rel="modulepreload" href="https://unpkg.com/three-bvh-csg@0.0.18/src/index.js">
 <link rel="modulepreload" href="parts-lab-viewer.js">
+<script src="view-cube.js"></script>
 <script type="module" src="parts-lab-viewer.js"></script>

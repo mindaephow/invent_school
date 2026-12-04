@@ -386,6 +386,7 @@ async function renderShapesPreview(canvas, shapesData, camPos, onPick) {
   controls.target.copy(center);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
   controls.update();
+  if (onPick && window.attachViewCube) window.attachViewCube(canvas.parentElement, camera, controls); // 큰 3D 창에만 방향 정육면체(사용자 2026-12-04)
   if (mesh) scene.add(mesh);
   let dirty = true;
   controls.addEventListener('change', () => { dirty = true; });

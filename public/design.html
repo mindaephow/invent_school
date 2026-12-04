@@ -236,8 +236,9 @@
   .asm-compact .axis-hint{font-size:9px;}
   /* 조립 보기: 부품을 고르면 작은 메뉴만 — 홀번호보기·이동하기·돌리기·상세보기 (사용자 지시 2026-11-30) */
   #asmSelMenu{display:flex; gap:4px; margin:0 0 6px;} #asmSelMenu[hidden]{display:none;}
-  #asmSelMenu button{flex:1; padding:6px 0; font-size:12px; white-space:nowrap;} #asmSelMenu button.on{background:#dbeafe;}
-  #selectedControls:is([data-view="menu"],[data-view="num"],[data-view="move"],[data-view="rotate"]) > :not(:where(.modal-head, #asmSelMenu)){display:none !important;}
+  #asmSelMenu button{flex:1 1 auto; padding:6px 4px; font-size:12px; white-space:nowrap;} #asmSelMenu button.on{background:#dbeafe;}
+  #selectedControls:is([data-view="menu"],[data-view="num"],[data-view="move"],[data-view="rotate"],[data-view="nudge"]) > :not(:where(.modal-head, #asmSelMenu)){display:none !important;}
+  #selectedControls.ramp-only > :not(.modal-head):not(#asmSelMenu){display:none !important;}   /* 골드버그 길 묶음의 이동하기 = 화면의 ▲▼◀▶ 만 */
   #selectedControls[data-view="num"] > #asmNumLegend:not([hidden]){display:block !important;}
   #selectedControls[data-view="move"] > .nudge-step{display:flex !important;}
   #selectedControls[data-view="move"] > .nudge-grid{display:grid !important;}
@@ -322,6 +323,11 @@
   .view-tools button{pointer-events:auto; white-space:nowrap; padding:6px 12px; font-size:12px; font-weight:600; border-radius:999px; background:var(--panel); border:1px solid var(--panel-border); color:var(--ink);}
   .view-tools button.on{background:var(--blueprint); border-color:var(--blueprint); color:#fff;}
   .scene-title{position:absolute; top:calc(var(--tools-h, 30px) + 22px);left:50%; transform:translateX(-50%); z-index:2; padding:5px 16px; border-radius:999px; background:var(--panel); border:1px solid var(--panel-border); font-size:13px; font-weight:800; color:var(--blueprint); pointer-events:none;}
+  .scene-ask{position:absolute; top:calc(var(--tools-h, 30px) + 58px); left:50%; transform:translateX(-50%); z-index:3; padding:10px 20px; border-radius:14px; background:var(--blueprint); color:#fff; font-size:16px; font-weight:800; text-align:center; width:max-content; max-width:90%; box-shadow:0 4px 14px rgba(15,23,42,.25);}
+  .scene-ask-row{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin-top:8px;}
+  .scene-ask-row input{width:84px; padding:6px 8px; border:0; border-radius:8px; font:inherit; font-size:14px; text-align:center;}
+  .scene-ask-row button{padding:6px 12px; font-size:13px; background:#fff; color:#1e3a8a;}
+  .scene-ask[hidden], .scene-ask-row > [hidden]{display:none;}
   #sceneCanvas{position:absolute; inset:0; width:100%; height:100%; display:block;}
   /* 조립 보기 단계 줄: 3D 화면 위에 항상 떠 있어서 스크롤해도 순서가 보인다 */
   /* hidden 속성이 display:flex 에 눌려 조립 보기를 닫아도 바가 남던 문제 */
@@ -553,7 +559,7 @@
       <a href="/" id="backLink" class="level-badge" style="text-decoration:none;">← 처음으로</a>
       <button id="discardBtn" class="level-badge discard" type="button" hidden>저장 안 하고 나가기</button>
       <button id="asmExitBtn" class="level-badge discard" type="button" hidden>조립도 나가기</button>
-      <div class="level-badge" id="topCtx">3D · 코어 구조 (판·기둥·직선길)</div>
+      <div class="level-badge" id="topCtx">3D · 코어 구조 (판·기둥·직선레일)</div>
     </div>
     <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2D5BFF"/><path d="M6 10 L20 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 23 L26 19" stroke="#fff" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="6.5" r="3" fill="#FF6A3D"/></svg>발명융합과학교실</div>
     <div style="visibility:hidden;" aria-hidden="true"></div>
@@ -640,8 +646,13 @@
           <div id="lessonAsmBar" hidden style="margin:8px 0;padding:8px;border:1px solid var(--line,#c9c6bd);border-radius:8px;">
             <div id="lessonAsmTabs" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;"></div>
             <div style="font-weight:700;font-size:13px;margin-bottom:4px;">🧩 <span id="lessonAsmStepHead">미션 1 · 조립 순서</span> <span id="lessonAsmNo" style="font-weight:400;"></span></div>
-            <div id="lessonAsmNums" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            <div id="lessonAsmNums" style="display:flex;flex-direction:column;gap:6px;"></div>
             <button id="lessonAsmAll" class="ghost" type="button" style="width:100%;margin-top:6px;">완성보기</button>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+              <button id="lessonAsmMarble" class="ghost" type="button" style="flex:1;padding:6px 4px;">🔵 구슬놓기</button>
+              <button id="lessonAsmGoal" class="ghost" type="button" style="flex:1;padding:6px 4px;">🏁 결승점놓기</button>
+              <button id="lessonAsmRoll" class="primary" type="button" style="flex:1;padding:6px 4px;">▶ 굴리기</button>
+            </div>
             <p id="lessonAsmTxt" style="margin:6px 0 8px;font-size:13px;line-height:1.5;"></p>
             <div style="margin:0 0 8px;padding:6px 8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;">
               <div id="lessonAsmMisHead" style="font-weight:700;font-size:13px;margin-bottom:2px;">🎯 미션 1</div>
@@ -685,7 +696,9 @@
           <button class="part-card" data-type="hinge"><span class="part-icon hinge"></span>경첩</button>
           <button class="part-card" data-type="bracket1"><span class="part-icon hinge"></span>1열브라켓</button>
           <button class="part-card" data-type="bracket2"><span class="part-icon hinge"></span>2열브라켓</button>
-          <button class="part-card" data-type="lbracket"><svg class="part-icon-svg" viewBox="0 0 56 16" style="height:20px" aria-hidden="true"><rect x="0" y="3" width="22" height="10" class="svg-bracket"/><rect x="34" y="3" width="22" height="10" class="svg-bracket"/><rect x="20" y="0" width="16" height="16" rx="1.5" class="svg-bracket"/><circle cx="28" cy="8" r="5" class="svg-bracket-line"/></svg>ㄱ자연결대</button>
+          <button class="part-card" data-type="lbracket"><svg class="part-icon-svg" viewBox="0 0 56 16" style="height:20px" aria-hidden="true"><rect x="0" y="3" width="22" height="10" class="svg-bracket"/><rect x="34" y="3" width="22" height="10" class="svg-bracket"/><rect x="20" y="0" width="16" height="16" rx="1.5" class="svg-bracket"/><circle cx="28" cy="8" r="5" class="svg-bracket-line"/></svg>+연결대</button>
+          <button class="part-card" data-type="lbracketL"><svg class="part-icon-svg" viewBox="0 0 56 16" style="height:20px" aria-hidden="true"><rect x="34" y="3" width="22" height="10" class="svg-bracket"/><rect x="23" y="12" width="10" height="4" class="svg-bracket"/><rect x="20" y="0" width="16" height="16" rx="1.5" class="svg-bracket"/><circle cx="28" cy="8" r="5" class="svg-bracket-line"/></svg>ㄱ자연결대</button>
+          <button class="part-card" data-type="lbracketI"><svg class="part-icon-svg" viewBox="0 0 56 16" style="height:20px" aria-hidden="true"><rect x="0" y="3" width="22" height="10" class="svg-bracket"/><rect x="34" y="3" width="22" height="10" class="svg-bracket"/><rect x="20" y="0" width="16" height="16" rx="1.5" class="svg-bracket"/><circle cx="28" cy="8" r="5" class="svg-bracket-line"/></svg>I자연결대</button>
           <button class="part-card" data-type="tape"><span class="part-icon tape"></span>종이테이프</button>
           <button class="part-card" data-type="leafHinge"><span class="part-icon hinge"></span>경첩날개</button>
           <button class="part-card" data-type="screw20"><span class="part-icon hinge"></span>나사(20)</button>
@@ -711,8 +724,8 @@
         <details data-key="roads" open>
           <summary>길</summary>
         <div class="part-grid">
-          <button class="part-card" data-type="straight"><svg class="part-icon-svg" viewBox="0 0 26 26" style="height:26px" aria-hidden="true"><rect x="0.5" y="0.5" width="3" height="25" class="svg-ramp"/><rect x="22.5" y="0.5" width="3" height="25" class="svg-ramp"/><rect x="3.5" y="17.5" width="19" height="3" class="svg-ramp"/></svg>직선길(12칸)</button>
-          <button class="part-card" data-type="straightHalf"><svg class="part-icon-svg" viewBox="0 0 26 26" style="height:26px" aria-hidden="true"><rect x="0.5" y="0.5" width="3" height="25" class="svg-ramp"/><rect x="22.5" y="0.5" width="3" height="25" class="svg-ramp"/><rect x="3.5" y="17.5" width="19" height="3" class="svg-ramp"/></svg>직선길(6칸)</button>
+          <button class="part-card" data-type="straight"><svg class="part-icon-svg" viewBox="0 0 26 26" style="height:26px" aria-hidden="true"><rect x="0.5" y="0.5" width="3" height="25" class="svg-ramp"/><rect x="22.5" y="0.5" width="3" height="25" class="svg-ramp"/><rect x="3.5" y="17.5" width="19" height="3" class="svg-ramp"/></svg>직선레일(12칸)</button>
+          <button class="part-card" data-type="straightHalf"><svg class="part-icon-svg" viewBox="0 0 26 26" style="height:26px" aria-hidden="true"><rect x="0.5" y="0.5" width="3" height="25" class="svg-ramp"/><rect x="22.5" y="0.5" width="3" height="25" class="svg-ramp"/><rect x="3.5" y="17.5" width="19" height="3" class="svg-ramp"/></svg>직선레일(6칸)</button>
           <button class="part-card locked" disabled><span class="part-icon locked-icon"></span>반원길</button>
           <button class="part-card locked" disabled><span class="part-icon locked-icon"></span>원형길</button>
           <button class="part-card locked" disabled><span class="part-icon locked-icon"></span>지그재그길</button>
@@ -733,9 +746,9 @@
           <button class="part-card" id="addD2Set" type="button"><span class="part-icon dset"></span>ㄷ셋 2</button>
           <button class="part-card" id="addD3Set" type="button"><span class="part-icon dset"></span>ㄷ셋 3</button>
           <button class="part-card" id="addChairSet" type="button"><span class="part-icon dset"></span>의자세트</button>
-          <button class="part-card" id="addRampSet" type="button"><span class="part-icon rampset"></span>클립에 끼운 직선길</button>
+          <button class="part-card" id="addRampSet" type="button"><span class="part-icon rampset"></span>클립에 끼운 직선레일</button>
         </div>
-        <p class="part-note">세트는 여러 부품을 이미 조립한 채로 한 번에 놓아요. ㄴ셋: 바닥판 + ㄱ자연결대 2개 + 세운 벽판. ㄱ셋: ㄴ셋을 위아래로 뒤집은 모양(벽 위쪽에 판). ㅁ셋 1: 바닥판·위쪽 판·앞벽·뒷벽으로 만든 상자(옆에서 보면 네모). ㅁ셋 2: ㅁ셋 1을 Z축으로 90° 돌린 것. ㄷ셋 1: 바닥판과 위쪽 판이 뒷벽 하나에 이어진 모양(ㅁ셋 1에서 앞벽을 뺀 것). ㄷ셋 2: ㄷ셋 1을 X축으로 90° 돌린 것. ㄷ셋 3: ㄷ셋 2를 X축으로 180° 뒤집은 것. 의자세트: ㄷ셋 3 위에 ㄴ셋을 올리고 의자 판과 다리(앞·뒷벽)를 연결대 4개로 이은 것.</p>
+        <p class="part-note">세트는 여러 부품을 이미 조립한 채로 한 번에 놓아요. ㄴ셋: 바닥판, +연결대 2개, 세운 벽판. ㄱ셋: ㄴ셋을 위아래로 뒤집은 모양(벽 위쪽에 판). ㅁ셋 1: 바닥판·위쪽 판·앞벽·뒷벽으로 만든 상자(옆에서 보면 네모). ㅁ셋 2: ㅁ셋 1을 Z축으로 90° 돌린 것. ㄷ셋 1: 바닥판과 위쪽 판이 뒷벽 하나에 이어진 모양(ㅁ셋 1에서 앞벽을 뺀 것). ㄷ셋 2: ㄷ셋 1을 X축으로 90° 돌린 것. ㄷ셋 3: ㄷ셋 2를 X축으로 180° 뒤집은 것. 의자세트: ㄷ셋 3 위에 ㄴ셋을 올리고 의자 판과 다리(앞·뒷벽)를 연결대 4개로 이은 것.</p>
         </details>
       </section>
 
@@ -752,6 +765,16 @@
       <div class="scene-wrap">
         <canvas id="sceneCanvas"></canvas>
         <div class="scene-title">스케치북</div>
+        <div class="scene-ask" id="sceneAsk" hidden>
+          <b id="sceneAskText"></b>
+          <div class="scene-ask-row">
+            <input id="sceneAskInput" type="text" placeholder="예: A1" maxlength="4" aria-label="구멍 번호 입력(예: A1)">
+            <button type="button" id="sceneAskApply">번호 확인</button>
+            <button type="button" id="sceneAskYes">오케이</button>
+            <button type="button" id="sceneAskRedo">다시 고르기</button>
+            <button type="button" id="sceneAskCancel">취소</button>
+          </div>
+        </div>
         <div class="view-tools">
           <button id="panToggle" type="button" aria-pressed="false" title="켜고 빈 곳을 끌면 화면이 밀려요 (마우스 오른쪽 버튼이나 손가락 두 개로도 돼요)">✋ 이동</button>
           <button id="viewHome" type="button" title="처음 화면으로">⌂ 처음</button>
@@ -811,6 +834,7 @@
         </div>
         <div id="asmSelMenu" hidden>
           <button type="button" class="ghost" data-sel="num">🔢 홀번호보기</button>
+          <button type="button" class="ghost" data-sel="nudge" hidden>↕ 움직이기</button>
           <button type="button" class="ghost" data-sel="move">✥ 이동하기</button>
           <button type="button" class="ghost" data-sel="rotate">⟳ 돌리기</button>
           <button type="button" class="ghost" data-sel="ungroup" hidden>🔓 그룹 풀기</button>
@@ -1018,7 +1042,7 @@
   window.__ivsSubjectLabel = SUBJECT === 'goldberg' ? '골드버그' : '로봇';
   const DESIGN_VIEW = new URLSearchParams(location.search).get('view') === 'design';   // 설계 종류 선택에서 "설계도"로 들어옴
   const SUBJECT_LABEL ={ goldberg: '골드버그', robot: '로봇', aviation: '항공', rocket: '로켓' }[SUBJECT] || '골드버그';
-  // 맨 위 오른쪽 배지: "3D · 코어 구조(판·기둥·직선길)"는 골드버그 설명이라 로봇·항공에는 없다(사용자 2026-10-26). 로봇은 조립도를 열었을 때 "로봇 · 권 · 차시명"을 그 자리에 보여 준다(design-assembly.js 가 __ivsSetTopCtx 로 채운다). 자리는 유지(가운데 로고가 안 밀리게).
+  // 맨 위 오른쪽 배지: "3D · 코어 구조(판·기둥·직선레일)"는 골드버그 설명이라 로봇·항공에는 없다(사용자 2026-10-26). 로봇은 조립도를 열었을 때 "로봇 · 권 · 차시명"을 그 자리에 보여 준다(design-assembly.js 가 __ivsSetTopCtx 로 채운다). 자리는 유지(가운데 로고가 안 밀리게).
   (function () {
     const el = document.getElementById('topCtx');
     if (!el) return;
@@ -1072,47 +1096,61 @@
       sessionSel.innerHTML = '';
       for (let i = 0; i < count; i++) { const o = document.createElement('option'); o.value = i; o.textContent = i + '차시'; sessionSel.appendChild(o); }
       if ([...sessionSel.options].some((o) => o.value === cur)) sessionSel.value = cur;
+      const saved = savedPick();   // 새로고침해도 보던 차시 그대로(사용자 지시 2026-12-03)
+      if (saved && saved.cat === currentCategory().id && saved.vol === volSel.value && [...sessionSel.options].some((o) => o.value === saved.ses)) sessionSel.value = saved.ses;
     }
+    function savedPick(){ if (SUBJECT !== 'goldberg') return null; try { return JSON.parse(localStorage.getItem('ivs-lesson-pick:' + SUBJECT + (ASM_VIEW ? ':asm' : ''))); } catch (e) { return null; } }
+    function savePick(){ if (SUBJECT !== 'goldberg') return; try { localStorage.setItem('ivs-lesson-pick:' + SUBJECT + (ASM_VIEW ? ':asm' : ''), JSON.stringify({ cat: currentCategory().id, vol: volSel.value, ses: sessionSel.value })); } catch (e) { /* 저장 못 해도 화면은 동작 */ } }
     let lessonAsmN = 0, lessonAsmApplied = false;
-    let lessonAsmM = -1;   // 보고 있는 확장 미션 번호(없으면 -1)
-    function lessonAsmShow(lesson, n, m, force){
-      const total = lesson.sample.length, missions = lesson.asmMissions || [];
-      const prevN = lessonAsmN, prevM = lessonAsmM;
+    let lessonAsmM = -1;   // 보고 있는 확장 미션 번호(없으면 -1 = 기본 조립)
+    // 구슬·바구니(결승점)는 조립 번호가 아니라 따로 누르는 동작이다(사용자 지시 2026-12-03)
+    function lessonAsmData(lesson, m){
+      if (m >= 0) { const ms = lesson.asmMissions[m]; return { mission: ms, parts: ms.parts, steps: ms.steps, basket: ms.basket }; }
+      const parts = lesson.sample.filter(x => x.type !== 'marble' && x.type !== 'basket');
+      return { mission: null, parts, steps: parts.map((x, i) => ({ count: i + 1, label: (lesson.asmLabels || [])[i], group: (lesson.asmGroups || [])[i] })), basket: lesson.sample.find(x => x.type === 'basket') };
+    }
+    function lessonAsmShow(lesson, n, m){   // n 을 안 주면 완성보기(조립 전부 + 결승점 + 구슬)
+      const missions = lesson.asmMissions || [];
       lessonAsmM = (m === undefined) ? -1 : m;
-      const mission = lessonAsmM >= 0 ? missions[lessonAsmM] : null, msteps = mission && mission.steps && mission.steps.length ? mission.steps : null;   // 단계가 있는 미션(길 3개 이어붙이기): 1번부터 다시 만든다(사용자 지시 2026-12-03)
-      lessonAsmN = msteps ? Math.max(1, Math.min(msteps.length, n || 1)) : lessonAsmM >= 0 ? total : Math.max(0, Math.min(total, n));
-      const parts = msteps ? mission.parts.slice(0, msteps[lessonAsmN - 1].count) : lessonAsmM >= 0 ? missions[lessonAsmM].parts : lesson.sample.slice(0, lessonAsmN);
-      // 구슬은 조립 부품이 아니라 "구슬놓기" 단계다: 완성한 직선길의 지금 기울기·위치에서 위쪽 끝 자리를 계산해 놓는다(사용자 지시 2026-12-03)
-      const marbleStep = lesson.sample.length && lesson.sample[total - 1].type === 'marble';
-      const showMarble = msteps ? !!msteps[lessonAsmN - 1].marble : (lessonAsmM >= 0 || (marbleStep && lessonAsmN === total));
-      const keepParts = msteps ? (!force && showMarble && prevM === lessonAsmM && lessonAsmApplied && prevN === lessonAsmN - 1)
-        : (!force && marbleStep && lessonAsmM < 0 && prevM < 0 && lessonAsmApplied && prevN >= total - 1 && lessonAsmN === total);   // 완성 뒤 구슬놓기만 누르면 학생이 고친 기울기·위치를 그대로 둔다
+      const d = lessonAsmData(lesson, lessonAsmM), full = n === undefined;
+      lessonAsmN = full ? d.steps.length : Math.max(1, Math.min(d.steps.length, n));
       try {
-        if (!keepParts) restoreParts(parts.filter(x => x.type !== 'marble'), {}, true);
+        restoreParts(d.parts.slice(0, d.steps[lessonAsmN - 1].count), {}, true);
         lessonAsmApplied = true;
-        if (showMarble && window.__ivsPlaceMarbleOnRamp) window.__ivsPlaceMarbleOnRamp();
+        if (full && d.basket && window.__ivsPlaceBasket) window.__ivsPlaceBasket(d.basket);
+        if (full && window.__ivsPlaceMarbleOnRamp) window.__ivsPlaceMarbleOnRamp();
       } catch (e) { /* 장면이 아직 준비 전 */ }
-      document.getElementById('lessonAsmNo').textContent = msteps ? '· 미션 ' + (lessonAsmM + 2) + ' (' + lessonAsmN + ' / ' + msteps.length + ')' : lessonAsmM >= 0 ? '· 지금은 미션 ' + (lessonAsmM + 2) + ' 화면' : lessonAsmN === total ? (marbleStep ? '(구슬놓기 · 완성)' : '(완성 · ' + total + '개)') : '(' + lessonAsmN + ' / ' + total + ')';
-      document.getElementById('lessonAsmTxt').textContent = msteps ? msteps[lessonAsmN - 1].label : lessonAsmM >= 0 ? missions[lessonAsmM].label : (lesson.asmLabels && lesson.asmLabels[lessonAsmN - 1]) || '번호를 눌러 순서대로 조립을 보세요.';
-      document.getElementById('lessonAsmMission').textContent = mission ? (mission.goal || '') : (lesson.asmMission || lesson.mission || '');   // 미션마다 자기 목표·조건·조립 순서를 따로 보여 준다(사용자 지시 2026-12-03)
+      document.getElementById('lessonAsmNo').textContent = full ? '(완성)' : '(' + lessonAsmN + ' / ' + d.steps.length + ')';
+      document.getElementById('lessonAsmTxt').textContent = full ? '번호를 눌러 순서대로 조립을 보세요.' : d.steps[lessonAsmN - 1].label || '';
+      document.getElementById('lessonAsmMission').textContent = d.mission ? (d.mission.goal || '') : (lesson.asmMission || lesson.mission || '');   // 미션마다 자기 목표·조건·조립 순서를 따로 보여 준다(사용자 지시 2026-12-03)
       document.getElementById('lessonAsmMisHead').textContent = '🎯 미션 ' + (lessonAsmM + 2);
       document.getElementById('lessonAsmStepHead').textContent = '미션 ' + (lessonAsmM + 2) + ' · 조립 순서';
-      const conds = (lesson.asmConditions || []).concat(lessonAsmM >= 0 ? (missions[lessonAsmM].conditions || []) : []);   // 주어진 조건(공통 + 미션별)
+      const conds = (lesson.asmConditions || []).concat(d.mission ? (d.mission.conditions || []) : []);   // 주어진 조건(공통 + 미션별)
       document.getElementById('lessonAsmCond').innerHTML = conds.map(c => '<li>' + c + '</li>').join('');
       document.getElementById('lessonAsmCondBox').hidden = !conds.length;
       const nums = document.getElementById('lessonAsmNums');
       const tabs = document.getElementById('lessonAsmTabs');
-      const btnCount = msteps ? msteps.length : total, btnMode = msteps ? 'm' + lessonAsmM : 'base';
-      if (nums.children.length !== btnCount || nums.dataset.mode !== btnMode) {   // 번호 버튼 1, 2, 3 … (사용자 지시 2026-12-03)
-        nums.innerHTML = ''; nums.dataset.mode = btnMode;
-        for (let i = 1; i <= btnCount; i++) { const b = document.createElement('button'); b.type = 'button'; const mb = msteps ? !!msteps[i - 1].marble : (marbleStep && i === total); b.textContent = mb ? '구슬놓기' : i; b.dataset.n = i; b.style.cssText = mb ? 'height:34px;padding:0 10px;' : 'width:34px;height:34px;padding:0;'; nums.appendChild(b); }
+      if (nums.querySelectorAll('button').length !== d.steps.length) {   // 번호 버튼 1, 2, 3 … 을 묶음(기본 틀 · N번 길)별 한 줄로(사용자 지시 2026-12-03)
+        nums.innerHTML = '';
+        let row = null, name = null;
+        d.steps.forEach((st, k) => {
+          if (!row || st.group !== name) {
+            name = st.group;
+            const line = document.createElement('div'); line.style.cssText = 'display:flex;flex-direction:column;gap:3px;padding:4px 6px;border:1px solid var(--line,#c9c6bd);border-radius:8px;';
+            const tag = document.createElement('span'); tag.textContent = name || ''; tag.style.cssText = 'font-size:12px;font-weight:700;';
+            row = document.createElement('div'); row.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;';
+            line.append(tag, row); nums.appendChild(line);
+          }
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = k + 1; b.dataset.n = k + 1; b.style.cssText = 'width:30px;height:30px;padding:0;'; row.appendChild(b);
+        });
       }
       if (tabs.children.length !== missions.length + 1) {   // 미션 1 · 2 · 3 … 탭(미션 1 = 기본 조립)
         tabs.innerHTML = '';
         for (let i = -1; i < Math.min(5, missions.length); i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = '미션 ' + (i + 2); b.dataset.m = i; b.style.cssText = 'height:34px;padding:0 12px;'; tabs.appendChild(b); }
       }
-      [...nums.children].forEach(b => { b.className = ((lessonAsmM < 0 || msteps) && Number(b.dataset.n) === lessonAsmN) ? 'primary' : 'ghost'; });
+      nums.querySelectorAll('button').forEach(b => { b.className = (!full && Number(b.dataset.n) === lessonAsmN) ? 'primary' : 'ghost'; });
       [...tabs.children].forEach(b => { b.className = Number(b.dataset.m) === lessonAsmM ? 'primary' : 'ghost'; });
+      document.getElementById('lessonAsmAll').className = full ? 'primary' : 'ghost';
     }
     function lessonAsmSync(volume, session){
       const bar = document.getElementById('lessonAsmBar'); if (!bar) return;
@@ -1120,13 +1158,19 @@
       const on = ASM_VIEW && SUBJECT === 'goldberg' && lesson && lesson.sample && lesson.asmFor && lesson.asmFor.volume === volume && lesson.asmFor.session === session;
       const was = !bar.hidden;
       bar.hidden = !on;
-      if (on && !was) setTimeout(() => lessonAsmShow(lesson, lesson.sample.length, undefined, true), 400);   // 먼저 완성된 모습부터
+      if (on && !was) setTimeout(() => lessonAsmShow(lesson), 400);   // 먼저 완성된 모습부터
       else if (!on && lessonAsmApplied) { lessonAsmApplied = false; try { restoreParts([], {}, true); } catch (e) { /* 무시 */ } }
     }
     (function wireLessonAsm(){
       const lesson = () => (window.IVS_LESSONS || [])[0];
-      document.getElementById('lessonAsmBar').addEventListener('click', (e) => { const b = e.target.closest('button[data-n],button[data-m]'); if (!b) return; if (b.dataset.m !== undefined) { const mi = Number(b.dataset.m); if (mi < 0) lessonAsmShow(lesson(), lesson().sample.length, undefined, true); else lessonAsmShow(lesson(), 1, mi); } else lessonAsmShow(lesson(), Number(b.dataset.n), lessonAsmM >= 0 && (lesson().asmMissions[lessonAsmM].steps || []).length ? lessonAsmM : undefined); });
-      document.getElementById('lessonAsmAll').addEventListener('click', () => { const ms = lessonAsmM >= 0 ? (lesson().asmMissions[lessonAsmM].steps || []) : []; if (ms.length) lessonAsmShow(lesson(), ms.length, lessonAsmM, true); else lessonAsmShow(lesson(), lesson().sample.length, undefined, true); });
+      const cur = () => lessonAsmM >= 0 ? lessonAsmM : undefined;
+      document.getElementById('lessonAsmBar').addEventListener('click', (e) => { const b = e.target.closest('button[data-n],button[data-m]'); if (!b) return; if (b.dataset.m !== undefined) { const mi = Number(b.dataset.m); if (mi < 0) lessonAsmShow(lesson()); else lessonAsmShow(lesson(), 1, mi); } else lessonAsmShow(lesson(), Number(b.dataset.n), cur()); });
+      document.getElementById('lessonAsmAll').addEventListener('click', () => lessonAsmShow(lesson(), undefined, cur()));
+      // 아래 세 동작은 조립 순서를 다시 만들지 않고 지금 화면에 그대로 한다(학생이 고친 기울기·위치 유지)
+      const say = (t) => { document.getElementById('lessonAsmTxt').textContent = t; };
+      document.getElementById('lessonAsmMarble').addEventListener('click', () => { if (!window.__ivsPlaceMarbleOnRamp) return; say(window.__ivsPlaceMarbleOnRamp() ? '직선레일 위쪽 끝에 구슬을 올렸어요.' : '직선레일을 먼저 놓아요.'); });
+      document.getElementById('lessonAsmGoal').addEventListener('click', () => { const d = lessonAsmData(lesson(), lessonAsmM); if (!d.basket || !window.__ivsPlaceBasket) return; window.__ivsPlaceBasket(d.basket); say('바구니를 놓고 결승점으로 정했어요. 자리가 안 맞으면 바구니를 옮겨요.'); });
+      document.getElementById('lessonAsmRoll').addEventListener('click', () => { if (window.__ivsRollMarble) window.__ivsRollMarble(); });
     })();
     function update(){
       const cat = currentCategory();
@@ -1146,10 +1190,13 @@
       if (window.__renderVolumeParts) window.__renderVolumeParts(cat.id, volume);
       if (window.__refreshRequiredList) window.__refreshRequiredList(cat.id, volume, session);
     }
-    catSel.addEventListener('change', () => { fillVolumes(); fillSessions(); update(); });
-    volSel.addEventListener('change', () => { fillSessions(); update(); });
-    sessionSel.addEventListener('change', update);
+    catSel.addEventListener('change', () => { fillVolumes(); fillSessions(); savePick(); update(); });
+    volSel.addEventListener('change', () => { fillSessions(); savePick(); update(); });
+    sessionSel.addEventListener('change', () => { savePick(); update(); });
+    const first = savedPick();
+    if (first && categories.some(c => c.id === first.cat)) catSel.value = first.cat;
     fillVolumes();
+    if (first && [...volSel.options].some((o) => o.value === first.vol)) volSel.value = first.vol;
     fillSessions();
     // loadTextbooksFromDb()가 (카테고리·권 드롭다운이 이미 그려진 뒤) 나중에 비동기로 끝나는 경우가
     // 대부분이라, 그때 이 화면이 이미 "0차시"처럼 첫 옵션을 그대로 보여주고 있으면(사용자가 다른 값으로
@@ -1772,7 +1819,9 @@
     ['타공판', '기둥', '길'].forEach(t => { if (groups.has(t)) groups.get(t).sort((a, b) => sizeKey(a.name) - sizeKey(b.name)); });
     const order = ROBOT_PART_GROUPS.map(g => g.title).concat('기타').filter(t => groups.has(t));
     const cardHtml = p => {
-      const type = registerRobotPartDef(p);
+      const robotType = registerRobotPartDef(p);
+      // 콜로지칼은 이름이 같은 설계 화면 부품으로 놓는다 — 그래야 구멍 끼우기·클립 결합·겹침 검사가 된다(사용자 2026-12-04)
+      const type = (SUBJECT === 'goldberg' && Object.keys(PART_DEFS).find(t => t.indexOf('robot:') !== 0 && PART_DEFS[t].label === p.name)) || robotType;
       const remaining = robotPartRemaining(p, type);
       const outOfStock = remaining === 0;
       const qtyBadge = remaining != null ? '<span class="part-qty-badge' + (outOfStock ? ' part-qty-badge-empty' : '') + '">' + esc(remaining) + '개</span>' : '';
@@ -1784,9 +1833,11 @@
     el.querySelectorAll('.part-card').forEach(wirePartCard);
     renderRobotPart3DThumbnails();
     if (SUBJECT === 'goldberg' && !dr) {   // 조립도 화면 부품 목록 맨 아래에 세트(사용자 지시 2026-12-03)
-      el.insertAdjacentHTML('beforeend', '<div class="part-group-title">세트</div><div class="part-grid"><button class="part-card" id="addRampSetAsm" type="button"><span class="part-icon rampset"></span>클립에 끼운 직선길</button></div>');
-      document.getElementById('addRampSetAsm').addEventListener('click', () => addSet('rampclip'));
-      fillRampSetIcon();
+      // 설계도의 세트 전부를 그대로 가져온다(카드 그림·이름도 설계도 것)
+      const setCards = [['addLSet', 'lset'], ['addGSet', 'gset'], ['addMSet', 'mset'], ['addM2Set', 'mset2'], ['addDSet', 'dset'], ['addD2Set', 'dset2'], ['addD3Set', 'dset3'], ['addChairSet', 'chair'], ['addRampSet', 'rampclip']];
+      el.insertAdjacentHTML('beforeend', '<div class="part-group-title">세트</div><div class="part-grid">' + setCards.map(([id, key]) => '<button class="part-card" data-asm-set="' + key + '" type="button">' + document.getElementById(id).innerHTML + '</button>').join('') + '</div>');
+      el.querySelectorAll('[data-asm-set]').forEach(b => b.addEventListener('click', () => addSet(b.dataset.asmSet)));
+      fillRampSetIcon(); fillSetIcons();
     }
   }
   // 부품을 놓거나 지우거나 불러올 때마다 팔레트의 남은 수량 표시를 다시 계산한다.
@@ -2051,7 +2102,7 @@
     return out;
   }
   const robotEdgeCache = new WeakMap(); // 모델 데이터 → 윤곽선 모양
-  const robotEdgeMaterial = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 }); // 모든 부품의 테두리 선이 같이 쓰는 연한 검정(너무 진하다는 지적 2026-10-09). material.visible 로 한 번에 켜고 끈다
+  const robotEdgeMaterial = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: SUBJECT === 'goldberg' ? 0.1 : 0.28 }); // 모든 부품의 테두리 선이 같이 쓰는 연한 검정(너무 진하다는 지적 2026-10-09). 골드버그는 타공판 구멍 선이 촘촘히 겹쳐 어두워져 더 옅게(2026-12-03). material.visible 로 한 번에 켜고 끈다
   const robotGeomCache = new WeakMap(); // 모델 데이터 → 가운데 맞춘 지오메트리 — 같은 종류 부품 여러 개(리벳 12개 등)가 하나를 같이 쓴다(매번 복사·변환하지 않음)
   function makeRobotModelMesh(data){
     let g = robotGeomCache.get(data);
@@ -2076,8 +2127,8 @@
     // 등록된 색 그대로 보이게: 장면 조명(주변광 0.7 + 방향광 0.7)이 색을 실제보다 밝게 만들어서(연한 회색이 거의 흰색이 됨)
     // 그만큼 낮춰서 칠한다 — 팔레트 썸네일(조명 없이 등록된 색 그대로)과 같은 색으로 보인다.
     // 면을 살짝 뒤로 밀어 둔다(polygonOffset) — 모서리 선이 면과 겹쳐 깜빡이지 않게
-    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(data.color).multiplyScalar(0.72), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
-    paintGeoms.forEach((pt) => mesh.add(new THREE.Mesh(pt.g, new THREE.MeshStandardMaterial({ color: new THREE.Color(pt.color).multiplyScalar(0.72), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })))); // 색칠 조각도 본체와 같은 밝기 보정
+    const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(data.color).multiplyScalar(partDim()), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+    paintGeoms.forEach((pt) => mesh.add(new THREE.Mesh(pt.g, new THREE.MeshStandardMaterial({ color: new THREE.Color(pt.color).multiplyScalar(partDim()), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })))); // 색칠 조각도 본체와 같은 밝기 보정
     // 부품 테두리: 부품끼리 붙으면 어디까지가 한 부품인지 안 보여서(사용자 지시 2026-10-09) 꺾인 모서리(40° 이상)에 검은 선을 긋는다.
     // 선 모양은 부품 모양마다 한 번만 계산해 같은 종류 부품이 같이 쓴다. 클릭·끌기는 선이 가로채지 않게 막는다.
     let eg = robotEdgeCache.get(data);
@@ -2102,18 +2153,29 @@
   function decorateConnectors(part){
     if (!part || !part.mesh) return;
     part.mesh.children.filter(c => c.userData.connMarks).forEach(c => { part.mesh.remove(c); c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); });
-    if (!showConnectors || !part.type || part.type.indexOf('robot:') !== 0) return;
-    const info = robotPartsCache.find(x => x.id === part.type.slice(6));
-    const c = info && info.connectors;
+    if (!showConnectors || !part.type) return;
+    let c = null, shift = [0, 0, 0], numbered = false;
+    if (part.type.indexOf('robot:') === 0) {
+      const id = part.type.slice(6), info = robotPartsCache.find(x => x.id === id); c = info && info.connectors;
+      if (SUBJECT === 'goldberg') { const m = robotModelCache.get(id); if (!m || !m.bbox) return; shift = [0, 1, 2].map(i => -(m.bbox.min[i] + m.bbox.max[i]) / 2); numbered = true; }   // 콜로지칼 점은 모델 좌표라 모델 가운데만큼 옮긴다
+    }
+    else if (SUBJECT === 'goldberg' && goldbergModels.get(part.type)) {   // 콜로지칼: 같은 부품 DB 점 + 돌기 번호(사용자 2026-12-04)
+      const b = goldbergModels.get(part.type).bbox, [cx, cz] = modelCenter(part.type, b);
+      c = { pegs: goldbergPegData.get(part.type), holes: goldbergHoles.get(part.type) }; shift = [-cx, -b.min[1] - restY(part.type), -cz]; numbered = true;
+    }
     if (!c) return;
     const g = new THREE.Group();
     g.userData.connMarks = true;
     // 조립도 안의 초록 결합 점(guides)과 같은 모양: 속이 찬 초록 원판, 투명도 0.95, 부품에 가려지면 안 보임(사용자 지시 2026-10-03: 연결점 표시방식을 모든 조립도에서 동일하게)
     const mat = () => new THREE.MeshBasicMaterial({ color: 0x22c55e, depthTest: true, transparent: true, opacity: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-    const place = (m, pos, dir) => { m.position.set(pos[0], pos[1], pos[2]); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(dir[0], dir[1], dir[2]).normalize()); m.renderOrder = 998; g.add(m); }; // 초록 원판은 부품에 가려지는 각도에선 보이지 않는다(depthTest, 사용자 지시 2026-10-03)
+    const place = (m, pos, dir) => { m.position.set(pos[0] + shift[0], pos[1] + shift[1], pos[2] + shift[2]); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(dir[0], dir[1], dir[2]).normalize()); m.renderOrder = 998; g.add(m); }; // 초록 원판은 부품에 가려지는 각도에선 보이지 않는다(depthTest, 사용자 지시 2026-10-03)
     (c.pegs || []).forEach(p => {
       const tip = [p.pos[0] + p.dir[0] * (p.len || 0) / 2, p.pos[1] + p.dir[1] * (p.len || 0) / 2, p.pos[2] + p.dir[2] * (p.len || 0) / 2];
       place(new THREE.Mesh(new THREE.CircleGeometry(Math.min(2.6, Math.max(1.4, (p.r || 2.5) * 1.05)), 32), mat()), tip, p.dir); // 돌기 끝 원판 = 조립도의 돌기 끝 점(반지름 2.6)과 같은 크기
+      if (numbered) {
+        const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeLabelMesh(String(p.id || '').replace(/^p/, '')).material.map, transparent: true, depthTest: false }));
+        m.position.set(tip[0] + shift[0] + p.dir[0] * 7, tip[1] + shift[1] + p.dir[1] * 7, tip[2] + shift[2] + p.dir[2] * 7); m.scale.setScalar(16); m.renderOrder = 999; g.add(m);
+      }
     });
     (c.holes || []).forEach(h => {
       // 구멍은 고리가 아니라 구멍을 초록으로 막는 원판 — 부품 두께의 가운데(h.pos)에 놓는다(사용자 지시 2026-10-03)
@@ -2171,7 +2233,7 @@
   // 물리·끼우기 동작은 그대로 두고 보이는 모양과 목록 그림만 바꾼다. 콜로지칼에 없는 부품(옛 경첩)은 코드로 그린 모양 그대로다.
   const goldbergModels = new Map(); // type → 모델 데이터
   const goldbergThumbs = {};        // type → 부품 실물 3D 썸네일(세트 카드 그림에 그대로 쓴다)
-  function fillRampSetIcon(){       // "클립에 끼운 직선길" 세트 카드: 새로 그리지 않고 클립·직선길 실물 3D 그림을 나란히 보여 준다
+  function fillRampSetIcon(){       // "클립에 끼운 직선레일" 세트 카드: 새로 그리지 않고 클립·직선레일 실물 3D 그림을 나란히 보여 준다
     if (!goldbergThumbs.clip || !goldbergThumbs.straight) return;
     document.querySelectorAll('.part-icon.rampset').forEach(el => {
       const box = document.createElement('div');
@@ -2180,16 +2242,20 @@
       el.replaceWith(box);
     });
   }
+  const goldbergHoles = new Map();
+  const goldbergPegData = new Map();   // 부품 DB 의 돌기(connectors.pegs, 번호 = p1·p2…)
   async function loadGoldbergModels(){
     if (!accessToken) return;
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/ivs_part_catalog?select=id,name:data->>name,thumbnail3d:data->>thumbnail3d&data->>subject=eq.goldberg&data->>category=not.is.null`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/ivs_part_catalog?select=id,name:data->>name,thumbnail3d:data->>thumbnail3d,connectors:data->connectors&data->>subject=eq.goldberg&data->>category=not.is.null`, {
         headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken }
       });
       if (!res.ok) return;
       await Promise.all((await res.json()).map(async (r) => {
         const type = Object.keys(PART_DEFS).find(t => PART_DEFS[t].label === r.name);
         if (!type) return;
+        if (r.connectors && r.connectors.pegs) goldbergPegData.set(type, r.connectors.pegs);
+        if (r.connectors && r.connectors.holes) goldbergHoles.set(type, r.connectors.holes);   // 위치이동하기가 끼울 수 있는 구멍(부품 DB 점 그대로)
         if (!r.thumbnail3d) {   // 저장된 썸네일이 없는 부품(바구니): 3D 모델로 지금 그려서 카드에 쓴다(부품 관리와 같은 renderShapesThumbnail)
           try {
             for (let i = 0; i < 40 && !(window.__partsLabViewer && window.__partsLabViewer.renderShapesThumbnail); i++) await new Promise(rs => setTimeout(rs, 250));
@@ -2211,19 +2277,76 @@
         goldbergModels.set(type, data);
         parts.filter(p => p.type === type).forEach(swapGoldbergMesh);
       }));
+      fillSetIcons();
     } catch (err) { console.error('콜로지칼 부품 불러오기 실패', err); }
   }
-  function swapGoldbergMesh(part){
-    const data = goldbergModels.get(part.type);
-    if (!data || !parts.includes(part) || part.mesh.userData.goldbergModel) return;
-    let g = new THREE.BufferGeometry();
+  // 3D 부품 색 보정: 큐보 등 로봇 부품은 장면 조명이 밝게 만들어서 0.72 로 낮추고, 골드버그는 어두워 보여 등록 색 그대로 칠한다(사용자 지시 2026-12-03)
+  function partDim(){ return SUBJECT === 'goldberg' ? 1 : 0.72; }
+  const isLink = (t) => !!(PART_DEFS[t] && PART_DEFS[t].pegs);
+  // 불러온 3D 모델과 부품 DB 점은 x·z 가 모델 상자 가운데 기준이다. 연결대는 돌기가 한쪽에만 있어도 정육면체 가운데가 부품 위치라, 상자 가운데에서 정육면체까지 되돌린다
+  const modelCenter = (type, b) => {
+    if (!isLink(type)) return [(b.min[0] + b.max[0]) / 2, (b.min[2] + b.max[2]) / 2];
+    const has = (a, s) => PART_DEFS[type].pegs.some(g => g[0] === a && g[1] === s) ? 20 : 0;
+    return [-(has(0, 1) - has(0, -1)) / 2, -(has(2, 1) - has(2, -1)) / 2];
+  };
+  function goldbergGeometry(type, data){
+    const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(data.position.slice(), 3));
     g.setAttribute('normal', new THREE.BufferAttribute(data.normal.slice(), 3));
     if (data.index) g.setIndex(new THREE.BufferAttribute(data.index.slice(), 1));
     const b = data.bbox;
     // 부품 위치 = 몸통 가운데. 모델 밑면(클립은 핀 끝)이 restY 만큼 아래에 오게 맞춘다
-    g.translate(-(b.min[0] + b.max[0]) / 2, -b.min[1] - restY(part.type), -(b.min[2] + b.max[2]) / 2);
-    const color = new THREE.Color(data.color).multiplyScalar(0.72); // 조명이 밝게 만드는 만큼 낮춘다(로봇 부품과 같음)
+    const [cx, cz] = modelCenter(type, b);
+    g.translate(-cx, -b.min[1] - restY(type), -cz);
+    return g;
+  }
+  // 조립도 세트 카드 그림 = 그 세트를 실제 부품 3D 모델로 조립해 옆에서(벽이 왼쪽) 비스듬히 본 모습. "클립에 끼운 직선레일"은 부품 두 개 그림(fillRampSetIcon).
+  const setThumbs = {};
+  function fillSetIcons(){
+    const cards = [...document.querySelectorAll('[data-asm-set]')].filter(c => c.dataset.asmSet !== 'rampclip' && c.firstElementChild && !c.firstElementChild.dataset.g3d);
+    if (!cards.length) return;
+    let r = null;
+    cards.forEach(card => {
+      const key = card.dataset.asmSet, set = SETS[key];
+      if (!setThumbs[key]) {
+        if (!set.parts.every(sp => goldbergModels.get(sp.type))) return;
+        if (!r) { r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(220, 180, false); }
+        const sc = new THREE.Scene(), group = new THREE.Group(), made = [];
+        const light = new THREE.DirectionalLight(0xffffff, 1.1); light.position.set(-600, 500, 120);   // 옆면은 밝게·앞면은 어둡게 — 위아래가 뚫린 상자(ㅁ셋 2)의 안쪽이 구분된다
+        sc.add(new THREE.AmbientLight(0xffffff, 0.55), light, group);
+        const lineMat = new THREE.LineBasicMaterial({ color: 0x0b2a6b, transparent: true, opacity: 0.35 });
+        set.parts.forEach(sp => {
+          const data = goldbergModels.get(sp.type), g = goldbergGeometry(sp.type, data);
+          const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(data.color), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+          const m = new THREE.Mesh(g, mat), eg = new THREE.EdgesGeometry(g, data.edgeAngle || 20);
+          m.add(new THREE.LineSegments(eg, lineMat));
+          m.position.set(sp.pos[0], sp.pos[1], sp.pos[2]);
+          const q = quatFromRot({ x: sp.rot[0], y: sp.rot[1], z: sp.rot[2] }); m.quaternion.set(q.x, q.y, q.z, q.w);
+          group.add(m); made.push(g, mat, eg);
+        });
+        group.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(group), c = box.getCenter(new THREE.Vector3());
+        const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 5000);
+        cam.position.set(-1, 0.6, 0.65).normalize().multiplyScalar(1500).add(c); cam.lookAt(c); cam.updateMatrixWorld(true);
+        let hx = 0, hy = 0;
+        [box.min.x, box.max.x].forEach(x => [box.min.y, box.max.y].forEach(y => [box.min.z, box.max.z].forEach(z => { const v = new THREE.Vector3(x, y, z).applyMatrix4(cam.matrixWorldInverse); hx = Math.max(hx, Math.abs(v.x)); hy = Math.max(hy, Math.abs(v.y)); })));
+        const half = Math.max(hx, hy * 220 / 180) * 1.04;
+        cam.left = -half; cam.right = half; cam.top = half * 180 / 220; cam.bottom = -half * 180 / 220; cam.updateProjectionMatrix();
+        r.render(sc, cam);
+        setThumbs[key] = r.domElement.toDataURL('image/png');
+        made.forEach(o => o.dispose()); lineMat.dispose();
+      }
+      const img = document.createElement('img');
+      img.className = 'part-icon-svg'; img.alt = ''; img.dataset.g3d = '1'; img.style.cssText = 'width:100%;height:64px;object-fit:contain;'; img.src = setThumbs[key];
+      card.firstElementChild.replaceWith(img);
+    });
+    if (r) { r.dispose(); r.forceContextLoss(); }
+  }
+  function swapGoldbergMesh(part){
+    const data = goldbergModels.get(part.type);
+    if (!data || !parts.includes(part) || part.mesh.userData.goldbergModel) return;
+    const g = goldbergGeometry(part.type, data);
+    const color = new THREE.Color(data.color).multiplyScalar(partDim());
     const mat = new THREE.MeshStandardMaterial({ color, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
     if (isPanelType(part.type) || isPillarType(part.type) || isStraightType(part.type)) { // 아랫면은 살짝 어둡게(윗면과 구분)
       const n = g.getAttribute('normal'), cols = new Float32Array(n.count * 3), tint = new THREE.Color(BOTTOM_TINT).r;
@@ -2251,19 +2374,70 @@
     scene.remove(old);
     scene.add(m);
     part.mesh = m;
+    decorateConnectors(part);
   }
   // ----- 부품끼리 겹침 방지: 홀에 돌기가 끼워지는 것 외에는 서로를 통과할 수 없다 -----
   const COLLISION_TOL = 0.05; // mm — 맞닿는 것은 겹침이 아니다. 겹침은 물리적으로 허용하지 않고, 이 값은 계산 오차만 거른다(사용자 2026-11-05)
-  function coresOf(part){ return part && part.type && part.type.indexOf('robot:') === 0 ? (robotCores.get(part.type.slice(6)) || null) : null; }
-  function overlappingPart(part){
-    const a = coresOf(part);
-    if (!a) return null;
-    for (const other of parts) {
-      if (other === part) continue;
-      const b = coresOf(other);
-      if (b && window.IVS_COLLISION.boxesOverlap(a, part.body.position, part.body.quaternion, b, other.body.position, other.body.quaternion, COLLISION_TOL)) return other;
+  // 콜로지칼 부품의 몸통 = 물리 상자 그대로. 구슬·핀·나사·너트·테이프·출발/도착 표시는 구멍에 들어가거나 부품이 아니라서 검사하지 않는다
+  const goldbergCoreCache = new WeakMap();
+  function goldbergCores(part){
+    if (!part.body || part.isMarker || part.isGroup || !PART_DEFS[part.type] || /^(marble|pin|screw\d+|nut|tape|start|goal)$/.test(part.type)) return null;
+    if (part.type === 'basket') {   // 컵 = 아래(좁음)→위(넓음) 3층, 층마다 상자 6개를 30°씩 돌려 둥글게(실제 반지름 그대로)
+      return [0, 1, 2].flatMap(i => { const r = BASKET_R_BOTTOM + (BASKET_R_TOP - BASKET_R_BOTTOM) * (i + 1) / 3, h = BASKET_H / 6; return [0, 1, 2, 3, 4, 5].map(k => ({ c: [0, -BASKET_H / 2 + h * (2 * i + 1), 0], h: [r, h, r * Math.sin(Math.PI / 12)], ry: k * 30 })); });
     }
-    return null;
+    let c = goldbergCoreCache.get(part.body);
+    if (!c) {
+      c = part.body.shapes.map((sh, i) => sh.halfExtents && { c: [part.body.shapeOffsets[i].x, part.body.shapeOffsets[i].y, part.body.shapeOffsets[i].z], h: [sh.halfExtents.x, sh.halfExtents.y, sh.halfExtents.z], ry: 2 * Math.atan2(part.body.shapeOrientations[i].y, part.body.shapeOrientations[i].w) * 180 / Math.PI }).filter(Boolean);
+      goldbergCoreCache.set(part.body, c);
+    }
+    return !c.length ? null : isLink(part.type) ? c.slice(0, 1) : c;   // 연결대 물리 상자 2번째부터는 돌기(goldbergPegs 가 따로 잰다)
+  }
+  // 콜로지칼 부품의 돌기(지름 10): 상대의 구멍에 같은 축으로 들어갈 때만 겹침이 아니다. 그 밖에는 무엇도 파고들 수 없다(사용자 2026-12-04)
+  function goldbergPegs(part){
+    const peg = (axis, sign, from, len) => { const c = [0, 0, 0], h = [5, 5, 5]; c[axis] = sign * (from + len / 2); h[axis] = len / 2; return { c, h, axis }; };
+    if (isLink(part.type)) return PART_DEFS[part.type].pegs.map(([a, s]) => peg(a, s, 8, LBRACKET_PEG_OUT));
+    if (part.type === 'basket') return [1, -1].map(s => peg(0, s, BASKET_PEG_CX - (BASKET_PEG_OUT + BASKET_PEG_EMBED) / 2, BASKET_PEG_OUT + BASKET_PEG_EMBED));
+    if (part.type === 'clip') return [peg(1, -1, PART_DEFS.clip.h / 2, CLIP_PEG_OUT)];
+    if (part.type === 'pin') return [peg(1, 1, -part.len / 2, part.len)];
+    if (isPillarType(part.type) || /^screw/.test(part.type)) return pegsOf(part).map(g => {   // 기둥 양 끝 돌기·나사 몸대: 부품 DB 점 그대로
+      const a = Math.abs(g.dir.x) > 0.5 ? 0 : Math.abs(g.dir.y) > 0.5 ? 1 : 2, c = g.root.clone().add(g.tip).multiplyScalar(0.5), h = [5, 5, 5].map(() => g.r - 0.01);
+      h[a] = g.root.distanceTo(g.tip) / 2;
+      return { c: [c.x, c.y, c.z], h, axis: a };
+    });
+    return [];
+  }
+  function goldbergShape(part){
+    if (SUBJECT !== 'goldberg' || !part || !part.body || part.isMarker || part.isGroup || !PART_DEFS[part.type] || part.type.indexOf('robot:') === 0) return null;
+    const body = goldbergCores(part) || [], pegs = goldbergPegs(part);
+    return body.length || pegs.length ? { body, pegs } : null;
+  }
+  function pegInHole(owner, g, other){
+    const q = owner.body.quaternion, oq = other.body.quaternion, tq = new THREE.Quaternion(q.x, q.y, q.z, q.w), bq = new THREE.Quaternion(oq.x, oq.y, oq.z, oq.w);
+    const axis = new THREE.Vector3().setComponent(g.axis, 1).applyQuaternion(tq);
+    const base = V3(g.c).applyQuaternion(tq).add(new THREE.Vector3(owner.body.position.x, owner.body.position.y, owner.body.position.z));
+    return holeOpenings(other).some(o => {
+      if (Math.abs(o.n.clone().applyQuaternion(bq).dot(axis)) < 0.999) return false;
+      const d = o.p.clone().applyQuaternion(bq).add(new THREE.Vector3(other.body.position.x, other.body.position.y, other.body.position.z)).sub(base);
+      return d.addScaledVector(axis, -d.dot(axis)).length() < 0.6;
+    });
+  }
+  // 두 부품이 서로를 파고드는가 — 겹침을 재는 곳은 모두 이 함수를 쓴다
+  function clash(a, b){
+    const hit = (x, p, y, r) => !!(x && y && x.length && y.length) && window.IVS_COLLISION.boxesOverlap(x, p.body.position, p.body.quaternion, y, r.body.position, r.body.quaternion, COLLISION_TOL);
+    if (joinedPair(a, b)) return false;
+    const A = goldbergShape(a), B = goldbergShape(b);
+    if (!A || !B) return hit(coresOf(a), a, coresOf(b), b);
+    return hit(A.body, a, B.body, b) || hit(A.pegs, a, B.pegs, b)
+      || A.pegs.some(g => hit([g], a, B.body, b) && !pegInHole(a, g, b)) || B.pegs.some(g => hit([g], b, A.body, a) && !pegInHole(b, g, a));
+  }
+  const joinedPair = (a, b) => a.joined === b || b.joined === a;   // 클립과 거기 끼운 직선레일은 맞물려 있는 것이 정상
+  function coresOf(part){
+    if (part && part.type && part.type.indexOf('robot:') === 0) return robotCores.get(part.type.slice(6)) || null;
+    return SUBJECT === 'goldberg' && part ? goldbergCores(part) : null;
+  }
+  function overlappingPart(part){
+    if (!coresOf(part) && !goldbergShape(part)) return null;
+    return parts.find(other => other !== part && clash(part, other)) || null;
   }
   let lastBlockedMsg = 0;
   function noteBlocked(){
@@ -2279,6 +2453,7 @@
     const p = part.body.position;
     const target = { x: p.x, y: p.y, z: p.z };
     p.set(prev.x, prev.y, prev.z);
+    if (overlappingPart(part)) { p.set(target.x, target.y, target.z); return; }   // 원래부터 겹쳐 있던 것은 빠져나올 수 있게 둔다
     ['x', 'z', 'y'].forEach(ax => {
       let lo = p[ax], hi = target[ax]; // lo: 안 겹치는 자리, hi: 가려는 자리
       p[ax] = hi;
@@ -2533,10 +2708,10 @@
   }
 
   const MARBLE_R = 8; // 지름 1.6cm(=16 units)
-  const LBRACKET_PEG_OUT = 20, LBRACKET_PEG_IN = 2; // ㄱ자연결대 핀: 몸통 밖으로 나온 길이 2cm, 몸통 속에 박힌 길이 0.2cm
-  const CLIP_LIP_IN = 8; // 위·아래 팔이 길 벽(높이 26) 가장자리를 덮는 폭: 귀 두께 4 + 벽 위에 걸치는 4
+  const LBRACKET_PEG_OUT = 20, LBRACKET_PEG_IN = 2; // 연결대 핀: 몸통 밖으로 나온 길이 2cm, 몸통 속에 박힌 길이 0.2cm
+  const CLIP_LIP_IN = 8; // 위·아래 팔이 길 벽(높이 15) 가장자리를 덮는 폭: 귀 두께 4 + 벽 위에 걸치는 4
   const CLIP_CAP_T = 4; // 귀 위 덮개 두께
-  const CLIP_EAR_H = 3.4; // 클립 홈 두께: 직선길 레일 두께 3에 여유 0.4만 둔다 (전에는 8이라 헐렁했다)
+  const CLIP_EAR_H = 2.4; // 클립 홈 두께: 직선레일 레일 두께 2에 여유 0.4만 둔다 (전에는 8이라 헐렁했다)
   const PIN_DEFAULT_LEN = 40, PIN_MIN_LEN = 10, PIN_MAX_LEN = 300, PIN_IN = 10; // 핀 길이 1~30cm, 한쪽 끝 1cm는 타공판 두께만큼 구멍 속에 들어간다
   const CLIP_PEG_OUT = 10, CLIP_PEG_IN = 2; // 클립 핀: 굵기 1cm(구멍 지름), 몸통 밖으로 나온 길이 1cm(판 두께와 같아서 판 뒷면과 딱 맞는다)
   const BASKET_R_TOP = 25, BASKET_R_BOTTOM = 20, BASKET_H = 30, BASKET_WALL_T = 3, BASKET_PEG_OUT = 10, BASKET_PEG_IN = 2, BASKET_PEG_GAP = 20; // 물컵 모양: 윗지름 5cm·아랫지름 4cm·높이 3cm·재질 두께 3mm. 핀은 클립과 같은 굵기·길이, 양옆 핀 간격 20(=2cm, 구멍 한 칸)
@@ -2544,13 +2719,13 @@
   const BASKET_PEG_CX = (BASKET_R_TOP + BASKET_R_BOTTOM) / 2 + BASKET_PEG_OUT / 2 - BASKET_PEG_EMBED / 2; // 핀 중심의 옆으로 튀어나온 거리
   const BASKET_PEG_TIP = BASKET_PEG_CX + (BASKET_PEG_OUT + BASKET_PEG_EMBED) / 2; // 핀의 가장 바깥쪽 끝까지 거리 — 이 끝이 실제로 타공판 구멍에 꽂힌다
   const BASKET_WALL_PENETRATE = 8; // 핀이 구멍 속으로 들어가는 깊이 — BASKET_PEG_OUT(10)만큼 다 넣으면 컵 몸통이 벽과 겹쳐 보이고, 너무 적게 넣으면 핀이 벽에 안 닿아 보인다. 둘 사이에서 맞춘 값.
-  // 직선길 단면은 H 모양: 양옆 레일(두께 3, 높이 12)과 아래쪽으로 치우친 바닥 판(두께 3). 레일 한쪽이 클립 홈에 끼워지고 나머지는 벽에서 바깥으로 뻗는다.
-  const RAMP_RAIL_T = 3, RAMP_FLOOR_T = 3;
-  const RAMP_FLOOR_Y = -7; // H의 가운데 막대: 레일 가운데보다 0.7cm 아래로 치우친 자리 (클립 아래쪽 팔이 벽을 물어도 막대와 겹치지 않는다)
-  // 끼운 직선길 중심이 클립 중심에서 핀 반대쪽(벽 바깥쪽)으로 떨어진 거리: 홈 가운데(몸통 위 4 + 귀 높이의 반) + 직선길 가운데에서 끼운 레일 가운데까지
+  // 직선레일 단면은 H 모양: 양옆 레일(두께 2, 높이 15)과 가운데보다 아래의 바닥 판(두께 2) — 사용자 STL 2026-12-04. 레일 한쪽이 클립 홈에 끼워지고 나머지는 벽에서 바깥으로 뻗는다.
+  const RAMP_RAIL_T = 2, RAMP_FLOOR_T = 2;
+  const RAMP_FLOOR_Y = -1.5; // H의 가운데 막대: 레일 가운데보다 1.5mm 아래 (클립 아래쪽 팔이 벽을 물어도 막대와 겹치지 않는다)
+  // 끼운 직선레일 중심이 클립 중심에서 핀 반대쪽(벽 바깥쪽)으로 떨어진 거리: 홈 가운데(몸통 위 4 + 귀 높이의 반) + 직선레일 가운데에서 끼운 레일 가운데까지
   const CLIP_JOIN_Y = PART_DEFS.clip.h / 2 + CLIP_EAR_H / 2 + (PART_DEFS.straight.d / 2 - RAMP_RAIL_T / 2);
   const MOUNT_LABEL = { floor: '바닥', 'wall-left': '벽(좌)', 'wall-right': '벽(우)', ceiling: '천장' };
-  // 반원길: 반지름 60(지름 120=기둥 6칸), 직선길과 같은 단면(레일 폭 26, 높이 26). 화면에 보이는 모양은 링·원통 도형에 시작각 0~180˚만 줘서 매끈한 곡선으로 만들고(원레일을 통째로 만들어 절반만 쓰는 것과 같음), 물리(구슬 충돌)만 12개 직선 조각으로 근사한다.
+  // 반원길: 반지름 60(지름 120=기둥 6칸), 직선레일과 같은 단면(레일 폭 26, 높이 26). 화면에 보이는 모양은 링·원통 도형에 시작각 0~180˚만 줘서 매끈한 곡선으로 만들고(원레일을 통째로 만들어 절반만 쓰는 것과 같음), 물리(구슬 충돌)만 12개 직선 조각으로 근사한다.
   // 지름 양 끝(원점 기준 x=±60)에 클립처럼 아래로 향한 핀이 있어 타공판 구멍에 꽂는다 — 두 개를 마주 놓으면 가운데(반지름 60 안쪽)가 뚫려 구슬이 빠질 자리가 된다.
 
   function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
@@ -2916,8 +3091,8 @@
   function isPanelType(type){ return type === 'panel' || type === 'panelHalf' || type === 'panelQuarter' || type === 'panelTiny'; }
   function isPillarType(type){ return type === 'pillar' || type === 'pillarHalf'; }
   function isStraightType(type){ return type === 'straight' || type === 'straightHalf'; }
-  const BOTTOM_TINT = 0xcfcfcf; // 타공판·기둥·직선길 아랫면에 씌우는 살짝 어두운 색조(윗면과 구분용)
-  function isConnectorType(type){ return isPillarType(type) || /^(hinge|bracket)/.test(type) || type === 'lbracket' || type === 'clip' || type === 'pin' || type === 'basket'; }
+  const BOTTOM_TINT = 0xcfcfcf; // 타공판·기둥·직선레일 아랫면에 씌우는 살짝 어두운 색조(윗면과 구분용)
+  function isConnectorType(type){ return isPillarType(type) || /^(hinge|bracket)/.test(type) || isLink(type) || type === 'clip' || type === 'pin' || type === 'basket'; }
   // 부품마다 크기가 다른 것(핀 길이)까지 반영한 치수
   function defOf(p){ const d = PART_DEFS[p.type]; return (p.type === 'pin' && p.len) ? Object.assign({}, d, { h: p.len }) : d; }
 
@@ -2926,7 +3101,7 @@
     if (isPillarType(type)) return cssVar('--pillar');
     if (type.startsWith('hinge') || type.startsWith('bracket')) return cssVar('--hinge');
     if (type === 'tape') return cssVar('--tape');
-    if (type === 'lbracket') return cssVar('--bracket');
+    if (isLink(type)) return cssVar('--bracket');
     if (type === 'clip') return cssVar('--clip');
     if (type === 'pin') return cssVar('--pin');
     if (type === 'basket') return cssVar('--pin'); // 빨강 — 핀과 같은 색
@@ -3303,12 +3478,13 @@
     updatePartNumberTags(); // 카메라·자세가 바뀌면 번호도 맞는 면으로 다시 붙인다
     updatePartFaceTags();
   }
-  // 클립에 끼운 직선길을 고르면 양 끝에 ▲▼(그 끝을 올리고 내려 기울이기)와 가운데에 ◀▶(클립에 끼운 채 길을 따라 좌우로 밀기)를 보여 준다(사용자 지시 2026-12-03)
+  // 클립에 끼운 직선레일을 고르면 양 끝에 ▲▼(그 끝을 올리고 내려 기울이기)와 가운데에 ◀▶(클립에 끼운 채 길을 따라 좌우로 밀기)를 보여 준다(사용자 지시 2026-12-03)
   let rampGizmo = null, rampHits = [], rampClickEat = false;
   function updateRampGizmo(){
     if (rampGizmo) { scene.remove(rampGizmo); rampGizmo.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); rampGizmo = null; }
     rampHits = [];
     if (!selected || selected.isMarker || selected.isGroup || !isStraightType(selected.type) || !selected.joined || playing) return;
+    if (golAsm() && selViewNow() !== 'nudge') return;   // 골드버그 조립도: ↕ 움직이기를 눌렀을 때만(사용자 지시 2026-12-04)
     const def = defOf(selected), half = def.w / 2;
     const q = new THREE.Quaternion(selected.body.quaternion.x, selected.body.quaternion.y, selected.body.quaternion.z, selected.body.quaternion.w);
     const ex = new THREE.Vector3(1, 0, 0).applyQuaternion(q);
@@ -3337,15 +3513,28 @@
   }
   function rampAct(act){
     const sel = selected; if (!sel || !sel.joined) return;
+    const hitNow = () => golAsm() && !!(overlappingPart(sel) || overlappingPart(sel.joined));
+    const wasHit = hitNow(), before = { slide: sel.joinSlide || 0, q: sel.joined.body.quaternion.clone() };
     if (act === 'slideL' || act === 'slideR') {
       const lim = defOf(sel).w / 2 - 15;
       sel.joinSlide = Math.max(-lim, Math.min(lim, (sel.joinSlide || 0) + (act === 'slideR' ? 10 : -10)));
       applyJoins();
-      setStatus('직선길을 클립에 끼운 채 ' + (act === 'slideR' ? '오른쪽' : '왼쪽') + '으로 밀었어요.', 'success');
+      setStatus('직선레일을 클립에 끼운 채 ' + (act === 'slideR' ? '오른쪽' : '왼쪽') + '으로 밀었어요.', 'success');
     } else {
-      const left = act.indexOf('left') === 0, up = /Up$/.test(act);
-      setRotAxis('z', getRot(sel).z + ((left === up) ? -5 : 5));   // 왼쪽 끝을 올리거나 오른쪽 끝을 내리면 z 가 줄어든다(5°씩)
-      setStatus('직선길 기울기: ' + fmtNum(-getRot(sel).z) + '°', 'success');
+      const left = act.indexOf('left') === 0, up = /Up$/.test(act), turn = (left === up) ? -5 : 5;   // 왼쪽 끝을 올리거나 오른쪽 끝을 내리면 - (5°씩)
+      if (golAsm()) {   // 클립은 어느 면에도 꽂히므로 클립이 서 있는 방향(면 바깥)을 축으로 돌린다
+        const c = sel.joined, q = new THREE.Quaternion(c.body.quaternion.x, c.body.quaternion.y, c.body.quaternion.z, c.body.quaternion.w);
+        q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0).applyQuaternion(q), turn * Math.PI / 180));
+        c.body.quaternion.set(q.x, q.y, q.z, q.w); applyJoins(); updateSelectionOutline();
+        setStatus('직선레일 기울기: ' + fmtNum(Math.round(-Math.asin(new THREE.Vector3(1, 0, 0).applyQuaternion(q).y) * 180 / Math.PI)) + '°', 'success');
+      } else {
+        setRotAxis('z', getRot(sel).z + turn);
+        setStatus('직선레일 기울기: ' + fmtNum(-getRot(sel).z) + '°', 'success');
+      }
+    }
+    if (!wasHit && hitNow()) {
+      sel.joinSlide = before.slide; sel.joined.body.quaternion.copy(before.q); applyJoins(); updateSelectionOutline();
+      setStatus('다른 부품과 겹쳐서 더 움직일 수 없어요.', 'warn');
     }
     updateRampGizmo();
   }
@@ -3361,7 +3550,8 @@
       });
       axisGizmo = null;
     }
-    if (!selected || selected.isMarker || selViewNow() === 'menu' || selViewNow() === 'num') return;
+    if (!selected || selected.isMarker || selViewNow() === 'menu' || selViewNow() === 'num' || selViewNow() === 'nudge') return;
+    if ((rampUnit(selected) || pegUnit(selected)) && selViewNow() === 'move') return;
     const def = defOf(selected);
     // 화살표 굵기·길이는 골드버그의 큰 부품(250mm) 기준이라 작은 로봇 부품에는 너무 굵었다 — 부품 크기에 비례해 줄인다(큰 부품은 그대로).
     const k = Math.min(1, Math.max(0.3, Math.max(def.w, def.h, def.d) / 120));
@@ -3453,7 +3643,7 @@
   })();
 
   // ----- 사용 부품 목록: 화면 구석에 놓은 부품을 이름과 번호로 보여 주고, 누르면 그 부품이 선택된다
-  const PART_SHORT = { panel: '타공판 대', panelHalf: '타공판 1/2', panelQuarter: '타공판 1/4', panelTiny: '타공판 3×3', pillar: '기둥', pillarHalf: '기둥 1/2', hinge: '경첩', bracket1: '1열브라켓', bracket2: '2열브라켓', lbracket: 'ㄱ자연결대', tape: '종이테이프', clip: '클립', pin: '핀', straight: '직선길', straightHalf: '직선길 1/2', basket: '바구니', marble: '구슬' };
+  const PART_SHORT = { panel: '타공판 대', panelHalf: '타공판 1/2', panelQuarter: '타공판 1/4', panelTiny: '타공판 3×3', pillar: '기둥', pillarHalf: '기둥 1/2', hinge: '경첩', bracket1: '1열브라켓', bracket2: '2열브라켓', lbracket: '+연결대', lbracketL: 'ㄱ자연결대', lbracketI: 'I자연결대', tape: '종이테이프', clip: '클립', pin: '핀', straight: '직선레일', straightHalf: '직선레일 1/2', basket: '바구니', marble: '구슬' };
   const partListEl = document.getElementById('partList'), partListBody = document.getElementById('partListBody');
   function setPartListFolded(folded){
     partListEl.classList.toggle('folded', folded);
@@ -3792,6 +3982,275 @@
   // 조립 보기의 부품 창 보기: menu(메뉴만) · num(홀번호만) · move(이동) · detail(전체). 그 밖의 화면은 항상 전체('')
   let selView = 'menu';
   const selViewNow = () => selectedControls.dataset.view || 'detail';
+  // 골드버그 조립도의 "길" = 클립 + 끼운 직선레일 한 묶음(사용자 지시 2026-12-03): 고르기·이동·삭제가 둘에 함께 적용되고, 길만 클립에서 빠지지 않는다
+  const golAsm = () => SUBJECT === 'goldberg' && ASM_VIEW;
+  const rampUnit = (p) => !!(golAsm() && p && !p.isGroup && !p.isMarker && p.joined);
+  const rampMoving = () => rampUnit(selected) && !!selected.joined.moveHome;
+  const pegUnit = (p) => !!(golAsm() && p && !p.isGroup && !p.isMarker && !p.joined && pegsOf(p).length);   // 돌기가 있는 부품(연결대·기둥·핀·클립·바구니·나사)
+  const pegMoving = () => pegUnit(selected) && !!selected.moveHome;
+  const moving = () => rampMoving() || pegMoving();
+  let pegLabels = [];
+  function showPegLabels(part){
+    pegLabels.forEach(m => { if (m.parent) m.parent.remove(m); m.material.map.dispose(); m.material.dispose(); });
+    pegLabels = [];
+    if (!part) return;
+    pegsOf(part).forEach(g => {
+      const chosen = part.moveHome.peg === g.no, m = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeLabelMesh(g.no).material.map, transparent: true, depthTest: false }));
+      m.position.copy(g.tip).addScaledVector(g.dir, 7); m.scale.setScalar(chosen ? 30 : 18); m.renderOrder = 999; m.userData.pegNo = g.no;
+      part.mesh.add(m); pegLabels.push(m);
+    });
+  }
+  function choosePeg(no){
+    if (!pegsOf(selected).some(g => g.no === no)) { setStatus('돌기 번호는 ' + pegsOf(selected).map(g => g.no).join(', ') + ' 가 있어요.', 'warn'); return; }
+    selected.moveHome.peg = no; moveSpot = null;
+    floatPart(selected);
+    document.getElementById('sceneAskInput').value = '';
+    showPegLabels(selected); paintMoveAsk();
+    setStatus(no + '번 돌기를 끼울 부품의 구멍을 누르세요.', 'warn');
+  }
+  // 옮기는 동안은 원래 자리에서 화면 쪽·위로 빼서 보여 준다
+  function floatPart(part){
+    const h = part.moveHome, to = new THREE.Vector3(camera.position.x - h.x, 0, camera.position.z - h.z).normalize().multiplyScalar(40);
+    part.body.position.set(h.x + to.x, h.y + 30, h.z + to.z);
+    part.body.quaternion.set(h.q[0], h.q[1], h.q[2], h.q[3]);
+    updateSelectionOutline();
+  }
+  function setPart(part, pos, q, mount){
+    part.body.position.set(pos.x, pos.y, pos.z);
+    part.body.quaternion.set(q[0], q[1], q[2], q[3]);
+    part.mount = mount; part.rot = null;
+    updateSelectionOutline();
+  }
+  // 고른 돌기를 고른 구멍에 끝까지 꽂은 자리: 돌기 뿌리 = 구멍 입구, 돌기 방향 = 면 안쪽. 겹치지 않는 돌림(90° 씩)을 고르고, 없으면 null
+  function pegSpot(cell){
+    const part = selected, h = part.moveHome, face = moveFace, g = pegsOf(part).find(x => x.no === h.peg);
+    const hole = face.part.mesh.localToWorld(face.holes.get(holeName(cell)).clone());
+    const hq = new THREE.Quaternion(h.q[0], h.q[1], h.q[2], h.q[3]), inward = face.N.clone().negate();
+    const base = new THREE.Quaternion().setFromUnitVectors(g.dir.clone().applyQuaternion(hq).normalize(), inward).multiply(hq);
+    const back = { pos: part.body.position.clone(), q: part.body.quaternion.clone() };
+    let found = null;
+    for (let k = 0; k < 4 && !found; k++) {
+      const q = new THREE.Quaternion().setFromAxisAngle(face.N, k * Math.PI / 2).multiply(base);
+      const pos = hole.clone().sub(g.root.clone().applyQuaternion(q));
+      const tipY = g.tip.clone().applyQuaternion(q).add(pos).y;   // 눕힌 판이 바닥에 있으면 돌기 끝이 바닥에 닿는 높이까지만 들어간다
+      if (face.N.y > 0.01 && tipY < 0) pos.addScaledVector(face.N, -tipY / face.N.y);
+      part.body.position.set(pos.x, pos.y, pos.z); part.body.quaternion.set(q.x, q.y, q.z, q.w);
+      if (!overlappingPart(part)) found = { pos, q: [q.x, q.y, q.z, q.w], mount: face.part.mount, N: face.N };
+    }
+    part.body.position.copy(back.pos); part.body.quaternion.copy(back.q);
+    return found;
+  }
+  function choosePegSpot(cell){
+    const at = pegSpot(cell);
+    if (!at) {
+      moveSpot = null; floatPart(selected); paintMoveAsk();
+      document.getElementById('sceneAskText').textContent = holeName(cell) + ' 에는 겹쳐서 못 끼워요. 다른 구멍이나 돌기를 고르세요';
+      setStatus('다른 부품과 겹쳐서 그 구멍에는 끼울 수 없어요.', 'warn');
+      return;
+    }
+    moveSpot = cell; selected.moveHome.at = at;
+    setPart(selected, at.pos.clone().addScaledVector(at.N, 40), at.q, at.mount);   // 확인 전에는 구멍 앞에 띄워 보여 준다
+    paintMoveAsk();
+    setStatus(selected.moveHome.peg + '번 돌기 → ' + holeName(cell) + ' 번 구멍이 맞으면 오케이를 누르세요.', 'warn');
+  }
+  function startPegMove(part){
+    const P = part.body.position, Q = part.body.quaternion;
+    part.moveHome = { x: P.x, y: P.y, z: P.z, q: [Q.x, Q.y, Q.z, Q.w], mount: part.mount, rot: part.rot, peg: null, at: null };
+    moveFace = null; moveSpot = null;
+    document.getElementById('sceneAskInput').value = '';
+    floatPart(part);
+    const pegs = pegsOf(part);
+    if (pegs.length === 1) { choosePeg(pegs[0].no); return; }
+    showPegLabels(part);
+    setStatus('끼울 돌기 번호를 누르거나 적으세요.', 'warn');
+  }
+  function endMove(part, at){
+    if (rampUnit(part)) { endRampMove(part, at); return; }
+    const h = part.moveHome;
+    if (!h) return;
+    showPegLabels(null); showMoveLabels(null);
+    part.moveHome = null; moveFace = null; moveSpot = null;
+    if (at) setPart(part, at.pos, at.q, at.mount); else { setPart(part, h, h.q, h.mount); part.rot = h.rot; }
+    setStatus(at ? h.peg + '번 돌기를 끼웠어요.' : '이동을 취소했어요. 원래 자리로 돌아갔어요.', at ? 'success' : null);
+  }
+  // 위치이동 = 길 묶음을 앞으로 빼고 ① 끼울 부품의 구멍 면 고르기 → ② 번호 누르기·적기 → ③ "맞나요?" 오케이 → 결합.
+  // 구멍이 있는 부품은 전부(타공판·기둥·연결대·브라켓·경첩 …) 어느 면이든 끼울 수 있다(사용자 지시 2026-12-04).
+  // 원래 자리로 돌아가는 것은 취소를 눌렀을 때뿐이다 — 빈 곳 누르기·화면 돌리기로는 끝나지 않는다
+  let moveFace = null, moveSpot = null, moveLabels = null;   // moveFace = { part, right, up, normal, rows, cols, holes: Map('A1' → 부품 좌표) }
+  const holeName = (c) => String.fromCharCode(65 + c.r) + (c.c + 1);
+  const V3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+  // 부품의 구멍 입구들 { p: 부품 좌표, n: 바깥 방향 }. 부품 DB 의 구멍(pos = 두께 가운데, dir = 구멍 축, len = 두께)을 그대로 쓰고, 못 읽었을 때만 타공판·기둥 격자로 만든다
+  // 부품의 돌기들 { no: 번호, dir: 나가는 방향, root: 뿌리, tip: 끝 } — 부품 좌표. 번호는 부품 DB 의 p1·p2… 그대로(큐보처럼, 사용자 2026-12-04)
+  function pegsOf(part){
+    const list = goldbergPegData.get(part.type), model = goldbergModels.get(part.type);
+    if (!list || !model) return [];
+    const b = model.bbox, [cx, cz] = modelCenter(part.type, b), shift = new THREE.Vector3(-cx, -b.min[1] - restY(part.type), -cz);
+    return list.map((g, i) => { const dir = V3(g.dir), mid = V3(g.pos).add(shift); return { no: String(g.id || 'p' + (i + 1)).replace(/^p/, ''), dir, r: g.r || 5, root: mid.clone().addScaledVector(dir, -g.len / 2), tip: mid.clone().addScaledVector(dir, g.len / 2) }; });
+  }
+  function holeOpenings(part){
+    const holes = goldbergHoles.get(part.type), model = goldbergModels.get(part.type), def = PART_DEFS[part.type];
+    let mids = [];
+    if (holes && model) {
+      const b = model.bbox, [cx, cz] = modelCenter(part.type, b), shift = new THREE.Vector3(-cx, -b.min[1] - restY(part.type), -cz);
+      mids = holes.filter(h => h.through).map(h => ({ m: V3(h.pos).add(shift), d: V3(h.dir), len: h.len }));
+    } else if (isPanelType(part.type) || isPillarType(part.type)) {
+      const pillar = isPillarType(part.type), cols = pillar ? Math.round(def.w / GRID_UNIT) : holeCount(def.w), rows = pillar ? 1 : holeCount(def.d);
+      for (let i = 0; i < cols; i++) for (let k = 0; k < rows; k++) mids.push({ m: new THREE.Vector3((pillar ? -def.w / 2 + GRID_UNIT / 2 : firstHoleAt(def.w)) + i * GRID_UNIT, 0, pillar ? 0 : firstHoleAt(def.d) + k * GRID_UNIT), d: new THREE.Vector3(0, 1, 0), len: def.h });
+    }
+    const out = new Map();
+    mids.forEach(h => [1, -1].forEach(sign => {
+      const n = h.d.clone().multiplyScalar(sign), p = h.m.clone().addScaledVector(n, h.len / 2);
+      out.set([p.x, p.y, p.z, n.x, n.y, n.z].map(v => Math.round(v)).join(), { p, n });
+    }));
+    return [...out.values()];
+  }
+  // 누른 자리에서 화면 쪽을 보는 면의 구멍들을 앞에서 본 대로 번호 매긴다: A = 위(바닥 면은 뒤쪽), 1 = 왼쪽
+  function faceAt(part, point){
+    const q = part.mesh.quaternion;
+    const open = holeOpenings(part).map(o => ({ p: o.p, n: o.n, W: part.mesh.localToWorld(o.p.clone()), N: o.n.clone().applyQuaternion(q).normalize() }))
+      .filter(o => o.N.dot(camera.position.clone().sub(o.W)) > 0);
+    if (!open.length) return null;
+    const near = open.reduce((a, b) => (a.W.distanceTo(point) <= b.W.distanceTo(point) ? a : b));
+    const N = near.N, flat = Math.abs(N.y) > 0.9;
+    const up = flat ? new THREE.Vector3(0, 0, N.y > 0 ? -1 : 1) : new THREE.Vector3(0, 1, 0).addScaledVector(N, -N.y).normalize();
+    const right = up.clone().cross(N).normalize();
+    const same = open.filter(o => o.N.dot(N) > 0.99 && Math.abs(o.W.clone().sub(near.W).dot(N)) < 1);
+    const uniq = (vals) => vals.sort((a, b) => a - b).filter((v, i, all) => !i || v - all[i - 1] > 4);
+    const xs = uniq(same.map(o => o.W.dot(right))), ys = uniq(same.map(o => -o.W.dot(up)));
+    const at = (list, v) => list.findIndex(u => Math.abs(u - v) <= 4);
+    const holes = new Map();
+    same.forEach(o => holes.set(holeName({ r: at(ys, -o.W.dot(up)), c: at(xs, o.W.dot(right)) }), o.p.clone()));
+    return { part, normal: near.n.clone(), N, right, up, xs, ys, holes, depth: near.W.dot(N), key: [part.mesh.id, Math.round(N.x), Math.round(N.y), Math.round(N.z), Math.round(near.W.dot(N))].join() };
+  }
+  function showMoveLabels(face){
+    if (moveLabels) { moveLabels.parent.remove(moveLabels); moveLabels.children.forEach(m => { m.material.map.dispose(); m.material.dispose(); m.geometry.dispose(); }); moveLabels = null; }
+    if (!face) return;
+    const g = new THREE.Group(), inv = face.part.mesh.quaternion.clone().invert();
+    const quat = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(face.right, face.up, face.N)).premultiply(inv);
+    const add = (text, r, u) => {
+      const m = makeLabelMesh(text);
+      const w = face.right.clone().multiplyScalar(r).addScaledVector(face.up, u).addScaledVector(face.N, face.depth + 1);
+      m.position.copy(face.part.mesh.worldToLocal(w)); m.quaternion.copy(quat); g.add(m);
+    };
+    face.xs.forEach((x, i) => add(String(i + 1), x, -face.ys[0] + GRID_UNIT * 0.9));
+    face.ys.forEach((y, k) => add(String.fromCharCode(65 + k), face.xs[0] - GRID_UNIT * 0.9, -y));
+    face.part.mesh.add(g);
+    moveLabels = g;
+  }
+  function startRampMove(road){
+    const clip = road.joined, P = clip.body.position, Q = clip.body.quaternion;
+    clip.moveHome = { x: P.x, y: P.y, z: P.z, q: [Q.x, Q.y, Q.z, Q.w], mount: clip.mount };
+    moveFace = null; moveSpot = null;
+    document.getElementById('sceneAskInput').value = '';
+    const out = new THREE.Vector3(0, 1, 0).applyQuaternion(new THREE.Quaternion(Q.x, Q.y, Q.z, Q.w)).multiplyScalar(60);
+    P.set(P.x + out.x, P.y + out.y, P.z + out.z);
+    applyJoins(); updateSelectionOutline();
+    setStatus('끼울 부품의 구멍을 누르세요.', 'warn');
+  }
+  function setClip(clip, pos, q, mount){
+    clip.body.position.set(pos.x, pos.y, pos.z);
+    clip.body.quaternion.set(q[0], q[1], q[2], q[3]);
+    clip.mount = mount;
+    applyJoins(); updateSelectionOutline();
+  }
+  function endRampMove(road, at){
+    const clip = road.joined, h = clip && clip.moveHome;
+    if (!h) return;
+    clip.moveHome = null; moveFace = null; moveSpot = null;
+    showMoveLabels(null);
+    if (at) setClip(clip, at.pos, at.q, at.mount); else setClip(clip, h, h.q, h.mount);
+    setStatus(at ? '길을 옮겼어요. 화살표로 기울기와 좌우를 맞춰요.' : '이동을 취소했어요. 원래 자리로 돌아갔어요.', at ? 'success' : null);
+  }
+  function paintMoveAsk(){
+    const box = document.getElementById('sceneAsk');
+    box.hidden = !moving();
+    if (box.hidden) return;
+    const peg = pegMoving() ? selected.moveHome.peg : undefined, needPeg = peg === null, head = peg ? peg + '번 돌기 → ' : '';
+    document.getElementById('sceneAskText').textContent = needPeg ? '👆 끼울 돌기 번호를 누르거나 적으세요' : moveSpot ? head + holeName(moveSpot) + ' 번 구멍이 맞나요?' : head + (moveFace ? '구멍을 누르거나 번호를 적으세요' : '👆 끼울 부품의 구멍을 누르세요');
+    const input = document.getElementById('sceneAskInput');
+    input.placeholder = needPeg ? '예: 1' : '예: A1';
+    input.hidden = document.getElementById('sceneAskApply').hidden = !(needPeg || (moveFace && !moveSpot));
+    document.getElementById('sceneAskYes').hidden = document.getElementById('sceneAskRedo').hidden = !moveSpot;
+  }
+  // 고른 구멍에 클립을 꽂은 자리·방향. 클립 위쪽 = 면 바깥, 세워진 면에서는 원래 기울기를 지킨다(눕힌 면은 0°)
+  function spotPosition(cell){
+    const face = moveFace, h = selected.joined.moveHome;
+    const hole = face.part.mesh.localToWorld(face.holes.get(holeName(cell)).clone());
+    const tilt = Math.abs(face.N.y) > 0.9 ? 0 : Math.asin(Math.max(-1, Math.min(1, new THREE.Vector3(1, 0, 0).applyQuaternion(new THREE.Quaternion(h.q[0], h.q[1], h.q[2], h.q[3])).y)));
+    const x = face.right.clone().multiplyScalar(Math.cos(tilt)).addScaledVector(face.up, Math.sin(tilt));
+    const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, face.N, x.clone().cross(face.N)));
+    return { pos: hole.addScaledVector(face.N, PART_DEFS.clip.h / 2), q: [q.x, q.y, q.z, q.w], mount: face.part.mount, N: face.N };
+  }
+  function chooseSpot(cell){
+    moveSpot = cell;
+    const at = spotPosition(cell);
+    setClip(selected.joined, at.pos, at.q, at.mount);
+    if (overlappingPart(selected) || overlappingPart(selected.joined)) {
+      moveSpot = null;
+      const h = selected.joined.moveHome;
+      setClip(selected.joined, new THREE.Vector3(h.x, h.y, h.z).addScaledVector(new THREE.Vector3(0, 1, 0).applyQuaternion(new THREE.Quaternion(h.q[0], h.q[1], h.q[2], h.q[3])), 60), h.q, h.mount);
+      paintMoveAsk();
+      document.getElementById('sceneAskText').textContent = holeName(cell) + ' 에는 겹쳐서 못 끼워요. 다른 구멍을 고르세요';
+      setStatus('다른 부품과 겹쳐서 그 구멍에는 끼울 수 없어요.', 'warn');
+      return;
+    }
+    setClip(selected.joined, at.pos.clone().addScaledVector(at.N, 60), at.q, at.mount);   // 확인 전에는 고른 구멍 앞에 띄워 보여 준다
+    paintMoveAsk();
+    setStatus(holeName(cell) + ' 번 구멍이 맞으면 오케이를 누르세요.', 'warn');
+  }
+  function pickRampHole(e){
+    raycaster.setFromCamera(ndcFromEvent(e), camera);
+    if (pegMoving()) {
+      const tag = raycaster.intersectObjects(pegLabels, false)[0];
+      if (tag) { choosePeg(tag.object.userData.pegNo); return; }
+      if (!selected.moveHome.peg) return;
+    }
+    const holed = parts.filter(w => w !== selected && w !== selected.joined && !w.isMarker && holeOpenings(w).length);
+    const hit = raycaster.intersectObjects(holed.map(w => w.mesh), true)[0];
+    if (!hit) return;   // 빈 곳은 아무 일도 없다
+    let o = hit.object; while (o && !holed.includes(o.userData.partRef)) o = o.parent;
+    const face = o && faceAt(o.userData.partRef, hit.point);
+    if (!face) return;
+    if (!moveFace || face.key !== moveFace.key) {
+      moveFace = face; moveSpot = null; showMoveLabels(face); paintMoveAsk();
+      setStatus(PART_DEFS[face.part.type].label + '의 구멍을 누르거나 번호를 A1처럼 적으세요.', 'warn');
+      return;
+    }
+    let best = null, dist = Infinity;
+    face.holes.forEach((p, name) => { const d = face.part.mesh.localToWorld(p.clone()).distanceTo(hit.point); if (d < dist) { dist = d; best = name; } });
+    (pegMoving() ? choosePegSpot : chooseSpot)({ r: best.charCodeAt(0) - 65, c: Number(best.slice(1)) - 1 });
+  }
+  function applyMoveNumber(){
+    if (!moving()) return;
+    if (pegMoving() && !selected.moveHome.peg) { choosePeg(document.getElementById('sceneAskInput').value.trim()); return; }
+    if (!moveFace) return;
+    const m = document.getElementById('sceneAskInput').value.trim().match(/^([A-Za-z])\s*(\d{1,2})$/);
+    const cell = m && { r: m[1].toUpperCase().charCodeAt(0) - 65, c: Number(m[2]) - 1 };
+    if (!cell || !moveFace.holes.has(holeName(cell))) { setStatus(`번호는 A1처럼 적어요. 이 면은 A~${String.fromCharCode(64 + moveFace.ys.length)}, 1~${moveFace.xs.length} 까지 있어요.`, 'warn'); return; }
+    (pegMoving() ? choosePegSpot : chooseSpot)(cell);
+  }
+  document.getElementById('sceneAskApply').addEventListener('click', applyMoveNumber);
+  document.getElementById('sceneAskInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') applyMoveNumber(); });
+  document.getElementById('sceneAskRedo').addEventListener('click', () => {
+    if (!moving()) return;
+    moveSpot = null; document.getElementById('sceneAskInput').value = '';
+    if (pegMoving()) floatPart(selected);
+    paintMoveAsk();
+    setStatus('구멍을 누르거나 번호를 적으세요.', 'warn');
+  });
+  document.getElementById('sceneAskYes').addEventListener('click', () => {
+    if (!moving() || !moveSpot) return;
+    const ramp = rampMoving();
+    endMove(selected, ramp ? spotPosition(moveSpot) : selected.moveHome.at);
+    selView = ramp ? 'nudge' : 'menu';   // 길은 꽂았으면 바로 화살표로 맞춘다
+    applySelView(); updateAxisGizmo();
+  });
+  document.getElementById('sceneAskCancel').addEventListener('click', () => {
+    if (!moving()) return;
+    endMove(selected, null);
+    selView = 'menu';
+    applySelView(); updateAxisGizmo();
+  });
   const selectedAsmGroup = () => (selected && selected.isGroup && assemblyGroups.find(g => g.on && g.parts === selected.members)) || null;
   // 작은 부품 메뉴는 큐보 조립 보기 중이거나, 골드버그 조립도의 "조립 순서" 바가 켜져 있을 때 쓴다(사용자 지시 2026-12-03 "큐보 조립도처럼")
   function asmCompactOn(){ const b = document.getElementById('lessonAsmBar'); return !!(window.__ivsAssembly && window.__ivsAssembly.isViewing()) || !!(b && !b.hidden) || (SUBJECT === 'goldberg' && ASM_VIEW); }   // 골드버그 조립도 화면은 차시와 관계없이 작은 메뉴
@@ -3804,13 +4263,22 @@
     menu.querySelectorAll('[data-sel]').forEach(b => b.classList.toggle('on', b.dataset.sel === selView));
     menu.querySelector('[data-sel="ungroup"]').hidden = !selectedAsmGroup();
     menu.querySelector('[data-sel="delete"]').hidden = !(demo && !(window.__ivsAssembly && window.__ivsAssembly.isViewing()) && selected && !selected.isMarker);   // 골드버그 조립도에서만 삭제(사용자 지시 2026-12-03)
+    menu.querySelector('[data-sel="nudge"]').hidden = !rampUnit(selected);
+    selectedControls.classList.toggle('ramp-only', (rampUnit(selected) && selView === 'move') || !!pegMoving());
     paintNudgeInfo();
-    if (selected) selectedLabel.textContent = (selected.isGroup ? `${selected.set.label} 전체 · 부품 ${selected.members.length}개` : (selected.asmLabel ? selected.asmLabel : `${PART_DEFS[selected.type].label} · ${MOUNT_LABEL[selected.mount]}`)) + (selViewNow() === 'detail' ? groupTagOf(selected) : '');   // 조립 보기: 상세보기에서만 창고·그룹을 같이 보여 준다
+    if (selected) selectedLabel.textContent = (selected.isGroup ? `${selected.set.label} 전체 · 부품 ${selected.members.length}개` : (selected.asmLabel ? selected.asmLabel : PART_DEFS[selected.type].label + (golAsm() ? '' : ' · ' + MOUNT_LABEL[selected.mount]))) + (selViewNow() === 'detail' ? groupTagOf(selected) : '');   // 조립 보기: 상세보기에서만 창고·그룹을 같이 보여 준다
+    if (moving()) selectedLabel.textContent = '위치를 옮기는 중';
+    menu.querySelector('[data-sel="move"]').textContent = rampUnit(selected) || pegUnit(selected) ? '✥ 위치이동하기' : '✥ 이동하기';
+    paintMoveAsk();   // 스케치북 안내(사용자 지시 2026-12-04)
   }
   document.getElementById('asmSelMenu').addEventListener('click', (e) => {
     const b = e.target.closest('[data-sel]');
     if (!b) return;
     if (b.dataset.sel === 'delete') { document.getElementById('deletePart').click(); return; }
+    if (rampUnit(selected) || pegUnit(selected)) {
+      if (moving()) { setStatus('위치를 옮기는 중이에요. 그만두려면 취소를 누르세요.', 'warn'); return; }
+      if (b.dataset.sel === 'move') { selView = 'move'; (rampUnit(selected) ? startRampMove : startPegMove)(selected); applySelView(); updateAxisGizmo(); return; }
+    }
     if (b.dataset.sel === 'ungroup') {   // 오른쪽 창고 카드의 그룹 해제와 같다(다시 묶기도 그 카드에서)
       const g = selectedAsmGroup(); if (!g) return;
       g.on = false; select(null); refreshGroupChip(); setStatus('그룹을 풀었어요. 부품을 하나씩 움직일 수 있어요.', 'success'); return;
@@ -3822,6 +4290,8 @@
   });
 
   function select(p){
+    if (moving() && p !== selected) endMove(selected, null);
+    if (golAsm() && p && !p.isGroup && p.type === 'clip') p = parts.find(r => r.joined === p) || p;   // 길 묶음은 클립을 눌러도 같은 묶음
     if (p && !p.isGroup && !p.isMarker && assemblyGroups.length && window.__ivsAssembly && window.__ivsAssembly.isViewing()) {
       const grp = assemblyGroups.find(g => g.on && g.parts.includes(p));
       if (grp) p = (selected && selected.isGroup && selected.members === grp.parts) ? selected : makeGroupProxy(grp.parts, grp.name + ' · 부품 ' + grp.parts.length + '개', { id: null, label: grp.name });
@@ -3829,6 +4299,8 @@
     if (p !== selected) { activeAxis = null; if (asmCompactOn()) { selView = 'menu'; showPartNumbers = false; numFaceKey = null; paintNumBtn(); } }
     syncAxisButtons();
     selected = p;
+    // 골드버그 조립도: 구슬이 굴러가는 중에 부품을 고르면 굴리기를 끝낸다 — 그래야 ▲▼◀▶ 가 뜨고 바로 고칠 수 있다(사용자 지시 2026-12-03)
+    if (p && !p.isMarker && SUBJECT === 'goldberg' && ASM_VIEW && balls.length) clearRun();
     try { if (typeof window.__ivsOnPartSelect === 'function') window.__ivsOnPartSelect(); } catch (e) { /* 알림 실패는 무시 */ }
     const demoMode = asmCompactOn(); // 조립 보기 시연 중엔 부품 창 없이 끌어서 움직인다
     selectedControls.classList.toggle('asm-compact', demoMode);
@@ -4010,6 +4482,7 @@
     if (cardDrag.moved && overCanvas && mountChoice === 'floor') {
       const dropPos = computeFloorDropPoint(e.clientX, e.clientY, cardDrag.type);
       addPart(cardDrag.type, dropPos);
+      if (SUBJECT === 'goldberg') liftOutOfOverlap(parts[parts.length - 1]);   // 끌어다 놓아도 다른 부품 안에는 들어가지 않는다
     } else if (!cardDrag.moved) {
       addPart(cardDrag.type);
     }
@@ -4049,6 +4522,8 @@
     const shape = type === 'marble' ? new CANNON.Sphere(MARBLE_R) : new CANNON.Box(new CANNON.Vec3(def.w / 2, def.h / 2, def.d / 2));
     const body = new CANNON.Body({ mass: 0, shape: (isStraightType(type) || type === 'basket' || def.colliders) ? undefined : shape });
     if (def.colliders) def.colliders.forEach(c => body.addShape(new CANNON.Box(new CANNON.Vec3(c.size[0] / 2, c.size[1] / 2, c.size[2] / 2)), new CANNON.Vec3(c.at[0], c.at[1], c.at[2])));   // 경첩·브라켓: ㄴ자 등 실제 찬 곳만
+    // 연결대의 옆 돌기(부품 DB 돌기 자리: 몸통 가운데에서 ±18, 길이 20, 지름 10) — 판에 안 꽂힌 돌기는 밖으로 나와 있어 구슬이 통과할 수 없다(사용자 2026-12-04)
+    if (isLink(type)) def.pegs.forEach(([a, s]) => body.addShape(new CANNON.Box(new CANNON.Vec3(a === 0 ? 10 : 5, 5, a === 2 ? 10 : 5)), new CANNON.Vec3(a === 0 ? s * 18 : 0, 0, a === 2 ? s * 18 : 0)));
     if (isStraightType(type)) {
       // H 모양 단면 그대로: 아래쪽 바닥 판 + 양옆 레일 (구슬은 두 레일 사이 바닥 위를 구른다)
       body.addShape(new CANNON.Box(new CANNON.Vec3(def.w / 2, RAMP_FLOOR_T / 2, def.d / 2)), new CANNON.Vec3(0, RAMP_FLOOR_Y, 0));
@@ -4158,12 +4633,12 @@
         mesh.add(rail);
       });
       // 길 양 끝, 레일 사이 바닥에 구슬을 세워 둘 수 있는 작은 자리 표시(어둡게 칠한 작은 원 — 구슬보다 뚜렷이 작아야 "빠질 것처럼" 안 보인다)
-      const MARBLE_DOT_R = 1; // 지름 2mm짜리 작은 표시 (1 unit = 1mm)
+      const MARBLE_DOT_R = 1.5; // 지름 3mm짜리 작은 표시 (1 unit = 1mm)
       const dotMat = new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0.35, transparent: true });
       [-1, 1].forEach(sg => {
         const dot = new THREE.Mesh(new THREE.CircleGeometry(MARBLE_DOT_R, 20), dotMat);
         dot.rotation.x = -Math.PI / 2;
-        dot.position.set(sg * (def.w / 2 - MARBLE_R - 2), RAMP_FLOOR_Y + RAMP_FLOOR_T / 2 + 0.3, 0);
+        dot.position.set(sg * (def.w / 2 - 5), RAMP_FLOOR_Y + RAMP_FLOOR_T / 2 + 0.3, 0);
         mesh.add(dot);
       });
     } else if (type === 'basket') {
@@ -4380,18 +4855,13 @@
       pegBottom.rotation.z = Math.PI / 2;
       pegBottom.position.set(-(def.w / 2 + 3), 0, 0);
       mesh.add(pegBottom);
-    } else if (type === 'lbracket') {
-      // 6면 중 4면(좌·우·앞·뒤)은 핀(굵기 1cm = 구멍 지름이라 빡빡하게 끼움, 몸통 밖으로 2cm), 위·아래 두 면은 기둥을 꽂을 수 있는 구멍
-      const pegMat = new THREE.MeshStandardMaterial({ color: partColor('lbracket') });
+    } else if (isLink(type)) {
+      // 옆면의 핀(def.pegs)(굵기 1cm = 구멍 지름이라 빡빡하게 끼움, 몸통 밖으로 2cm), 위·아래 두 면은 기둥을 꽂을 수 있는 구멍
+      const pegMat = new THREE.MeshStandardMaterial({ color: partColor(type) });
       const half = def.w / 2;
       const lbPegGeo = new THREE.CylinderGeometry(HOLE_R_WORLD, HOLE_R_WORLD, LBRACKET_PEG_OUT + LBRACKET_PEG_IN, 16);
       const off = half + (LBRACKET_PEG_OUT - LBRACKET_PEG_IN) / 2;
-      const faces = [
-        { pos: [off, 0, 0], rot: [0, 0, Math.PI / 2] },
-        { pos: [-off, 0, 0], rot: [0, 0, Math.PI / 2] },
-        { pos: [0, 0, off], rot: [Math.PI / 2, 0, 0] },
-        { pos: [0, 0, -off], rot: [Math.PI / 2, 0, 0] }
-      ];
+      const faces = def.pegs.map(([a, s]) => a === 0 ? { pos: [s * off, 0, 0], rot: [0, 0, Math.PI / 2] } : { pos: [0, 0, s * off], rot: [Math.PI / 2, 0, 0] });
       faces.forEach(f => {
         const peg = new THREE.Mesh(lbPegGeo, pegMat);
         peg.position.set(f.pos[0], f.pos[1], f.pos[2]);
@@ -4410,7 +4880,7 @@
         mesh.add(rim);
       });
     } else if (type === 'clip') {
-      // 아래쪽 핀(타공판 구멍) + 위쪽 두 귀(직선길 폭 26을 양옆에서 잡는다)
+      // 아래쪽 핀(타공판 구멍) + 위쪽 두 귀(직선레일 높이 15를 양옆에서 잡는다)
       const clipMat = new THREE.MeshStandardMaterial({ color: partColor('clip') });
       const clipPeg = new THREE.Mesh(new THREE.CylinderGeometry(HOLE_R_WORLD, HOLE_R_WORLD, CLIP_PEG_OUT + CLIP_PEG_IN, 16), clipMat);
       clipPeg.position.set(0, -(def.h / 2 + (CLIP_PEG_OUT - CLIP_PEG_IN) / 2), 0);
@@ -4440,13 +4910,16 @@
     if (knownModel) {
       decorateConnectors(part);
       if (part.userSpawn) { liftOutOfOverlap(part); part.userSpawn = false; }
-    } else upgradeRobotMesh(part); // 등록된 3D 모델이 있으면 단순 모양을 그 모델로 바꿔 끼운다
+    } else {
+      if (SUBJECT === 'goldberg' && part.userSpawn) { liftOutOfOverlap(part); part.userSpawn = false; }   // 콜로지칼도 겹쳐 놓지 않는다(사용자 2026-12-04)
+      upgradeRobotMesh(part); // 등록된 3D 모델이 있으면 단순 모양을 그 모델로 바꿔 끼운다
+    }
     if (!bulkRestoring) { select(part); refreshRobotPalette(); } // 여러 개를 한꺼번에 불러오는 중이면 마지막에 한 번만
   }
 
-  // 클립에 끼운 직선길은 클립을 옮기거나 돌리면 같이 움직인다. 직선길을 직접 옮기면 클립에서 빠진다.
-  // 직선길을 직접 돌리는(기울이는) 것은 예외 — 클립도 같이 기울어져야 관절처럼 보이므로 unjoin하지 않고 클립 쪽을 대신 돌린다(setRotAxis 참고).
-  const CLIP_TO_RAMP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2); // 직선길의 길이는 클립 가로 방향, 폭 방향은 클립 위쪽(벽 바깥쪽). 벽에 붙인 클립에서는 길의 홈(레일이 솟은 쪽)이 위를 본다
+  // 클립에 끼운 직선레일은 클립을 옮기거나 돌리면 같이 움직인다. 직선레일을 직접 옮기면 클립에서 빠진다.
+  // 직선레일을 직접 돌리는(기울이는) 것은 예외 — 클립도 같이 기울어져야 관절처럼 보이므로 unjoin하지 않고 클립 쪽을 대신 돌린다(setRotAxis 참고).
+  const CLIP_TO_RAMP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2); // 직선레일의 길이는 클립 가로 방향, 폭 방향은 클립 위쪽(벽 바깥쪽). 벽에 붙인 클립에서는 길의 홈(레일이 솟은 쪽)이 위를 본다
   const RAMP_TO_CLIP = new THREE.Quaternion(-CLIP_TO_RAMP.x, -CLIP_TO_RAMP.y, -CLIP_TO_RAMP.z, CLIP_TO_RAMP.w); // CLIP_TO_RAMP의 역회전(단위 쿼터니언이라 켤레로 계산)
   function applyJoins(){
     parts.forEach(r => {
@@ -4461,18 +4934,18 @@
     });
   }
   function unjoin(p){
-    if (!p || !p.joined) return;
+    if (!p || !p.joined || golAsm()) return;
     p.joined = null; p.joinSlide = 0;
-    setStatus('직선길이 클립에서 빠졌어요.', 'warn');
+    setStatus('직선레일이 클립에서 빠졌어요.', 'warn');
   }
-  let joinPick = null; // 클립에 끼울 직선길을 골라 둔 상태
+  let joinPick = null; // 클립에 끼울 직선레일을 골라 둔 상태
 
   document.getElementById('joinToClip').addEventListener('click', () => {
     if (!selected || !isStraightType(selected.type)) return;
     if (!parts.some(p => p.type === 'clip')) { setStatus('먼저 클립을 배치하세요.', 'warn'); return; }
     joinPick = selected;
     select(null);
-    setStatus('직선길을 끼울 클립을 탭하세요 (빈 곳 탭하면 취소)', 'warn');
+    setStatus('직선레일을 끼울 클립을 탭하세요 (빈 곳 탭하면 취소)', 'warn');
   });
 
   function addSet(key){
@@ -4489,11 +4962,14 @@
       p.body.quaternion.set(q.x, q.y, q.z, q.w);
     });
     const madeSet = parts.slice(-set.parts.length);
-    set.parts.forEach((sp, i) => {   // join: 세트 안의 클립에 끼운 직선길 — 클립이 직선길의 기울기를 갖게 한다
+    set.parts.forEach((sp, i) => {   // join: 세트 안의 클립에 끼운 직선레일 — 클립이 직선레일의 기울기를 갖게 한다
       if (!Number.isInteger(sp.join) || !madeSet[sp.join]) return;
       const r = madeSet[i], c = madeSet[sp.join], rq = r.body.quaternion, cq = new THREE.Quaternion(rq.x, rq.y, rq.z, rq.w).multiply(RAMP_TO_CLIP);
       r.joined = c; c.body.quaternion.set(cq.x, cq.y, cq.z, cq.w); c.rot = null;
     });
+    applyJoins();
+    const inside = () => madeSet.some(a => parts.some(b => !madeSet.includes(b) && clash(a, b)));
+    for (let i = 0; i < 100 && inside(); i++) { madeSet.forEach(m => { m.body.position.y += 10; }); applyJoins(); }
     select(null);
     setStatus(set.label + '을(를) 놓았어요. 부품 ' + set.parts.length + '개가 조립된 채로 들어왔어요.', 'success');
   }
@@ -4518,6 +4994,7 @@
 
   document.getElementById('deletePart').addEventListener('click', () => {
     if (selected && selected.isGroup) { selected.members.slice().forEach(removePart); select(null); return; }
+    if (rampUnit(selected)) { const clip = selected.joined; removePart(selected); removePart(clip); select(null); setStatus('길(클립 + 직선레일)을 함께 지웠어요.', 'success'); return; }
     if (selected && !selected.isMarker) { removePart(selected); select(null); }
   });
   document.getElementById('setGoalPart').addEventListener('click', () => {
@@ -4648,7 +5125,7 @@
     r[axis] = round3d(normDeg(deg));
     const q = quatFromRot(r);
     if (isStraightType(selected.type) && selected.joined) {
-      // 클립에 끼운 직선길을 돌리면, 직선길이 그 각도가 되도록 클립을 대신 돌린다 — 관절처럼 같이 기울어짐
+      // 클립에 끼운 직선레일을 돌리면, 직선레일이 그 각도가 되도록 클립을 대신 돌린다 — 관절처럼 같이 기울어짐
       const clip = selected.joined;
       const cq = q.clone().multiply(RAMP_TO_CLIP);
       clip.body.quaternion.set(cq.x, cq.y, cq.z, cq.w);
@@ -4820,11 +5297,9 @@
     playBtnEl.textContent = '▶ 재생';
   }
 
+  function clearRun(){ stopPlay(); clearBalls(); succeeded = false; timerResetToZero(); confirmCountdownEl.hidden = true; }
   document.getElementById('resetBtn').addEventListener('click', () => {
-    stopPlay();
-    clearBalls();
-    succeeded = false;
-    timerResetToZero();
+    clearRun();
     setStatus('부품을 배치하고 재생을 눌러보세요.', null);
   });
 
@@ -5136,6 +5611,7 @@
       setRotAxis(activeAxis, dragRotateState.r0 - dy * ROTATE_DRAG_SENS);
       return;
     }
+    if (rampUnit(selected)) { setStatus('길을 옮기려면 위치이동하기를 눌러요.', 'warn'); return; }
     unjoin(selected);
     if (dragAxis) {
       const t = axisParam(e, dragAxis.P0, dragAxis.a);
@@ -5407,7 +5883,7 @@
     dragRotateState = null;
     ringDrag = null;
     rampClickEat = false;
-    if (!playing && !panning && e.button === 0 && selected && rampHits.length) {   // 클립에 끼운 직선길의 ▲▼◀▶ 누르기
+    if (!playing && !panning && e.button === 0 && selected && rampHits.length) {   // 클립에 끼운 직선레일의 ▲▼◀▶ 누르기
       raycaster.setFromCamera(ndcFromEvent(e), camera);
       const rh = raycaster.intersectObjects(rampHits, false)[0];
       if (rh) { rampAct(rh.object.userData.rampAct); rampClickEat = true; return; }
@@ -5442,7 +5918,7 @@
     }
     if (selected && !playing && !panning) {   // "✋ 이동" 중에는 부품 위를 끌어도 부품만 떼어 옮기지 않고 지금 모습 그대로 화면 자리만 옮긴다(사용자 2026-11-30)
       raycaster.setFromCamera(ndcFromEvent(e), camera);
-      draggingPart = selected.isGroup ? selected.members.some(m => raycaster.intersectObject(m.mesh, true).length > 0) : raycaster.intersectObject(selected.mesh, true).length > 0;
+      draggingPart = moving() ? false : selected.isGroup ? selected.members.some(m => raycaster.intersectObject(m.mesh, true).length > 0) : raycaster.intersectObject(selected.mesh, true).length > 0;
       if (draggingPart && activeAxis && !selected.isMarker) {
         if (axisMode === 'move') {
           const P0 = new THREE.Vector3().copy(selected.body.position);
@@ -5506,9 +5982,8 @@
         pointerDown = false;
         return;
       }
-      if (pointerDown && !moved && !draggingPart && !rampClickEat && e.button !== 1 && e.button !== 2) handleSelectClick(e);
+      if (pointerDown && !moved && !draggingPart && !rampClickEat && e.button !== 1 && e.button !== 2) { if (moving()) pickRampHole(e); else handleSelectClick(e); }
       rampClickEat = false;
-      if (pointerDown && !moved && e.button === 2) placeMarbleAt(e); // 오른쪽 클릭(끌지 않았을 때): 그 자리에 구슬을 놓거나 옮긴다
       pointerDown = false;
       draggingPart = false;
       dragAxis = null;
@@ -5516,14 +5991,15 @@
       ringDrag = null;
     }
   });
-  // 조립도 "구슬놓기": 직선길(클립에 끼운 것)의 지금 기울기·위치에서 높은 쪽 끝 자리를 계산해 구슬을 놓는다
+  // 조립도 "구슬놓기": 직선레일(클립에 끼운 것)의 지금 기울기·위치에서 높은 쪽 끝 자리를 계산해 구슬을 놓는다
   window.__ivsPlaceMarbleOnRamp = function(){
+    clearRun();
     const ramp = parts.find(p => isStraightType(p.type) && p.joined) || parts.find(p => isStraightType(p.type));
     if (!ramp) return false;
     const q = new THREE.Quaternion(ramp.body.quaternion.x, ramp.body.quaternion.y, ramp.body.quaternion.z, ramp.body.quaternion.w);
     const ex = new THREE.Vector3(1, 0, 0).applyQuaternion(q), ny = new THREE.Vector3(0, 1, 0).applyQuaternion(q), nz = new THREE.Vector3(0, 0, 1).applyQuaternion(q);
     const half = defOf(ramp).w / 2 - 4.2, sgn = ex.y >= 0 ? 1 : -1;   // 높은 쪽 끝에서 4.2mm 안쪽
-    const P = ramp.body.position, pos = new THREE.Vector3(P.x, P.y, P.z).addScaledVector(ex, sgn * half).addScaledVector(ny, 2.4).addScaledVector(nz, -2.91);
+    const P = ramp.body.position, pos = new THREE.Vector3(P.x, P.y, P.z).addScaledVector(ex, sgn * half).addScaledVector(ny, RAMP_FLOOR_Y + RAMP_FLOOR_T / 2 + MARBLE_R - 0.1).addScaledVector(nz, -2.91);
     const existing = parts.find(x => x.type === 'marble');
     if (existing) existing.body.position.set(pos.x, pos.y, pos.z);
     else {
@@ -5534,23 +6010,29 @@
     }
     return true;
   };
-  function placeMarbleAt(e){
-    if (playing) return;
-    if (SUBJECT !== 'goldberg') return; // 구슬 굴리기는 골드버그 전용 — 로봇·항공에는 없다
-    const p = pointUnderCursor(e);
-    p.y += MARBLE_R;
-    const existing = parts.find(x => x.type === 'marble');
-    if (existing) {
-      existing.body.position.set(p.x, p.y, p.z);
-      select(existing);
-      setStatus('구슬 시작 위치를 옮겼어요.', 'success');
-    } else {
-      addPart('marble', { x: p.x, y: p.y, z: p.z, mount: 'floor' });
-      select(parts[parts.length - 1]);
-      setStatus('오른쪽 클릭한 자리에 구슬을 놓았어요.', 'success');
-    }
-  }
-
+  // 조립도 "결승점놓기": 차시에 적힌 자리에 바구니를 놓고 도착 지점으로 정한다(이미 있으면 그 자리로 다시)
+  window.__ivsPlaceBasket = function(d){
+    clearRun();
+    bulkRestoring = true;
+    try {
+      parts.filter(x => x.type === 'basket').forEach(removePart);
+      addPart('basket', { x: d.pos[0], y: d.pos[1], z: d.pos[2], mount: d.mount });
+      const p = parts[parts.length - 1];
+      p.body.position.set(d.pos[0], d.pos[1], d.pos[2]);
+      p.body.quaternion.set(d.quat[0], d.quat[1], d.quat[2], d.quat[3]);
+      p.rot = { x: d.rot[0], y: d.rot[1], z: d.rot[2] };
+      if (goalTargetPart) goalTargetPart.isGoal = false;
+      p.isGoal = true; goalTargetPart = p;
+    } finally { bulkRestoring = false; }
+    select(null);
+    refreshRobotPalette();
+    refreshPartList();
+  };
+  // 조립도 "굴리기": 누를 때마다 구슬이 놓인 자리에서 처음부터 다시 굴린다
+  window.__ivsRollMarble = function(){
+    clearRun();
+    document.getElementById('playBtn').click();
+  };
   // 축을 골랐을 때 방향키로 그 축 방향으로 움직인다(이동 모드, 기본 2cm·Shift 1mm) 또는 기울인다(돌리기 모드, 기본 5°·Shift 1°)
   window.addEventListener('keydown', (e) => {
     if (!selected || selected.isMarker || !activeAxis || playing) return;
@@ -5631,9 +6113,9 @@
       }
     } else {
       const wing = wing1 ? [wing1[0][0], wing1[0][2]] : null; // 경첩·브라켓: 첫째 날개의 기준 구멍이 고른 구멍 위에 오게 판 위에 얹는다
-      const lift = type === 'pin' ? pinLen / 2 - PIN_IN : ((type === 'clip' || type === 'lbracket' || wing) ? PART_DEFS[type].h / 2 : 0); // 클립·ㄱ자연결대는 판 위에 얹히고 핀만 구멍에 들어간다. 핀은 한쪽 끝 1cm만 구멍 속에 들어가고 나머지는 판 위로 선다
+      const lift = type === 'pin' ? pinLen / 2 - PIN_IN : ((type === 'clip' || isLink(type) || wing) ? PART_DEFS[type].h / 2 : 0); // 클립·연결대는 판 위에 얹히고 핀만 구멍에 들어간다. 핀은 한쪽 끝 1cm만 구멍 속에 들어가고 나머지는 판 위로 선다
       worldPos = panelPart.mesh.localToWorld(new THREE.Vector3(lx - (wing ? wing[0] : 0), pdef.h / 2 + lift, lz - (wing ? wing[1] : 0)));
-      if (type === 'lbracket' || type === 'clip' || type === 'pin') {
+      if (isLink(type) || type === 'clip' || type === 'pin') {
         // 아래로 꽂은 핀 끝이 바닥을 뚫고 내려가면 안 되므로, 핀 끝이 바닥에 닿는 높이까지만 들어가고 나머지는 위로 뜬다
         const n = new THREE.Vector3(0, 1, 0).applyQuaternion(panelQuat);
         if (n.y > 0.01) {
@@ -5710,7 +6192,7 @@
       if (o) {
         ramp.joined = o.userData.partRef;
         applyJoins();
-        setStatus('직선길을 클립에 끼웠어요. 클립을 돌리면 길도 같이 기울어요.', 'success');
+        setStatus('직선레일을 클립에 끼웠어요. 클립을 돌리면 길도 같이 기울어요.', 'success');
         select(ramp);
       } else {
         setStatus('부품을 배치하고 재생을 눌러보세요.', null);
@@ -5973,7 +6455,7 @@
     (list || []).forEach((d, i) => {
       if (made[i] && Number.isInteger(d.join) && made[d.join] && made[d.join].type === 'clip') {
         made[i].joined = made[d.join]; if (d.slide) made[i].joinSlide = d.slide;
-        // 끼운 직선길은 매 프레임 클립 자세를 따라가므로, 직선길의 기울기를 클립이 갖게 한다(클립이 안 기울어 있으면 길이 수평으로 펴진다)
+        // 끼운 직선레일은 매 프레임 클립 자세를 따라가므로, 직선레일의 기울기를 클립이 갖게 한다(클립이 안 기울어 있으면 길이 수평으로 펴진다)
         const sq = made[i].body.quaternion, cq = new THREE.Quaternion(sq.x, sq.y, sq.z, sq.w).multiply(RAMP_TO_CLIP);
         made[d.join].body.quaternion.set(cq.x, cq.y, cq.z, cq.w); made[d.join].rot = null;
       }
@@ -6420,7 +6902,7 @@
       const ctr = (b) => b.getCenter(new THREE.Vector3()), r1 = (v) => [Math.round(v.x), Math.round(v.y), Math.round(v.z)];
       const out = { overlaps: [], floating: [], hidden: [], asym: [], parts: bx.filter(Boolean).length };
       // 겹침: 몸통 상자(design-collision)가 서로 파고든 쌍
-      parts.forEach((a, i) => { for (let j = i + 1; j < parts.length; j++) { const ca = coresOf(a), cb = coresOf(parts[j]); if (ca && cb && bx[i] && bx[j] && window.IVS_COLLISION.boxesOverlap(ca, a.body.position, a.body.quaternion, cb, parts[j].body.position, parts[j].body.quaternion, COLLISION_TOL)) out.overlaps.push({ a: nm(i), b: nm(j), at: r1(ctr(bx[i]).add(ctr(bx[j])).multiplyScalar(0.5)), i, j }); } });
+      parts.forEach((a, i) => { for (let j = i + 1; j < parts.length; j++) { if (bx[i] && bx[j] && clash(a, parts[j])) out.overlaps.push({ a: nm(i), b: nm(j), at: r1(ctr(bx[i]).add(ctr(bx[j])).multiplyScalar(0.5)), i, j }); } });
       // 공중에 뜸: 다른 어느 부품과도 2mm 안으로 닿지 않는 부품
       bx.forEach((b, i) => { if (!b) return; const e = b.clone().expandByScalar(2); if (!bx.some((o, j) => j !== i && o && e.intersectsBox(o))) out.floating.push({ name: nm(i), at: r1(ctr(b)), i }); });
       // 안에 묻힘: 여섯 방향 모두 바깥쪽에 다른 부품이 가리고 있는 부품(겉에서 안 보이는 후보)
@@ -6790,8 +7272,7 @@
     overlaps(){
       const out = [];
       parts.forEach((a, i) => { for (let j = i + 1; j < parts.length; j++) {
-        const ca = coresOf(a), cb = coresOf(parts[j]);
-        if (ca && cb && window.IVS_COLLISION.boxesOverlap(ca, a.body.position, a.body.quaternion, cb, parts[j].body.position, parts[j].body.quaternion, COLLISION_TOL)) out.push([i, j, a.type, parts[j].type]);
+        if (clash(a, parts[j])) out.push([i, j, a.type, parts[j].type]);
       } });
       return out;
     },
@@ -7058,6 +7539,7 @@
   async function persistNow(keepalive, force){
     if (!project) return;
     if (window.__ivsAssembly && window.__ivsAssembly.isViewing()) return; // 조립 보기 중엔 보여주기용 부품이 내 작업으로 저장되지 않게 한다
+    if (SUBJECT === 'goldberg' && ASM_VIEW) return; // 골드버그 조립도는 예시를 보고 고쳐 보는 화면 — 아무것도 저장하지 않는다(사용자 지시 2026-12-03)
     syncFromScene();
     const key = projectKey();
     if (!force && key === lastSavedKey) return;

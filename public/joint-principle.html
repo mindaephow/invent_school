@@ -98,6 +98,7 @@ svg text{font-family:inherit}
 </div>
 <div id="v3d" style="padding:0 14px 14px;display:none"><label style="display:inline-block;margin:6px 0;font-size:14px"><input type="checkbox" id="cutAll" checked> 단면 보기</label><div id="v"></div><div class="note" id="t3dtext"></div></div>
 
+<script src="view-cube.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script>
@@ -195,7 +196,7 @@ let inited=false,renderer,scene,cam,ctl,fA,fB,rv,bk,fk,gA,gB,bk2,fk2,gB2,gS,fS,p
 const cutP=new THREE.Plane(new THREE.Vector3(-1,0,0),0);
 function init(){
  inited=true;const el=$('v');renderer=new THREE.WebGLRenderer({antialias:true});renderer.setClearColor(0xf6f5f1);renderer.localClippingEnabled=true;el.appendChild(renderer.domElement);
- scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(32,1,0.1,500);ctl=new THREE.OrbitControls(cam,renderer.domElement);
+ scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(32,1,0.1,500);ctl=new THREE.OrbitControls(cam,renderer.domElement);attachViewCube(el,cam,ctl);
  scene.add(new THREE.AmbientLight(0xffffff,0.65));const dl=new THREE.DirectionalLight(0xffffff,0.85);dl.position.set(20,30,25);scene.add(dl);
  const mk=(c,pl)=>new THREE.MeshStandardMaterial({color:c,side:THREE.FrontSide,clippingPlanes:pl,roughness:0.6,metalness:0.05,flatShading:true});
  const fm=mk(0xaab1bb,[cutP]),rm=mk(0xff9f43,[cutP]),bm=mk(0x4f8fd8,[cutP]);
