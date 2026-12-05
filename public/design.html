@@ -983,6 +983,7 @@
 <script src="/vendor/jsQR.js"></script>
 <script src="db-shim.js"></script>
 <script src="local-cache.js"></script>
+<script src="chapter-labels.js"></script>
 <script src="design-parts.js"></script>
 <script src="design-sets.js"></script>
 <script src="design-lessons.js"></script>
@@ -1091,12 +1092,18 @@
       const tb = textbooksCache.find(t => t.subject === CAT_SUBJECT && t.category === categoryId && Number(t.volume) === Number(volume));
       return tb ? Math.max(sessionsPerVolume, tb.chapters.length) : sessionsPerVolume;
     }
+    // 차시 이름표: 추가모델은 "1-1" 식(index.html 부품 관리와 같은 공용 chapter-labels.js). 값(value)은 그대로 배열 번호.
+    function sessionLabels(categoryId, volume, count){
+      const tb = textbooksCache.find(t => t.subject === CAT_SUBJECT && t.category === categoryId && Number(t.volume) === Number(volume));
+      return window.ivsChapterLabels(tb && tb.chapters, count);
+    }
     // 사용자 지시: "0차시부터" — 준비 단계(오리엔테이션 등)를 1차시 앞에 둘 수 있게 0차시부터 시작한다.
     function fillSessions(){
       const cur = sessionSel.value;
       const count = sessionCountFor(currentCategory().id, Number(volSel.value));
       sessionSel.innerHTML = '';
-      for (let i = 0; i < count; i++) { const o = document.createElement('option'); o.value = i; o.textContent = i + '차시'; sessionSel.appendChild(o); }
+      const labels = sessionLabels(currentCategory().id, Number(volSel.value), count);
+      for (let i = 0; i < count; i++) { const o = document.createElement('option'); o.value = i; o.textContent = labels[i] + '차시'; sessionSel.appendChild(o); }
       if ([...sessionSel.options].some((o) => o.value === cur)) sessionSel.value = cur;
       const saved = savedPick();   // 새로고침해도 보던 차시 그대로(사용자 지시 2026-12-03)
       if (saved && saved.cat === currentCategory().id && saved.vol === volSel.value && [...sessionSel.options].some((o) => o.value === saved.ses)) sessionSel.value = saved.ses;
@@ -1182,7 +1189,7 @@
       // (사용자 지시: "교재관리가 설계도 위 스샷부분과 연동이 되어야하고~") — 아직 없으면 예전 문구 그대로.
       const chapter = findTextbookChapter(cat.id, volume, session);
       card.querySelector('.lesson-tag').textContent = cat.name + ' ' + volSel.value + '권';
-      card.querySelector('.lesson-title').textContent = session + '차시' + (chapter && chapter.title ? (' · ' + chapter.title) : ' · 아직 등록된 실습이 없어요');
+      card.querySelector('.lesson-title').textContent = (sessionLabels(cat.id, volume, session + 1)[session] || session) + '차시' + (chapter && chapter.title ? (' · ' + chapter.title) : ' · 아직 등록된 실습이 없어요');
       // 교재관리에 적은 차시의 원리·설명을 제목 아래에 보여준다(사용자 지시 2026-12-02)
       card.querySelector('.lesson-sub').textContent = chapter && chapter.principle ? '원리 · ' + chapter.principle : '';
       card.querySelector('.lesson-concept').textContent = chapter && chapter.desc ? chapter.desc : '';

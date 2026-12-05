@@ -5,7 +5,8 @@ FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "pub
 
 def put(key, value):
     try:
-        d = json.load(open(FILE, encoding="utf-8")) if os.path.exists(FILE) else {}
+        try: d = json.load(open(FILE, encoding="utf-8")) if os.path.exists(FILE) else {}
+        except Exception: d = {}   # 빈·깨진 파일(동시에 쓰다 0바이트가 됨, 2026-12-06)이면 새로 시작 — 안 그러면 영영 복구되지 않아 칩이 계속 꺼져 있다
         d[key] = dict(value, ts=int(time.time() * 1000))
         json.dump(d, open(FILE, "w", encoding="utf-8"), ensure_ascii=False)
     except Exception:

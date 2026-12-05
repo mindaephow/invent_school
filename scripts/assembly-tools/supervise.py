@@ -30,7 +30,7 @@ def brief(name, n, a):
         "- 이 조립도는 %s — `handoff.py --시작` 은 돌리지 않는다(이미 진행 중이면 ✓·📷·❄ 가 지워진다). `set_active.py %s` 는 감독이 돌렸다. finish_guard 는 감독이 관리한다." % ("이미 진행 중(작업 범위 %d번까지)" % up if up else "처음 시작이다 — 그래도 `--시작` 은 감독이 돌린다", name),
         "- 화면: 사용자가 로그인한 브라우저 패널 탭 **http://localhost:%s** 만 쓴다(다른 포트로 옮기지 않는다)." % port,
         "- `number_start.py %s %s` 가 앞 번호 증거 때문에만 막히면 `--연속`." % (name, n),
-        "- 진행기록: %s · 인수인계: 큐보/인수인계.md" % prog,
+        "- 진행기록: %s · 인수인계: 인수인계.md" % prog,
     ]
     if memo: lines.append("- 감독 메모: " + memo)
     lines.append("- **증거는 감독이 남긴다(감독 판정 = 증거):** 8단계의 관찰 기록(observe·quick_obs)·6방향 6장·track.py·via.json 과 9단계의 record_check 는 하지 않는다. 대신 `build --write` 뒤 책과 같은 시점 스크린샷 1장을 찍어 경로를 보고한다.")

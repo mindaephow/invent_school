@@ -6,6 +6,7 @@
 <script src="db-shim.js"></script>
 <script src="local-cache.js"></script>
 <script src="eq-part-groups.js"></script>
+<script src="chapter-labels.js"></script>
 <style>
   :root{
     --bg:#F3F5F9;
@@ -3593,13 +3594,7 @@
   let confirmingDeleteChapterId = null;
   let expandedChapterIds = new Set();
   // 차시 번호표: 0차시=준비, 추가모델(sub) 차시는 바로 앞 차시 번호에 "-1, -2…"를 붙인다(예: 1-1차시).
-  function chapterLabels(chs){
-    let n = -1, s = 0;
-    return chs.map((c, i) => {
-      if (c.sub && n >= 0) { s++; return n + '-' + s; }
-      n++; s = 0; return String(n);
-    });
-  }
+  const chapterLabels = (chs) => window.ivsChapterLabels(chs);   // 공용(chapter-labels.js)
   function chapterRowHtml(tb, c, i){
     const label = chapterLabels(tb.chapters)[i];
     const partsChips = (c.parts || []).map((p) => {
