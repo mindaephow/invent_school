@@ -578,9 +578,12 @@
             targets.forEach((m) => { const sh = hostShift(m) || [0, 0, 0]; guides.push({ from: add(m, dirH, hv - depth), to: add(m, sh, 1), dir: dirH, idx: list.length, stop: hostShift(m) ? 2.5 : 0 }); }); // 받는 부품이 먼저 떠 있으면(예: 판 위 리벳) 점도 떠 있는 구멍에
           }
         }
+        // swing: 서로 직각인 두 결합을 가진 부품(EQ 책상 다리) — 기운 채 띄워 한쪽을 먼저 곧게 끼우고, 그 점을 축으로 돌려 내려놓는다(eqlib.swing, 사용자 2026-12-05)
+        const sw = (isNew && dirH && pt.swing && !moving && !settling && !window.IVS_MATES.xformAt(def, target)) ? pt.swing : null;
+        if (sw) pos = add(pos, [sw.p[0] - base[0], sw.p[1] - base[1], sw.p[2] - base[2]], 1);
         // holeMarks: 프레임 구멍에 고정된 결합 위치 원(교재처럼 판 구멍에 표시, 부품이 움직여도 그 자리)
         if (isNew && !moving && pt.holeMarks) pt.holeMarks.forEach((m) => guides.push({ from: m, to: m, dir: dirH || [0, 1, 0], idx: list.length, ringOnly: true }));
-        list.push({ recvHost: !!pt.recv, key: (si + 1) + ':' + (s.parts || []).indexOf(pt0), step: si + 1, eff: effStepOf(pt, si + 1, upTo), noFreeze: !!(pt.noFreeze && pt.noFreeze.includes(upTo)), name: pt.n, label: pt.n + ' ' + numOf.get(pt0) + '번', type, mount: 'floor', pos: pos.slice(), quat: b.quat(rot), rot: rot.slice(), isNew, hmk: (isNew && pt.marks && pt.marks.length) ? pt.marks.map((k) => k.slice()) : null, final: (isNew && dirH) || ex ? base.slice() : null, pre: (isNew && dirH && pt.preJoin) ? { order: pt.preJoin.order || 1, then: pt.preJoin.then || null, t: add(base, dirH, pt.preJoin.hover || HOVER) } : null, order: settling ? (pt.settleOrder || 1) : (pt.joinOrder || (ex && ex.order) || 1), moveGroup: (moving && pt.moveGroup) || null, arrowFrom: pt.arrowFrom || null, skipMates: pt.skipMates || null, sideUntil: pt.side ? pt.side.until : null, fin: moved ? (pt.move.p || add(pt.p, pt.move.by || [0, 0, 0], 1)) : pt.p, finRot: (moved && pt.move.r) ? pt.move.r : pt.r }); // 합쳐지는 묶음(settle)은 모두 한꺼번에 내려온다 // ex: 14단계처럼 "결합 전"으로 띄운 부품도 제자리(결합 후)가 있다
+        list.push({ recvHost: !!pt.recv, key: (si + 1) + ':' + (s.parts || []).indexOf(pt0), step: si + 1, eff: effStepOf(pt, si + 1, upTo), noFreeze: !!(pt.noFreeze && pt.noFreeze.includes(upTo)), name: pt.n, label: pt.n + ' ' + numOf.get(pt0) + '번', type, mount: 'floor', pos: pos.slice(), quat: b.quat(sw ? sw.r : rot), swing: sw ? { off: [sw.pivot[0] - base[0], sw.pivot[1] - base[1], sw.pivot[2] - base[2]], axis: sw.axis, deg: sw.deg, q: b.quat(rot) } : null, rot: rot.slice(), isNew, hmk: (isNew && pt.marks && pt.marks.length) ? pt.marks.map((k) => k.slice()) : null, final: (isNew && dirH) || ex ? base.slice() : null, pre: (isNew && dirH && pt.preJoin) ? { order: pt.preJoin.order || 1, then: pt.preJoin.then || null, t: add(base, dirH, pt.preJoin.hover || HOVER) } : null, order: settling ? (pt.settleOrder || 1) : (pt.joinOrder || (ex && ex.order) || 1), moveGroup: (moving && pt.moveGroup) || null, arrowFrom: pt.arrowFrom || null, skipMates: pt.skipMates || null, sideUntil: pt.side ? pt.side.until : null, fin: moved ? (pt.move.p || add(pt.p, pt.move.by || [0, 0, 0], 1)) : pt.p, finRot: (moved && pt.move.r) ? pt.move.r : pt.r }); // 합쳐지는 묶음(settle)은 모두 한꺼번에 내려온다 // ex: 14단계처럼 "결합 전"으로 띄운 부품도 제자리(결합 후)가 있다
       });
     });
     deferredShift.forEach((fn) => fn());
@@ -597,7 +600,7 @@
     }
     { const lf = def.lift && Number(def.lift[target]); if (lf) list.forEach((d) => { d.pos = [d.pos[0], d.pos[1] + lf, d.pos[2]]; if (d.final) d.final = [d.final[0], d.final[1] + lf, d.final[2]]; }); if (lf && def.guideMode !== 'mates') guides.forEach((g) => { g.from = [g.from[0], g.from[1] + lf, g.from[2]]; g.to = [g.to[0], g.to[1] + lf, g.to[2]]; }); } // lift: 단계 번호 → 그 단계에서만 화면 전체(부품·안내 화살표·초록 점)를 y 로 띄운다 — 안내도 같이 올려야 점이 부품에서 안 뜬다(G23, 풍차 12번 2026-11-08)(바닥 아래에서 올라와야 하는 새 부품이 있는 단계, 꼬마기사 23번)
     const guidesOut = def.guideMode === 'mates' ? mateGuides(list, target) : guides;
-    return { list, guides: guidesOut, missing, stored, storedThumb, storedSlot: storedEff ? slotOfStep(storedEff) : 1, viewEff, storedSlots: Object.fromEntries(Object.keys(storedEffBy).map((k) => [k, storedSlotOvr[k] !== undefined ? storedSlotOvr[k] : slotOfStep(storedEffBy[k])])), storedThumbBy, storedTypes, targets: list.map((d) => d.final || null), orders: list.map((d) => (d.pre && d.pre.then) || d.order || 1), pre:   // preJoin.then: 사전 결합한 부품은 받는 부품이 내려오는 순서에 같이 내려온다(규칙 검사용 joinOrder 는 받는 부품보다 커야 해서 따로 둔다)
+    return { list, guides: guidesOut, missing, stored, storedThumb, storedSlot: storedEff ? slotOfStep(storedEff) : 1, viewEff, storedSlots: Object.fromEntries(Object.keys(storedEffBy).map((k) => [k, storedSlotOvr[k] !== undefined ? storedSlotOvr[k] : slotOfStep(storedEffBy[k])])), storedThumbBy, storedTypes, targets: list.map((d) => (d.final && d.swing ? Object.assign(d.final.slice(), { swing: d.swing }) : d.final || null)), orders: list.map((d) => (d.pre && d.pre.then) || d.order || 1), pre:   // preJoin.then: 사전 결합한 부품은 받는 부품이 내려오는 순서에 같이 내려온다(규칙 검사용 joinOrder 는 받는 부품보다 커야 해서 따로 둔다)
  list.map((d) => d.pre || null) };
   }
 
@@ -1434,10 +1437,9 @@
     if (curBtn) box.scrollLeft = curBtn.offsetLeft - box.clientWidth / 2 + curBtn.offsetWidth / 2;
   }
 
-  // 새로고침(F5)해도 보던 차시·번호로 돌아오도록 조립 보기 중 위치를 기억한다(사용자 지시 2026-10-14: "큐보2권 3차시 15번에서 새로고침하면 다시 그곳으로"). 조립 보기를 닫으면 지운다.
+  // 새로고침(F5)해도 보던 차시·번호로 돌아오도록 위치를 기억한다(사용자 지시 2026-10-14: "큐보2권 3차시 15번에서 새로고침하면 다시 그곳으로"). 번호를 안 눌렀거나 닫았으면 고른 차시만(step 0, 2026-12-05).
   function saveLast() {
-    if (!viewing || step < 1) return;
-    try { localStorage.setItem('ivs-asm-last', JSON.stringify({ sel: [...document.querySelectorAll('select')].slice(0, 3).map((x) => x.value), step })); } catch (e) { /* 저장 못 해도 보기는 된다 */ }
+    try { localStorage.setItem('ivs-asm-last', JSON.stringify({ sel: [...document.querySelectorAll('select')].slice(0, 3).map((x) => x.value), step: viewing ? step : 0 })); } catch (e) { /* 저장 못 해도 보기는 된다 */ }
   }
   // 단계 설명을 그리되 "⚠ 확인 필요" 줄은 주황 글씨로(2026-10-16 사용자 지시)
   function paintNote(el, text) {
@@ -1604,8 +1606,8 @@
         const joinOne = (k) => {
           if (timerDir !== 1) return;
           if (k >= orders.length) { afterJoin(); return; }
-          b.combineNew(Math.max(150, jm - 150), orders[k]);
-          later(() => joinOne(k + 1), jm);
+          const more = b.combineNew(Math.max(150, jm - 150), orders[k]) || 0;
+          later(() => joinOne(k + 1), jm + more);
         };
         const afterJoin = () => {
           if (timerDir !== 1) return;
@@ -1653,8 +1655,8 @@
   function syncAllPartsBtn() {
     const box = $('assemblyBox'), btn = $('asmAllParts');
     if (!box || !btn) return;
-    const nm = catAny && catAny.name, cubo = nm === '큐보', colo = nm === '콜로지칼';
-    const zero = !!((cubo || colo) && lessonSession === 0); // 큐보·콜로지칼 0차시(준비, 부품 알아보기)에서만, 학생도 본다(콜로지칼 2026-12-02: 부품 전체 리스트·결합원리만)
+    const nm = catAny && catAny.name, cubo = nm === '큐보', colo = nm === '콜로지칼', eq = /^EQ로봇/.test(nm || '');
+    const zero = !!((cubo || colo || eq) && lessonSession === 0); // 큐보·콜로지칼 0차시(준비, 부품 알아보기)에서만, 학생도 본다(콜로지칼 2026-12-02: 부품 전체 리스트·결합원리만)
     btn.hidden = !zero;
     if (zero) btn.textContent = '🧩 ' + nm + ' 부품 전체 리스트';
     if (!viewing) box.hidden = DESIGN_ONLY || (!lessonFound && !zero);
@@ -1684,7 +1686,7 @@
     fr.style.cssText = 'flex:1;border:0;border-radius:12px;background:#fff;width:100%;';
     ov.appendChild(bar); ov.appendChild(fr); document.body.appendChild(ov);
   }
-  function openJointPrinciple() { openOverlay(catAny && catAny.name === '콜로지칼' ? 'joint-principle-colo.html' : 'joint-principle.html', '결합원리'); } // 콜로지칼은 자기 부품(돌기·구멍)을 끼워 보는 화면
+  function openJointPrinciple() { const nm = (catAny && catAny.name) || ''; openOverlay(nm === '콜로지칼' ? 'joint-principle-colo.html' : /^EQ로봇/.test(nm) ? 'joint-principle-eq.html' : 'joint-principle.html', '결합원리'); } // 콜로지칼은 자기 부품(돌기·구멍)을 끼워 보는 화면
   setInterval(syncAllPartsBtn, 1500); // 로그인이 늦게 끝나도 버튼이 맞게 나타난다
   const ALL_PARTS_ORDER = ['15프레임', '17프레임', '19프레임', '25프레임', '27프레임', '29프레임', '35프레임', '37프레임', '39프레임', '59프레임', '115프레임', '215프레임', '315프레임', '515프레임', '713프레임', '90도 프레임', '135도 프레임', '반원프레임', '2단블록', '3단블록', '1열브라켓', '2열브라켓', '리벳', '축', 'T축', '부시', '너트', '8볼트', '12볼트', '서보고정볼트', '작은기어', '큰기어', '육각큰기어', '작은바퀴', '중간바퀴', '데코바퀴', '눈블록', 'DC모터', '서보모터', '서보혼', '둥근서보혼', 'IR센서', 'LED센서', '터치센서', '메인보드', '스프라켓', '캐터필러', '큐보분리기', '타공판(12×12)', '타공판(6×12)', '타공판(6×6)', '타공판(3×3)', '기둥(12칸)', '기둥(6칸)', '직선레일(12칸)', '직선레일(6칸)', '+연결대', 'ㄱ자연결대', 'I자연결대', '1열브라켓', '2열브라켓', '핀', '클립', '바구니', '구슬', '종이테이프', '나사(20)', '나사(30)', '나사(40)', '너트', '경첩날개'];
   const ALL_PARTS_FLIP = { '육각큰기어': [180, 0, 0] }; // 목록에서 육각이 위로 보이게 뒤집어 놓을 부품(사용자 지시 2026-10-03)
@@ -1763,7 +1765,7 @@
     if (!viewing) return;
     viewing = false;
     paintTopCtx();
-    try { localStorage.removeItem('ivs-asm-last'); } catch (e) { /* */ }
+    saveLast();
     { const wb = $('asmWarnBox'); if (wb) wb.hidden = true; }
     setStudioTitle(false);
     $('asmBar').hidden = true;
@@ -1839,6 +1841,16 @@
     });
     $('asmReverse').addEventListener('click', () => play(-1));
     if ($('asmPause')) { $('asmPause').addEventListener('click', togglePause); $('asmStop').addEventListener('click', stop); }
+    // 왼쪽 번호 아래에도 같은 재생 버튼(사용자 2026-12-05 "양쪽에 다 있어야") — 누르면 원본을 대신 누르고, 글자·꺼짐 상태는 원본을 따라간다
+    ['asmReverse', 'asmPlay', 'asmPlayOne', 'asmPlayAll', 'asmPause', 'asmStop'].forEach((id) => {
+      const src = $(id), box = $('asmPlayBtnsLeft');
+      if (!src || !box) return;
+      const c = Object.assign(document.createElement('button'), { type: 'button', className: 'ghost', title: src.title });
+      const sync = () => { c.textContent = src.textContent; c.disabled = src.disabled; };
+      c.addEventListener('click', () => src.click());
+      new MutationObserver(sync).observe(src, { attributes: true, childList: true, characterData: true, subtree: true });
+      sync(); box.appendChild(c);
+    });
     $('asmSlider').addEventListener('input', (e) => { stop(); go(Number(e.target.value)); });
     $('asmCombine').addEventListener('click', () => {
       const r = bridge().combineSelected();
@@ -1978,6 +1990,8 @@
   };
   // 지금 고른 차시·번호 — 👩‍🎓 학생 미리보기가 같은 곳을 열 때 쓴다(사용자 2026-12-01 "왜 다른 곳으로 가")
   window.__ivsAsmPlace = () => ({ sel: [...document.querySelectorAll('select')].slice(0, 3).map((x) => x.value), step: viewing ? step : 0 });
+  // 분류·권·차시를 고르면 바로 기억한다(0차시처럼 번호가 없는 곳 포함). 목록이 다 바뀐 뒤 읽는다
+  document.addEventListener('change', (e) => { if ([...document.querySelectorAll('select')].slice(0, 3).includes(e.target)) setTimeout(saveLast, 0); });
   // 새로고침 버튼으로 다시 열었으면, 보던 차시(분류·권·차시 선택)와 단계를 자동으로 다시 연다
   (function restoreAfterReload() {
     let st = null; try { st = JSON.parse(sessionStorage.getItem('ivs-asm-restore') || 'null'); sessionStorage.removeItem('ivs-asm-restore'); } catch (e) { st = null; }

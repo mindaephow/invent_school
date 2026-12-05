@@ -436,7 +436,7 @@ def collect(name):
         add(k, "mark" if _mark else "link", keys, msg)
     try:   # 겹침·틈·방향: cubo_joint_check 가 메시지와 함께 화면 부품 키를 내준다(LAST) — 틈·피치는 ↔, 방향은 ↻, 물리적 겹침은 ✕, 결합 규칙 위반(규칙1·4·5~7·16)은 ⧉
         import cubo_joint_check as cj
-        for k in range(1, len(A.steps) + 1):
+        for k in (range(1, len(A.steps) + 1) if getattr(A, 'brand', '큐보') == '큐보' else ()):   # 큐보 결합규칙(피치 10 등)은 큐보 조립도에만
             for msg in cj.check(A, k):
                 t = "orient" if msg.startswith("규칙10") else "gap" if re.search(r"틈|피치", msg) else "overlap" if "겹침" in msg else "bond"   # 겹침 = 부품이 물리적으로 교집합일 때만(사용자 지시 2026-11-14) — 규칙1·4·5~7·16 은 결합 규칙 위반(bond)
                 add(k, t, cj.LAST.get(msg, []), msg)
@@ -448,7 +448,7 @@ def collect(name):
         _o = subprocess.run(["node", "check_local.js", _ap], capture_output=True, text=True, encoding="utf-8", cwd=HERE).stdout
         def _at(k_, i_):   # 그 부품이 마지막으로 놓이거나 옮겨지는 번호
             key_ = "%d:%d" % (k_, i_); return max([k_] + [n_ + 1 for n_, s_ in enumerate(_st) if key_ in (s_.get("moveMade") or {})])
-        for m_ in re.finditer(r"겹침\s+(\d+)\.(\d+)\s+(\S+)\s+<>\s+(\d+)\.(\d+)\s+(\S+)", _o):
+        for m_ in re.finditer(r"겹침\s+(\d+)\.(\d+)\s+([^\n]+?)\s+<>\s+(\d+)\.(\d+)\s+([^\r\n]+)", _o):
             ka, ia, na, kb, ib, nb = int(m_.group(1)), int(m_.group(2)), m_.group(3), int(m_.group(4)), int(m_.group(5)), m_.group(6)
             gear = ("기어" in na) or ("기어" in nb)
             _kk = max(_at(ka, ia), _at(kb, ib))
@@ -595,7 +595,7 @@ if __name__ == "__main__":
     if "--write" in sys.argv:   # 화면 데이터에 위반만 반영한다(빌드가 경고로 막혀도 화면에서 위반을 보기 위해): 항목 파일에 쓰고 emit.py 로 화면 파일을 갱신
         import subprocess, json as _j
         n_, ts_, ch_ = write_entry(sys.argv[1]); ef_ = asmpath.resolve(sys.argv[1] + "_entry.js")
-        m_ = re.search(r'id: "(cubo-\d+-[A-Za-z0-9_]+)"', open(ef_, encoding="utf-8").read())
+        m_ = re.search(r'id: "((?:cubo|eqkids)-\d+-[A-Za-z0-9_]+)"', open(ef_, encoding="utf-8").read())
         r_ = subprocess.run([sys.executable, "emit.py", ef_ if False else sys.argv[1] + "_entry.js", m_.group(1) if m_ else "cubo-1-" + sys.argv[1]], capture_output=True, text=True, encoding="utf-8")
         print("위반 표시 반영: %d번 (%s)" % (n_, ", ".join(ts_) or "없음"), "· 항목 파일 바뀜" if ch_ else "· 변화 없음"); print((r_.stdout or r_.stderr).strip()[-200:]); sys.exit(0)
     r = collect(sys.argv[1])

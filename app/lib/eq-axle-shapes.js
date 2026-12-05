@@ -50,11 +50,13 @@ function rubber(wasm) {
   return { solid, holes: [{ pos: [0, 0, 0], dir: [0, -1, 0], len: H, r }], pegs: [] }
 }
 
+// 축은 밝은 회색 — 어두운 부싱과 구분되게(사용자 2026-12-05)
+const AXLE_LOOK = { hex: '#c9ced5', color: '밝은 회색' }
 export const EQ_AXLES = [
-  ['축(소)', '작은 축(홈 1)', (w) => axle(w, 30, 1)],
-  ['50mm축(중)', '50mm 축(홈 2)', (w) => axle(w, 50, 2)],
-  ['75mm축(대)', '75mm 축(홈 3)', (w) => axle(w, 75, 3)],
-  ['머리축', '머리축(부싱축)', headAxle],
+  ['축(소)', '작은 축(홈 1)', (w) => axle(w, 30, 1), AXLE_LOOK],
+  ['50mm축(중)', '50mm 축(홈 2)', (w) => axle(w, 50, 2), AXLE_LOOK],
+  ['75mm축(대)', '75mm 축(홈 3)', (w) => axle(w, 75, 3), AXLE_LOOK],
+  ['머리축', '머리축(부싱축)', headAxle, AXLE_LOOK],
   ['1구부싱', '1구 부싱', (w) => bushing(w, 1)],
   ['2구부싱', '2구 부싱', (w) => bushing(w, 2)],
   ['3구부싱', '3구 부싱', (w) => bushing(w, 3)],

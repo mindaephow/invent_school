@@ -162,8 +162,11 @@ if not 1 <= k <= len(asm): sys.exit("❌ %s 에 %d번이 없다(번호 %d개). �
 st = asm[k - 1]; note = st.get("note", "")
 m = re.search(r"▣ 사용 부품:\s*(.*)", note); used = m.group(1).strip() if m else ""
 def strip_paren(t):   # "리벳 2 (그림 옆 (2)), 축 1 (추정)" → "리벳 2, 축 1"
+    keep = sorted((n for n in asmpath.list_counts(name) if "(" in n), key=len, reverse=True)   # 이름에 괄호가 있는 부품은 지우지 않는다(build.py 와 같게)
+    for i, n in enumerate(keep): t = t.replace(n, "@@%d@@" % i)
     prev = None
     while prev != t: prev, t = t, re.sub(r"\s*\([^()]*\)", "", t)
+    for i, n in enumerate(keep): t = t.replace("@@%d@@" % i, n)
     return t
 parts = "" if (not used or used.startswith("없음")) else ", ".join(x.strip() for x in strip_paren(used).split(",") if x.strip())
 

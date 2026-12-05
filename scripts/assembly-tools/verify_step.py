@@ -163,7 +163,7 @@ try:
     _env = dict(l.strip().split("=", 1) for l in open(os.path.join(here, "..", "..", ".env.local"), encoding="utf-8") if "=" in l and not l.startswith("#"))
     _u = _env["SUPABASE_URL"].strip('"'); _k = _env["SUPABASE_SERVICE_ROLE_KEY"].strip('"')
     _txt = open(os.path.join(here, "..", "..", "public", "design-assemblies.js"), encoding="utf-8").read()
-    _m = re.search("cubo-[0-9]+-" + re.escape(name) + "(?![A-Za-z0-9_])", _txt)
+    _m = re.search("(?:cubo|eqkids)-[0-9]+-" + re.escape(name) + "(?![A-Za-z0-9_])", _txt)
     if _m:
         _rows = []
         for _sk2, _e in vdb.items():

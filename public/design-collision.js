@@ -6,11 +6,82 @@
   //   피치 반지름 합 = 끝 반지름 합 − 이빨 깊이(강아지 30번 실측: 22+7.9=29.9, 끝 합 31.8). 두 기어가 같은 축 방향(평행)이고 중심 거리가 이 피치 합보다 GEAR_MESH_SLACK 넘게 짧지 않으면(= 파고든 깊이 ≤ 이빨 깊이+여유) 정상 물림이라 겹침이 아니다.
   //   상자(회전한 정사각 판)로 재면 비스듬한 모서리가 이웃 기어를 파고들어 5mm 오탐이 났다(2026-11 강아지 30·36번) → 기어끼리는 원판 두 개로 잰다.
   const GEAR_TOOTH = 2.5, GEAR_MESH_SLACK = 0.5, GEAR_PARALLEL = 0.996;
+  // EQ로봇(큐보와 같은 방식: 돌기를 뺀 몸통만, 사용자 2026-12-05). 평면 프레임은 x·z 평면, 두께 y. 프레임 가장자리 2.1mm(홈 반지름)는 다른 프레임 홈이 무는 자리라 몸통에서 뺀다.
+  const EQ_NOTCH = 2.1, EQ_SLOT = 1.75;   // 끝 홈은 판 두께(3.5)를 눌러 문다(홈 2.9) → 판 반두께까지는 겹침이 아니다
+  // 꺾인·둥근 프레임: [구멍 x, z, 칸 방향(도, 로컬 y축)] — 부품 DB 연결점 좌표. 양 끝 칸은 홈(갈라진 두 갈래)
+  const EQ_CHAINS = {
+    '노랑 꺾임 프레임(긴)': [[-44.42, 26.84, 0], [-31.42, 26.84, 0], [-18.42, 26.84, 0], [-2.8, 20.37, 45], [6.39, 11.18, 45], [15.59, 1.99, 45], [24.78, -7.2, 45], [33.97, -16.4, 45], [43.16, -25.59, 45]],
+    '노랑 꺾임 프레임(짧은)': [[-30.63, 13.05, 0], [-17.63, 13.05, 0], [-4.63, 13.05, 0], [10.99, 6.58, 45], [20.18, -2.61, 45], [29.38, -11.8, 45]],
+    '노랑 곡선 프레임': [[-25.85, 19.95, 0], [-12.25, 18.15, 15], [0.43, 12.9, 30], [11.32, 4.55, 45], [19.68, -6.34, 60], [24.93, -19.02, 75]],
+  };
+  // EQ 치수는 교재 사진 추정이고 브릭 몸통 12.8 ↔ 구멍 간격 13 차이가 쌓이므로, 상자 반치수를 EQ_FIT 만큼 줄여 0.7mm 까지의 맞닿음은 겹침으로 세지 않는다(2026-12-05 실제 3D 모양 계산에서 0.6mm 이하만 나온 1·4차시).
+  const EQ_FIT = 0.35;
+  function eqBoxes(n, sx, sy, sz) {
+    const list = eqShapes(n, sx, sy, sz);
+    return list && list.map((b) => ({ ...b, h: b.h.map((v) => Math.max(v - EQ_FIT, 0.3)), ...(b.rd ? { rd: b.rd - EQ_FIT } : {}) }));
+  }
+  function eqShapes(n, sx, sy, sz) {
+    const one = (c, h, more) => ({ c, h, ...more }), W = 6.4 - EQ_NOTCH, T = 1.75;
+    const is = (a, b, c) => Math.abs(sx - a) < 0.2 && Math.abs(sy - b) < 0.2 && Math.abs(sz - c) < 0.2;   // 큐보와 이름이 같은 부품은 EQ 크기일 때만
+    const round = (r, hy) => [one([0, 0, 0], [r, hy, r], { rd: r })];
+    if (/^빨강 /.test(n)) {
+      if (/삼각|반원/.test(n)) {
+        const at = /정삼각/.test(n) ? [[-13, 13], [0, 13], [13, 13], [-6.5, 1.7], [6.5, 1.7], [0, -9.5]]
+          : /직각삼각판\(소\)/.test(n) ? [[-16.4, 16.4], [-3.4, 16.4], [9.6, 16.4], [-16.4, 3.4], [-3.4, 3.4], [-16.4, -9.6]]
+          : /직각삼각판\(대\)/.test(n) ? [[-20.4, 15.8], [-7.4, 15.8], [5.6, 15.8], [18.6, 15.8], [-20.4, 2.8], [-7.4, 2.8], [5.6, 2.8], [-20.4, -10.2]]
+          : [[-13, 9.7], [0, 9.7], [13, 9.7], [0, 0], [0, -9.1], [-11, -3.3], [11, -3.3]];
+        return at.map(([x, z]) => one([x, 0, z], [5, 0.75, 5]));
+      }
+      return [one([0, 0, 0], [sx / 2, 0.75, sz / 2])];
+    }
+    if (/^1구부싱$/.test(n)) return round(4.25, T);
+    if (/^[23]구부싱$/.test(n)) return [one([0, 0, 0], [sx / 2, T, 4.25])];
+    if (n === '축연결부싱') return round(4, 6.5);
+    if (n === '고무링') return round(4.7, 2.5);
+    if (n === '기둥연결부') return round(5, 8);
+    if (n === '캐터필러 롤러') return round(13.5, 8);
+    if (n === '캐터필러 마디') return [one([0, 0, 0], [5, 1.25, 13])];
+    if (n === '캐터필러 스프로킷') return round(27, 2);
+    if (n === '풀리' && is(27, 5, 27)) return round(13.5, 2.5);
+    if (n === '큰바퀴' && is(67, 15, 67)) return round(33.5, 7.5);
+    if (n === '중간바퀴' && is(52, 14, 52)) return round(26, 7);
+    if (n === '큰기어' && is(41.5, 4, 41.6)) return [one([0, 0, 0], [18.25, 2, 18.25], { rd: 20.75, gear: true, teeth: 30 })];
+    if (n === '작은기어' && is(15.2, 4, 15.6)) return [one([0, 0, 0], [5.1, 2, 5.1], { rd: 7.6, gear: true, teeth: 10 })];
+    if (n === '캠' && is(27, 8, 22)) return [one([0, 0, 0], [13.5, 4, 11])];
+    if (n === 'DC모터' && is(59, 29.5, 45)) return [one([0, -1.75, 0], [26, 13, 19])];
+    if (/^(IR센서|LED모듈|리모컨수신센서|부저모듈)$/.test(n) && is(38, 17, 12.8)) return [one([0, 1.75, 0], [19, 6.75, 6.4])];
+    if (n === '터치센서' && is(47.1, 19.8, 25.6)) return [one([-4.05, 0, 0], [19, 6.4, 6.4])];
+    if (n === '건전지 박스' && is(62, 18, 70)) return [one([0, 0, 0], [31, 9, 35])];
+    if (n === '유선리모컨') return [one([0, 0, 0], [26, 10, 63])];
+    if (n === '머리축') return [one([-11, 0, 0], [1.5, 3.75, 3.75])];
+    // 구멍에 끼우는 부분뿐인 부품과 휘는 선·공구는 몸통이 없다
+    if (/^(축\(소\)|50mm축\(중\)|75mm축\(대\)|DC모터축|프레임 연결핀|모터 연결선|건전지팩 연결선|드라이버|스패너|핀빼기 공구|볼트\(소\)|볼트\(대\))$/.test(n)) return [];
+    if (n === '노랑 L자 프레임') return [one([0, 0, -13], [19.4, T, W]), one([-13, 0, 0], [W, T, 19.4])];
+    if (n === '노랑 T자 프레임') return [one([0, 0, 6.5], [19.4, T, W]), one([0, 0, -6.5], [W, T, 6.4])];
+    if (n === '노랑 십자 프레임') return [one([0, 0, 0], [32.4, T, W]), one([0, 0, 0], [W, T, 32.4])];
+    if (n === '초록 계단 프레임') return [one([-20.45, -1.75, 0], [11.95, T, W]), one([13.9, 1.75, 0], [18.5, T, W])];
+    if (n === '초록 90° 꺾임 프레임') return [one([-1.8, -8.82, 0], [8.8, T, W]), one([8.82, 1.8, 0], [T, 8.8, W])];
+    if (n === '초록 135° 꺾임 프레임') return [one([-7.5, -6.6, 0], [9.7, T, W]), one([9.1, 0.3, 0], [8.6, T, W], { rz: 45 })];
+    if (/^\d단브릭$/.test(n)) return [{ c: [0, 0, 0], h: [sx / 2, 6.4, sz / 2] }];   // 위아래 돌기 제외
+    if (n === '4면 돌기' || n === '6면 돌기') return [[6.4, 3.5, 4.7], [3.5, 6.4, 4.7], [4.9, 4.9, 4.7]].map((h) => ({ c: [0, 0, 0], h }));   // 같은 몸통(두께 9.4, 두께 방향 모서리를 깎은 8각)
+    if (/^(작은|큰) 기둥$/.test(n)) return [{ c: [0, 0, 0], h: [sx / 2 - 3.5, sy / 2, sz / 2] }];
+    if (/^파랑 .*판/.test(n)) return [{ c: [0, 0, 0], h: [sx / 2, 1.75, sz / 2] }];
+    const chain = EQ_CHAINS[n], w = 6.4 - EQ_NOTCH;
+    if (chain) return chain.flatMap(([x, z, a], i) => {
+      const r = a * Math.PI / 180, at = (u, v) => [x + u * Math.cos(r) + v * Math.sin(r), 0, z - u * Math.sin(r) + v * Math.cos(r)];
+      const out = i === 0 ? -1 : i === chain.length - 1 ? 1 : 0;
+      if (!out) return [{ c: [x, 0, z], h: [6.4, 1.75, w], ry: a }];
+      return [{ c: at(-3.2 * out, 0), h: [3.2, 1.75, w], ry: a }, ...[-1, 1].map((k) => ({ c: at(3.2 * out, k * (EQ_SLOT + w) / 2), h: [3.2, 1.75, (w - EQ_SLOT) / 2], ry: a }))];
+    });
+    if (/^(주황|초록|노랑) .*(칸 프레임|긴홈 프레임)/.test(n)) return [{ c: [0, -(sy - 3.5) / 2, 0], h: [sx / 2, 1.75, w] }];   // 돌기(위로 나온 둥근 부분)는 제외
+    return undefined;
+  }
   // 부품 이름과 3D 모델 크기(가운데 기준)로 몸통 상자 목록을 만든다. 규칙이 없는 부품은 null(검사 안 함).
   // 상자: { c: [x, y, z](부품 가운데 기준 중심), h: [반치수 x, y, z] } — 모델 로컬 좌표.
   function coreBoxes(name, dims) {
     const n = String(name || '');
     const sx = dims[0], sy = dims[1], sz = dims[2];
+    const eqb = eqBoxes(n, sx, sy, sz); if (eqb) return eqb;
     // 꺾인 프레임은 정사각·직사각 통상자로 보면 빈 모서리까지 몸통으로 계산돼 이웃 부품과 겹친 것으로 나온다 → 팔마다 상자로 나눈다.
     //   90도 프레임(30×5×30): 구멍 열이 x=−10(z 방향 팔)·z=−10(x 방향 팔), 팔 너비 10mm.
     if (/^90도 프레임/.test(n)) return [{ c: [-sx / 2 + 5, 0, 0], h: [5, sy / 2, sz / 2] }, { c: [0, 0, -sz / 2 + 5], h: [sx / 2, sy / 2, 5] }];
@@ -62,6 +133,10 @@
     const ax = axes || axesFromQuat(q);
     const c = [pos.x, pos.y, pos.z];
     for (let k = 0; k < 3; k++) for (let i = 0; i < 3; i++) c[i] += ax[k][i] * box.c[k];
+    if (box.rz) { // 상자 하나만 부품 로컬 z축으로 돌린 것(두께 방향으로 꺾인 EQ 프레임의 다리)
+      const r = box.rz * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
+      return { c, axes: [[0, 1, 2].map((i) => cs * ax[0][i] + sn * ax[1][i]), [0, 1, 2].map((i) => cs * ax[1][i] - sn * ax[0][i]), ax[2]], h: box.h };
+    }
     if (box.ry) { // 상자 하나만 부품 로컬 y축으로 돌린 것(꺾인 프레임의 비스듬한 팔)
       const r = box.ry * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
       return { c, axes: [[0, 1, 2].map((i) => cs * ax[0][i] - sn * ax[2][i]), ax[1], [0, 1, 2].map((i) => sn * ax[0][i] + cs * ax[2][i])], h: box.h };
@@ -108,6 +183,41 @@
   }
 
   // 기어↔기어(둘 다 gear 상자, 축 평행): 원판 두 개로 잰다. 해당 없으면 null(기존 상자 검사), 있으면 {hit, depth, axis, at}. depth = 끝 반지름 합 − 평면 중심 거리(그만큼 떼면 닿기만 한다).
+  // 이빨 위상: 이빨 수(teeth)를 아는 기어(EQ)는 중심 거리만이 아니라 실제 이빨 윤곽끼리 겹치는지 본다 — 이빨이 마주 찌르면(엇갈리지 않으면) 겹침(사용자 2026-12-05). 윤곽 식은 app/lib/eq-wheel-shapes.js gear() 와 같다.
+  const TEETH_TOL = 0.5;
+  function gearOutline(z, w) {
+    const m = 52 / 40, ro = (m * (z + 2)) / 2, rr = (m * (z - 2.5)) / 2, pts = [];
+    for (let i = 0; i < z; i++) for (const [f, r] of [[0, rr], [0.18, rr], [0.34, ro], [0.62, ro], [0.78, rr]]) {
+      const g = ((i + f) * 2 * Math.PI) / z, x = r * Math.cos(g), v = -r * Math.sin(g);
+      pts.push([0, 1, 2].map((k) => w.c[k] + x * w.axes[0][k] + v * w.axes[2][k]));
+    }
+    return pts;
+  }
+  // 두 윤곽 중 한쪽 테두리 점이 다른 쪽 안으로 가장 깊이 들어간 길이(mm) — 첫 기어 평면의 2차원에서 잰다
+  function teethDepth(a, wa, b, wb) {
+    const flat = (p) => { const d = [p[0] - wa.c[0], p[1] - wa.c[1], p[2] - wa.c[2]]; return [dot(d, wa.axes[0]), dot(d, wa.axes[2])]; };
+    const A = gearOutline(a.teeth, wa).map(flat), B = gearOutline(b.teeth, wb).map(flat);
+    const into = (P, Q) => {
+      let worst = 0;
+      P.forEach((p, i) => {
+        const n = P[(i + 1) % P.length];
+        for (let s = 0; s < 8; s++) {
+          const x = p[0] + ((n[0] - p[0]) * s) / 8, y = p[1] + ((n[1] - p[1]) * s) / 8;
+          let inside = false, near = Infinity;
+          for (let j = 0, k = Q.length - 1; j < Q.length; k = j++) {
+            const q = Q[j], r = Q[k], ex = r[0] - q[0], ey = r[1] - q[1];
+            if ((q[1] > y) !== (r[1] > y) && x < q[0] + (ex * (y - q[1])) / ey) inside = !inside;
+            const h = Math.max(0, Math.min(1, ((x - q[0]) * ex + (y - q[1]) * ey) / (ex * ex + ey * ey || 1)));
+            near = Math.min(near, Math.hypot(x - q[0] - h * ex, y - q[1] - h * ey));
+          }
+          if (inside && near > worst) worst = near;
+        }
+      });
+      return worst;
+    };
+    return Math.max(into(A, B), into(B, A));
+  }
+
   function gearPair(a, wa, b, wb, tol) {
     if (!a.gear || !b.gear) return null;
     const ya = wa.axes[1], yb = wb.axes[1];
@@ -116,8 +226,9 @@
     const pl = [d[0] - al * ya[0], d[1] - al * ya[1], d[2] - al * ya[2]], dist = Math.hypot(pl[0], pl[1], pl[2]);
     const axial = Math.abs(al) < wa.h[1] + wb.h[1] - tol;
     const depth = a.rd + b.rd - dist;
-    const hit = axial && depth > Math.max(tol, GEAR_TOOTH + GEAR_MESH_SLACK);
-    return { hit, depth, axis: dist > 1e-6 ? pl.map((v) => v / dist) : [1, 0, 0], at: [(wa.c[0] + wb.c[0]) / 2, (wa.c[1] + wb.c[1]) / 2, (wa.c[2] + wb.c[2]) / 2] };
+    let hit = axial && depth > Math.max(tol, GEAR_TOOTH + GEAR_MESH_SLACK), deep = depth;
+    if (!hit && axial && depth > 0 && a.teeth && b.teeth) { const td = teethDepth(a, wa, b, wb); if (td > TEETH_TOL) { hit = true; deep = td; } }
+    return { hit, depth: deep, axis: dist > 1e-6 ? pl.map((v) => v / dist) : [1, 0, 0], at: [(wa.c[0] + wb.c[0]) / 2, (wa.c[1] + wb.c[1]) / 2, (wa.c[2] + wb.c[2]) / 2] };
   }
 
   // 겹친 부품 쌍의 설명: 어느 상자끼리(목록 번호)·가장 깊이 들어간 곳(월드 좌표)·침투 깊이. 안 겹치면 null. boxesOverlap 과 같은 판정이다.

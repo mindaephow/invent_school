@@ -1,0 +1,39 @@
+{
+"1": {
+"parts": {
+"파랑 판(소)": 1,
+"3단브릭": 1
+},
+"noPart": false
+},
+"2": {
+"parts": {
+"4단브릭": 2
+},
+"noPart": false
+},
+"3": {
+"parts": {
+"5단브릭": 1
+},
+"noPart": false
+},
+"4": {
+"parts": {
+"파랑 판(소)": 1,
+"3단브릭": 1,
+"4단브릭": 2
+},
+"noPart": false
+},
+"5": {
+"parts": {},
+"noPart": false
+},
+"6": {
+"parts": {
+"노랑 T자 프레임": 2
+},
+"noPart": false
+}
+}

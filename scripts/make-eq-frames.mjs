@@ -19,7 +19,7 @@ for (const n of [2, 3, 5, 7]) {
   const spec = { pitch: S.pitch, margin: S.pitch / 2, thickness: S.thickness, boreRadius: S.holeR, holeCoords: [], holeLabels: [],
     shapes: [{ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: COLOR, fileName: `EQ_주황${n}칸프레임.stl`, brightness: 100, fileDataUrl: 'data:application/octet-stream;base64,' + stl.toString('base64') }] }
   const connectors = { note: `구멍 간격 ${S.pitch}mm(추정). 양 끝 2곳은 끝으로 열린 홈.`, pegs: [], size, confidence: 'estimated',
-    holes: holes.map((q, i) => ({ id: 'h' + (i + 1), pos: [+q.x.toFixed(3), 0, 0], dir: [0, -1, 0], len: S.thickness, r: S.holeR, through: true })) }
+    holes: holes.map((q, i) => ({ id: 'h' + (i + 1), pos: [+q.x.toFixed(3), 0, q.z], dir: [0, -1, 0], len: S.thickness, r: S.holeR, through: true, ...(q.notch ? { notch: true } : {}) })) }
   const data = { ...r.data, color: '주황', size: `${size[0]}×${size[2]}×${size[1]}mm (EQ로봇·구멍 ${n}개·간격 ${S.pitch}·구멍 지름 ${S.holeR * 2}, 교재 사진 추정)`, spec, connectors, primary_image: 'front' }
   delete data.thumbnail3d; delete data.thumbKey
   fs.writeFileSync(`scripts/DB백업/EQ_${r.data.name}_${Date.now()}.json`, JSON.stringify(r))

@@ -27,7 +27,7 @@ for (const [name, color, kind, make] of EQ_FRAMES) {
   if (c.open || c.same || !(c.volume > 0) || pieces !== 1) throw new Error(name + ': 검사 실패')
   const spec = { pitch: S.pitch, margin: S.pitch / 2, thickness: S.thickness, boreRadius: S.holeR, holeCoords: [], holeLabels: [],
     shapes: [{ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: EQ_COLORS[color], fileName: `EQ_${name}.stl`, brightness: 100, fileDataUrl: 'data:application/octet-stream;base64,' + stl.toString('base64') }] }
-  const connectors = { note: `EQ ${kind}. 구멍 간격 ${S.pitch}mm(교재 사진 추정). 돌기의 + 구멍과 긴 홈은 연결점에 넣지 않음.`, pegs: [], holes, size, confidence: 'estimated' }
+  const connectors = { note: `EQ ${kind}. 구멍 간격 ${S.pitch}mm(교재 사진 추정). 긴 홈은 연결점에 넣지 않음.`, pegs: [], holes, size, confidence: 'estimated' }
   const data = { ...r.data, color, size: `${size[0]}×${size[2]}×${size[1]}mm (EQ로봇 ${kind}·간격 ${S.pitch}, 교재 사진 추정)`, spec, connectors, primary_image: 'front' }
   delete data.thumbnail3d; delete data.thumbKey
   fs.writeFileSync(`scripts/DB백업/EQ_${name.replace(/[°]/g, '')}_${Date.now()}.json`, JSON.stringify(r))

@@ -13,13 +13,16 @@ const rod = (w, r, len, d, c) => {
 const peg = (d, face) => ({ pos: d.map((v) => v * (face + B.pegH / 2)), dir: d, len: B.pegH, r: B.pegR })
 const pegBody = (w, q) => rod(w, q.r, q.len + 0.4, q.dir, q.pos.map((v, k) => v - q.dir[k] * 0.2))
 
-// n면 돌기: 12.8 정육면체. 4면은 앞뒤(±z)에 돌기 대신 관통 구멍.
+// n면 돌기: 4면과 6면은 같은 몸통(12.8×12.8, 두께 9.4)이고, 4면은 두께 방향(±z)이 관통 구멍, 6면은 거기에 돌기가 있다(사용자 2026-12-05 "6면 돌기는 4면 돌기에 돌기만 추가된 것").
+const KNOB4_T = 9.4
 function knob(w, faces) {
-  const pegs = AXES.slice(0, faces).map((d) => peg(d, W / 2))
-  let body = w.Manifold.cube([W, W, W], true)
-  if (faces === 4) body = body.subtract(rod(w, R, W + 2, [0, 0, 1], [0, 0, 0]))
+  const T = KNOB4_T
+  const pegs = AXES.slice(0, faces).map((d) => peg(d, (d[2] ? T : W) / 2))
+  const h = (W - 2.9) / Math.SQRT2   // 두께 방향 모서리 4개를 2.9 깎는다(교재의 8각 면, 6면을 45° 돌려 끼워도 초록 프레임에 거의 닿지 않는다)
+  let body = w.Manifold.cube([W, W, T], true).intersect(w.Manifold.cube([2 * h, 2 * h, T + 2], true).rotate([0, 0, 45]))
+  if (faces === 4) body = body.subtract(rod(w, R, T + 2, [0, 0, 1], [0, 0, 0]))
   body = w.Manifold.union([body, ...pegs.map((q) => pegBody(w, q))])
-  return { solid: body, holes: faces === 4 ? [{ pos: [0, 0, 0], dir: [0, 0, 1], len: W, r: R }] : [], pegs }
+  return { solid: body, holes: faces === 4 ? [{ pos: [0, 0, 0], dir: [0, 0, 1], len: T, r: R }] : [], pegs }
 }
 // 기둥: 길이 L 몸통(양 끝 테 지름 8, 가운데 지름 5.6 + 날개 4장) + 양 끝 돌기
 function pillar(w, L) {
@@ -59,7 +62,7 @@ export const EQ_JOINTS = [
   ['6면 돌기', '6면 돌기', (w) => knob(w, 6)],
   ['4면 돌기', '4면 돌기', (w) => knob(w, 4)],
   ['큰 기둥', '큰 기둥(몸통 31)', (w) => pillar(w, 31)],
-  ['작은 기둥', '작은 기둥(몸통 21)', (w) => pillar(w, 21)],
+  ['작은 기둥', '작은 기둥(몸통 23.1)', (w) => pillar(w, 23.1)],   // 23.1 = 구멍 간격 32.5(2.5칸) − 4면 돌기 두께 9.4: 안경 조립도에서 프레임 구멍과 블록 돌기가 맞는 길이
   ['기둥연결부', '기둥 연결부', sleeve],
   ['프레임 연결핀', '프레임 연결핀', pin],
   ['핀빼기 공구', '핀빼기 공구', puller],

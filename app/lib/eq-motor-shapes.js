@@ -43,25 +43,19 @@ function remote(w) {
   return { solid: body, holes: [], pegs: [], paint: [['조종판', board, '#8e1f24'], ['스위치밑', bases, '#1d1d20'], ['손잡이', levers, '#e0242c']] }
 }
 
-// 모터 연결선: 감아 놓은 빨강·검정 전선(타원 고리) + 양 끝 커넥터(검정 2핀 / 빨강)
-function cable(w) {
-  const loop = (r, y) => w.CrossSection.circle(0.8, 8).translate([r, 0]).revolve(48).rotate([-90, 0, 0]).scale([1.5, 1, 1]).translate([0, y, 0])
-  const red = join(w, [loop(18, 0), loop(15.5, 1.1), loop(13, 0), rod(w, 0.8, 20, [1, 0, 0], [32, 0, 3], 8), box(w, 3, 1.6, 6, 22, 0, 1.5)])
-  const black = join(w, [loop(16.8, -0.2), loop(14.2, 1.3), loop(19.3, 1), rod(w, 0.8, 20, [1, 0, 0], [32, 0, -3], 8), box(w, 3, 1.6, 6, 22, 0, -1.5)])
-  const tie = box(w, 3, 5, 12, 0, 0.5, 23)
-  const plugBlack = box(w, 14, 2.8, 5.2, 48, 0, -3), plugRed = box(w, 14, 4, 6, 48, 0, 3.8)
-  return { solid: red, holes: [], pegs: [], paint: [['검정선', black, '#151515'], ['묶음', tie, '#151515'], ['검정커넥터', plugBlack, '#232327'], ['빨강커넥터', plugRed, '#d62828']] }
-}
-
-// 건전지팩 연결선(별도 구매, 키즈 처음사용자안내서 15쪽 사진): 빨강·검정 두 가닥 + 양 끝 빨강 커넥터. 길이는 실물보다 짧게(150) 보여 준다.
-function lead(w) {
+// 빨강·검정 두 가닥을 펼친 연결선(S 자). 길이는 실물보다 짧게(약 150) 보여 준다. ends = 양 끝 커넥터 [x, 높이, 폭, 색]
+function lead(w, ends) {
   const wire = (dz) => {
     const pts = Array.from({ length: 31 }, (_, i) => { const x = -70 + (i / 30) * 140; return [x, 0, 14 * Math.sin((x / 70) * Math.PI) * (1 - (x / 70) ** 2) + dz] })
     return join(w, pts.slice(1).map((p, i) => w.Manifold.hull([pts[i], p].map((c) => w.Manifold.sphere(0.8, 8).translate(c)))))
   }
-  const plugs = join(w, [[-75, 4.6], [75, 4]].map(([x, h]) => box(w, 12, h, 6.4, x, 0, 0)))
-  return { solid: wire(0.9), holes: [], pegs: [], paint: [['검정선', wire(-0.9), '#151515'], ['커넥터', plugs, '#d62828']] }
+  const plugs = [...new Set(ends.map((e) => e[3]))].map((color) => [color === '#d62828' ? '커넥터' : '검정커넥터', join(w, ends.filter((e) => e[3] === color).map(([x, h, wd]) => box(w, 12, h, wd, x, 0, 0))), color])
+  return { solid: wire(0.9), holes: [], pegs: [], paint: [['검정선', wire(-0.9), '#151515'], ...plugs] }
 }
+// 모터 연결선: 한쪽 검정 2핀, 다른 쪽 빨강 커넥터
+const cable = (w) => lead(w, [[-75, 2.8, 5.2, '#232327'], [75, 4, 6.4, '#d62828']])
+// 건전지팩 연결선(별도 구매, 키즈 처음사용자안내서 15쪽 사진): 양 끝 빨강 커넥터
+const packLead = (w) => lead(w, [[-75, 4.6, 6.4, '#d62828'], [75, 4, 6.4, '#d62828']])
 
 // 건전지 박스(AA 4개, 뚜껑형 62×70×18) + 스위치·나사·전선
 function battery(w) {
@@ -101,7 +95,7 @@ export const EQ_MOTORS = [
   ['DC모터', 'DC모터(52×26×38)', dcMotor, { hex: '#555c66', color: '회색' }],
   ['유선리모컨', '유선리모컨', remote, red],
   ['모터 연결선', '모터 연결선', cable, red],
-  ['건전지팩 연결선', '건전지팩 연결선', lead, red],
+  ['건전지팩 연결선', '건전지팩 연결선', packLead, red],
   ['건전지 박스', '건전지 박스(AA 4개)', battery, { hex: '#202023', color: '검정' }],
   ['캐터필러 스프로킷', '캐터필러 스프로킷(이 14)', sprocket, { hex: '#5c6166', color: '회색' }],
   ['캐터필러 롤러', '캐터필러 롤러', roller, { hex: '#5c6166', color: '회색' }],

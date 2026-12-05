@@ -1,9 +1,9 @@
 // EQ로봇은 같은 이름이면 같은 부품(사용자 2026-12-04): EQ로봇교실 행의 3D·연결점·썸네일을 키즈·베이직의 같은 이름 행에 복사한다.
 // 부품 행끼리 참조하는 기능이 없어 복사다 — 교실 부품을 고치고 썸네일을 그린 뒤 이것을 다시 돌린다.
-//   node --env-file=.env.local scripts/share-eq-parts.mjs [--write]
+//   node --env-file=.env.local scripts/share-eq-parts.mjs [--write] [이름 …]  (이름을 주면 그 부품만)
 import fs from 'node:fs'
 
-const WRITE = process.argv.includes('--write')
+const WRITE = process.argv.includes('--write'), only = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const SRC = '3fadbf9d-61d4-4096-8505-959770364929'
 const DEST = { 키즈: '119a2f68-0948-40ba-a14d-92fe30bd858d', 베이직: '47f37e80-cb5b-4443-b4e0-c88a7b4ec783' }
 const FIELDS = ['spec', 'connectors', 'color', 'size', 'primary_image', 'thumbnail3d', 'thumbKey']
@@ -17,6 +17,7 @@ const dest = Object.fromEntries(await Promise.all(Object.entries(DEST).map(async
 const src = [...classroom, ...dest.키즈.filter((k) => !classroom.some((c) => c.name === k.name))]
 let done = 0
 for (const s of src) {
+  if (only.length && !only.includes(s.name)) continue
   const targets = Object.entries(dest).flatMap(([n, rows]) => rows.filter((r) => r.name === s.name && r.id !== s.id).map((r) => [n, r.id]))
   if (!targets.length) continue
   const from = await one(s.id)

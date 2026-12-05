@@ -6,18 +6,34 @@ import json, re, os, urllib.request
 
 _DIR = {"+x": [1, 0, 0], "-x": [-1, 0, 0], "+y": [0, 1, 0], "-y": [0, -1, 0], "+z": [0, 0, 1], "-z": [0, 0, -1]}
 
-def load_details():
-    """DB 상세내역을 읽는다 → {부품이름: detail}. 같은 이름이 여러 행이면 상세내역이 있는 행을 쓴다. 읽지 못하면 {}."""
+# 큐보가 아닌 브랜드(상세내역 대신 연결점 data.connectors 를 쓰는 곳): 브랜드 이름 → ivs_robot_categories id
+EQ_BRANDS = {"EQ로봇 키즈": "119a2f68-0948-40ba-a14d-92fe30bd858d"}
+
+def _db(query):
     env = {}
     try:
         for ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".env.local"), encoding="utf-8"):
             if "=" in ln and not ln.lstrip().startswith("#"):
                 k, v = ln.split("=", 1); env[k.strip()] = v.strip().strip('"').strip("'")
         url = (env.get("SUPABASE_URL") or env.get("NEXT_PUBLIC_SUPABASE_URL")).rstrip("/"); key = env["SUPABASE_SERVICE_ROLE_KEY"]
-        q = url + "/rest/v1/ivs_part_catalog?select=name:data->>name,detail:data->detail&data->>subject=eq.robot&limit=1000"
-        rows = json.loads(urllib.request.urlopen(urllib.request.Request(q, headers={"apikey": key, "Authorization": "Bearer " + key}), timeout=30).read().decode("utf-8"))
+        q = url + "/rest/v1/ivs_part_catalog?" + query
+        return json.loads(urllib.request.urlopen(urllib.request.Request(q, headers={"apikey": key, "Authorization": "Bearer " + key}), timeout=30).read().decode("utf-8"))
     except Exception as e:
-        print("⚠ 부품 DB 상세내역을 읽지 못했다:", e); return {}
+        print("⚠ 부품 DB 를 읽지 못했다:", e); return []
+
+def load_connectors(brand):
+    """상세내역이 없는 브랜드: data.connectors(크기·돌기·구멍) → {부품이름: {pegs, holes, size}}."""
+    out = {}
+    for r in _db("select=name:data->>name,c:data->connectors&data->>category=eq." + EQ_BRANDS[brand]):
+        c = r.get("c") or {}
+        if not c.get("size"): continue
+        out[r["name"]] = {"size": c["size"], "pegs": [{k: p[k] for k in ("id", "pos", "dir", "len", "r")} for p in c.get("pegs", [])],
+                          "holes": [{**{k: h[k] for k in ("id", "pos", "dir", "len", "r")}, "through": bool(h.get("through", True))} for h in c.get("holes", [])]}
+    return out
+
+def load_details():
+    """DB 상세내역을 읽는다 → {부품이름: detail}. 같은 이름이 여러 행이면 상세내역이 있는 행을 쓴다. 읽지 못하면 {}."""
+    rows = _db("select=name:data->>name,detail:data->detail&data->>subject=eq.robot&limit=1000")
     out = {}
     for r in rows:
         if r.get("detail") and r["name"] not in out: out[r["name"]] = r["detail"]
@@ -32,9 +48,18 @@ def from_detail(d):
     return {"size": size, "pegs": pegs, "holes": holes}
 
 _CACHE = {}
+_BRAND = {}   # 지금 조립도의 브랜드 부품(이름이 같아도 이것이 앞선다)
+
+def use_brand(brand):
+    """조립도의 브랜드가 큐보가 아니면 그 브랜드 부품을 conn_brand.json 에서 읽어 이름이 겹쳐도 먼저 쓴다."""
+    _BRAND.clear()
+    if brand in EQ_BRANDS:
+        here = os.path.dirname(os.path.abspath(__file__))
+        _BRAND.update(json.load(open(os.path.join(here, "conn_brand.json"), encoding="utf-8"))[brand])
 
 def get(name):
     """부품 하나의 {size, pegs, holes} — build_all() 이 만든 conn.json·dims.json 에서 읽는다(원본은 DB 상세내역)."""
+    if name in _BRAND: return _BRAND[name]
     if not _CACHE:
         here = os.path.dirname(os.path.abspath(__file__))
         conn = json.load(open(os.path.join(here, "conn.json"), encoding="utf-8")); dims = json.load(open(os.path.join(here, "dims.json"), encoding="utf-8"))
@@ -65,6 +90,12 @@ if __name__ == "__main__":
     json.dump(build_heads(), open("heads.json", "w", encoding="utf-8"), ensure_ascii=False)
     conn, dims = build_all()
     if not conn: raise SystemExit("상세내역을 읽지 못해 conn.json 을 만들지 않았다")
+    brands = {b: load_connectors(b) for b in EQ_BRANDS}
+    if not all(brands.values()): raise SystemExit("브랜드 부품 연결점을 읽지 못해 conn.json 을 만들지 않았다")
+    for parts in brands.values():   # 이름이 겹치지 않는 부품은 conn.json·dims.json 만 읽는 도구도 보게 한다(겹치는 이름은 상세내역 쪽이 남는다)
+        for n, c in parts.items():
+            if n not in conn: conn[n] = {"pegs": c["pegs"], "holes": c["holes"]}; dims[n] = c["size"]
+    json.dump(brands, open("conn_brand.json", "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(conn, open("conn.json", "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(dims, open("dims.json", "w", encoding="utf-8"), ensure_ascii=False)
     print(len(conn), "parts")

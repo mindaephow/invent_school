@@ -7,6 +7,10 @@ eval(fs.readFileSync(path.join(pub,'design-mates.js'),'utf8'));
 eval(fs.readFileSync(path.join(pub,'design-collision.js'),'utf8'));
 const conn=JSON.parse(fs.readFileSync('conn.json','utf8')), dims=JSON.parse(fs.readFileSync('dims.json','utf8'));
 const asm=JSON.parse(fs.readFileSync(process.argv[2],'utf8')), steps=asm.steps;
+// 큐보가 아닌 브랜드는 같은 이름 부품(큰기어·DC모터 …)의 크기·연결점이 다르다 → 조립도 옆 _entry.js 의 category 로 conn_brand.json 을 덮어쓴다(partlib.use_brand 와 같게, 2026-12-05 EQ 큰기어를 큐보 46mm 로 재던 오탐)
+{const ef=process.argv[2].replace(/_asm\.json$/,'_entry.js'), cat=fs.existsSync(ef)&&(fs.readFileSync(ef,'utf8').match(/category:\s*'([^']+)'/)||[])[1];
+ const bp=path.join(__dirname,'conn_brand.json'), own=cat&&fs.existsSync(bp)&&JSON.parse(fs.readFileSync(bp,'utf8'))[cat];
+ for(const [n,v] of Object.entries(own||{})){conn[n]={pegs:v.pegs,holes:v.holes};dims[n]=v.size;}}
 // moveMade(✓ 한 앞 번호 부품을 나중 번호가 옮김 — asmlib Step.move_made): public/design-assemblies.js 끝의 합치기 코드와 같이 part.move 로 합친다
 window.IVS_moveAt=function(pt,step){const ms=pt.moves;if(!ms)return(pt.move&&pt.move.at<=step)?pt.move:null;let best=null;for(const m of ms)if(m.at<=step&&(!best||m.at>=best.at))best=m;return best;};window.IVS_moveIs=function(pt,step){const ms=pt.moves||(pt.move?[pt.move]:[]);return ms.some(m=>m&&m.at===step);};
 steps.forEach((s,k)=>{const mm=s.moveMade;if(!mm)return;Object.keys(mm).forEach(key=>{const q=key.split(':'),st=steps[+q[0]-1],pt=st&&(st.parts||[])[+q[1]];if(!pt)return;const e=Object.assign({},mm[key],{at:k+1});if(e.moveGroup!==undefined){pt.moveGroup=e.moveGroup;delete e.moveGroup;}pt.moves=pt.moves||(pt.move?[pt.move]:[]);pt.moves.push(e);pt.moves.sort((x,y)=>x.at-y.at);pt.move=pt.moves[pt.moves.length-1];});});

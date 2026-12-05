@@ -618,6 +618,7 @@
                 <button id="asmNext" class="ghost" type="button" title="다음 단계" style="flex:1;">▶</button>
                 <button id="asmLast" class="ghost" type="button" title="완성" style="flex:1;">⏭</button>
               </div>
+              <div id="asmPlayBtnsLeft" style="display:grid; grid-template-columns:1fr 1fr; gap:4px;"></div>
               <div id="asmPlayBtns" hidden><!-- design-notes.js 가 메모 버튼 오른쪽으로 옮긴다(사용자 2026-12-01) -->
                 <button id="asmPause" type="button" title="재생을 잠시 멈춰요. 다시 누르면 이어서 재생해요" disabled>⏸ 잠시 멈춤</button>
                 <button id="asmStop" type="button" title="재생을 끝내요" disabled>⏹ 중지</button>
@@ -3253,6 +3254,24 @@
   }
 
   let selectionOutline = null;
+  // 선택 표시 = 화면에 그린 부품 모양의 모서리선 그대로(사용자 2026-12-05 "딱 부품크기로"). 상자는 꺾이거나 비스듬한 부품에서 마름모처럼 크게 보여 쓰지 않는다. 묶음은 멤버들의 모서리선을 합친다.
+  function selectionOutlineGeometry(sel){
+    const members = sel.isGroup ? sel.members : [sel];
+    const pos = new THREE.Vector3(sel.body.position.x, sel.body.position.y, sel.body.position.z);
+    const q = sel.body.quaternion, frame = new THREE.Matrix4().compose(pos, new THREE.Quaternion(q.x, q.y, q.z, q.w), new THREE.Vector3(1, 1, 1)).invert();
+    const pts = [], v = new THREE.Vector3();
+    members.forEach((m) => {
+      if (!m.mesh) return;
+      m.mesh.position.copy(m.body.position); m.mesh.quaternion.copy(m.body.quaternion); m.mesh.updateMatrixWorld(true);
+      m.mesh.traverse((o) => {
+        if (!o.isMesh || !o.visible || !o.geometry) return;
+        const edges = new THREE.EdgesGeometry(o.geometry, 30), p = edges.attributes.position, to = frame.clone().multiply(o.matrixWorld);
+        for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(to); pts.push(v.x, v.y, v.z); }
+        edges.dispose();
+      });
+    });
+    return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  }
   function updateSelectionOutline(){
     if (selectionOutline) {
       scene.remove(selectionOutline);
@@ -3260,8 +3279,7 @@
       selectionOutline = null;
     }
     if (!selected) return;
-    const def = defOf(selected);
-    const geo = new THREE.EdgesGeometry(new THREE.BoxGeometry(def.w + 3, def.h + 3, def.d + 3));
+    const geo = selectionOutlineGeometry(selected);
     selectionOutline = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: cssVar('--accent') }));
     scene.add(selectionOutline);
   }
@@ -5553,6 +5571,17 @@
 
   // ----- 조립 보기 시연: 선생님이 부품을 눌러서 끌어 보여 준다(저장 안 됨) -----
   let assemblyTargets = []; // 부품 순서별 제자리 좌표(이번 단계에 끼우는 부품만) — 가까이 가면 딱 붙는다
+  // 결합 동작 한 장면(k 0~1). t.swing(끼우고 돌리기): 앞 절반은 기운 채 곧게 밀어 한쪽을 끼우고, 뒤 절반은 그 점(off)을 축으로 돌려 내려놓는다
+  function joinFrame(part, from, t, k){
+    const s = t.swing, out = (x) => 1 - Math.pow(1 - x, 3), p = part.body.position;
+    if (!s) { const e = out(k); p.set(from.x + (t[0] - from.x) * e, from.y + (t[1] - from.y) * e, from.z + (t[2] - from.z) * e); return; }
+    const first = k < 0.5, e = out(first ? k * 2 : k * 2 - 1), ax = new THREE.Vector3(...s.axis).normalize();
+    const rot = new THREE.Quaternion().setFromAxisAngle(ax, s.deg * Math.PI / 180 * (first ? 1 : 1 - e));
+    const off = new THREE.Vector3(...s.off), c = off.clone().sub(off.clone().applyQuaternion(rot)).add(new THREE.Vector3(t[0], t[1], t[2])); // 이 각도에서의 부품 중심
+    if (first) p.set(from.x + (c.x - from.x) * e, from.y + (c.y - from.y) * e, from.z + (c.z - from.z) * e); else p.set(c.x, c.y, c.z);
+    const q = rot.multiply(new THREE.Quaternion(...s.q));
+    part.body.quaternion.set(q.x, q.y, q.z, q.w);
+  }
   function demoSnapToTarget(part){
     const t = assemblyTargets[parts.indexOf(part)];
     if (!t) return;
@@ -5562,6 +5591,7 @@
     const prev = { x: p.x, y: p.y, z: p.z };
     p.set(t[0], t[1], t[2]);
     if (overlappingPart(part)) { p.set(prev.x, prev.y, prev.z); return; }
+    if (t.swing) part.body.quaternion.set(...t.swing.q);
     setStatus('딱! 제자리에 끼워졌어요.', 'success');
   }
   // 고리를 잡은 마우스가 그 축을 중심으로 몇 도 위치인지(축에 수직인 면과 마우스 광선이 만나는 점으로 계산)
@@ -6798,13 +6828,13 @@
       if (!t) return 'notTarget';
       assemblyTargets[idx] = null;
       const part = selected, p = part.body.position;
-      const from = { x: p.x, y: p.y, z: p.z }, t0 = performance.now(), DUR = 450;
+      const from = { x: p.x, y: p.y, z: p.z }, t0 = performance.now(), DUR = t.swing ? 1100 : 450;
       (function step(now){
         if (!parts.includes(part)) return;
-        const k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 3); // 끝에서 부드럽게 멈춘다
-        part.body.position.set(from.x + (t[0] - from.x) * e, from.y + (t[1] - from.y) * e, from.z + (t[2] - from.z) * e);
+        const k = Math.max(0, Math.min(1, (now - t0) / DUR));
+        joinFrame(part, from, t, k); // 끝에서 부드럽게 멈춘다
         if (k < 1) requestAnimationFrame(step);
-        else { part.body.position.set(t[0], t[1], t[2]); setStatus('딱! 결합했어요.', 'success'); playSnap(); }
+        else { setStatus('딱! 결합했어요.', 'success'); playSnap(); }
       })(t0);
       if (assemblyGuideGroup) {
         assemblyGuideGroup.children.filter(c => c.userData.idx === idx).forEach(dropGuideArrow);
@@ -6824,12 +6854,12 @@
         moves.push({ part, from: { x: p.x, y: p.y, z: p.z }, t }); idxs.push(idx);
       });
       if (!moves.length) return 'notTarget';
-      const t0 = performance.now(), DUR = 450;
+      const t0 = performance.now(), DUR = moves.some((m) => m.t.swing) ? 1100 : 450;
       (function step(now){
-        const k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 3);
-        moves.forEach(({ part, from, t }) => { if (!parts.includes(part)) return; part.body.position.set(from.x + (t[0] - from.x) * e, from.y + (t[1] - from.y) * e, from.z + (t[2] - from.z) * e); });
+        const k = Math.max(0, Math.min(1, (now - t0) / DUR));
+        moves.forEach(({ part, from, t }) => { if (parts.includes(part)) joinFrame(part, from, t, k); });
         if (k < 1) requestAnimationFrame(step);
-        else { moves.forEach(({ part, t }) => { if (parts.includes(part)) part.body.position.set(t[0], t[1], t[2]); }); setStatus('딱! 그룹을 결합했어요.', 'success'); playSnap(); }
+        else { setStatus('딱! 그룹을 결합했어요.', 'success'); playSnap(); }
       })(t0);
       if (assemblyGuideGroup) {
         assemblyGuideGroup.children.filter(c => idxs.includes(c.userData.idx)).forEach(dropGuideArrow);
@@ -6876,13 +6906,14 @@
       if (assemblyGuideGroup) {
         assemblyGuideGroup.children.filter(c => idxs.includes(c.userData.idx)).forEach(dropGuideArrow);
       }
+      const total = moves.some((m) => m.t.swing) ? DUR * 2.4 : DUR; // 끼우고 돌리는 부품은 두 동작이라 더 오래
       (function step(now){
-        const k = Math.min(1, (now - t0) / DUR), e = 1 - Math.pow(1 - k, 3);
-        moves.forEach(({ part, from, t }) => { if (parts.includes(part)) part.body.position.set(from.x + (t[0] - from.x) * e, from.y + (t[1] - from.y) * e, from.z + (t[2] - from.z) * e); });
+        const k = Math.max(0, Math.min(1, (now - t0) / total));
+        moves.forEach(({ part, from, t }) => { if (parts.includes(part)) joinFrame(part, from, t, t.swing ? k : Math.min(1, k * total / DUR)); });
         if (k < 1) requestAnimationFrame(step);
         else if (moves.length) playSnap(); // 재생 중 결합도 "딱"
       })(t0);
-      return moves.length;
+      return total - DUR; // 재생이 더 기다려야 하는 시간(ms)
     },
     // 관절 돌려 보기(관리자 지시 2026-10-17): 묶음(members = 화면 부품 순서 번호)을 pivot·axis 둘레로 step° 씩 한 바퀴 돌려 보며 묶음 밖 부품과 몸통 상자가 겹치는 각도·부품을 모은다. 화면의 부품은 움직이지 않는다(계산만).
     jointTest(o){

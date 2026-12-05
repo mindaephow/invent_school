@@ -1,0 +1,79 @@
+{
+"1": {
+"parts": {
+"큰바퀴": 1,
+"축연결부싱": 1,
+"50mm축(중)": 1
+},
+"noPart": false
+},
+"2": {
+"parts": {
+"1구부싱": 2,
+"5단브릭": 1
+},
+"noPart": false
+},
+"3": {
+"parts": {
+"4단브릭": 2
+},
+"noPart": false
+},
+"4": {
+"parts": {
+"5단브릭": 2
+},
+"noPart": false
+},
+"5": {
+"parts": {
+"4면 돌기": 2
+},
+"noPart": false
+},
+"6": {
+"parts": {
+"주황 5칸 프레임": 2
+},
+"noPart": false
+},
+"7": {
+"parts": {
+"파랑 판(소)": 1
+},
+"noPart": false
+},
+"8": {
+"parts": {
+"파랑 판(소)": 1
+},
+"noPart": false
+},
+"9": {
+"parts": {
+"노랑 L자 프레임": 2,
+"2단브릭": 2
+},
+"noPart": false
+},
+"10": {
+"parts": {},
+"noPart": false
+},
+"11": {
+"parts": {
+"초록 5칸 프레임(가운데 돌기)": 2,
+"6면 돌기": 2
+},
+"noPart": false
+},
+"12": {
+"parts": {},
+"noPart": false
+},
+"13": {
+"parts": {},
+"noPart": false
+}
+}

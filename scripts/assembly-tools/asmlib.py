@@ -297,8 +297,9 @@ def _enters(host, face, travel):
     return float(np.dot(host.R @ n, np.array(travel, float))) < -0.5
 
 class Asm:
-    def __init__(s, id, chapter, book, camera=None, **meta):
+    def __init__(s, id, chapter, book, camera=None, brand="큐보", **meta):
         s.id, s.chapter, s.book, s.camera, s.meta = id, chapter, book, camera, meta
+        s.brand = brand; partlib.use_brand(brand)   # 브랜드마다 부품 연결점이 다르다(EQ로봇 키즈 등)
         s.steps = []; s.parts = []; s.warn = []; s.info = []
         s.fixes = []; s.fix_used = set()
     def load_fixes(s, path):
@@ -833,6 +834,9 @@ class Step:
                     if _ffh and abs(float(np.dot(tip - d * 2.5 - hole_center, d))) > 1.5:   # 기본 두께(5) 공식으로 링이 구멍 중심에서 1.5mm 넘게 벗어날 때만 — 이미 맞는 다른 조립도의 안내는 건드리지 않는다
                         _thick = _th
                         _face.append(rnd(hole_center + d * min(_th / 2, float(myh.get("len") or _th) / 2 + 2.5)))
+                if s.A.brand != "큐보" and against is None:   # EQ 브릭은 구멍이 12.8 로 깊다 — 기본 두께 5 로는 링이 구멍에서 벗어난다: 링 = 구멍 중심이 되게 부품 두께로 faceMarks·thick 을 계산한다
+                    _th = float(np.array(tmp.conn.get("size") or partlib.get(n)["size"], float)[int(np.argmax(np.abs(np.array([h for h in tmp.conn["holes"] if h["id"] == pid][0]["dir"], float))))])
+                    _thick = _th; _face.append(rnd(hole_center + d * _th / 2))
                 if p is None: p = hole_center - myh["pos"]   # myh 는 이미 세계 방향으로 돌린 값(tmp 의 p=0)
             if d0 is None: d0 = d
             _dv = d if dir is None else np.array(dir, float)   # 안내점 = 끼우는 쪽(dir)에서 먼저 닿는 돌기 끝: dir 이 돌기 방향과 반대면 뿌리 쪽 끝(축 아래에서 부시를 끼우는 경우, G21)
@@ -1144,9 +1148,9 @@ def export_steps(A):
     return out
 
 def js_entry(A):
-    _m = re.match(r"cubo-(\d+)-", A.id)   # 조립도 id(cubo-2-speedbike)의 권 번호 — 2권 조립도가 1권으로 등록되던 것을 막는다(2026-10-09)
+    _m = re.match(r"[a-z]+-(\d+)-", A.id)   # 조립도 id(cubo-2-speedbike)의 권 번호 — 2권 조립도가 1권으로 등록되던 것을 막는다(2026-10-09)
     _vol = int(_m.group(1)) if _m else 1
-    L = ["  {", f"      id: {js_value(A.id)},", "      category: '큐보',", f"      volume: {_vol},", f"      chapter: {js_value(A.chapter)},", f"      book: {js_value(A.book)},"]
+    L = ["  {", f"      id: {js_value(A.id)},", f"      category: '{A.brand}',", f"      volume: {_vol},", f"      chapter: {js_value(A.chapter)},", f"      book: {js_value(A.book)},"]
     if A.camera: L.append(f"      camera: {js_value(A.camera)},")
     for k, v in A.meta.items(): L.append(f"      {k}: {js_value(v)},")
     L.append("      steps: [")

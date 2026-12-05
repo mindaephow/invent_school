@@ -2,7 +2,7 @@
 // 모양: 양 끝 칸은 끝으로 열린 홈(끼움 슬롯), 가운데 칸은 둥근 구멍, 긴 변의 칸 사이마다 반원 홈, 네 모서리는 1/4 원 홈.
 import { ShapeUtils, Vector2 } from 'three'
 
-export const EQ_FRAME_STD = { pitch: 13, width: 12.8, endGap: 0.2, thickness: 3.5, holeR: 2.1, slotW: 2.9, notchR: 2.1, cornerR: 2, seg: 20 }
+export const EQ_FRAME_STD = { pitch: 13, width: 12.8, endGap: 0.2, thickness: 3.5, holeR: 2.1, slotW: 3.6, notchR: 2.1, cornerR: 2, seg: 20 }
 
 export function eqStraightFrame(n, S = EQ_FRAME_STD) {
   const { pitch: P, width: W, thickness: T, holeR: R, notchR: N, cornerR: C, seg } = S
@@ -29,5 +29,6 @@ export function eqStraightFrame(n, S = EQ_FRAME_STD) {
     tris.push(px, -h, pz, px, h, pz, qx, h, qz, px, -h, pz, qx, h, qz, qx, -h, qz)
   })
   const holes = Array.from({ length: n }, (_, i) => ({ x: (i - (n - 1) / 2) * P, z: 0, slot: i === 0 || i === n - 1 }))
-  return { tris: Float32Array.from(tris), holes, size: [+L.toFixed(1), T, W] }
+  const rim = Array.from({ length: n - 1 }, (_, i) => (i + 1 - n / 2) * P).flatMap((x) => [-1, 1].map((k) => ({ x, z: (k * P) / 2, notch: true })))   // 긴 변의 칸 사이 홈(사용자 2026-12-05)
+  return { tris: Float32Array.from(tris), holes: [...holes, ...rim], size: [+L.toFixed(1), T, W] }
 }

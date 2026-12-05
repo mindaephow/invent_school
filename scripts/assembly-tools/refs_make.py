@@ -368,10 +368,18 @@ BOOKS = {
         },
         "extra": [],
     },
+    "eqkchair": {   # EQ로봇 키즈 1권 "의자 (18년8월~)" 조립도 PDF(4쪽) — 2·3쪽이 4칸 배치. 쪽 이미지는 미리 렌더한 eqkchair1_p00N.jpg
+        "volume": 1, "prefix": "eqkchair",
+        "pages": {
+            2: [(0, (0, 0, 712, 534), "교재 2쪽 완성품 사진 — 의자"), (1, (718, 0, 1430, 534), ""), (2, (0, 540, 712, 1046), ""), (3, (718, 540, 1430, 1046), "")],
+            3: [(4, (0, 0, 712, 534), ""), (5, (718, 0, 1430, 534), ""), (6, (0, 540, 712, 1046), "")],
+        },
+        "extra": [],
+    },
 }
 
-def page_image(volume, page):
-    p = os.path.join(tempfile.gettempdir(), "cubo%d_p%03d.jpg" % (volume, page))
+def page_image(volume, page, prefix="cubo"):   # prefix: 차시마다 따로 받은 PDF(EQ로봇 등) — 미리 렌더해 둔 임시 파일 이름
+    p = os.path.join(tempfile.gettempdir(), "%s%d_p%03d.jpg" % (prefix, volume, page))
     if not os.path.exists(p):
         url = "https://brfeszcyjsaprbakqsjl.supabase.co/storage/v1/object/public/textbook-files/pages/cubo%d/p%03d.jpg" % (volume, page)
         urllib.request.urlretrieve(url, p)   # 서버에 올려 둔 쪽(큐보 1권 일부). 없으면 PDF 를 pymupdf 로 렌더해 이 이름으로 저장해 둔다
@@ -402,12 +410,12 @@ def main():
     name = sys.argv[1]; B = BOOKS[name]; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "refs", name); os.makedirs(out, exist_ok=True)
     index = []; crops = {}
     for page, items in B["pages"].items():
-        im = page_image(B["volume"], page)
+        im = page_image(B["volume"], page, B.get("prefix", "cubo"))
         for step, b, note in items:
             c = crop(im, b); fn = "%02d.jpg" % step; save(c, os.path.join(out, fn)); crops[step] = c
             index.append({"step": step, "idx": 0, "file": fn, "note": note or ("교재 %d쪽 단계 %s 그림" % (page, "완성" if step == 99 else step))})
     for step, k, pg, b, note in B.get("cells", []):   # ▶ 전 그림
-        c = crop(page_image(B["volume"], pg), b); fn = "%02d_%d.jpg" % (step, k); save(c, os.path.join(out, fn)); index.append({"step": step, "idx": k, "file": fn, "note": note})
+        c = crop(page_image(B["volume"], pg, B.get("prefix", "cubo")), b); fn = "%02d_%d.jpg" % (step, k); save(c, os.path.join(out, fn)); index.append({"step": step, "idx": k, "file": fn, "note": note})
     for step, k, how, note in B["extra"]:
         c = crops[step]; h, w = c.shape[:2]
         if "level" in how:   # 수평이 되게: 장면을 −level° 돌린다(cv2 양수 = 반시계)
