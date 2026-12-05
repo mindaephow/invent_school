@@ -1,7 +1,6 @@
 // EQ로봇 연결브릭(돌기·기둥·핀). 모양은 키즈 처음사용자안내서 6쪽·단계별 부품구성 PDF 12쪽 사진, 치수는 프레임 간격 13·돌기(지름 4, 길이 3.5)에 맞춘 추정. 면의 장식 홈은 넣지 않는다.
 import { EQ_FRAME_STD as S } from './eq-frame-mesh.js'
 import { EQ_BRICK as B } from './eq-brick-shapes.js'
-import { EQ_AXLE as A } from './eq-axle-shapes.js'
 
 const W = S.width, R = S.holeR
 const AXES = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]]
@@ -33,11 +32,11 @@ function pillar(w, L) {
   ])
   return { solid: body, holes: [], pegs }
 }
-// 기둥연결부: 지름 10·길이 16 통, + 모양 구멍 관통
+// 기둥연결부: 지름 10·길이 16 통, 둥근 구멍 관통 — 기둥 끝 둥근 돌기(지름 4)가 양쪽에서 들어간다(사용자 2026-12-05, 예전 + 구멍은 돌기가 안 들어갔다)
 function sleeve(w) {
-  const C = w.CrossSection, L = 16, bore = C.square([A.boreAcross, A.boreArm], true).add(C.square([A.boreArm, A.boreAcross], true))
-  const solid = w.Manifold.cylinder(L, 5, 5, S.seg, true).subtract(bore.extrude(L + 2, 0, 0, [1, 1], true)).rotate([90, 0, 0])
-  return { solid, holes: [1, -1].map((d) => ({ pos: [0, (d * L) / 4, 0], dir: [0, -d, 0], len: L / 2, r: A.boreAcross / 2 })), pegs: [] }
+  const L = 16, M = w.Manifold
+  const solid = M.cylinder(L, 5, 5, S.seg, true).subtract(M.cylinder(L + 2, S.holeR, S.holeR, S.seg, true)).rotate([90, 0, 0])
+  return { solid, holes: [1, -1].map((d) => ({ pos: [0, (d * L) / 4, 0], dir: [0, -d, 0], len: L / 2, r: S.holeR })), pegs: [] }
 }
 // 프레임 연결핀: 둥근 머리(지름 8, 두께 2) + 갈라진 다리(지름 4, 길이 8) + 끝 걸림턱
 function pin(w) {

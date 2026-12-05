@@ -15,19 +15,22 @@ const join = (w, list) => w.Manifold.union(list)
 const bore = (w, len) => w.CrossSection.square([A.boreAcross, A.boreArm], true).add(w.CrossSection.square([A.boreArm, A.boreAcross], true)).extrude(len, 0, 0, [1, 1], true)
 
 // DC모터 52×26×38. 위: 창 + 돌기 4, 앞뒤(±z): x=13 축 구멍 통 + 돌기 2, 양 끝(±x): 돌기 4, -x 끝에서 빨강·검정 전선 + 2핀 커넥터
-function dcMotor(w) {
+// opt.hub: 둥근 출력부(테 + 십자 구멍)를 몸통에서 떼어 '출력부' 조각으로 준다 — 결합원리에서 돌려 보이기용(사용자 2026-12-05). 기본값(DB 부품)은 그대로
+function dcMotor(w, opt = {}) {
   const L = 52, H = 26, W = 38, pegs = []
   const peg = (pos, dir) => pegs.push({ pos: pos.map((v, k) => v + (dir[k] * B.pegH) / 2), dir, len: B.pegH, r: B.pegR })
   for (const x of [-6.5, 6.5]) for (const z of [-13, 13]) peg([x, H / 2, z], [0, 1, 0])
   for (const x of [-13, 0]) for (const d of [1, -1]) peg([x, 0, d * W / 2], [0, 0, d])
   for (const d of [1, -1]) for (const y of [-6.5, 6.5]) for (const z of [-13, 13]) peg([d * L / 2, y, z], [d, 0, 0])
   let body = box(w, L, H, W).subtract(box(w, 11, 6, 18, 0, H / 2, 0))
-  body = join(w, [body, ...[1, -1].map((d) => rod(w, 5, 2.4, [0, 0, 1], [13, 0, d * (W / 2 + 1)])), ...pegs.map((q) => rod(w, q.r, q.len + 0.4, q.dir, q.pos.map((v, k) => v - q.dir[k] * 0.2)))])
+  const hubs = [1, -1].map((d) => rod(w, 5, 2.4, [0, 0, 1], [13, 0, d * (W / 2 + 1)]))
+  body = join(w, [body, ...(opt.hub ? [] : hubs), ...pegs.map((q) => rod(w, q.r, q.len + 0.4, q.dir, q.pos.map((v, k) => v - q.dir[k] * 0.2)))])
   body = body.subtract(join(w, [1, -1].map((d) => bore(w, 18).translate([13, 0, d * (W / 2 + 2.4 - 8)]))))
   const x0 = -L / 2, wire = (z) => rod(w, 0.7, 14, [1, 0, 0], [x0 - 6.6, -2, z], 8)
   const plug = box(w, 14, 2.8, 5.2, x0 - 20, -2, 0).subtract(join(w, [-1.27, 1.27].map((z) => box(w, 16, 1.6, 1.6, x0 - 20, -2, z))))
   const holes = [1, -1].map((d) => ({ pos: [13, 0, d * (W / 2 - 1.6)], dir: [0, 0, -d], len: 8, r: A.boreAcross / 2, through: false }))
-  return { solid: body, holes, pegs, paint: [['창', box(w, 11, 1, 18, 0, H / 2 - 2.5, 0), '#b9b6ac'], ['전선_빨강', wire(-1.27), '#d62828'], ['전선_검정', wire(1.27), '#151515'], ['커넥터', plug, '#232327']] }
+  const hubPaint = opt.hub ? [['출력부', join(w, hubs).subtract(join(w, [1, -1].map((d) => bore(w, 18).translate([13, 0, d * (W / 2 + 2.4 - 8)])))), '#555c66']] : []
+  return { solid: body, holes, pegs, paint: [...hubPaint, ['창', box(w, 11, 1, 18, 0, H / 2 - 2.5, 0), '#b9b6ac'], ['전선_빨강', wire(-1.27), '#d62828'], ['전선_검정', wire(1.27), '#151515'], ['커넥터', plug, '#232327']] }
 }
 
 // 유선리모컨: 위 조종판(52×52) + 아래 건전지통(40×74), 두께 20. 빨간 몸통, 손잡이 스위치 2개
@@ -91,6 +94,7 @@ function link(w) {
 }
 
 const red = { hex: '#d92128', color: '빨강' }
+export const eqDcMotorWithHub = (w) => dcMotor(w, { hub: true })
 export const EQ_MOTORS = [
   ['DC모터', 'DC모터(52×26×38)', dcMotor, { hex: '#555c66', color: '회색' }],
   ['유선리모컨', '유선리모컨', remote, red],

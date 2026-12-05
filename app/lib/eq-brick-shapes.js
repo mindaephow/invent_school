@@ -3,7 +3,7 @@
 import { EQ_FRAME_STD as S } from './eq-frame-mesh.js'
 
 const P = S.pitch, W = S.width, R = S.holeR
-export const EQ_BRICK = { rim: 1.2, deep: 3, tubeR: 3.1, pegR: 2, pegH: S.thickness, screwR: 1.5, screwDeep: 4.2 }
+export const EQ_BRICK = { rim: 1.2, deep: 3, tubeR: 3.1, pegR: 2, pegH: S.thickness, screwR: 2, screwDeep: 4.2 }   // 나사 구멍 지름 = 볼트·M4너트 지름 4(사용자 2026-12-05 "볼트 지름으로 맞춰야지")
 
 function brick(wasm, n) {
   const M = wasm.Manifold, B = EQ_BRICK, L = n * P - S.endGap

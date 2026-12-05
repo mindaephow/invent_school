@@ -35,7 +35,7 @@ const text = (str) => {
 const ONE = -9 // 구멍·LED 가 하나인 센서의 중심 x (사진 비율 추정)
 const WINDOW = { r: 3.3, deep: 3 }
 const VARIANTS = {
-  IR센서: { row: '0484ebb4-5047-432e-9d70-4e82cee391a7', text: 'IR', top: [['발광LED', led(S.silverX), '#d9dde0'], ['수광LED', led(S.blackX), '#0d0d10']] },
+  적외선(IR)센서: { row: '0484ebb4-5047-432e-9d70-4e82cee391a7', text: 'IR', top: [['발광LED', led(S.silverX), '#d9dde0'], ['수광LED', led(S.blackX), '#0d0d10']] },
   리모컨수신센서: { row: '3ee1b9bf-c1e0-42cd-8464-5a3ad38270a6', text: 'RC', top: [['수신부테', up(3.2, 5.5, ONE, floor - 5), '#9aa0a6'], ['수신부', led(ONE, 2.2), '#0d0d10']] },
   LED모듈: { row: '9b09d585-77d1-4100-89c3-26bb02a81fba', text: 'LED', top: [['초록LED', led(ONE, 2.5), '#35d05a']] },
   부저모듈: { row: '584821a7-3688-4938-9151-597fc3e63948', text: 'BZ', cut: up(WINDOW.r, WINDOW.deep + 1, ONE, floor - WINDOW.deep), top: [['부저', up(3.1, 5.6, ONE, floor - 5.9).subtract(up(0.7, 2, ONE, floor - 1.5)), '#101012']] },

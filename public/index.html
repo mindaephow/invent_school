@@ -3381,9 +3381,9 @@
   // 여러 개 등록하고, 그 안에 차시(제목·필요 부품·첨부파일)를 순서대로 관리한다. 설계 화면(design.html)의
   // 차시 카드·필요 부품 목록이 이 데이터를 읽어서 보여준다.
   let allTextbooks = [];
-  let textbookSubjectTab = 'robot';
-  let textbookCategoryTab = null;
-  let selectedTextbookId = null;
+  let textbookSubjectTab = lsGet('ivs.textbookSubjectTab') || 'robot';   // 과목·로봇 종류 선택은 새로고침해도 유지(부품 탭과 같은 방식)
+  let textbookCategoryTab = lsGet('ivs.textbookCategoryTab');
+  let selectedTextbookId = lsGet('ivs.textbookSelected');   // 열어 둔 교재도 새로고침해도 유지(목록에 없으면 renderTextbookList 가 풀어 준다)
   let quickAddPartsByName = new Map();
   let quickAddParts = [];
   let quickAddPartsAll = [];
@@ -3481,6 +3481,7 @@
     textbookSubjectTab = btn.dataset.subjectTab;
     textbookCategoryTab = null;
     selectedTextbookId = null;
+    lsSet('ivs.textbookSubjectTab', textbookSubjectTab); lsSet('ivs.textbookCategoryTab', null); lsSet('ivs.textbookSelected', null);
     document.getElementById('textbookSubjectTabs').querySelectorAll('[data-subject-tab]').forEach((b) => b.classList.toggle('current', b === btn));
     renderTextbookList();
     renderChapters();
@@ -3489,12 +3490,14 @@
     const btn = e.target.closest('[data-category-tab]');
     if (!btn) return;
     textbookCategoryTab = btn.dataset.categoryTab;
+    lsSet('ivs.textbookCategoryTab', textbookCategoryTab); lsSet('ivs.textbookSelected', null);
     selectedTextbookId = null;
     renderTextbookList();
     renderChapters();
   });
   function renderTextbookList(){
     const catTabsEl = document.getElementById('textbookCategoryTabs');
+    document.querySelectorAll('#textbookSubjectTabs [data-subject-tab]').forEach((b) => b.classList.toggle('current', b.dataset.subjectTab === textbookSubjectTab));   // 저장된 과목으로 칩 표시
     let items = allTextbooks.filter((t) => t.subject === textbookSubjectTab);
     if (textbookSubjectTab === 'robot') {
       const catKeys = robotCategories.filter((c) => c.subject === 'robot').map((c) => c.id);
@@ -3507,13 +3510,14 @@
       catTabsEl.hidden = true; catTabsEl.innerHTML = ''; textbookCategoryTab = null;
     }
     items = items.slice().sort((a, b) => (a.volume || 0) - (b.volume || 0));
+    if (selectedTextbookId && allTextbooks.length && !items.some((t) => t.id === selectedTextbookId)) selectedTextbookId = null;   // 저장된 교재가 이 과목·종류 목록에 없으면 풀기
     const el = document.getElementById('textbookListArea');
     document.getElementById('textbookListEmpty').hidden = items.length > 0;
     el.innerHTML = items.map((t) => `<div class="design-row" data-textbook-id="${escapeHtml(t.id)}" style="cursor:pointer;${t.id === selectedTextbookId ? ' background:var(--panel);' : ''}">
       <div class="item-main"><div class="item-title">${escapeHtml(t.name)}</div><div class="item-sub">${t.volume ? t.volume + '권 · ' : ''}차시 ${t.chapters.length}개${(t.files && t.files.length) ? ' · 📎 첨부 ' + t.files.length + '개' : ''}</div></div>
     </div>`).join('');
     el.querySelectorAll('[data-textbook-id]').forEach((row) => row.addEventListener('click', () => {
-      selectedTextbookId = row.dataset.textbookId;
+      selectedTextbookId = row.dataset.textbookId; lsSet('ivs.textbookSelected', selectedTextbookId);
       renderTextbookList();
       renderChapters();
     }));
@@ -3559,10 +3563,28 @@
   function filesListHtml(files, removeAttr){
     if (!files || !files.length) return '<span class="item-sub">없음</span>';
     return files.map((f, idx) => `<span class="pill" style="display:inline-flex; align-items:center; gap:4px;">
-      <a href="${escapeHtml(fileViewUrl(f.url, f.name))}" target="_blank" rel="noopener" style="font-size:12px; text-decoration:none;">${fileIcon(f.name)} ${escapeHtml(f.name)}</a>
+      <a href="${escapeHtml(fileViewUrl(f.url, f.name))}" data-file-modal="1" target="_blank" rel="noopener" style="font-size:12px; text-decoration:none;">${fileIcon(f.name)} ${escapeHtml(f.name)}</a>
       <button type="button" class="ghost" ${removeAttr}="1" data-file-idx="${idx}" style="font-size:11px; padding:0 4px; line-height:1;" title="이 파일만 삭제">✕</button>
     </span>`).join(' ');
   }
+  // 첨부파일 칩을 누르면 현재 창이 이동하지 않게 이 화면 위 모달로 연다(오피스·PDF·이미지). 그 밖의 파일(zip 등)은 기존처럼 새 탭/다운로드.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[data-file-modal]'); if (!a) return
+    const ext = ((a.textContent.trim().split('.').pop()) || '').toLowerCase()
+    if (![...OFFICE_VIEWABLE_EXT, 'pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return
+    e.preventDefault()
+    const ov = document.createElement('div')
+    ov.style.cssText = 'position:fixed; inset:0; z-index:300; background:rgba(15,23,42,.6); display:flex; align-items:center; justify-content:center; padding:20px;'
+    ov.innerHTML = `<div style="background:#fff; border-radius:12px; width:min(1200px,100%); height:100%; display:flex; flex-direction:column; overflow:hidden;">
+      <div style="display:flex; align-items:center; gap:10px; padding:8px 12px; border-bottom:1px solid #e5e7eb;"><b style="flex:1; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(a.textContent.trim())}</b><a href="${escapeHtml(a.href)}" target="_blank" rel="noopener" style="font-size:12px;">새 탭으로 열기</a><button type="button" class="ghost" id="fileModalClose">닫기 ✕</button></div>
+      <iframe src="${escapeHtml(a.href)}" style="flex:1; border:0; width:100%;"></iframe></div>`
+    document.body.appendChild(ov)
+    const close = () => { ov.remove(); document.removeEventListener('keydown', onKey) }
+    const onKey = (ev) => { if (ev.key === 'Escape') close() }
+    document.addEventListener('keydown', onKey)
+    ov.querySelector('#fileModalClose').addEventListener('click', close)
+    ov.addEventListener('click', (ev) => { if (ev.target === ov) close() })
+  })
   // 삭제/파일제거 확인 상태를 버튼의 DOM(dataset)이 아니라 여기 변수에 둔다 — 다른 차시를 만지면
   // renderChapters()가 목록 전체를 새로 그려서 버튼 DOM이 통째로 교체되는데, 확인 상태를 DOM에만
   // 두면(예전의 armAction 방식) 그 사이에 상태가 사라져 "두 번 눌러도 확인 문구도 안 뜨고 삭제도 안
@@ -3784,7 +3806,7 @@
       try {
         const res = await adminApi({ action: 'delete_textbook', textbookId: tb.id });
         allTextbooks = res.textbooks || [];
-        selectedTextbookId = null;
+        selectedTextbookId = null; lsSet('ivs.textbookSelected', null);
         renderTextbookList();
         renderChapters();
       } catch (err) { const errEl = document.getElementById('textbookChaptersMsg'); errEl.textContent = err.message; errEl.hidden = false; }

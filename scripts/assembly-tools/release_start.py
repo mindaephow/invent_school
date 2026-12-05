@@ -14,7 +14,7 @@ H = {"apikey": key, "Authorization": "Bearer " + key, "Content-Type": "applicati
 def req(method, path):
     r = urllib.request.Request(url + "/rest/v1/" + path, headers=H, method=method)
     return json.loads(urllib.request.urlopen(r, timeout=30).read().decode("utf-8") or "[]")
-mid = re.search(r'id: "(cubo-[^"]+)"', open(asmpath.ap(name, "_entry.js"), encoding="utf-8").read()).group(1)
+mid = re.search(r'id: "((?:cubo|eq[a-z]+)-[^"]+)"', open(asmpath.ap(name, "_entry.js"), encoding="utf-8").read()).group(1)
 TABLES = (("ivs_assembly_cams", "📷 카메라"), ("ivs_assembly_poses", "❄ 모습 기록"), ("ivs_assembly_status", "✓ 완료 표시"))
 rows = {t: req("GET", "%s?assembly_id=eq.%s&select=*" % (t, mid)) for t, _ in TABLES}
 for t, label in TABLES: print("%s: %d개 (번호 %s)" % (label, len(rows[t]), sorted(r.get("step") for r in rows[t])))

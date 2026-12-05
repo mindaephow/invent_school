@@ -1,7 +1,7 @@
 # 단계 내용 지문(build.py 의 ✓ 단계 보호와 record_check.py 의 비교 증거가 같은 함수를 쓴다).
 # 자동으로 다시 계산되는 "━ 작업 점검 ━" 체크 블록(☑/☐)은 뺀다 — 점검 결과가 바뀌어도 내용이 바뀐 것으로 잡히지 않게.
 import asmpath  # 조립도 파일 자리(큐보/조립도/<권>/<이름>/) 연결
-import hashlib, json
+import hashlib, json, os, re
 
 def fp(st):
     st = dict(st); st.pop("review", None); st.pop("reviewWhy", None)   # 번호판 색(주황/파랑) 표시용 플래그는 내용이 아니다 — 검증 상태가 바뀔 때마다 증거·✓ 지문이 깨지지 않게 뺀다(2026-10-18)
@@ -13,7 +13,21 @@ def fp(st):
             if pa:
                 for k in [k for k, v in pa.items() if isinstance(v, dict) and v.get("final")]: pa.pop(k)
                 if not pa: pt.pop("poseAt")
-    return hashlib.sha1(json.dumps(st, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha1(_same_names(json.dumps(st, sort_keys=True, ensure_ascii=False)).encode("utf-8")).hexdigest()[:12]
+
+
+# 부품 이름을 바꿔도 증거·✓ 지문이 깨지지 않게(사용자 2026-12-06 "이 이름과 이 명칭은 동일한 것으로 취급한다"):
+# part_renames.json({새 이름: 옛 이름})에 적힌 이름은 같은 부품으로 보고, 지문을 내기 직전에 옛 이름으로 되돌려 센다.
+# 부품 이름을 바꿀 때는 DB·조립도 파일을 바꾼 뒤 이 표에 한 줄(새 이름: 옛 이름)을 더한다 — 옛 이름이 또 바뀌면 맨 처음 이름을 적는다.
+_REN_RE = None
+def _same_names(text):
+    global _REN_RE
+    if _REN_RE is None:
+        try: ren = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "part_renames.json"), encoding="utf-8"))
+        except Exception: ren = {}
+        _REN_RE = (re.compile("|".join(re.escape(k) for k in sorted(ren, key=len, reverse=True))) if ren else None, ren)
+    rx, ren = _REN_RE
+    return rx.sub(lambda m: ren[m.group(0)], text) if rx else text
 
 
 # ── 조립 모양 지문(사용자 2026-11-05: "증거는 조립 모양을 남기려는 것이지 조립 위치를 남기려는 게 아니다") ──

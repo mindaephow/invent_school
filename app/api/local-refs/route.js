@@ -18,7 +18,7 @@ export async function GET(req) {
   const host = (req.headers.get('host') || '').replace(/:\d+$/, '')
   if (!['localhost', '127.0.0.1', '[::1]'].includes(host)) return none()
   const { searchParams } = new URL(req.url)
-  const name = String(searchParams.get('id') || '').replace(/^(cubo|eqkids)-\d+-/, '')
+  const name = String(searchParams.get('id') || '').replace(/^(cubo|eq[a-z]+)-\d+-/, '')
   if (!/^[A-Za-z0-9_]+$/.test(name)) return none()
   const base = path.join(process.cwd(), 'scripts', 'assembly-tools', 'refs', name)
   let index

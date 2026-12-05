@@ -836,6 +836,7 @@ class Step:
                         _face.append(rnd(hole_center + d * min(_th / 2, float(myh.get("len") or _th) / 2 + 2.5)))
                 if s.A.brand != "큐보" and against is None:   # EQ 브릭은 구멍이 12.8 로 깊다 — 기본 두께 5 로는 링이 구멍에서 벗어난다: 링 = 구멍 중심이 되게 부품 두께로 faceMarks·thick 을 계산한다
                     _th = float(np.array(tmp.conn.get("size") or partlib.get(n)["size"], float)[int(np.argmax(np.abs(np.array([h for h in tmp.conn["holes"] if h["id"] == pid][0]["dir"], float))))])
+                    if "프레임" in n and myh.get("len"): _th = min(_th, float(myh["len"]))   # 꺾인 프레임은 상자 두께가 다른 팔까지 포함한다(135° 16.7) — 구멍이 있는 판 두께(구멍 길이)로 잰다(강아지 꼬리 2026-12-05)
                     _thick = _th; _face.append(rnd(hole_center + d * _th / 2))
                 if p is None: p = hole_center - myh["pos"]   # myh 는 이미 세계 방향으로 돌린 값(tmp 의 p=0)
             if d0 is None: d0 = d

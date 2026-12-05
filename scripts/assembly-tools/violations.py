@@ -457,6 +457,10 @@ def collect(name):
             _d = re.search(r"겹침상세\s+%d\.%d\s+%d\.%d\s+깊이=(\S+)\s+위치=(\S+)\s+A중심=(\S+)\s+B중심=(\S+)" % (ka, ia, kb, ib), _o)   # check_local.js 가 같이 내는 상세(2026-11-17: 어느 부품·어디서·얼마나 겹쳤는지 없던 설명을 채운다)
             _det = (" — %d번에서 만든 %d번째 %s(중심 %s) ↔ %d번에서 만든 %d번째 %s(중심 %s), 가장 깊은 곳 (%s)에서 %smm 들어감 — 그만큼 떼면 닿기만 한다" % (ka, ia + 1, na, _d.group(3), kb, ib + 1, nb, _d.group(4), _d.group(2), _d.group(1))) if _d else (" — %d번에서 만든 %d번째 %s ↔ %d번에서 만든 %d번째 %s" % (ka, ia + 1, na, kb, ib + 1, nb))
             add(_kk, "overlap", ["%d:%d" % (ka, ia), "%d:%d" % (kb, ib)], "%s ↔ %s 몸통이 겹침(뚫고 들어감)%s%s" % (na, nb, _det, " — 기어는 상자 근사라 모서리 오탐일 수 있음, 중심 거리로 확인" if gear else ""))
+        # 띄우는 길(check_local.js): 끼우러 오는 길에 이미 놓인 부품을 뚫고 지나감 — 같은 겹침 칩에 ✕ 로(EQ 규칙 E6, 기린 18번 판↔T 줄기, 사용자 2026-12-05)
+        for m_ in re.finditer(r"^\s+(\d+)단계 (.+?)\((\d+)\.(\d+)\): 띄우는 방향 (\S+)\(거리 ([\d.]+)\) 쪽에 이미 놓인 (.+?)\((\d+)\.(\d+)\)가", _o, re.M):
+            st_, na, ka, ia, dr, hv, nb, kb, ib = int(m_.group(1)), m_.group(2), int(m_.group(3)), int(m_.group(4)), m_.group(5), m_.group(6), m_.group(7), int(m_.group(8)), int(m_.group(9))
+            add(st_, "overlap", ["%d:%d" % (ka, ia), "%d:%d" % (kb, ib)], "%s 가 끼우러 오는 길(방향 %s, 띄움 %s)에서 %s 를 뚫고 지나감 — 오는 쪽(dir)을 바꾸거나 띄움을 그 틈보다 작게(EQ E6)" % (na, dr, hv, nb))
     except Exception as e_:
         print("violations: 몸통 겹침을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 중심: 번호를 끝낸 모습(그 번호 화면에 보이는 부품 전체)의 x·z 범위 중심이 원점(화면 가운데)에서 CENTER_TOL 넘게 벗어나면 ⊕ (사용자 지시 2026-11-09, A4)
@@ -595,7 +599,7 @@ if __name__ == "__main__":
     if "--write" in sys.argv:   # 화면 데이터에 위반만 반영한다(빌드가 경고로 막혀도 화면에서 위반을 보기 위해): 항목 파일에 쓰고 emit.py 로 화면 파일을 갱신
         import subprocess, json as _j
         n_, ts_, ch_ = write_entry(sys.argv[1]); ef_ = asmpath.resolve(sys.argv[1] + "_entry.js")
-        m_ = re.search(r'id: "((?:cubo|eqkids)-\d+-[A-Za-z0-9_]+)"', open(ef_, encoding="utf-8").read())
+        m_ = re.search(r'id: "((?:cubo|eq[a-z]+)-\d+-[A-Za-z0-9_]+)"', open(ef_, encoding="utf-8").read())
         r_ = subprocess.run([sys.executable, "emit.py", ef_ if False else sys.argv[1] + "_entry.js", m_.group(1) if m_ else "cubo-1-" + sys.argv[1]], capture_output=True, text=True, encoding="utf-8")
         print("위반 표시 반영: %d번 (%s)" % (n_, ", ".join(ts_) or "없음"), "· 항목 파일 바뀜" if ch_ else "· 변화 없음"); print((r_.stdout or r_.stderr).strip()[-200:]); sys.exit(0)
     r = collect(sys.argv[1])
