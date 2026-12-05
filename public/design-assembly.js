@@ -583,7 +583,7 @@
         if (sw) pos = add(pos, [sw.p[0] - base[0], sw.p[1] - base[1], sw.p[2] - base[2]], 1);
         // holeMarks: 프레임 구멍에 고정된 결합 위치 원(교재처럼 판 구멍에 표시, 부품이 움직여도 그 자리)
         if (isNew && !moving && pt.holeMarks) pt.holeMarks.forEach((m) => guides.push({ from: m, to: m, dir: dirH || [0, 1, 0], idx: list.length, ringOnly: true }));
-        list.push({ recvHost: !!pt.recv, key: (si + 1) + ':' + (s.parts || []).indexOf(pt0), step: si + 1, eff: effStepOf(pt, si + 1, upTo), noFreeze: !!(pt.noFreeze && pt.noFreeze.includes(upTo)), name: pt.n, label: pt.n + ' ' + numOf.get(pt0) + '번', type, mount: 'floor', pos: pos.slice(), quat: b.quat(sw ? sw.r : rot), swing: sw ? { off: [sw.pivot[0] - base[0], sw.pivot[1] - base[1], sw.pivot[2] - base[2]], axis: sw.axis, deg: sw.deg, q: b.quat(rot) } : null, rot: rot.slice(), isNew, hmk: (isNew && pt.marks && pt.marks.length) ? pt.marks.map((k) => k.slice()) : null, final: (isNew && dirH) || ex ? base.slice() : null, pre: (isNew && dirH && pt.preJoin) ? { order: pt.preJoin.order || 1, then: pt.preJoin.then || null, t: add(base, dirH, pt.preJoin.hover || HOVER) } : null, order: settling ? (pt.settleOrder || 1) : (pt.joinOrder || (ex && ex.order) || 1), moveGroup: (moving && pt.moveGroup) || null, arrowFrom: pt.arrowFrom || null, skipMates: pt.skipMates || null, sideUntil: pt.side ? pt.side.until : null, fin: moved ? (pt.move.p || add(pt.p, pt.move.by || [0, 0, 0], 1)) : pt.p, finRot: (moved && pt.move.r) ? pt.move.r : pt.r }); // 합쳐지는 묶음(settle)은 모두 한꺼번에 내려온다 // ex: 14단계처럼 "결합 전"으로 띄운 부품도 제자리(결합 후)가 있다
+        list.push({ together: settling ? 'g|' + String(dirH) + '|' + ((moving && pt.moveGroup) || '') : null, rides: !!pt.noGuide, playDir: String(dirH), recvHost: !!pt.recv, key: (si + 1) + ':' + (s.parts || []).indexOf(pt0), step: si + 1, eff: effStepOf(pt, si + 1, upTo), noFreeze: !!(pt.noFreeze && pt.noFreeze.includes(upTo)), name: pt.n, label: pt.n + ' ' + numOf.get(pt0) + '번', type, mount: 'floor', pos: pos.slice(), quat: b.quat(sw ? sw.r : rot), swing: sw ? { off: [sw.pivot[0] - base[0], sw.pivot[1] - base[1], sw.pivot[2] - base[2]], axis: sw.axis, deg: sw.deg, q: b.quat(rot) } : null, rot: rot.slice(), isNew, hmk: (isNew && pt.marks && pt.marks.length) ? pt.marks.map((k) => k.slice()) : null, final: (isNew && dirH) || ex ? base.slice() : null, pre: (isNew && dirH && pt.preJoin) ? { order: pt.preJoin.order || 1, then: pt.preJoin.then || null, t: add(base, dirH, pt.preJoin.hover || HOVER) } : null, order: settling ? (pt.settleOrder || 1) : (pt.joinOrder || (ex && ex.order) || 1), moveGroup: (moving && pt.moveGroup) || null, arrowFrom: pt.arrowFrom || null, skipMates: pt.skipMates || null, sideUntil: pt.side ? pt.side.until : null, fin: moved ? (pt.move.p || add(pt.p, pt.move.by || [0, 0, 0], 1)) : pt.p, finRot: (moved && pt.move.r) ? pt.move.r : pt.r }); // 합쳐지는 묶음(settle)은 모두 한꺼번에 내려온다 // ex: 14단계처럼 "결합 전"으로 띄운 부품도 제자리(결합 후)가 있다
       });
     });
     deferredShift.forEach((fn) => fn());
@@ -600,7 +600,7 @@
     }
     { const lf = def.lift && Number(def.lift[target]); if (lf) list.forEach((d) => { d.pos = [d.pos[0], d.pos[1] + lf, d.pos[2]]; if (d.final) d.final = [d.final[0], d.final[1] + lf, d.final[2]]; }); if (lf && def.guideMode !== 'mates') guides.forEach((g) => { g.from = [g.from[0], g.from[1] + lf, g.from[2]]; g.to = [g.to[0], g.to[1] + lf, g.to[2]]; }); } // lift: 단계 번호 → 그 단계에서만 화면 전체(부품·안내 화살표·초록 점)를 y 로 띄운다 — 안내도 같이 올려야 점이 부품에서 안 뜬다(G23, 풍차 12번 2026-11-08)(바닥 아래에서 올라와야 하는 새 부품이 있는 단계, 꼬마기사 23번)
     const guidesOut = def.guideMode === 'mates' ? mateGuides(list, target) : guides;
-    return { list, guides: guidesOut, missing, stored, storedThumb, storedSlot: storedEff ? slotOfStep(storedEff) : 1, viewEff, storedSlots: Object.fromEntries(Object.keys(storedEffBy).map((k) => [k, storedSlotOvr[k] !== undefined ? storedSlotOvr[k] : slotOfStep(storedEffBy[k])])), storedThumbBy, storedTypes, targets: list.map((d) => (d.final && d.swing ? Object.assign(d.final.slice(), { swing: d.swing }) : d.final || null)), orders: list.map((d) => (d.pre && d.pre.then) || d.order || 1), pre:   // preJoin.then: 사전 결합한 부품은 받는 부품이 내려오는 순서에 같이 내려온다(규칙 검사용 joinOrder 는 받는 부품보다 커야 해서 따로 둔다)
+    return { list, guides: guidesOut, missing, stored, storedThumb, storedSlot: storedEff ? slotOfStep(storedEff) : 1, viewEff, storedSlots: Object.fromEntries(Object.keys(storedEffBy).map((k) => [k, storedSlotOvr[k] !== undefined ? storedSlotOvr[k] : slotOfStep(storedEffBy[k])])), storedThumbBy, storedTypes, targets: list.map((d) => (d.final && d.swing ? Object.assign(d.final.slice(), { swing: d.swing }) : d.final || null)), orders: playOrders(list), pre:   // preJoin.then: 사전 결합한 부품은 받는 부품이 내려오는 순서에 같이 내려온다(규칙 검사용 joinOrder 는 받는 부품보다 커야 해서 따로 둔다)
  list.map((d) => d.pre || null) };
   }
 
@@ -1450,6 +1450,21 @@
       else el.appendChild(document.createTextNode(ln));
     });
   }
+  // 재생은 부품을 한 개씩 순서대로 결합한다(사용자 지시 2026-12-06): joinOrder 가 같아도 목록 순서대로 소수 번호를 붙인다.
+  // 한 덩어리로 합쳐지는 묶음(together)은 같이, 안내 없이 앞 부품에 실려 오는 부품(rides = noGuide, 같은 방향)은 앞 부품과 같이 움직인다.
+  function playOrders(list) {
+    const base = list.map((d) => (d.pre && d.pre.then) || d.order || 1), out = base.slice(), seen = new Map(), count = {};
+    let prev = -1;
+    list.map((d, i) => i).filter((i) => list[i].final).sort((a, c) => (base[a] - base[c]) || (a - c)).forEach((i) => {
+      const d = list[i], o = base[i], key = d.together && (o + '|' + d.together);
+      if (key && seen.has(key)) out[i] = seen.get(key);
+      else if (d.rides && prev >= 0 && base[prev] === o && list[prev].playDir === d.playDir) out[i] = out[prev];
+      else { count[o] = (count[o] || 0) + 1; out[i] = o + (count[o] - 1) / 1000; }
+      if (key) seen.set(key, out[i]);
+      prev = i;
+    });
+    return out;
+  }
   function render() {
     saveLast();
     const b = bridge();
@@ -1474,7 +1489,7 @@
     renderStorage(storedP, storedThumb, kindsP, storedSlotP, storedSlotsP, storedThumbByP);
     pushSlotThumbs();
     if (b.setViewSlot) b.setViewSlot(viewSlot !== null && viewSlot !== slotOfStep(step) ? viewSlot : null, viewLabel, viewThumb);
-    b.show(list.map(({ isNew, name, final, order, pre: _pre, ...d }) => d), targets, orders, def.guideMode === 'mates' ? mateComponents(list).concat(ghostComps) : []);
+    b.show(list.map(({ isNew, name, final, order, pre: _pre, together, rides, playDir, ...d }) => d), targets, orders, def.guideMode === 'mates' ? mateComponents(list).concat(ghostComps) : []);
     if (b.setViolations) { const V = (def.violations && def.violations[step]) || []; b.setViolations(V.map((v) => ({ type: v.type, msg: v.msg, idx: (v.keys || []).map((k) => list.findIndex((x) => x.key === k)).filter((i) => i >= 0) })).concat(toolMismatch(list, step))); }   // 규칙 위반: 종류별 색·기호로 칠한다(build.py 가 def.violations 를 만든다)
     // 지금 단계에 보이는 부품(끼우기 직전 위치 포함)에 카메라를 맞춘다 — 처음부터 너무 멀리서 보이지 않게
     // 이번 단계에 끼우는 부품과 그 끼워지는 자리를 화면 가운데에 크게 보여준다(나머지 부품은 배경)

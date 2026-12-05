@@ -401,6 +401,18 @@ def shaft_gaps(A, k, lo=0.3, hi=5.0, lat=1.5):
                 if lo < off < hi: out.append(([key(s), key(o1)], "%s 머리가 %s 면에서 %.1fmm 떠 있음 — 끝까지 끼운다(attach 가 머리 자리를 계산)" % (s.n, o1.n, off)))
     return out
 
+def prejoin_bad(A):
+    """새 부품은 결합 전(띄운) 모습에서 시작한다(사용자 2026-12-06, 기린 11번 다리·15번 발). 앞 번호 부품에 place_next·place_rest 로 대는데 dir 이 없으면 끼워진 채 나온다.
+    반환 [(번호, [부품 키], 설명)]. 한계: 같은 번호에 놓은 부품에 대는 것(작업대 첫 조립)과 attach·recv 는 보지 않는다."""
+    out = []
+    for k, st in enumerate(A.steps, 1):
+        for i, q in enumerate(st.parts):
+            e, on = q.extra, getattr(q, "_on", None)
+            if on is None or on.step.index >= k or on.step.kw.get("slot", 1) != st.kw.get("slot", 1): continue
+            if e.get("dir") is not None or any(e.get(x) for x in ("seated", "noGuide", "side", "explode", "preJoin")) or k in (e.get("poseAt") or {}) or str(k) in (e.get("poseAt") or {}): continue
+            out.append((k, ["%d:%d" % (k, i)], "%s 가 %d번에 %s 에 끼워진 채 시작함 — 결합 전 모습(dir)으로 놓는다" % (q.n, k, on.n)))
+    return out
+
 def collect(name):
     import asmlib, guidecheck
     A = _load(name); out = {}
@@ -577,6 +589,10 @@ def collect(name):
             for mine, msg in occupied_holes(A, k): add(k, "occupied", ["%d:%d" % (k, i) for i in mine], msg)
     except Exception as e_:
         print("violations: 막힌 구멍 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    try:   # 결합 전(사용자 지시 2026-12-06): 새 부품이 끼워진 채 시작하면 ⇣ 로 올린다
+        for k, keys, msg in prejoin_bad(A): add(k, "prejoin", keys, msg, soft=True)
+    except Exception as e_:
+        print("violations: 결합 전 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 분리(사용자 지시 2026-11-10): 결합된 부품이 합치기 이동에서 따로 남거나 떨어지면 ⛓ 로 올린다
         for k, keys, msg in split_bad(A) + move_hover_bad(A) + group_broken(A): add(k, "split", keys, msg)
     except Exception as e_:
