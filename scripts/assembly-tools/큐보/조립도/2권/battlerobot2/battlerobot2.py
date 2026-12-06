@@ -175,6 +175,51 @@ s15.note = "[교재 15] 14번을 뒤집어 모터 쪽에서 봐요. 판 뒤로 �
 GE15 = mv.on_shaft(s15, "작은기어", TS14, "-z", R=euler_to_R([90, 0, 0]), against=PL12, joinOrder=1)
 BU15 = mv.on_shaft(s15, "부시", TS14, "-z", against=GE15, joinOrder=2)
 A.steps[14].cam = (2.67, 1.08, False, None, None, None); A.steps[14].camSrc = "eye"  # 15번 axes(15_axes.json, 4점 2.84px — 격자 ⚠ 라 책 구도로 읽음)
+# ── 16 ── 교재 63쪽 16 ("15 반대로 돌리기": 판 앞에서 본다 — 5번의 거울: 축이 판 칸8 줄4 구멍(h39)을 앞에서 지나고, 부시가 축 앞 끝에 판 앞면에 닿게. 링 2)
+s16 = SKEL[15]; s16.kw.pop("noPart", None)
+s16.kw["hideMade"] = {str(_n): "1~11번 조립(창고 1)" for _n in range(1, 12)}
+s16.note = "[교재 16] 판 앞에서 긴 축을 판의 칸8 줄4 구멍으로 밀어 넣고, 축의 앞 끝에 빨간 부시를 판 앞면에 닿게 끼워요."
+AX16 = s16.attach("축", euler_to_R([-90, 0, 0]), {"p1": (PL12, "h39")}, joinOrder=1, dir=[0, 0, 1], horizontal=True)
+_zf16 = float(PL12.p[2]) + mv._len_along(PL12, np.array([0.0, 0.0, 1.0])) / 2   # 판 앞면
+mv.slide_end(AX16, "+z", _zf16 + float(partlib.get("부시")["size"][1]) - 1.75)   # 5번과 같은 규칙(G21)
+_d16 = np.array([0.0, 0.0, 1.0]); AX16.extra["pegDepth"] = round(_zf16 - (float(AX16.p[2]) - mv._len_along(AX16, _d16) / 2), 1)
+AX16.extra["hover"] = round(AX16.extra["pegDepth"] + 20.0, 1)
+BU16 = mv.on_shaft(s16, "부시", AX16, "+z", against=PL12, joinOrder=2)
+A.steps[15].cam = (-0.60, 1.15, False, None, None, None); A.steps[15].camSrc = "fit"   # 16_P holesearch → fit_from_grid(16_axes.json): 오차 1.20px, 19점
+# ── 17 ── 교재 64쪽 17 ("16 반대로 돌리기": 판 뒤에서 본다 — 6번의 거울: 2단블록 돌기 둘이 판 줄1 칸7·칸8 구멍으로, 큰기어가 판 뒤로 나온 축 끝에. 링 넷)
+s17 = SKEL[16]; s17.kw.pop("noPart", None)
+s17.kw["hideMade"] = {str(_n): "1~11번 조립(창고 1)" for _n in range(1, 12)}
+s17.note = "[교재 17] 16번을 뒤집어 모터 쪽에서 봐요. 판 뒤 맨 위 줄 칸7·칸8 구멍에 2단블록 돌기 둘을 꽂고, 판 뒤로 나온 축에 큰기어를 끼워 작은기어와 맞물려요."
+BK17 = s17.attach("2단블록", np.eye(3), {"p3": (PL12, "h31"), "p4": (PL12, "h36")}, joinOrder=1)   # 판 줄1: 칸7 = h31, 칸8 = h36
+GE17 = mv.on_shaft(s17, "큰기어", AX16, "-z", R=euler_to_R([90, 0, 0]), hole="h3", against=PL12, joinOrder=2)
+A.steps[16].cam = (-2.49, 1.21, False, None, None, None); A.steps[16].camSrc = "eye"   # 17번: 판이 모터에 가려 격자 미달 — 책 구도로 읽음
+# ── 18 ── 교재 64쪽 18 (7번의 거울 — 서 있는 25프레임 위 둘레 구멍 둘을 2단블록 뒤 돌기 둘이, 축 끝이 한 칸을 지난다. 링 셋)
+s18 = SKEL[17]; s18.kw.pop("noPart", None)
+s18.kw["hideMade"] = {str(_n): "1~11번 조립(창고 1)" for _n in range(1, 12)}
+s18.note = "[교재 18] 판 뒤에서 검은 25프레임을 세워 2단블록 뒤 돌기 둘(맨 위 칸)과 축 끝(위에서 4번째 칸)에 끼워요."
+FR18 = s18.recv("25프레임", R_F7, {"h1": (BK17, "p6"), "h2": (BK17, "p5")}, joinOrder=1)
+A.steps[17].cam = (-2.51, 1.20, False, None, None, None); A.steps[17].camSrc = "eye"   # 17번과 같은 구도
+# ── 19 ── 교재 64쪽 19 (8번의 거울 — 프레임 뒤로 나온 축에 부시를 프레임 뒤면에 닿게. 링 2)
+s19 = SKEL[18]; s19.kw.pop("noPart", None)
+s19.kw["hideMade"] = {str(_n): "1~11번 조립(창고 1)" for _n in range(1, 12)}
+s19.note = "[교재 19] 25프레임이 끼워진 모습 그대로, 프레임 뒤로 나온 축에 빨간 부시를 프레임 뒤면에 닿게 끼워요."
+BU19 = mv.on_shaft(s19, "부시", AX16, "-z", against=FR18, joinOrder=1)
+A.steps[18].cam = (-2.43, 1.16, False, None, None, None); A.steps[18].camSrc = "eye"   # 17번과 같은 구도
+# ── 20 ── 교재 65쪽 20 (9번의 거울 — 중간바퀴 허브가 축 끝에 끼워지고, 바퀴 바깥 축 끝에 부시. 링 2)
+s20 = SKEL[19]; s20.kw.pop("noPart", None)
+s20.kw["hideMade"] = {str(_n): "1~11번 조립(창고 1)" for _n in range(1, 12)}
+s20.note = "[교재 20] 프레임 뒤로 나온 축 끝에 중간바퀴를 무늬가 바깥이 되게 끼우고, 바퀴 바깥 축 끝에 빨간 부시를 끼워요."
+WH20 = mv.on_shaft(s20, "중간바퀴", AX16, "-z", R=orient("중간바퀴", {"홀면 -y": "+Z"}), against=BU19, joinOrder=1)
+BU20 = mv.on_shaft(s20, "부시", AX16, "-z", against=WH20, joinOrder=2)
+A.steps[19].cam = (-2.43, 1.13, False, None, None, None); A.steps[19].camSrc = "eye"   # 17번과 같은 구도
+# ── 21 ── 교재 65쪽 21 ("20 반대로 돌리기": 판 앞에서 본다 — 10번의 거울: 2단블록 셋: 오른쪽 끝 칸9 줄1·2, 칸9 줄4·5, 왼쪽 끝 칸1 줄1·2. 링 6)
+s21 = SKEL[20]; s21.kw.pop("noPart", None)
+s21.kw["hideMade"] = {str(_n): "1~11번 조립(창고 1)" for _n in range(1, 12)}
+s21.note = "[교재 21] 판 앞에서 2단블록 셋을 꽂아요. 블록마다 돌기 둘이 판의 같은 칸 위아래 두 구멍에 들어가요: 오른쪽 끝 칸 맨 위 두 줄, 오른쪽 끝 칸 맨 아래 두 줄, 왼쪽 끝 칸 맨 위 두 줄."
+BK21A = s21.attach("2단블록", R_BK10, {"p3": (PL12, "h41"), "p4": (PL12, "h42")}, joinOrder=1)
+BK21B = s21.attach("2단블록", R_BK10, {"p3": (PL12, "h44"), "p4": (PL12, "h45")}, joinOrder=2)
+BK21C = s21.attach("2단블록", R_BK10, {"p3": (PL12, "h1"), "p4": (PL12, "h2")}, joinOrder=3)
+A.steps[20].cam = (0.80, 1.20, False, None, None, None); A.steps[20].camSrc = "eye"   # 21번: 격자 미달(2.2px) — 책 구도로 읽음
 
 # ── 부품 체크(03 B, 2026-10-17): 번호별 새 부품(교재 그림 60~66쪽에서 읽음). "(추정)" = 그림만으로 이름·개수가 덜 확실 — 그 번호를 만들 때 확정하고 고친다. 합계는 LIST 와 대조(끝에서).
 USED_BR = {1: "59프레임 1, DC모터 1", 2: "작은기어 1, T축 1", 3: "큰기어 1, T축 1", 4: "작은기어 1, 부시 1", 5: "축 1, 부시 1", 6: "큰기어 1, 2단블록 1", 7: "25프레임 1 (추정)", 8: "부시 1", 9: "중간바퀴 1, 부시 1",

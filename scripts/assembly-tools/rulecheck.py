@@ -72,9 +72,12 @@ def check(name, only=None):
         m = _re.search(r'''Asm\(\s*["']([^"']+)["']''', src); done = set(userdone.user_done(m.group(1))) if m else set()
     except (SystemExit, Exception): pass
     R = os.path.join(here, "refs", name); out = {}
+    _ovidx = {}
     _imgidx = {}   # 번호 → 그림 목록 idx 집합(refs/<이름>/index.json) — 홀라인 그림(1·2번) 확인용
     try:
-        for _r in load(os.path.join(R, "index.json"), []): _imgidx.setdefault(int(_r["step"]), set()).add(int(_r["idx"]))
+        for _r in load(os.path.join(R, "index.json"), []):
+            _imgidx.setdefault(int(_r["step"]), set()).add(int(_r["idx"]))
+            if int(_r["idx"]) == 3: _ovidx[int(_r["step"])] = _r   # 겹침 그림 항목(fp = overlay_check 가 적은 지문)
     except Exception: pass
     bad = "❌" if strict else "⚠"
     _hide = {}   # 번호 → [(기호, 글)] — hidecheck.py 판정을 번호별로 모은 것(감독 사이클에서 한 번도 안 돌던 점검을 rulecheck 에 연결, 2026-11-22 dog 27번 사고)
@@ -214,8 +217,22 @@ def check(name, only=None):
             if not _vr: items.append((bad, "점검 칩", "verify_step 기록 없음(왼쪽 칩이 회색) — python verify_step.py %s %d (record_check.py 가 자동으로 돌린다)" % (name, k)))
             elif fp(st) is not None and _vr.get("지문") != fp(st): items.append((bad, "점검 칩", "점검 뒤 번호 내용이 바뀜(낡음) — python verify_step.py %s %d 를 다시 돌린다" % (name, k)))
             else: items.append(("✅" if _vr.get("상태") == "통과" else "⚠", "점검 칩", "상태 %s — %s" % (_vr.get("상태"), ", ".join("%s %s" % (a, {"ok": "✅", "warn": "⚠", "fail": "❌"}.get(b, b)) for a, b in (_vr.get("항목") or {}).items() if b != "ok") or "전부 ✅")))
-        if rules.get("overlay_proof"):   # P 증명 — 책 그림 위 겹침 그림(NN_3.jpg)
-            items.append(("✅", "증명", "겹침 그림 있음(NN_3.jpg)") if os.path.exists(os.path.join(R, "%02d_3.jpg" % k)) else (bad, "증명", "책 그림 위 겹침 그림(NN_3.jpg)이 없음 — overlay_check.py 로 만든다"))
+        if rules.get("overlay_proof"):   # P 증명 — 책 그림 위 겹침 그림(NN_3.jpg). 지문이 지금 내용과 같아야 한다(옛 작업 그림으로 통과 금지, 사용자 2026-12-06)
+            _ov = _ovidx.get(k)
+            _fitf = os.path.join(R, "fits", "%02d_P.json" % k)
+            try: _fx = json.load(open(_fitf, encoding="utf-8")) if os.path.exists(_fitf) else {}
+            except Exception: _fx = {}
+            _can = bool(_fx.get("xyz") or _fx.get("xyz3d"))   # 겹침은 그 번호 격자의 3D 점이 있어야 만든다
+            _ex = os.path.exists(os.path.join(R, "%02d_3.jpg" % k))
+            if _ex and _ov and _ov.get("fp") and _ov.get("fp") == fp(st):
+                items.append(("✅", "증명", "겹침 그림 있음(NN_3.jpg, 지문 일치)"))
+            elif _ex and not (_ov or {}).get("fp"):   # 지문을 적기 전(2026-12-06 전)에 만든 그림 — 예전처럼 있음으로 본다. 다시 시작할 때 옛 그림은 release_start ⑥ 이 치운다
+                items.append(("✅", "증명", "겹침 그림 있음(NN_3.jpg, 지문 기록 전 그림)"))
+            elif not _can and ((k in done) or (ev and same_ev(ev, st))):
+                items.append(("⚠", "증명", "판이 가려 3D 점 격자(fits/%02d_P.json xyz)가 없어 겹침 불가 — 감독 판정(증거)으로 대신" % k))
+            elif _ov and os.path.exists(os.path.join(R, "%02d_3.jpg" % k)):
+                items.append((bad, "증명", "겹침 그림이 지금 조립과 다름(지문 없음·낡음 — 옛 작업 그림) — overlay_check.py 로 다시 만든다" if _can else "겹침 그림이 낡음(옛 작업 그림)이고 3D 점 격자가 없다 — 그림을 refs/<이름>/_old 로 옮기고 감독 판정(증거)을 남긴다"))
+            else: items.append((bad, "증명", "책 그림 위 겹침 그림(NN_3.jpg)이 없음 — overlay_check.py 로 만든다" if _can else "겹침 불가(3D 점 격자 없음) — 감독 판정(증거)을 남기면 ⚠"))
         if k in _hide:   # 창고정리(hidecheck.py, 규칙 A3·A3a) — 2개 만들기 둘째 벌을 나란히 새로 만든 것은 ❌, 앞 창고 부품이 같이 보이는 것은 책 그림과 비교해야 해서 ⚠
             for _sym, _msg in _hide[k]: items.append((bad if _sym == "❌" else "⚠", "창고정리", _msg))
         if k in done:   # 사용자가 화면에서 직접 ✓ 한 번호는 사용자 승인으로 본다(❌ → ⚠)
