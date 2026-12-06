@@ -126,9 +126,10 @@
     // 교재처럼 돌기·구멍 맞물림이 아닌 안내 화살표: 부품 데이터의 arrowFrom {name, hole, myHole} = 그 이름 부품의 hole 에서 출발해 이 부품의 myHole 로 도착(예: 1열브라켓 팔 구멍 → 부시)
     list.forEach((d, i) => {
       if (!d.arrowFrom || !d.isNew || (target !== undefined && d.step !== target)) return; // arrowFrom 은 그 부품이 놓이는 단계에서만(나중에 move 로 옮겨 붙는 단계에서 다시 나오지 않게 — 꼬마기사 21번)
-      const j = list.findIndex((x, k) => k !== i && x.name === d.arrowFrom.name && (d.arrowFrom.step === undefined || x.step === d.arrowFrom.step)); // step: 같은 이름 부품이 여럿일 때 그 단계에서 만든 것
+      const j = list.findIndex((x, k) => k !== i && x.name === d.arrowFrom.name && (d.arrowFrom.step === undefined || x.step === d.arrowFrom.step) && (d.arrowFrom.key === undefined || x.key === d.arrowFrom.key)); // step: 같은 이름 부품이 여럿일 때 그 단계에서 만든 것, key('단계:순번'): 한 단계에 같은 이름이 둘이면 그 부품(EQ 홈 결합)
       if (j < 0) return;
-      out.push({ mate: true, pegKind: 'hole', pegIdx: j, pegId: d.arrowFrom.hole, holeIdx: i, holeId: d.arrowFrom.myHole, moverIdx: j, idx: i });
+      if (d.arrowFrom.into) out.push({ mate: true, pegKind: 'hole', pegIdx: i, pegId: d.arrowFrom.myHole, holeIdx: j, holeId: d.arrowFrom.hole, moverIdx: i, idx: i }); // into: 홈 결합 — 움직이는 이 부품의 홈에서 출발해 받는 부품의 홈 자리로 들어가고 원은 받는 쪽(EQ)
+      else out.push({ mate: true, pegKind: 'hole', pegIdx: j, pegId: d.arrowFrom.hole, holeIdx: i, holeId: d.arrowFrom.myHole, moverIdx: j, idx: i });
     });
     return out;
   }

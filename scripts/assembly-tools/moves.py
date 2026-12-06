@@ -174,6 +174,10 @@ def notch_join(s, name, R, mine, host, hole, **extra):
     side = float(np.dot(q.p - a["pos"], line))
     if abs(side) < 1e-6: raise ValueError("notch_join: %s 몸통이 홈 자리 양쪽에 고르게 있어 들어오는 쪽을 못 정한다 — 끝 구멍을 고른다" % name)
     q.extra["dir"] = [round(float(v), 6) + 0.0 for v in (line if side > 0 else -line)]   # + 0.0: −0.0 없애기
+    q.extra["arrowFrom"] = {"name": hp.n, "hole": hole, "myHole": mine, "step": hp.step.index, "key": "%d:%d" % (hp.step.index, hp.step.parts.index(hp)), "into": True}   # into: 화살표를 뒤집어 '움직이는 내 홈 → 상대 홈 자리'로 그린다(책처럼, design-assembly.js arrowFrom). 안내 = 상대 홈 → 내 홈(일반 arrowFrom — 부품을 따라 움직이고 결합 뒤 사라진다). key: 같은 이름 부품이 한 단계에 둘이면 순번으로 구분
+    # 띄움 = 두 홈이 빠질 만큼만: 내 홈 깊이(구멍 지름) + 상대 홈 깊이(구멍 지름) + 최소 간격(auto_hover 의 자기 길이+20 이 판 길이만큼 띄우던 것을 대신한다 — 구멍 연결점 r·hovercheck.MIN_GAP 에서 계산)
+    import hovercheck
+    q.extra["hover"] = round(2 * float(a["r"]) + 2 * float(b["r"]) + hovercheck.MIN_GAP, 1)
     return q
 
 

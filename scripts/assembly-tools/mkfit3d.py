@@ -74,6 +74,8 @@ for k, v in (("X", (1, 0, 0)), ("Y", (0, 1, 0)), ("Z", (0, 0, 1))):
     d = P(o0 + 20 * np.array(v)) - p0; d = d / np.linalg.norm(d) * 55; ax[k] = [round(float(d[0]), 1), round(float(d[1]), 1)]
 if MIRROR: ax["Y"] = [-ax["Y"][0], -ax["Y"][1]]   # 거울 해: 위(+Y) 방향이 반대로 그려진다
 ad = {"global": ax, "fit": {"from": "%02d_%s.json" % (N, lab), "err_px": round(float(er.mean()), 2), "points": len(obj), "theta": round(th, 2), "phi": round(ph, 2), "origin_world": [round(float(v), 1) for v in o0]}, "no_rotate": True}
+import eqlib
+if name[:3] in eqlib.EQ: ad["fit"]["roll"] = round(math.degrees(math.asin(max(-1, min(1, float(right[1]))))), 1)   # EQ 전용(사용자 2026-12-06): axes_fit 과 같은 식 — violations 카메라 검사가 롤이 큰 번호의 눈 카메라를 인정할 때 읽는다. 큐보는 그대로
 if ALT: ad["fit"]["mirror"] = {"by": "check" if BYCHK else None, "other": {"theta": round(ALT[0], 2), "phi": round(ALT[1], 2)}}   # 거울 해가 있었던 번호 — by 가 없으면 단서 없이 고른 값(확인 필요)
 json.dump(ad, open(D + "%02d_axes.json" % N, "w", encoding="utf-8"), ensure_ascii=False)
 print("쓴 파일: fits/%02d_%s.json, %02d_axes.json" % (N, lab, N))

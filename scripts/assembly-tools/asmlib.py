@@ -138,7 +138,7 @@ def floor_check(A, tol=FLOOR_TOL, keys=False):
         if xf:   # xform(16번부터 전체를 세워 놓는 변환, 목록이면 그 단계에 맞는 항목)이 걸린 단계는 변환한 서 있는 세계 좌표로 잰다
             Mx = np.array(xf["m"], float); p = Mx @ p + np.array(xf["t"], float); R = Mx @ R; off = Mx @ off
         sz = np.array(size, float) / 2
-        if pt.n in ("중간바퀴", "작은바퀴"):   # 둥근 부품: 축(모델 y)에 수직인 원판 — 기울여도 가장 낮은 점은 반지름(x·z 최대)·두께 방향의 원통 값(상자 모서리로 재면 기울인 바퀴가 바닥 아래로 잘못 나온다, 사용자 지시 2026-10-29 배틀바이크 35번 기울이기)
+        if pt.n in ("중간바퀴", "작은바퀴", "큰바퀴", "보조바퀴"):   # 둥근 부품: 축(모델 y)에 수직인 원판 — 기울여도 가장 낮은 점은 반지름(x·z 최대)·두께 방향의 원통 값(상자 모서리로 재면 기울인 바퀴가 바닥 아래로 잘못 나온다, 사용자 지시 2026-10-29 배틀바이크 35번 기울이기)
             _ax = R[:, 1]; half = float(sz[1] * abs(_ax[1]) + max(sz[0], sz[2]) * float(np.sqrt(max(0.0, 1.0 - _ax[1] ** 2))))
         else:
             half = np.abs(R[1]) @ sz
@@ -168,6 +168,14 @@ def floor_check(A, tol=FLOOR_TOL, keys=False):
             for where, p, R, o, *_lfx in checks:
                 y = low(pt, p, R, o, _lfx[0] if _lfx else 0.0, _lfx[1] if len(_lfx) > 1 else None)
                 if y is not None and y < -tol: out.append((st.index, pt.name, round(y, 1), where) + ((("%d:%d" % (pt.step.index, pt.step.parts.index(pt))),) if keys else ()))
+    if getattr(A, "brand", "큐보") != "큐보" and A.steps:   # EQ 만: 완성 화면(len+1)에서 모든 부품의 최종 자세를 완성 lift 로 잰다(move·poseAt·moveMade 로 옮겨진 부품 포함 — 사용자 지적 2026-12-06 eqcfox 몸통 -59 가 못 잡혔다)
+        import stepchecks, violations
+        _n = len(A.steps); _lf = float(((A.meta.get("lift") or {}).get(str(_n + 1))) or 0)
+        for st in A.steps:
+            for pt in st.parts:
+                if not pt.conn or violations._hidden_at(pt, _n) or (pt.extra or {}).get("side"): continue
+                p, R = stepchecks.pose_at(A, pt, _n); y = low(pt, p, R, (0, 0, 0), _lf, _n + 1)
+                if y is not None and y < -tol: out.append((_n + 1, pt.name, round(y, 1), "완성 제자리") + ((("%d:%d" % (pt.step.index, pt.step.parts.index(pt))),) if keys else ()))
     for st in A.steps:   # 앞 번호 묶음을 옮기는 번호(moveMade): 옮기는 동안 띄운 자리와 옮긴 뒤 자리도 바닥 아래로 가면 안 된다(풍차 12번, 사용자 지적 2026-11-08 — 이 자리는 부품 데이터에 안 적혀 위 검사가 못 봤다)
         for key, e in (st.kw.get("moveMade") or {}).items():
             si, pi = (int(x) for x in key.split(":")); pt = A.steps[si - 1].parts[pi]
@@ -190,14 +198,15 @@ def _view_low(A, k):
     """k번 화면에 보이는 모든 부품(앞 번호 부품 포함, hideMade·hideAt 으로 숨긴 것 제외 — violations._hidden_at, 자세는 stepchecks.pose_at)의 가장 낮은 점 y(올림 전) -> (가장 낮은 y 또는 None, 보이는 앞 번호 부품이 있는 번호 집합).
     옆자리(side)로 그리는 부품은 floor_check 가 따로 보니 뺀다."""
     import stepchecks, violations
+    n = len(A.steps); kk = min(k, n)   # k = n+1(완성)이면 모든 부품의 마지막 번호 자세로 잰다(EQ 완성 화면 — 사용자 지적 2026-12-06 eqcfox 몸통 -59)
     xf = xform_at(A.meta, k); low_y = None; seen = set()
-    for j in range(1, k + 1):
+    for j in range(1, kk + 1):
         for q in A.steps[j - 1].parts:
-            if not q.conn or violations._hidden_at(q, k) or (q.extra or {}).get("side"): continue
+            if not q.conn or violations._hidden_at(q, kk) or (q.extra or {}).get("side"): continue
             if j < k: seen.add(j)
             size = q.conn.get("size")
             if not size: continue
-            p, R = (np.array(v, float) for v in stepchecks.pose_at(A, q, k))
+            p, R = (np.array(v, float) for v in stepchecks.pose_at(A, q, kk))
             if xf: Mx = np.array(xf["m"], float); p = Mx @ p + np.array(xf["t"], float); R = Mx @ R
             sz = np.array(size, float) / 2
             if q.n in ("중간바퀴", "작은바퀴"): ax = R[:, 1]; half = float(sz[1] * abs(ax[1]) + max(sz[0], sz[2]) * float(np.sqrt(max(0.0, 1.0 - ax[1] ** 2))))
@@ -219,6 +228,11 @@ def floor_lift_all(A):
         if low_y is not None and low_y < 0: need = max(need, float(np.ceil(-low_y - 1e-9)))
         js = [j for j in seen if A.steps[j - 1].kw.get("slot", 1) == sl]
         amt = max(need, lifts.get(max(js), 0.0) if js else 0.0); lifts[k] = amt
+        A.meta["lift"] = {**{kk: vv for kk, vv in (A.meta.get("lift") or {}).items() if kk != str(k)}, **({str(k): amt} if amt else {})}
+        if amt: got[k] = amt
+    if getattr(A, "brand", "큐보") != "큐보" and A.steps:   # EQ 만: 완성 화면(번호 len+1)도 띄운다 — 화면(design-assembly.js)은 완성에서 def.lift[len+1] 을 읽는다
+        k = len(A.steps) + 1; low_y, _seen = _view_low(A, k)
+        amt = float(np.ceil(-low_y - 1e-9)) if low_y is not None and low_y < 0 else 0.0
         A.meta["lift"] = {**{kk: vv for kk, vv in (A.meta.get("lift") or {}).items() if kk != str(k)}, **({str(k): amt} if amt else {})}
         if amt: got[k] = amt
     return got
