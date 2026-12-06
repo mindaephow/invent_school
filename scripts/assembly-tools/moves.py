@@ -115,6 +115,9 @@ def auto_hover(A, gap=20.0, skip=("리벳",), maxadd=200.0):
                 if float(np.dot(_v(L.extra["dir"]), d)) < 0.99 or not _foot(_box(L), qb, d): continue
                 hl = L.extra.get("hover") or (hovercheck.HOVER_RECV if L.extra.get("recv") else hovercheck.HOVER)
                 need = float(hl) + _len_along(L, d) + hovercheck.MIN_GAP
+                if _hit(qb, _box(L)):   # q 가 L 을 꿰뚫는 자리(T축이 기어 구멍을 지남) — q 의 안쪽 끝이 L 이 뜬 자리의 바깥 끝을 넘도록(사용자 2026-12-06 배틀로봇 3번 T축이 기어 안을 지난 채 시작)
+                    lb = _box(L); far = float(np.sum(np.where(d > 0, lb[1], lb[0]) * d)) + float(hl)
+                    need = max(need, far - float(np.dot(_pose(q)[0], d)) + _len_along(q, d) / 2 + hovercheck.MIN_GAP)
                 if need > h: h, why = need, "먼저 끼우는 %s(%.0f) 바깥" % (L.n, float(hl))
             # 끼워질 축: 제자리 상자가 이미 앞 부품 P 와 겹치면 q 가 P 에 꿰이는 것 — 충돌 검사에서 빼고, q 앞면이 P 의 바깥 끝(d 방향)을 넘도록만 띄운다
             thr = [P for P in prior + [L for L in st.parts if L is not q and L.extra.get("seated") and L.extra.get("dir") is not None] if _hit(qb, _box(P))]   # 같은 번호에서 책이 이미 끼운(seated) 축도 끼워질 축이다 — 부시는 그 축 끝 바깥으로 띄운다(catapult 4번 바깥 부시, 31번 바퀴와 같다)
