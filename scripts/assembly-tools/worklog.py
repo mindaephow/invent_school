@@ -43,7 +43,7 @@ if __name__ == "__main__":
         show(read(log_path(a[1])), int(a[2]) if len(a) > 2 else 15)
     elif cmd == "all" and len(a) >= 2:
         kw = a[1:]
-        for p in sorted(glob.glob(os.path.join(HERE, "큐보", "조립도", "*", "*", "작업기록.jsonl"))):
+        for p in sorted([_f for _b in ("큐보", "EQ") for _f in glob.glob(os.path.join(HERE, _b, "조립도", "*", "*", "작업기록.jsonl"))]):
             rows = [r for r in read(p) if all(k in (r.get("do", "") + " " + r.get("res", "")) for k in kw)]
             if rows: print("[%s]" % os.path.basename(os.path.dirname(p))); show(rows)
     else: sys.exit(__doc__)

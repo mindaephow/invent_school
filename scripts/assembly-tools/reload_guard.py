@@ -23,7 +23,7 @@ if j.get('stop_hook_active'): sys.exit(0)
 s = load(); now = time.time()
 if not s: json.dump({'nav': now, 'shot': now}, open(ST, 'w', encoding='utf-8')); sys.exit(0)
 seen = min(s.get('nav', 0), s.get('shot', 0))
-pats = ['큐보/조립도/*/*/*.py', '큐보/조립도/*/*/*_asm.json', '큐보/조립도/*/*/*_read.json', 'check_local.js']
+pats = ['큐보/조립도/*/*/*.py', '큐보/조립도/*/*/*_asm.json', '큐보/조립도/*/*/*_read.json', 'EQ/조립도/*/*/*.py', 'EQ/조립도/*/*/*_asm.json', 'EQ/조립도/*/*/*_read.json', 'check_local.js']
 fs = [f for p in pats for f in glob.glob(os.path.join(HERE, p))] + glob.glob(os.path.join(ROOT, 'public', 'design*.js')) + [os.path.join(ROOT, 'public', 'design.html')]
 new = sorted(((os.path.getmtime(f), f) for f in fs if os.path.exists(f) and now - os.path.getmtime(f) < 6 * 3600 and os.path.getmtime(f) > seen + 1), reverse=True)
 if not new: sys.exit(0)

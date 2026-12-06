@@ -13,11 +13,12 @@ name, k = sys.argv[1], int(sys.argv[2]); NN = "%02d" % k
 #    번호마다 읽는 것은 이 두 블록이고, 단계별 할 일은 3_번호하나.md 본문이다. `python number_start.py <이름> <번호> --색인` 은 두 블록만 보여 주고 끝낸다(막혔을 때 다시 볼 때).
 def _flow():
     try:
-        rd = os.path.join(here, "큐보", "규칙")
-        for fn, mk, title in (("3_번호하나.md", "한화면", "번호 하나 — 늘 지킬 것·1~9단계 (단계별 할 일은 큐보/규칙/3_번호하나.md)"), ("4_막힐때.md", "상황색인", "상황 색인 (막히거나 책과 다르면 증상을 찾아 그 규칙만 연다 — 큐보/규칙/4_막힐때.md)")):
+        import eqlib; _kd = "EQ" if name[:3] in eqlib.EQ else "큐보"   # EQ로봇 조립도(eqlib.EQ 접두어)는 EQ/규칙 문서를 보여 준다(큐보 이름은 그대로)
+        rd = os.path.join(here, _kd, "규칙")
+        for fn, mk, title in (("3_번호하나.md", "한화면", "번호 하나 — 늘 지킬 것·1~9단계 (단계별 할 일은 " + _kd + "/규칙/3_번호하나.md)"), ("4_막힐때.md", "상황색인", "상황 색인 (막히거나 책과 다르면 증상을 찾아 그 규칙만 연다 — " + _kd + "/규칙/4_막힐때.md)")):
             t = open(os.path.join(rd, fn), encoding="utf-8").read()
             print("═══ %s ═══" % title); print(t[t.index("<!-- %s -->" % mk) + len("<!-- %s -->" % mk):t.index("<!-- /%s -->" % mk)].strip()); print()
-    except Exception as e_: print("⚠ 한화면·상황 색인을 못 읽음(큐보/규칙/3_번호하나.md·4_막힐때.md 를 직접 연다):", e_)
+    except Exception as e_: print("⚠ 한화면·상황 색인을 못 읽음(규칙 폴더의 3_번호하나.md·4_막힐때.md 를 직접 연다):", e_)
 _flow()
 if "--색인" in sys.argv: sys.exit(0)
 try:   # 옛 구멍 번호(hN_M) 자동 변환(사용자 지시 2026-11-15): 부품 DB 번호로 바뀌기 전에 만든 조립도는 스크립트가 KeyError 로 멈춘다 — 차시를 시작하면 백업하고 같은 위치의 새 번호로 바꾼다. 막지 않는다.
@@ -114,7 +115,7 @@ def _session_check():
     print("  %s .env.local(SUPABASE 키): %s" % ("✅" if keys else "❌", "있음" if keys else "없음 → 사용자에게 달라고 한다(CLAUDE.md)"))
     print("  %s DB 읽기(사용자 ✓): %s" % ("✅" if db is not None else "❌", ("읽음 — ✓ 번호 %s" % db) if db is not None else "못 읽음 → ✓ 확인은 통과시키지 않는다(키를 한 줄로 요청하고, 키 없이 되는 작업은 계속한다 — 큐보 부품결합규칙.md B6)"))
     print("  ⚠ 로그인: 스크립트가 확인할 수 없다 — 안 돼 있으면 한 줄로 알리고, 로그인이 필요 없는 작업은 계속한다(J5)")
-    print("  ⚠ 읽을 것: 맨 위 한화면 순서·상황 색인 → 큐보/조립도/<권>권/<이름>/진행기록.md → user_diffs/요청차이.md (지킬 규칙 3개를 첫 보고 한 줄에. 규칙 파일 전체는 조립도를 시작할 때 한 번)")
+    print("  ⚠ 읽을 것: 맨 위 한화면 순서·상황 색인 → 큐보(EQ 는 EQ)/조립도/<권>권/<이름>/진행기록.md → user_diffs/요청차이.md (지킬 규칙 3개를 첫 보고 한 줄에. 규칙 파일 전체는 조립도를 시작할 때 한 번)")
     return up
 _SERVER = _session_check()
 _warn()

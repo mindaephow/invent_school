@@ -53,7 +53,7 @@ def _near(a, b, d):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")   # import 만 해도(조립도가 상수를 가져다 쓸 때) 출력을 바꾸지 않도록 실행할 때만
     a = sys.argv[1:]; name = a[0] if a else "all"; only = {int(x) for x in a[1:]} or None
-    files = sorted(glob.glob(os.path.join(HERE, "큐보", "조립도", "*", "*", "*_asm.json"))) if name == "all" else [asmpath.resolve(name + "_asm.json")]
+    files = sorted([_f for _b in ("큐보", "EQ") for _f in glob.glob(os.path.join(HERE, _b, "조립도", "*", "*", "*_asm.json"))]) if name == "all" else [asmpath.resolve(name + "_asm.json")]
     tot = 0
     for f in files:
         try: steps = json.load(open(f, encoding="utf-8"))["steps"]

@@ -79,7 +79,7 @@ def main():
     name, title = a[0], a[1]
     volume = int(a[2]) if len(a) > 2 else 1
     if out_dir is None:
-        out_dir = os.path.join(asmpath.BASE, '%d권' % volume, name)
+        out_dir = os.path.join((asmpath.EQ_BASE if name.startswith(asmpath.EQ_PREFIX) else asmpath.BASE), '%d권' % volume, name)
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name):
         print("이름은 영문자로 시작하는 영문·숫자·밑줄만 쓸 수 있어요(예: airplane)."); sys.exit(1)
     if listing is None:

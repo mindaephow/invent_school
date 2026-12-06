@@ -16,8 +16,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 here = os.path.dirname(os.path.abspath(__file__))
 
 FIX = {
-    "격자": "python mkfit3d.py 로 만든다 — 판이 보이면 판 구멍 점으로, 판이 없는 번호도 모델에서 3D 가 확정된 점으로 PnP(기준: 점 6개 이상·평균 ≤2.5px·최대 ≤4.5px). 점이 거의 한 평면이면 기준을 넘어도 틀릴 수 있으니 평면 밖 점(축 끝·머리)을 섞는다(큐보/규칙/EQ_조립규칙.md 3절 3·4단계). 자리는 python eq_overlay.py <이름> <번호> 로 책 사진에 겹쳐 확인한다. 옵션 추가·손으로 만든 격자 금지.",
-    "카메라": "python mkfit3d.py 로 그 번호 카메라를 계산한다(점 6개 이상·평균 ≤2.5px·최대 ≤4.5px, 평면 밖 점 섞기 — 눈대중 금지, 큐보/규칙/EQ_조립규칙.md 3절 4단계). 자리는 python eq_overlay.py <이름> <번호> 로 확인한다. 격자가 ❌ 면 격자부터 해결한다.",
+    "격자": "python mkfit3d.py 로 만든다 — 판이 보이면 판 구멍 점으로, 판이 없는 번호도 모델에서 3D 가 확정된 점으로 PnP(기준: 점 6개 이상·평균 ≤2.5px·최대 ≤4.5px). 점이 거의 한 평면이면 기준을 넘어도 틀릴 수 있으니 평면 밖 점(축 끝·머리)을 섞는다(EQ/규칙/3_번호하나.md 3·4단계). 자리는 python eq_overlay.py <이름> <번호> 로 책 사진에 겹쳐 확인한다. 옵션 추가·손으로 만든 격자 금지.",
+    "카메라": "python mkfit3d.py 로 그 번호 카메라를 계산한다(점 6개 이상·평균 ≤2.5px·최대 ≤4.5px, 평면 밖 점 섞기 — 눈대중 금지, EQ/규칙/3_번호하나.md 4단계). 자리는 python eq_overlay.py <이름> <번호> 로 확인한다. 격자가 ❌ 면 격자부터 해결한다.",
     "증거": "화면에서 책과 나란히 비교한 뒤 python record_check.py <이름> <번호> <캡처.png> \"<비교 결과>\" 로 증거를 남긴다(내용이 바뀌었으면 다시).",
     "증명": "python eq_overlay.py <이름> <번호> 로 모델을 책 그림 위에 같은 카메라로 겹쳐 NN_3.jpg 를 만들고(점 오차 px), 부품 상자가 책 부품 위에 올라갔는지 눈으로 본 뒤 읽기 표 판단과정에 한 줄 적고 DB 에 올린다.",
     "읽기": "<이름>_read.json 의 그 번호 면·링·부품을 책에서 읽은 값으로 채운다.",
@@ -195,7 +195,7 @@ def check(name, only=None):
         if rules.get("holeline_img") and fs:   # D14 홀라인 그림 — 격자(fits)가 있으면 격자·축선 그림(1·2번, refs_rect)을 만들어 DB 에 올려야 끝난 것이다(2026-11-13 배틀로봇 13~22번이 이 그림 없이 ✅ 로 보고됨)
             _need = [i for i in (1, 2) if i not in _imgidx.get(k, set())]
             items.append(("✅", "홀라인 그림", "격자·축선 그림 1·2번 있음") if not _need else (bad, "홀라인 그림", "격자(fits)는 있는데 격자·축선 그림 %s번이 없음 — python refs_rect.py %s %d 로 만들고 DB 에 올린다(D14)" % ("·".join(map(str, _need)), name, k)))
-        if rules.get("img_db"):   # I 그림 DB — 만든 그림은 만든 자리에서 올린다(큐보 부품결합규칙.md I1). 점검이 실패하면 ✅ 로 두지 않는다.
+        if rules.get("img_db"):   # I 그림 DB — 만든 그림은 만든 자리에서 올린다(EQ/규칙/3_번호하나.md 3단계 그림 올리기). 점검이 실패하면 ✅ 로 두지 않는다.
             if _dbmiss is None: items.append(("⚠", "그림DB", "DB 그림 비교를 못 했다(dbimgcheck 실패) — python dbimgcheck.py %s 로 직접 본다" % name))
             elif k in _dbmiss: items.append((bad, "그림DB", "로컬 그림이 DB 에 없음: %s — 올리고(viewer_snippets.md 3) 화면을 새로 불러와 🖼 장수를 확인한다" % ", ".join(sorted(_dbmiss[k]))))
             else: items.append(("✅", "그림DB", "로컬 그림이 모두 DB 에 있음"))
@@ -238,7 +238,7 @@ def main():
         for s, t, why in items:
             if s != "✅":
                 print("       %s %s — %s" % (s, t, why))
-                if s == "❌": print("         → 해결: %s" % FIX.get(t.split()[0], "규칙 문서(05_조립.md)를 읽고 그 항목을 규칙대로 한다"))
+                if s == "❌": print("         → 해결: %s" % FIX.get(t.split()[0], "EQ 규칙 문서(EQ/규칙/3_번호하나.md·4_막힐때.md)를 읽고 그 항목을 규칙대로 한다"))
     print("합계: ❌ %d번 / ⚠ %d번 / ✅ %d번" % (nb, sum(1 for it in res.values() if not any(s == "❌" for s, _, _ in it) and any(s == "⚠" for s, _, _ in it)), sum(1 for it in res.values() if all(s == "✅" for s, _, _ in it))))
     try:   # 조립 보기 화면이 번호별 ⚠ 를 보이도록 _rule_status.json 에 적는다(사용자 지시 2026-11-14) — 전체 점검일 때만, 실패해도 본 작업을 막지 않는다
         if only is None:

@@ -18,7 +18,7 @@ def _new_parts(step):
     return Counter((p.get("name") or p.get("n")) for p in (step.get("parts") or []) if (p.get("name") or p.get("n")))
 
 def _all_assemblies():
-    for f in glob.glob(os.path.join(HERE, "큐보", "조립도", "*", "*", "*_asm.json")):
+    for f in [_f for _b in ("큐보", "EQ") for _f in glob.glob(os.path.join(HERE, _b, "조립도", "*", "*", "*_asm.json"))]:
         nm = os.path.basename(f)[:-len("_asm.json")]
         yield nm, f
 

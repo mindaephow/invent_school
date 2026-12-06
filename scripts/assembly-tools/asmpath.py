@@ -1,6 +1,6 @@
 # 조립도 파일 자리 (2026-11-06).
 #   조립도 하나의 파일(<이름>.py, <이름>_asm.json, <이름>_read.json, <이름>_entry.js …)은 전부
-#   큐보/조립도/<N>권/<이름>/ 폴더에 있다. 도구는 예전처럼 scripts/assembly-tools 에서 돌고 파일을 <이름>_asm.json 처럼
+#   큐보/조립도/<N>권/<이름>/ 폴더(EQ 조립도 = 이름이 eqk·eqc 로 시작 → EQ/조립도/<N>권/<이름>/)에 있다. 도구는 예전처럼 scripts/assembly-tools 에서 돌고 파일을 <이름>_asm.json 처럼
 #   이름만으로 열면, 이 모듈이 그 조립도 폴더로 이어 준다(읽기·쓰기·존재 확인·삭제·이름 바꾸기·복사·runpy).
 #   새 도구는 첫 줄에 `import asmpath` 를 넣고, 폴더 경로가 직접 필요하면 asmpath.ap(이름, "_asm.json") 을 쓴다.
 #   조립도 목록(폴더 이름)은 asmpath.names() — 예전의 glob("*.py") 를 대신한다.
@@ -8,16 +8,19 @@ import os, re, sys, io, builtins, shutil
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.join(TOOLS, "큐보", "조립도")
+EQ_BASE = os.path.join(TOOLS, "EQ", "조립도")   # EQ 조립도(이름이 eqk·eqc 로 시작 = eqlib.EQ 접두어)는 여기, 나머지는 BASE
+EQ_PREFIX = ("eqk", "eqc")
 
 
 def _scan():
     d = {}
-    if os.path.isdir(BASE):
-        for v in sorted(os.listdir(BASE)):
-            vp = os.path.join(BASE, v)
+    for base, want_eq in ((BASE, False), (EQ_BASE, True)):
+        if not os.path.isdir(base): continue
+        for v in sorted(os.listdir(base)):
+            vp = os.path.join(base, v)
             if os.path.isdir(vp):
                 for n in sorted(os.listdir(vp)):
-                    if os.path.isdir(os.path.join(vp, n)):
+                    if os.path.isdir(os.path.join(vp, n)) and n.startswith(EQ_PREFIX) == want_eq:
                         d[n] = os.path.join(vp, n)
     return d
 
@@ -170,7 +173,7 @@ if not getattr(builtins, "_asmpath_installed", False):
     # 조립도 스크립트를 직접 돌리면 작업 폴더를 도구 폴더로
     try:
         _m = os.path.abspath(sys.argv[0]) if sys.argv and sys.argv[0] else ""
-        if _m.startswith(BASE):
+        if _m.startswith(BASE) or _m.startswith(EQ_BASE):
             os.chdir(TOOLS)
     except Exception:
         pass

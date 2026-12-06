@@ -347,7 +347,7 @@ try:
     _rot = sorted({_n for _st in asm for _p in _st.get("parts", []) for _n in [_p.get("n", "")] if _n in ("축", "T축", "중간바퀴", "작은바퀴", "큰기어", "작은기어", "서보혼", "스프라켓")})
     _aid = re.search(r'id: "((?:cubo|eq[a-z]+)-[^"]+)"', open(name + "_entry.js", encoding="utf-8").read())
     if _rot and _aid and not _jqq.get("ivs_assembly_joints", "assembly_id=eq.%s&select=joint_id&limit=1" % _aid.group(1)):
-        print("[경고] 도는 부품(%s)이 있는데 관절이 0개 — 번호를 만들 때 바로 관절·움직이는 묶음을 등록한다(큐보/규칙/05_조립.md, CLAUDE.md '회전하는 곳은 항상 관절')" % ", ".join(_rot))
+        print("[경고] 도는 부품(%s)이 있는데 관절이 0개 — 번호를 만들 때 바로 관절·움직이는 묶음을 등록한다(EQ/규칙/3_번호하나.md 7단계, CLAUDE.md '회전하는 곳은 항상 관절')" % ", ".join(_rot))
 except Exception as _e_:
     print("관절 점검을 실행하지 못함:", str(_e_)[:100])
 # 화면 "부품정리·창고정리" 표시(관리자 지시 2026-11-02): 평소 미완, 1차(모든 번호 기록)가 끝났을 때만 완료. 손으로 완료로 적지 않는다. parts_sum 을 켠 조립도만 표시한다.
@@ -369,7 +369,7 @@ try:
                 if _mm: _tot[_mm.group(1).strip()] += int(_mm.group(2))
         _parts_ok = bool(_all_used and all(_tot.get(_n, 0) == _c for _n, _c in _lst.items() if _n != "리모컨") and all(_n in _lst for _n in _tot))   # 1차 완료 = 모든 번호에 ▣ 사용 부품이 있고 합계 = LIST (큐보 부품결합규칙.md A2a)
         if not _parts_ok: print("   부품정리: 미완 — ▣ 사용 부품이 없는 번호가 있거나 합계가 LIST 와 다름")
-        _slots_ok = any(v is not None for v in _slots) and not _bad_slot   # 1차 완료 = 모든 번호에 slot, 창고가 바뀌는 번호마다 history (큐보 부품결합규칙.md A3a)
+        _slots_ok = any(v is not None for v in _slots) and not _bad_slot   # 1차 완료 = 모든 번호에 slot, 창고가 바뀌는 번호마다 history (EQ/규칙/2_조립도시작.md 04)
         if not _slots_ok: print("   창고정리: 미완 — slot 이 없는 번호나 history 가 없는 번호가 있음")
         _es = _es.replace("      steps: [", "      prepDone: %s,\n      steps: [" % json.dumps({"parts": bool(_parts_ok), "slots": bool(_slots_ok)}), 1)
         print("부품정리 %s · 창고정리 %s (화면 표시)" % ("완료" if _parts_ok else "미완", "완료" if _slots_ok else "미완"))

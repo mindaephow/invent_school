@@ -52,7 +52,7 @@ def finish(A, name, used, cams, fit=(), eye=()):
         A.steps[i - 1].note = pp[0] + "\n▣ 사용 부품: " + u + tail
     cur = None
     for k, s in enumerate(A.steps, 1):
-        cur = cams.get(k, cur); s.cam = (cur[0], cur[1], False, cur[2] if len(cur) > 2 else None, None, None); s.camSrc = "fit" if k in fit else ("eye" if k in eye else "guess")   # 계산 안 한 번호는 짐작으로 남긴다(EQ_조립규칙.md 3절 — 눈대중 금지)
+        cur = cams.get(k, cur); s.cam = (cur[0], cur[1], False, cur[2] if len(cur) > 2 else None, None, None); s.camSrc = "fit" if k in fit else ("eye" if k in eye else "guess")   # 계산 안 한 번호는 짐작으로 남긴다(EQ/규칙/3_번호하나.md 4단계 — 눈대중 금지)
     follow_pose_marks(A)
     import stepchecks; stepchecks.apply(A, name)
     A.save_links(); A.check_fixes()

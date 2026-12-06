@@ -465,6 +465,53 @@ def stacked_loose(A):
                     out.append((k, ["%d:%d" % (k, i)], "%s 홈 결합인데 판 면 쪽(dir %s)에서 들어와 %s 를 뚫음 — 두 판이 만나는 선 방향(홈이 열린 쪽)에서 밀어 넣는다(E5)" % (q.n, list(q.extra["dir"]), H.n)))
     return out
 
+def peg_touch(A, near=0.25):
+    """EQ 돌기끼리 맞댐(사용자 2026-12-06 eqcfencing 1번): loose 이거나 결합 짝(_on)이 없는 두 부품의 돌기가 같은 축에서 마주 보고(방향 반대)
+    닿았거나 겹쳤는데(틈 ≤ 돌기 길이×near — 길이는 부품 DB) 한쪽이라도 받는 구멍(같은 축·같은 구간)에 못 들어가 있으면 위반(2026-12-06 eqcfencing 은 위 돌기만 소켓에 들어가고 아래 돌기는 맞은편 몸통에 박힘).
+    반환 [(번호, [키], 설명)]. 큐보는 보지 않는다."""
+    out = []
+    if getattr(A, "brand", "큐보") == "큐보": return out
+    def pose(pt):
+        return np.asarray(pt.p, float), np.asarray(pt.R, float)   # 두 부품을 같은 시각(최종 자세)으로 잰다
+    def feats(pt, kind):
+        p_, R_ = pose(pt); return [(c, p_ + R_ @ np.array(c["pos"], float), R_ @ np.array(c["dir"], float)) for c in pt.conn.get(kind, [])]
+    def seated(pg, allp, me):   # 이 돌기가 어느 부품의 구멍(같은 축, 구간이 절반 넘게 겹침)에 들어가 있나
+        c, pos, d = pg; L = c.get("len", 0)
+        for o in allp:
+            if o is me: continue
+            for hc, hp, hd in feats(o, "holes"):
+                if abs(float(np.dot(hd, d))) < 0.95: continue
+                w = hp - pos
+                if float(np.linalg.norm(w - float(np.dot(w, d)) * d)) > max(hc.get("r", 2), c.get("r", 2)): continue
+                a = float(np.dot(w, d)); hl = hc.get("len", 0)
+                if min(L / 2, a + hl / 2) - max(-L / 2, a - hl / 2) >= L / 2: return True
+        return False
+    seen = set(); allp = []
+    for k, st in enumerate(A.steps, 1):
+        allp += st.parts
+        for i, q in enumerate(st.parts):
+            if re.search(r"볼트|나사|축|핀|리벳", q.n) or not (q.extra.get("loose") or getattr(q, "_on", None) is None): continue   # 볼트·축의 돌기는 몸통 구멍을 지나는 것이라 뺀다
+            for j, o in enumerate(allp):
+                if re.search(r"볼트|나사|축|핀|리벳", o.n): continue
+                if o is q or not (o.extra.get("loose") or getattr(o, "_on", None) is None) or (id(q), id(o)) in seen or (id(o), id(q)) in seen: continue
+                for ca, pa, da in feats(q, "pegs"):
+                    for cb, pb, db in feats(o, "pegs"):
+                        if float(np.dot(da, db)) > -0.95: continue
+                        w = pb - pa; t = float(np.dot(w, da))
+                        if float(np.linalg.norm(w - t * da)) > min(ca.get("r", 2), cb.get("r", 2)): continue
+                        la, lb = ca.get("len", 0), cb.get("len", 0)
+                        gap = abs(t) - (la + lb) / 2   # 두 돌기 구간 사이 틈(음수 = 겹침)
+                        if gap > min(la, lb) * near: continue
+                        if seated((ca, pa, da), allp, q) and seated((cb, pb, db), allp, o): continue
+                        seen.add((id(q), id(o)))
+                        ko = next(((kk, ii) for kk, s_ in enumerate(A.steps, 1) for ii, x in enumerate(s_.parts) if x is o), None)
+                        keys = ["%d:%d" % (k, i)] + (["%d:%d" % ko[::1]] if ko else [])
+                        out.append((k, keys, "%s ↔ %s 돌기끼리 마주 닿음(틈 %.1f) — 받는 구멍 없이 맞대 결합 불가" % (q.n, o.n, gap)))
+                        break
+                    else: continue
+                    break
+    return out
+
 def collect(name):
     import asmlib, guidecheck
     A = _load(name); out = {}
@@ -649,6 +696,10 @@ def collect(name):
         for k, keys, msg in stacked_loose(A): add(k, "stacked", keys, msg)
     except Exception as e_:
         print("violations: 얹기 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    try:   # 돌기끼리 맞댐(사용자 지시 2026-12-06): EQ 에서 받는 구멍 없이 돌기와 돌기가 마주 닿은 부품을 올린다
+        for k, keys, msg in peg_touch(A): add(k, "pegtouch", keys, msg)
+    except Exception as e_:
+        print("violations: 돌기 맞댐 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 분리(사용자 지시 2026-11-10): 결합된 부품이 합치기 이동에서 따로 남거나 떨어지면 ⛓ 로 올린다
         for k, keys, msg in split_bad(A) + move_hover_bad(A) + group_broken(A): add(k, "split", keys, msg)
     except Exception as e_:

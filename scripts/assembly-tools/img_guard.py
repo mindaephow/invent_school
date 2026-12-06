@@ -17,7 +17,7 @@ def main():
     except Exception:
         pass
     problems = []; notes = []
-    for rp in sorted(glob.glob(os.path.join(HERE, "큐보", "조립도", "*", "*", "*_rules.json"))):
+    for rp in sorted([_f for _b in ("큐보", "EQ") for _f in glob.glob(os.path.join(HERE, _b, "조립도", "*", "*", "*_rules.json"))]):
         try: rules = json.load(open(rp, encoding="utf-8"))
         except Exception: continue
         if not rules.get("img_db"): continue

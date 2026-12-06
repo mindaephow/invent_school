@@ -29,7 +29,9 @@ for (const [name, color, kind, make] of EQ_FRAMES) {
     shapes: [{ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: EQ_COLORS[color], fileName: `EQ_${name}.stl`, brightness: 100, fileDataUrl: 'data:application/octet-stream;base64,' + stl.toString('base64') }] }
   const connectors = { note: `EQ ${kind}. 구멍 간격 ${S.pitch}mm(교재 사진 추정). 긴 홈은 연결점에 넣지 않음.`, pegs: [], holes, size, confidence: 'estimated' }
   const data = { ...r.data, color, size: `${size[0]}×${size[2]}×${size[1]}mm (EQ로봇 ${kind}·간격 ${S.pitch}, 교재 사진 추정)`, spec, connectors, primary_image: 'front' }
-  delete data.thumbnail3d; delete data.thumbKey
+  // 모양(STL)이 그대로면 썸네일도 그대로 맞다(구멍 번호만 바뀐 경우) — 모양이 바뀐 때만 비운다
+  const same = r.data.spec?.shapes?.[0]?.fileDataUrl === spec.shapes[0].fileDataUrl
+  if (!same) { delete data.thumbnail3d; delete data.thumbKey } else console.log('  모양 그대로 → 썸네일 유지')
   fs.writeFileSync(`scripts/DB백업/EQ_${name.replace(/[°]/g, '')}_${Date.now()}.json`, JSON.stringify(r))
   const res = await fetch(`${url}?id=eq.${r.id}`, { method: 'PATCH', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ data }) })
   console.log('  → 등록', res.status, r.id)

@@ -12,7 +12,7 @@ except Exception: pass
 out = []
 # 사용자 지시 2026-11-08: 상시검사는 지금 작업 중인 차시(조립도) 하나에서만 돈다 = 조립도 파일이 가장 최근에 바뀐 것. 다음 차시로 넘어가 그 조립도를 고치면 그쪽으로 옮겨 간다.
 cands = []
-for py in glob.glob(os.path.join(HERE, '큐보', '조립도', '*', '*', '*.py')):
+for py in [_f for _b in ("큐보", "EQ") for _f in glob.glob(os.path.join(HERE, _b, "조립도", '*', '*', '*.py'))]:
     name = os.path.basename(py)[:-3]
     if name != os.path.basename(os.path.dirname(py)): continue
     fs = [f for f in (py, py[:-3] + '_read.json') if os.path.exists(f)]

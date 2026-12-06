@@ -8,11 +8,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 
 def probe(name, out, script=None):
     if script is None:
-        hits = glob.glob(os.path.join(HERE, "큐보", "조립도", "*", name, name + ".py"))
+        hits = [_f for _b in ("큐보", "EQ") for _f in glob.glob(os.path.join(HERE, _b, "조립도", "*", name, name + ".py"))]
         if not hits: sys.exit("조립 스크립트를 못 찾음: %s" % name)
         script = hits[0]
     script = os.path.abspath(script); folder = os.path.dirname(script)
-    real = glob.glob(os.path.join(HERE, "큐보", "조립도", "*", name))
+    real = [_f for _b in ("큐보", "EQ") for _f in glob.glob(os.path.join(HERE, _b, "조립도", "*", name))]
     os.chdir(real[0] if real else folder)
     sys.path.insert(0, HERE); sys.path.insert(0, os.getcwd())
     import asmlib, stepchecks
