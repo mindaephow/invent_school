@@ -1,5 +1,5 @@
 # 감독 모드 도구(2026-11-18) — Sonnet 작업자(cubo-worker)에게 줄 지시문을 만들고, 번호마다 감독 결과를 기록하고, 좋아지는지 추세를 본다. 규칙은 큐보/규칙/감독.md.
-#   python supervise.py brief <이름> <번호> [--포트 3180] [--아이디 minsiljang0] [--메모 "…"]   작업자 지시문(감독이 Agent 호출에 그대로 넣는다)
+#   python supervise.py brief <이름> <번호> [--포트 N] [--아이디 계정] [--메모 "…"]   (생략하면 pcenv 가 이 PC 의 포트·계정·저장소를 찾는다)   작업자 지시문(감독이 Agent 호출에 그대로 넣는다)
 #   python supervise.py add <이름> <번호> --판정 맞음|다름|못함 [--분 24] [--호출 90] [--저장 3] [--막힘 9] [--고침 "…"] [--메모 "…"]
 #   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"]   감독 판정 = 증거(record_check --감독)
 #   python supervise.py show [<이름>]                                         번호별 기록과 추세(최근 5번호 vs 그 전)
@@ -21,12 +21,13 @@ def brief(name, n, a):
     up = 0
     try: up = json.load(open(os.path.join(HERE, "refs", name, "_worked_upto.json"), encoding="utf-8")).get("upto", 0)
     except Exception: pass
-    port = opt(a, "--포트", "3180"); uid = opt(a, "--아이디", "minsiljang0"); memo = opt(a, "--메모", "")
+    import pcenv   # PC 마다 다른 값은 그때그때 찾는다(여러 PC 동시 작업, 사용자 2026-12-06)
+    port = opt(a, "--포트", None) or pcenv.dev_port() or "(서버 없음 — 감독이 먼저 켠다)"; uid = opt(a, "--아이디", None) or pcenv.my_id() or "(계정 미지정 — session_start --아이디)"; memo = opt(a, "--메모", "")
     try: prog = os.path.relpath(os.path.join(os.path.dirname(asmpath.resolve(name + ".py")), "진행기록.md"), HERE)
     except Exception: prog = "큐보/조립도/<권>권/%s/진행기록.md" % name
     lines = [
         "감독 지시: **%s %s번** 하나를 `3_번호하나.md` 대로 1~9단계 끝까지 만들고 멈춘 뒤 보고한다(cubo-worker 정의대로)." % (name, n),
-        "- 저장소 C:\\Users\\user\\Downloads\\invent_school, 명령은 scripts/assembly-tools 에서. 인수인계 아이디: %s" % uid,
+        "- 저장소 %s, 명령은 scripts/assembly-tools 에서. 인수인계 아이디: %s" % (pcenv.repo_root(), uid),
         "- 이 조립도는 %s — `handoff.py --시작` 은 돌리지 않는다(이미 진행 중이면 ✓·📷·❄ 가 지워진다). `set_active.py %s` 는 감독이 돌렸다. finish_guard 는 감독이 관리한다." % ("이미 진행 중(작업 범위 %d번까지)" % up if up else "처음 시작이다 — 그래도 `--시작` 은 감독이 돌린다", name),
         "- 화면: 사용자가 로그인한 브라우저 패널 탭 **http://localhost:%s** 만 쓴다(다른 포트로 옮기지 않는다)." % port,
         "- `number_start.py %s %s` 가 앞 번호 증거 때문에만 막히면 `--연속`." % (name, n),

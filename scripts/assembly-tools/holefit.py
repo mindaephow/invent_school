@@ -5,12 +5,13 @@
 #     어두운판 을 끝에 쓰면 검은 프레임용: 구멍 안쪽 밝은 조각(뒤가 비쳐 보이는 부분)을 찾는다. 기본은 밝은 판 위의 어두운 구멍.
 #   하는 일: 모서리로 호모그래피를 만들어 각 구멍 자리(칸 가운데)를 예측 → 그 근처의 실제 구멍 블롭에 붙임 → 붙은 점으로 호모그래피를 다시 맞춤(반복).
 #   통과 기준(하나라도 어기면 fits 를 쓰지 않는다): 붙은 구멍 ≥ 격자 칸수의 40%, 평균 오차 ≤ 2.0px, 최대 오차 ≤ 4.5px.
+#   퇴화 검사(avoider 25·29번): 오차가 작아도 맞춘 격자의 줄·칸 간격이 기대 간격의 60% 미만으로 무너졌거나, 다른 칸의 점이 기대 간격의 절반 안으로 모였거나, 판 윤곽(모서리) 밖으로 반 칸 이상 넘치면(한 칸 밀림) 통과가 아니다 — 이유를 출력하고 fits 를 쓰지 않는다(모서리를 판 바깥 윤곽으로 다시 읽는다).
 #   출력: refs/<이름>/fits/NN_<라벨>.json(찾은 점 + est=찾지 못해 격자로 채운 점), refs/<이름>/hf/NN_<라벨>.png(찾은 구멍 ●·격자 ✚·번호 겹친 확인 그림 — **반드시 눈으로 본다**).
 import asmpath  # 조립도 파일 자리(큐보/조립도/<권>/<이름>/) 연결
 import sys, os, json
 import numpy as np, cv2
 sys.stdout.reconfigure(encoding="utf-8")
-if len(sys.argv) < 14: print("".join(l[2:] if l.startswith("# ") else l[1:] for l in open(__file__, encoding="utf-8").read().splitlines(True)[:12] if l.startswith("#")), end=""); sys.exit(1)   # 인자 없이 부르면 머리말(사용법)을 보여 준다
+if len(sys.argv) < 14: print("".join(l[2:] if l.startswith("# ") else l[1:] for l in open(__file__, encoding="utf-8").read().splitlines(True)[:13] if l.startswith("#")), end=""); sys.exit(1)   # 인자 없이 부르면 머리말(사용법)을 보여 준다
 name, step, label, cols, rows = sys.argv[1], int(sys.argv[2]), sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
 C = np.array([float(v) for v in sys.argv[6:14]], np.float32).reshape(4, 2)
 dark_plate = len(sys.argv) > 14 and sys.argv[14] == "어두운판"
@@ -22,6 +23,26 @@ def node(H, c, r): return cv2.perspectiveTransform(np.array([[[c - 0.5, r - 0.5]
 def nodes(H): return {(c, r): node(H, c, r) for c in range(1, cols + 1) for r in range(1, rows + 1)}
 pred0 = nodes(H0)
 pitch = float(np.mean([np.hypot(*(pred0[(c + 1, r)] - pred0[(c, r)])) for c in range(1, cols) for r in range(1, rows + 1)]))
+def _mean_d(f, rng_a, rng_b): return float(np.mean([np.hypot(*f(a, b)) for a in rng_a for b in rng_b])) if len(rng_a) and len(rng_b) else None
+pitch_c = _mean_d(lambda c, r: pred0[(c + 1, r)] - pred0[(c, r)], range(1, cols), range(1, rows + 1))   # 칸 방향(+X) 기대 간격
+pitch_r = _mean_d(lambda c, r: pred0[(c, r + 1)] - pred0[(c, r)], range(1, cols + 1), range(1, rows))   # 줄 방향(+Z) 기대 간격
+DEG_RATIO = 0.6   # 맞춘 간격이 기대의 이 비율 미만이면 퇴화
+def degenerate(H, pred, P, sel):
+    """맞춘 격자가 퇴화·한 칸 밀림이면 이유 문자열 목록, 아니면 []."""
+    why = []
+    fc = _mean_d(lambda c, r: pred[(c + 1, r)] - pred[(c, r)], range(1, cols), range(1, rows + 1)); fr = _mean_d(lambda c, r: pred[(c, r + 1)] - pred[(c, r)], range(1, cols + 1), range(1, rows))
+    if fc is not None and fc < DEG_RATIO * pitch_c: why.append("칸 간격 퇴화(%.1fpx < 기대 %.1fpx 의 %d%%)" % (fc, pitch_c, DEG_RATIO * 100))
+    if fr is not None and fr < DEG_RATIO * pitch_r: why.append("줄 간격 퇴화(%.1fpx < 기대 %.1fpx 의 %d%%)" % (fr, pitch_r, DEG_RATIO * 100))
+    exp_min = min(v for v in (pitch_c, pitch_r) if v is not None)
+    pts_all = np.array(list(pred.values()) + [P[k] for k in sel.values()]); owner = list(pred.keys()) + list(sel.keys())
+    dm = np.hypot(*(pts_all[:, None, :] - pts_all[None, :, :]).transpose(2, 0, 1)); np.fill_diagonal(dm, 1e9)
+    for i in range(len(owner)):   # 같은 칸(예측점↔그 칸에 붙은 점)끼리는 가까워야 정상 — 다른 칸끼리만 본다
+        for j in np.nonzero(dm[i] < 0.5 * exp_min)[0]:
+            if owner[i] != owner[j]: why.append("서로 다른 칸 %s·%s 의 점이 %.1fpx 안으로 모임(기대 간격 %.1fpx)" % (owner[i], owner[j], dm[i][j], exp_min)); break
+        if len(why) and why[-1].startswith("서로"): break
+    over = max(-cv2.pointPolygonTest(C.astype(np.float32).reshape(-1, 1, 2), (float(q[0]), float(q[1])), True) for q in (cv2.perspectiveTransform(np.array([[[a, b]]], np.float32), H)[0][0] for a, b in ((0, 0), (cols, 0), (cols, rows), (0, rows))))
+    if over >= 0.5 * pitch: why.append("판 윤곽 밖으로 %.1f칸 넘침(한 칸 밀린 격자 의심 — 모서리를 판 바깥 윤곽으로 다시 읽는다)" % (over / pitch))
+    return why
 x0, y0 = int(max(0, C[:, 0].min() - 10)), int(max(0, C[:, 1].min() - 10)); x1, y1 = int(min(im.shape[1], C[:, 0].max() + 10)), int(min(im.shape[0], C[:, 1].max() + 10))
 sub = g[y0:y1, x0:x1]
 # 검출 방식 순서(2026-10-13 추가): 사용자가 준 방식(기본/어두운판)을 먼저 하고, 기준 미달이면 어두운 구멍(DoG) 방식을 이어서 시도한다.
@@ -71,8 +92,10 @@ def evaluate(mode):
     err = [float(np.hypot(*(P[k] - pred[cr]))) for cr, k in sel.items()]
     mean_e, max_e = (float(np.mean(err)), float(np.max(err))) if err else (99.0, 99.0)
     ok = len(sel) >= 0.4 * cols * rows and mean_e <= 2.0 and max_e <= 4.5
-    print("  [%s] 구멍 후보 %d개 → 격자 %d×%d 중 %d개 배정(%.0f%%) | 오차 평균 %.2fpx 최대 %.2fpx | %s" % (mode, len(P), cols, rows, len(sel), 100 * len(sel) / (cols * rows), mean_e, max_e, "통과" if ok else "기준 미달"))
-    return dict(mode=mode, P=P, H=H, sel=sel, pred=pred, mean_e=mean_e, max_e=max_e, ok=ok)
+    why = degenerate(H, pred, P, sel) if sel else []
+    if why: ok = False
+    print("  [%s] 구멍 후보 %d개 → 격자 %d×%d 중 %d개 배정(%.0f%%) | 오차 평균 %.2fpx 최대 %.2fpx | %s" % (mode, len(P), cols, rows, len(sel), 100 * len(sel) / (cols * rows), mean_e, max_e, ("퇴화: " + "; ".join(why)) if why else ("통과" if ok else "기준 미달")))
+    return dict(mode=mode, P=P, H=H, sel=sel, pred=pred, mean_e=mean_e, max_e=max_e, ok=ok, why=why)
 _first = "어두운판" if dark_plate else "기본"
 _tried = []
 for _mode in (_first, "DoG"):
@@ -80,7 +103,7 @@ for _mode in (_first, "DoG"):
     if _r: _tried.append(_r)
     if _r and _r["ok"]: break
 if not _tried: sys.exit("❌ 구멍 후보가 너무 적다 — 모서리·밝기 기준(어두운판)을 확인한다")
-_best = next((t for t in _tried if t["ok"]), max(_tried, key=lambda t: len(t["sel"])))
+_best = next((t for t in _tried if t["ok"]), max(_tried, key=lambda t: (not t["why"], len(t["sel"]))))
 P, H, sel, pred, mean_e, max_e, used_mode = _best["P"], _best["H"], _best["sel"], _best["pred"], _best["mean_e"], _best["max_e"], _best["mode"]
 print("→ 사용한 방식: %s | 구멍 간격 약 %.1fpx" % (used_mode, pitch))
 _cn = [cv2.perspectiveTransform(np.array([[[a, b]]], np.float32), H)[0][0] for a, b in ((0, 0), (cols, 0), (cols, rows), (0, rows))]   # 찾은 구멍들로 다시 맞춘 격자의 모서리 — 눈대중 모서리가 어긋나 기준 미달이면 이 값으로 다시 돌린다(2026-10-23 트레일러)
@@ -95,8 +118,10 @@ for (c, r), pos in pred.items():
 cv2.polylines(ov, [C.astype(np.int32).reshape(-1, 1, 2)], True, (0, 255, 255), 1)
 crop = ov[max(0, y0 - 10):y1 + 10, max(0, x0 - 10):x1 + 10]
 cv2.imwrite(D + "hf/%02d_%s.png" % (step, label), cv2.resize(crop, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC))
-ok = len(sel) >= 0.4 * cols * rows and mean_e <= 2.0 and max_e <= 4.5
+ok = _best["ok"]   # evaluate 가 통과 기준(구멍 비율·오차)과 퇴화 검사를 함께 본 결과
 if not ok:
+    if _best["why"]: print("❌ 퇴화 격자 — 오차는 작아도 격자 모양이 틀렸다: " + "; ".join(_best["why"]))
+    if cols * rows < 6: print("  (격자가 %d칸뿐이라 구멍 6개 이상 붙여야 하는 이 도구로는 검증할 수 없다 — C3 사다리의 다음 단계로 간다)" % (cols * rows))
     sys.exit("❌ 통과 못 함(기준: 구멍 ≥40%%, 평균 ≤2.0px, 최대 ≤4.5px) — fits 를 쓰지 않는다. 확인 그림 %s 를 보고 모서리를 고쳐 다시 한다." % (D + "hf/%02d_%s.png" % (step, label)))
 pts = [[c, r, round(float(P[sel[(c, r)]][0]), 2), round(float(P[sel[(c, r)]][1]), 2)] if (c, r) in sel else [c, r, round(float(pred[(c, r)][0]), 2), round(float(pred[(c, r)][1]), 2)] for c in range(1, cols + 1) for r in range(1, rows + 1)]
 est = [[c, r] for c in range(1, cols + 1) for r in range(1, rows + 1) if (c, r) not in sel]

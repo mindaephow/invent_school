@@ -268,7 +268,8 @@ except Exception: pass   # 이미 저장한 번호(<= last_built)를 고치는 �
 _nogrid = []; _art_miss = {}
 try:
     import rulecheck as _rcg
-    for _k, _its in _rcg.check(name)[0].items():
+    _RC_ONCE = _rcg.check(name)   # 같은 검사를 아래 '규칙 점검' 에서 다시 쓴다(한 번만 돈다)
+    for _k, _its in _RC_ONCE[0].items():
         if _k > (_UP0 - 1 if os.path.exists(os.path.join("refs", name, "_worked_upto.json")) else _UP0): continue   # _UP0 는 '지금 번호 +1(미리 보기)'이라 산출물 게이트는 지금 번호까지만 — 안 그러면 11번을 저장하려는데 12번 격자·카메라가 없다고 막힌다(2026-11-15)
         _m = [t_ for s_, t_, w_ in _its if s_ == "❌" and _rcg.is_artifact(t_)]
         if _m: _art_miss[_k] = _m
@@ -344,7 +345,7 @@ if os.path.exists(_ckf):
 # 규칙 점검(rulecheck.py): 번호마다 격자 출처·카메라 오차·증거·읽기 표를 판정해 요약을 보여 준다. 저장은 막지 않고(경고) 다음 번호 시작은 number_start 가 막는다.
 try:
     import rulecheck as _rc
-    _res, _strict = _rc.check(name)
+    _res, _strict = _RC_ONCE if "_RC_ONCE" in globals() else _rc.check(name)
     _badn = [k_ for k_, it_ in _res.items() if any(s_ == "❌" for s_, _, _ in it_)]
     print("규칙 점검(rulecheck): ❌ %d번 %s — 자세한 해결 방법: python rulecheck.py %s" % (len(_badn), _badn[:20], name) if _badn else "규칙 점검(rulecheck): ❌ 없음")
 except Exception as _e_:

@@ -38,7 +38,7 @@ from asmlib import *
 import moves as mv
 import hovercheck
 
-A = Asm("cubo-2-avoider", "어보이더", "교재 50~55쪽 · 어보이더 (1~30단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+A = Asm("cubo-2-avoider", "어보이더", "교재 50~55쪽 · 어보이더 (1~30단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.45, "phi": 1.05},
         listNote="만드는 중 — 단계가 끝나기 전까지 LIST 개수는 안 맞는 것이 정상", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("avoider_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
@@ -502,9 +502,100 @@ assert np.linalg.norm((P15_24.hole("h5")["pos"] - RV24[1].peg("p2")["pos"])[[0, 
 EY24 = [s24.attach("눈블록", rot_x(180), {"p1": (P59_23, "홀면 +y 열%d·줄2" % _c)}, joinOrder=1) for _c in (3, 7)]
 for _q in EY24: _q.extra["hover"] = mv.plate_hover()   # 도구 값(손 숫자 없음)
 A.steps[23].cam = (-0.63, 0.54, False, None, None, None); A.steps[23].camSrc = "fit"   # 24_P mkfit3d(59 모서리 구멍 4·눈블록 윗면 2·15프레임 리벳 머리 2·왼벽 바깥 리벳 4, 다 꽂은 책 모습, refs/avoider/24_spec3d.json): 평균 1.59·최대 2.99px, roll 0.0°
+# ── 25 ── 교재 54쪽 25: 24번까지 만든 머리를 눈이 앞을 보게 세우고(눈 판 = 앞), 윗면(블록 옆돌기 3개씩이 위로 향함)에 검은 29프레임(2×9)·39프레임(3×9)을 위에서 끼운다.
+#   책: 초록 링 4개(판 양 끝 칸1·칸9 의 먼 줄 구멍 2 + 판마다 하나), 화살표 4개(판 구멍 → 위 블록 옆돌기). 뒤 판 = 29프레임(2줄) → 위 블록 뒤쪽 돌기, 앞 판 = 39프레임(3줄) → 앞쪽 돌기. 가운데 돌기는 링 없음.
+#   세우기 = xform at 25: 스크립트 +Y(눈 판 = 위 59) → 화면 앞 +Z, 스크립트 −Z(15프레임 반대 = 줄1 쪽) → 화면 위. 줄 1 = 화면 뒤. 새 판은 세우기 전(스크립트) 좌표에서 블록 옆돌기(−Z 쪽) 로 받는다.
+#   두 판은 서로 맞닿는다(뒤 판 줄1·2 = 뒤·가운데 돌기 높이, 앞 판 줄1~3 = 앞 돌기부터 앞으로 한 줄 반 넘침).
+s25 = SKEL[24]; s25.kw.pop("noPart", None)
+s25.note = ("[교재 25] 머리를 앞으로 세워요. 위에 솟은 3단블록 옆돌기에 검은 29프레임(뒤)과 39프레임(앞)을 한 장씩 위에서 끼워요. 판의 양 끝 칸의 가장 먼 줄 구멍이에요."
+            + s25.note[s25.note.index("\n▣"):])
+M25 = rot_x(90)   # 화면 = M25 · 스크립트 (눈 판 +Y → 앞 +Z, 줄1 쪽 −Z → 위 +Y)
+_hp25 = [_q for _j in range(21, 25) for _q in A.steps[_j - 1].parts if (_q.conn or {}).get("size")]
+_ex25 = np.array([[float((M25 @ np.array(_q.p, float))[_k]) + _s * float((np.abs(M25 @ np.array(_q.R, float)) @ (np.array(_q.conn["size"], float) / 2))[_k]) for _q in _hp25 for _s in (-1, 1)] for _k in range(3)])
+A.meta["xform"] = A.meta["xform"] + [{"at": 25, "m": M25.tolist(), "t": rnd((-(_ex25[0].min() + _ex25[0].max()) / 2, -_ex25[1].min(), -(_ex25[2].min() + _ex25[2].max()) / 2))}]   # t = 좌우·앞뒤 가운데를 원점에, 맨 아래를 바닥에(계산값)
+_pg25 = {}   # (블록 x 부호, 옆돌기 y 순서) → (블록, 돌기 id): −Z 쪽(화면 위)을 향한 옆돌기
+for _b in B21:
+    _lst = sorted(((float(_b.peg(_g)["pos"][1]), _g) for _g in ("p3", "p4", "p5", "p6", "p7", "p8") if float(_b.peg(_g)["dir"][2]) < -0.98 and float(_b.p[2]) < 0), key=lambda _t: _t[0])
+    if _lst: _pg25[1 if float(_b.p[0]) > 0 else 0] = [(_b, _g) for _y, _g in _lst]   # 0 = 왼쪽(−X), 1 = 오른쪽(+X); 목록 = 뒤(y 작음) → 앞
+assert sorted(_pg25) == [0, 1] and all(len(_v) == 3 for _v in _pg25.values()), _pg25
+_LK25B = {"h1": _pg25[0][0], "h17": _pg25[1][0]}    # 29프레임: 칸1·칸9 의 줄1(먼 줄) ← 뒤쪽 돌기
+_LK25F = {"h1": _pg25[0][2], "h25": _pg25[1][2]}    # 39프레임: 칸1·칸9 의 줄1(먼 줄) ← 앞쪽 돌기
+P29_25 = s25.recv("29프레임", M25.T, _LK25B, hostPose=True, joinOrder=1)
+P39_25 = s25.recv("39프레임", M25.T, _LK25F, hostPose=True, joinOrder=1)
+for _pl, _lk in ((P29_25, _LK25B), (P39_25, _LK25F)):
+    _pl.extra["hover"] = mv.plate_hover() + (hovercheck.HOVER if _pl is P29_25 else 0.0)   # 도구 값(손 숫자 없음) — 책은 뒤 판이 앞 판보다 한 층 더 높이 떠 있다(11번과 같은 방식)
+    for _h, (_b, _pg) in _lk.items():
+        _d = _pl.hole(_h)["pos"] - _b.peg(_pg)["pos"]; _a = _b.peg(_pg)["dir"]
+        assert np.linalg.norm(_d - _a * float(_d @ _a)) < 0.6 and float((M25 @ _a)[1]) > 0.98, (_pl.n, _h, _b.n, _pl.hole(_h)["pos"], _b.peg(_pg)["pos"])
+A.steps[24].cam = (-0.52, 0.84, False, None, None, None); A.steps[24].camSrc = "fit"   # 25_P mkfit3d(앞 블록 옆돌기 링 2·뒤 오른쪽 링 1·눈 원판 2·15프레임 리벳 1·왼벽 바깥 리벳 3, refs/avoider/25_spec3d.json): 평균 1.90·최대 4.33px, roll 2.1°
+# ── 26 ── 교재 54쪽 26(번호표 '20 + 25'): 창고 2의 25번 머리를 창고 1의 20번 몸 맨 위 검은 39프레임 위로 옮겨, 머리 아래쪽 블록 옆돌기 4개를 39 구멍 4개에 끼운다. 새 부품 없음(합치는 번호).
+#   책: 39 위 초록 링 4개(양 끝 칸1·칸9 × 줄1·줄3 = h1·h3·h25·h27), 화살표 4개(머리 아래 → 링). 25번 두 판(29·39)은 이미 꽂힌 모습.
+#   머리 아래쪽 = 25번 세우기에서 아래(−Y 화면)를 보는 옆돌기 = 스크립트 +Z 쪽 블록 둘(왼·오른 벽)의 옆돌기 3개 중 양 끝 둘(20mm 간격 = 줄1·줄3).
+#   자세 = 25번 머리 모습 그대로(M25) 를 26번 xform(= 18번 몸 세우기 M18)에서 같게 보이도록 R26 = M18ᵀ·M25. 위치는 첫 돌기 ↔ 39 구멍 결합(merge_shift)에서 계산하고 나머지 셋은 assert(손 좌표 없음).
+s26 = SKEL[25]; s26.kw["madeNoPart"] = True   # 새 부품 없음(noPart 유지) — 05_조립 197줄
+s26.note = ("[교재 26] 25번에서 만든 머리를 20번 몸 위로 옮겨, 머리 아래의 블록 돌기 네 개를 몸 맨 위 검은 39프레임의 네 모서리 구멍(양 끝 칸의 앞줄·뒷줄)에 끼워요."
+            + s26.note[s26.note.index("\n▣"):])
+R26 = M18.T @ M25   # 화면 = M18 · 스크립트 → 머리가 25번 화면 자세(눈이 앞, 위 = 15프레임 반대쪽) 그대로
+_HEAD26 = [_q for _j in range(21, 26) for _q in A.steps[_j - 1].parts]
+_bot26 = [_b for _b in B21 if float(_b.p[2]) > 0]   # 아래를 보게 되는(스크립트 +Z) 블록 둘
+_pv26 = np.mean([np.array(_b.p, float) for _b in _bot26], axis=0)
+_tmp26 = [Part(_b.n, R26 @ _b.R, R26 @ (np.array(_b.p, float) - _pv26) + _pv26, s26, {}) for _b in _bot26]
+_pg26 = []   # (임시 블록, 원래 블록, 돌기 id) — 아래(화면 −Y)를 보는 옆돌기 중 양 끝
+for _t, _b in zip(_tmp26, _bot26):
+    _lst = sorted(((float((M18 @ _t.peg(_g)["pos"])[2]), _g) for _g in ("p3", "p4", "p5", "p6", "p7", "p8") if float((M18 @ _t.peg(_g)["dir"])[1]) < -0.98), key=lambda _v: _v[0])
+    assert len(_lst) == 3, (_b.n, _lst)
+    _pg26 += [(_t, _b, _lst[0][1]), (_t, _b, _lst[2][1])]
+_key26 = lambda _v: (round(float(_v[0]), 1), round(float(_v[2]), 1))
+_pg26.sort(key=lambda _e: _key26(M18 @ _e[0].peg(_e[2])["pos"]))   # 화면 (좌우, 앞뒤) 순서
+_hl26 = sorted(("h1", "h3", "h25", "h27"), key=lambda _h: _key26(M18 @ P39_20.hole(_h)["pos"]))   # 39 네 모서리 구멍도 같은 순서
+_sh26 = merge_shift(_pg26[0][0], _pg26[0][2], P39_20, _hl26[0])
+for _e, _h in zip(_pg26, _hl26):
+    _d = P39_20.hole(_h)["pos"] - (_e[0].peg(_e[2])["pos"] + _sh26); _a = _e[0].peg(_e[2])["dir"]
+    assert np.linalg.norm(_d - _a * float(_d @ _a)) < 0.6 and float((M18 @ _a)[1]) < -0.98, (_h, _e[1].n, _d)   # 돌기가 구멍 중심선 위, 아래를 향함
+_mk26 = {id(_b): [rnd(P39_20.hole(_h)["pos"] - _e[0].peg(_e[2])["dir"] * P39_20.hole(_h)["len"] / 2) for _e, _h in zip(_pg26, _hl26) if _e[1] is _b] for _b in _bot26}   # 안내점 = 책 링 4개(양 끝 돌기 → 39 구멍 입구, 결합 계산). 가운데 돌기도 줄2 구멍에 들어가지만 책에 링 없음
+s26.move_made(A.group("25번 머리(창고 2)", _HEAD26), R26, pivot=_pv26, shift=tuple(float(_v) for _v in _sh26), dir=[float(_v) for _v in M18.T @ np.array((0.0, 1.0, 0.0))], hover=mv.plate_hover(),
+              group="26번 머리", marks=_mk26)
+A.steps[25].cam = (-0.46, 0.82, False, None, None, None); A.steps[25].camSrc = "fit"   # 26_P mkfit3d(39프레임 책 링 4·앞 27프레임 리벳 머리 4·머리 15프레임 리벳 머리 2·왼벽 바깥 리벳 3, refs/avoider/26_spec3d.json): 평균 2.01·최대 3.88px, roll -2.2°
+# ── 27 ── 교재 55쪽 27: 몸 뒤(−Z, 머리 눈 반대쪽 = 메인보드가 붙는 쪽)를 보는 회색 37프레임(15번에서 두 모터 윗돌기에 얹은 판)의 가운데 칸(칸4)·줄1과 줄3 구멍 둘에 메인보드 아래 돌기 둘을 앞에서 끼운다. 흰 DC모터 전선은 3D 모델 없음(⚠).
+#   책: 초록 링 2개(37 칸4 줄1·줄3, 세로로 한 칸 건너), 화살표 2개(메인보드 돌기 → 링). 메인보드 = 돌기 면이 판 쪽(화면 +Z), 버튼 면이 바깥(−Z), 단자(핀 헤더)가 위·노란 버튼이 아래(모델 z 쪽 = 버튼 쪽 → 화면 아래), 긴 쪽(90)이 가로.
+s27 = SKEL[26]; s27.kw.pop("noPart", None)
+s27.note = ("[교재 27] 메인보드의 아래 돌기 두 개를 두 모터 바깥의 회색 37프레임 가운데 칸의 첫 줄·셋째 줄 구멍에 끼워요. 노란 버튼이 바깥·아래쪽, 단자가 위쪽이에요. 흰 전선은 3D 모델이 없어요."
+            + s27.note[s27.note.index("\n▣"):])
+R27 = M18.T @ np.array([[-1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, -1.0, 0.0]])   # 화면 자세: 모델 +y(버튼 면) → 바깥 −Z, 모델 +z(버튼 쪽) → 아래, 모델 x → −X 를 스크립트 좌표로 바꿈
+_hu27 = sorted(("h10", "h12"), key=lambda _h: -float((M18 @ P37_15.hole(_h)["pos"])[1]))   # 화면에서 위 구멍 먼저(돌기 p1 = 단자 쪽 = 위)
+MB27 = mv.pegs_into(s27, "메인보드", R27, P37_15, _hu27, pegs=["p1", "p2"], hover=mv.plate_hover(), dir=(0, 1, 0))
+A.steps[26].cam = (2.46, 1.35, False, None, None, None); A.steps[26].camSrc = "fit"   # 27_M mkfit3d(37프레임 바깥면 구멍 18점, 몸 뒤 −Z 쪽에서): 평균 0.85·최대 1.67px, 거울 해는 바퀴 허브 단서로 가름(6.4px 대 120px), roll -0.5°
+# ── 28 ── 교재 55쪽 28: 새 부품 없음 — 메인보드 왼쪽·오른쪽 단자에 흰 DC모터 전선을 꽂는다(전선은 3D 모델이 없어 그리지 않는다, dropchecker 34·soccer 24 와 같은 방식).
+s28 = SKEL[27]; s28.kw["madeNoPart"] = True   # 새 부품 없음(noPart 유지) — 05_조립 197줄
+s28.note = ("[교재 28] 메인보드 왼쪽·오른쪽 단자에 DC모터의 흰 전선을 연결해요. (전선은 3D 모델이 없어 그리지 않아요.)"
+            + s28.note[s28.note.index("\n▣"):])
+A.steps[27].cam = (2.65, 1.16, False, None, None, None); A.steps[27].camSrc = "fit"   # 28_M mkfit3d(뒤 회색 59프레임 모서리 4점, 몸 뒤 −Z 쪽에서): 평균 1.23·최대 1.60px, 거울 해는 단서 점으로 가름(24.6px 대 98.7px)
+# ── 29 ── 교재 55쪽 29: 몸 앞(눈이 보이는 쪽)에서 본다. IR센서 2개를 양팔 끝 흰 2열브라켓의 앞면 구멍(안쪽 줄 둘)에 센서마다 돌기 2개로 꽂는다. 왼쪽(화면 왼쪽) = INPUT B, 오른쪽 = INPUT A. 결합 전이라 센서는 앞으로 떠 있다.
+#   책: 브라켓마다 초록 링 2개(세로 두 구멍, 안쪽 = 몸 쪽 줄), 화살표 4. 센서 = IR 창(흰 원)이 위, SENSOR 글자 면이 앞. 돌기 3개 중 위 둘(p1·p2)이 들어간다(렌즈 끝 = 모델 −z = 위, 글자·케이블 끝 = 모델 +z = 아래).
+#   자세: 화면에서 모델 +y(글자 면) → 앞(+Z), −z(렌즈 쪽) → 위, 돌기(−y) → 뒤(브라켓 쪽). 두 팔은 거울 배치지만 센서는 책에서 둘 다 같은 자세(F9: 브라켓 구멍 자체가 거울이라 안쪽 줄만 고른다).
+s29 = SKEL[28]; s29.kw.pop("noPart", None)
+s29.note = ("[교재 29] 몸 양쪽 팔 끝의 흰 브라켓 앞면 구멍 두 개에 IR센서를 꽂아요. 센서의 렌즈(흰 원) 쪽이 위, SENSOR 글자 면이 앞이에요. 화면 왼쪽 센서는 INPUT B, 오른쪽은 INPUT A 예요."
+            + s29.note[s29.note.index("\n▣"):])
+R29IR = M18.T @ np.array([[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]])   # 화면 자세(위 설명)를 스크립트 좌표로 바꿈
+_FR29 = tuple(float(_v) for _v in M18.T @ np.array((0.0, 0.0, 1.0)))   # 화면 앞 → 스크립트 방향(센서를 앞으로 띄움)
+import violations as _vi29
+IR29 = []
+for _bk in BK17:
+    _bp, _bR = _vi29._drawn_pose(A, _bk, 29)
+    _cb = type("P", (), {})(); _cb.p, _cb.R = _bp, _bR
+    _sp = [(_h["id"], M18 @ (_bp + _bR @ np.array(_h["pos"], float))) for _h in _bk.conn["holes"][:4]]   # h1~h4 = 앞면 구멍(화면 위치)
+    _in = sorted(_sp, key=lambda _v: abs(float(_v[1][0])))[:2]   # 안쪽(몸 쪽) 줄 두 구멍
+    _top, _low = sorted(_in, key=lambda _v: -float(_v[1][1]))    # 화면에서 위 구멍 먼저
+    IR29.append(s29.attach("IR센서", R29IR, {"p1": (_bk, _top[0]), "p2": (_bk, _low[0])}, hostPose=True, hover=mv.plate_hover(), dir=_FR29))
+# ── 30 ── 교재 55쪽 30 (※ 센서 케이블 연결): 새 부품 없음 — IR센서 둘의 3P 케이블을 메인보드 단자에 꽂는다(케이블은 3D 모델이 없어 그리지 않는다, 28번과 같은 방식). 몸 뒤(−Z)에서 본다.
+s30 = SKEL[29]; s30.kw["madeNoPart"] = True   # 새 부품 없음 — 05_조립 197줄
+s30.note = ("[교재 30] 두 IR센서의 케이블을 메인보드 단자에 연결해요. (케이블은 3D 모델이 없어 그리지 않아요.)"
+            + s30.note[s30.note.index("\n▣"):])
+A.steps[29].cam = (2.69, 1.40, False, None, None, None); A.steps[29].camSrc = "fit"   # 30_M mkfit3d(뒤 회색 59프레임 모서리 4점, 28번과 같은 점, refs/avoider/30_spec3d.json): 평균 0.86·최대 0.96px, 거울 해 6.28px 로 가름
+A.steps[28].cam = (0.37, 1.2, False, None, None, None); A.steps[28].camSrc = "fit"   # 29_M mkfit3d(브라켓 앞면 구멍 8점·윗면 리벳 머리 4점, refs/avoider/29_spec3d.json): 평균 2.41·최대 3.91px, roll 0.0°
 floor_lift_all(A)   # 4번 큰기어(지름 46)가 바닥 아래로 내려가는 만큼만 4번부터(같은 창고에서 보이는 번호) 화면을 올린다(G24). 1~3번은 0 그대로
 A.meta["lift"] = {**A.meta["lift"], "6": A.meta["lift"]["6"] + hovercheck.HOVER}   # 6번: 바닥에 딱 맞춰 올리면 띄운 너트가 화면 원점 표시(검은 원)에 가려진다 — 도구 값(HOVER)만큼 더 올림
-A.meta["lift"] = {_k: _v for _k, _v in A.meta["lift"].items() if int(_k) < 18 or 21 <= int(_k) <= 25}   # 18~20·26번부터는 xform 이 세운 몸을 이미 바닥에 놓는다 — floor_lift_all 이 16번에서 이어받는 올림(55)을 더하면 몸이 떠서 지운다. 21~25번(창고 2 머리, 세우지 않음)은 계산값을 둔다
+A.meta["lift"] = {_k: _v for _k, _v in A.meta["lift"].items() if int(_k) < 18 or 21 <= int(_k) <= 24}   # 18~20·26번부터는 xform 이 세운 몸을 이미 바닥에 놓는다 — floor_lift_all 이 16번에서 이어받는 올림(55)을 더하면 몸이 떠서 지운다. 21~25번(창고 2 머리, 세우지 않음)은 계산값을 둔다
 _LF = A.meta.get("lift") or {}
 if str(len(A.steps)) in _LF: A.meta["lift"] = {**_LF, str(len(A.steps) + 1): _LF[str(len(A.steps))]}   # 완성 화면(마지막+1)은 floor_lift_all 이 계산하지 않는다 — 마지막 번호 값을 이어받는다(mantis.py 와 같은 방식)
 import stepchecks; stepchecks.apply(A, "avoider")   # 모든 번호를 만든 뒤에 돌려야 번호 설명 끝에 작업 점검 블록이 붙는다

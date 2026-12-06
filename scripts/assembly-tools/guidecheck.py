@@ -41,7 +41,15 @@ def tail_on_own_peg(q, m, u, hv, dep):
     tips = [np.array(w["pos"]) + u * hv - u * w["len"] / 2 for w in (q.world("peg", c) for c in q.conn["pegs"]) if abs(float(np.dot(w["dir"], u))) > 0.9]
     return any(float(np.linalg.norm(frm - t)) <= 3 for t in tips)
 
+_RUN_CACHE = {}   # (이름, 번호들) → run 결과 — build.py 한 번에 rulecheck 와 violations 가 같은 점검을 조립 스크립트째 두 번 돌리던 것을 한 번만 돈다(읽기 전용 점검이라 결과가 같다)
 def run(name, only=None):
+    ck = (name, tuple(sorted(only)) if only else None)
+    if ck not in _RUN_CACHE:
+        _RUN_CACHE[ck] = _run_calc(name, only)
+    bad, n, skipped = _RUN_CACHE[ck]
+    return list(bad), n, list(skipped)
+
+def _run_calc(name, only=None):
     g = runpy.run_path(name + ".py", run_name="probe")
     A = next(v for v in g.values() if hasattr(v, "steps") and hasattr(v, "parts") and hasattr(v, "meta"))
     import stepchecks
