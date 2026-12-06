@@ -53,6 +53,23 @@ def main():
     print("카메라 오차 평균 %.2fpx · 최대 %.1fpx · 점 %d개 · fov %d" % (e, errs.max(), len(obj), fov))
     print("점별 오차(px):", [round(float(v), 1) for v in errs])
     g = runpy.run_path(os.path.join(here, name + ".py"), run_name="probe"); A = g["A"]
+    # (2026-12-06 배틀로봇) ① 다른 창고 부품은 그리지 않는다 — 창고마다 조립을 원점에서 새로 시작해서 모델 좌표가 겹친다(hidecheck.stray_loc 와 같은 판정)
+    # ② fits 3D 점이 모델 좌표와 평행이동만큼 어긋나면(fit_from_grid 에 판 가운데를 손으로 준 격자) 모델 판 구멍에 맞춰 평행이동을 찾아 모델을 옮겨 그린다
+    _other = set(); _T = np.zeros(3); _drawn = []
+    try:
+        import hidecheck
+        _steps = json.load(open(os.path.join(here, name + "_asm.json"), encoding="utf-8"))["steps"]
+        for _k, _m, _pis in hidecheck.stray_loc(_steps):
+            if _k == N: _other |= {id(A.steps[_m - 1].parts[_pi]) for _pi in _pis if _pi < len(A.steps[_m - 1].parts)}
+    except Exception as _e: print("⚠ 창고 판정 못 함:", _e)
+    _H = [q.p + q.R @ np.array(c["pos"], float) for q in A.parts if q.step.index <= N and id(q) not in _other for c in (q.conn or {}).get("holes", [])]
+    if _H:
+        _H = np.array(_H); _best = (0, None)
+        for _t in {tuple(np.round(obj[0] - h, 1)) for h in _H}:
+            _sh = obj - np.array(_t); _hit = sum(1 for s in _sh if np.min(np.linalg.norm(_H - s, axis=1)) < 3.0)
+            if _hit > _best[0]: _best = (_hit, np.array(_t))
+        if _best[1] is not None and _best[0] >= 0.6 * len(obj): _T = _best[1]
+        if np.linalg.norm(_T) > 0.5: print("모델→격자 좌표 평행이동 %s (격자 점 %d/%d 이 모델 구멍과 맞음)" % (np.round(_T, 1).tolist(), _best[0], len(obj)))
     dims = json.load(open(os.path.join(here, "dims.json"), encoding="utf-8"))
     if N != max([i for i, st in enumerate(A.steps, 1) if st.parts or st.kw.get("moveMade")] or [0]):
         print("⚠ 마지막으로 만든 번호가 아니다 — 모델 좌표는 그 번호 이후 자세라서 겹침이 어긋날 수 있다.")
@@ -73,14 +90,15 @@ def main():
                 if bin(a ^ b).count("1") == 1: cv2.line(im, tuple(int(v) for v in P(pts[a])), tuple(int(v) for v in P(pts[b])), col, 1)
     for q in A.parts:
         nm = q.name.split(" ")[0]
-        if q.step.index > N or nm in skip or nm not in COLORS or nm not in dims: continue
+        if q.step.index > N or nm in skip or nm not in COLORS or nm not in dims or id(q) in _other: continue
         if str(q.step.index) in (st.kw.get("hideMade") or {}): continue   # 이 번호에서 창고에 숨긴 앞 번호 부품은 그리지 않는다(새 창고 번호)
         p = np.array(q.p, float) + hover.get(id(q), 0); Rq = q.R
         _po = ((getattr(q, "extra", None) or {}).get("poseAt") or {}).get(str(N))   # 본체를 세워 조립하는 번호(poseAt): 책 그림과 같은 세운 자세로 그린다(오토타깃 15번)
         if _po:
             from asmlib import euler_to_R
             p = np.array(_po["p"], float) + hover.get(id(q), 0); Rq = euler_to_R(_po["r"])
-        box(Rq, p, dims[nm], COLORS[nm])
+        box(Rq, p + _T, dims[nm], COLORS[nm]); _drawn.append(nm)
+    print("그린 부품 상자 %d개: %s" % (len(_drawn), ", ".join(_drawn)) if _drawn else "⚠ 그린 부품 상자 0개 — 이 그림은 증명이 아니다(부품 이름이 COLORS·dims.json 에 없는지 본다)")
     for p in img: cv2.circle(im, (int(p[0]), int(p[1])), 4, (255, 255, 0), 1)
     lines = ["증명 — %d번 책 그림 위에 모델(1~%d번)을 같은 카메라로 겹침. 카메라 = 점 %d개 PnP 평균 %.2fpx·최대 %.1fpx (하늘색 동그라미 = 읽은 점). 빨강=315프레임 파랑 계열=판·블록 보라=팔 판 노랑=바퀴 등." % (N, N, len(obj), e, errs.max()),
              "읽은 점: " + str(f.get("name", ""))]
@@ -92,7 +110,11 @@ def main():
     outp = os.path.join(R, "%02d_3.jpg" % N); cv2.imwrite(outp, cv2.cvtColor(np.array(rgb), cv2.COLOR_RGB2BGR), [cv2.IMWRITE_JPEG_QUALITY, 88])
     ip = os.path.join(R, "index.json"); idx = json.load(open(ip, encoding="utf-8"))
     idx = [r for r in idx if not (int(r["step"]) == N and int(r["idx"]) == 3)]
-    idx.append({"step": N, "idx": 3, "file": "%02d_3.jpg" % N, "note": "⑤ 단계 %d — 증명: 모델을 책 그림 위에 같은 카메라(점 %d개 PnP 평균 %.2fpx)로 겹침(overlay_check.py)." % (N, len(obj), e)})
+    ent = {"step": N, "idx": 3, "file": "%02d_3.jpg" % N, "note": "⑤ 단계 %d — 증명: 모델을 책 그림 위에 같은 카메라(점 %d개 PnP 평균 %.2fpx)로 겹침(overlay_check.py)." % (N, len(obj), e)}
+    try:   # 그 번호 내용 지문 — rulecheck 가 지금 내용과 비교해 옛 겹침 그림(조립을 바꾼 뒤 안 다시 만든 것)을 ❌ 로 잡는다(사용자 2026-12-06)
+        import stepfp; ent["fp"] = stepfp.fp(json.load(open(os.path.join(here, name + "_asm.json"), encoding="utf-8"))["steps"][N - 1])
+    except Exception: pass
+    idx.append(ent)
     idx.sort(key=lambda r: (int(r["step"]), int(r["idx"]))); json.dump(idx, open(ip, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("저장:", outp, "— 눈으로 부품 상자가 책 그림 부품 위에 올라갔는지 보고, 판단과정에 한 줄 적고, DB 에 올린다.")
 
