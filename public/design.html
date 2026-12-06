@@ -2794,7 +2794,7 @@
     hand:    ['✋', '연결점이 아닌 값을 씀', 0xec4899],
     link:    ['◎', '연결점(recv·떠 있음)', 0xffd400], orient: ['↻', '방향이 책과 다름', 0x2f80ff],
     float:   ['◌', '연결점이 부품에서 떨어져 허공에 있음', 0xff0000],
-    protrude: ['⬍', '볼트·너트가 프레임 면 밖으로 나옴', 0xd946ef], prejoin: ['⇣', '새 부품이 끼워진 채 시작함(결합 전 모습 아님)', 0xef4444], cam: ['◉', '카메라가 짐작값(맞춘 격자 안 씀)', 0x0ea5e9], fake: ['◌', '가짜 안내점(허공 화살표)', 0xf97316], axle: ['⊙', '축에 끼운 부품이 축 위치와 안 맞음', 0x84cc16], occupied: ['⛔', '이미 돌기·리벳이 들어 있는 구멍에 또 결합함', 0xdc2626], nohole: ['⊘', '모터에 T축·축이 구멍 없는 곳에 끼워짐', 0x7c3aed], split: ['⛓', '결합한 부품이 합치기 이동에서 묶음과 같이 못 움직이고 따로 남거나 떨어짐', 0x0891b2]
+    protrude: ['⬍', '볼트·너트가 프레임 면 밖으로 나옴', 0xd946ef], prejoin: ['⇣', '새 부품이 끼워진 채 시작함(결합 전 모습 아님)', 0xef4444], stacked: ['≡', 'EQ: 나사·돌기·홈 없이 위에 얹어만 둠', 0xb91c1c], cam: ['◉', '카메라가 짐작값(맞춘 격자 안 씀)', 0x0ea5e9], fake: ['◌', '가짜 안내점(허공 화살표)', 0xf97316], axle: ['⊙', '축에 끼운 부품이 축 위치와 안 맞음', 0x84cc16], occupied: ['⛔', '이미 돌기·리벳이 들어 있는 구멍에 또 결합함', 0xdc2626], nohole: ['⊘', '모터에 T축·축이 구멍 없는 곳에 끼워짐', 0x7c3aed], split: ['⛓', '결합한 부품이 합치기 이동에서 묶음과 같이 못 움직이고 따로 남거나 떨어짐', 0x0891b2]
   };
   // 연결점(초록 점)이 부품에서 4mm 넘게 떨어져 허공에 있으면 번호를 열 때마다 자동으로 잡아 빨갛게 키우고 위반 상자에 띄운다(사용자 지시 2026-11-08 — 14·16번에서 점이 허공에 찍혀도 아무 경고가 없었다, 규칙 G23·G25).
   //   점은 화살표 공식이 만든 장면에서만 위치를 알 수 있어 build.py 가 못 재므로 화면이 스스로 잰다(viewer_snippets.md 6번과 같은 계산).
@@ -2823,7 +2823,7 @@
     }, 900);
   }
   // 하단 규칙 바: 상시 검사가 켜져 있는지·위반이 몇 건인지 보여 주고, 눌러서 켜고 끈다(사용자 지시 2026-11-09). 검사 자체는 아래 기존 코드가 한다
-  const RULE_CHIPS = [{ id: 'overlap', name: '겹침', types: ['overlap'] }, { id: 'prejoin', name: '결합 전', types: ['prejoin'] }, { id: 'link', name: '연결점', types: ['mark', 'hand', 'link', 'float'] }, { id: 'bond', name: '결합 규칙', types: ['bond'] }, { id: 'gap', name: '틈', types: ['gap'] }, { id: 'protrude', name: '돌출', types: ['protrude'] }, { id: 'orient', name: '방향', types: ['orient'] }, { id: 'store', name: '창고', types: ['store'] }, { id: 'cam', name: '카메라 방향', types: ['cam'] }, { id: 'fake', name: '가짜 안내점', types: ['fake'] }, { id: 'axle', name: '축 위치', types: ['axle'] }, { id: 'occupied', name: '막힌홀', types: ['occupied'] }, { id: 'nohole', name: '모터 구멍', types: ['nohole'] }, { id: 'split', name: '분리', types: ['split'] }, { id: 'floor', name: '바닥 아래', types: ['floor'] }, { id: 'center', name: '중심 위치', types: ['center'] }, { id: 'mismatch', name: '도구-화면', types: ['mismatch'] }];   // auto: 위반 건수 대신 '자동'(번호를 열 때마다 fitCenter 가 화면 가운데로 맞춤)
+  const RULE_CHIPS = [{ id: 'overlap', name: '겹침', types: ['overlap'] }, { id: 'prejoin', name: '결합 전', types: ['prejoin'] }, { id: 'stacked', name: '얹기', types: ['stacked'] }, { id: 'link', name: '연결점', types: ['mark', 'hand', 'link', 'float'] }, { id: 'bond', name: '결합 규칙', types: ['bond'] }, { id: 'gap', name: '틈', types: ['gap'] }, { id: 'protrude', name: '돌출', types: ['protrude'] }, { id: 'orient', name: '방향', types: ['orient'] }, { id: 'store', name: '창고', types: ['store'] }, { id: 'cam', name: '카메라 방향', types: ['cam'] }, { id: 'fake', name: '가짜 안내점', types: ['fake'] }, { id: 'axle', name: '축 위치', types: ['axle'] }, { id: 'occupied', name: '막힌홀', types: ['occupied'] }, { id: 'nohole', name: '모터 구멍', types: ['nohole'] }, { id: 'split', name: '분리', types: ['split'] }, { id: 'floor', name: '바닥 아래', types: ['floor'] }, { id: 'center', name: '중심 위치', types: ['center'] }, { id: 'mismatch', name: '도구-화면', types: ['mismatch'] }];   // auto: 위반 건수 대신 '자동'(번호를 열 때마다 fitCenter 가 화면 가운데로 맞춤)
   // 브랜드(큐보·콜로지칼 …)마다 기준이 따로다(사용자 지시 2026-12-02): 기본 물리법칙(겹침·바닥·중력)은 같지만 안내점·연결점 위치, 결합 규칙은 브랜드마다 다르다.
   // 여기에 이름이 있는 브랜드는 적힌 칩만 쓴다(큐보 K절 전용 칩 — 결합 규칙·틈·돌출·방향·창고·축 위치·모터 구멍 — 은 뺀다). 이름이 없는 브랜드는 전부 쓴다. 칩을 늘릴 때는 그 브랜드의 기준 문서(규칙집 1번 규칙)와 같이 정한다.
   const BRAND_RULE_CHIPS = { '콜로지칼': ['overlap', 'link', 'fake', 'cam', 'occupied', 'split', 'floor', 'center', 'mismatch'] };
@@ -2846,6 +2846,7 @@
     axle: ['축 위치', '축(·T축)에 끼운 바퀴·기어·부시 같은 부품이 최종 자리에서 축 중심선에서 1.5mm 넘게 벗어나거나 축 길이 밖에 있는 것을 찾아요.', '걸린 부품이 연두색(⊙)으로 칠해지고 위반 상자에 떠요.'],
     occupied: ['막힌홀', '프레임 구멍에 이미 다른 부품의 돌기·리벳이 들어 있는데 또 결합하려는 것을 찾아요(연결점은 한 번만 쓸 수 있어요).', '걸린 부품이 붉게 칠해지고(⛔) 위반 상자에 떠요.'],
     prejoin: ['결합 전', '이번 번호의 새 부품이 처음부터 끼워진 채 나오는 것을 찾아요(앞 번호 부품에 대는데 끼우는 방향이 없는 것).', '걸린 부품이 빨간색(⇣)으로 칠해지고 위반 상자에 떠요.'],
+    stacked: ['얹기', 'EQ 조립도에서 나사·돌기·홈 결합 없이 다른 부품 위에 평평하게 얹어만 둔 부품을 찾아요(EQ에는 그런 결합이 없어요 — 프레임끼리는 두 판을 직각으로 엇갈려 끼우는 홈 결합).', '걸린 부품이 빨간색(≡)으로 칠해지고 위반 상자에 떠요.'],
     nohole: ['모터 구멍', '모터(DC·서보)에 T축·축을 결합할 때, 막대가 들어가는 자리에 모터 구멍이 없는(축 중심선에서 1.5mm 넘게 벗어난) 것을 찾아요(사용자 지시 2026-11-10).', '걸린 막대가 보라색(⊘)으로 칠해지고 위반 상자에 떠요.'],
     split: ['분리', '앞 번호에서 결합돼 묶음(그룹)이 된 부품이, 다른 곳으로 옮겨 붙는(합치기) 번호에서 모양을 유지하며 함께 이동하지 못하고 따로 남거나 떨어진 것을 찾아요(사용자 지시 2026-11-10: 10번에 끼운 축이 11번에서 유닛과 따로 내려와 있었다).', '걸린 부품이 청록색(⛓)으로 칠해지고 위반 상자에 떠요.'],
     floor: ['바닥 아래', '보이는 부품이 바닥(y=0)보다 0.5mm 넘게 내려간 것을 찾아요(G24).', '바닥면이 빨갛게 칠해져요.'],

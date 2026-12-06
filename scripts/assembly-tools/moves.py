@@ -7,6 +7,7 @@
 #   - DC모터를 판에 꽂기(7위):                       m = mv.pegs_into(s, "DC모터", orient("DC모터", {"홀면 +y": "-Z", "돌기면 +x": "아래"}), 판, [(2,2),(2,4)], pegs=["p4","p3"])
 #   - 여러 부품 돌기 위에 판 얹기(판 ← 블록·모터):   top = mv.plate_on(s, "59프레임", R, [(모터, "돌기면 -x 열1·줄2", (2,2)), …])
 #   - 축·T축 끝에 부시·기어·바퀴 끼우기(3위, 약 87회): bu = mv.on_shaft(s, "부시", 축, "+z", against=판)   ← 부시 자세는 자동(G5)
+#   - EQ 홈끼리 결합(끝 홈을 직각으로 엇갈려 끼우기, EQ 전용):  e = mv.notch_join(s, "1×2 둔각프레임", R, "h1", 판, "h3")  ← 자리·직각 확인·들어오는 방향(dir)은 도구가
 #   자세 R 은 그대로 주거나 asmlib.orient("3단블록", {"돌기면 +z": "아래", "홀면 +y": "+Z"}) 로 만든다(새로 계산하지 않는다).
 # 하는 일은 asmlib 의 attach/recv 를 규칙대로 부르는 것뿐이다 — 위치는 여전히 결합(돌기 ↔ 구멍)에서 계산되고 손 좌표는 없다(③ 늘 지킬 것 1).
 # 규칙: 리벳은 결합 전(띄운) 모양·hover 를 적지 않음·joinOrder 1, 리벳을 받는 판은 hover = 기본 띄움 + 리벳 길이 + 최소 간격·joinOrder 2 (⑤ 리벳·공통 E G12).
@@ -158,6 +159,22 @@ def pegs_into(s, name, R, host, holes, peg_face="+z", hole_face="-y", pegs=None,
     pegs = pegs or ["돌기면 %s %d" % (peg_face, i + 1) for i in range(len(holes))]
     if len(pegs) != len(holes): raise ValueError("돌기 %d개 ↔ 구멍 %d개 — 개수가 같아야 한다" % (len(pegs), len(holes)))
     return s.attach(name, R, {p: (host, _hole(h, hole_face)) for p, h in zip(pegs, holes)}, **extra)
+
+
+def notch_join(s, name, R, mine, host, hole, **extra):
+    """EQ 홈끼리 결합(EQ_조립규칙 홈 결합·E5, 사용자 2026-12-06 eqcfox 2번 귀): 내 끝 구멍 mine 을 host 의 끝 구멍 hole 과 같은 자리에 두고,
+    두 판이 직각인지 확인한 뒤(아니면 멈춤 — 평행이면 '얹기'라 EQ 에 없는 결합) 들어오는 방향 dir 을 두 판이 만나는 선 위, 내 몸통이 있는 쪽으로 정한다.
+    판 면 쪽(위·아래)에서 내려 끼우면 상대 판을 뚫으므로(물리 위반) dir 은 손으로 주지 않는다. 연결점이 홈이라 loose."""
+    if "dir" in extra: raise ValueError("notch_join: dir 은 도구가 정한다(두 판이 만나는 선 방향) — 빼고 부른다")
+    q = s.place_next(name, R, mine, host, hole, (0, 0, 0), loose=True, **extra)
+    import asmlib; hp = q._on; a, b = q.hole(asmlib._item(q, mine, "홀")[0]), hp.hole(asmlib._item(hp, hole, "홀")[0])
+    if abs(float(np.dot(a["dir"], b["dir"]))) > 0.3:
+        raise ValueError("notch_join: %s 와 %s 판이 직각이 아니다(구멍 축 내적 %.2f) — 홈 결합은 두 판을 직각으로 엇갈려 끼운다. 자세 R 을 고친다" % (name, hp.n, float(np.dot(a["dir"], b["dir"]))))
+    line = np.cross(a["dir"], b["dir"]); line = line / np.linalg.norm(line)
+    side = float(np.dot(q.p - a["pos"], line))
+    if abs(side) < 1e-6: raise ValueError("notch_join: %s 몸통이 홈 자리 양쪽에 고르게 있어 들어오는 쪽을 못 정한다 — 끝 구멍을 고른다" % name)
+    q.extra["dir"] = [round(float(v), 6) + 0.0 for v in (line if side > 0 else -line)]   # + 0.0: −0.0 없애기
+    return q
 
 
 # ── 세트 통째 원점 이동 (A4, 2026-11-25) ─────────────────────────────────────────────────────────────

@@ -29,15 +29,15 @@ def prep(name, chapter, steps):
     print(chapter, ch["title"], pdf["name"], len(doc), "쪽")
 
 
-def finish(A, name, used, cams, fit=()):
-    """used: {번호: "부품 개수, …"}, cams: {번호: (theta, phi)}, fit: 카메라를 계산한 번호 — 사용 부품 줄·카메라를 붙이고 저장 파일을 쓴다."""
+def finish(A, name, used, cams, fit=(), eye=()):
+    """used: {번호: "부품 개수, …"}, cams: {번호: (theta, phi)}, fit: 카메라를 계산한 번호, eye: 계산을 못 해 책에서 읽은 방향으로 정한 번호(판단과정에 "⚠ 카메라: 시도 …") — 사용 부품 줄·카메라를 붙이고 저장 파일을 쓴다."""
     for i, u in used.items():
         pp = A.steps[i - 1].note.split("\n▣ 사용 부품:")
         tail = ("\n" + pp[1].split("\n", 1)[1]) if len(pp) > 1 and "\n" in pp[1] else ""
         A.steps[i - 1].note = pp[0] + "\n▣ 사용 부품: " + u + tail
     cur = None
     for k, s in enumerate(A.steps, 1):
-        cur = cams.get(k, cur); s.cam = (cur[0], cur[1], False, cur[2] if len(cur) > 2 else None, None, None); s.camSrc = "fit" if k in fit else "guess"   # 계산 안 한 번호는 짐작으로 남긴다(EQ_조립규칙.md 3절 — 눈대중 금지)
+        cur = cams.get(k, cur); s.cam = (cur[0], cur[1], False, cur[2] if len(cur) > 2 else None, None, None); s.camSrc = "fit" if k in fit else ("eye" if k in eye else "guess")   # 계산 안 한 번호는 짐작으로 남긴다(EQ_조립규칙.md 3절 — 눈대중 금지)
     import stepchecks; stepchecks.apply(A, name)
     A.save_links(); A.check_fixes()
     A.report = lambda: [print("경고:", w) for w in A.warn]

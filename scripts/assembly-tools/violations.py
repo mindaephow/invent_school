@@ -413,6 +413,40 @@ def prejoin_bad(A):
             out.append((k, ["%d:%d" % (k, i)], "%s 가 %d번에 %s 에 끼워진 채 시작함 — 결합 전 모습(dir)으로 놓는다" % (q.n, k, on.n)))
     return out
 
+def stacked_loose(A):
+    """EQ 에는 얹기만 한 결합이 없다(사용자 2026-12-06, eqcfox 2번 귀 — EQ 규칙 E5). loose 부품이 대는 부품과 가장 가까운 구멍끼리
+    축이 나란하고(판이 서로 평행) 가까이 붙어 있으면 '위에 얹어 둠'이다. 홈 결합은 두 판이 직각이라 걸리지 않는다. 반환 [(번호, [키], 설명)]."""
+    out = []
+    if getattr(A, "brand", "큐보") == "큐보": return out
+    pins = [np.asarray((q._base[0] if getattr(q, "_base", None) is not None else q.p), float) for st in A.steps for q in st.parts if re.search(r"볼트|나사|축|핀|리벳", q.n)]   # 이 구멍을 볼트·축이 지나가면 나사 결합이다(얹기 아님)
+    def pinned(h):
+        for p in pins:
+            w = p - h["pos"]; t = float(np.dot(w, h["dir"]))
+            if abs(t) < 20 and float(np.linalg.norm(w - t * h["dir"])) < 3: return True
+        return False
+    def wh(pt, c):   # 처음 놓인(만든 번호) 자세로 — 뒤 번호에서 머리째 옮겨져도 dir 과 같은 자세로 비교한다(작업자 보고 2026-12-06 eqcfox 3번)
+        b_ = getattr(pt, "_base", None); p_, R_ = (b_[0], b_[1]) if b_ is not None else (pt.p, pt.R)
+        return {"pos": np.asarray(p_, float) + np.asarray(R_, float) @ np.array(c["pos"], float), "dir": np.asarray(R_, float) @ np.array(c["dir"], float)}
+    for k, st in enumerate(A.steps, 1):
+        for i, q in enumerate(st.parts):
+            H = getattr(q, "_on", None)
+            if not q.extra.get("loose") or H is None or not hasattr(H, "conn"): continue
+            best = None
+            for c in q.conn.get("holes", []):
+                a = wh(q, c)
+                for c2 in H.conn.get("holes", []):
+                    b = wh(H, c2); d = float(np.linalg.norm(a["pos"] - b["pos"]))
+                    if best is None or d < best[0]: best = (d, a, b)
+            if best is None or best[0] > 8: continue
+            d, a, b = best
+            if abs(float(np.dot(a["dir"], b["dir"]))) > 0.9 and not pinned(a) and not pinned(b):
+                out.append((k, ["%d:%d" % (k, i)], "%s 가 %s 위에 얹혀만 있음(판이 평행, 구멍 사이 %.1f) — EQ 는 나사·돌기·홈 결합만(홈 결합은 두 판이 직각, E5)" % (q.n, H.n, d)))
+            elif abs(float(np.dot(a["dir"], b["dir"]))) < 0.3 and q.extra.get("dir") is not None and d < 1:   # 홈 결합: 두 판이 만나는 선을 따라 밀어 넣어야 한다 — 판 면 쪽에서 오면 상대 판을 뚫는다(사용자 2026-12-06 "물리법칙위반")
+                v = np.array(q.extra["dir"], float); v = v / (np.linalg.norm(v) or 1)
+                if max(abs(float(np.dot(v, a["dir"]))), abs(float(np.dot(v, b["dir"])))) > 0.3:
+                    out.append((k, ["%d:%d" % (k, i)], "%s 홈 결합인데 판 면 쪽(dir %s)에서 들어와 %s 를 뚫음 — 두 판이 만나는 선 방향(홈이 열린 쪽)에서 밀어 넣는다(E5)" % (q.n, list(q.extra["dir"]), H.n)))
+    return out
+
 def collect(name):
     import asmlib, guidecheck
     A = _load(name); out = {}
@@ -593,6 +627,10 @@ def collect(name):
         for k, keys, msg in prejoin_bad(A): add(k, "prejoin", keys, msg, soft=True)
     except Exception as e_:
         print("violations: 결합 전 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    try:   # 얹기(사용자 지시 2026-12-06 "저런걸 막게 칩을 추가하자"): EQ 에서 loose 로 위에 얹어만 둔 부품을 올린다
+        for k, keys, msg in stacked_loose(A): add(k, "stacked", keys, msg)
+    except Exception as e_:
+        print("violations: 얹기 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 분리(사용자 지시 2026-11-10): 결합된 부품이 합치기 이동에서 따로 남거나 떨어지면 ⛓ 로 올린다
         for k, keys, msg in split_bad(A) + move_hover_bad(A) + group_broken(A): add(k, "split", keys, msg)
     except Exception as e_:
