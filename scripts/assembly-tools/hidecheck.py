@@ -106,7 +106,7 @@ def twin_built(steps):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     name = sys.argv[1] if len(sys.argv) > 1 else "all"
-    files = sorted(glob.glob(os.path.join(HERE, "큐보", "조립도", "*", "*", "*_asm.json"))) if name == "all" else [asmpath.resolve(name + "_asm.json")]
+    files = sorted([_f for _b in ("큐보", "EQ") for _f in glob.glob(os.path.join(HERE, _b, "조립도", "*", "*", "*_asm.json"))]) if name == "all" else [asmpath.resolve(name + "_asm.json")]
     total = 0
     for f in files:
         try: steps = json.load(open(f, encoding="utf-8"))["steps"]

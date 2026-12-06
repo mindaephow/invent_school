@@ -11,7 +11,7 @@ if j.get('tool_name') != 'Bash': sys.exit(0)
 c = (j.get('tool_input') or {}).get('command') or ''
 if 'set_active.py' in c or 'scope_guard.py' in c: sys.exit(0)
 names, newest = [], ('', 0)
-for py in glob.glob(os.path.join(HERE, '큐보', '조립도', '*', '*', '*.py')):
+for py in [_f for _b in ("큐보", "EQ") for _f in glob.glob(os.path.join(HERE, _b, "조립도", '*', '*', '*.py'))]:
     n = os.path.basename(py)[:-3]
     if n != os.path.basename(os.path.dirname(py)): continue
     names.append(n)

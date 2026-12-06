@@ -3,18 +3,22 @@
 #   python supervise.py add <이름> <번호> --판정 맞음|다름|못함 [--분 24] [--호출 90] [--저장 3] [--막힘 9] [--고침 "…"] [--메모 "…"]
 #   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"]   감독 판정 = 증거(record_check --감독)
 #   python supervise.py show [<이름>]                                         번호별 기록과 추세(최근 5번호 vs 그 전)
-# 기록은 저장소 큐보/규칙/감독기록.jsonl 에 쌓인다(git 으로 모든 PC 가 같이 본다).
+# 기록은 저장소 큐보/규칙/감독기록.jsonl 에 쌓인다(git 으로 모든 PC 가 같이 본다). EQ로봇 이름(eqlib.EQ 접두어)은 EQ/규칙/감독기록.jsonl 에 따로 쌓인다.
 import json, os, sys, time, statistics as st
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(HERE, "큐보", "규칙", "감독기록.jsonl")
+def logpath(name=None):   # EQ 이름은 EQ 기록, 그 밖(이름 없음 포함)은 큐보 기록
+    import eqlib
+    return os.path.join(HERE, "EQ", "규칙", "감독기록.jsonl") if name and name[:3] in eqlib.EQ else LOG
 
 def opt(a, k, d=None):
     return a[a.index(k) + 1] if k in a and a.index(k) + 1 < len(a) else d
 
-def load():
-    if not os.path.exists(LOG): return []
-    return [json.loads(l) for l in open(LOG, encoding="utf-8") if l.strip()]
+def load(name=None):
+    lp = logpath(name)
+    if not os.path.exists(lp): return []
+    return [json.loads(l) for l in open(lp, encoding="utf-8") if l.strip()]
 
 def brief(name, n, a):
     import asmpath
@@ -24,9 +28,10 @@ def brief(name, n, a):
     import pcenv   # PC 마다 다른 값은 그때그때 찾는다(여러 PC 동시 작업, 사용자 2026-12-06)
     port = opt(a, "--포트", None) or pcenv.dev_port() or "(서버 없음 — 감독이 먼저 켠다)"; uid = opt(a, "--아이디", None) or pcenv.my_id() or "(계정 미지정 — session_start --아이디)"; memo = opt(a, "--메모", "")
     try: prog = os.path.relpath(os.path.join(os.path.dirname(asmpath.resolve(name + ".py")), "진행기록.md"), HERE)
-    except Exception: prog = "큐보/조립도/<권>권/%s/진행기록.md" % name
+    except Exception: prog = "%s/조립도/<권>권/%s/진행기록.md" % ("EQ" if name[:3] in ("eqk", "eqc") else "큐보", name)
+    import eqlib; _eq = name[:3] in eqlib.EQ   # EQ로봇 조립도(eqlib.EQ 접두어)는 eq-worker·EQ/규칙 문서를 쓴다(큐보 이름은 그대로)
     lines = [
-        "감독 지시: **%s %s번** 하나를 `3_번호하나.md` 대로 1~9단계 끝까지 만들고 멈춘 뒤 보고한다(cubo-worker 정의대로)." % (name, n),
+        ("감독 지시: **%s %s번** 하나를 EQ 규칙 `EQ/규칙/3_번호하나.md` 대로 1~9단계 끝까지 만들고 멈춘 뒤 보고한다(eq-worker 정의대로 — 읽는 규칙은 `scripts/assembly-tools/EQ/규칙/` 문서뿐, 큐보 규칙 문서는 읽지 않는다)." if _eq else "감독 지시: **%s %s번** 하나를 `3_번호하나.md` 대로 1~9단계 끝까지 만들고 멈춘 뒤 보고한다(cubo-worker 정의대로).") % (name, n),
         "- 저장소 %s, 명령은 scripts/assembly-tools 에서. 인수인계 아이디: %s" % (pcenv.repo_root(), uid),
         "- 이 조립도는 %s — `handoff.py --시작` 은 돌리지 않는다(이미 진행 중이면 ✓·📷·❄ 가 지워진다). `set_active.py %s` 는 감독이 돌렸다. finish_guard 는 감독이 관리한다." % ("이미 진행 중(작업 범위 %d번까지)" % up if up else "처음 시작이다 — 그래도 `--시작` 은 감독이 돌린다", name),
         "- 화면: 사용자가 로그인한 브라우저 패널 탭 **http://localhost:%s** 만 쓴다(다른 포트로 옮기지 않는다)." % port,
@@ -35,7 +40,8 @@ def brief(name, n, a):
     ]
     if memo: lines.append("- 감독 메모: " + memo)
     lines.append("- **증거는 감독이 남긴다(감독 판정 = 증거):** 8단계의 관찰 기록(observe·quick_obs)·6방향 6장·track.py·via.json 과 9단계의 record_check 는 하지 않는다. 대신 `build --write` 뒤 책과 같은 시점 스크린샷 1장을 찍어 경로를 보고한다.")
-    lines.append("- 끝나면 cubo-worker 정의의 '최종 보고' 형식으로, 막힘 기록은 빠짐없이.")
+    if _eq: lines.append("- 이 조립도는 EQ로봇이다 — 작업자는 `eq-worker`(Agent subagent_type=\"eq-worker\")이고 `build.py`·`rulecheck.py` 대신 `build_eq.py --write`·`rulecheck_eq.py` 를 쓴다.")
+    lines.append("- 끝나면 %s 정의의 '최종 보고' 형식으로, 막힘 기록은 빠짐없이." % ("eq-worker" if _eq else "cubo-worker"))
     print("\n".join(lines))
 
 def add(name, n, a):
@@ -44,8 +50,8 @@ def add(name, n, a):
     num = lambda k: (float(opt(a, k)) if opt(a, k) not in (None, "") else None)
     r = {"t": time.strftime("%Y-%m-%d %H:%M"), "조립도": name, "번호": int(n), "판정": j, "분": num("--분"), "호출": num("--호출"),
          "저장": num("--저장"), "막힘": num("--막힘"), "고침": opt(a, "--고침", ""), "메모": opt(a, "--메모", "")}
-    os.makedirs(os.path.dirname(LOG), exist_ok=True)
-    open(LOG, "a", encoding="utf-8").write(json.dumps(r, ensure_ascii=False) + "\n")
+    os.makedirs(os.path.dirname(logpath(name)), exist_ok=True)
+    open(logpath(name), "a", encoding="utf-8").write(json.dumps(r, ensure_ascii=False) + "\n")
     print("기록:", json.dumps(r, ensure_ascii=False))
 
 def approve(name, n, shot, note, a):
@@ -68,7 +74,7 @@ def approve(name, n, shot, note, a):
         print("뒤 번호 확인 기록:", vp, "→", rows[-1]["what"])
 
 def show(name):
-    rows = [r for r in load() if not name or r["조립도"] == name]
+    rows = [r for r in load(name) if not name or r["조립도"] == name]
     if not rows: print("기록 없음 — python supervise.py add … 로 번호마다 남긴다"); return
     print("%-10s %4s %4s %5s %5s %4s %4s  %s" % ("조립도", "번호", "판정", "분", "호출", "저장", "막힘", "고침"))
     for r in rows:

@@ -8,39 +8,56 @@ const rad = (d) => (d * Math.PI) / 180
 const dirOf = (a) => [Math.cos(rad(a)), Math.sin(rad(a))]
 const add = (p, ...vs) => vs.reduce((q, [v, k]) => [q[0] + v[0] * k, q[1] + v[1] * k], p)
 
+// 구멍 번호 규칙(사용자 2026-12-06 "부품 이름이 2×12 면 번호로 자리를 알 수 있어야"): ① 칸 구멍 = 격자 칸 번호(뒤줄 왼→오 1..m, 다음 줄 m+1.. — 구멍 없는 칸 번호는 비워 둔다)
+// ② 네 칸이 만나는 점·큰 구멍 = 칸 번호 다음, 왼→오(같은 열이면 뒤→앞) ③ 돌기(+) 구멍 ④ 테두리 홈 = 맨 마지막. ②~④ 는 위치 순서.
+const byPlace = (list, pos = (h) => h.pos) => {
+  const s = [...list].sort((a, b) => pos(a)[0] - pos(b)[0]), out = []
+  let col = []
+  const flush = () => { out.push(...col.sort((a, b) => pos(a)[2] - pos(b)[2])); col = [] }
+  for (const h of s) { if (col.length && pos(h)[0] - pos(col[col.length - 1])[0] > 0.5) flush(); col.push(h) }
+  flush()
+  return out
+}
+const numbered = (list, from) => list.map((h, i) => ({ ...h, no: from + i }))
+
 // 평면 모양 하나 → manifold 몸통(y 중심) + 연결 구멍 목록
-function plate(wasm, { cells, joints = [], notches = [], holes = [], grooves = [], rim = [] }) {
+function plate(wasm, { cells, joints = [], notches = [], holes = [], grooves = [], rim = [], block }) {
   const C = wasm.CrossSection, circle = (p, r) => C.circle(r, S.seg).translate(p)
   const square = (c, a) => C.square([P, P], true).rotate(a).translate(c)
   const shapes = cells.map((c) => c.round === undefined ? square(c.p, c.a || 0)
     : C.hull([C.square([H, P], true).translate([-H / 2, 0]).rotate(c.round).translate(c.p), circle(c.p, H)]))
   let body = C.union([...shapes, ...joints.map((pts) => C.hull([pts]))]).offset(-G, 'Miter')
   const cuts = notches.map((n) => circle(n.p, n.r))
-  const out = []
+  const out = [], cellHoles = []
   const boss = []
-  for (const c of cells) {
-    if (c.t === 'o' || c.t === 'slot') { cuts.push(circle(c.p, R)); out.push({ p: c.p, r: R }) }
+  cells.forEach((c, ci) => {
+    if (c.t === 'o' || c.t === 'slot') { cuts.push(circle(c.p, R)); cellHoles.push({ pos: [c.p[0], 0, -c.p[1]], dir: [0, -1, 0], r: R, len: T, no: c.no ?? ci + 1 }) }
     if (c.t === 'slot') cuts.push(C.square([P, S.slotW], true).translate([H, 0]).rotate(c.out).translate(c.p))
     if (c.t === 'boss') {
       boss.push(c.p)
       for (const a of [0, 90]) cuts.push(C.square([BOSS.armL, BOSS.armW], true).rotate((c.a || 0) + a).translate(c.p))
     }
-  }
+  })
   for (const h of holes) { cuts.push(circle(h.p, h.r)); out.push(h) }
-  const bossHoles = boss.map((p) => ({ pos: [p[0], BOSS.h / 2, -p[1]], dir: [0, -1, 0], r: R, len: T + BOSS.h }))   // 돌기의 + 구멍(축이 끼워진다). id 가 안 밀리게 맨 뒤에 붙인다
+  const bossHoles0 = boss.map((p) => ({ pos: [p[0], BOSS.h / 2, -p[1]], dir: [0, -1, 0], r: R, len: T + BOSS.h }))   // 돌기의 + 구멍(축이 끼워진다). id 가 안 밀리게 맨 뒤에 붙인다
   for (const [a, b] of grooves) cuts.push(C.hull([circle(a, GROOVE_R), circle(b, GROOVE_R)]))
   const cut = C.union(cuts)
   body = body.subtract(cut)
   let solid = body.extrude(T).translate([0, 0, -T / 2])
   for (const p of boss) solid = solid.add(circle(p, BOSS.r).subtract(cut).extrude(BOSS.h + 0.01).translate([0, 0, T / 2 - 0.01]))
-  const rimHoles = rim.map((p) => ({ pos: [p[0], 0, -p[1]], dir: [0, -1, 0], r: R, len: T, notch: true }))   // 테두리 홈(반쪽 구멍, 사용자 2026-12-05). 역시 맨 뒤
-  return { solid: solid.rotate([-90, 0, 0]), holes: [...out.map((h) => ({ pos: [h.p[0], 0, -h.p[1]], dir: [0, -1, 0], r: h.r, len: T })), ...bossHoles, ...rimHoles] }
+  const rimHoles0 = rim.map((p) => ({ pos: [p[0], 0, -p[1]], dir: [0, -1, 0], r: R, len: T, notch: true }))   // 테두리 홈(반쪽 구멍, 사용자 2026-12-05). 역시 맨 뒤
+  const nBlock = block ?? cells.length
+  const mid = byPlace(out.map((h) => ({ pos: [h.p[0], 0, -h.p[1]], dir: [0, -1, 0], r: h.r, len: T })))
+  const bossHoles = byPlace(bossHoles0), rimHoles = byPlace(rimHoles0)
+  const rest = [...mid, ...bossHoles, ...rimHoles]
+  return { solid: solid.rotate([-90, 0, 0]), holes: [...cellHoles.sort((a, b) => a.no - b.no), ...numbered(rest, nBlock + 1)] }
 }
 
 // 격자 모양: 칸 목록 [i,j,type,slot방향]. 둘레의 칸 모서리마다 홈, 네 칸이 만나는 점마다 구멍.
 function grid(wasm, list, { big, grooves = [] } = {}) {
   const has = new Set(list.map(([i, j]) => i + ',' + j))
-  const cells = list.map(([i, j, t, o, round]) => ({ p: [i * P, j * P], t, out: o, round }))
+  const I = list.map((c) => c[0]), J = list.map((c) => c[1]), i0 = Math.min(...I), m = Math.max(...I) - i0 + 1, j1 = Math.max(...J), rows = j1 - Math.min(...J) + 1
+  const cells = list.map(([i, j, t, o, round]) => ({ p: [i * P, j * P], t, out: o, round, no: (j1 - j) * m + (i - i0) + 1 }))
   const verts = new Set(list.flatMap(([i, j]) => [-1, 1].flatMap((a) => [-1, 1].map((b) => (2 * i + a) + ',' + (2 * j + b)))))
   const notches = [], holes = [], rim = []
   for (const key of verts) {
@@ -53,7 +70,7 @@ function grid(wasm, list, { big, grooves = [] } = {}) {
     if (near.length > 1) rim.push(p)   // 한 칸짜리 바깥 귀퉁이(1/4 홈)는 연결점이 아니다
   }
   if (big) holes.push({ p: [big[0] * P, big[1] * P], r: 5 })
-  return plate(wasm, { cells, notches, holes, rim, grooves: grooves.map((g) => g.map(([i, j]) => [i * P, j * P])) })
+  return plate(wasm, { cells, notches, holes, rim, block: m * rows, grooves: grooves.map((g) => g.map(([i, j]) => [i * P, j * P])) })
 }
 
 // 직사각 판: 가로 m칸 × 세로 n칸. 좌우 끝 열은 옆으로, (corner='v' 이면) 네 귀퉁이만 위아래로 열린 홈.
@@ -105,7 +122,7 @@ function bent(wasm, beta) {
   const b = dirOf(beta), nx = b[0] + 1, ny = b[1], l = Math.hypot(nx, ny), n = [nx / l, ny / l, 0]
   const solid = leg.rotate([0, 180, 0]).trimByPlane([-n[0], -n[1], 0], -0.01).add(leg.rotate([0, 0, beta]).trimByPlane(n, -0.01)).simplify(0.03)
   const rim = [-1, 1].flatMap((k) => [{ pos: [-H, 0, k * H], dir: [0, -1, 0] }, { pos: [b[0] * H, b[1] * H, k * H], dir: [b[1], -b[0], 0] }]).map((h) => ({ ...h, r: R, len: T, notch: true }))
-  return { solid, holes: [{ pos: [-P, 0, 0], dir: [0, -1, 0], r: R, len: T }, { pos: [b[0] * P, b[1] * P, 0], dir: [b[1], -b[0], 0], r: R, len: T }, ...rim] }
+  return { solid, holes: [{ pos: [-P, 0, 0], dir: [0, -1, 0], r: R, len: T }, { pos: [b[0] * P, b[1] * P, 0], dir: [b[1], -b[0], 0], r: R, len: T }, ...byPlace(rim)] }
 }
 
 // 계단 1×5 서보: 돌기 칸 + 1칸이 낮고(판에 닿는 쪽), 2·3 칸 경계에서 비스듬히 올라가 홈 쪽 3칸이 3.5 높다(큰기어 위로 지나감, 교재 4차시 3·4번, 사용자 2026-12-05).
@@ -114,7 +131,8 @@ function stair(wasm) {
   const x = 1.5 * P, M = wasm.Manifold, half = (from, to) => flat.solid.intersect(M.cube([to - from, 30, 30], true).translate([(from + to) / 2, 0, 0]))
   const low = half(-20, x - 2), high = half(x + 2, 60).translate([0, STEP, 0])
   const web = M.hull([half(x - 2.02, x - 2), half(x + 2, x + 2.02).translate([0, STEP, 0])])
-  return { solid: M.union([low, high, web]), holes: flat.holes.filter((h) => !(h.notch && Math.abs(h.pos[0] - x) < 1)).map((h) => ({ ...h, pos: [h.pos[0], h.pos[0] > x ? STEP : 0, h.pos[2]] })) }   // 비탈에 걸친 홈은 뺀다
+  const kept = flat.holes.filter((h) => !(h.notch && Math.abs(h.pos[0] - x) < 1)), n0 = Math.max(...kept.filter((h) => !h.notch).map((h) => h.no))   // 홈 번호는 빠진 것 없이 이어 붙인다
+  return { solid: M.union([low, high, web]), holes: kept.map((h) => ({ ...h, no: h.notch ? n0 + 1 + kept.filter((q) => q.notch).indexOf(h) : h.no, pos: [h.pos[0], h.pos[0] > x ? STEP : 0, h.pos[2]] })) }   // 비탈에 걸친 홈은 뺀다
 }
 
 // 초록 H 연결부품(교재 단계별 부품구성 PDF 4쪽 그림 한 장 근거, 추정): 길이 32.5·폭 12.8·두께 3.5 납작 판, 양 끝은 프레임 끝 같은 열린 홈(구멍 + 끝으로 트인 홈),
@@ -185,5 +203,5 @@ export function buildEqFrame(wasm, make) {
   // 색이 다른 조각(paint): 몸통과 같은 만큼 옮기고, 뷰어가 놓을 자리(x·z 가운데, y 가장 낮은 곳 - 몸통 가장 낮은 곳)를 같이 준다
   const paints = paint.map(([name, m, color]) => { const t = toTris(m); t.forEach((v, i) => { t[i] = v - mid[i % 3] }); const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; t.forEach((v, i) => { a[i % 3] = Math.min(a[i % 3], v); b[i % 3] = Math.max(b[i % 3], v) }); return { name, color, tris: t, at: { x: (a[0] + b[0]) / 2, y: a[1] - (lo[1] - mid[1]), z: (a[2] + b[2]) / 2 } } })
   return { tris, paints, pieces: solid.decompose().length, pegs: pegs.map((h, i) => move(h, 'p' + (i + 1))), size: lo.map((v, k) => +(hi[k] - v).toFixed(1)),
-    holes: holes.map((h, i) => ({ ...move(h, 'h' + (i + 1)), through: h.through !== false, ...(h.notch ? { notch: true } : {}) })) }
+    holes: holes.map((h, i) => ({ ...move(h, 'h' + (h.no ?? i + 1)), through: h.through !== false, ...(h.notch ? { notch: true } : {}) })) }
 }

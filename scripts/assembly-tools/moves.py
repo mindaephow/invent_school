@@ -162,7 +162,7 @@ def pegs_into(s, name, R, host, holes, peg_face="+z", hole_face="-y", pegs=None,
 
 
 def notch_join(s, name, R, mine, host, hole, **extra):
-    """EQ 홈끼리 결합(EQ_조립규칙 홈 결합·E5, 사용자 2026-12-06 eqcfox 2번 귀): 내 끝 구멍 mine 을 host 의 끝 구멍 hole 과 같은 자리에 두고,
+    """EQ 홈끼리 결합(EQ/규칙/5_부품사전.md 홈 결합·E5, 사용자 2026-12-06 eqcfox 2번 귀): 내 끝 구멍 mine 을 host 의 끝 구멍 hole 과 같은 자리에 두고,
     두 판이 직각인지 확인한 뒤(아니면 멈춤 — 평행이면 '얹기'라 EQ 에 없는 결합) 들어오는 방향 dir 을 두 판이 만나는 선 위, 내 몸통이 있는 쪽으로 정한다.
     판 면 쪽(위·아래)에서 내려 끼우면 상대 판을 뚫으므로(물리 위반) dir 은 손으로 주지 않는다. 연결점이 홈이라 loose."""
     if "dir" in extra: raise ValueError("notch_join: dir 은 도구가 정한다(두 판이 만나는 선 방향) — 빼고 부른다")
