@@ -7,3 +7,6 @@ scripts/assembly-tools/models/
 .env.local
 public/_refs_tmp/
 public/_rule_status.json
+
+# PC마다 다른 작업 상태(여러 PC 동시 작업, 2026-12-06)
+scripts/assembly-tools/.active_assembly

@@ -76,9 +76,7 @@ def _warn():
 def _session_check():
     import urllib.request
     up = None
-    for port in (3178, 3177, 3179, 3000):   # 포트는 3178 이어야 하는 게 아니다(사용자 2026-11-13) — 떠 있는 쪽을 쓴다
-        try: urllib.request.urlopen("http://localhost:%d/design.html" % port, timeout=4).read(1); up = port; break
-        except Exception: pass
+    import pcenv; up = pcenv.dev_port()   # PC 마다 포트가 다르다 — launch.json 들과 기본 후보를 열어 보고 발명교실 화면인 쪽을 쓴다(pcenv.py)
     root = os.path.abspath(os.path.join(here, "..", ".."))
     env = os.path.join(root, ".env.local"); envtxt = open(env, encoding="utf-8").read() if os.path.exists(env) else ""
     keys = all(k_ in envtxt for k_ in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"))
@@ -221,8 +219,9 @@ if k > 1 and load(os.path.join(here, name + "_rules.json"), {}).get("holeline_im
     except Exception as _e_: print("앞 번호 산출물 점검 실패:", str(_e_)[:80])
 if k > 1:   # 앞 번호: 사용자 ✓ 또는 지금 내용과 같은 지문의 비교 증거(record_check)가 있어야 다음 번호를 시작한다
     _prev = asm[k - 2]
+    # madeNoPart(새 부품 없이 합치기·전선 연결을 만든 번호)는 05_조립 규칙대로 뼈대의 noPart 를 유지한 채 madeNoPart 만 켠다 — noPart 가 같이 있어도 작성된 번호다(2026-12-06: avoider 29번이 28번 때문에 막히던 오판). madeNoPart 없는 순수 뼈대 noPart 는 그대로 '작성 전'.
     _moved_prev = any((q.get("move") or {}).get("at") == k - 1 for s_ in asm[:max(k - 2, 0)] for q in s_.get("parts", [])) or any(str(k - 1) in (q.get("poseAt") or {}) and (q.get("poseAt") or {}).get(str(k - 1)) != (q.get("poseAt") or {}).get(str(k - 2)) for s_ in asm[:max(k - 2, 0)] for q in s_.get("parts", []))   # poseAt 자세 변경 번호도 · 앞 번호 부품에 move.at 을 적어 합치는 번호(formula1 21번) — record_check 와 같은 기준
-    if (_prev.get("noPart") and not _moved_prev) or not (_prev.get("parts") or _prev.get("moveMade") or _prev.get("madeNoPart") or _moved_prev): _gate.append(("앞 번호 %d" % (k - 1), "아직 작성 전(부품 없음)", "앞 번호부터 끝낸다 — 번호는 순서대로"))
+    if (_prev.get("noPart") and not _prev.get("madeNoPart") and not _moved_prev) or not (_prev.get("parts") or _prev.get("moveMade") or _prev.get("madeNoPart") or _moved_prev): _gate.append(("앞 번호 %d" % (k - 1), "아직 작성 전(부품 없음)", "앞 번호부터 끝낸다 — 번호는 순서대로"))
     else:   # 부품이 있는 번호, 또는 앞 번호 부품을 옮기기만 하는(합치는) 번호
         _ok = False
         try:
@@ -235,7 +234,7 @@ if k > 1:   # 앞 번호: 사용자 ✓ 또는 지금 내용과 같은 지문의
                 _ok = k - 1 in (userdone.user_done(_mid0.group(1)) or ())
             except (SystemExit, Exception): pass
         if not _ok: _gate.append(("앞 번호 %d" % (k - 1), "사용자 ✓ 도, 지금 내용과 같은 비교 증거(record_check)도 없음", "화면에서 책과 나란히 비교하고 record_check.py 로 증거를 남긴다(05 5-5)"))
-if not _SERVER: _gate.append(("세션 시작 체크", "개발 서버(3178·3177·3179·3000)가 응답하지 않음", "서버를 켜고(preview_start invent-school-dev) 사용자에게 로그인을 요청한다"))
+if not _SERVER: _gate.append(("세션 시작 체크", "발명교실 개발 서버가 응답하지 않음(launch.json 포트·3178·3177·3179·3000 확인)", "서버를 켜고(preview_start invent-school-dev) 사용자에게 로그인을 요청한다"))
 try:   # 규칙 점검(rulecheck.py) — 앞 번호에 규칙 미달(❌)이 있으면 그것부터 해결해야 다음 번호를 시작한다(사용자 지시 2026-10-12: 도망가지 않고 스스로 문제를 찾아 해결)
     import rulecheck; _fb = rulecheck.first_bad(name)
     if _fb and _fb[0] < k:

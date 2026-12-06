@@ -102,12 +102,17 @@ def occupied_holes(A, k, lat=1.5, ov=0.5):
         for c in q.conn.get("pegs", []):
             pos, d = wr(q, c); pegs.append((q, c["id"], pos, d / (np.linalg.norm(d) or 1.0), float(c.get("len") or 0)))
     seen = set()
+    _PPOS = np.array([p_[2] for p_ in pegs], float).reshape(-1, 3); _PD = np.array([p_[3] for p_ in pegs], float).reshape(-1, 3)
     for h in allp:
         if not h.n.endswith("프레임"): continue   # 프레임 구멍만(블록 구멍은 양쪽에서 돌기가 들어가는 것이 정상)
         for hc in h.conn.get("holes", []):
             hp, hd = wr(h, hc); hd = hd / (np.linalg.norm(hd) or 1.0); hl = float(hc.get("len") or 0) or 5.0   # hl = 구멍 깊이 전체 — 구멍 pos 는 가운데라 겹침 범위는 ±hl/2 (±hl 로 읽으면 쌓인 15프레임 두 장을 한 구멍으로 봄, dropchecker 9번 2026-11-27)
             ins = []
-            for q, pid, pos, d, ln in pegs:
+            # 속도: 돌기 전부를 numpy 한 번에 걸러 후보만 아래 원래 식(그대로)으로 판정한다 — 걸러내는 문턱은 원래보다 1e-6 넉넉해 결과가 같다
+            _w = _PPOS - hp; _t = _w @ hd
+            _ok = (np.abs(np.abs(_PD @ hd) - 1) <= 0.02 + 1e-6) & (np.linalg.norm(_w - _t[:, None] * hd, axis=1) <= lat + 1e-6) if len(pegs) else np.zeros(0, bool)
+            for _ci in np.nonzero(_ok)[0]:
+                q, pid, pos, d, ln = pegs[_ci]
                 if q is h: continue
                 if abs(abs(float(np.dot(d, hd))) - 1) > 0.02: continue
                 w = pos - hp; t0 = float(np.dot(w, hd)); lt = np.linalg.norm(w - t0 * hd)
@@ -169,7 +174,16 @@ def tool_pose(A):
 
 LAST_TOOLPOSE = {}   # collect() 가 마지막으로 계산한 tool_pose — write_entry 가 같은 조립도의 def.toolPose 로 쓴다
 
+_MP_CACHE = {}   # (id(A), k, lat, ov, drawn) → (pairs, byid) — 같은 조립도·같은 번호를 split_bad·shaft_gaps·move_hover_bad 가 되풀이 재던 것을 한 번만 잰다(A 는 collect 가 도는 동안 자세가 바뀌지 않는다)
+
 def _mate_pairs(A, k, lat=1.5, ov=0.5, drawn=False):
+    ck = (id(A), k, lat, ov, drawn)
+    if ck not in _MP_CACHE:
+        _MP_CACHE[ck] = _mate_pairs_calc(A, k, lat, ov, drawn)
+    pr, by = _MP_CACHE[ck]
+    return set(pr), dict(by)
+
+def _mate_pairs_calc(A, k, lat=1.5, ov=0.5, drawn=False):
     """k번 화면(최종 자세)에서 돌기가 다른 부품의 구멍 안에 들어가 결합된 쌍들 {frozenset({id(돌기 부품), id(구멍 부품)})} 와 id → 부품. occupied_holes 와 같은 기준."""
     import stepchecks
     allp = [q for j in range(1, k + 1) for q in A.steps[j - 1].parts if q.conn and not _hidden_at(q, k)]
@@ -181,12 +195,16 @@ def _mate_pairs(A, k, lat=1.5, ov=0.5, drawn=False):
         for hc in h.conn.get("holes", []):
             hp, hd = wr(h, hc); holes.append((h, hp, hd / (np.linalg.norm(hd) or 1.0), float(hc.get("len") or 0) or 5.0))
     pairs = set()
+    _HP = np.array([h_[1] for h_ in holes], float).reshape(-1, 3); _HD = np.array([h_[2] for h_ in holes], float).reshape(-1, 3); _HL = np.array([h_[3] for h_ in holes], float)
     for q in allp:
         for c in q.conn.get("pegs", []):
             ln = float(c.get("len") or 0)
             if ln <= 0: continue
             pos, d = wr(q, c); d = d / (np.linalg.norm(d) or 1.0)
-            for h, hp, hd, hl in holes:
+            # 속도: 구멍 전부를 numpy 한 번에 걸러 후보만 아래 원래 식(그대로)으로 판정한다 — 문턱을 원래보다 1e-6 넉넉히 잡아 결과가 같다
+            _w = pos - _HP; _t = np.einsum("ij,ij->i", _w, _HD)
+            _ok = (np.abs(np.abs(_HD @ d) - 1) <= 0.02 + 1e-6) & (np.abs(_t) <= ln + _HL + 1 + 1e-6) & (np.linalg.norm(_w - _t[:, None] * _HD, axis=1) <= lat + 1e-6)
+            for h, hp, hd, hl in (holes[_i] for _i in np.nonzero(_ok)[0]):
                 if h is q or abs(abs(float(np.dot(d, hd))) - 1) > 0.02: continue
                 w = pos - hp; t0 = float(np.dot(w, hd))
                 if abs(t0) > ln + hl + 1 or float(np.linalg.norm(w - t0 * hd)) > lat: continue

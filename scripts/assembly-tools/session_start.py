@@ -54,7 +54,9 @@ if _rows:
     print()
     print("[마지막 작업] 최근 순 (PC·아이디는 handoff.py 가 적은 것)")
     import socket
-    _me = sys.argv[sys.argv.index("--아이디") + 1] if "--아이디" in sys.argv else "(아이디 미지정 — --아이디 <계정> 으로 돌리면 이어받는 쪽도 표시)"
+    import pcenv
+    if "--아이디" in sys.argv: pcenv.set_id(sys.argv[sys.argv.index("--아이디") + 1])   # 이 PC 계정을 .claude/pc_id.txt 에(supervise·handoff 기본값)
+    _me = pcenv.my_id() or "(아이디 미지정 — --아이디 <계정> 으로 돌리면 이어받는 쪽도 표시)"
     for _t, _n, _w, _nx, _rcv in sorted(_rows, reverse=True)[:5]:
         print("  %s  %s" % (_n, _t.lstrip("- ")))
         print("    어디까지: %s" % _w)
