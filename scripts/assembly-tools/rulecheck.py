@@ -25,15 +25,20 @@ FIX = {
 # 필수 산출물(D14) — 번호를 끝내려면 모두 ✅(또는 사유 있는 ⚠)여야 하는 항목. number_start(앞 번호 게이트)·record_check(증거 받기 전)·build(--write 게이트·끝 요약)·quick_obs 가 이 정의 하나만 쓴다.
 ARTIFACTS = ("격자", "양쪽 홀라인", "홀라인 그림", "링 대조", "카메라", "읽기 표", "그림DB")   # 증거·점검 칩은 산출물이 아니라 산출물 위에서 남기는 확인이라 뺀다
 
+def _is_eq(name):  # EQ로봇 조립도(eqlib.EQ 접두어)는 rulecheck_eq.py 로 넘긴다
+    import eqlib; return name[:3] in eqlib.EQ
+
 def is_artifact(item):
     return any(item == a or item.startswith(a + " ") for a in ARTIFACTS)   # "격자 08_B.json" 처럼 뒤에 파일 이름이 붙은 항목도 포함
 
 def missing_artifacts(name, k, res=None):
+    if _is_eq(name): import rulecheck_eq; return rulecheck_eq.missing_artifacts(name, k, res)
     """번호 k 의 빠진 필수 산출물 [(항목, 이유)] — ❌ 인 것만(⚠ 는 사유가 적힌 미달이라 빠진 것이 아니다)."""
     res = res if res is not None else check(name, only=[k])[0]
     return [(t, why) for s, t, why in res.get(k, []) if s == "❌" and is_artifact(t)]
 
 def first_bad(name):
+    if _is_eq(name): import rulecheck_eq; return rulecheck_eq.first_bad(name)
     """규칙 미달(❌)이 있는 가장 앞 번호와 항목 목록 — number_start 가 \"먼저 해결할 일\"로 보여 준다. 없으면 None."""
     res, strict = check(name)
     if not strict: return None
@@ -46,6 +51,7 @@ def load(p, d):
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else d
 
 def check(name, only=None):
+    if _is_eq(name): import rulecheck_eq; return rulecheck_eq.check(name, only)
     asm = load(os.path.join(here, name + "_asm.json"), {"steps": []})["steps"]
     rules = load(os.path.join(here, name + "_rules.json"), {})
     strict = True
@@ -226,6 +232,7 @@ def check(name, only=None):
 def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     name = sys.argv[1]; only = {int(a) for a in sys.argv[2:]} or None
+    if _is_eq(name): import rulecheck_eq; return rulecheck_eq.main()
     res, strict = check(name, only)
     nb = 0
     print("═══ %s 규칙 점검 (%s) ═══" % (name, "❌ 로 막는 조립도"))

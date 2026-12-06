@@ -14,6 +14,9 @@ GATES = ["scripts/assembly-tools/" + n for n in (
     "build.py", "rulecheck.py", "stepchecks.py", "number_start.py", "matecheck.py", "placecheck.py", "record_check.py",
     "holefit.py", "infer_grid.py", "axes_fit.py", "plate_match.py", "emit.py", "userdone.py", "check_local.js")] + [
     "public/design-verify.js", "public/design-mates.js", "public/design-collision.js", "public/design-faces.js", "public/design-insertion.js"]
+# EQ(교구 조립도) 빌드용 목록: build_eq.py 가 `--eq` 를 붙여 부르면 이 파일들만 본다(기준 저장도 `--accept --eq` 로 이 목록만)
+GATES_EQ = ["scripts/assembly-tools/" + n for n in ("build_eq.py", "rulecheck_eq.py", "eqlib.py", "eq_overlay.py")]
+if "--eq" in sys.argv: GATES = GATES_EQ
 flat = lambda rel: rel.replace("/", "__")
 def read(path):
     try: return open(path, encoding="utf-8").read()

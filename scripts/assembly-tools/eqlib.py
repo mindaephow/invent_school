@@ -29,6 +29,21 @@ def prep(name, chapter, steps):
     print(chapter, ch["title"], pdf["name"], len(doc), "쪽")
 
 
+def follow_pose_marks(A):
+    """부품이 처음 놓이는 번호의 poseAt 이 위치만 옮기는(회전 같음) 자세면, 그 부품의 안내점(marks·faceMarks)도 같은 만큼 옮긴다 — 화면은 poseAt 로 부품만
+    옮겨 그리고 안내점은 제자리 좌표 그대로 그려 구멍 축에서 어긋난다(eqcfox 4번 볼트). 회전이 다른 poseAt 은 손으로 안내(dir·marks)를 같이 옮긴다(eqk04 1번)."""
+    for s in A.steps:
+        for q in s.parts:
+            pa = (q.extra.get("poseAt") or {}).get(str(s.index))
+            if not pa: continue
+            p0, R0 = q._base if getattr(q, "_base", None) else (q.p, q.R)
+            if not np.allclose(euler_to_R(pa["r"]), np.array(R0, float), atol=1e-3): continue
+            d = np.array(pa["p"], float) - np.array(p0, float)
+            if not d.any(): continue
+            for f in ("marks", "faceMarks"):
+                if isinstance(q.extra.get(f), list): q.extra[f] = [rnd(np.array(m, float) + d) for m in q.extra[f]]
+
+
 def finish(A, name, used, cams, fit=(), eye=()):
     """used: {번호: "부품 개수, …"}, cams: {번호: (theta, phi)}, fit: 카메라를 계산한 번호, eye: 계산을 못 해 책에서 읽은 방향으로 정한 번호(판단과정에 "⚠ 카메라: 시도 …") — 사용 부품 줄·카메라를 붙이고 저장 파일을 쓴다."""
     for i, u in used.items():
@@ -38,6 +53,7 @@ def finish(A, name, used, cams, fit=(), eye=()):
     cur = None
     for k, s in enumerate(A.steps, 1):
         cur = cams.get(k, cur); s.cam = (cur[0], cur[1], False, cur[2] if len(cur) > 2 else None, None, None); s.camSrc = "fit" if k in fit else ("eye" if k in eye else "guess")   # 계산 안 한 번호는 짐작으로 남긴다(EQ_조립규칙.md 3절 — 눈대중 금지)
+    follow_pose_marks(A)
     import stepchecks; stepchecks.apply(A, name)
     A.save_links(); A.check_fixes()
     A.report = lambda: [print("경고:", w) for w in A.warn]

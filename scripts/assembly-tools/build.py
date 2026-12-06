@@ -7,6 +7,8 @@
 import asmpath  # 조립도 파일 자리(큐보/조립도/<권>/<이름>/) 연결
 import re, subprocess, sys, os, json
 import atexit
+import eqlib  # EQ로봇 조립도(이름 접두어 eqk/eqc)는 빌드를 분리했다 — build_eq.py 로 넘기고 끝낸다
+if len(sys.argv) > 1 and sys.argv[1][:3] in eqlib.EQ: sys.exit(subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_eq.py")] + sys.argv[1:]).returncode)
 _exit_why = []   # 끝낸 이유(sys.exit 에 준 글·종료 코드) — 끝 요약이 "왜 멈췄나"를 한 줄로 다시 보여 준다
 _sys_exit = sys.exit
 def _exit(code=None):
