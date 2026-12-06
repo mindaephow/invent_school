@@ -44,12 +44,16 @@ print("[환경] 포니테일:", "OK" if _r.returncode == 0 and "MADE" not in _r.
 
 # 다른 PC·아이디가 남긴 "마지막 작업"(handoff.py) — 어느 조립도가 어디까지 됐는지 한눈에
 _rows = []
-_hf = os.path.join(HERE, "큐보", "인수인계.md")
-_b = [l for l in open(_hf, encoding="utf-8").read().splitlines() if l.startswith("- ")] if os.path.exists(_hf) else []
-_pick = lambda key: next((l.split(":", 1)[1].strip() for l in _b if l.startswith(key)), "")
-_first = next((l for l in _b if l.startswith("- 20")), "")
-if _first:
-    _rows.append((_first, _pick("- 작업"), _pick("- 어디까지"), _pick("- 다음"), _pick("- 이어받음")))
+_hf = os.path.join(HERE, "인수인계.md")
+_cur = None
+for _l in (open(_hf, encoding="utf-8").read().splitlines() if os.path.exists(_hf) else []):
+    if _l.startswith("## "):
+        _cur = []
+        _rows.append(_cur)
+    elif _l.startswith("- ") and _cur is not None:
+        _cur.append(_l)
+_pick = lambda b, key: next((l.split(":", 1)[1].strip() for l in b if l.startswith(key)), "")
+_rows = [(next((l for l in b if l.startswith("- 20")), ""), _pick(b, "- 작업"), _pick(b, "- 어디까지"), _pick(b, "- 다음"), _pick(b, "- 이어받음")) for b in _rows if b]
 if _rows:
     print()
     print("[마지막 작업] 최근 순 (PC·아이디는 handoff.py 가 적은 것)")

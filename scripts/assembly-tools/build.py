@@ -111,7 +111,7 @@ run([sys.executable, "partlib.py"], show=False)
 rc, out0 = run([sys.executable, asmpath.ap(name, ".py")])
 if rc: sys.exit("스크립트 실행 실패 — " + (next((l_.strip() for l_ in reversed(out0.splitlines()) if l_.strip()), "")[:200]) + " (조립 스크립트 %s.py 가 오류로 끝났다. 위 Traceback 의 조립도 줄 번호를 본다. 옛 구멍 번호(hN_M) KeyError 면 convert_hole_ids.py 로 바꾸지 않은 조립도다)" % name)
 import userdone
-_m0 = re.search(r'id: "((?:cubo|eqkids)-\d+-[A-Za-z0-9_]+)"', open(name + "_entry.js", encoding="utf-8").read())
+_m0 = re.search(r'id: "((?:cubo|eq[a-z]+)-\d+-[A-Za-z0-9_]+)"', open(name + "_entry.js", encoding="utf-8").read())
 _aid = _m0.group(1) if _m0 else "cubo-1-" + name
 _USER_DONE = userdone.user_done(_aid)   # 사용자가 화면에서 직접 누른 ✓ 완료 단계 — 읽지 못하면 여기서 멈춘다
 print("사용자 ✓ 완료 단계(DB):", sorted(_USER_DONE) if _USER_DONE else "없음")
@@ -354,7 +354,7 @@ except Exception as _e_:
 try:
     import _jq as _jqq
     _rot = sorted({_n for _st in asm for _p in _st.get("parts", []) for _n in [_p.get("n", "")] if _n in ("축", "T축", "중간바퀴", "작은바퀴", "큰기어", "작은기어", "서보혼", "스프라켓")})
-    _aid = re.search(r'id: "((?:cubo|eqkids)-[^"]+)"', open(name + "_entry.js", encoding="utf-8").read())
+    _aid = re.search(r'id: "((?:cubo|eq[a-z]+)-[^"]+)"', open(name + "_entry.js", encoding="utf-8").read())
     if _rot and _aid and not _jqq.get("ivs_assembly_joints", "assembly_id=eq.%s&select=joint_id&limit=1" % _aid.group(1)):
         print("[경고] 도는 부품(%s)이 있는데 관절이 0개 — 번호를 만들 때 바로 관절·움직이는 묶음을 등록한다(큐보/규칙/05_조립.md, CLAUDE.md '회전하는 곳은 항상 관절')" % ", ".join(_rot))
 except Exception as _e_:
@@ -369,7 +369,7 @@ try:
         for _st in _asm0:
             _mu = re.search(r"▣ 사용 부품:\s*(.*)", _st.get("note") or "")
             if not _mu: _all_used = False; continue
-            _txt = _mu.group(1); _par = sorted((_n for _n in _lst if "(" in _n), key=len, reverse=True)   # 이름에 괄호가 있는 부품(파랑 판(소))은 설명 괄호처럼 지우지 않는다
+            _txt = _mu.group(1); _par = sorted((_n for _n in _lst if "(" in _n), key=len, reverse=True)   # 이름에 괄호가 있는 부품(2×5 프레임)은 설명 괄호처럼 지우지 않는다
             for _i, _n in enumerate(_par): _txt = _txt.replace(_n, "@@%d@@" % _i)
             _txt = re.sub(r"\([^)]*\)", "", _txt)
             for _i, _n in enumerate(_par): _txt = _txt.replace("@@%d@@" % _i, _n)
@@ -410,7 +410,7 @@ except Exception as _e_:
 if _lockbad:
     print("⚠ ✓ 완료 번호에 규칙 위반이 있다(번호: 건수, 저장은 막지 않는다): " + str(_lockbad))
 if write:  # (규칙 확인은 위에서 이미 검사)
-    _m = re.search(r'id: "((?:cubo|eqkids)-\d+-[A-Za-z0-9_]+)"', open(name + "_entry.js", encoding="utf-8").read())   # 항목 파일의 id(2권은 cubo-2-...). 없으면 1권 규칙
+    _m = re.search(r'id: "((?:cubo|eq[a-z]+)-\d+-[A-Za-z0-9_]+)"', open(name + "_entry.js", encoding="utf-8").read())   # 항목 파일의 id(2권은 cubo-2-...). 없으면 1권 규칙
     rc, out = run([sys.executable, "emit.py", name + "_entry.js", _m.group(1) if _m else "cubo-1-" + name]); print(out.strip()); _emit_rc = rc
     if rc == 0: json.dump({"last_built": max([_k for _k, _st in enumerate(asm, 1) if _st.get("parts") or _st.get("moveMade") or _st.get("madeNoPart")] or [0])}, open(name + "_gate.json", "w", encoding="utf-8"))
 # 검사 파일 감시(CCTV, gate_watch.py): 규칙을 지키는 검사 도구가 사용자가 마지막으로 확인한 상태에서 바뀌었으면 매번 여기서 한 줄로 보인다(막지는 않는다).

@@ -24,7 +24,7 @@ const GROUPS = [
   { list: EQ_JOINTS, hex: '#bdb49d', color: '베이지', t: 12.8, note: '돌기 지름 4·길이 3.5. 치수 추정.', src: '교재 사진 추정' },
   { list: EQ_WHEELS, hex: '#8b9096', color: '회색', t: 4, note: '+ 구멍·둥근 구멍. 치수 추정.', src: '교재 사진 추정' },
   { list: EQ_MOTORS, hex: '#5c6166', color: '회색', t: 4, note: '치수 추정.', src: '교재 사진 추정' },
-  { list: EQ_BOARDS, note: '메인보드·서보모터·건전지 홀더·리모컨. 치수 추정.', src: '교재 사진 추정' },
+  { list: EQ_BOARDS, note: '메인보드·서보모터·건전지 케이스·리모컨. 치수 추정.', src: '교재 사진 추정' },
   { list: EQ_TOOLS, note: '치수 추정.', src: '교재 사진 추정' },
   { list: EQ_RUBBER, hex: '#1c1c1e', color: '검정', t: 5, note: '치수 추정.', src: '교재 사진 추정' },
 ]

@@ -135,7 +135,9 @@ if (process.argv[3]) {
       if (!dir) return;
       const hov = mode === 'move' ? (me.hover || 22) : (pt.hover || (pt.recv ? 20 : 22));
       const d = norm(dir), q = quat(fin.r);
-      for (const t of [1, 0.66, 0.33]) {
+      // 길 전체를 1mm 간격으로 돌기 길이(3.5)까지 잰다 — 예전 3곳(100·66·33%)은 얇은 판(두께 3.5) 밑을 지나는 길을 건너뛰었다(기린 18번: 판이 T 줄기를 뚫고 내려와도 0건, 사용자 2026-12-05)
+      const ts = []; for (let o = hov; o >= 3.5; o -= 1) ts.push(o / hov);
+      for (const t of ts) {
         const pos = { x: fin.p[0] + d[0] * hov * t, y: fin.p[1] + d[1] * hov * t, z: fin.p[2] + d[2] * hov * t };
         const hit = prior.find((o) => { const ob = C.coreBoxes(o.pt.n, dims[o.pt.n] || [0, 0, 0]); return ob && C.boxesOverlap(boxes, pos, q, ob, { x: o.p[0], y: o.p[1], z: o.p[2] }, quat(o.r), 2.5); });
         if (hit) { issuesPath.push(`${step}단계 ${pt.n}(${k}.${i}): 띄우는 방향 ${JSON.stringify(dir)}(거리 ${hov}) 쪽에 이미 놓인 ${hit.pt.n}(${hit.k}.${hit.i})가 있어 내려오는 길에 뚫고 들어옴`); break; }

@@ -1,8 +1,8 @@
-// EQ로봇교실 메인보드(건전지 분리형·일체형 LCD)·서보모터·건전지 홀더·리모컨. make-eq-parts.mjs 가 읽는다(EQ_BOARDS).
+// EQ로봇교실 메인보드(건전지 분리형·일체형 LCD)·서보모터·건전지 케이스·리모컨. make-eq-parts.mjs 가 읽는다(EQ_BOARDS).
 // 근거(전부 사진에서 읽은 추정 — 치수는 책에 없다): 교재 "단계별 부품구성.pdf" 6쪽(메인보드 소개)·7쪽(모터 제품군)·14쪽(기타 제품군),
 // "00-부품소개_수업PPT.pptx" 8쪽 ppt/media image22·23(분리형 메인보드·건전지 케이스)·image26(리모컨)·image27(모터).
 // 치수 추정법: 일체형 = 사진에서 + 표시가 세로로 1칸(13) 간격이고 가로세로비 0.62 → 5×8칸(64.8×103.8). 분리형 보드 51.8 = 4칸, 건전지 케이스 2개 = AA 2개씩 31 폭, 합쳐 62
-// (건전지 박스(AA 4개) 62×70 과 같은 값). 리모컨 105×61 = PDF 14쪽에서 IR센서(38)와 나란히 비교. 서보모터 몸통 = DC모터와 사진 속 모양·돌기 배열이 같아 52×26×38 로 같게 둠.
+// (건전지 박스(AA 4개) 62×70 과 같은 값). 리모컨 105×61 = PDF 14쪽에서 적외선(IR)센서(38)와 나란히 비교. 서보모터 몸통 = DC모터와 사진 속 모양·돌기 배열이 같아 52×26×38 로 같게 둠.
 import { EQ_FRAME_STD as S } from './eq-frame-mesh.js'
 import { EQ_BRICK as B } from './eq-brick-shapes.js'
 import { EQ_AXLE as A } from './eq-axle-shapes.js'
@@ -46,7 +46,7 @@ function boardSplit(w) {
   const pins = []
   for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) pins.push(box(w, 1, 4, 1, px(45) + i * 2.54, top + 1.9, px(150) + j * 2.54))
   const heads = corners.map(([x, z]) => vcyl(w, 1.6, T - 0.5, T + 0.4, x, z))
-  const seat = seatHoles(w, 4, 4)   // 건전지 홀더 위에 얹힘(추정): 바닥 4×4칸
+  const seat = seatHoles(w, 4, 4)   // 건전지 케이스 위에 얹힘(추정): 바닥 4×4칸
   body = body.subtract(seat.cut)
   return { solid: body, holes: seat.holes, pegs: [], paint: [['기판', pcb, '#8a1018'], ['칩', join(w, black), '#17171a'], ['콘덴서', join(w, caps), '#b8bcc4'], ['크리스털', crystal, '#c9ccd0'], ['딥스위치', join(w, dips), '#d8232a'], ['핀헤더', join(w, pins), '#d6b04a'], ['나사', join(w, heads), '#c4c8ce']] }
 }
@@ -97,7 +97,7 @@ function servo(w) {
   return { solid: body, holes: [], pegs, paint: [['라벨', box(w, 11, 1, 18, 0, H / 2 - 2.5, 0), '#7b2f94'], ['출력축', out, '#e8e4d6'], ...lead] }
 }
 
-// 건전지 홀더: 빨간 케이스 2개를 붙인 52×17×65 = 4×5칸(케이스 1개 = 2×5칸 26×65. 교재 6쪽 사진에 두 케이스가 붙은 한 세트, DB 수량 1), 가운데 이음 홈, 위쪽 끝(+z)에 덮개 걸이 홈, 홈에서 검정·빨강 전선 + 단자(케이스마다).
+// 건전지 케이스: 빨간 케이스 2개를 붙인 52×17×65 = 4×5칸(케이스 1개 = 2×5칸 26×65. 교재 6쪽 사진에 두 케이스가 붙은 한 세트, DB 수량 1), 가운데 이음 홈, 위쪽 끝(+z)에 덮개 걸이 홈, 홈에서 검정·빨강 전선 + 단자(케이스마다).
 function holder(w) {
   const Wd = 52, T = 17, L = 65, zt = L / 2
   let body = ext(rrect(w, Wd, L, 2), T)
@@ -128,6 +128,6 @@ export const EQ_BOARDS = [
   ['메인보드(건전지 분리형)', '메인보드(건전지 분리형) 4×4칸 51.8×12.8×51.8(홀더 위에 얹힘, 추정)', boardSplit, { hex: '#d92128', color: '빨강', t: 12.8 }],
   ['메인보드(일체형 LCD)', '메인보드(일체형 LCD) 5×8칸', boardLcd, { hex: '#f8dc12', color: '노랑', t: 25.6 }],
   ['서보모터', '서보모터 52×26×38', servo, { hex: '#555c66', color: '회색', t: 26 }],
-  ['건전지 홀더', '건전지 홀더 4×5칸(AA 4개, 케이스 2개)', holder, { hex: '#d92128', color: '빨강', t: 17 }],
+  ['건전지 케이스', '건전지 케이스 4×5칸(AA 4개, 케이스 2개)', holder, { hex: '#d92128', color: '빨강', t: 17 }],
   ['리모컨', '무선 리모컨', remote, { hex: '#f26a21', color: '주황', t: 18 }],
 ]

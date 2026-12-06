@@ -1,6 +1,6 @@
 # EQ로봇 키즈 1권 "의자 (18년8월~)"(조립도 PDF 4쪽: 2·3쪽 1~6단계, 4쪽 사용부품 목록) — 큐보 조립 도구(asmlib)를 EQ 브랜드로 쓴 첫 조립도.
 # EQ 결합: 브릭 돌기(r2, 길이 3.5)가 판 구멍(두께 3.5)·브릭 관통 구멍(r2.1)에 들어간다. 리벳 없음.
-# 교재 LIST: 파랑 판(소) 2, 3단브릭 2, 4단브릭 4, 5단브릭 1, 노랑 T자 프레임 2
+# 교재 LIST: 2×5 프레임 2, 3단브릭 2, 4단브릭 4, 5단브릭 1, 2×3 T자 프레임 2
 # 1~4번은 의자를 눕혀서(판이 바닥) 만들고, 5번에서 둘째 벌(창고 2)을 뒤집어 얹은 뒤 통째로 세운다(위 = 눕힌 좌표 −z).
 import os as _o, sys as _s  # asmpath bootstrap: 조립도 폴더에서 도구 폴더를 찾는다
 _d = _o.path.dirname(_o.path.abspath(__file__))
@@ -21,7 +21,7 @@ BOOK_STAND = (0.49, 1.05, False, None, None, None)    # 5·6번 책 사진 시�
 
 def side(step, base_slot_plate):
     """판 + 3단브릭(뒤쪽 줄) — 1번과 4번이 같은 모양"""
-    PL = step.place("파랑 판(소)", I, (0, 1.75, 0))
+    PL = step.place("2×5 프레임", I, (0, 1.75, 0))
     B3 = step.attach("3단브릭", I, {"p4": (PL, "h4"), "p5": (PL, "h6"), "p6": (PL, "h8")}, hover=30)
     return PL, B3
 
@@ -62,13 +62,13 @@ s5.move_made(A.group("그룹 1", [PA, B3A, L4A, R4A, B5]), STAND, pivot=(0, 0, 0
 s5.move_made(A.group("그룹 2", [PB, B3B, L4B, R4B]), STAND @ FLIP, pivot=(0, 0, 0), shift=STAND @ np.array([0.0, 45.4, 0.0]) + S, dir=(0, 0, 1), hover=40, group="그룹 2", marks="auto")   # 45.4 = 뒤집은 판이 5단브릭 위층에 앉는 높이(판 1.75 + 12.8×3 + 1.75×3)
 
 # ── 6 ──
-s6 = A.step("[교재 6] 노랑 T자 프레임 2개를 윗면 양쪽에 얹어 5단브릭 돌기에 끼웁니다.")
+s6 = A.step("[교재 6] 2×3 T자 프레임 2개를 윗면 양쪽에 얹어 5단브릭 돌기에 끼웁니다.")
 s6.kw["slot"] = 1
-TL = s6.recv("노랑 T자 프레임", Ry(-90), {"h2": (B5, "p6"), "h4": (B5, "p7")}, hover=30)
-TR = s6.recv("노랑 T자 프레임", Ry(90), {"h2": (B5, "p10"), "h4": (B5, "p9")}, hover=30)
+TL = s6.recv("2×3 T자 프레임", Ry(-90), {"h2": (B5, "p6"), "h4": (B5, "p7")}, hover=30)
+TR = s6.recv("2×3 T자 프레임", Ry(90), {"h2": (B5, "p10"), "h4": (B5, "p9")}, hover=30)
 
 import stepchecks; stepchecks.apply(A, "eqkchair")
-USED = {1: "파랑 판(소) 1, 3단브릭 1", 2: "4단브릭 2", 3: "5단브릭 1", 4: "파랑 판(소) 1, 3단브릭 1, 4단브릭 2", 5: "없음(합치는 단계)", 6: "노랑 T자 프레임 2"}
+USED = {1: "2×5 프레임 1, 3단브릭 1", 2: "4단브릭 2", 3: "5단브릭 1", 4: "2×5 프레임 1, 3단브릭 1, 4단브릭 2", 5: "없음(합치는 단계)", 6: "2×3 T자 프레임 2"}
 for _i, _u in USED.items():
     _pp = A.steps[_i - 1].note.split("\n▣ 사용 부품:")
     _tail = ("\n" + _pp[1].split("\n", 1)[1]) if len(_pp) > 1 and "\n" in _pp[1] else ""

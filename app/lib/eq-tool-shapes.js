@@ -20,7 +20,7 @@ function bolt(w, len) {
   return { solid: head.add(shaft), holes: [], pegs: [{ pos: [0, -len / 2, 0], dir: [0, -1, 0], len, r: R }] }
 }
 
-// 너트: 대변 7 육각(두께 3, 양쪽 모따기), 안쪽 나사선은 볼트와 같은 피치 1.4·삼각 단면(볼트 r 1.6~R 2 + 여유 0.1) — 볼트가 돌려 끼워진다
+// M4너트: 대변 7 육각(두께 3, 양쪽 모따기), 안쪽 나사선은 볼트와 같은 피치 1.4·삼각 단면(볼트 r 1.6~R 2 + 여유 0.1) — 볼트가 돌려 끼워진다
 function nut(w) {
   const R = 2, r = 1.6, c = 0.1, T = 3
   const hex = w.CrossSection.circle(7 / Math.sqrt(3), 6).extrude(T).rotate([-90, 0, 0])
@@ -28,6 +28,26 @@ function nut(w) {
   const ys = Array.from({ length: 8 }, (_, i) => -0.7 + 0.7 * i)
   const cutter = lathe(w, [[0, ys[0]], ...ys.map((y, i) => [(i % 2 ? r : R) + c, y]), [0, ys[7]]])
   return { solid: hex.intersect(round).subtract(cutter), holes: [{ pos: [0, T / 2, 0], dir: [0, -1, 0], len: T, r: R }], pegs: [] }
+}
+
+// 링크볼트: 냄비머리 + 매끈한 목(지름 4, 링크가 돌아가는 부분) + 끝 나사산 4mm. 전체 몸통 길이 len (치수 추정)
+function linkBolt(w, len) {
+  const R = 2, r = 1.6, pitch = 1.4, tl = 4, n = Math.floor((tl - 0.5) / pitch)
+  const thread = Array.from({ length: n }, (_, i) => { const y = -len + 0.4 + i * pitch; return [[R, y + 0.3], [r, y + 1]] }).flat()
+  const shaft = lathe(w, [[0, -len], [r, -len], ...thread, [R, -len + tl], [R, 0.1], [0, 0.1]])
+  const dome = [[3.5, 0], [3.5, 1.2], [2.9, 2.3], [1.5, 2.8]]
+  const head = lathe(w, [[0, 0], ...dome, [0, 2.8]])
+  return { solid: head.add(shaft), holes: [], pegs: [{ pos: [0, -len / 2, 0], dir: [0, -1, 0], len, r: R }] }
+}
+
+// 조임너트: 대변 7 육각 + 위가 둥근 캡(락너트, 두께 4.5), 안쪽 나사선은 M4너트와 같다 (치수 추정)
+function lockNut(w) {
+  const R = 2, r = 1.6, c = 0.1, T = 4.5
+  const hex = w.CrossSection.circle(7 / Math.sqrt(3), 6).extrude(T).rotate([-90, 0, 0])
+  const body = lathe(w, [[0, 0], [3.5, 0], [4.1, 0.6], [4.1, 2.6], [3.5, 3.2], [3.3, 3.6], [2.6, 4.3], [1.8, T], [0, T]])
+  const ys = Array.from({ length: 8 }, (_, i) => -0.7 + 0.7 * i)
+  const cutter = lathe(w, [[0, ys[0]], ...ys.map((y, i) => [(i % 2 ? r : R) + c, y]), [0, ys[7]]])
+  return { solid: hex.intersect(body).subtract(cutter), holes: [{ pos: [0, 2, 0], dir: [0, -1, 0], len: 4, r: R }], pegs: [] }
 }
 
 // 스페이서: 파랑 통(바깥 지름 6.5·안 지름 4.4 = 볼트 4 가 통과), 높이만 소 3·대 6(사진 비율)
@@ -64,11 +84,13 @@ function spanner(w) {
 const black = { hex: '#53555f', color: '검정', t: 7 }
 const blue = { hex: '#2aa3e8', color: '파랑', t: 6.5 }
 export const EQ_TOOLS = [
-  ['볼트(소)', '볼트(소) 머리 7·몸통 4×8', (w) => bolt(w, 8), black],
-  ['볼트(대)', '볼트(대) 머리 7·몸통 4×12', (w) => bolt(w, 12), black],
-  ['너트', '너트 대변 7·두께 3', nut, black],
-  ['스페이서(소)', '스페이서(소) 지름 6.5·높이 3', (w) => spacer(w, 3), blue],
-  ['스페이서(대)', '스페이서(대) 지름 6.5·높이 6', (w) => spacer(w, 6), blue],
+  ['M4×8볼트(소)', 'M4×8볼트(소) 머리 7·몸통 4×8', (w) => bolt(w, 8), black],
+  ['M4×12볼트(대)', 'M4×12볼트(대) 머리 7·몸통 4×12', (w) => bolt(w, 12), black],
+  ['M4×10 링크볼트', 'M4×10 링크볼트 머리 7·몸통 4×10', (w) => linkBolt(w, 10), black],
+  ['조임너트', '조임너트 대변 7·두께 4.5', lockNut, black],
+  ['M4너트', 'M4너트 대변 7·두께 3', nut, black],
+  ['3mm 스페이서(소)', '3mm 스페이서(소) 지름 6.5·높이 3', (w) => spacer(w, 3), blue],
+  ['6mm 스페이서(대)', '6mm 스페이서(대) 지름 6.5·높이 6', (w) => spacer(w, 6), blue],
   ['드라이버', '십자 드라이버', driver, { hex: '#aab4d2', color: '투명', t: 14 }],
   ['스패너', '스패너', spanner, { hex: '#c3c6ca', color: '은색', t: 1.8 }],
 ]

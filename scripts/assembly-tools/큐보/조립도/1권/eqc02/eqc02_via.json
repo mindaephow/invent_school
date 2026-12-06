@@ -1,0 +1,170 @@
+{
+ "1": [
+  {
+   "step": 2,
+   "image": "02.jpg",
+   "book_only": true,
+   "what": "감독: 책 2: 판 둘째 장이 4단 나온 쪽 밑, 반대 끝 4단 하나 더"
+  }
+ ],
+ "2": [
+  {
+   "step": 3,
+   "image": "03.jpg",
+   "book_only": true,
+   "what": "감독: 책 3: 5단 두 개가 두 4단 사이 긴 옆에"
+  }
+ ],
+ "3": [
+  {
+   "step": 4,
+   "image": "04.jpg",
+   "book_only": true,
+   "what": "감독: 책 4: 주황 7칸 두 장이 틀 긴 옆 위에"
+  }
+ ],
+ "4": [
+  {
+   "step": 5,
+   "image": "05.jpg",
+   "book_only": true,
+   "what": "감독: 책 5: 창고 1단 두 개 옆 구멍 결합"
+  }
+ ],
+ "5": [
+  {
+   "step": 6,
+   "image": "06.jpg",
+   "book_only": true,
+   "what": "감독: 책 6: 몸통 바로 세워 5단 가운데 줄과 1단 두 개"
+  }
+ ],
+ "6": [
+  {
+   "step": 7,
+   "image": "07.jpg",
+   "book_only": true,
+   "what": "감독: 책 7: 4단 두 개 눕혀 앞뒤 줄"
+  }
+ ],
+ "7": [
+  {
+   "step": 8,
+   "image": "08.jpg",
+   "book_only": true,
+   "what": "감독: 책 8: 밑면 볼트 하나 나사구멍 1단에"
+  }
+ ],
+ "8": [
+  {
+   "step": 9,
+   "image": "09.jpg",
+   "book_only": true,
+   "what": "감독: 책 9: 노랑 긴홈 두 장 앞뒤 4단 바깥 돌기"
+  }
+ ],
+ "9": [
+  {
+   "step": 10,
+   "image": "10.jpg",
+   "book_only": true,
+   "what": "감독: 책 10: 판(소)가 5단 윗돌기에"
+  }
+ ],
+ "10": [
+  {
+   "step": 11,
+   "image": "11.jpg",
+   "book_only": true,
+   "what": "감독: 책 11: 창고 3단 두 개에 노랑 T자"
+  }
+ ],
+ "11": [
+  {
+   "step": 12,
+   "image": "12.jpg",
+   "book_only": true,
+   "what": "감독: 책 12: 두 벌 세워 5단 앞 끝 양옆"
+  }
+ ],
+ "12": [
+  {
+   "step": 13,
+   "image": "13.jpg",
+   "book_only": true,
+   "what": "감독: 책 13: 3단 두 개 가로로 머리"
+  }
+ ],
+ "13": [
+  {
+   "step": 14,
+   "image": "14.jpg",
+   "book_only": true,
+   "what": "감독: 책 14: 볼트 두 개 T 기둥으로"
+  }
+ ],
+ "14": [
+  {
+   "step": 15,
+   "image": "15.jpg",
+   "book_only": true,
+   "what": "감독: 책 15: 창고 턱 2단과 초록 135° 두 개"
+  }
+ ],
+ "15": [
+  {
+   "step": 16,
+   "image": "16.jpg",
+   "book_only": true,
+   "what": "감독: 책 16: 턱이 머리 아래 3단 앞면에"
+  }
+ ],
+ "16": [
+  {
+   "step": 17,
+   "image": "17.jpg",
+   "book_only": true,
+   "what": "감독: 책 17: 초록 90° 귀 두 개"
+  }
+ ],
+ "17": [
+  {
+   "step": 18,
+   "image": "18.jpg",
+   "book_only": true,
+   "what": "감독: 책 18: 꼬리 초록 135° 뒤쪽 1단에"
+  }
+ ],
+ "18": [
+  {
+   "step": 19,
+   "image": "19.jpg",
+   "book_only": true,
+   "what": "감독: 책 19: 세워서 배 쪽, 앞다리 5칸+135° 발"
+  }
+ ],
+ "19": [
+  {
+   "step": 20,
+   "image": "20.jpg",
+   "book_only": true,
+   "what": "감독: 책 20: 반대쪽 앞다리 같은 방식"
+  }
+ ],
+ "20": [
+  {
+   "step": 21,
+   "image": "21.jpg",
+   "book_only": true,
+   "what": "감독: 책 21: 완성, 뒷다리 5칸+90° 발"
+  }
+ ],
+ "21": [
+  {
+   "step": 22,
+   "image": "22.jpg",
+   "book_only": true,
+   "what": "감독: 21번이 마지막(완성 칸)"
+  }
+ ]
+}

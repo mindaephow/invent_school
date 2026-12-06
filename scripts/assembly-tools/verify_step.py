@@ -2,7 +2,7 @@
 #   python verify_step.py <이름> <번호> [<번호>…]      (여러 번호 가능, 예: 5 6 7)
 # 점검(✅ 통과 / ⚠ 확인 필요 / ❌ 실패):
 #   1 홀라인   fits/NN_P.json 이 있고 도구·오차(px)가 기준 안인가 (blob-lattice·holefit 평균 ≤2.0px, 앵커 ≤2.0px 아니면 ⚠)
-#   2 카메라   NN_axes.json 의 fit 오차 ≤2.0px, 모델에 실제로 들어간 theta·phi 가 axes 값과 같은가, 앞·뒤 번호와 같은 값(복사)이 아닌가
+#   2 카메라   NN_axes.json 의 fit 오차 ≤2.0px(EQ 조립도 eqc·eqk 는 ≤2.5px), 모델에 실제로 들어간 theta·phi 가 axes 값과 같은가, 앞·뒤 번호와 같은 값(복사)이 아닌가
 #   3 돌기↔구멍 _mates_table 결과에 ⚠ 가 없고 새 부품마다 맞물림 줄이 있는가
 #   4 번호 대조 그림  책 링 ↔ 모델 구멍 번호를 적은 NN_4~ 그림(index.json idx≥3)이 있는가
 #   5 읽기 표   면·링·부품·방향·부품방향·대조·판단과정이 다 차 있는가, 판단과정에 근거(칸·px·표)가 있는가
@@ -35,6 +35,7 @@ if sys.argv[2] == "--표":   # 저장된 결과를 번호 전체로 보여 준�
     sys.exit(0)
 steps = [int(v) for v in sys.argv[2:]]
 R = os.path.join(here, "refs", name)
+CAM_LIM = 2.5 if name[:3] in ("eqc", "eqk") else 2.0   # EQ 조립규칙 3절 "4 카메라": 평균 ≤2.5px(최대 ≤4.5px — axes fit 에는 최대값이 없어 평균만 본다). 큐보는 2.0
 def jl(p):
     try: return json.load(open(p, encoding="utf-8"))
     except Exception: return None
@@ -79,7 +80,7 @@ for N in steps:
     if not ax or "fit" not in ax: add("카메라", "fail", "axes 에 fit(오차)이 없음 — 손으로 쓴 값")
     else:
         e = ax["fit"].get("err_px"); msgs = []; st = "ok"
-        if e is None or e > 2.0: st = "warn"; msgs.append("오차 %spx > 2.0" % e)
+        if e is None or e > CAM_LIM: st = "warn"; msgs.append("오차 %spx > %s" % (e, CAM_LIM))
         else: msgs.append("오차 %.2fpx" % e)
         if c:
             _roll = ax["fit"].get("roll")
@@ -163,7 +164,7 @@ try:
     _env = dict(l.strip().split("=", 1) for l in open(os.path.join(here, "..", "..", ".env.local"), encoding="utf-8") if "=" in l and not l.startswith("#"))
     _u = _env["SUPABASE_URL"].strip('"'); _k = _env["SUPABASE_SERVICE_ROLE_KEY"].strip('"')
     _txt = open(os.path.join(here, "..", "..", "public", "design-assemblies.js"), encoding="utf-8").read()
-    _m = re.search("(?:cubo|eqkids)-[0-9]+-" + re.escape(name) + "(?![A-Za-z0-9_])", _txt)
+    _m = re.search("(?:cubo|eq[a-z]+)-[0-9]+-" + re.escape(name) + "(?![A-Za-z0-9_])", _txt)
     if _m:
         _rows = []
         for _sk2, _e in vdb.items():

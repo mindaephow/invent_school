@@ -599,7 +599,7 @@ class Step:
         p = hp.hole(hid)["pos"] + np.array(offset, float) - tmp.hole(mid)["pos"]
         f = s.A.fix_of("shift", s.A.next_name(n))
         if f: p = p + np.array(f["delta"], float)
-        return s._add(Part(n, R, p, s, extra), "place_next")
+        q = s._add(Part(n, R, p, s, extra), "place_next"); q._on = hp; return q
     def _rest_pos(s, n, R, mine, host, hole, toward, hostPose=False):
         """place_rest 의 위치 계산(몸통 면이 host 구멍 끝면에 닿는 자리) → (부품 원점 위치, toward 방향 몸통 반폭)."""
         tmp = Part(n, R, (0, 0, 0), s); t = np.array(toward, float); t = t / np.linalg.norm(t)
@@ -631,7 +631,7 @@ class Step:
         if via is not None:
             _vh = _host(s.A, via[0]); _vg = _vh.peg(_item(_vh, via[1], "돌기")[0]); _dv = np.array(extra.get("dir") or _vg["dir"], float)
             extra["marks"] = [rnd(_vg["pos"] + _vg["dir"] * _vg["len"] / 2 * (1 if float(np.dot(_dv, _vg["dir"])) >= 0 else -1))]
-        return s._add(Part(n, R, p, s, extra), "place_rest")
+        q = s._add(Part(n, R, p, s, extra), "place_rest"); q._on = _host(s.A, host); return q
     def place_hang(s, n, R, mine, host, peg, face, toward, **extra):
         """축처럼 긴 돌기에 끼우는 부품을 **몸통 면이 face(toward 방향 좌표값)에 닿게** 놓는다 — 닿는 부품이 뒤 번호에서 올라와 아직 없을 때(G21, 면과 면은 틈 없이 붙는다).
         toward = 이 부품 몸통이 face 에서 뻗는 쪽(세계 방향). 옆으로는 내 구멍(mine)이 host 의 돌기(peg) 축 위에 오고, 안내점은 그 돌기에서 끼우는 쪽(dir)에 먼저 닿는 끝이다."""
@@ -836,6 +836,7 @@ class Step:
                         _face.append(rnd(hole_center + d * min(_th / 2, float(myh.get("len") or _th) / 2 + 2.5)))
                 if s.A.brand != "큐보" and against is None:   # EQ 브릭은 구멍이 12.8 로 깊다 — 기본 두께 5 로는 링이 구멍에서 벗어난다: 링 = 구멍 중심이 되게 부품 두께로 faceMarks·thick 을 계산한다
                     _th = float(np.array(tmp.conn.get("size") or partlib.get(n)["size"], float)[int(np.argmax(np.abs(np.array([h for h in tmp.conn["holes"] if h["id"] == pid][0]["dir"], float))))])
+                    if "프레임" in n and myh.get("len"): _th = min(_th, float(myh["len"]))   # 꺾인 프레임은 상자 두께가 다른 팔까지 포함한다(135° 16.7) — 구멍이 있는 판 두께(구멍 길이)로 잰다(강아지 꼬리 2026-12-05)
                     _thick = _th; _face.append(rnd(hole_center + d * _th / 2))
                 if p is None: p = hole_center - myh["pos"]   # myh 는 이미 세계 방향으로 돌린 값(tmp 의 p=0)
             if d0 is None: d0 = d

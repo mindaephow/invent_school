@@ -7,7 +7,7 @@ import json, re, os, urllib.request
 _DIR = {"+x": [1, 0, 0], "-x": [-1, 0, 0], "+y": [0, 1, 0], "-y": [0, -1, 0], "+z": [0, 0, 1], "-z": [0, 0, -1]}
 
 # 큐보가 아닌 브랜드(상세내역 대신 연결점 data.connectors 를 쓰는 곳): 브랜드 이름 → ivs_robot_categories id
-EQ_BRANDS = {"EQ로봇 키즈": "119a2f68-0948-40ba-a14d-92fe30bd858d"}
+EQ_BRANDS = {"EQ로봇 키즈": "119a2f68-0948-40ba-a14d-92fe30bd858d", "EQ로봇교실": "3fadbf9d-61d4-4096-8505-959770364929"}
 
 def _db(query):
     env = {}
@@ -28,7 +28,7 @@ def load_connectors(brand):
         c = r.get("c") or {}
         if not c.get("size"): continue
         out[r["name"]] = {"size": c["size"], "pegs": [{k: p[k] for k in ("id", "pos", "dir", "len", "r")} for p in c.get("pegs", [])],
-                          "holes": [{**{k: h[k] for k in ("id", "pos", "dir", "len", "r")}, "through": bool(h.get("through", True))} for h in c.get("holes", [])]}
+                          "holes": [{**{k: h[k] for k in ("id", "pos", "dir", "len", "r")}, "through": bool(h.get("through", True)), **({"notch": True} if h.get("notch") else {})} for h in c.get("holes", [])]}   # 홈 연결점(EQ 규칙 E5)도 남긴다
     return out
 
 def load_details():

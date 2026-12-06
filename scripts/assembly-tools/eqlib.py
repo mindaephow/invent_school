@@ -1,11 +1,13 @@
-# EQ로봇 키즈 조립도 공통: 차시마다 같은 일(교재 받기·번호 그림 자르기·스크립트 마무리)만 모았다. 조립은 asmlib 그대로 쓴다.
+# EQ로봇 조립도 공통(키즈·교실 — 이름 접두어 eqk/eqc 로 교재·브랜드·id 를 고른다): 차시마다 같은 일(교재 받기·번호 그림 자르기·스크립트 마무리)만 모았다. 조립은 asmlib 그대로 쓴다.
 #   python eqlib.py prep <이름> <차시 index> <번호 수>   → 강사용 조립도 PDF 를 받아 쪽 그림(임시폴더/<이름>1_p00N.jpg)과 refs/<이름>/NN.jpg 를 만든다
-#   (조립도 PDF 모양: 2쪽부터 4칸 배치, 첫 칸 = 완성품 사진, 그다음 칸이 1, 2, … 번호)
+#   (조립도 PDF 모양: 키즈 2쪽·교실 1쪽부터 4칸 배치, 첫 칸 = 완성품 사진, 그다음 칸이 1, 2, … 번호)
 import json, os, sys, tempfile, urllib.request
 import asmpath
 from asmlib import *
 
-BOOK = "59a69907-411c-462f-bc3b-96039e414de1"   # EQ로봇 키즈 1권 교재 행
+EQ = {"eqk": ("59a69907-411c-462f-bc3b-96039e414de1", "EQ로봇 키즈", "eqkids-1-", 2),    # 접두어 → (교재 행, 브랜드, id 앞부분, 4칸 배치가 시작하는 쪽)
+      "eqc": ("e8a67051-7f3c-472b-a4af-ce6149f6182e", "EQ로봇교실", "eqclass-1-", 1)}   # 교실 조립도는 1쪽부터 4칸(첫 칸 = 완성 사진)
+BOOK = EQ["eqk"][0]   # 예전 이름(키즈 1권)
 CELLS = [(0, 0, 712, 534), (718, 0, 1430, 534), (0, 540, 712, 1046), (718, 540, 1430, 1046)]
 
 
@@ -13,7 +15,7 @@ def prep(name, chapter, steps):
     import pymupdf, refs_make
     env = dict(l.strip().split("=", 1) for l in open(os.path.join(asmpath.TOOLS, "..", "..", ".env.local"), encoding="utf-8") if "=" in l and not l.startswith("#"))
     u, k = env["SUPABASE_URL"].strip('"'), env["SUPABASE_SERVICE_ROLE_KEY"].strip('"')
-    req = urllib.request.Request(u + "/rest/v1/ivs_textbooks?select=data&id=eq." + BOOK, headers={"apikey": k, "Authorization": "Bearer " + k})
+    req = urllib.request.Request(u + "/rest/v1/ivs_textbooks?select=data&id=eq." + EQ[name[:3]][0], headers={"apikey": k, "Authorization": "Bearer " + k})
     ch = json.load(urllib.request.urlopen(req))[0]["data"]["chapters"][chapter]
     pdf = next(f for f in ch["files"] if "조립도.pdf" in f["name"] and "출력용" not in f["name"])
     doc = pymupdf.open(stream=urllib.request.urlopen(pdf["url"]).read(), filetype="pdf")
@@ -21,7 +23,7 @@ def prep(name, chapter, steps):
         p.get_pixmap(matrix=pymupdf.Matrix(2524 / p.rect.width, 2524 / p.rect.width)).pil_save(os.path.join(tempfile.gettempdir(), "%s1_p%03d.jpg" % (name, i + 1)))
     pages = {}
     for n in range(steps + 1):
-        pages.setdefault(2 + n // 4, []).append((n, CELLS[n % 4], "교재 완성품 사진 — " + ch["title"] if n == 0 else ""))
+        pages.setdefault(EQ[name[:3]][3] + n // 4, []).append((n, CELLS[n % 4], "교재 완성품 사진 — " + ch["title"] if n == 0 else ""))
     refs_make.BOOKS[name] = {"volume": 1, "prefix": name, "pages": pages, "extra": []}
     sys.argv = ["refs_make.py", name]; refs_make.main()
     print(chapter, ch["title"], pdf["name"], len(doc), "쪽")
@@ -47,7 +49,8 @@ def finish(A, name, used, cams, fit=()):
 
 
 def start(name, chapter_title, book, camera, main):
-    A = Asm("eqkids-1-" + name, chapter_title, book, camera=camera, brand="EQ로봇 키즈", listNote="", guideMode="mates")
+    book_id, brand, pre, _ = EQ[name[:3]]
+    A = Asm(pre + name, chapter_title, book, camera=camera, brand=brand, listNote="", guideMode="mates")
     A.main = main
     if "--relock" not in sys.argv: A.load_fixes(name + "_fixes.json")
     A.load_links(name + "_links.json", relock="--relock" in sys.argv)

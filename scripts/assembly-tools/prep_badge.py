@@ -21,7 +21,7 @@ def main():
     sl = [s.get("slot") for s in steps]
     bad = [i for i in range(2, len(steps) + 1) if sl[i - 1] is not None and sl[i - 2] is not None and sl[i - 1] != sl[i - 2] and not steps[i - 1].get("history")]
     slots_ok = any(v is not None for v in sl) and all(v is not None for v in sl) and not bad
-    src = open(JS, encoding="utf-8").read(); mid = re.search(r'id: "(cubo-[^"]*%s)"' % re.escape(name), src)
+    src = open(JS, encoding="utf-8").read(); mid = re.search(r'id: "((?:cubo|eq[a-z]+)-[^"]*%s)"' % re.escape(name), src)
     if not mid: print("화면 데이터에 %s 항목이 없다 — 배지 안 올림" % name); return
     a = mid.start(); b = src.index("      steps: [", a)
     blk = re.sub(r"      prepDone: .*\n", "", src[a:b]) + "      prepDone: %s,\n" % json.dumps({"parts": parts_ok, "slots": slots_ok})

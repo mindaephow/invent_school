@@ -1,4 +1,4 @@
-// EQ로봇 바퀴·기어·풀리·캠·모터축. 모양은 키즈 48모델 제안서 6쪽·부품소개 PPT 사진(image13), 크기는 사진 비율로 잡은 추정. 원판은 눕힌 자세(y 가 축 방향).
+// EQ로봇 바퀴·기어·보조바퀴·고무신발·모터축. 모양은 키즈 48모델 제안서 6쪽·부품소개 PPT 사진(image13), 크기는 사진 비율로 잡은 추정. 원판은 눕힌 자세(y 가 축 방향).
 import { EQ_FRAME_STD as S } from './eq-frame-mesh.js'
 import { EQ_AXLE as A } from './eq-axle-shapes.js'
 
@@ -44,7 +44,7 @@ function wheel(w, D, W, spokes) {
   const disc = up(web, T).add(up(C.circle(ri + 0.05, 48).subtract(C.circle(ri - 1.6, 48)), W - 3))
   return { solid: tire, holes: p.holes, pegs: [], paint: [['원판', disc, '#8b9096']] }
 }
-// 풀리(보조바퀴): 지름 27·두께 5 원판, 가운데 둥근 구멍, 앞면 살 무늬 홈
+// 보조바퀴(보조바퀴): 지름 27·두께 5 원판, 가운데 둥근 구멍, 앞면 살 무늬 홈
 function pulley(w) {
   const C = w.CrossSection, T = 5
   let solid = up(C.circle(13.5, 40).subtract(C.circle(R, S.seg)), T)
@@ -52,7 +52,7 @@ function pulley(w) {
   solid = solid.subtract(up(lines, 1.2, T / 2))
   return { solid, holes: [hole(0, 0, T, R)], pegs: [] }
 }
-// 캠(검은 D자): 지름 27 원의 아래를 잘라낸 모양·두께 8, 가운데 구멍, 평평한 쪽에서 들어온 홈
+// 고무신발(검은 D자): 지름 27 원의 아래를 잘라낸 모양·두께 8, 가운데 구멍, 평평한 쪽에서 들어온 홈
 function cam(w) {
   const C = w.CrossSection, T = 8
   const d = C.circle(13.5, 40).subtract(C.square([30, 10], true).translate([0, -13.5]))
@@ -61,7 +61,7 @@ function cam(w) {
   solid = solid.subtract(up(pocket, 3.5, T / 2))
   return { solid, holes: [hole(0, 0, T, R)], pegs: [] }
 }
-// DC모터축: + 단면 축(길이 28), 한쪽으로 치우친 둥근 턱(지름 9, 두께 4)
+// DC 모터 축: + 단면 축(길이 28), 한쪽으로 치우친 둥근 턱(지름 9, 두께 4)
 function motorAxle(w) {
   const M = w.Manifold, L = 28, x = -2
   const shaft = plus(w.CrossSection, A.across, A.arm).extrude(L, 0, 0, [1, 1], true).rotate([0, 90, 0])
@@ -75,7 +75,7 @@ export const EQ_WHEELS = [
   ['중간바퀴', '중간바퀴(타이어 지름 52·폭 14)', (w) => wheel(w, 52, 14, false), { hex: '#1c1c1e', color: '검정' }],
   ['큰기어', '큰기어(이 30)', (w) => gear(w, 30)],
   ['작은기어', '작은기어(이 10)', (w) => gear(w, 10)],
-  ['풀리', '풀리(지름 27)', pulley],
-  ['캠', '캠(D자 고무)', cam, { hex: '#1c1c1e', color: '검정' }],
-  ['DC모터축', 'DC모터 축(길이 28)', motorAxle, { hex: '#d8d6cf', color: '흰색' }],
+  ['보조바퀴', '보조바퀴(지름 27)', pulley],
+  ['고무신발', '고무신발(D자 고무)', cam, { hex: '#1c1c1e', color: '검정' }],
+  ['DC 모터 축', 'DC모터 축(길이 28)', motorAxle, { hex: '#d8d6cf', color: '흰색' }],
 ]
