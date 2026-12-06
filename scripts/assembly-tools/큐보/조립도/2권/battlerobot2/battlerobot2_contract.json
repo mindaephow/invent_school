@@ -8,15 +8,15 @@
 },
 "2": {
 "parts": {
-"T축": 1,
-"작은기어": 1
+"작은기어": 1,
+"T축": 1
 },
 "noPart": false
 },
 "3": {
 "parts": {
-"T축": 1,
-"큰기어": 1
+"큰기어": 1,
+"T축": 1
 },
 "noPart": false
 },
@@ -81,15 +81,15 @@
 },
 "13": {
 "parts": {
-"T축": 1,
-"작은기어": 1
+"작은기어": 1,
+"T축": 1
 },
 "noPart": false
 },
 "14": {
 "parts": {
-"T축": 1,
-"큰기어": 1
+"큰기어": 1,
+"T축": 1
 },
 "noPart": false
 },
@@ -101,157 +101,91 @@
 "noPart": false
 },
 "16": {
-"parts": {
-"축": 1,
-"부시": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "17": {
-"parts": {
-"2단블록": 1,
-"큰기어": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "18": {
-"parts": {
-"25프레임": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "19": {
-"parts": {
-"부시": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "20": {
-"parts": {
-"중간바퀴": 1,
-"부시": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "21": {
-"parts": {
-"2단블록": 3
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "22": {
 "parts": {},
 "noPart": true
 },
 "23": {
-"parts": {
-"리벳": 4,
-"25프레임": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "24": {
-"parts": {
-"25프레임": 2,
-"2단블록": 2
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "25": {
 "parts": {},
-"noPart": false
+"noPart": true
 },
 "26": {
-"parts": {
-"135도 프레임": 4,
-"3단블록": 4
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "27": {
-"parts": {
-"리벳": 2,
-"59프레임": 1,
-"12볼트": 1,
-"너트": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "28": {
-"parts": {
-"리벳": 2,
-"12볼트": 1,
-"너트": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "29": {
 "parts": {},
-"noPart": false
+"noPart": true
 },
 "30": {
-"parts": {
-"29프레임": 2,
-"리벳": 6,
-"515프레임": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "31": {
-"parts": {
-"리벳": 6,
-"515프레임": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "32": {
-"parts": {
-"12볼트": 2,
-"리벳": 1,
-"너트": 2
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "33": {
-"parts": {
-"17프레임": 2,
-"리벳": 4,
-"39프레임": 1,
-"8볼트": 2,
-"너트": 2
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "34": {
-"parts": {
-"리벳": 4,
-"713프레임": 1,
-"8볼트": 2,
-"너트": 2
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "35": {
-"parts": {
-"리벳": 4,
-"315프레임": 1,
-"8볼트": 1,
-"너트": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "36": {
-"parts": {
-"리벳": 2,
-"12볼트": 1,
-"너트": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "37": {
-"parts": {
-"메인보드": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 }
 }

@@ -1,0 +1,1 @@
+DB(ivs_assembly_refs, assembly_id=cubo-2-battlerobot) 에서 지울 행: step 16-30,33,36 의 idx 1~3 (51행). delete_row 가 권한 분류기에 막혀 못 지움. 조회: SELECT id FROM ivs_assembly_refs WHERE assembly_id='cubo-2-battlerobot' AND step IN (16..30,33,36) AND idx IN (1,2,3,4)
