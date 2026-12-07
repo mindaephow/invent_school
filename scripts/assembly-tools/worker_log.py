@@ -2,16 +2,24 @@
 #   python worker_log.py add --agent cubo-worker --model sonnet --결과 ok|safeguard|other --요청id <id> --지시문파일 <경로> [--메모 "..."]
 #   python worker_log.py show        표(번호·모델·글자수·결과·요청id) + 성공/실패 지시문의 길이·공통 문구 차이
 # 기록 위치: 큐보/규칙/worker_log.jsonl (한 줄 = 한 번 부름, 지시문 전문 포함). 손으로 고치지 않는다.
+#   EQ 작업자(--agent 가 eq 로 시작)는 EQ/규칙/worker_log.jsonl 에 따로 쌓이고, show 는 `show --eq` 로 본다.
 import sys, os, json, time, argparse
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
-LOG = os.path.join(HERE, "큐보", "규칙", "worker_log.jsonl")
+LOG_CUBO = os.path.join(HERE, "큐보", "규칙", "worker_log.jsonl")
+LOG_EQ = os.path.join(HERE, "EQ", "규칙", "worker_log.jsonl")
+LOG = LOG_CUBO   # add/show 가 시작할 때 고른다
 
 def load():
     if not os.path.exists(LOG): return []
     return [json.loads(l) for l in open(LOG, encoding="utf-8") if l.strip()]
 
 def add(a):
+    global LOG
+    if a.agent.startswith("eq"): LOG = LOG_EQ
+    else:
+        import brands; _k = brands.key_of_agent(a.agent)
+        if _k: LOG = os.path.join(brands.rules_dir(_k), "worker_log.jsonl")
     text = open(a.지시문파일, encoding="utf-8").read()
     d = {"ts": time.strftime("%Y-%m-%d %H:%M:%S"), "agent": a.agent, "model": a.model, "result": a.결과,
          "request_id": a.요청id or "", "chars": len(text), "lines": text.count("\n") + 1,
@@ -23,7 +31,11 @@ def add(a):
 def phrases(text):   # 비교 단위 = 공백 정리한 줄
     return {" ".join(l.split()) for l in text.splitlines() if len(l.strip()) >= 4}
 
-def show(_):
+def show(a):
+    global LOG
+    if a.eq: LOG = LOG_EQ
+    elif a.brand:
+        import brands; LOG = os.path.join(brands.rules_dir(a.brand), "worker_log.jsonl")
     rows = load()
     if not rows: print("기록 없음:", LOG); return
     print(f"{'#':>3}  {'시각':19}  {'모델':8} {'글자':>6} {'줄':>4}  {'결과':9} 요청id / 메모")
@@ -49,6 +61,6 @@ pa = s.add_parser("add")
 pa.add_argument("--agent", required=True); pa.add_argument("--model", required=True)
 pa.add_argument("--결과", required=True, choices=["ok", "safeguard", "other"])
 pa.add_argument("--요청id", default=""); pa.add_argument("--지시문파일", required=True); pa.add_argument("--메모", default="")
-s.add_parser("show")
+_ps = s.add_parser("show"); _ps.add_argument("--brand", default="", help="새 브랜드 키(acelab·junior·probo) 기록을 본다"); _ps.add_argument("--eq", action="store_true", help="EQ 작업자 기록을 본다")
 a = p.parse_args()
 {"add": add, "show": show}[a.cmd](a)

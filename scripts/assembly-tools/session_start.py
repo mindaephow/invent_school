@@ -68,5 +68,11 @@ if _rows:
         if _rcv: print("    (직전 이어받음: %s)" % _rcv)
         print("    → 이어받음: 지금 PC %s · 아이디 %s" % (socket.gethostname(), _me))
 print()
-print("다음: 큐보/규칙/큐보 부품결합규칙.md 를 처음부터 읽고, 첫 보고에 '이번 번호에서 지킬 규칙 3개'를 적는다.")
+print("다음: **어떤 로봇 조립을 할지 먼저 정한다** — 사용자 요청에 조립도 이름이 있으면 이름 앞부분으로 정하고(아래 표), 없으면 사용자에게 먼저 묻는다(큐보를 기본으로 잡지 않는다). 정해진 브랜드의 입구 문서만 읽고 다른 브랜드 문서는 읽지 않는다.")
+print("  · 큐보(그 밖의 이름)  → 큐보/규칙/1_입구.md  (규칙 원본 큐보/규칙/큐보 부품결합규칙.md, 첫 보고에 '이번 번호에서 지킬 규칙 3개')")
+print("  · EQ(eqk…·eqc…)       → EQ/규칙/1_입구.md  (번호 작업은 EQ/규칙/감독.md)")
+import brands
+for _k, (_f, _d, _pre, _ds) in brands.NEW.items():
+    print("  · %s(%s)  → %s/규칙/1_입구.md  (작업자 %s-worker; 아직 조립도 없음이면 2_조립도시작.md 부터)" % (_d, ", ".join(p + "…" for p in _pre), _f, _k))
+print("  · 업로드·인수인계는 모든 브랜드 공통: scripts/assembly-tools/업로드_인수인계.md")
 sys.exit(0)

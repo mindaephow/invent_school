@@ -13,14 +13,17 @@ EQ_PREFIX = ("eqk", "eqc")
 
 
 def _scan():
+    import brands   # 새 브랜드(에이스랩·주니어·프로보 …)는 brands.NEW — 이름 접두어로 자기 폴더에서만 찾는다
     d = {}
-    for base, want_eq in ((BASE, False), (EQ_BASE, True)):
+    bases = [(BASE, lambda n: not n.startswith(EQ_PREFIX + brands.all_prefixes())), (EQ_BASE, lambda n: n.startswith(EQ_PREFIX))]
+    bases += [(brands.base_dir(k), (lambda pre: lambda n: n.startswith(pre))(brands.NEW[k][2])) for k in brands.NEW]
+    for base, ok in bases:
         if not os.path.isdir(base): continue
         for v in sorted(os.listdir(base)):
             vp = os.path.join(base, v)
             if os.path.isdir(vp):
                 for n in sorted(os.listdir(vp)):
-                    if os.path.isdir(os.path.join(vp, n)) and n.startswith(EQ_PREFIX) == want_eq:
+                    if os.path.isdir(os.path.join(vp, n)) and ok(n):
                         d[n] = os.path.join(vp, n)
     return d
 

@@ -13,7 +13,7 @@ name, k = sys.argv[1], int(sys.argv[2]); NN = "%02d" % k
 #    번호마다 읽는 것은 이 두 블록이고, 단계별 할 일은 3_번호하나.md 본문이다. `python number_start.py <이름> <번호> --색인` 은 두 블록만 보여 주고 끝낸다(막혔을 때 다시 볼 때).
 def _flow():
     try:
-        import eqlib; _kd = "EQ" if name[:3] in eqlib.EQ else "큐보"   # EQ로봇 조립도(eqlib.EQ 접두어)는 EQ/규칙 문서를 보여 준다(큐보 이름은 그대로)
+        import eqlib, brands; _kd = (brands.NEW[brands.brand_of(name)][0] if brands.brand_of(name) else ("EQ" if name[:3] in eqlib.EQ else "큐보"))   # EQ로봇 조립도(eqlib.EQ 접두어)는 EQ/규칙 문서를 보여 준다(큐보 이름은 그대로)
         rd = os.path.join(here, _kd, "규칙")
         for fn, mk, title in (("3_번호하나.md", "한화면", "번호 하나 — 늘 지킬 것·1~9단계 (단계별 할 일은 " + _kd + "/규칙/3_번호하나.md)"), ("4_막힐때.md", "상황색인", "상황 색인 (막히거나 책과 다르면 증상을 찾아 그 규칙만 연다 — " + _kd + "/규칙/4_막힐때.md)")):
             t = open(os.path.join(rd, fn), encoding="utf-8").read()
