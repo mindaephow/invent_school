@@ -10,6 +10,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(HERE, "큐보", "규칙", "감독기록.jsonl")
 def logpath(name=None):   # EQ 이름은 EQ 기록, 그 밖(이름 없음 포함)은 큐보 기록
     import eqlib
+    import brands; _bk = brands.brand_of(name)   # 새 브랜드(에이스랩·주니어·프로보 …)는 자기 폴더 기록
+    if _bk: return os.path.join(brands.rules_dir(_bk), "감독기록.jsonl")
     return os.path.join(HERE, "EQ", "규칙", "감독기록.jsonl") if name and name[:3] in eqlib.EQ else LOG
 
 def opt(a, k, d=None):
@@ -41,7 +43,14 @@ def brief(name, n, a):
     if memo: lines.append("- 감독 메모: " + memo)
     lines.append("- **증거는 감독이 남긴다(감독 판정 = 증거):** 8단계의 관찰 기록(observe·quick_obs)·6방향 6장·track.py·via.json 과 9단계의 record_check 는 하지 않는다. 대신 `build --write` 뒤 책과 같은 시점 스크린샷 1장을 찍어 경로를 보고한다.")
     if _eq: lines.append("- 이 조립도는 EQ로봇이다 — 작업자는 `eq-worker`(Agent subagent_type=\"eq-worker\")이고 `build.py`·`rulecheck.py` 대신 `build_eq.py --write`·`rulecheck_eq.py` 를 쓴다.")
-    lines.append("- 끝나면 %s 정의의 '최종 보고' 형식으로, 막힘 기록은 빠짐없이." % ("eq-worker" if _eq else "cubo-worker"))
+    import brands; _bk = brands.brand_of(name)
+    if _bk:   # 새 브랜드: 그 브랜드 작업자·규칙 폴더만 쓴다(큐보·EQ 문서 금지)
+        _F, _D = brands.NEW[_bk][0], brands.NEW[_bk][1]
+        lines[0] = "감독 지시: **%s %s번** 하나를 %s 규칙 `%s/규칙/3_번호하나.md` 대로 1~9단계 끝까지 만들고 멈춘 뒤 보고한다(%s 정의대로 — 읽는 규칙은 `scripts/assembly-tools/%s/규칙/` 문서뿐, 큐보·EQ 규칙 문서는 읽지 않는다)." % (name, n, _D, _F, brands.worker(_bk), _F)
+        lines.append("- 이 조립도는 %s — 작업자는 `%s`(Agent subagent_type=\"%s\")이다. 빌드·점검 도구는 `2_조립도시작.md` \"처음 조립도에서 채울 것\" 에 따라 이 브랜드 것을 쓴다." % (_D, brands.worker(_bk), brands.worker(_bk)))
+        lines.append("- 끝나면 %s 정의의 '최종 보고' 형식으로, 막힘 기록은 빠짐없이." % brands.worker(_bk))
+    else:
+        lines.append("- 끝나면 %s 정의의 '최종 보고' 형식으로, 막힘 기록은 빠짐없이." % ("eq-worker" if _eq else "cubo-worker"))
     print("\n".join(lines))
 
 def add(name, n, a):

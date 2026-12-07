@@ -16,6 +16,10 @@ PAIRS = [
     (os.path.join(ROOT, ".claude", "skills", "cubo-assembly", "SKILL.md"), [os.path.join(HOME, "skills", "cubo-assembly", "SKILL.md")]),
     (os.path.join(ROOT, ".claude", "skills", "eq-assembly", "SKILL.md"), [os.path.join(HOME, "skills", "eq-assembly", "SKILL.md")]),
 ]
+import brands   # 새 브랜드(brands.NEW)의 작업자·스킬도 같은 방식으로 복사한다
+for _k in brands.NEW:
+    PAIRS.append((os.path.join(HERE, "agents", _k + "-worker.md"), [os.path.join(HOME, "agents", _k + "-worker.md"), os.path.join(ROOT, ".claude", "agents", _k + "-worker.md")]))
+    PAIRS.append((os.path.join(ROOT, ".claude", "skills", _k + "-assembly", "SKILL.md"), [os.path.join(HOME, "skills", _k + "-assembly", "SKILL.md")]))
 
 def install(quiet=False):
     made, bad = [], []
