@@ -19,6 +19,36 @@ import handcheck as H   # _lit·_is_num 재사용(같은 기준으로 센다)
 
 def _off(lines, line, col): return sum(len(l) for l in lines[:line - 1]) + len(lines[line - 1].encode("utf-8")[:col].decode("utf-8", "ignore"))
 
+def _has_num(n):
+    """식 안에 0 이 아닌 숫자가 직접 적혀 있나 — 인덱스([0])와 함수 호출 안(계산값)은 세지 않는다."""
+    if isinstance(n, ast.Constant): return isinstance(n.value, (int, float)) and not isinstance(n.value, bool) and n.value != 0
+    if isinstance(n, ast.Call): return False
+    if isinstance(n, ast.Subscript): return _has_num(n.value)
+    return any(_has_num(c) for c in ast.iter_child_nodes(n))
+
+def _missed(tree, span):
+    """handcheck 가 안 세던 손값(2026-12-08 트레일러): 대입 띄움·손 안내점·검사 끄기 · 이름+숫자 좌표 · pivot/shift · hover=변수."""
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Subscript):
+            t, v = node.targets[0], node.value
+            key = t.slice.value if isinstance(t.slice, ast.Constant) else None
+            if not (isinstance(t.value, ast.Attribute) and t.value.attr == "extra"): continue
+            if (key == "hover" and H._hand_num(v)) or (key == "noMarkCheck") or (key == "marks" and isinstance(v, (ast.List, ast.ListComp))):
+                s, e = span(node); out.append((s, e, "pass", 'extra["%s"] 손값 → pass' % key, node.lineno))
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)): continue
+        if node.func.attr == "place" and len(node.args) >= 3 and isinstance(node.args[2], ast.Tuple) and len(node.args[2].elts) == 3:
+            x, _y, z = node.args[2].elts
+            if _has_num(x) or _has_num(z):   # x=0·z=0 은 원점 규칙(A4)이라 둔다
+                s, e = span(node.args[2]); out.append((s, e, "(0, 0, 0)", "place 식 속 좌표 → 원점", node.lineno))
+        for kw in node.keywords:
+            move = node.func.attr in ("move_made", "move_group", "move_built")
+            if move and kw.arg == "pivot" and _has_num(kw.value):
+                s, e = span(kw.value); out.append((s, e, "(0.0, 0.0, 0.0)", "pivot 손값 → 원점", kw.value.lineno))
+            elif (move and kw.arg == "shift" and _has_num(kw.value)) or (kw.arg == "hover" and isinstance(kw.value, ast.Name)):
+                s, e = span(kw); out.append((s, e, "", "%s= 인자 삭제" % kw.arg, kw.value.lineno))
+    return out
+
 def plan(src):
     """지울 곳 목록: [(시작, 끝, 바꿀 글, 설명)] — 겹치지 않게 바깥 것만."""
     tree = ast.parse(src); lines = src.splitlines(keepends=True); edits = []
@@ -46,6 +76,7 @@ def plan(src):
         sv, ev = span(v_)
         if kd_ == "상수": edits.append((sv, ev, "np.zeros(3)", "위치 상수 %s → 0(원점)" % nm_, ln_))
         else: edits.append((sv, ev, "{}" if nm_ == "poseAt" else "[]", "%s 대입 → 비움" % nm_, ln_))
+    edits += _missed(tree, span)
     edits.sort(key=lambda x: (x[0], -x[1])); out = []; last = -1
     for ed in edits:
         if ed[0] >= last: out.append(ed); last = ed[1]
@@ -82,4 +113,4 @@ def main():
     print("백업:", os.path.relpath(bf, HERE), "→ 지웠다. 복원: python strip_hand.py %s --복원 <백업>" % name)
     print("→ 부품이 원점에 겹쳐 보이는 것이 정상이다. 번호를 만들 때 attach/recv 규칙 좌표로 다시 놓는다.")
 
-main()
+if __name__ == "__main__": main()

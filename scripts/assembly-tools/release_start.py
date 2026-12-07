@@ -43,6 +43,8 @@ else: print("풀 것이 없다.")
 # 손 좌표(규칙 1번·C6·00-1 ③): 조립 스크립트의 손 좌표를 백업하고 지운다(strip_hand.py) — 부품 위치는 원점 미배치로 돌아가고 번호 작업에서 attach/recv 규칙 좌표로 다시 놓는다
 import subprocess
 subprocess.run([sys.executable, os.path.join(HERE, "strip_hand.py"), name], env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+# 기본 셋팅(결합 전 띄움 자동·바닥 아래 일괄 올림)을 부품·창고 정리 전에 스크립트에 넣는다(사용자 지시 2026-12-08)
+subprocess.run([sys.executable, os.path.join(HERE, "prep_defaults.py"), name], env=dict(os.environ, PYTHONIOENCODING="utf-8"))
 
 # ⑥ 실제 정리(upto 는 위에서 읽은 값 — 아래 작업 범위 되돌림보다 먼저)
 _ts = time.strftime("%Y%m%d_%H%M%S")

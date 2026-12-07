@@ -57,7 +57,7 @@ def check(name, only=None):
     strict = True
     _dbmiss = {}   # 번호 → 안 올린 그림 목록(None = 점검 실패). img_db 를 켠 조립도만 본다.
     if rules.get("img_db"):
-        import subprocess, re
+        import subprocess
         _p = subprocess.run([sys.executable, os.path.join(here, "dbimgcheck.py"), name], capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
         if not _p.stdout.startswith("조립도"): _dbmiss = None
         else:
