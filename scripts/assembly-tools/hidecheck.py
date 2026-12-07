@@ -42,6 +42,23 @@ def stray_loc(steps):
         for m, pis in seen.items(): out.append((k, m, pis))
     return out
 
+def stray_copy(steps):
+    """셋째 판정(2026-12-08 viking 10번 — 6~9번 둘째 벌 복사본이 쓰이기 전에 ㄷ자로 보임): 복사본(copyOf) 부품이 번호 k 에서 hideAt 밖이라 보이는데
+    나중 번호의 moveMade 로 가져오게 되어 있고 그 번호 전이면 보고한다 -> [(번호, 만든 번호, [부품 순서들])]. copy_to_slot 의 until 은 '쓰는 번호'(moveMade 가 있는 번호)여야 한다."""
+    out = []
+    for k, s in enumerate(steps, 1):
+        seen = {}
+        for m in range(1, k + 1):
+            for pi, p in enumerate(steps[m - 1].get("parts") or []):
+                if not p.get("copyOf") or p.get("finalOnly") or (p.get("hideAt") and k in p["hideAt"]): continue
+                if m not in (p.get("hideAt") or []): continue   # 만든 번호부터 보관(숨김)으로 둔 복사본만 — 처음부터 보이게 둔 복사본(formula1 8번 둘째 벌)은 뜻한 것
+                key = "%d:%d" % (m, pi)
+                use = [j for j in range(1, len(steps) + 1) if key in (steps[j - 1].get("moveMade") or {})]
+                if not use or use[0] <= k: continue   # 나중에 moveMade 로 가져오는 복사본이 그 전 번호에 보일 때만(가져오는 방식이 다른 도면은 건너뜀)
+                seen.setdefault(m, []).append(pi)
+        for m, pis in seen.items(): out.append((k, m, pis))
+    return out
+
 def twin_ranges(steps):
     """책 "N~M번 2개 만들기" 범위 -> [(N, M)]. 번호 설명의 "▣ 사용 부품" 줄 끝 표시로 읽는다: "(N~M번 2개 만들기)" 는 그 범위, "(2벌)"·"(2개분)" 은 이어진 번호끼리 한 범위."""
     import re
@@ -111,10 +128,11 @@ def main():
     for f in files:
         try: steps = json.load(open(f, encoding="utf-8"))["steps"]
         except Exception: continue
-        bad, loc2 = stray_prev(steps), stray_loc(steps); nm = os.path.basename(f).replace("_asm.json", "")
+        bad, loc2, cp = stray_prev(steps), stray_loc(steps), stray_copy(steps); nm = os.path.basename(f).replace("_asm.json", "")
         tw = twin_built(steps)
-        total += len(bad) + len(loc2) + len(tw)
+        total += len(bad) + len(loc2) + len(tw) + len(cp)
         for k, _pis, msg in tw: print("%s: %d번 %s" % (nm, k, msg))
+        if cp: print("%s: 쓰이기 전인 복사본(copyOf)이 화면에 보이는 곳 %d곳 %s" % (nm, len(cp), [(k, "%d번의 %d개" % (m, len(p))) for k, m, p in cp][:12]))
         if loc2: print("%s: 다른 창고에 있는데 이 번호 화면에 보이는 부품 %d곳 %s" % (nm, len(loc2), [(k, "%d번의 %d개" % (m, len(p))) for k, m, p in loc2][:12]))
         if bad or name != "all": print("%s: 앞 창고 부품이 숨겨지지 않은 번호 %d곳 %s" % (nm, len(bad), [(k, "%d~%d번" % (v[0], v[-1])) for k, v in bad][:10]))
     print("합계 %d곳" % total); sys.exit(1 if total else 0)
