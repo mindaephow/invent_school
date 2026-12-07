@@ -898,7 +898,7 @@
       row1.parentNode.insertBefore(row2, row1.nextSibling);
       row1.style.justifyContent = row2.style.justifyContent = 'flex-start';   // 두 줄 모두 왼쪽 정렬(2026-10-16 사용자 지시)
     }
-    ['asmStatusBtn', 'asmJointBtn', 'asmCamCopy', 'asmFreezeBtn', 'asmReloadBtn', 'asmThumbBtn', 'asmMarkMove2'].forEach((id) => { const e = $(id); if (e && e.parentNode !== row2) row2.appendChild(e); });
+    ['asmStatusBtn', 'asmLockAllBtn', 'asmUnlockAllBtn', 'asmJointBtn', 'asmCamCopy', 'asmFreezeBtn', 'asmReloadBtn', 'asmThumbBtn', 'asmMarkMove2'].forEach((id) => { const e = $(id); if (e && e.parentNode !== row2) row2.appendChild(e); });
     row2.hidden = !isAdm();
     // 3번 줄(2026-10-17 관리자 지시): 마무리 점검을 아래로 빼고 높이 스캔·좌우 스캔 버튼을 같은 줄에 둔다
     let row3 = $('asmAdminRow3');
@@ -987,6 +987,7 @@
     const sb = $('asmStatusBtn'); if (!sb) return;
     sb.hidden = !adm || step < 1;   // 완성에도 체크·모습 기록 버튼을 보인다(사용자 지시 2026-10-05)
     { const tb = $('asmThumbBtn'); if (tb) tb.hidden = sb.hidden; }
+    ['asmLockAllBtn', 'asmUnlockAllBtn'].forEach((id) => { const e = $(id); if (e) e.hidden = sb.hidden; });
     { const rb = $('asmReloadBtn'); if (rb) rb.hidden = !adm || step < 0; }
     { const ab = $('asmAuditBtn'); if (ab) ab.hidden = !adm || step < 0; }
     ['asmAuditViewBtn', 'asmScanHBtn', 'asmScanDBtn', 'asmScanSBtn'].forEach((id) => { const e = $(id); if (e) e.hidden = !adm || step < 1; });
@@ -1270,6 +1271,29 @@
       const par = sb.parentNode, first = $('asmFreezeBtn');
       if (par && first) { par.insertBefore(sb, first); const cam = $('asmCamCopy'); if (cam) par.insertBefore(cam, first); }
     }
+    // 🔒 전체 완료 · 🔓 전체 해제(관리자만, 사용자 지시 2026-12-07): 1번~완성을 한 번에. 실수 방지로 4초 안에 두 번 눌러야 한다. 잠금은 규칙 위반 번호를 번호 버튼과 똑같이 건너뛰고, 해제는 ✅ 완료만 푼다(🛠 수정중은 그대로).
+    [['asmLockAllBtn', '🔒', '전체 완료', '잠금', 'done'], ['asmUnlockAllBtn', '🔓', '전체 해제', '해제', null]].forEach(([id, icon, label, verb, status]) => {
+      const lb = document.createElement('button'); lb.type = 'button'; lb.id = id; lb.hidden = true; lb.textContent = icon + ' ' + label; lb.style.cssText = sb.style.cssText;
+      lb.title = '이 조립도의 모든 번호(1~완성)의 완료를 한 번에 ' + verb + '해요(관리자만). 두 번 눌러야 실행돼요';
+      sb.parentNode.insertBefore(lb, sb);
+      let armed = 0;
+      lb.addEventListener('click', async () => {
+        const b2 = bridge(), d0 = def; if (!b2 || !b2.statusStore || !d0) return;
+        if (!armed) { lb.textContent = icon + ' 한 번 더 누르면 ' + verb; armed = setTimeout(() => { armed = 0; lb.textContent = icon + ' ' + label; }, 4000); return; }
+        clearTimeout(armed); armed = 0; lb.disabled = true;
+        const end = last(), skip = []; let n = 0;
+        try {
+          for (let i = 1; i <= end && def === d0; i++) {
+            if (status && ((d0.violations && d0.violations[i]) || []).length) { skip.push(i); continue; }
+            if (!status && stepStatus[i] !== 'done') continue;
+            lb.textContent = icon + ' ' + verb + ' 중 ' + i + '/' + end;
+            await b2.statusStore.set(d0.id, i, status); if (def === d0) { if (status) stepStatus[i] = status; else delete stepStatus[i]; } n++;
+          }
+          notice(n + '개 번호를 ' + (status ? '완료로 잠갔어요.' : '완료 해제했어요.') + (skip.length ? ' 규칙 위반이 있어 안 잠근 번호: ' + skip.join(', ') : ''));
+        } catch (e) { notice('전체 ' + verb + ' 중에 실패했어요(' + n + '개까지 저장): ' + e.message); }
+        lb.disabled = false; lb.textContent = icon + ' ' + label; paintStatus(); paintDone();
+      });
+    });
     sb.addEventListener('click', async () => {
       const b2 = bridge(); if (!b2 || !b2.statusStore || !def) return;
       const cur = stepStatus[step], next = !cur ? 'edit' : cur === 'edit' ? 'done' : null, mine = step;
@@ -1984,7 +2008,8 @@
       const found = (window.IVS_ASSEMBLIES || []).find((a) => a.category === cat.name && Number(a.volume) === Number(volume) && a.chapter === title) || null;
       if (viewing && found !== def) close();
       def = found; paintDone();
-      window.__asmQtyOverride = (found && found.qtyOverride) || null; // 조립도 쪽 부품 개수가 책과 다를 때 {부품 이름: 개수}(design.html 의 필요 부품·사용 부품이 이 개수를 기준으로 하고 책 개수는 괄호로만 알린다)
+      window.__asmListNote = (found && found.listNote) || ''; // 필요 부품 카드가 안 맞을 때 이유로 보여 준다
+      window.__asmQtyOverride = (found && found.qtyOverride) || null;// 조립도 쪽 부품 개수가 책과 다를 때 {부품 이름: 개수}(design.html 의 필요 부품·사용 부품이 이 개수를 기준으로 하고 책 개수는 괄호로만 알린다)
       catId = found ? cat.id : null;
       catAny = cat;
       if (typeof window.__ivsRenderRuleBar === 'function') window.__ivsRenderRuleBar(); // 하단 규칙 바 칩은 브랜드마다 다르다

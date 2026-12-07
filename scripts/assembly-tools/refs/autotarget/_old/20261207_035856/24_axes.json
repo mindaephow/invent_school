@@ -1,0 +1,31 @@
+{
+ "global": {
+  "X": [
+   55.0,
+   -18.7
+  ],
+  "Y": [
+   -6.0,
+   -55.0
+  ],
+  "Z": [
+   28.8,
+   45.0
+  ]
+ },
+ "fit": {
+  "from": "24_P.json",
+  "err_px": 2.12,
+  "points": 11,
+  "theta": -0.56,
+  "phi": 0.93,
+  "cols": "+X",
+  "rows": "+Z",
+  "roll_deg": -1.9
+ },
+ "no_rotate": true,
+ "origin_cell": [
+  5,
+  2
+ ]
+}

@@ -780,6 +780,7 @@
           <button id="panToggle" type="button" aria-pressed="false" title="켜고 빈 곳을 끌면 화면이 밀려요 (마우스 오른쪽 버튼이나 손가락 두 개로도 돼요)">✋ 이동</button>
           <button id="viewHome" type="button" title="처음 화면으로">⌂ 처음</button>
           <button id="connToggle" type="button" aria-pressed="false" hidden title="부품의 돌기(끝의 초록 원판)와 구멍(두께 가운데를 막는 초록 원판) 연결점을 보여요">🟢 연결점</button>
+          <button id="joinToggle" type="button" aria-pressed="false" hidden title="움직일 부품의 점 → 받는 부품의 점을 눌러 붙여요">🔗 결합</button>
           <button id="clearBtn" type="button" class="ghost" title="스케치북을 싹 비우고 새로 시작해요">🔄 초기화</button>
           <button id="edgeToggle" type="button" class="on" aria-pressed="true" title="부품 테두리 선을 켜고 꺼요">▭ 테두리</button>
           <button id="arBtn" type="button" title="지금 만든 모양을 태블릿 카메라 화면 위에 올려서 책상 위에 실제 크기로 놓고 볼 수 있어요(AR)">📱 AR 보기</button>
@@ -1891,6 +1892,7 @@
       window.__requiredQty = {};
       let bookDiff = 0;
       const ovr = window.__asmQtyOverride || {};
+      const stocked = (window.__ivsAssembly && window.__ivsAssembly.isViewing() && window.__asmStored) || {}; // 사용 부품 목록(refreshPartList)과 같은 창고 개수
       const rows = chapterParts.map(cp => {
         const p = robotPartsCache.find(x => x.id === cp.partId);
         if (!p) return '';
@@ -1902,11 +1904,13 @@
         const used = parts.filter(pt => pt.type === type).length;
         const ok = used === qty;
         if (!ok) mismatchCount++;
-        return '<div class="required-row ' + (ok ? 'ok' : 'short') + '"><span class="req-name">' + esc(p.name) + '</span><span class="req-count">' + used + '/' + qty + '</span>' + (book != null ? '<span class="req-diff">⚠ (책 ' + book + '개)</span>' : '') + '</div>';
+        return '<div class="required-row ' + (ok ? 'ok' : 'short') + '"><span class="req-name">' + esc(p.name) + '</span><span class="req-count">' + used + '/' + qty + '</span>' + (book != null ? '<span class="req-diff">⚠ (책 ' + book + '개)</span>' : '') + (!ok && stocked[type] ? '<span class="req-diff">창고에 ' + stocked[type] + '개 → 합 ' + (used + stocked[type]) + '개</span>' : '') + '</div>';
       }).join('');
+      // 안 맞는 이유를 카드에 적는다(사용자 2026-12-07 "이유를 적어줘, 그래야 혼란이 안 생긴다"): 창고에 둔 부품은 위 숫자에 없고, 못 그린 부품은 조립도 listNote
+      const why = [Object.keys(stocked).length ? '위 숫자는 화면에 보이는 부품만 세요. 창고에 둔 부품은 빠져요.' : '', window.__asmListNote || ''].filter(Boolean);
       const summary = mismatchCount === 0
         ? '<div class="required-summary ok">✅ 필요한 부품을 다 썼어요!</div>'
-        : '<div class="required-summary warn">⚠️ 아직 ' + mismatchCount + '종류가 안 맞아요</div>';
+        : '<div class="required-summary warn">⚠️ 아직 ' + mismatchCount + '종류가 안 맞아요</div>' + why.map(t => '<div class="required-summary">' + esc(t) + '</div>').join('');
       // 부품 "종류" 수로 센다(사용 부품 숫자도 같은 종류 수)
       document.getElementById('requiredListCount').textContent = String(chapterParts.length);
       { const w = document.getElementById('requiredListWarn'); w.textContent = bookDiff ? '⚠' : ''; w.title = bookDiff ? '책과 수량이 다른 부품이 ' + bookDiff + '종류 있어요' : ''; }
@@ -2154,6 +2158,7 @@
   // ----- 연결점 보기: 부품 DB(data.connectors)의 돌기·구멍을 초록색으로 표시 — 돌기는 끝에 초록 원판, 구멍은 두께 가운데를 초록 원판으로 막는다 -----
   // 좌표는 3D 모델 bbox 가운데 기준이라 부품 메시(가운데 기준)의 자식으로 붙이면 부품과 함께 움직인다.
   let showConnectors = false;
+  let joinMode = false;   // 🔗 결합 모드: 연결점에 번호(h3·p2)를 붙여 보여 준다
   let assemblyPanelOn = false; // 오른쪽 그룹 목록(1~5 자리)은 맞물림 방식 조립 보기에서 항상 보인다
   let assemblySlotThumbs = {}; // 창고 카드에 올리는 썸네일 { 창고번호: 사진 }(단계 데이터 slotThumb)
   let assemblyViewThumb = ''; // 보는 창고에 들어 있는 묶음의 썸네일
@@ -2194,6 +2199,12 @@
       const r = Math.min(3.3, Math.max(1.4, h.r || 3)); // 구멍 원판 = 조립도의 구멍 점(반지름 3.3)과 같은 크기
       place(new THREE.Mesh(new THREE.CircleGeometry(r, 32), mat()), h.pos, h.dir);
     });
+    if (joinMode && !numbered) {   // 결합 모드: 점마다 번호표
+      const tag = (id, pos, dir, d) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeLabelMesh(String(id || '')).material.map, transparent: true, depthTest: true }));
+        m.position.set(pos[0] + dir[0] * d + shift[0], pos[1] + dir[1] * d + shift[1], pos[2] + dir[2] * d + shift[2]); m.scale.setScalar(8); m.renderOrder = 999; g.add(m); };
+      (c.pegs || []).forEach(p => tag(p.id, p.pos, p.dir, (p.len || 0) / 2 + 3));
+      (c.holes || []).forEach(h => { tag(h.id, h.pos, h.dir, -((h.len || 0) / 2 + 2)); if (h.through) tag(h.id, h.pos, h.dir, (h.len || 0) / 2 + 2); });
+    }
     part.mesh.add(g);
   }
   const connBtn = document.getElementById('connToggle');
@@ -2207,6 +2218,7 @@
   window.__ivsIsAdmin = () => { try { return !STUDENT_VIEW && !!accessToken && isAdminToken(accessToken); } catch (e) { return false; } }; // 위치 표시하기·수정스샷도 관리자에게만 보인다
   function refreshConnBtn(){
     connBtn.hidden = !ROBOT_LIKE || !window.__ivsIsAdmin();
+    document.getElementById('joinToggle').hidden = connBtn.hidden;
     let staff = false;
     try { staff = !STUDENT_VIEW && (mode === 'teacher' || window.__ivsIsAdmin()); } catch (e) { /* 아직 준비 전 */ }
     document.getElementById('studentViewBtn').hidden = !staff;
@@ -2909,14 +2921,40 @@
     bar.addEventListener('mouseout', (e) => { if (e.target.closest && e.target.closest('button[data-tip]')) tip.style.display = 'none'; });
   })();
 
-  let violTinted = [];
+  let violTinted = [], violZones = [], violZoneTimer = 0;
+  // 겹침(사용자 지시 2026-12-07): 두 부품을 서로 다른 색으로 칠하고, 부딪히는 구간(끼우러 오는 길 포함)을 빨간 상자로 보여 준다.
+  const VIOL_PAIR = [[0xff2d7a, '분홍'], [0x16a3ff, '파랑']];
+  function violPartBox(i) {   // 화면에 놓인 자리의 상자 + 아직 끼우기 전이면 끼워지는 자리까지 쓸고 가는 상자
+    const p = assemblyListParts[i], m = p && p.mesh; if (!m) return null; m.updateMatrixWorld(true);
+    let b; if (m.geometry) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); b = m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld); } else b = new THREE.Box3().setFromObject(m);
+    const t = assemblyTargets[i];
+    if (t) { const q = p.body.position; b.union(b.clone().translate(new THREE.Vector3(t[0] - q.x, t[1] - q.y, t[2] - q.z))); }
+    return b;
+  }
+  function drawViolZones(list) {
+    const notes = [];
+    list.forEach(v => {
+      const a = violPartBox(v.idx[0]), b = violPartBox(v.idx[1]); if (!a || !b) return;
+      const x = a.intersect(b), s = x.isEmpty() ? null : x.getSize(new THREE.Vector3());
+      if (!s || Math.min(s.x, s.y, s.z) < 0.5) { notes.push('지금 화면 모양에서는 두 부품이 닿지 않아요(검사기 계산 자리와 화면 자리가 달라요).'); return; }
+      const geo = new THREE.BoxGeometry(s.x, s.y, s.z);
+      const zone = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xff0000, transparent: true, opacity: 0.45, depthTest: false }));
+      zone.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0xb30000, depthTest: false })));
+      x.getCenter(zone.position); zone.renderOrder = 999; scene.add(zone); violZones.push(zone);
+      notes.push('빨간 상자 = 부딪히는 구간');
+    });
+    const el = document.getElementById('asmViolZoneNote'); if (el) el.textContent = [...new Set(notes)].join(' ');
+  }
   function applyViolations(arr) {
     lastViolRaw = arr; renderRuleBar(); arr = arr.filter(v => !ruleIsOff(v.type));
     violTinted.forEach(t => { if (t.mesh) t.mesh.material = t.orig; (t.clones || []).forEach(m => m.dispose && m.dispose()); }); violTinted = [];
+    clearTimeout(violZoneTimer); violZones.forEach(z => { scene.remove(z); z.geometry.dispose(); }); violZones = [];
+    const pairs = arr.filter(v => v.type === 'overlap' && (v.idx || []).length === 2);
+    if (pairs.length) violZoneTimer = setTimeout(() => drawViolZones(pairs), 700);   // 부품이 화면 자리에 놓인 뒤에 잰다
     arr.forEach(v => {
       const k = VIOL_KINDS[v.type]; if (!k || v.type === 'floor') return;   // 바닥은 바닥면 빨강이 따로 보여 준다
-      const col = new THREE.Color(k[2]);
-      (v.idx || []).forEach(i => { const p = assemblyListParts[i]; if (!p || !p.mesh) return;
+      (v.idx || []).forEach((i, n) => { const p = assemblyListParts[i]; if (!p || !p.mesh) return;
+        const col = new THREE.Color(pairs.includes(v) ? VIOL_PAIR[n][0] : k[2]);
         p.mesh.traverse(ch => { if (!ch.isMesh || !ch.material) return;
           const orig = ch.material, one = (m) => { const c = m.clone(); if (c.color) c.color.copy(col); if (c.emissive) { c.emissive.copy(col); c.emissiveIntensity = 0.55; } if (c.map) c.map = null; return c; };
           const clones = Array.isArray(orig) ? orig.map(one) : [one(orig)];
@@ -2939,7 +2977,9 @@
       document.body.appendChild(box); }
     const by = {}; arr.forEach(v => { (by[v.type] = by[v.type] || []).push(v); });
     box.innerHTML = '<div data-drag title="끌어서 옮기기" style="cursor:move;user-select:none;touch-action:none"><span style="color:#9ca3af">⠿</span> <b style="color:#b91c1c">규칙 위반 ' + arr.length + '건</b></div>' + Object.keys(by).map(t => { const k = VIOL_KINDS[t] || ['!', t, 0x888888]; const hex = '#' + k[2].toString(16).padStart(6, '0');
-      return '<div><span style="display:inline-block;min-width:18px;color:' + hex + ';font-weight:700">' + k[0] + '</span>' + k[1] + ' ' + by[t].length + '건 <span style="color:#666;font-size:12px">' + (by[t][0].msg || '').replace(/</g, '&lt;').slice(0, 70) + '</span></div>'; }).join('');
+      return '<div><span style="display:inline-block;min-width:18px;color:' + hex + ';font-weight:700">' + k[0] + '</span>' + k[1] + ' ' + by[t].length + '건 <span style="color:#666;font-size:12px">' + (by[t][0].msg || '').replace(/</g, '&lt;').slice(0, 70) + '</span></div>'; }).join('')
+      + pairs.map(v => '<div style="margin-top:3px">' + v.idx.map((i, n) => { const p = assemblyListParts[i], d = p && PART_DEFS[p.type]; return '<b style="color:#' + VIOL_PAIR[n][0].toString(16).padStart(6, '0') + '">■ ' + String((d && d.label) || '부품').replace(/</g, '&lt;') + '(' + VIOL_PAIR[n][1] + ')</b>'; }).join(' ↔ ') + '</div>').join('')
+      + (pairs.length ? '<div id="asmViolZoneNote" style="font-size:12px;color:#b91c1c"></div>' : '');
     box.hidden = false;
   }
   const roomGeo = new THREE.BoxGeometry(ROOM_HALF * 2, CEIL_Y, ROOM_HALF * 2);
@@ -5535,6 +5575,115 @@
       -((e.clientY - rect.top) / rect.height) * 2 + 1
     );
   }
+
+  // ----- 🔗 결합(사용자 지시 2026-12-07): 움직일 부품의 점 → 받는 부품의 점. 둥근 부품(리벳·부시·축·너트·볼트)은 한 쌍, 그 밖(블록·프레임)은 두 쌍.
+  // 계산은 MCP compute_attach 와 같다: 돌기 뿌리 = 구멍 입구, 방향 맞춤. 둘째 쌍은 끼우는 축 둘레 회전을 정한다.
+  const JOIN_ROUND = /^(리벳|부시|축|T축|너트|[0-9]*볼트)$/;
+  let joinPicks = [], joinMarks = [], joinUndo = null;
+  const joinBtn = document.getElementById('joinToggle');
+  const joinPanel = document.createElement('div');
+  joinPanel.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:60;background:#fff;color:#222;border:2px solid #2563eb;border-radius:12px;padding:8px 12px;font:14px/1.5 sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.22);max-width:92vw;display:none';
+  joinPanel.innerHTML = '<div id="joinMsg"></div><div style="margin-top:6px;display:flex;gap:6px"><button type="button" data-j="one" hidden>한 곳만 결합</button><button type="button" data-j="clear">다시 고르기</button><button type="button" data-j="undo" hidden>되돌리기</button><button type="button" data-j="close">끝내기</button></div>';
+  document.body.appendChild(joinPanel);
+  const joinEl = (k) => joinPanel.querySelector('[data-j="' + k + '"]');
+  const joinName = (part) => { const d = PART_DEFS[part.type]; return (d && d.label) || '부품'; };
+  const joinSay = (t) => { joinPanel.querySelector('#joinMsg').textContent = t; };
+  function joinClear(msg) {
+    joinPicks = []; joinMarks.forEach(m => { scene.remove(m); m.geometry.dispose(); m.material.dispose(); }); joinMarks = [];
+    joinEl('one').hidden = true; joinSay(msg || '① 움직일 부품의 점을 누르세요.');
+  }
+  function joinSet(on) {
+    joinMode = on; joinBtn.setAttribute('aria-pressed', String(on)); joinBtn.classList.toggle('on', on); joinPanel.style.display = on ? 'block' : 'none';
+    showConnectors = on; connBtn.setAttribute('aria-pressed', String(on)); connBtn.classList.toggle('on', on); parts.forEach(decorateConnectors);
+    joinUndo = null; joinEl('undo').hidden = true; joinClear();
+  }
+  function joinHit(e) {   // 누른 자리에서 가장 가까운 보이는 연결점
+    raycaster.setFromCamera(ndcFromEvent(e), camera);
+    const surf = raycaster.intersectObjects(parts.map(p => p.mesh), true).find(h => h.object.isMesh);
+    let best = null;
+    parts.forEach(part => {
+      if (!part.mesh || !part.type || part.type.indexOf('robot:') !== 0) return;
+      const info = robotPartsCache.find(x => x.id === part.type.slice(6)), c = info && info.connectors; if (!c) return;
+      part.mesh.updateWorldMatrix(true, false);
+      const q = part.mesh.getWorldQuaternion(new THREE.Quaternion());
+      const test = (type, cn, sg) => {
+        const d = new THREE.Vector3(...cn.dir).normalize(), local = new THREE.Vector3(...cn.pos).addScaledVector(d, sg * (cn.len || 0) / 2);
+        const wp = part.mesh.localToWorld(local), n = d.clone().multiplyScalar(sg).applyQuaternion(q);
+        if (n.dot(raycaster.ray.direction) >= (type === 'peg' ? 0.75 : 0.2)) return;   // 돌기는 튀어나와 있어 살짝 뒤를 향해도 보인다
+        const dist = raycaster.ray.distanceToPoint(wp), t = wp.clone().sub(raycaster.ray.origin).dot(raycaster.ray.direction);
+        if (dist > Math.max(4, (cn.r || 3) * 1.3) || (surf && t > surf.distance + 6)) return;
+        if (!best || dist < best.dist - 0.01 || (Math.abs(dist - best.dist) <= 0.01 && t < best.t)) best = { part, type, c: cn, wp, n, dist, t };
+      };
+      (c.pegs || []).forEach(p => test('peg', p, 1));
+      (c.holes || []).forEach(h => { test('hole', h, -1); if (h.through) test('hole', h, 1); });
+    });
+    return best;
+  }
+  function joinSolve(m1, f1, m2, f2) {
+    const q0 = m1.part.mesh.quaternion.clone(), V = (a) => new THREE.Vector3(...a), cand = [];
+    let axis, anchorW, aLs;
+    if (m1.type === 'peg') { axis = f1.n.clone().negate().normalize(); anchorW = f1.wp.clone().addScaledVector(axis, (m1.c.len || 0) / 2); aLs = [V(m1.c.dir).normalize()]; }
+    else { axis = f1.n.clone().normalize(); anchorW = f1.wp.clone().addScaledVector(axis, -(f1.c.len || 0)); const d = V(m1.c.dir).normalize(); aLs = m1.c.through ? [d, d.clone().negate()] : [d]; }
+    aLs.forEach(aL => {
+      const anchorL = m1.type === 'peg' ? V(m1.c.pos) : V(m1.c.pos).addScaledVector(aL, -(m1.c.len || 0) / 2);
+      let q = new THREE.Quaternion().setFromUnitVectors(aL.clone().applyQuaternion(q0).normalize(), axis).multiply(q0), err = 0;
+      if (m2) {
+        const perp = (v) => v.addScaledVector(axis, -v.dot(axis));
+        const u = perp(V(m2.c.pos).sub(anchorL).applyQuaternion(q)), v = perp(f2.wp.clone().sub(anchorW));
+        if (u.length() < 1 || v.length() < 1) { err = -1; }
+        else { q = new THREE.Quaternion().setFromAxisAngle(axis, Math.atan2(axis.dot(u.clone().cross(v)), u.dot(v))).multiply(q); err = Math.abs(u.length() - v.length()); }
+      }
+      const p = anchorW.clone().sub(anchorL.clone().applyQuaternion(q));
+      cand.push({ p, q, err, turn: q.angleTo(q0) });
+    });
+    cand.sort((a, b) => (Math.abs(a.err - b.err) > 0.1 ? a.err - b.err : a.turn - b.turn));
+    return cand[0];
+  }
+  function joinApply() {
+    const [m1, f1, m2, f2] = joinPicks, part = m1.part, r = joinSolve(m1, f1, m2, f2);
+    const P = part.body.position, Q = part.body.quaternion;
+    joinUndo = { part, p: [P.x, P.y, P.z], q: [Q.x, Q.y, Q.z, Q.w] };
+    part.body.position.set(r.p.x, r.p.y, r.p.z); part.body.quaternion.set(r.q.x, r.q.y, r.q.z, r.q.w); part.rot = null;
+    part.mesh.position.copy(r.p); part.mesh.quaternion.copy(r.q);
+    noteMoved(part, { x: joinUndo.p[0], y: joinUndo.p[1], z: joinUndo.p[2] });
+    joinEl('undo').hidden = false;
+    // 붙인 짝을 글로 보여 준다 — 조립도의 attach/recv 에 그대로 적는 값(큐보 3_번호하나 5단계)
+    const pairText = joinName(m1.part) + ' → ' + joinName(f1.part) + ': ' + m1.c.id + '→' + f1.c.id + (m2 ? ', ' + m2.c.id + '→' + f2.c.id : '');
+    joinClear(r.err < 0 ? '붙였어요. 둘째 점이 첫째 점과 같은 축이라 돌아간 각도는 못 정했어요.'
+      : r.err > 1.5 ? '붙였지만 둘째 점이 ' + r.err.toFixed(1) + 'mm 어긋나요(두 점의 간격이 서로 달라요).'
+      : '딱! 결합했어요.');
+    joinSay(joinPanel.querySelector('#joinMsg').textContent + ' [' + pairText + ']');
+  }
+  function pjJoinPick(hit) {
+    const i = joinPicks.length, movingTurn = i % 2 === 0;
+    if (movingTurn && i === 2 && hit.part !== joinPicks[0].part) return joinSay('③ 둘째 점은 처음에 고른 ' + joinName(joinPicks[0].part) + '에서 골라야 해요.');
+    if (!movingTurn && hit.part === joinPicks[0].part) return joinSay('받는 점은 다른 부품에서 골라야 해요.');
+    if (!movingTurn && hit.type === joinPicks[i - 1].type) return joinSay('돌기와 구멍을 짝지어야 해요(' + (hit.type === 'peg' ? '돌기끼리' : '구멍끼리') + '는 안 돼요).');
+    joinPicks.push(hit);
+    const mk = new THREE.Mesh(new THREE.SphereGeometry(2.4, 16, 12), new THREE.MeshBasicMaterial({ color: movingTurn ? 0x2563eb : 0xf97316, depthTest: false, transparent: true, opacity: 0.95 }));
+    mk.position.copy(hit.wp); mk.renderOrder = 1000; scene.add(mk); joinMarks.push(mk);
+    const first = joinName(joinPicks[0].part), what = first + ' ' + joinPicks[0].c.id;
+    if (joinPicks.length === 1) joinSay('② ' + what + ' 를 끼울 받는 부품의 점을 누르세요.');
+    else if (joinPicks.length === 2) { if (JOIN_ROUND.test(first)) return joinApply(); joinEl('one').hidden = false; joinSay('③ 한 곳만 결합할까요? 그러면 "한 곳만 결합"을 누르세요. 두 곳이면 ' + first + '의 둘째 점을 누르세요.'); }
+    else if (joinPicks.length === 3) { joinEl('one').hidden = true; joinSay('④ ' + joinName(hit.part) + ' ' + hit.c.id + ' 를 끼울 둘째 받는 점을 누르세요.'); }
+    else joinApply();
+  }
+  joinBtn.addEventListener('click', () => joinSet(!joinMode));
+  joinPanel.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-j]'); if (!b) return;
+    if (b.dataset.j === 'close') return joinSet(false);
+    if (b.dataset.j === 'one') { joinPicks.length = 2; return joinApply(); }
+    if (b.dataset.j === 'undo' && joinUndo && parts.includes(joinUndo.part)) {
+      const u = joinUndo; u.part.body.position.set(...u.p); u.part.body.quaternion.set(...u.q); u.part.rot = null; u.part.mesh.position.set(...u.p); u.part.mesh.quaternion.set(...u.q);
+      joinUndo = null; b.hidden = true;
+    }
+    joinClear();
+  });
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!joinMode || e.button !== 0) return;
+    const hit = joinHit(e); if (!hit) return;   // 점이 아니면 평소처럼(화면 돌리기)
+    e.stopImmediatePropagation(); e.preventDefault(); pjJoinPick(hit);
+  }, true);
 
   // 관절 구를 누르면 관절을 고른다(부품 고르기·시점 돌리기보다 먼저 받는다)
   canvas.addEventListener('pointerdown', (e) => {

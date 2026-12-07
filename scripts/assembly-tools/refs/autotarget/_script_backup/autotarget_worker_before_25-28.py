@@ -1,0 +1,365 @@
+# 큐보 2권 오토타깃(교재 69~78쪽) — 조립 프로그램(asmlib)으로 만든다.  ← 쪽 번호를 채운다 (교재 PDF 쪽 번호 = 교재 쪽 번호)
+# 순서대로 만든다: 1단계 → 확인 → 2단계 → 확인 …  (뒤에서부터 만들거나 중간부터 시작하지 않는다)
+# 각 단계: 교재 그림을 왼쪽→오른쪽, 위→아래로 읽고(부품·초록 원·화살표), get_step_context 로 직전 상태(쓴 부품·남은 부품·빈 구멍)를 본 뒤 적는다.
+# 교재 LIST(부품 목록, 33개 종류):
+#   2단블록 12
+#   3단블록 13
+#   15프레임 4
+#   17프레임 1
+#   19프레임 3
+#   115프레임 3
+#   25프레임 2
+#   27프레임 3
+#   215프레임 2
+#   35프레임 3
+#   37프레임 4
+#   39프레임 4
+#   315프레임 4
+#   59프레임 2
+#   713프레임 1
+#   리벳 47
+#   부시 11
+#   T축 7
+#   축 2
+#   2열브라켓 2
+#   작은기어 3
+#   큰기어 4
+#   DC모터 1
+#   메인보드 1
+#   리모컨 1
+#   고무밴드 2
+#   중간바퀴 1
+#   LED센서 1
+#   IR센서 1
+#   3P 케이블 2
+#   너트 11
+#   8볼트 7
+#   12볼트 4
+import os as _o, sys as _s  # asmpath bootstrap: 조립도 폴더에서 도구 폴더를 찾는다
+_d = _o.path.dirname(_o.path.abspath(__file__))
+while not _o.path.exists(_o.path.join(_d, 'asmlib.py')) and _o.path.dirname(_d) != _d: _d = _o.path.dirname(_d)
+_s.path.insert(0, _d)
+import json, sys
+import math
+import numpy as np
+from asmlib import *
+
+A = Asm("cubo-2-autotarget", "오토타깃", "교재 69~78쪽 · 오토타깃 (1~55단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+        listNote="만드는 중 — 단계가 끝나기 전까지 LIST 개수는 안 맞는 것이 정상", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+RELOCK = True   # 위치 잠금 기록은 매번 새로 계산한다(이름으로 잠그면 같은 자리에 겹쳐 놓인 다른 창고 부품이 호스트로 잡혀 번호를 지나며 옛 위치로 끌려갔다, 2026-10-18)   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
+if not RELOCK: A.load_fixes("autotarget_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
+A.load_links("autotarget_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
+UP = (0, 1, 0)
+# 쪽 표(2026-10-18 읽음): 69쪽 완성품·LIST·1~2 / 70쪽 3~8 / 71쪽 9~14 / 72쪽 15~20 / 73쪽 21~26 / 74쪽 27~32 / 75쪽 33~38 / 76쪽 39~44 / 77쪽 45~50 / 78쪽 51~55+완성
+_PAGE = {}
+for _p, _rg in ((69, range(1, 3)), (70, range(3, 9)), (71, range(9, 15)), (72, range(15, 21)), (73, range(21, 27)), (74, range(27, 33)), (75, range(33, 39)), (76, range(39, 45)), (77, range(45, 51)), (78, range(51, 56))):
+    for _n in _rg: _PAGE[_n] = _p
+SKEL = [A.step("[교재 %d] (작성 전) 교재 %d쪽 — 번호만 등록한 뼈대. 번호 작업 때 채운다." % (_n, _PAGE[_n]), noPart=True) for _n in range(1, 56)]
+for _k in range(1, 56): A.steps[_k - 1].cam = (-0.79, 0.95, False, None, None, None); A.steps[_k - 1].camSrc = "guess"
+
+# 창고 계획(2026-10-18, 교재 69~78쪽을 보고 정함 — 번호판의 주황 번호 "N + M" 과 "새 세트가 앞 세트 없이 시작하는 번호"를 기준):
+#   1~3번 215프레임 막대 조립(창고 1) / 4~11번 L자 팔·기어 조립(창고 2) / 12번 "3 + 11" 합침(창고 1) 12~16번 고무줄 총 완성(창고 1에 보관) / 17~19번 흰 판·713프레임 바닥(창고 2) / 20번 회색 판 둘(창고 3) / 21번 합침·22~25번 바닥에 판·DC모터·앞 벽(창고 2)
+#   26~27번 브래킷 조립 둘(창고 3, 둘째 벌은 30번에 씀) / 28번 합침(창고 2) / 29번 기어·T축(창고 4) / 30~31번 둘째 브래킷에 기어(창고 3) / 32번 "28 + 31" 합침(창고 2) / 33번(창고 3) → 34번 합침(창고 2) / 35번(창고 3) → 36번 "34 + 35" 합침·37번 기둥(창고 2)
+#   38번 IR센서 판(창고 3) → 39번 합침(창고 2)·40번 / 41번(창고 3) → 42번 합침(창고 2) / 43~44번 흰 막대·기어(창고 3) / 45~46번 블록·판(창고 4) / 47번 합침·48~49번(창고 3) / 50번 기둥에 합침·51번(창고 2) / 52번 바퀴 판(창고 3) → 53번 합침·54~55번 메인보드·LED(창고 2)
+_SLOT_AT = {}
+for _rg, _sl in ((range(1, 4), 1), (range(4, 6), 2), ((6,), 3), ((7,), 2), ((8,), 3), (range(9, 12), 2), (range(12, 17), 1), (range(17, 20), 2), ((20,), 3), (range(21, 26), 2), ((26, 27), 3), ((28,), 2), ((29,), 4), ((30, 31), 3), ((33,), 3), ((32,), 2), ((33,), 3), ((34,), 2), ((35,), 3), ((36,), 2), ((37,), 2), ((36, 37), 2), ((38,), 3),
+                 ((39, 40), 2), ((41,), 3), ((42,), 2), ((43, 44), 3), ((45, 46), 4), ((47, 48, 49), 3), ((50, 51), 2), ((52,), 3), ((53, 54, 55), 2)):
+    for _i in _rg: _SLOT_AT[_i] = _sl
+for _i, _sl in _SLOT_AT.items(): A.steps[_i - 1].kw["slot"] = _sl
+_HIST_AT = {36: "창고 3의 긴 판 조립(35번)을 가져와 창고 2의 34번 조립 가운데 블록 돌기에 꽂아요 — 번호표 '34 + 35'", 35: "📦 34번 합침 조립을 창고 2에 두고, 창고 3에서 긴 회색 판 위 블록 조립을 새로 시작", 33: "📦 28+31 합친 조립을 창고 2에 두고, 창고 3에서 검은 27프레임 위 3단블록 조립을 새로 시작", 4: "📦 1~3번 막대 조립을 창고 1에 두고, 창고 2에서 L자 팔 조립을 새로 시작", 6: "📦 L자 팔(4~5번)을 창고 2에 두고, 창고 3에서 축·기어 조립을 새로 시작", 7: "창고 3의 축 조립(6번)을 가져와 창고 2의 L자 팔에 꽂아요", 8: "📦 L자 팔을 창고 2에 두고, 창고 3에서 빨간 프레임 블록 조립을 새로 시작", 9: "창고 3의 빨간 프레임 블록 조립(8번)을 가져와 창고 2의 L자 팔에 얹어요", 12: "창고 2의 L자 팔(11번)을 가져와 창고 1의 막대 조립(3번)과 합쳐요 — 번호표 '3 + 11', 번호가 작은 창고 1 에서 합친다",
+            17: "📦 고무줄 총(12~16번)을 창고 1에 두고, 창고 2에서 바닥 판 조립을 새로 시작", 20: "창고 3에서 회색 판 조립을 새로 시작", 21: "창고 3의 회색 판 조립(20번)을 가져와 창고 2의 바닥 판에 합쳐요",
+            26: "창고 3에서 브래킷 조립 둘을 새로 시작(둘째 벌은 30번에 써요)", 28: "창고 3의 기어 브래킷(27번)을 가져와 창고 2의 바닥에 합쳐요 — 번호표 '28'", 29: "창고 4에서 기어·T축 조립을 새로 시작",
+            30: "창고 4의 기어(29번)를 가져와 창고 3에 남은 둘째 브래킷(26번)에 달아요", 32: "창고 3의 31번 조립을 가져와 창고 2의 28번 조립에 합쳐요 — 번호표 '28 + 31'", 33: "창고 3에서 새 조립(27프레임·블록)을 시작",
+            34: "창고 3의 33번 조립을 가져와 창고 2에 합쳐요", 35: "창고 3에서 315프레임 기둥 조립을 새로 시작", 36: "창고 3의 35번 조립을 가져와 창고 2의 34번 조립에 합쳐요 — 번호표 '34 + 35'",
+            38: "창고 3에서 적외선 센서 판 조립을 새로 시작", 39: "창고 3의 38번 조립을 가져와 창고 2의 기둥에 합쳐요", 41: "창고 3에서 빨간 15프레임 블록 조립을 새로 시작", 42: "창고 3의 41번 조립을 가져와 창고 2에 합쳐요",
+            43: "창고 3에서 흰 막대·블록 조립을 새로 시작", 45: "창고 4에서 블록 조립을 새로 시작", 47: "창고 4의 46번 조립을 가져와 창고 3의 44번 조립에 합쳐요", 50: "창고 3의 49번 조립을 가져와 창고 2의 기둥에 합쳐요 — 번호표 '50'",
+            52: "창고 3에서 바퀴 판 조립을 새로 시작", 53: "창고 3의 52번 조립을 가져와 창고 2에 합쳐요"}
+for _i, _h in _HIST_AT.items(): A.steps[_i - 1].kw["history"] = _h
+import moves as mv
+import asmlib
+import partlib
+# ── 1 ── 교재 69쪽 1: 2단블록 둘. 오른쪽 블록의 끝 돌기(p2)가 왼쪽 블록의 구멍(h2)에 끼워져 T자.
+s1 = SKEL[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 2단블록 하나의 옆 구멍에 다른 2단블록의 끝 돌기를 끼워 T자로 이어요."
+R_B1 = orient("2단블록", {"돌기면 +z": "위", "홀면 -y": "+Z"})
+R_B1B = orient("2단블록", {"홀면 +y": "위", "돌기면 +x": "+Z"})
+B1A = s1.place("2단블록", R_B1, (0.0, float(partlib.get("2단블록")["size"][2]) / 2, 0.0))   # 새 창고 첫 부품(원점, 아래 돌기 끝이 바닥)
+B1B = s1.attach("2단블록", R_B1B, {"p2": (B1A, "h2")})
+# ── 2 ── 교재 69쪽 2: 215프레임(막대) 먼 줄 칸1·2 에 3단블록, 먼 줄 칸14·15 에 T자 블록의 아래 돌기 둘, 가까운 줄 칸15 에 리벳(T자 오른쪽 블록 아래 구멍이 받음)
+s2 = SKEL[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 215프레임 막대 왼쪽 끝에 3단블록을 끼우고, 오른쪽 끝에 리벳을 꽂아 1번에서 만든 T자 블록을 얹어요."
+STR2 = s2.place_by("215프레임", np.eye(3), {"h15": (B1A, "p5"), "h14": (B1A, "p6")})   # 막대 자리 = T자 블록 아래 돌기 둘이 칸14·15 줄1(책 링)
+R_3B = orient("3단블록", {"돌기면 +z": "아래", "홀면 +y": "+Z"})
+BL2 = s2.attach("3단블록", R_3B, {"p4": (STR2, "h1"), "p3": (STR2, "h2")})
+RV2 = mv.rivets(s2, STR2, ["h30"])[0]
+s2.move_made(A.group("T자 블록(1번)", [B1A, B1B]), np.eye(3), pivot=B1A.p.copy(), dir=[0, 1, 0], hover=mv.plate_hover(), group="mm2tblock", marks="auto")
+# ── 3 ── 교재 69쪽 3: 새 리벳을 T자 오른쪽 블록 위 구멍에, 두 번째 215프레임을 3단블록 위 돌기 둘·T자 왼쪽 블록 위 돌기 둘·리벳 끝에 얹기
+s3 = SKEL[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 리벳 하나를 T자 블록 위 구멍에 꽂고, 두 번째 215프레임을 얹어 양 끝을 이어요."
+RV3 = s3.attach("리벳", np.eye(3), {"p1": (B1B, "h1")}, rivet=True, joinOrder=1)
+STR3 = s3.recv("215프레임", np.eye(3), {"h1": (BL2, "p6"), "h2": (BL2, "p7"), "h14": (B1A, "p3"), "h15": (B1A, "p4"), "h30": (RV3, "p2")}, joinOrder=2)
+# ── 4 ── 교재 70쪽 4(새 창고 2): 뒤 3단블록(긴 쪽 Z, 구멍 면 -X, 돌기 위)의 구멍 1·3 에, 왼쪽 3단블록·오른쪽 2단블록의 끝 돌기 p1 을 -X 쪽에서 끼운다(링 2·화살표 2)
+s4 = SKEL[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 3단블록의 옆 구멍 첫째에는 3단블록을, 셋째에는 2단블록을 끝 돌기로 끼워요. 돌기는 모두 위를 향해요."
+R_T4 = orient("3단블록", {"돌기면 +z": "위", "홀면 -y": "-X"})
+T4 = s4.place("3단블록", R_T4, (0.0, float(partlib.get("3단블록")["size"][2]) / 2, 0.0))   # 새 창고 첫 부품(원점, 아래 돌기 끝이 바닥)
+B4L = s4.attach("3단블록", orient("3단블록", {"돌기면 +x": "+X", "돌기면 +z": "위"}), {"p1": (T4, "h1")})   # 먼 쪽(-Z)
+B4R = s4.attach("2단블록", orient("2단블록", {"돌기면 +x": "+X", "돌기면 +z": "위"}), {"p1": (T4, "h3")})   # 가까운 쪽(+Z)
+A.steps[3].cam = (-0.72, 0.79, False, None, None, None); A.steps[3].camSrc = "fit"   # mkfit3d 04_axes.json
+# ── 5 ── 교재 70쪽 5: 315프레임(긴 쪽 X)과 39프레임(긴 쪽 +Z)이 ㄱ자. 링 10개: 315 칸1 줄1·3(왼쪽 3단블록), 315 칸14 줄1·칸15 줄3 + 39 칸1·3 의 줄2·3(4번 블록 셋), 39 칸9 줄1·3(오른쪽 3단블록)
+s5 = SKEL[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 315프레임과 39프레임을 ㄱ자로 놓고, 4번에서 만든 블록 셋을 모서리에 얹어요. 315프레임 왼쪽 끝과 39프레임 끝에 3단블록을 하나씩 꽂아요."
+STR5 = s5.place_by("315프레임", np.eye(3), {"h40": (B4L, "p8"), "h45": (B4R, "p6")})   # 판 자리 = 4번 블록 아래 돌기(책 링)
+PL5 = s5.place_by("39프레임", Ry(-90), {"h2": (T4, "p8"), "h8": (T4, "p7"), "h3": (B4L, "p7"), "h9": (B4R, "p5")})
+BL5 = s5.attach("3단블록", R_T4, {"p8": (STR5, "h1"), "p7": (STR5, "h3")})
+BR5 = s5.attach("3단블록", orient("3단블록", {"돌기면 +x": "+X", "돌기면 +z": "위"}), {"p8": (PL5, "h27"), "p7": (PL5, "h25")})
+for _q in (T4, B4L, BL5, BR5): _q.extra["skipMates"] = ["3단블록.p6"]   # 책 5번은 블록 가운데 돌기에 화살표를 그리지 않는다(바깥 돌기만, 링 10개)
+_mk5 = {id(_q): [m for m in join_marks(_q, [STR5, PL5]) if not (_q in (T4, B4L) and np.linalg.norm((np.array(m) - _q.peg("p6")["pos"])[[0, 2]]) < 1)] for _q in (T4, B4L, B4R)}   # 안내점 = 판 구멍과의 결합에서 계산, 가운데 돌기는 뺀다(책)
+s5.move_made(A.group("블록 셋(4번)", [T4, B4L, B4R]), np.eye(3), pivot=T4.p.copy(), dir=[0, 1, 0], hover=mv.plate_hover(), group="mm5cluster", marks=_mk5)
+A.steps[4].cam = (-0.43, 0.75, False, None, None, None); A.steps[4].camSrc = "fit"   # axes_fit 05_axes.json
+# ── 6 ── 교재 70쪽 6(새 창고 3): 세로 축에 아래에서 작은기어(먼저)·부시(나중)를 끼운다(링 2·화살표 1줄). 작은 그림: 부시 아래로 축 끝이 조금(부시 두께 절반) 나온다
+s6 = SKEL[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 축 아래쪽에서 작은기어를 끼우고, 그 아래에 부시를 끼워 고정해요."
+_AXL, _BUH = float(partlib.get("축")["size"][1]), float(partlib.get("부시")["size"][1])
+AX6 = s6.place("축", np.eye(3), (0.0, float(partlib.get("축")["size"][1]) / 2, 0.0))   # 새 창고 첫 부품(원점)
+mv.slide_end(AX6, "+y", _AXL + _BUH * 1.5, end="+")   # 아래에 기어·부시가 들어갈 만큼 축을 올려 놓고 끼운 뒤 다시 내린다(바닥 위, A4)
+G6 = s6.recv("작은기어", np.eye(3), {"h1": (AX6, "p1")}, dir=[0, -1, 0], joinOrder=1, thick=float(partlib.get("작은기어")["size"][1]))   # 축 아래 끝에 맞춰 놓인다
+G6.extra["faceMarks"] = [list(m) for m in G6.extra["marks"]]   # 화살표 끝 = 기어 아랫면(옮기기 전 축 끝)
+BU6 = mv.on_shaft(s6, "부시", AX6, "-y", against=G6, joinOrder=2)   # 기어 아랫면에 닿게, 좁은 쪽이 기어 쪽(G5)
+mv.slide_end(AX6, "-y", 0.0, end="+")   # 축 아래 끝(바닥) = 부시 밖으로 부시 두께 절반(G21 길이 방향만 옮김)
+for _q in (G6, BU6): _q.extra["marks"] = [rnd(AX6.p - np.array([0.0, _AXL / 2, 0.0]))]   # 안내점 = 옮긴 축의 아래 끝
+A.steps[5].cam = (-0.43, 1.15, False, None, None, None); A.steps[5].camSrc = "fit"   # mkfit3d 06_axes.json
+# ── 7 ── 교재 70쪽 7: 6번 축 조립이 315프레임 줄1 칸6(h16) 구멍 아래에서 올라오고(작은기어 윗면이 판 아랫면), 위에서 큰기어 가운데 구멍(h3)이 같은 축에 끼워진다(링 2: 큰기어 허브·판 h16)
+s7 = SKEL[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 6번에서 만든 축 조립을 315프레임 구멍에 아래에서 끼우고, 위로 나온 축에 큰기어를 끼워요."
+_sh7 = s7.rest_shift(G6, "h1", STR5, "h16", (0, -1, 0))   # 작은기어 구멍이 판 h16 아래, 기어 몸통이 판 아랫면에 닿게(면 규칙)
+_H7 = STR5.hole("h16"); _UPF7 = np.array([0.0, _H7["len"] / 2, 0.0])
+_mk7 = {id(AX6): [rnd(_H7["pos"] - _UPF7)], id(G6): [], id(BU6): []}   # 안내점 = 판 h16 구멍 아랫면 입구(부품 DB 구멍 위치·길이에서 계산)
+s7.move_made(A.group("축 조립(6번)", [AX6, G6, BU6]), np.eye(3), pivot=np.zeros(3), shift=tuple(_sh7), dir=[0, -1, 0], hover=float(partlib.get("축")["size"][1] + partlib.get("315프레임")["size"][2]), group="mm7axle", marks=_mk7)   # 띄움 = 축 길이 + 판 폭(축 위 끝이 판 가장자리 아래로 보이게)
+BG7 = s7.recv("큰기어", np.eye(3), {"h3": (AX6, "p1")}, dir=[0, 1, 0], against=STR5)   # 같은 축에 위에서, 판 윗면에 닿게(G21). 안내점 = 축 위 끝
+A.steps[6].cam = (-0.23, 0.66, False, None, None, None); A.steps[6].camSrc = "fit"   # axes_fit 07_axes.json
+# ── 8 ── 교재 70쪽 8(새 창고 3): 가운데 3단블록(구멍 위·돌기 앞뒤)의 뒤 바깥 돌기 둘에 17프레임 구멍 3·5, 앞 바깥 돌기 둘에 15프레임 구멍 1·3. 왼쪽 3단블록(긴 쪽 Z)의 뒤 끝 돌기가 17프레임 구멍 1(링 5·화살표 5)
+s8 = SKEL[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 3단블록 뒤에 17프레임, 앞에 15프레임을 끼우고, 17프레임 첫째 구멍에는 또 하나의 3단블록 끝 돌기를 끼워요."
+M8 = s8.place("3단블록", np.eye(3), (0.0, float(partlib.get("3단블록")["size"][1]) / 2, 0.0))   # 새 창고 첫 부품(원점, 바닥)
+F17 = s8.recv("17프레임", Rx(90), {"h3": (M8, "p8"), "h5": (M8, "p7")}, joinOrder=1)
+L8 = s8.attach("3단블록", orient("3단블록", {"돌기면 +x": "-Z", "홀면 +y": "위"}), {"p1": (F17, "h1")}, joinOrder=2)
+F15 = s8.recv("15프레임", Rx(90), {"h1": (M8, "p5"), "h3": (M8, "p3")}, joinOrder=1)
+F17.extra["skipMates"] = ["3단블록.p6"]; F15.extra["skipMates"] = ["3단블록.p4"]   # 책 8번은 블록 가운데 돌기에 화살표를 그리지 않는다(링 5)
+A.steps[7].cam = (0.45, 1.02, False, None, None, None); A.steps[7].camSrc = "fit"   # mkfit3d 08_axes.json
+# ── 9 ── 교재 71쪽 9: 8번 팔을 왼쪽 블록의 17프레임 쪽 끝 구멍(h3)이 315 줄1 칸11(h31) 위에 오게 돌려 얹고, T축을 판 아래에서 그 구멍들로 올린다(링 2·화살표 한 줄)
+s9 = SKEL[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 8번에서 만든 팔을 긴 판 위에 얹고, 판 아래에서 T축을 올려 팔의 블록 구멍까지 끼워요. 팔은 T축을 중심으로 돌아요."
+_H11 = STR5.hole("h31")
+_top9 = _H11["pos"] + np.array([0.0, _H11["len"] / 2, 0.0])   # 판 h31 구멍 윗면 입구
+_pv9 = L8.hole("h3")["pos"]
+_sh9 = _top9 + np.array([0.0, float(partlib.get("3단블록")["size"][1]) / 2, 0.0]) - _pv9   # 블록이 판 윗면에 닿는 높이
+_mk9 = {id(M8): [], id(F17): [], id(F15): [], id(L8): [rnd(_top9)]}
+s9.move_made(A.group("빨간 프레임 팔(8번)", [M8, F17, L8, F15]), Ry(-66.4), pivot=_pv9, shift=tuple(_sh9), dir=[0, 1, 0],
+             hover=float(partlib.get("T축")["size"][1] + partlib.get("315프레임")["size"][1] + partlib.get("3단블록")["size"][1]), group="mm9arm", marks=_mk9)   # 방향 -66.4° = 책 9번 팔 점 13개에서 푼 값. 띄움 = T축 길이 + 판 두께 + 블록 높이
+T9 = s9.attach("T축", np.eye(3), {"p1": (STR5, "h31")}, dir=[0, -1, 0])   # 머리(−y)가 판 아랫면, 위로 블록 구멍까지
+T9.extra["headDown"] = True   # 책 9번: T축은 판 아래에서 올라와 접시 머리가 아래
+A.steps[8].cam = (-0.32, 0.58, False, None, None, None); A.steps[8].camSrc = "fit"   # axes_fit 09_axes.json
+# ── 10 ── 교재 71쪽 10: 위 315프레임과 39프레임을 아래 판과 같은 칸에 얹는다(링 12: 315 칸1 줄1·3, 칸6 줄1(축), 칸11 줄1(T축), 칸14 줄1, 칸15 줄3 / 39 칸1·3 의 줄2·3, 칸9 줄1·3)
+s10 = SKEL[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 위에 315프레임과 39프레임을 아래 판과 같은 모양으로 덮어요. 축과 T축이 315프레임 구멍을 지나요."
+U315 = s10.recv("315프레임", np.eye(3), {"h1": (BL5, "p5"), "h3": (BL5, "p3"), "h40": (B4L, "p5"), "h45": (B4R, "p3"), "h16": (AX6, "p1"), "h31": (T9, "p1")}, against=B4L, skipMates=["3단블록.p4"])
+U39 = s10.recv("39프레임", Ry(-90), {"h2": (T4, "p5"), "h8": (T4, "p3"), "h3": (B4L, "p3"), "h9": (B4R, "p4"), "h25": (BR5, "p3"), "h27": (BR5, "p5")}, skipMates=["3단블록.p4"])
+U315.extra["faceMarks"] = [[m[0], rnd(U315.hole("h1")["pos"] + np.array([0.0, U315.hole("h1")["len"] / 2, 0.0]))[1], m[2]] for m in U315.extra["marks"]]   # 화살표 끝 = 떠 있는 자기 구멍(축·T축은 돌기 끝이 판 위로 길어 안내점과 구멍 면 높이가 다르다, G21)
+# 띄움: auto_hover 는 옮겨 온 축(6번)을 만든 번호 자리에서 읽어 축 끝을 못 비킨다 → 지금 축 위 끝에서 계산(축 끝 위로 기어 두께 둘)
+_axtop = float(AX6.p[1]) + float(partlib.get("축")["size"][1]) / 2; _gh = float(partlib.get("작은기어")["size"][1]); _pt = float(partlib.get("315프레임")["size"][1])
+U315.extra["hover"] = round(_axtop - (float(U315.p[1]) - _pt / 2) + 2 * _gh, 1); U39.extra["hover"] = U315.extra["hover"] + 2 * _pt   # 책 10번: 39프레임이 315보다 조금 높다
+# ── 11 ── 교재 71쪽 11: 축 위에서 작은기어 → 부시, T축 위에서 부시(링 4·화살표 2줄)
+s11 = SKEL[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 축 위쪽에 작은기어를 끼우고 부시로 고정해요. T축 위에도 부시를 끼워요."
+G11 = s11.recv("작은기어", np.eye(3), {"h1": (AX6, "p1")}, dir=[0, 1, 0], against=U315, joinOrder=1)
+G11.extra["hover"] = round(_axtop - (float(G11.p[1]) - _gh / 2) + 2 * _gh, 1)
+BU11 = mv.on_shaft(s11, "부시", AX6, "+y", against=G11, joinOrder=2)
+BU11T = mv.on_shaft(s11, "부시", T9, "+y", against=U315, joinOrder=1)
+A.steps[9].cam = (-0.63, 0.79, False, None, None, None); A.steps[9].camSrc = "fit"   # axes_fit 10_axes.json
+A.steps[10].cam = (-0.68, 0.84, False, None, None, None); A.steps[10].camSrc = "fit"   # mkfit3d 11_axes.json
+A.steps[0].cam = (-0.56, 1.14, False, None, None, None); A.steps[0].camSrc = "fit"   # mkfit3d 01_axes.json
+A.steps[1].cam = (-0.56, 0.66, False, None, None, None); A.steps[1].camSrc = "fit"   # axes_fit 02_axes.json
+A.steps[2].cam = (-0.53, 0.69, False, None, None, None); A.steps[2].camSrc = "fit"   # axes_fit 03_axes.json
+for _n in range(4, 56):   # 창고 1 이 아닌 뼈대 번호는 1~3번 조립을 숨긴다(A3)
+    if A.steps[_n - 1].kw.get("slot") != 1: A.steps[_n - 1].kw["hideMade"] = {str(_i): "막대 조립(1~3번, 창고 1)" for _i in (1, 2, 3)}
+for _n in range(6, 56):   # 창고 2 가 아닌 뒤 번호와 17번부터(이 몸은 12번에서 창고 1 로 합쳐진 뒤 17번부터 숨김)는 L자 팔(4~7번 부품)도 숨긴다(A3)
+    if (A.steps[_n - 1].kw.get("slot") != 2 and _n not in range(12, 17)) or _n >= 17:   # 12~16번은 창고 1 에 합쳐진 몸이 보인다
+        A.steps[_n - 1].kw.setdefault("hideMade", {}).update({str(_i): "L자 팔(4~11번, 창고 2)" for _i in (4, 5, 6, 7, 8, 9, 10, 11) if _i < _n})
+for _n in range(17, 56):   # 13·15번에서 더한 부품도 같은 몸
+    A.steps[_n - 1].kw.setdefault("hideMade", {}).update({"13": "고무줄 총(13번 빨간 프레임)", "15": "고무줄 총(15번 흰 프레임·리벳)"})
+mv.auto_hover(A)   # 결합 전 띄움 거리 — 규칙으로 계산(손값 0)
+mv.recenter_set(A, [1, 2, 3], slot=1)   # 창고 1 세트를 원점 가운데로(A4)
+_d2 = mv.recenter_set(A, [4, 5, 7], slot=2, follow=(9, 10, 11))   # 창고 2 L자 팔 세트
+for _q in (AX6, G6, BU6, M8, F17, L8, F15): _q.p = _q.p + _d2   # 옮겨 온 묶음(6·8번)의 지금 자리도 같은 만큼(만든 번호의 _base 는 그대로) — 안 하면 검사·뒤 번호가 가운데 맞추기 전 자리를 읽는다
+# ── 12 ── 교재 71쪽 12 '3 + 11': 창고 1 의 215 막대 조립이 L자 팔 왼쪽 끝에 다가와 붙는다(책 화살표 꼬리 = 막대 돌기). 왼쪽 끝 3단블록 옆 구멍 h1·h3(책 링 2·화살표 2) ← T자 블록 +X 돌기(B1A p1, B1B p5), 가운데 h2 ← B1B p6 는 책에 화살표 없음.
+#   두 몸을 같은 만큼 옮겨 6번 축 아래 끝이 바닥 위, 합친 몸이 원점 가운데가 되게 한다(G24·A4) — 숫자는 부품 상자에서 계산.
+s12 = SKEL[11]; s12.kw["madeNoPart"] = True
+s12.note = "[교재 12] 3번에서 만든 긴 막대의 T자 블록 돌기를, 11번에서 만든 ㄱ자 팔 왼쪽 끝 블록의 옆 구멍에 끼워 합쳐요."
+_ROD = [_q for _q in A.parts if _q.step.index <= 3]; _ARM = [_q for _q in A.parts if 4 <= _q.step.index <= 11]
+_j12 = recv_shift(BL5, "h1", B1A, "p1")   # 블록 구멍 h1 이 T자 블록 돌기를 받는 자리
+_pts12 = np.array([_c for _q in _ROD for _c in asmlib._corners(_q)] + [_c + _j12 for _q in _ARM for _c in asmlib._corners(_q)])
+_lo12, _hi12 = _pts12.min(axis=0), _pts12.max(axis=0)
+_to12 = np.array([-(_lo12[0] + _hi12[0]) / 2, float(np.ceil(-_lo12[1])), -(_lo12[2] + _hi12[2]) / 2])
+s12.move_made(A.group("ㄱ자 팔(11번)", _ARM), np.eye(3), pivot=np.zeros(3), shift=tuple(_j12 + _to12), noGuide=True, hover=0.01)
+_mk12 = {id(_q): [] for _q in _ROD}
+for _q, _pg, _h in ((B1A, "p1", "h1"), (B1B, "p5", "h3")):   # 안내점 = 팔 블록 구멍 입구(돌기 쪽 면)
+    _hole12 = BL5.hole(_h); _mk12[id(_q)] = [rnd(_hole12["pos"] - _q.peg(_pg)["dir"] * _hole12["len"] / 2)]
+s12.move_made(A.group("막대 조립(3번)", _ROD), np.eye(3), pivot=np.zeros(3), shift=tuple(_to12), dir=[-1, 0, 0], hover=mv.plate_hover(), marks=_mk12)
+BL5.extra["skipMates"] = BL5.extra.get("skipMates", []) + ["3단블록.h2"]   # 가운데 돌기도 들어가지만 책에 화살표가 없다
+# ── 13 ── 교재 71쪽 13: 합친 자리 앞면 돌기 둘(T자 블록 B1B p1, 팔 블록 BL5 p1)에 15프레임 구멍 1·2(링 2·화살표 2). 프레임은 팔 쪽으로 뻗는다.
+s13 = SKEL[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 합친 자리 앞쪽에 나온 돌기 둘에 빨간 15프레임의 첫째·둘째 구멍을 끼워요."
+F13 = s13.recv("15프레임", Rx(90), {"h1": (B1B, "p1"), "h2": (BL5, "p1")}, dir=[0, 0, 1])
+# ── 14 ── 교재 72쪽 14 '고무밴드 조립하기'(새 부품 없음): 사용자 확정 — 왼쪽 2단블록 2번(B1B) p4 몸통 ↔ 오른쪽 3단블록 6번(M8) p1 몸통, 둥근 관·팽팽한 직선·돌기 안쪽에 건다. 두 가닥은 위·아래 판과 빨간 프레임 바깥.
+s14 = SKEL[13]; s14.kw["madeNoPart"] = True
+s14.note = "[교재 14] 고무밴드를 합친 자리의 왼쪽 돌기에 걸고, 위·아래로 지나 빨간 프레임 팔의 끝 돌기에 걸어요."
+def _chaikin(_P, _n=1):
+    _P = [np.array(_q, float) for _q in _P]
+    for _ in range(_n):
+        _Q = []
+        for _k in range(len(_P)):
+            _a, _b = _P[_k], _P[(_k + 1) % len(_P)]; _Q += [0.75 * _a + 0.25 * _b, 0.25 * _a + 0.75 * _b]
+        _P = _Q
+    return _P
+def _band(_P): return {"pts": [[round(float(_v), 2) for _v in _q] for _q in _P], "closed": True, "r": 0.8, "tight": True, "color": 0xfacc15}
+_pL, _pR = B1B.peg("p4"), M8.peg("p1")
+_L, _R, _aR = _pL["pos"], _pR["pos"], _pR["dir"]
+_up = np.array([0.0, 1.0, 0.0]); _far = np.array([_aR[2], 0.0, -_aR[0]]); _phi = np.linspace(0.0, math.pi, 9)
+_ringL = [_L + np.array([0.5, 5.2 * math.cos(_f), -5.2 * math.sin(_f)]) for _f in _phi]                       # 왼쪽 돌기 몸통을 뒤쪽으로 반 바퀴(위 → 아래)
+_ringR = [_R + _aR * 1.5 + 4.3 * (math.cos(_f) * _up + math.sin(_f) * _far) for _f in _phi[::-1]]              # 오른쪽 돌기 몸통을 먼 쪽으로 반 바퀴(아래 → 위)
+_PB, _PT = _R + _aR * 1.0 + np.array([0.0, -8.5, 0.0]), _R + np.array([0.0, 8.5, 0.0])
+_mB, _mT = _L + np.array([30.0, -13.5, 5.3]), _L + np.array([30.0, 11.8, 5.3])
+_band14 = _chaikin([*_ringL, _L + np.array([10.0, -11.0, 2.3]), _mB, *[_PB * _t + _mB * (1 - _t) for _t in (0.25, 0.5, 0.75)], _PB, *_ringR, _PT,
+                    *[_PT * _t + _mT * (1 - _t) for _t in (0.75, 0.5, 0.25)], _mT, _L + np.array([10.0, 11.5, 2.3])])
+s14.kw["bands"] = [_band(_band14)]
+# ── 15 ── 교재 72쪽 15 '리벳 (2)': 본체를 세워(뒷면 −Z 이 위) 본다(move_made, 17번부터 숨김). 흰 115프레임 구멍 1·13 은 리벳 둘(왼쪽 끝 3단블록 h3, T자 블록 h1), 구멍 15 는 팔 블록 BL5 의 뒤 돌기 p2(링 3)
+s15 = SKEL[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 몸을 세워 뒷면이 위로 오게 하고, 리벳 둘을 막대 구멍에 꽂은 뒤 흰 115프레임을 얹어요. 프레임 끝 구멍은 팔 블록의 돌기에 끼워요."
+# 16번 둘째 밴드 점(몸을 세우기 전 좌표)
+_E = BL2.peg("p2")["pos"]; _zf = _E[2] - 7.5   # 가닥이 지나는 평면 = 흰 프레임 가운데(블록 가운데에서 7.5 뒤)
+_G = BG7.p; _rg = float(partlib.get("큰기어")["size"][0]) / 2; _chord = math.sqrt(_rg ** 2 - (_G[2] - _zf) ** 2)
+_ringL16 = [_E + np.array([-0.1, 5.2 * math.cos(_f), 5.2 * math.sin(_f)]) for _f in np.linspace(-0.5, math.pi + 0.5, 12)]
+_capG16 = [np.array([_G[0] + _chord - 4.5 + 6.2 * math.cos(_t), _E[1] + 6.2 * math.sin(_t), _zf]) for _t in np.linspace(-math.pi / 2, math.pi / 2, 9)]
+_line = lambda _x, _dy: np.array([_x, _E[1] + _dy, _zf])
+_band16 = _chaikin([*_ringL16, _line(_E[0] + 12, -6.2), _line(_E[0] + 97, -6.2), _line(_G[0] - 40, -6.2), *_capG16,
+                    _line(_G[0] - 40, 6.2), _line(_E[0] + 97, 6.2), _line(_E[0] + 12, 6.4)])
+_RST = Rx(90)
+_BODY = [_q for _q in A.parts if _q.step.index <= 13]
+_LST = float(np.ceil(-min(float((_RST @ _c)[1]) for _q in _BODY for _c in asmlib._corners(_q))))   # 세운 몸이 바닥 위
+def _stand(_v): return _RST @ np.array(_v, float) + np.array([0.0, _LST, 0.0])
+s15.move_made(A.group("고무줄 총(13번까지)", _BODY), _RST, pivot=np.zeros(3), shift=(0.0, _LST, 0.0), noGuide=True, hover=0.01)
+RV15A = s15.attach("리벳", np.eye(3), {"p1": (BL2, "h3")}, rivet=True, joinOrder=1)
+RV15B = s15.attach("리벳", np.eye(3), {"p1": (B1A, "h1")}, rivet=True, joinOrder=1)
+F115 = s15.recv("115프레임", np.eye(3), {"h1": (RV15A, "p2"), "h13": (RV15B, "p2"), "h15": (BL5, "p2")}, joinOrder=2, hover=mv.plate_hover())
+s15.kw["bands"] = [_band([_stand(_q) for _q in _band14])]
+# ── 16 ── 교재 72쪽 16 '고무줄 장전'(새 부품 없음): 사용자 확정 — 둘째 밴드(14번 밴드는 그대로, 합치지 않음). 왼쪽 끝 3단블록 1번(BL2) p2 몸통 ↔ 큰기어가 뒷면 밖으로 나온 단면
+s16 = SKEL[15]; s16.kw["madeNoPart"] = True
+s16.note = "[교재 16] 둘째 고무밴드를 막대 맨 왼쪽 끝 돌기에 걸고, 흰 프레임 양옆으로 팽팽하게 당겨 큰기어에 걸어요(고무줄 장전)."
+s16.kw["bands"] = [s15.kw["bands"][0], _band([_stand(_q) for _q in _band16])]
+s16.kw["bandsHideAt"] = list(range(17, 57))   # 17번부터 이 몸(고무줄 총)은 창고에 — 밴드도 숨김
+A.steps[11].cam = (-0.72, 0.88, False, None, None, None); A.steps[11].camSrc = "fit"   # mkfit3d 12_axes.json
+A.steps[12].cam = (-0.71, 0.87, False, None, None, None); A.steps[12].camSrc = "fit"   # mkfit3d 13_axes.json
+A.steps[13].cam = (-0.51, 0.89, False, None, None, None); A.steps[13].camSrc = "fit"   # mkfit3d 14_axes.json
+A.steps[14].cam = (-0.83, 0.95, False, None, None, None); A.steps[14].camSrc = "fit"   # mkfit3d 15_axes.json
+A.steps[15].cam = (-0.94, 1.00, False, None, None, None); A.steps[15].camSrc = "fit"   # mkfit3d 16_axes.json
+A.steps[16].cam = (0.58, 0.58, False, None, None, None); A.steps[16].camSrc = "fit"   # axes_fit 17_axes.json
+A.steps[17].cam = (0.47, 0.73, False, None, None, None); A.steps[17].camSrc = "fit"   # axes_fit 18_axes.json
+A.steps[18].cam = (0.63, 1.00, False, None, None, None); A.steps[18].camSrc = "fit"   # mkfit3d 19_axes.json
+A.steps[19].cam = (-0.54, 0.64, False, None, None, None); A.steps[19].camSrc = "fit"   # axes_fit 20_axes.json
+# ── 17 ── 교재 72쪽 17(새 창고 2): 흰 59프레임 먼 줄 양 끝 구멍(칸1·9 줄1)에 리벳 둘, 그 위에 19프레임 구멍 1·9(링 2)
+s17 = SKEL[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 흰 59프레임의 한쪽 긴 가장자리 양 끝 구멍에 리벳을 꽂고, 19프레임을 위에서 끼워요."
+P59A = s17.place("59프레임", np.eye(3), (0.0, float(partlib.get("59프레임")["size"][1]) / 2, 0.0))   # 새 창고 첫 부품(원점, 바닥)
+RV17, F19 = mv.rivet_join(s17, P59A, [(1, 1), (9, 1)], "19프레임", np.eye(3), ["h1", "h9"])
+# ── 18 ── 교재 73쪽 18: 아래 판 줄2·줄5 양 끝에 리벳 넷, 둘째 59프레임 구멍(칸1·9 의 줄1·4)을 얹는다(링 4). 위 판은 19프레임 옆(같은 높이)에 맞닿고 앞으로 한 줄 나온다
+s18 = SKEL[17]; s18.kw.pop("noPart", None)
+s18.note = "[교재 18] 아래 판에 리벳 넷을 더 꽂고, 둘째 59프레임을 19프레임 옆에 붙여 덮어요. 위 판은 앞으로 한 줄 나와요."
+RV18, P59B = mv.rivet_join(s18, P59A, [(1, 2), (9, 2), (1, 5), (9, 5)], "59프레임", np.eye(3), [(1, 1), (9, 1), (1, 4), (9, 4)])
+# ── 19 ── 교재 73쪽 19: 검은 713프레임 줄1 칸5·13 에 리벳 둘 → 흰 판 세트(위 판 줄5 칸1·9, 아래 판 밖으로 나온 줄)를 얹고, 8볼트(위 판 칸5 줄5 → 검은 판 칸9 줄1)와 너트로 조인다(링: 초록 2·노랑 1)
+s19 = SKEL[18]; s19.kw.pop("noPart", None)
+s19.note = "[교재 19] 검은 713프레임에 리벳 둘을 꽂고 흰 판 묶음의 앞으로 나온 줄을 끼운 뒤, 8볼트를 위에서 넣고 아래에서 너트로 조여요."
+P713 = s19.place_next("713프레임", np.eye(3), "홀면 +y 열5·줄1", P59B, "홀면 +y 열1·줄5", (0.0, -float(partlib.get("59프레임")["size"][1]), 0.0), seated=True)   # 위 판 줄5 바로 아래(면이 맞닿음). 책의 바탕 판 — 이미 놓여 있고 흰 판 세트가 다가온다
+RV19 = mv.rivets(s19, P713, [(5, 1), (13, 1)])
+_tip19 = [rnd(_r.peg("p2")["pos"] + _r.peg("p2")["dir"] * _r.peg("p2")["len"] / 2) for _r in RV19]
+_SW = [_q for _q in A.parts if _q.step.index in (17, 18)]
+_mk19 = {id(_q): [] for _q in _SW}; _mk19[id(P59B)] = _tip19
+s19.move_made(A.group("흰 판 세트(17·18번)", _SW), np.eye(3), pivot=P59A.p.copy(), dir=[0, 1, 0], hover=mv.plate_hover(), group="mm19white", marks=_mk19, recv=[P59B])
+NUT19 = s19.attach("너트", np.eye(3), {"p1": (P713, "홀면 -y 열9·줄1")})
+BOLT19 = s19.attach("8볼트", np.eye(3), {"p1": (P59B, "홀면 +y 열5·줄5")}, joinOrder=3)
+# ── 20 ── 교재 73쪽 20(새 창고 3): 회색 35프레임 칸1 줄1·3, 칸5 줄2 에 리벳 셋, 그 위에 37프레임 칸3 줄1·3, 칸7 줄2(링 3)
+s20 = SKEL[19]; s20.kw.pop("noPart", None)
+s20.note = "[교재 20] 회색 35프레임에 리벳 셋을 꽂고, 회색 37프레임을 위에서 끼워요. 37프레임은 왼쪽으로 두 칸 나와요."
+for _n in range(20, 56): A.steps[_n - 1].kw.setdefault("hideMade", {}).update({str(_i): "바닥 판(17~19번, 창고 2)" for _i in (17, 18, 19)} if A.steps[_n - 1].kw.get("slot") != 2 else {})
+P35 = s20.place("35프레임", np.eye(3), (0.0, float(partlib.get("35프레임")["size"][1]) / 2, 0.0))   # 새 창고 첫 부품(원점, 바닥)
+RV20, P37 = mv.rivet_join(s20, P35, [(1, 1), (1, 3), (5, 2)], "37프레임", np.eye(3), [(3, 1), (3, 3), (7, 2)])
+mv.auto_hover(A)
+mv.recenter_set(A, [17, 18, 19], slot=2)   # 창고 2 바닥 판 세트를 원점 가운데로(A4)
+mv.recenter_set(A, [20], slot=3)
+NUT19.extra["hover"] = BOLT19.extra["hover"]   # 책 19번: 너트도 볼트만큼 멀리 아래에 — 기본 띄움이면 검은 판에 가려 안 보인다(값은 볼트 띄움에서)
+_wb19 = BOLT19.peg("p1"); BOLT19.extra["pegDepth"] = round(float(np.array(BOLT19.extra["dir"], float) @ (np.array(BOLT19.extra["marks"][0], float) - _wb19["pos"])) + _wb19["len"] / 2, 3)   # 두 장을 꿰는 볼트 — 화살표 꼬리 = 떠 있는 나사 끝(안내점·돌기에서 계산, 5_부품사전 볼트 ⑤)
+for _n in range(21, 56):   # 20번 회색 판 둘은 21번에서 창고 2 바닥 판에 합쳐진다 — 창고 2 가 아닌 뒤 번호에서만 숨긴다
+    if A.steps[_n - 1].kw.get("slot") != 2: A.steps[_n - 1].kw.setdefault("hideMade", {})["20"] = "회색 판 둘(20번, 21번에서 바닥 판에 합침)"
+# ── 21 ── 교재 73쪽 21: 검은 713프레임 줄5·7 칸13 에 리벳 둘, 20번 회색 판 세트의 37프레임 칸2 줄1·3 을 끼우고(35프레임은 판 끝 밖), 8볼트(37 칸2 줄2 → 검은 판 칸13 줄6)와 너트로 조인다(링 초록 2·노랑 1)
+s21 = SKEL[20]; s21.kw.pop("noPart", None)
+s21.note = "[교재 21] 검은 판 끝에 리벳 둘을 꽂고 회색 판 묶음을 끼운 뒤, 8볼트를 위에서 넣고 아래에서 너트로 조여요."
+RV21 = mv.rivets(s21, P713, [(13, 5), (13, 7)])
+_gray = [P35, *RV20, P37]
+_sh21 = s21.rest_shift(P37, "홀면 -y 열2·줄1", P713, "홀면 +y 열13·줄5", (0, 1, 0))   # 37 칸2 줄1 이 검은 판 칸13 줄5 위, 면이 맞닿게(리벳이 둘을 잇는다)
+_mk21 = {id(_q): [] for _q in _gray}
+_mk21[id(P37)] = [rnd(_r.peg("p2")["pos"] + _r.peg("p2")["dir"] * _r.peg("p2")["len"] / 2) for _r in RV21]
+s21.move_made(A.group("회색 판 세트(20번)", _gray), np.eye(3), pivot=P37.p.copy(), shift=tuple(_sh21), dir=[0, 1, 0], hover=mv.plate_hover(), group="mm21gray", marks=_mk21, recv=[P37])
+NUT21 = s21.attach("너트", np.eye(3), {"p1": (P713, "홀면 -y 열13·줄6")})
+BOLT21 = s21.attach("8볼트", np.eye(3), {"p1": (P37, "홀면 +y 열2·줄2")}, joinOrder=3)
+A.steps[20].cam = (-0.39, 0.82, False, None, None, None); A.steps[20].camSrc = "fit"   # axes_fit 21_axes.json
+# ── 22 ── 교재 73쪽 22: 검은 판 칸2·8 의 줄5·7 에 리벳 넷, 검은 39프레임 칸2·8 의 줄1·3 을 얹는다(링 4) — 39 칸1줄1 이 검은 판 칸1줄5 위
+s22 = SKEL[21]; s22.kw.pop("noPart", None)
+s22.note = "[교재 22] 검은 판 앞쪽에 리벳 넷을 꽂고 검은 39프레임을 위에서 끼워요."
+RV22, P39A = mv.rivet_join(s22, P713, [(2, 5), (2, 7), (8, 5), (8, 7)], "39프레임", np.eye(3), [(2, 1), (2, 3), (8, 1), (8, 3)])
+A.steps[21].cam = (0.39, 0.79, False, None, None, None); A.steps[21].camSrc = "fit"   # mkfit3d 22_axes.json
+# ── 23 ── 교재 73쪽 23: 39프레임 네 모서리에 리벳, 둘째 39프레임을 같은 칸으로 얹고(링 초록 4), 12볼트(둘째 칸7 줄2 → 검은 판 칸7 줄6)와 너트(링 노랑 1)
+s23 = SKEL[22]; s23.kw.pop("noPart", None)
+s23.note = "[교재 23] 39프레임 네 모서리에 리벳을 꽂고 39프레임 하나를 더 얹은 뒤, 12볼트를 위에서 넣고 아래에서 너트로 조여요."
+RV23, P39B = mv.rivet_join(s23, P39A, [(1, 1), (1, 3), (9, 1), (9, 3)], "39프레임", np.eye(3), [(1, 1), (1, 3), (9, 1), (9, 3)], joinOrder=P39A.extra["joinOrder"] + 2)
+for _r in RV23: _r.extra["joinOrder"] = P39A.extra["joinOrder"] + 1   # 앞 번호 판의 순서보다 뒤 — 아니면 화면이 앞 판을 움직이는 쪽으로 보고 화살표를 거꾸로 그린다
+NUT23 = s23.attach("너트", np.eye(3), {"p1": (P713, "홀면 -y 열7·줄6")})
+BOLT23 = s23.attach("12볼트", np.eye(3), {"p1": (P39B, "홀면 +y 열7·줄2")}, joinOrder=P39B.extra["joinOrder"] + 1)
+A.steps[22].cam = (0.30, 0.88, False, None, None, None); A.steps[22].camSrc = "fit"   # mkfit3d 23_axes.json
+# ── 24 ── 교재 73쪽 24 '※ DC모터 방향 주의': 모터 +x 면 옆돌기 p3·p4 를 맨 위 39프레임 칸3·5 줄2 에. 빨간 십자 면은 앞(+Z), 십자는 오른쪽(+X)
+s24 = SKEL[23]; s24.kw.pop("noPart", None)
+s24.note = "[교재 24] DC모터의 옆 돌기 둘을 맨 위 39프레임에 꽂아요. 빨간 십자가 앞을 보고 오른쪽에 오게 해요."
+DC24 = mv.pegs_into(s24, "DC모터", orient("DC모터", {"돌기면 +x": "아래", "홀면 +y": "+Z"}), P39B, [(3, 2), (5, 2)], hole_face="+y", pegs=["p3", "p4"], joinOrder=P39B.extra["joinOrder"] + 1)
+A.steps[23].cam = (-0.49, 0.94, False, None, None, None); A.steps[23].camSrc = "fit"   # mkfit3d 24_axes.json
+for _n in range(22, 56):   # 창고 2 바닥 판 위에 쌓은 부품은 다른 창고 번호에서 숨긴다(A3)
+    if A.steps[_n - 1].kw.get("slot") != 2: A.steps[_n - 1].kw.setdefault("hideMade", {}).update({str(_i): "바닥 판 세트(21~24번, 창고 2)" for _i in (21, 22, 23, 24) if _i < _n})
+mv.auto_hover(A)
+for _nut, _bolt in ((NUT21, BOLT21), (NUT23, BOLT23)):   # 19번과 같다: 너트도 볼트만큼 아래에, 화살표 꼬리 = 떠 있는 나사 끝
+    _nut.extra["hover"] = _bolt.extra["hover"]
+    _wb = _bolt.peg("p1"); _bolt.extra["pegDepth"] = round(float(np.array(_bolt.extra["dir"], float) @ (np.array(_bolt.extra["marks"][0], float) - _wb["pos"])) + _wb["len"] / 2, 3)
+floor_lift_all(A)   # 판 아래로 나오는 축 조립이 바닥 밑이면 그 번호(와 같은 창고의 뒤 번호) 화면 전체를 올린다(G24)
+# ── 부품 체크(03 B, 2026-10-18): 번호별 새 부품(교재 69~78쪽 번호별 그림에서 읽음). "(추정)" = 그림만으로 블록 단 수(2단·3단)가 덜 확실 — 그 번호를 만들 때 확정한다. 합계는 LIST 와 대조해 전부 맞다(2단블록 12·3단블록 13 은 4·5번 블록 읽기를 그렇게 정했을 때).
+USED = {1: "2단블록 2", 2: "3단블록 1, 215프레임 1, 리벳 1", 3: "215프레임 1, 리벳 1", 4: "3단블록 2, 2단블록 1 (추정)", 5: "315프레임 1, 39프레임 1, 3단블록 2 (추정)", 6: "축 1, 작은기어 1, 부시 1", 7: "큰기어 1",
+        8: "17프레임 1, 15프레임 1, 3단블록 2", 9: "T축 1", 10: "315프레임 1, 39프레임 1", 11: "작은기어 1, 부시 2", 12: "없음(합치는 단계 3 + 11)", 13: "15프레임 1", 14: "고무밴드 1 (3D 모델 없음)", 15: "115프레임 1, 리벳 2",
+        16: "고무밴드 1 (3D 모델 없음, 고무줄 장전)", 17: "59프레임 1, 19프레임 1, 리벳 2", 18: "59프레임 1, 리벳 4", 19: "713프레임 1, 8볼트 1, 너트 1, 리벳 2", 20: "37프레임 1, 35프레임 1, 리벳 3", 21: "8볼트 1, 너트 1, 리벳 2",
+        22: "39프레임 1, 리벳 4", 23: "39프레임 1, 12볼트 1, 너트 1, 리벳 4", 24: "DC모터 1", 25: "37프레임 1, 작은기어 1, T축 1", 26: "25프레임 2, 2열브라켓 2, 8볼트 2, 너트 2, 리벳 4", 27: "큰기어 1, 12볼트 1, 너트 1, 리벳 2",
+        28: "T축 1, 부시 1", 29: "큰기어 1, T축 1, 부시 1", 30: "12볼트 1, 너트 1, 리벳 2", 31: "3단블록 1, 부시 1", 32: "없음(합치는 단계 28 + 31)", 33: "27프레임 1, 3단블록 1, 12볼트 1, 너트 1, 리벳 2", 34: "8볼트 2, 너트 2, 리벳 4",
+        35: "315프레임 1, 3단블록 1, 2단블록 2", 36: "없음(합치는 단계 34 + 35)", 37: "115프레임 2, 리벳 2", 38: "315프레임 1, 35프레임 1, IR센서 1, 8볼트 1, 너트 1, 리벳 2", 39: "없음(합치는 단계 37 + 38)", 40: "37프레임 1",
+        41: "35프레임 1, 3단블록 2, 15프레임 2", 42: "없음(합치는 단계)", 43: "19프레임 2, 2단블록 2, 리벳 2", 44: "큰기어 1, T축 2, 부시 2", 45: "2단블록 2, 리벳 2", 46: "27프레임 1, 2단블록 1", 47: "T축 1", 48: "27프레임 1", 49: "부시 1",
+        50: "없음(합치는 단계)", 51: "2단블록 2, 3단블록 1", 52: "중간바퀴 1, 축 1, 부시 2, 37프레임 1", 53: "없음(합치는 단계)", 54: "메인보드 1, LED센서 1", 55: "3P 케이블 2, 리모컨 1 (완성: IR센서 INPUT A·LED OUTPUT 1 연결, DC모터는 메인보드 오른쪽, 3D 모델 없음)"}
+for _i, _u in USED.items():
+    _NL = chr(10); _pp = A.steps[_i - 1].note.split(_NL + "▣ 사용 부품:")
+    _tail = (_NL + _pp[1].split(_NL, 1)[1]) if len(_pp) > 1 and _NL in _pp[1] else ""
+    A.steps[_i - 1].note = _pp[0] + _NL + "▣ 사용 부품: " + _u + _tail
+import stepchecks; stepchecks.apply(A, "autotarget")   # 모든 번호를 만든 뒤에 돌려야 번호 설명 끝에 작업 점검 블록이 붙는다(2026-10-19 수정: 전에는 파일 맨 앞, 1번도 채우기 전에 있어 모든 번호가 noPart 상태로 건너뛰어졌다 — 작업점검 블록이 하나도 안 붙던 원인)
+A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
+A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
+A.report = lambda: [print("경고:", w) for w in A.warn]
+if __name__ == "__main__":
+    steps = export_steps(A)
+    json.dump({"steps": steps}, open("autotarget_asm.json", "w", encoding="utf-8"), ensure_ascii=False)
+    import os
+    _df = json.load(open("autotarget_def.json", encoding="utf-8")) if os.path.exists("autotarget_def.json") else {}
+    if A.meta.get("lift"): _df["lift"] = A.meta["lift"]   # 검사(check_local)가 단계별로 띄운 값을 반영해 바닥 아래 여부를 잰다
+    json.dump(_df, open("autotarget_def.json", "w", encoding="utf-8"), ensure_ascii=False)
+    open("autotarget_entry.js", "w", encoding="utf-8").write(js_entry(A))
+    print(len(steps), "단계,", len(A.parts), "부품", "경고", len(A.warn))
