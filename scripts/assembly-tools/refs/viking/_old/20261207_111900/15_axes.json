@@ -1,0 +1,1 @@
+{"global": {"X": [-11.8, 38.6], "Y": [22.8, -44.4], "Z": [-55.0, -24.4]}, "fit": {"from": "15_P.json", "err_px": 3.39, "points": 4, "theta": 1.63, "phi": 0.87, "cols": "+X", "rows": "+Z", "fov": 28, "solver": "프레임 4점 PnP+법선 일치, 서 있는 팔 자세로 환산(롤 39°)"}, "no_rotate": true}

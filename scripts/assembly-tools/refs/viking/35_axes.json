@@ -1,0 +1,1 @@
+{"global": {"X": [55.0, 46.3], "Y": [-2.9, -55.0], "Z": [-55.0, 22.4]}, "fit": {"from": "35_P.json bookcam 3D 점 31개 PnP", "err_px": 1.83, "points": 31, "theta": 0.92, "phi": 1.09, "cols": "+X", "rows": "+Y", "note": "bookcam: 몸통 윤곽 IoU 0.79 해(theta 0.92·phi 1.08)와 비교"}, "no_rotate": true}
