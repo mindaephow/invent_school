@@ -14,11 +14,11 @@
   ]
  },
  "fit": {
-  "from": "31_P.json",
-  "err_px": 9.99,
-  "points": 18,
-  "theta": -2.3,
-  "phi": 0.86,
+  "from": "31_P.json xyz3d(overlay_check PnP)",
+  "err_px": 3.18,
+  "points": 12,
+  "theta": -2.28,
+  "phi": 0.84,
   "cols": "+X",
   "rows": "+Z"
  },
