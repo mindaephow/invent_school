@@ -163,6 +163,15 @@ for line in (out0 + chr(10) + out).splitlines():
         if _wm and int(_wm.group(1)) > _UP0: print("⚠ " + s + " (뒤 번호 %s단계 — 아직 시작하지 않아 막지 않음)" % _wm.group(1))
         else: bad.append(s)
     if s.startswith("LIST") and "불일치" in s: bad.append(s)
+# 몸통 겹침은 작업한 번호까지 저장을 막는다(사용자 지시 2026-12-08). 오탐(기어 상자 근사 등)이면 읽기 표 그 번호 '판단과정'에 "⚠ 겹침 …" 을 적는다.
+try: _rdo = json.load(open(name + "_read.json", encoding="utf-8"))
+except Exception: _rdo = {}
+_upw = _UP0 - 1 if os.path.exists(os.path.join("refs", name, "_worked_upto.json")) else _UP0
+for line in (out0 + chr(10) + out).splitlines():
+    _om = re.match(r"겹침\s+(\d+)\.\d+\s+.*?<>\s+(\d+)\.\d+", line.strip())
+    if not _om: continue
+    _ok = max(int(_om.group(1)), int(_om.group(2)))
+    if _ok <= _upw and "⚠ 겹침" not in str((_rdo.get(str(_ok)) or {}).get("판단과정", "")): bad.append(line.strip())
 if bad:
     print("\n❌ 문제 있음 — 고친 뒤 다시 돌릴 것:"); [print("  ", b) for b in bad]
     sys.exit(1)
