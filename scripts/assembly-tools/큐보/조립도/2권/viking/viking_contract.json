@@ -47,8 +47,8 @@
 },
 "7": {
 "parts": {
-"315프레임": 2,
 "리벳": 4,
+"315프레임": 2,
 "8볼트": 2,
 "너트": 2
 },
@@ -150,8 +150,8 @@
 },
 "21": {
 "parts": {
-"29프레임": 2,
-"리벳": 4
+"리벳": 4,
+"29프레임": 2
 },
 "noPart": false
 },
@@ -202,8 +202,8 @@
 },
 "28": {
 "parts": {
-"T축": 2,
 "큰기어": 2,
+"T축": 2,
 "부시": 2
 },
 "noPart": false
@@ -222,39 +222,24 @@
 "noPart": false
 },
 "31": {
-"parts": {
-"중간바퀴": 1,
-"작은기어": 1,
-"부시": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "32": {
-"parts": {
-"DC모터": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "33": {
-"parts": {
-"축": 1,
-"부시": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "34": {
-"parts": {
-"중간바퀴": 1,
-"작은기어": 1,
-"부시": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "35": {
-"parts": {
-"메인보드": 1
-},
-"noPart": false
+"parts": {},
+"noPart": true
 },
 "36": {
 "parts": {},

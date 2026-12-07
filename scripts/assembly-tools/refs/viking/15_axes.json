@@ -1,1 +1,1 @@
-{"global": {"X": [-11.8, 38.6], "Y": [22.8, -44.4], "Z": [-55.0, -24.4]}, "fit": {"from": "15_P.json", "err_px": 3.39, "points": 4, "theta": 1.63, "phi": 0.87, "cols": "+X", "rows": "+Z", "fov": 28, "solver": "프레임 4점 PnP+법선 일치, 서 있는 팔 자세로 환산(롤 39°)"}, "no_rotate": true}
+{"global": {"X": [35.8, -41.7], "Y": [-2.5, -54.9], "Z": [50.1, 22.7]}, "fit": {"from": "15_F.json", "err_px": 1.11, "points": 4, "theta": -0.96, "phi": 0.74, "origin_world": [0.0, 5.0, 3.4], "mirror": {"by": null, "other": {"theta": -1.5, "phi": 2.09}}}, "no_rotate": true}

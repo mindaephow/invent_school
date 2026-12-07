@@ -1,1 +1,1 @@
-{"global": {"X": [53.5, -55.0], "Y": [0.0, -55.0], "Z": [55.0, 12.2]}, "fit": {"from": "29_P.json bookcam 3D 점 24개 PnP", "err_px": 2.76, "points": 24, "theta": -1.1, "phi": 0.91, "cols": "+X", "rows": "+Y", "note": "bookcam: 몸통 윤곽 IoU 0.87 해(theta -1.13·phi 1.01)와 비교"}, "no_rotate": true}
+{"global": {"X": [55.0, -53.1], "Y": [-0.4, -55.0], "Z": [55.0, 12.3]}, "fit": {"from": "29_P.json bookcam 3D 점 23개 PnP", "err_px": 2.19, "points": 23, "theta": -1.16, "phi": 1.02, "cols": "+X", "rows": "+Y", "note": "bookcam: 몸통 윤곽 IoU 0.86 해(theta -1.14·phi 1.00)와 비교"}, "no_rotate": true}
