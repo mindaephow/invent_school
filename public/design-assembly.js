@@ -307,7 +307,7 @@
         if (!S.swung) return;
         rot(whIdx, wcW(), ax, -S.spin); mvW( S.D.map((v) => -v));
         const c = S.c.map((v, i) => v - S.D[i]); if (f.carry !== false) rot(whIdx, pv, ax, -rad(f.swing)); S.swung = false; S.c = (S.home || f.wheelCenter || c).slice(); S.D = [0, 0, 0]; S.spin = 0; S.atStart = false;
-        if (!keepTop) { toStart(); armStart(); }
+        if (!keepTop) { { const hv = f.wheelCenter.map((x, i) => x - S.c[i]); mvW(hv); S.c = f.wheelCenter.slice(); S.home = null; } }   // 시작·원위치 모습 = 책 완성 사진(팔 0°, 바퀴는 레인 윗끝). 발사·장전·바퀴 올리기 버튼은 저장값 그대로
       };
       resets.push(reset);
       const armTo = async (target) => { const from = S.ang, d0 = target - from; if (!d0) return; await tween(Math.max(250, Math.abs(d0) * 14), (d) => { rot(armIdx, pv, ax, rad(d0) * d); }); S.ang = target; upd(); };   // 각도(도)까지 부드럽게
@@ -445,7 +445,7 @@
         })();
         await Promise.all([armDone, path]); lock(false);
       };
-      toStart(); armStart(); offIn.value = whOff;
+      offIn.value = whOff;   // 처음 모습 = 책 완성 사진(모델 기본 자세: 팔 0°, 바퀴는 레인 윗끝) — 완성 화면은 항상 책 자세로 시작
          // 지렛대: 바퀴가 받침 관절 위쪽에 있으면 레인 위쪽이 내려가고 아래쪽이 올라간다(반대면 반대로). 최대 LT°. 각도 칸에 확정하면 그 각도로 고정
       const follow = () => { if (!bar.isConnected) return; if (levForce != null && levSnap && (Math.abs(S.c[0] - levSnap[0]) + Math.abs(S.c[1] - levSnap[1]) + Math.abs(S.c[2] - levSnap[2])) > 0.5) levForce = null; if (laneIdx.length) { const dist = (S.c[0] - lpv[0]) * rdir[0] + (S.c[1] - lpv[1]) * rdir[1] + (S.c[2] - lpv[2]) * rdir[2], th = rad(levForce != null ? levForce : levEnd + (levUp - levEnd) * Math.max(0, Math.min(1, -dist / 25))),   // 바퀴가 위로 올라 있으면 '올렸을 때' 각도, 굴러 내려가 아래에 있으면 '굴러간 최종' 각도 (그 사이는 위치에 따라)
         dd = th - laneA; if (Math.abs(dd) > 1e-4) { rot(laneIdx, lpv, ax, dd); rot(whIdx, lpv, ax, dd); laneA = th; } if (document.activeElement !== levIn) levIn.value = Math.round(laneA * 1800 / Math.PI) / 10; } requestAnimationFrame(follow); };
