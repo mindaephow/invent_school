@@ -1,0 +1,28 @@
+{
+ "global": {
+  "X": [
+   53.5,
+   30.6
+  ],
+  "Y": [
+   -8.1,
+   -55.0
+  ],
+  "Z": [
+   -51.0,
+   42.0
+  ]
+ },
+ "fit": {
+  "from": "09_P.json ringfit 점 19개 PnP",
+  "err_px": 2.11,
+  "points": 19,
+  "theta": 0.7,
+  "phi": 0.82,
+  "cols": "+X",
+  "rows": "+Y",
+  "fov": 24
+ },
+ "no_rotate": true,
+ "no_lines": true
+}
