@@ -6,5 +6,8 @@
  "orient_check": true,
  "placecheck": true,
  "rulecheck": true,
- "mainboard_check": true
+ "mainboard_check": true,
+ "parts_sum": true,
+ "mate_marks": true,
+ "img_db": true
 }
