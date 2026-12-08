@@ -146,10 +146,11 @@ for line in (out0 + chr(10) + out).splitlines():
     if _h: _cur = _h; _cnt.setdefault(_h, [s, 0]); continue
     _m = re.match(r"(\d+)단계", s)
     if _cur and _m:
-        if int(_m.group(1)) <= _UP0: _cnt[_cur][1] += 1
+        _lim0 = (_UP0 - 1) if (_cur.startswith("단계별 검증 절차") and os.path.exists(os.path.join("refs", name, "_worked_upto.json"))) else _UP0   # 검증 절차는 '지금 하는 번호'까지만 막는다 — 미리 보는 다음 번호(+1)의 초안 문제가 지금 번호 저장을 막지 않게(A1)
+        if int(_m.group(1)) <= _lim0: _cnt[_cur][1] += 1
     elif s and not _m: _cur = None
 for _h, (_s, _n) in _cnt.items():
-    if _n: bad.append("%s %d (1~%d번)" % (_h.rstrip(":"), _n, _UP0))
+    if _n: bad.append("%s %d (1~%d번)" % (_h.rstrip(":"), _n, (_UP0 - 1) if (_h.startswith("단계별 검증 절차") and os.path.exists(os.path.join("refs", name, "_worked_upto.json"))) else _UP0))
 for line in (out0 + chr(10) + out).splitlines():
     s = line.strip()
     if s.startswith("안내점 맞물림 없는 부품:") and not s.endswith(" 0"):   # 안내점(marks)이 가리키는 구멍에 돌기가 제자리에서 안 들어가 있으면 화살표가 안 나온다(드롭체커 27번). <이름>_rules.json 에 "mate_marks": true 인 조립도만 막고, 나머지는 경고로 보여 준다(옛 조립도 ✓ 번호는 못 고친다)
@@ -167,11 +168,22 @@ for line in (out0 + chr(10) + out).splitlines():
 try: _rdo = json.load(open(name + "_read.json", encoding="utf-8"))
 except Exception: _rdo = {}
 _upw = _UP0 - 1 if os.path.exists(os.path.join("refs", name, "_worked_upto.json")) else _UP0
-for line in (out0 + chr(10) + out).splitlines():
-    _om = re.match(r"겹침\s+(\d+)\.\d+\s+.*?<>\s+(\d+)\.\d+", line.strip())
+try: _asm_ov = json.load(open(files[0], encoding="utf-8"))["steps"]
+except Exception: _asm_ov = []
+def _mm_steps(k_, i_): return [si_ + 1 for si_, st_ in enumerate(_asm_ov) if "%s:%s" % (k_, i_) in (st_.get("moveMade") or {})]
+_ov_lines = (out0 + chr(10) + out).splitlines()
+for _li, line in enumerate(_ov_lines):
+    _om = re.match(r"겹침\s+(\d+)\.(\d+)\s+.*?<>\s+(\d+)\.(\d+)", line.strip())
     if not _om: continue
-    _ok = max(int(_om.group(1)), int(_om.group(2)))
-    if _ok <= _upw and "⚠ 겹침" not in str((_rdo.get(str(_ok)) or {}).get("판단과정", "")): bad.append(line.strip())
+    _ok = max(int(_om.group(1)), int(_om.group(3)))
+    if _ok <= _upw and "⚠ 겹침" not in str((_rdo.get(str(_ok)) or {}).get("판단과정", "")):
+        # 맨 끝 자세 비교(상세 줄에 '그리는 자세' 없음)에서 나온 겹침인데, 관여 부품을 옮기는 moveMade 가 전부 작업 범위(_upw) 밖(뒤 번호)이면 아직 시작하지 않은 번호 때문이라 막지 않는다(A1)
+        _det = _ov_lines[_li + 1] if _li + 1 < len(_ov_lines) else ""
+        _ms = [_mm_steps(_om.group(1), _om.group(2)), _mm_steps(_om.group(3), _om.group(4))]
+        _late = sorted({x_ for m_ in _ms if m_ and all(x_ > _upw for x_ in m_) for x_ in m_})   # 이동이 전부 뒤 번호에만 있는 부품(그 자세는 아직 시작하지 않은 번호가 정한다)
+        if _det.strip().startswith("겹침상세") and "그리는 자세" not in _det and _late:
+            print("⚠ " + line.strip() + " (뒤 번호 %s단계 이동 때문 — 아직 시작하지 않아 막지 않음)" % ",".join(map(str, _late)))
+        else: bad.append(line.strip())
 if bad:
     print("\n❌ 문제 있음 — 고친 뒤 다시 돌릴 것:"); [print("  ", b) for b in bad]
     sys.exit(1)
