@@ -1078,6 +1078,7 @@
     picker.innerHTML = '';
     const catSel = document.createElement('select');
     categories.forEach(c => { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name; catSel.appendChild(o); });
+    catSel.classList.add('ivs-brand-sel');
     const volSel = document.createElement('select');
     const sessionSel = document.createElement('select');
     function currentCategory(){ return categories.find(c => c.id === catSel.value) || categories[0]; }
@@ -1248,6 +1249,7 @@
     picker.innerHTML = '';
     const sel = document.createElement('select');
     sel.style.width = '100%';
+    sel.classList.add('ivs-brand-sel');
     robots.forEach(r => { const o = document.createElement('option'); o.value = r.key; sel.appendChild(o); });
     const hasParts = r => { try { return robotPartsCache.some(p => p.category === r.key); } catch (e) { return true; } };   // 부품 목록이 아직 선언 전이면(로드 직후) 일단 표시 안 함
     function labelOptions(){
@@ -2226,6 +2228,10 @@
       const forStudent = STUDENT_VIEW || (mode !== 'teacher' && !window.__ivsIsAdmin());
       document.getElementById('edgeToggle').hidden = forStudent;
       document.body.classList.toggle('ivs-student-chrome', forStudent);
+      document.querySelectorAll('select.ivs-brand-sel').forEach(sl => {   // 학생은 교구(브랜드) 드롭다운에서 큐보만 고를 수 있다(사용자 지시 2026-12-08)
+        [...sl.options].forEach(o => { o.disabled = forStudent && o.value !== 'cubo'; });
+        if (forStudent && sl.value !== 'cubo' && [...sl.options].some(o => o.value === 'cubo')) { sl.value = 'cubo'; sl.dispatchEvent(new Event('change')); }
+      });
     } catch (e) { /* 아직 준비 전 */ }
   }
   connBtn.hidden = true;

@@ -1695,13 +1695,13 @@
   function syncAllPartsBtn() {
     const box = $('assemblyBox'), btn = $('asmAllParts');
     if (!box || !btn) return;
-    const nm = catAny && catAny.name, cubo = nm === '큐보', colo = nm === '콜로지칼', eq = /^EQ로봇/.test(nm || '');
-    const zero = !!((cubo || colo || eq) && lessonSession === 0); // 큐보·콜로지칼 0차시(준비, 부품 알아보기)에서만, 학생도 본다(콜로지칼 2026-12-02: 부품 전체 리스트·결합원리만)
+    const nm = catAny && catAny.name, cubo = nm === '큐보', colo = nm === '콜로지칼', eq = /^EQ로봇/.test(nm || ''), ace = nm === '에이스랩'; // 에이스랩 0차시도 부품 전체 리스트 버튼만(사용자 지시 2026-12-08)
+    const zero = !!((cubo || colo || eq || ace) && lessonSession === 0); // 큐보·콜로지칼 0차시(준비, 부품 알아보기)에서만, 학생도 본다(콜로지칼 2026-12-02: 부품 전체 리스트·결합원리만)
     btn.hidden = !zero;
     if (zero) btn.textContent = '🧩 ' + nm + ' 부품 전체 리스트';
     if (!viewing) box.hidden = DESIGN_ONLY || (!lessonFound && !zero);
     const jb = $('asmJoint');
-    if (jb) jb.hidden = !zero;
+    if (jb) jb.hidden = !zero || ace; // 결합원리는 큐보용 화면이라 에이스랩에선 숨김
     const pr = $('asmPractice'); if (pr) { pr.hidden = !(zero && colo); pr.style.display = (zero && colo) ? '' : 'none'; } // 콜로지칼 0차시: 연습 1~8(설계도 세트 8개, 사용자 2026-12-02)
     document.querySelectorAll('.asm-topic').forEach((b) => { b.hidden = !(zero && cubo); }); // 리모컨 번호코딩·메인보드 코딩·서보모터 코딩·조립방법 버튼도 0차시에서만(내용은 나중에 lesson-topic.html 에 채운다)
     const rb = $('asmRulesBox'); // 📖 큐보 조립 방식도 0차시에서만(사용자 지시 2026-10-20)
@@ -1729,12 +1729,15 @@
   function openJointPrinciple() { const nm = (catAny && catAny.name) || ''; openOverlay(nm === '콜로지칼' ? 'joint-principle-colo.html' : /^EQ로봇/.test(nm) ? 'joint-principle-eq.html' : 'joint-principle.html', '결합원리'); } // 콜로지칼은 자기 부품(돌기·구멍)을 끼워 보는 화면
   setInterval(syncAllPartsBtn, 1500); // 로그인이 늦게 끝나도 버튼이 맞게 나타난다
   const ALL_PARTS_ORDER = ['15프레임', '17프레임', '19프레임', '25프레임', '27프레임', '29프레임', '35프레임', '37프레임', '39프레임', '59프레임', '115프레임', '215프레임', '315프레임', '515프레임', '713프레임', '90도 프레임', '135도 프레임', '반원프레임', '2단블록', '3단블록', '1열브라켓', '2열브라켓', '리벳', '축', 'T축', '부시', '너트', '8볼트', '12볼트', '서보고정볼트', '작은기어', '큰기어', '육각큰기어', '작은바퀴', '중간바퀴', '데코바퀴', '눈블록', 'DC모터', '서보모터', '서보혼', '둥근서보혼', 'IR센서', 'LED센서', '터치센서', '메인보드', '스프라켓', '캐터필러', '큐보분리기', '타공판(12×12)', '타공판(6×12)', '타공판(6×6)', '타공판(3×3)', '기둥(12칸)', '기둥(6칸)', '직선레일(12칸)', '직선레일(6칸)', '+연결대', 'ㄱ자연결대', 'I자연결대', '1열브라켓', '2열브라켓', '핀', '클립', '바구니', '구슬', '종이테이프', '나사(20)', '나사(30)', '나사(40)', '너트', '경첩날개'];
+  // 에이스랩 부품 순서(사용자 지시 2026-12-08): 프레임(숫자 크기순) → 평판 → 리벳 → 축·부시·너트·볼트 → 바퀴·기어 → 기타 → 모터·컨트롤러·센서. 큐보 이름표와 겹치는 이름(19프레임 등)이 섞이지 않게 따로 둔다.
+  const ACE_PARTS_ORDER = ['13프레임', '14프레임', '16프레임', '19프레임', '23프레임', '27프레임', '35프레임', '39프레임', '311프레임', '513프레임', '13프레임(다홍색)', '14프레임(다홍색)', '19프레임(다홍색)', '27프레임(다홍색)', 'T프레임', 'V프레임', '3십자프레임', 'L브라켓', 'V브라켓', '체어브라켓', '평판(화이트)', '평판(블루)', '평판(레드)', '곡면판', '굴절판', '원판', '리벳', '축리벳', '볼리벳', '2&1 리벳', '30mm축', '50mm축', '70mm축', '모터축', '부시', '너트', '12볼트', '16볼트', '기어(대)', '휠', '휠가이드', '휠풀리', '바퀴', '미니휠', '타이어', '관절수', '관절암', '날개A', '날개B', '이빨', '머리', 'DC모터', '건전지케이스', '컨트롤러', 'LED센서(그린)', 'LED센서(레드)', 'LED센서(옐로)', '접촉센서'];
   const ALL_PARTS_FLIP = { '육각큰기어': [180, 0, 0] }; // 목록에서 육각이 위로 보이게 뒤집어 놓을 부품(사용자 지시 2026-10-03)
   function buildAllPartsDef() {
     const b = bridge();
     if (!b || !b.listParts || !catAny) return null;
     const all = b.listParts(catAny.id).filter((it) => it.size); // 3D 모델이 없는 부품(고무밴드·3P 케이블·리모컨 등 임시 상자 모양)은 목록에서 뺀다(사용자 지시 2026-10-03)
-    const rank = (n) => { const i = ALL_PARTS_ORDER.indexOf(n); return i < 0 ? 999 : i; };
+    const ORD = catAny.name === '에이스랩' ? ACE_PARTS_ORDER : ALL_PARTS_ORDER;
+    const rank = (n) => { const i = ORD.indexOf(n); return i < 0 ? 999 : i; };
     all.sort((x, y) => rank(x.name) - rank(y.name) || String(x.name).localeCompare(String(y.name), 'ko'));
     // 3D 공간(가로세로 ±750mm) 안에, 모든 부품을 바닥(y=0)에 붙여 놓는다. 크기는 실제 모델 크기(없으면 등록 크기)를 쓰고, 프레임부터 정해 둔 순서대로 줄을 채운다.
     const HALF = 450, GAP = 20;
