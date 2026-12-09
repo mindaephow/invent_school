@@ -553,7 +553,7 @@
           pos = add(base, ex.offset, 1);
           (ex.marks || []).forEach((m) => guides.push({ from: ex.from, to: m, dir: [0, -1, 0], idx: list.length }));
         }
-        if (isNew && pt.seated && !lowering && !(moving && pt.moveGuide)) { // moveGuide: seated 부품이 move 로 옮겨 붙는 단계에서는 링만 칠하지 않고 화살표도 그린다(꼬마기사 14번 모터)
+        if (isNew && pt.seated && !lowering && !(moving && (pt.moveGuide || (mvE && mvE.hover)))) { // mvE.hover: moveMade(move_made)로 묶음과 같이 옮겨지는 seated 부품도 묶음과 같은 hover 로 뜬다(battlebike 22번 축이 제자리에 남던 사고). moveGuide: seated 부품이 move 로 옮겨 붙는 단계에서는 링만 칠하지 않고 화살표도 그린다(꼬마기사 14번 모터)
           // seated: 교재가 이미 꽂아 둔 모양으로 그리는 부품(리벳 등) — 떠서 내려오지 않고 제자리에 두고, 꽂힌 구멍에 초록 원만 칠한다(교재 23·25·27)
           (pt.marks || []).forEach((m) => guides.push({ from: m, to: m, dir: dirH || [0, 1, 0], idx: list.length, ringOnly: true }));
         } else if (isNew && dirH && (pt.noGuide || (moving && mvSrc.noGuide))) { // mvSrc.noGuide: 이 이동 하나에만 화살표가 없다(move_made(noGuide=True)) — 그 부품이 처음 놓인 번호의 화살표는 그대로 남는다
@@ -820,7 +820,11 @@
       const deg = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2))) * 180 / Math.PI;
       if (mm > TOOL_MM || deg > TOOL_DEG) { idx.push(i); worst.mm = Math.max(worst.mm, mm); worst.deg = Math.max(worst.deg, deg); }
     });
+    // 결합 전(떠 있는) 자세: def.toolPre[번호](violations.py tool_pre, moveMade 로 옮겨지는 부품의 옮긴 자리 + dir×hover)와 화면이 그리는 pos 를 대조한다(battlebike 22번: seated 축만 제자리에 남아 바퀴·부시에서 떨어져 보였다)
+    const pre = (def.toolPre && def.toolPre[step]) || {}, preBad = [];
+    list.forEach((d, i) => { const t = pre[d.key]; if (!t) return; const mm = Math.hypot(d.pos[0] - t[0], d.pos[1] - t[1], d.pos[2] - t[2]); if (mm > TOOL_MM) { idx.push(i); preBad.push({ i, mm }); } });
     window.__ivsToolMismatch = { step, n: idx.length, compared: seen, parts: list.length, mm: worst.mm, deg: worst.deg, keys: idx.map((i) => list[i].key) };   // 번호 작업이 화면을 볼 때 숫자로 읽는다
+    if (preBad.length) { const pk = preBad.map((x) => (list[x.i].label || list[x.i].name) + ' ' + x.mm.toFixed(0) + 'mm').slice(0, 4).join(', '); window.__ivsToolMismatch.pre = preBad.map((x) => ({ key: list[x.i].key, mm: Math.round(x.mm * 10) / 10 })); return [{ type: 'mismatch', msg: '결합 전 자세에서 도구가 계산한 떠 있는 자리와 다른 부품 ' + preBad.length + '개(안 떴거나 다르게 뜸: ' + pk + ')', idx: preBad.map((x) => x.i) }].concat(idx.length > preBad.length ? [{ type: 'mismatch', msg: '도구가 잰 자세와 화면 자세가 다른 부품 있음', idx }] : []); }
     return idx.length ? [{ type: 'mismatch', msg: '도구가 잰 자세와 화면 자세가 다른 부품 ' + idx.length + '개(가장 큰 차 ' + worst.mm.toFixed(0) + 'mm · ' + worst.deg.toFixed(0) + '°) — 이 번호의 겹침·바닥·중심 검사 결과를 믿기 전에 도구를 본다', idx }] : [];
   }
   const VIOL_ICON = { floor: '▼', overlap: '✕', bond: '⧉', gap: '↔', link: '◎', orient: '↻', hand: '✋', center: '⊕', cam: '◉', split: '⛓', mismatch: '≠' };

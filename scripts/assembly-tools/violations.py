@@ -172,6 +172,21 @@ def tool_pose(A):
                 if last.get(key) != v: last[key] = v; out.setdefault(str(k), {})[key] = v
     return out
 
+def tool_pre(A):
+    """번호별 '도구가 계산한 결합 전(떠 있는) 자리' {번호: {부품 키: [x, y, z]}} — 그 번호의 moveMade 로 옮겨지는 부품만: 옮긴 뒤 자리 + dir × hover(화면 규칙과 같다: move.hover). 화면이 실제로 그리는 떠 있는 자리와 5mm 넘게 다르면 '도구-화면' 칩이 붉게 뜬다(battlebike 22번: 뷰어가 seated 축만 제자리에 둠, 2026-12-10)."""
+    out = {}
+    for k, st in enumerate(A.steps, 1):
+        for key, e in (st.kw.get("moveMade") or {}).items():
+            try: si, pi = map(int, key.split(":")); q = A.steps[si - 1].parts[pi]
+            except Exception: continue
+            if not e.get("dir") or not e.get("hover"): continue
+            p, _R = screen_pose(A, q, k); u = np.array(e["dir"], float); u = u / (np.linalg.norm(u) or 1.0); off = u * float(e["hover"])
+            xf = xform_at(A.meta, k)
+            if xf and not (q.extra or {}).get("noXform"): off = np.array(xf["m"], float) @ off
+            out.setdefault(str(k), {})[key] = [round(float(x), 1) for x in (np.array(p, float) + off)]
+    return out
+
+LAST_TOOLPRE = {}
 LAST_TOOLPOSE = {}   # collect() 가 마지막으로 계산한 tool_pose — write_entry 가 같은 조립도의 def.toolPose 로 쓴다
 
 _MP_CACHE = {}   # (id(A), k, lat, ov, drawn) → (pairs, byid) — 같은 조립도·같은 번호를 split_bad·shaft_gaps·move_hover_bad 가 되풀이 재던 것을 한 번만 잰다(A 는 collect 가 도는 동안 자세가 바뀌지 않는다)
@@ -211,6 +226,41 @@ def _mate_pairs_calc(A, k, lat=1.5, ov=0.5, drawn=False):
                 _hf = float(np.dot(d, hd)) * ln / 2; a, b = sorted((t0 - _hf, t0 + _hf))   # 돌기 pos 는 길이의 가운데(K3) → 구간은 pos ± len/2
                 if min(b, hl / 2) - max(a, -hl / 2) > ov: pairs.add(frozenset((id(q), id(h))))   # 구멍 pos 도 깊이의 가운데 → 구간 ±hl/2(occupied_holes 와 같음). ±hl 로 재면 끝이 맞닿기만 한 돌기를 꽂힘으로 셌다(mantis 17번 2단블록 ↔ 25프레임 분리 오탐)
     return pairs, {id(q): q for q in allp}
+
+def shallow_bad(A, k, tol=2.0, lat=1.5, ov=0.5):
+    """k번 화면(최종 자세)에서 돌기가 받는 구멍에 끝까지 안 들어간 곳(사용자 지시 2026-12-10, battlebike 20번: 판을 3mm 바깥에 멈춰 돌기가 3mm 덜 들어갔는데 겹침 0 이라 경고가 없었다).
+    _mate_pairs_calc 와 같은 짝·구간 식: 돌기 구간(pos±len/2)과 구멍 구간(±hl/2)의 겹침이 ov 넘으면 결합 쌍이고, 모자람 = min(돌기 길이, 구멍 깊이) − 겹침 이 tol(mm) 넘으면 위반.
+    축·볼트·너트·리벳·모터 돌기는 여러 부품을 지나거나 길이가 구멍보다 길어 뺀다(occupied_holes 와 같음). 허용치 tol=2.0 — 26개 조립도 실측 모자람: 정상 0.0, 가장 큰 것 kidknight 1.5·trike 1.0(작은 어긋남), 사고 battlebike 3.0 → 그 사이 2.0.
+    반환 [(부품 키 "번호:순서" 들, 설명)]"""
+    import stepchecks
+    where = {id(p): "%d:%d" % (j, i) for j in range(1, k + 1) for i, p in enumerate(A.steps[j - 1].parts)}   # 이어받은 앞 번호 부품도 자기 번호:순서 키로 표시한다
+    allp = [q for j in range(1, k + 1) for q in A.steps[j - 1].parts if q.conn and not _hidden_at(q, k)]
+    pose = {id(q): stepchecks.pose_at(A, q, k) for q in allp}
+    def wr(q, c):
+        p, R = pose[id(q)]; return p + R @ np.array(c["pos"], float), R @ np.array(c["dir"], float)
+    holes = []
+    for h in allp:
+        for hc in h.conn.get("holes", []):
+            hp, hd = wr(h, hc); holes.append((h, hc["id"], hp, hd / (np.linalg.norm(hd) or 1.0), float(hc.get("len") or 0) or 5.0))
+    out = {}
+    for q in allp:
+        if q.n in _SHAFTY or re.search(r"축|볼트|너트|리벳", q.n): continue
+        for c in q.conn.get("pegs", []):
+            ln = float(c.get("len") or 0)
+            if ln <= 0: continue
+            pos, d = wr(q, c); d = d / (np.linalg.norm(d) or 1.0)
+            for h, hid, hp, hd, hl in holes:
+                if h is q or abs(abs(float(np.dot(d, hd))) - 1) > 0.02: continue
+                w = pos - hp; t0 = float(np.dot(w, hd))
+                if abs(t0) > ln + hl + 1 or float(np.linalg.norm(w - t0 * hd)) > lat: continue
+                _hf = float(np.dot(d, hd)) * ln / 2; a, b = sorted((t0 - _hf, t0 + _hf)); o = min(b, hl / 2) - max(a, -hl / 2)
+                short = min(ln, hl) - o
+                if o > ov and short > tol:
+                    out.setdefault((id(q), c["id"], id(h), hid), (q, c["id"], h, hid, short))
+    res = []
+    for q, pid, h, hid, short in out.values():
+        res.append(([where[id(q)], where[id(h)]], "%s %s 돌기가 %s %s 구멍에 %.1fmm 덜 들어감(돌기 길이·구멍 깊이 중 짧은 쪽까지 들어가야 함)" % (q.n, pid, h.n, hid, short)))
+    return res
 
 def split_bad(A):
     """결합이 된 것인데 다른 곳으로 이동(합치기)할 때 분리되는 것(사용자 지시 2026-11-10: 10번에서 합쳐진 축이 11번 합치기에서 유닛과 따로 내려와 있었다). [(번호, 부품 키 목록, 설명)]
@@ -515,6 +565,8 @@ def peg_touch(A, near=0.25):
 def collect(name):
     import asmlib, guidecheck
     A = _load(name); out = {}
+    try: LAST_TOOLPRE.clear(); LAST_TOOLPRE[name] = tool_pre(A)
+    except Exception as e_: print("violations: 결합 전 자세 계산을 못 함 —", str(e_)[:100], file=sys.stderr)
     try: LAST_TOOLPOSE.clear(); LAST_TOOLPOSE[name] = tool_pose(A)
     except Exception as e_: print("violations: 도구-화면 대조용 자세를 못 만듦 —", str(e_)[:100], file=sys.stderr)
     def add(k, type_, keys, msg, soft=False):   # soft: 단계 적용 중인 검사(자석 결합 — 손 배치·축 틈). 화면 칩에는 뜨고, ✓ 잠금·--write 는 <이름>_rules.json 의 "magnet": true 인 조립도만 막는다(build.py)
@@ -700,6 +752,12 @@ def collect(name):
         for k, keys, msg in peg_touch(A): add(k, "pegtouch", keys, msg)
     except Exception as e_:
         print("violations: 돌기 맞댐 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    try:   # 덜 들어감(사용자 지시 2026-12-10): 큐보 조립도에서 돌기가 받는 구멍에 끝까지 안 들어간 결합을 올린다(겹침 0 이라 못 잡던 battlebike 20번)
+        if getattr(A, "brand", "큐보") == "큐보":
+            for k in range(1, len(A.steps) + 1):
+                for keys, msg in shallow_bad(A, k): add(k, "shallow", keys, msg)
+    except Exception as e_:
+        print("violations: 덜 들어감 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 분리(사용자 지시 2026-11-10): 결합된 부품이 합치기 이동에서 따로 남거나 떨어지면 ⛓ 로 올린다
         for k, keys, msg in split_bad(A) + move_hover_bad(A) + group_broken(A): add(k, "split", keys, msg)
     except Exception as e_:
@@ -713,6 +771,8 @@ def write_entry(name, vd=None):
     old = open(ef, encoding="utf-8").read()
     new = re.sub(r"      violations: .*\n", "", old)
     if name in LAST_TOOLPOSE: new = re.sub(r"      toolPose: .*\n", "", new).replace("      steps: [", "      toolPose: %s,\n      steps: [" % json.dumps(LAST_TOOLPOSE[name], separators=(",", ":")), 1)   # 도구가 본 화면 자세(화면이 대조한다) — 번호 지문에는 안 들어간다
+    new = re.sub(r"      toolPre: .*\n", "", new)
+    if LAST_TOOLPRE.get(name): new = new.replace("      steps: [", "      toolPre: %s,\n      steps: [" % json.dumps(LAST_TOOLPRE[name], separators=(",", ":")), 1)   # 결합 전 떠 있는 자리(moveMade 번호) — 화면이 대조한다
     if vd: new = new.replace("      steps: [", "      violations: %s,\n      steps: [" % json.dumps(vd, ensure_ascii=False), 1)
     if new != old: open(ef, "w", encoding="utf-8").write(new)
     return len(vd), sorted({v["type"] for l_ in vd.values() for v in l_}), new != old

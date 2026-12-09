@@ -17,7 +17,15 @@ def stray_prev(steps):
         sl = str(s.get("slot", 1)); prev = str(steps[k - 2].get("slot", 1))
         if sl == prev: continue
         hide = s.get("hideMade") or {}
-        vis = [j for j in range(1, k) if str(steps[j - 1].get("slot", 1)) != sl and steps[j - 1].get("parts") and str(j) not in hide]
+        def _still_there(j):   # 번호 j 의 부품 중 부품키("j:i")로 숨기지 않았고 moveMade 로 이 번호 창고에 옮겨 오지 않은 것이 남았나(battlebike 8·10, mantis 19)
+            for pi, p in enumerate(steps[j - 1].get("parts") or []):
+                key = "%d:%d" % (j, pi)
+                if key in hide or p.get("copyOf"): continue
+                mv = [q for q in range(j + 1, k + 1) if (steps[q - 1].get("moveMade") or {}).get(key)]
+                if mv and str(steps[mv[-1] - 1].get("slot", 1)) == sl: continue
+                return True
+            return False
+        vis = [j for j in range(1, k) if str(steps[j - 1].get("slot", 1)) != sl and steps[j - 1].get("parts") and str(j) not in hide and _still_there(j)]
         if vis: bad.append((k, vis))
     return bad
 

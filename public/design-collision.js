@@ -87,9 +87,34 @@
     if (/^1×\d+ (서보)?링크 프레임$/.test(n)) return [{ c: [0, -(sy - 3.5) / 2, 0], h: [sx / 2, 1.75, w] }];
     return undefined;
   }
+  // 속이 빈 원통(바퀴 테·허브 관·스프라켓 고리)을 반지름 방향 쐐기 상자로 근사한다(큐보 바퀴류·보어, 사용자 지시 2026-12-10: 부시가 중간바퀴 허브 속에 들어가도 경고가 없었다). 축 = 모델 y, 반지름 rIn~rOut, y0~y1.
+  //   층마다 바깥 모서리가 반지름 rOut 원 위에 오고(상자 바깥 면 = rOut·cos(π/n), 접선 반폭 = rOut·sin(π/n)) 안쪽 면은 rIn 원에 접한다 → 상자는 항상 고리 안에만 있다(빈 구멍·바깥으로 삐져나오지 않음 = 오탐 0). 대신 비는 곳은 바깥 호 쪽 최대 rOut·(1−cos(π/n))(n=24 에서 0.0086·rOut, 반지름 38 이면 0.33mm)와 안쪽 접선 면과 원 사이 쐐기(≈반폭²/2rIn).
+  //   rIn ≤ 0 이면 꽉 찬 원판(rd 원기둥). 층 = 안/바깥 반지름 비 1.5(r 12 이하는 2.2) 이하로 나눈다.
+  function ringBoxes(rIn, rOut, y0, y1, n) {
+    const yc = (y0 + y1) / 2, hy = (y1 - y0) / 2;
+    if (rIn <= 0) return [{ c: [0, yc, 0], h: [rOut, hy, rOut], rd: rOut }];
+    n = n || (rOut > 12 ? 24 : 16);
+    const k = Math.max(1, Math.ceil(Math.log(rOut / rIn) / Math.log(rIn > 12 ? 1.5 : 2.2))), out = [], half = Math.PI / n;
+    for (let l = 0; l < k; l++) {
+      const a = rIn * Math.pow(rOut / rIn, l / k), b = rIn * Math.pow(rOut / rIn, (l + 1) / k), ob = b * Math.cos(half), w = b * Math.sin(half);
+      const rm = (a + ob) / 2;
+      for (let i = 0; i < n; i++) {
+        const phi = ((i + 0.5) * 2 * Math.PI) / n;
+        out.push({ c: [rm * Math.cos(phi), yc, rm * Math.sin(phi)], h: [(ob - a) / 2, hy, w], ry: (-phi * 180) / Math.PI });
+      }
+    }
+    return out;
+  }
   // 부품 이름과 3D 모델 크기(가운데 기준)로 몸통 상자 목록을 만든다. 규칙이 없는 부품은 null(검사 안 함).
   // 상자: { c: [x, y, z](부품 가운데 기준 중심), h: [반치수 x, y, z] } — 모델 로컬 좌표.
+  let HOLES = null;   // 이름 → 연결점 구멍 목록(부품 DB conn) — 호출자가 setHoles 로 넣는다
+  function setHoles(conn) { HOLES = {}; for (const k of Object.keys(conn || {})) if (conn[k] && conn[k].holes && conn[k].holes.length) HOLES[k] = conn[k].holes; }
   function coreBoxes(name, dims) {
+    const b = coreBoxesRaw(name, dims), hs = HOLES && HOLES[String(name || '')];
+    if (b && hs) b.forEach((x) => { x.holes = hs; });
+    return b;
+  }
+  function coreBoxesRaw(name, dims) {
     const n = String(name || '');
     const sx = dims[0], sy = dims[1], sz = dims[2];
     const eqb = eqBoxes(n, sx, sy, sz); if (eqb) return eqb;
@@ -124,6 +149,37 @@
     // 기어: 이빨 끝까지 통짜 상자로 보면 맞물리는 두 기어(중심 간격 = 피치 반지름 합 < 상자 반폭 합)가 항상 겹쳐 막힌다 → 이빨 깊이(2.5mm)만큼 평면 반폭을 줄여 맞물림 높이까지 들어갈 수 있게 한다(사용자 지시 2026-10-12: 큰기어가 작은기어 높이까지 들어가야 한다).
     if (/기어/.test(n)) return [{ c: [0, 0, 0], h: [Math.max(sx / 2 - GEAR_TOOTH, 1), sy / 2, Math.max(sz / 2 - GEAR_TOOTH, 1)], rd: sx / 2, gear: true }];   // 상자는 이빨 깊이만큼 줄인 것(기어끼리 맞물림용), rd 는 이빨 끝까지의 실제 반지름 — 기어와 다른 부품은 원기둥으로 다시 본다
     if (/부시/.test(n)) return [{ c: [0, 0, 0], h: [sx / 2, sy / 2, sz / 2], rd: sx / 2 }];
+    // ── 큐보 나머지 부품(2026-12-10, 사용자 지시 "겹침 칩에 부품 리스트에서 빠진 부품을 모두 추가"): 몸통 = 3D 모델 실측(STL 단면, 가운데 기준) − 돌기(연결점 pegs 가 있는 쪽). 크기가 다른 브랜드 같은 이름 부품은 건드리지 않는다.
+    const near = (a, b, c) => Math.abs(sx - a) < 1.5 && Math.abs(sy - b) < 1.5 && Math.abs(sz - c) < 1.5;
+    // 구멍에 끼우는 부품(리벳·너트·볼트·T축·축, 사용자 2026-12-10 "겹침 칩에 모든 부품"): 몸통 = 부품 전체 원기둥(축 = 모델 y), pin 표시.
+    //   프레임·블록·기어 몸통 상자는 구멍 없는 속 찬 상자라 구멍을 지나는 이 부품이 늘 겹쳐 보인다 → pin 은 상대 부품의 구멍 축선을 지나는 겹침만 뺀다(pinThroughHole: 돌기 축이 상대 구멍 축과 평행·거리 0.6 미만 = design.html pegInHole 과 같은 기준, 구멍 목록은 부품 DB 연결점 그대로). 구멍 없는 면을 뚫거나 구멍을 비껴 끼면 겹침이다.
+    //   구멍 목록(setHoles)을 넣어 주지 않은 호출자(화면 등)는 예전처럼 몸통 없음.
+    if (HOLES && /^(리벳|너트|8볼트|12볼트|서보고정볼트|T축|축)$/.test(n) && ((n === '리벳' && near(6.6, 10, 6.6)) || (/볼트$/.test(n) && near(6.8, sy, 6.8) && sy < 14) || (n === '너트' && near(6.8, 4, 6.8)) || (n === 'T축' && near(7, 30, 7)) || (n === '축' && near(5, 65, 5)))) return [{ c: [0, 0, 0], h: [sx / 2, sy / 2, sz / 2], rd: sx / 2, pin: true }];
+    // 서보혼(50×5×10)·둥근서보혼(Ø30×5): 납작한 판(구멍은 볼트·서보 축이 지나가는 곳)
+    if (n === '서보혼' && near(50, 5, 10)) return [{ c: [0, 0, 0], h: [25, 2.5, 5] }];
+    if (n === '둥근서보혼' && near(30, 5, 30)) return [{ c: [0, 0, 0], h: [15, 2.5, 15], rd: 15 }];
+    // DC모터: 몸통 30(x)×28(y)×50(z, 가운데 z −1.5). 위 돌기 2·옆 돌기 4(5mm)와 아래 축은 뺀다.
+    if (n === 'DC모터' && near(40, 38, 53)) return [{ c: [0, 0, -1.5], h: [15, 14, 25] }];
+    // 메인보드: 몸통 83(x)×36(y, −16.1~19.9)×67(z). 아래 돌기 2(5mm)는 뺀다. (옆 커넥터 x ±45 은 3.5mm 튀어나온 부분이라 뺀다)
+    if (n === '메인보드' && near(90, 42.2, 67)) return [{ c: [0, 1.9, 0], h: [41.5, 18, 33.5] }];
+    // IR센서·LED센서(같은 틀): 몸통 14(x)×14(y, −4.5~9.5)×40(z), 아래 돌기 3(5mm)는 뺀다.
+    if ((n === 'IR센서' || n === 'LED센서') && near(14, 19, 40)) return [{ c: [0, 2.5, 0], h: [7, 7, 20] }];
+    // 서보모터: 아래 돌기 3·위 축(horn 쪽 y 20~24)은 뺀다. 몸통 = 아래 통(y −19.2~12.8)이지만 가운데(y −0.3~3.8)는 양 끝 귀(|z| 20.5 넘는 곳)가 홈으로 파여 있어 그 높이만 짧게, 위 혹(y 12.8~18.8)은 폭 20×길이 40.
+    if (n === '서보모터' && near(24, 48.5, 58)) return [
+      { c: [0, -9.75, -0.5], h: [12, 9.45, 28] }, { c: [0, 1.75, -0.55], h: [12, 2.05, 19.95] }, { c: [0, 8.3, -0.5], h: [12, 4.5, 28] }, { c: [0, 15.8, -0.5], h: [10, 3, 20] }];
+    // 캐터필러 한 마디(실측 단면, 속이 빈 틀이라 통상자로 두면 이웃 마디와 겹친다): 판 = 가장자리 두 줄(z 0~2·6~8, y −2.1~1.9, x ±19) + 가운데 얇은 바닥(z 2~6, y −2.1~−0.5). 위 돌기 2(y 1.9~7.7)는 뺀다.
+    //   안쪽 턱(x ±7 얇은 벽 두 장, y −7.5~−2.1, z −8~0, 스프라켓 고리를 양쪽에서 끼는 부분)은 의도적으로 뺀다 — 휘어 도는 구간에서 이웃 마디의 벽끼리 실제 3D 모양도 맞물려 겹친다(드롭체커 12.2↔12.3 0.5mm 격자 24점, 몸통 벽 상자로 두면 마디마다 1.1mm 겹침이 나왔다). 체인↔스프라켓 맞물림 높이는 스프라켓 이빨 영역(몸통에서 뺌)과 같은 이유.
+    if (n === '캐터필러' && near(38, 15.5, 16)) return [{ c: [0, -0.1, 1], h: [19, 2, 1] }, { c: [0, -0.1, 7], h: [19, 2, 1] }, { c: [0, -1.3, 4], h: [19, 0.8, 2] }];
+    // 바퀴류: 속이 빈 구조(테 + 허브 관, 살은 얇아 뺀다)를 고리 쐐기 상자로 근사(ringBoxes).
+    //   중간바퀴(Ø76×32, 사용자 측정): 테 r 25.4~38(y ±16) · 허브 y −11~+4 r 3.34(십자 구멍)~10.2 · 허브 관 y +4~15.17 r 5.08(보어 5.007~5.081)~10.2 · 입구 고리 y 15.17~16 r 8.2~11.5
+    if (n === '중간바퀴' && near(76, 32, 76)) return [...ringBoxes(25.4, 38, -16, 16), ...ringBoxes(3.34, 10.2, -11, 4), ...ringBoxes(5.08, 10.2, 4, 15.17), ...ringBoxes(8.2, 11.5, 15.17, 16)];
+    //   작은바퀴(Ø50×16, 실측 면·원통 벽): 테 r 20~23.5(y ±8) + 양쪽 턱 r 23.5~25(y ±6~8) · 얇은 살 r 15~20(y −6.7~−0.2) · 허브 판 r 4.0(보어 h3)~15.8(y −8~1) · 위 허브 관 r 3.3~4.5(y 1~8, 보어 h4)
+    if (n === '작은바퀴' && near(50, 16, 50)) return [...ringBoxes(20, 23.5, -8, 8), ...ringBoxes(23.5, 25, -8, -6), ...ringBoxes(23.5, 25, 6, 8), ...ringBoxes(15.03, 20, -6.7, -0.2), ...ringBoxes(4.0, 15.8, -8, 1), ...ringBoxes(3.3, 4.5, 1, 8)];
+    //   데코바퀴(Ø48×16): 테 r 17~24 · 허브 관 r 3.3~6.5(구멍 h1 r 3.3)
+    if (n === '데코바퀴' && near(48, 16, 48)) return [...ringBoxes(17, 24, -8, 8), ...ringBoxes(3.3, 6.5, -8, 8)];
+    //   스프라켓(Ø49.8×27, 이빨 15개): 이빨 고리는 이빨 뿌리 반지름 19.5(실측 최소)까지만 몸통 — 이빨(r 19.5~25)은 체인 마디 사이로 들어가는 자리라 몸통에서 뺀다(통으로 r 24.9 까지 두면 맞물린 캐터필러 14마디가 전부 겹침으로 나왔다). 고리 r 13~19.5(y −13.5~−5.3) · 몸통 벽 r 13~18(y −5.3~1.5), r 16~18(y 1.5~4.5) · 가운데 관 r 3.35~4.5(y −13.5~4.5).
+    //   위쪽 보스(관 Ø9, y 4.5~13.5)는 뺀다 — 프레임 구멍에 끼우는 부분인데 연결점(pegs)에 등록돼 있지 않아 몸통에 넣으면 정상 결합이 겹침으로 나온다(스피드바이크 215프레임·트레일러 315프레임 2.5~3.5mm).
+    if (n === '스프라켓' && near(49.82, 27, 49.74)) return [...ringBoxes(13, 19.5, -13.5, -5.3), ...ringBoxes(13, 18, -5.3, 1.5), ...ringBoxes(16, 18, 1.5, 4.5), ...ringBoxes(3.35, 4.5, -13.5, 4.5)];
     return null;
   }
 
@@ -242,6 +298,19 @@
     return { hit, depth: deep, axis: dist > 1e-6 ? pl.map((v) => v / dist) : [1, 0, 0], at: [(wa.c[0] + wb.c[0]) / 2, (wa.c[1] + wb.c[1]) / 2, (wa.c[2] + wb.c[2]) / 2] };
   }
 
+  // pin 상자(wa)가 상대 부품(원점 posO·회전 axO, 구멍 holes)의 구멍을 지나는가: 구멍 축이 평행(0.999)하고 축선 사이 거리 0.6 미만, 구멍 구간이 pin 길이와 겹침
+  function pinThroughHole(wa, holes, posO, axO) {
+    const u = wa.axes[1];
+    return holes.some((h) => {
+      const dir = [0, 1, 2].map((i) => axO[0][i] * h.dir[0] + axO[1][i] * h.dir[1] + axO[2][i] * h.dir[2]);
+      if (Math.abs(dot(dir, u)) < 0.999) return false;
+      const pos = [0, 1, 2].map((i) => [posO.x, posO.y, posO.z][i] + axO[0][i] * h.pos[0] + axO[1][i] * h.pos[1] + axO[2][i] * h.pos[2]);
+      const d = [pos[0] - wa.c[0], pos[1] - wa.c[1], pos[2] - wa.c[2]], al = dot(d, u);
+      return Math.hypot(d[0] - al * u[0], d[1] - al * u[1], d[2] - al * u[2]) < 0.6 && Math.abs(al) < wa.h[1] + (h.len || 0) / 2;
+    });
+  }
+  const pinSkip = (a, wa, posA, axA, b, wb, posB, axB) => (a.pin && (b.holes ? pinThroughHole(wa, b.holes, posB, axB) : !b.pin)) || (b.pin && (a.holes ? pinThroughHole(wb, a.holes, posA, axA) : !a.pin));   // 구멍 목록이 없는 상대(서보·모터 등)는 구멍 위치를 알 수 없어 판정하지 않는다
+
   // 겹친 부품 쌍의 설명: 어느 상자끼리(목록 번호)·가장 깊이 들어간 곳(월드 좌표)·침투 깊이. 안 겹치면 null. boxesOverlap 과 같은 판정이다.
   function boxesOverlapInfo(boxesA, posA, qA, boxesB, posB, qB, tol) {
     const axA = axesFromQuat(qA), axB = axesFromQuat(qB);
@@ -251,6 +320,7 @@
       boxesB.forEach((b, ib) => {
         const wb = worldBox(b, posB, qB, axB);
         const gp = gearPair(a, wa, b, wb, tol);
+        if (!gp && pinSkip(a, wa, posA, axA, b, wb, posB, axB)) return;
         if (gp) { if (gp.hit && (!best || gp.depth > best.depth)) best = { ia, ib, depth: gp.depth, axis: gp.axis, at: gp.at }; return; }
         if (!obbOverlap(wa, wb, tol)) return;
         if (!!a.rd !== !!b.rd && !cylinderHit(a.rd ? wa : wb, a.rd ? a.rd : b.rd, a.rd ? wb : wa, tol)) return;
@@ -269,6 +339,7 @@
       for (const b of boxesB) {
         const wb = worldBox(b, posB, qB, axB);
         const gp = gearPair(a, wa, b, wb, tol);
+        if (!gp && pinSkip(a, wa, posA, axA, b, wb, posB, axB)) continue;
         if (gp) { if (gp.hit) return true; continue; }
         if (!obbOverlap(wa, wb, tol)) continue;
         if (!!a.rd !== !!b.rd && !cylinderHit(a.rd ? wa : wb, a.rd ? a.rd : b.rd, a.rd ? wb : wa, tol)) continue;   // 둥근 부품(기어·부시·눈블록)은 상자 모서리가 비어 있다 — 상대 상자가 원기둥 안에 들어와야 겹침(2026-11-08 로봇팽이 33번)
@@ -294,5 +365,5 @@
     return false;
   }
 
-  window.IVS_COLLISION = { gearPair, GEAR_TOOTH, GEAR_MESH_SLACK, coreBoxes, axesFromQuat, worldBox, obbOverlap, boxesOverlap, boxesOverlapInfo, obbPenetration };
+  window.IVS_COLLISION = { setHoles, gearPair, GEAR_TOOTH, GEAR_MESH_SLACK, coreBoxes, axesFromQuat, worldBox, obbOverlap, boxesOverlap, boxesOverlapInfo, obbPenetration };
 })();

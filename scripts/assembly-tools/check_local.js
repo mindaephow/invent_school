@@ -7,6 +7,7 @@ eval(fs.readFileSync(path.join(pub,'design-mates.js'),'utf8'));
 eval(fs.readFileSync(path.join(pub,'design-collision.js'),'utf8'));
 const conn=JSON.parse(fs.readFileSync('conn.json','utf8')), dims=JSON.parse(fs.readFileSync('dims.json','utf8'));
 const asm=JSON.parse(fs.readFileSync(process.argv[2],'utf8')), steps=asm.steps;
+const ORIGMOVE=new Set();steps.forEach((s,k)=>(s.parts||[]).forEach((pt,i)=>{if(pt.move||pt.moves)ORIGMOVE.add((k+1)+':'+i);}));   // moveMade 합치기 전, 부품 자체에 적힌 move(visAt 가 씀)
 // 큐보가 아닌 브랜드는 같은 이름 부품(큰기어·DC모터 …)의 크기·연결점이 다르다 → 조립도 옆 _entry.js 의 category 로 conn_brand.json 을 덮어쓴다(partlib.use_brand 와 같게, 2026-12-05 EQ 큰기어를 큐보 46mm 로 재던 오탐)
 {const ef=process.argv[2].replace(/_asm\.json$/,'_entry.js'), cat=fs.existsSync(ef)&&(fs.readFileSync(ef,'utf8').match(/category:\s*'([^']+)'/)||[])[1];
  const bp=path.join(__dirname,'conn_brand.json'), own=cat&&fs.existsSync(bp)&&JSON.parse(fs.readFileSync(bp,'utf8'))[cat];
@@ -17,6 +18,7 @@ steps.forEach((s,k)=>{const mm=s.moveMade;if(!mm)return;Object.keys(mm).forEach(
 const issues=window.IVS_MATES.checkSteps(steps,conn);
 console.log('단계별 정밀 검사 문제:',issues.length); issues.forEach(i=>console.log('  ',i));
 const C=window.IVS_COLLISION,M=window.IVS_MATES;
+C.setHoles(conn);   // 리벳·너트·볼트·축은 상대 부품 구멍을 지나는 겹침만 뺀다(design-collision.js pinThroughHole)
 function quat(r){const m=M.matFromEuler(r);const t=m[0][0]+m[1][1]+m[2][2];let w,x,y,z;
  if(t>0){const s=Math.sqrt(t+1)*2;w=s/4;x=(m[2][1]-m[1][2])/s;y=(m[0][2]-m[2][0])/s;z=(m[1][0]-m[0][1])/s;}
  else if(m[0][0]>m[1][1]&&m[0][0]>m[2][2]){const s=Math.sqrt(1+m[0][0]-m[1][1]-m[2][2])*2;w=(m[2][1]-m[1][2])/s;x=s/4;y=(m[0][1]+m[1][0])/s;z=(m[0][2]+m[2][0])/s;}
@@ -31,8 +33,18 @@ const MMslot={}; steps.forEach((s)=>Object.keys(s.moveMade||{}).forEach(k=>{MMsl
 const isMoved=(a)=>{const own=steps[a.k-1].slot;const ms=MMslot[a.k+':'+a.i];return ms!=null&&own!=null&&ms!==own;};   // 다른 창고에서 합치기로 옮겨진 부품만
 const hasMove=(a)=>!!(a.pt.move||a.pt.moves);   // pt.move 로 합쳐 옮겨지는 부품은 마지막 자세가 공통 좌표다 — 둘 다 그렇다면 창고가 달라도 비교한다(2026-11-13 롤링봇: 팔 315프레임↔세운 판 0.6mm 겹침을 칩이 놓침)
 const sameSlotOrMoved=(A,B)=>{const sa=steps[A.a.k-1].slot,sb=steps[B.a.k-1].slot;if(sa==null||sb==null||sa===sb)return true;return isMoved(A.a)||isMoved(B.a)||(hasMove(A.a)&&hasMove(B.a));};
+// s번 화면에 부품이 실제로 보이나(2026-12-09 battlebike 17번: 숨긴 앞 창고 몸(2·4·5번)을 17번에 옮겨 온 16번 부품과 같은 좌표로 재던 오탐). 보이지 않는 조건 = 만들기 전·그 번호 hideMade(번호 또는 번호:순서)·hideAt·합치기(moveMade)로 따로 간 다른 창고. pt.move 로 옮겨 붙는 부품은 창고를 가리지 않는다(롤링봇 예외와 같게).
+const visAt=(a,s)=>{if(a.k>s)return false;const st=steps[s-1],hm=st.hideMade||{};
+ if(Object.prototype.hasOwnProperty.call(hm,String(a.k))||Object.prototype.hasOwnProperty.call(hm,a.k+':'+a.i))return false;
+ const ha=a.pt.hideAt;if(ha!=null&&(Array.isArray(ha)?ha.map(Number).includes(s):Number(ha)<=s))return false;
+ if(ORIGMOVE.has(a.k+':'+a.i))return true;
+ let es=steps[a.k-1].slot;const sd=a.pt.side;if(sd&&sd.until&&s>=sd.until&&steps[sd.until-1])es=steps[sd.until-1].slot;   // 따로 만들다 합쳐지는(side.until) 부품은 합쳐진 뒤 그 번호의 창고에 있다
+ for(let j=a.k+1;j<=s;j++)if((steps[j-1].moveMade||{})[a.k+':'+a.i])es=steps[j-1].slot;
+ return es==null||st.slot==null||es===st.slot;};
+const coVisible=(A,B)=>{for(let s=Math.max(A.a.k,B.a.k);s<=steps.length;s++)if(visAt(A.a,s)&&visAt(B.a,s))return true;return false;};
 let n=0;
 for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const A=items[i],B=items[j];if(!A.boxes||!B.boxes)continue;
+ if(!coVisible(A,B))continue;   // 어느 번호 화면에서도 둘이 함께 보이지 않으면 같은 공간이 아니다
  if(sameSlotOrMoved(A,B)===false)continue;   // 다른 창고(slot)에서 원점에 따로 만든 부품끼리는 합치기(moveMade) 전엔 같은 공간이 아니다(2026-11-08 로봇팽이 29번: 팽이 부시↔손잡이 15프레임 오탐)
  const inf=C.boxesOverlapInfo?C.boxesOverlapInfo(A.boxes,A.pos,A.q,B.boxes,B.pos,B.q,0.05):(C.boxesOverlap(A.boxes,A.pos,A.q,B.boxes,B.pos,B.q,0.05)?{}:null);
  if(inf){n++;if(n<=40){const r1=(v)=>Math.round(v*10)/10;console.log('  겹침',A.a.k+'.'+A.a.i,A.a.pt.n,'<>',B.a.k+'.'+B.a.i,B.a.pt.n);
@@ -47,6 +59,7 @@ for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const A=items[i
   for(let i=0;i<drawn.length;i++)for(let j=i+1;j<drawn.length;j++){const A=drawn[i],B=drawn[j];if(!A||!B||!A.boxes||!B.boxes)continue;if(!A.pa&&!B.pa)continue;
    const key=A.a.k+'.'+A.a.i+'|'+B.a.k+'.'+B.a.i;if(seen.has(key))continue;
    if(sameSlotOrMoved(A,B)===false)continue;
+   if(!(visAt(A.a,s)&&visAt(B.a,s)))continue;   // s번 화면에 둘 다 보일 때만
    const inf=C.boxesOverlapInfo?C.boxesOverlapInfo(A.boxes,A.pos,A.q,B.boxes,B.pos,B.q,0.05):(C.boxesOverlap(A.boxes,A.pos,A.q,B.boxes,B.pos,B.q,0.05)?{}:null);
    if(inf){seen.add(key);n++;const r1=(v)=>Math.round(v*10)/10;console.log('  겹침',A.a.k+'.'+A.a.i,A.a.pt.n,'<>',B.a.k+'.'+B.a.i,B.a.pt.n);
     if(inf.depth!=null)console.log('  겹침상세',A.a.k+'.'+A.a.i,B.a.k+'.'+B.a.i,'깊이='+r1(inf.depth),'위치='+inf.at.map(r1).join(','),'A중심='+[A.pos.x,A.pos.y,A.pos.z].map(r1).join(','),'B중심='+[B.pos.x,B.pos.y,B.pos.z].map(r1).join(','),'A상자='+inf.ia,'B상자='+inf.ib,'(그리는 자세 '+s+'번)');}}}}

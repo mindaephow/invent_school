@@ -914,6 +914,7 @@ def hand_placed(A):
     out = []
     for st in A.steps:
         hide = st.kw.get("hideMade") or {}
+        if st.kw.get("guideOnly"): continue   # 결합 없는 안내 그림 번호(예: battlebike 7 서보모터 영점 잡기 — 구멍 없는 부품을 나란히 보여 줌, 사용자 2026-12-09): 좌표 직접 줌 예외
         for i, q in enumerate(st.parts):
             how = getattr(q, "_how", "Part")
             if how not in ("place", "Part", "recv p="): continue
