@@ -1,5 +1,5 @@
 # 감독 모드 도구(2026-11-18) — Sonnet 작업자(cubo-worker)에게 줄 지시문을 만들고, 번호마다 감독 결과를 기록하고, 좋아지는지 추세를 본다. 규칙은 큐보/규칙/감독.md.
-#   python supervise.py brief <이름> <번호> [--포트 N] [--아이디 계정] [--메모 "…"]   (생략하면 pcenv 가 이 PC 의 포트·계정·저장소를 찾는다)   작업자 지시문(감독이 Agent 호출에 그대로 넣는다)
+#   python supervise.py brief <이름> <번호> [--포트 N] [--아이디 계정] [--메모 "…" 필수] [--칩확인 필수]   (생략하면 pcenv 가 이 PC 의 포트·계정·저장소를 찾는다)   작업자 지시문(감독이 Agent 호출에 그대로 넣는다)
 #   python supervise.py add <이름> <번호> --판정 맞음|다름|못함 [--분 24] [--호출 90] [--저장 3] [--막힘 9] [--고침 "…"] [--메모 "…"]
 #   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"]   감독 판정 = 증거(record_check --감독)
 #   python supervise.py show [<이름>]                                         번호별 기록과 추세(최근 5번호 vs 그 전)
@@ -22,7 +22,18 @@ def load(name=None):
     if not os.path.exists(lp): return []
     return [json.loads(l) for l in open(lp, encoding="utf-8") if l.strip()]
 
+def brief_gate(name, n, a):   # 지시문을 만들기 전 감독 준비 확인(없으면 한 줄 사유, 통과면 None)
+    miss = []
+    ref = os.path.join(HERE, "refs", name, "%02d.jpg" % int(n))
+    if not os.path.exists(ref): miss.append("책 그림 %s 없음" % os.path.relpath(ref, HERE).replace(os.sep, "/"))
+    m = opt(a, "--메모", "")
+    if not m.strip() or m.startswith("--"): miss.append("--메모 비었음(책에서 읽은 결합 짝·제자리 여부)")
+    if "--칩확인" not in a: miss.append("--칩확인 없음(준비 ⑤ 하단 칩 점검 선언)")
+    return "지시문을 만들 수 없습니다: " + " · ".join(miss) if miss else None
+
 def brief(name, n, a):
+    g = brief_gate(name, n, a)
+    if g: print(g); sys.exit(1)
     import asmpath
     up = 0
     try: up = json.load(open(os.path.join(HERE, "refs", name, "_worked_upto.json"), encoding="utf-8")).get("upto", 0)
