@@ -8,5 +8,7 @@
  "parts_sum": true,
  "img_db": true,
  "bolt_nut_check": true,
- "holeline_img": true
+ "holeline_img": true,
+ "mate_marks": true,
+ "rulecheck": true
 }

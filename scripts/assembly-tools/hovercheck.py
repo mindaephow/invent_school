@@ -26,7 +26,7 @@ def check_steps(steps, only=None, dircheck=False):
     for k, s in enumerate(steps, 1):
         if only and k not in only: continue
         P = s.get("parts", [])
-        fast = [p for p in P if p.get("n") in FAST and p.get("dir") and p.get("marks") and p.get("settleDir") is None]
+        fast = [p for p in P if p.get("n") in FAST and p.get("dir") and p.get("marks") and p.get("settleDir") is None and not (p.get("extra") or p).get("carriedByHost")]   # carriedByHost: 책이 새 부품(블록·브라켓)에 미리 꽂은 채 함께 들이는 리벳 — 호스트와 같이 움직이는 쌍이라 "판보다 가까이" 점검에서 뺀다(G1)
         recvs = [p for p in P if p.get("recv") and p.get("dir") and p.get("marks") and p.get("n") not in FAST and p.get("settleDir") is None]
         sd = [p for p in P if p.get("settleDir") is not None]
         if sd and any(p.get("n") in FAST or p.get("recv") for p in sd): skipped.append((k, "옆자리 합치기(settleDir) 부품 %d개" % len(sd)))
