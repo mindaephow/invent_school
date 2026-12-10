@@ -44,7 +44,7 @@ name = sys.argv[1]; write = "--write" in sys.argv
 #    시작 때 조립도 폴더·도구 폴더의 "도구가 만드는 파일"(.json·.js) 상태를 적어 두었다가 끝날 때(오류로 끝나도) 바뀐 파일은 처음 내용으로, 새로 생긴 파일은 지워서 되돌린다.
 #    사람이 고치는 파일(조립 스크립트 .py·문서 .md·읽기 표·증거·관찰·점검 기록)은 건드리지 않는다 — 빌드가 도는 사이 고친 내용을 되돌리면 안 된다.
 _SNAP_HAND = ("_read.json", "_evidence.json", "_verify.json", "_obs.json", "_via.json", "_flags.json", "_approvals.json", "_orient.json", "_list.json", "_def.json")
-_SNAP_TOOLS = ("conn.json", "dims.json", "heads.json", "conn_brand.json")   # 도구 폴더에서는 partlib 가 다시 만드는 이 셋만
+_SNAP_TOOLS = ("conn.json", "dims.json", "heads.json", "conn_brand.json", "parts_versions.json")   # 도구 폴더에서는 partlib 가 다시 만드는 이 셋만
 _SNAP = {}; _SNAP_BIG = 8 * 1024 * 1024
 def _snap_dirs():
     here_ = os.getcwd(); out = [(here_, False)]

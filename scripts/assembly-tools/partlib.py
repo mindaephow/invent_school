@@ -86,7 +86,25 @@ def build_heads(details=None):
         if isinstance(hb.get("대가리 두께_mm"), (int, float)): out[n] = {"두께": hb["대가리 두께_mm"], "지름": hb.get("대가리 지름_mm")}
     return out
 
+_VERS = "parts_versions.json"; _OUTS = ("heads.json", "conn.json", "dims.json", "conn_brand.json")
+
+def row_versions():
+    """생성 대상 행(상세내역 부품 + EQ 브랜드 연결점 행)의 버전 {id: ctid#xmin} (설계 화면 fetchRowVersions 와 같은 방식). 읽지 못하면 None."""
+    out = {}
+    for q in ["select=id,ctid,xmin&data->>subject=eq.robot&limit=1000"] + ["select=id,ctid,xmin&data->>category=eq." + c + "&limit=1000" for c in EQ_BRANDS.values()]:
+        rows = _db(q)
+        if not rows: return None
+        out.update({r["id"]: str(r.get("ctid")) + "#" + str(r.get("xmin") or "") for r in rows})
+    return out
+
 if __name__ == "__main__":
+    import sys
+    here = os.path.dirname(os.path.abspath(__file__)); vp = os.path.join(here, _VERS)
+    ver = row_versions()
+    if ver and "--force" not in sys.argv and all(os.path.exists(os.path.join(here, f)) for f in _OUTS):
+        try: saved = json.load(open(vp, encoding="utf-8"))
+        except Exception: saved = None
+        if saved == ver: print("부품 DB 변화 없음 — 받아 둔 파일 사용"); sys.exit(0)
     json.dump(build_heads(), open("heads.json", "w", encoding="utf-8"), ensure_ascii=False)
     conn, dims = build_all()
     if not conn: raise SystemExit("상세내역을 읽지 못해 conn.json 을 만들지 않았다")
@@ -98,4 +116,5 @@ if __name__ == "__main__":
     json.dump(brands, open("conn_brand.json", "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(conn, open("conn.json", "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(dims, open("dims.json", "w", encoding="utf-8"), ensure_ascii=False)
+    if ver: json.dump(ver, open(vp, "w", encoding="utf-8"))
     print(len(conn), "parts")
