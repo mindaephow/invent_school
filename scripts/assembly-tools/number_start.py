@@ -199,13 +199,16 @@ _miss_slot = [i for i, s in enumerate(asm, 1) if s.get("slot") is None]
 _miss_hist = [i for i in range(2, len(asm) + 1) if asm[i - 1].get("slot") is not None and asm[i - 2].get("slot") is not None and asm[i - 1]["slot"] != asm[i - 2]["slot"] and not asm[i - 1].get("history")]
 if _miss_slot: _gate.append(("04 창고 정리", "창고(slot)가 없는 번호: %s" % _cut(_miss_slot), "번호마다 slot·history 를 적는다(04) — 스크립트를 고쳤으면 python %s.py 로 asm 을 다시 만든다" % name))
 if _miss_hist: _gate.append(("04 창고 정리", "창고가 바뀌는데 history 가 없는 번호: %s" % _cut(_miss_hist), "history 글을 적는다(04)"))
-# 04 창고 정리 판정(hidecheck.py 의 세 판정 — 2026-12-09 battlebike: slot·history 만 보고 hideMade 가 비어 있어도 번호 작업이 시작됐다). 이미 만든 번호(이 번호를 시작하기 전 _worked_upto 이하)에서 나온 것만 막는다 —
-# 아직 안 만든 번호는 그 번호의 moveMade 가 없어 생기는 오탐이라 세지 않는다(그 번호를 만들 때 다시 확인). 오탐을 hideMade 로 숨기지 않는다.
+# 04 창고 정리 판정(hidecheck.py 의 네 판정 — 2026-12-09 battlebike: slot·history 만 보고 hideMade 가 비어 있어도 번호 작업이 시작됐다 / 2026-12-11 재작업이 뒤 번호 hideMade 를 지웠는데 안 만든 번호라 통과).
+# ① 이미 만든 번호(이 번호를 시작하기 전 _worked_upto 이하)는 세 판정(stray_prev·stray_loc·stray_copy)으로, ② 안 만든 번호는 끝 번호까지 plan_missing 으로 본다(안 만든 번호는 moveMade 가 아직 없어 세 판정이 오탐이라 plan_missing 이 대신한다).
+# 멈췄다 다시 시작해도 매번 끝 번호까지 확인해 빠진 것부터 마무리한다. 오탐을 hideMade 로 숨기지 않는다.
 try:
     import hidecheck as _hc
     _hu = _wp if isinstance(globals().get("_wp"), int) else 0
     _hb = sorted({k_ for k_, *_r in _hc.stray_prev(asm) + _hc.stray_loc(asm) + _hc.stray_copy(asm) if k_ <= _hu})
-    if _hb: _gate.append(("04 창고 정리(hidecheck)", "이미 만든 번호(%d번까지) 중 앞 창고 부품이 hideMade 로 숨겨지지 않았거나 다른 창고 부품이 보이는 번호: %s" % (_hu, _cut(_hb)), "그 번호의 hideMade 를 책 그림에 나오는 부품만 남게 채운다 — python hidecheck.py %s 가 0 이 될 때까지(안 만든 번호의 항목은 세지 않음)" % name))
+    if _hb: _gate.append(("04 창고 정리(hidecheck)", "이미 만든 번호(%d번까지) 중 앞 창고 부품이 hideMade 로 숨겨지지 않았거나 다른 창고 부품이 보이는 번호: %s" % (_hu, _cut(_hb)), "그 번호의 hideMade 를 책 그림에 나오는 부품만 남게 채운다 — python hidecheck.py %s 가 0 이 될 때까지" % name))
+    _hm = _hc.plan_missing(asm, _hu)
+    if _hm: _gate.append(("04 창고 정리(끝 번호까지)", "안 만든 번호(%d~%d번) 중 앞 창고 번호가 hideMade·showMade 어디에도 없는 번호 %d개: %s" % (_hu + 1, len(asm), len(_hm), _cut(["%d번(앞 %d개)" % (k_, len(v_)) for k_, v_ in _hm], 10)), "책 그림을 보고 그 번호 hideMade(안 보이는 앞 창고 번호) 또는 showMade(합쳐서 보이는 번호)를 채운다 — python hidecheck.py %s 가 0 이 될 때까지(재작업으로 지웠으면 다시 시작 전에 끝 번호까지 채운다)" % name))
 except Exception as _e_: print("⚠ hidecheck 판정을 못 읽음:", str(_e_)[:80])
 # 앞 번호까지의 그림이 DB 에 다 올라갔는지(큐보 부품결합규칙.md B5·I1, dbimgcheck.py): "이미지 작업이 DB 에 올라가 화면에 보이는 것"이 규칙을 순서대로 지킨 증거다. <이름>_rules.json 에 "img_db": true 를 켠 조립도만 막는다. DB 를 못 읽으면 막지 않고 알린다.
 if k > 1 and load(os.path.join(here, name + "_rules.json"), {}).get("img_db"):

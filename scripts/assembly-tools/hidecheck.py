@@ -3,6 +3,7 @@
 # 왜 만들었나(2026-11-07 풍차 16·17·20번): 13~22번의 hideMade 가 모두 "1~12번" 복사본이라 새 창고(날개 모듈·축 기어)를 만드는 번호에 앞 창고의 허브가 같이 보였다.
 #   A3a 는 번호마다 작업장(화면)을 책과 비교해 책에 없는 앞 번호 부품이 보이면 바로 hideMade 를 고치라고 하지만 도구는 slot·history 유무만 봤다.
 # 판정(참고용 — 책 그림이 최종): 번호 k 가 부품을 새로 놓고(합치기만 하는 번호 제외) slot 이 앞 번호 slot 과 다를 때, 앞 번호 중 slot 이 k 와 다른 번호가 hideMade 에 없으면 보고한다.
+# 넷째 판정 plan_missing(2026-12-11): 안 만든 번호(_worked_upto 뒤)는 끝 번호까지 hideMade(안 보이는 앞 창고 번호)·showMade(합쳐서 보이는 번호)가 책 그림대로 채워져 있어야 한다 — 위 세 판정은 부품이 없는 번호를 못 본다.
 # 둘째 판정(2026-11-08 풍차 18번 — 날개가 4개 보인 사고): 부품마다 지금 있는 창고를 계산한다 = 만든 번호의 창고, 합쳐지는 번호(side.until)가 지났으면 그 번호의 창고, 옮겼으면(moveMade) 옮긴 번호의 창고.
 #   번호 k 의 창고가 아닌 곳에 있는 부품이 hideMade 에 없으면(그 번호 화면에 같이 보이면) 보고한다. 같은 slot 이어도 아직 다른 창고에서 기다리는 부품(18번 때 19번에 쓸 모듈)을 잡는다. 책 그림이 최종이다.
 import asmpath  # 조립도 파일 자리 연결
@@ -29,6 +30,16 @@ def stray_prev(steps):
         if vis: bad.append((k, vis))
     return bad
 
+def _has(ks, m, pi=None):
+    """키 집합에 번호 m(전체) 또는 그 부품("m:pi"; pi 없으면 "m:" 아무거나)이 있나"""
+    return str(m) in ks or (("%d:%d" % (m, pi)) in ks if pi is not None else any(x.startswith("%d:" % m) for x in ks))
+
+def merged_in(steps, m, k, pi=None):
+    """합쳐 보이는 판정(stray_loc·plan_missing 이 같이 씀, 2026-12-11 hammerbattle 13번 showMade 11·12): 번호 j(m<j<=k, slot(j)==slot(k))의 showMade 에 앞 번호 m(또는 그 부품 pi)이 있으면
+    m 은 j 부터 k 의 창고에 있다. 그 j 의 hideMade 에도 m 이 있으면 숨김이 우선이라 합쳐진 것으로 세지 않는다."""
+    sl = str(steps[k - 1].get("slot", 1))
+    return any(str(steps[j - 1].get("slot", 1)) == sl and _has(_keyset(steps[j - 1].get("showMade")), m, pi) and not _has(_keyset(steps[j - 1].get("hideMade")), m, pi) for j in range(m + 1, k + 1))
+
 def stray_loc(steps):
     """둘째 판정(부품별 현재 창고) -> [(번호, 만든 번호, [부품 순서들])] — 화면 붉은 표시(violations.py 'store')도 이것을 쓴다"""
     slot_of = lambda n: str(steps[n - 1].get("slot", 1)); out = []
@@ -46,8 +57,43 @@ def stray_loc(steps):
                 if lfat and k >= lfat: at = max(at, lfat)
                 # 받침(목적지): 같은 번호 m 의 부품 일부가 이미 옮겨져 왔다면(양팔저울 23번: 22번의 오른쪽 판·리벳은 옮겨지고 왼쪽 판·리벳은 그 자리) 옮겨지지 않고 남은 부품은 그 위에 합쳐지는 받침이라 그 번호 화면에 보이는 것이 맞다 — 창고 2 에 있어도 오탐하지 않는다(사용자 지시 2026-11-08)
                 if at == m and any(((steps[j - 1].get("moveMade") or {}).get("%d:%d" % (m, pj))) for j in range(m + 1, k + 1) for pj in range(len(steps[m - 1].get("parts") or [])) if pj != pi): continue
-                if slot_of(at) != sl and str(m) not in hide and ("%d:%d" % (m, pi)) not in hide: seen.setdefault(m, []).append(pi)
+                if slot_of(at) != sl and str(m) not in hide and ("%d:%d" % (m, pi)) not in hide and not merged_in(steps, m, k, pi): seen.setdefault(m, []).append(pi)
         for m, pis in seen.items(): out.append((k, m, pis))
+    return out
+
+def worked_upto(name, n):
+    """이 조립도에서 이미 만든 번호의 끝(refs/<이름>/_worked_upto.json). 파일이 없으면 전부 만든 것으로 본다(옛 완성 조립도를 새 판정으로 막지 않음)."""
+    try: return int(json.load(open(os.path.join(HERE, "refs", name, "_worked_upto.json"), encoding="utf-8")).get("upto", 0))
+    except Exception: return n
+
+def _keyset(v):
+    """hideMade(딕셔너리)·showMade(목록 또는 딕셔너리)를 문자열 키 집합으로 -> {"3", "3:1", ...}"""
+    if not v: return set()
+    return {str(x) for x in (v.keys() if isinstance(v, dict) else v)}
+
+def plan_missing(steps, upto):
+    """넷째 판정(2026-12-11 hammerbattle: 재작업이 13~37번 hideMade 를 지웠는데 안 만든 번호라 아무 도구도 못 잡음) — 안 만든 번호(k > upto) 전부를 끝 번호까지 본다
+    -> [(번호, [빠진 앞 번호들])]. 앞 번호 j(slot 이 k 와 다름)가 ① hideMade(k)에 "j" 또는 "j:i" 키로 있거나 ② showMade(k)(그 번호 책 그림에 일부러 보이는 다른 창고 번호 — 합치기 번호용)에 있거나
+    ③ 이미 만든 번호 j 의 부품이 전부 moveMade 로 k 의 창고에 옮겨졌거나 ④ 안 만든 번호 m(j<m<=k)의 showMade 에 j 가 있고 slot(m)==slot(k) (m 에서 그 창고로 합쳐진 것)이면 빠진 것이 아니다.
+    안 만든 j 는 부품이 아직 없어 위 키만 본다. 이미 만든 j 는 부품이 없으면(madeNoPart) 건너뛴다. 부품·moveMade 가 이미 있는 번호는 만든 번호로 본다(upto 기록이 뒤처진 조립도). 책 그림이 최종 — 채우는 값은 책 그림에서 읽는다."""
+    out = []; slot_of = lambda n: str(steps[n - 1].get("slot", 1))
+    built = lambda n: n <= upto or bool(steps[n - 1].get("parts") or steps[n - 1].get("moveMade") or steps[n - 1].get("madeNoPart"))   # 만든 번호 = _worked_upto 이하 또는 이미 부품·moveMade 가 있는 번호(upto 기록이 뒤처진 조립도)
+    for k in range(max(upto, 0) + 1, len(steps) + 1):
+        if built(k): continue   # 이미 부품이 있는 번호는 앞 세 판정(moveMade 로 현재 창고를 아는)이 본다
+        sl = slot_of(k); hide = _keyset(steps[k - 1].get("hideMade")); show = _keyset(steps[k - 1].get("showMade")); vis = []
+        for j in range(1, k):
+            if slot_of(j) == sl: continue
+            tag = lambda ks: str(j) in ks or any(x.startswith("%d:" % j) for x in ks)
+            if tag(hide) or tag(show): continue
+            if merged_in(steps, j, k): continue
+            if built(j):
+                ps = [(pi, p) for pi, p in enumerate(steps[j - 1].get("parts") or []) if not p.get("finalOnly") and not p.get("copyOf") and not (p.get("hideAt") and k in p["hideAt"])]
+                def _at_sl(pi):   # 부품이 moveMade 로 k 의 창고에 옮겨졌나(stray_loc 과 같은 계산: 마지막으로 옮긴 번호의 창고)
+                    mv = [q for q in range(j + 1, k + 1) if (steps[q - 1].get("moveMade") or {}).get("%d:%d" % (j, pi))]
+                    return bool(mv) and slot_of(mv[-1]) == sl
+                if not [pi for pi, _p in ps if not _at_sl(pi)]: continue
+            vis.append(j)
+        if vis: out.append((k, vis))
     return out
 
 def stray_copy(steps):
@@ -137,8 +183,9 @@ def main():
         try: steps = json.load(open(f, encoding="utf-8"))["steps"]
         except Exception: continue
         bad, loc2, cp = stray_prev(steps), stray_loc(steps), stray_copy(steps); nm = os.path.basename(f).replace("_asm.json", "")
-        tw = twin_built(steps)
-        total += len(bad) + len(loc2) + len(tw) + len(cp)
+        tw = twin_built(steps); up = worked_upto(nm, len(steps)); pm = plan_missing(steps, up)
+        total += len(bad) + len(loc2) + len(tw) + len(cp) + len(pm)
+        if pm: print("%s: 안 만든 번호(%d번 뒤)에 앞 창고 번호가 hideMade·showMade 에 없는 곳 %d곳 %s" % (nm, up, len(pm), [(k, ",".join(str(x) for x in v[:6]) + ("…%d개" % len(v) if len(v) > 6 else "")) for k, v in pm][:12]))
         for k, _pis, msg in tw: print("%s: %d번 %s" % (nm, k, msg))
         if cp: print("%s: 쓰이기 전인 복사본(copyOf)이 화면에 보이는 곳 %d곳 %s" % (nm, len(cp), [(k, "%d번의 %d개" % (m, len(p))) for k, m, p in cp][:12]))
         if loc2: print("%s: 다른 창고에 있는데 이 번호 화면에 보이는 부품 %d곳 %s" % (nm, len(loc2), [(k, "%d번의 %d개" % (m, len(p))) for k, m, p in loc2][:12]))

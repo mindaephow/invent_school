@@ -2878,6 +2878,7 @@
   };
   let ruleOff = new Set(); try { ruleOff = new Set(JSON.parse(localStorage.getItem('ivs-rule-off') || '[]')); } catch (e) { /* */ }
   let lastViolRaw = [], floorBad = false;
+  let ruleFold = true; try { ruleFold = localStorage.getItem('ivs-rule-fold') !== '0'; } catch (e) { /* */ }   // 규칙 칩 바 접기(기본 접힘, 사용자 지시): 접어도 위반 칩은 한 줄로 보인다
   const ruleAdmin = () => { try { return !!(window.__ivsIsAdmin && window.__ivsIsAdmin()); } catch (e) { return false; } };   // 조립 모니터링 바·끄기는 관리자 전용(사용자 지시 2026-11-09)
   const ruleIsOff = (type) => RULE_CHIPS.some(c => c.types.includes(type) && (!chipApplies(c) || (ruleAdmin() && ruleOff.has(c.id))));   // 그 브랜드에 없는 칩의 검사는 꺼진 것으로 본다
   function renderRuleBar() {
@@ -2885,10 +2886,16 @@
     if (!ruleAdmin()) { bar.innerHTML = ''; return; }
     const st = ruleStatusChips();   // 포니테일 사다리는 가장 우선이라 맨 앞(사용자 지시 2026-11-09)
     const own = !!BRAND_RULE_CHIPS[ruleBrand()];   // 브랜드 전용 칩 목록이 있으면 큐보 조립 도구 상태(상시검사·빌드 쓰기)는 보여 주지 않는다
-    bar.innerHTML = st.pt + RULE_CHIPS.filter(chipApplies).map(c => {
+    const chips = RULE_CHIPS.filter(chipApplies).map(c => {
       const off = ruleOff.has(c.id), n = lastViolRaw.filter(v => c.types.includes(v.type)).length + (c.id === 'floor' && floorBad && !lastViolRaw.some(v => v.type === 'floor') ? 1 : 0);
-      return '<button type="button" data-rule="' + c.id + '" class="' + (off ? 'off' : (n ? 'bad' : '')) + '" data-tip="' + c.id + '" data-on="' + (off ? 0 : 1) + '">' + (off ? '○ ' : '<span style="color:' + (BRAND_RULE_CHIPS[ruleBrand()] === EQ_RULE_CHIPS ? '#eab308' : '#16a34a') + '">●</span> ') + c.name + (off ? ' 꺼짐' : (c.auto ? ' 자동' : ' ' + n)) + '</button>';
-    }).join('') + (own ? '' : st.ac + st.wl);
+      return { bad: !off && n > 0, html: '<button type="button" data-rule="' + c.id + '" class="' + (off ? 'off' : (n ? 'bad' : '')) + '" data-tip="' + c.id + '" data-on="' + (off ? 0 : 1) + '">' + (off ? '○ ' : '<span style="color:' + (BRAND_RULE_CHIPS[ruleBrand()] === EQ_RULE_CHIPS ? '#eab308' : '#16a34a') + '">●</span> ') + c.name + (off ? ' 꺼짐' : (c.auto ? ' 자동' : ' ' + n)) + '</button>' };
+    });
+    const sts = [st.pt].concat(own ? [] : [st.ac, st.wl]).map(h => ({ bad: h.indexOf('class="bad"') >= 0, html: h }));
+    const all = sts.slice(0, 1).concat(chips, sts.slice(1));   // 펼친 순서: 포니테일 · 규칙 칩 · 상시검사 · 빌드 쓰기
+    const fold = '<button type="button" data-fold="1" title="' + (ruleFold ? '규칙 칩 펼치기' : '규칙 칩 접기') + '">' + (ruleFold ? '▲' : '▼') + '</button>';
+    if (!ruleFold) { bar.innerHTML = fold + all.map(x => x.html).join(''); return; }
+    const bads = all.filter(x => x.bad);   // 접은 줄: 위반(빨간) 칩만, 없으면 초록 "규칙 0" 하나
+    bar.innerHTML = fold + (bads.length ? bads.map(x => x.html).join('') : '<button type="button" data-status="1" style="cursor:default"><span style="color:#16a34a">●</span> 규칙 0</button>');
   }
   // Claude 쪽 상시 감시(포니테일 사다리·상시검사)는 public/_rule_status.json 을 읽어 보여 준다 — 켜고 끄는 칩이 아니라 지금 돌고 있는지만 표시
   let ruleStatus = {};
@@ -2907,6 +2914,7 @@
   pollRuleStatus(); setInterval(pollRuleStatus, 15000);
   { let _wasAdmin = null; setInterval(() => { const a = ruleAdmin(); if (a !== _wasAdmin) { _wasAdmin = a; renderRuleBar(); } }, 1000); }   // 로그인 뒤 관리자 판별이 늦게 나와도 바가 따라 나타난다
   document.getElementById('ruleBar') && document.getElementById('ruleBar').addEventListener('click', (e) => {
+    const fb = e.target.closest && e.target.closest('button[data-fold]'); if (fb) { ruleFold = !ruleFold; try { localStorage.setItem('ivs-rule-fold', ruleFold ? '1' : '0'); } catch (e3) { /* */ } renderRuleBar(); return; }
     const b = e.target.closest && e.target.closest('button[data-rule]'); if (!b) return;
     const id = b.dataset.rule; ruleOff.has(id) ? ruleOff.delete(id) : ruleOff.add(id);
     try { localStorage.setItem('ivs-rule-off', JSON.stringify([...ruleOff])); } catch (e2) { /* */ }
@@ -7451,6 +7459,8 @@
         m.body.quaternion.set(mq.x, mq.y, mq.z, mq.w); m.rot = null;
       });
     },
+    // 책 표시 애니메이션(step.bookMark): 목록 번호 idxs 의 부품을 잠시 숨기거나(false) 다시 보이게 한다 — 새 부품은 뒤집기가 끝난 뒤에 나온다.
+    setVisible(idxs, on){ (idxs || []).forEach(i => { const m = assemblyListParts[i]; if (m && m.mesh) m.mesh.visible = !!on; }); },
     // 부품 묶음을 통째로 옮긴다(볼링머신 완성 발사: 중간바퀴가 레인을 굴러 내려감, 2026-10-26): 목록 번호 idxs 의 부품 위치에 v=[x,y,z] 를 더한다.
     moveParts(idxs, v){
       (idxs || []).forEach(i => { const m = assemblyListParts[i]; if (!m) return; m.body.position.set(m.body.position.x + v[0], m.body.position.y + v[1], m.body.position.z + v[2]); });
