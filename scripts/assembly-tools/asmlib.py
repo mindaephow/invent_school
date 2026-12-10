@@ -792,6 +792,7 @@ class Step:
             if not _hpose: return h
             import copy, violations; _c = copy.copy(h); _c.p, _c.R = (np.array(v, float) for v in violations._drawn_pose(s.A, h, s.index)); return _c
         _ffh = extra.pop("faceFromHole", False)   # True 면 리벳에 끼우는 받는 부품의 링(faceMarks·thick)을 구멍 연결점에서 계산한다 — 이 조립도만 켠다(다른 조립도 안내를 안 바꾸려고 2026-11-10)
+        _ht = extra.pop("holeThick", False)   # True 면 against 가지에서 받는 부품 두께를 구멍 길이로 잡는다(서보혼 몸통 5, 돌기 제외)
         R = np.array(R, float); tmp = Part(n, R, (0, 0, 0), s)
         raw = list(links.items()) if isinstance(links, dict) else [(None, x) for x in links]
         pairs, _faces = [], []
@@ -836,7 +837,9 @@ class Step:
                         _ag = _hw(_host(s.A, against)); _hs = np.array(_ag.conn.get("size") or partlib.get(_ag.n)["size"], float) / 2
                         _lo = obb.span(obb.corners(_ag.p, _ag.R, _hs), _a)[0]
                     _th = float(np.array(tmp.conn.get("size") or partlib.get(n)["size"], float)[int(np.argmax(np.abs(np.array([h for h in tmp.conn["holes"] if h["id"] == pid][0]["dir"], float))))])   # 내 구멍 축(부품 로컬) 방향 두께
+                    if _ht: _th = min(_th, float(myh.get("len") or _th))
                     hole_center = g["pos"] + _a * (_lo - _th / 2 + float(np.dot(myh["pos"], _a)) - float(np.dot(g["pos"], _a)))
+                    if _ht: hole_center = hole_center + _a * ((_lo - _th / 2) - float(np.dot(hole_center, _a)))   # holeThick: 구멍이 든 몸통 면(구멍 길이)이 against 면에 바로 닿는다 — 돌기가 있는 서보혼은 상자 두께로 재면 5mm 뜬다
                     _f = min(_th / 2, float(myh.get('len') or _th) / 2 + 2.5)   # 끝은 구멍 길이 안쪽으로 줄이면 링 계산용 두께도 같이 줄인다(링 = 끝 − 방향×두께/2 → 구멍 중심, f=_th/2 인 부품은 변화 없음)
                     _thick = 2 * _f   # 뷰어 링 = 끝 − 방향×두께/2 가 구멍 중심에 오도록 이 부품의 실제 두께를 알려 준다(바퀴 16 처럼 기본 5 와 다른 부품)
                     _face.append(rnd(hole_center - _a * _f))   # 끝은 구멍 길이 안쪽(guidecheck: 구멍 반길이+3 이내)으로, 링 오차는 1.5 이내가 되게   # 화살표 끝(faceMarks): 뷰어 링 = 끝 − 방향×두께/2 가 구멍 중심에 오도록(guidecheck G23). 꼬리(marks)는 고정된 돌기 끝(축 끝)   # 몸통 가운데가 면에서 두께/2 떨어지게(구멍 위치 어긋남 myh.pos 보정)

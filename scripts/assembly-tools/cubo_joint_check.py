@@ -8,6 +8,7 @@
 #   규칙 10   방향 있는 부품(메인보드…): 책에서 읽은 특징 방향(<이름>_orient.json)과 모델이 같아야 하고, 기록이 없으면 위반
 #   규칙 13   블록·모터·메인보드 돌기를 프레임에 바로 꽂을 때 몸체와 프레임 면 사이 틈 0
 #   규칙 14·15 8볼트=프레임 2장(두께 합 10), 12볼트=프레임 3장(15)이 틈 없이 딱 붙어야 함
+#   규칙 17   서보혼 hex(육각 구멍)는 서보모터 출력축 돌기에만 결합(8볼트·T축·핀·리벳 등 다른 부품은 불가, 사용자 2026-12-11) — T축·핀·리벳 등 다른 부품이 hex 에 끼면 위반(T축은 h1 관통 구멍으로)
 #   규칙 9    볼트·너트: 머리·너트가 판에서 떠 있거나(틈) 볼트 끝이 판 밖으로 나오면 위반
 # 앞 번호 부품이 같은 자리에 겹쳐 잡히는 중복(새 부품과 같은 이름·같은 자세)은 지우고 잰다.
 import asmpath  # 조립도 파일 자리(큐보/조립도/<권>/<이름>/) 연결
@@ -170,6 +171,15 @@ def check(A, k):
                         if g > 0.3: _em(out, "규칙13 %s↔%s 직접 결합 틈 %+.1fmm" % (P.n, F.n, g), P, F)
                         elif g < -1.0: _em(out, "규칙13 %s↔%s 겹침 %+.1fmm" % (P.n, F.n, g), P, F)
                         break
+    # 규칙 17 (서보혼 hex 는 서보모터 출력축 돌기에만 결합 — 8볼트도 불가(2026-12-11 사용자) — 사용자 2026-12-11 steercar 18번: T축이 hex 쪽을 지남. 그 밖의 부품(T축·핀·리벳…)은 h1·h2 관통 구멍으로 지난다)
+    for H in [o for o in vs if o.n == "서보혼"]:
+        for ho in [h for h in hf[id(H)] if h["id"] == "hex"]:
+            for P in [o for o in vs if o is not H and (o.new or H.new) and o.n != "서보모터"]:
+                for pg in pf[id(P)]:
+                    if abs(float(pg["dir"] @ ho["dir"])) < 0.99: continue
+                    rel = pg["pos"] - ho["pos"]; al = float(rel @ ho["dir"]); lat = float(np.linalg.norm(rel - al * ho["dir"]))
+                    if lat < 0.5 and abs(al) <= (ho.get("len", 4) or 4) / 2 + (pg.get("len", 0) or 0) / 2:
+                        _em(out, "규칙17 %s %s 가 서보혼 육각 구멍(hex)에 걸림 — hex 는 서보모터 출력축 돌기 전용, %s 는 h1·h2 관통 구멍으로 지나야 함" % (P.n, pg["id"], P.n), P, H)
     # 규칙 9 (볼트·너트)
     rows = []; fast = []; cc.scan(A, k, dims, rows, fast)
     for x in fast:

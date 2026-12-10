@@ -239,8 +239,110 @@ BT14.extra["pegDepth"] = BT14.conn["pegs"][0]["len"]
 NT14 = s14.attach("너트", np.eye(3), {"p1": (RED14, "h4")}, dir=[0, -1, 0], joinOrder=3)   # 빨간 4번 구멍 아래에서 올라와 볼트 끝을 받는다
 A.steps[13].cam = (0.51, 0.86, False, None, None, None); A.steps[13].camSrc = "fit"   # mkfit3d 14_P·14_U(구멍 20점 평균 1.9px, 평면 점이라 거울 해는 위에서 보는 쪽)
 
+# ── 15 ── 교재 25쪽 15 (읽은 것 2026-12-10) 14번 조립(흰 115프레임 + 아래 빨간 17프레임 + 8볼트·너트, 창고 2)이 몸(창고 1)으로 내려와 합친다 — 양옆 모터 위 35프레임 모서리 구멍 h1·h3 에 새 리벳 2(결합 전), 흰 프레임 구멍 1·15(초록 링 2)가 그 리벳으로, 구멍 6·10(초록 링 2)은 서 있는 3단블록 둘의 끝 돌기(B7.p2 z +20·B4.p1 z −20, 빨간 프레임 구멍 2·6 으로 들어감)로
+#   책 15번: 흰 프레임 구멍 번호 1(왼쪽 끝)·6·10·15 가 링, 5·11 의 주황 리벳은 14번에서 낀 것. 흰 구멍 1 = +Z(왼쪽 모터 위 35프레임 쪽), 15 = −Z. 14번 조립은 좌우 대칭이라 돌려 놓는 쪽은 책 구멍 1 이 왼쪽 모터 쪽인 것으로 정한다.
+s15 = SKEL[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 14번에서 만든 조립(흰 115프레임 + 빨간 17프레임)을 몸 위에 올려요. 양옆 35프레임 모서리 구멍에 리벳 2개를 끼우고, 흰 프레임의 양 끝 구멍(1번·15번)을 그 리벳 위로, 6번·10번 구멍을 서 있는 3단블록의 끝 돌기 위로 내려요.\n▣ 사용 부품: 리벳 2"
+RV15 = [s15.attach("리벳", np.eye(3), {"p1": (F35L2, "h1")}, rivet=True, dir=[0, 1, 0]),
+        s15.attach("리벳", np.eye(3), {"p1": (F35R2, "h3")}, rivet=True, dir=[0, 1, 0])]   # 35프레임 모서리 구멍 위(리벳 아래 끝 p1, 결합 전)
+R15 = np.array([[0.0, 0.0, 1.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]])   # 14번 조립을 몸 위로: 프레임 길이(+X, 구멍 번호가 늘어나는 쪽)→−Z, 위·아래는 그대로
+G15 = A.group("14번 조립(창고 2)", [RED14, RV14[0], RV14[1], WH14, BT14, NT14])
+_hw15 = WH14.hole("h1"); _gp15 = RV15[0].peg("p2"); _d15 = np.array(_gp15["dir"], float)   # 흰 구멍 1 이 왼쪽 리벳 윗돌기 p2 를 받는다
+_hp15 = R15 @ np.array(_hw15["pos"], float)
+_tp15 = np.array(_gp15["pos"], float) - _d15 * ((_hw15["len"] - _gp15["len"]) / 2)   # 리벳 윗돌기 끝이 구멍 바깥 면과 나란히(recv 로 리벳 위에 판을 얹은 10·11번과 같은 높이 — 프레임이 35프레임에 딱 붙음)
+s15.move_made(G15, R15, pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in (_tp15 - _hp15)), dir=[0, 1, 0], group="mm15asm", marks="auto", recv=(WH14, RED14))
+WH14.extra["skipMates"] = ["3단블록.p1", "3단블록.p2"]   # 흰 구멍 6·10 위 링은 빨간 프레임 구멍 2·6 돌기 링과 같은 자리(프레임이 포개져 같이 내려옴) — 빨간 프레임 링만 쓴다
+_e15 = s15.kw["moveMade"]["%d:%d" % (14, A.steps[13].parts.index(WH14))]; _e15["marks"] = [m for m in _e15["marks"] if abs(m[2]) > 50]   # 흰 프레임 링은 양 끝 구멍 1·15(리벳)만 — 구멍 6·10 위 링은 빨간 프레임 구멍 2·6 의 블록 돌기 링(같은 자리)으로 대신한다
+A.steps[14].cam = (2.25, 0.94, False, None, None, None); A.steps[14].camSrc = "fit"   # mkfit3d 15_P·15_U(덱 리벳 6·블록 돌기 2, 8점 1.75px, roll -0.9°, 흰 구멍으로 거울 해 구분)
+
+# ── 16 ── 교재 25쪽 16 (읽은 것 2026-12-10) 몸 없는 새 조립(창고 2): 아래 빨간 15프레임(구멍 5) 구멍 h2·h4 에 리벳 2(결합 전), 위 빨간 15프레임의 구멍 2·4(초록 링 2)가 그 리벳으로 내려온다(두 프레임 평행, 길이 방향 같음)
+s16 = SKEL[15]; s16.kw.pop("noPart", None)
+s16.kw["hideMade"] = {str(_k): "몸(1~15번)" for _k in range(1, 16)}   # 책 16번에는 몸이 없다 — 창고 1 의 몸(15번에 합친 14번 조립 포함)을 숨기고 창고 2 에서 새로 시작
+s16.note = "[교재 16] 빨간 15프레임 둘을 포개요. 리벳 2개를 아래 프레임 구멍 2번·4번에 끼우고, 그 위로 다른 프레임의 2번·4번 구멍을 내려요.\n▣ 사용 부품: 15프레임 2, 리벳 2"
+LOW16 = s16.place("15프레임", R_RED, (0, 2.5, 0))   # 새 창고 첫 부품(원점 중심, 예외) — 길이 +X, 구멍면 위, 판 아래면이 바닥에 닿게 높이 2.5
+LOW16.extra["loose"] = True
+RV16 = mv.rivets(s16, LOW16, ["h2", "h4"], face="+y")   # 아래 프레임 구멍 2·4 에 리벳(결합 전)
+UP16 = mv.plate_on_rivets(s16, "15프레임", np.eye(3), RV16, ["h2", "h4"])   # 위 프레임 구멍 2·4 ← 리벳 윗돌기
+A.steps[15].cam = (0.57, 0.68, False, None, None, None); A.steps[15].camSrc = "fit"   # mkfit3d 16_P·16_U(프레임 모서리·구멍 9점 1.62px, 위 프레임 윗면 높이 52)
+
+# ── 17 ── 교재 25쪽 17 (읽은 것 2026-12-11) 16번 조립(창고 2, 빨간 15프레임 2겹 — 구멍 2·4 리벳은 이미 결합) 위층 구멍 1·5 에 새 리벳 2(결합 전), 빨간 17프레임(구멍 7)이 같은 방향으로 위에서 내려와 구멍 1·5(초록 링 2)가 리벳으로, 구멍 3(노랑 링)에 12볼트(위)·아래 두 겹 구멍 3 밑에 너트. 17프레임 구멍 6·7 은 두 겹 오른쪽으로 튀어나온다
+#   책 17번: 아래 두 겹은 구멍 1~5, 17프레임 구멍 1·3·5 가 두 겹 구멍 1·3·5 위(길이 방향 같음), 주황 리벳 2·4 는 16번에서 낀 것.
+s17 = SKEL[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 16번에서 만든 두 겹 15프레임 구멍 1번·5번에 리벳 2개를 끼우고, 그 위로 빨간 17프레임의 1번·5번 구멍을 내려요. 12볼트를 17프레임 3번 구멍에서 아래로 넣고, 아래에서 너트로 조여요.\n▣ 사용 부품: 17프레임 1, 12볼트 1, 너트 1, 리벳 2"
+RV17 = [s17.attach("리벳", np.eye(3), {"p1": (UP16, "h1")}, rivet=True, dir=[0, 1, 0]),
+        s17.attach("리벳", np.eye(3), {"p1": (UP16, "h5")}, rivet=True, dir=[0, 1, 0])]   # 두 겹 위층 구멍 1·5 위(리벳 아래 끝 p1, 결합 전)
+for _r in RV17: _r.extra["joinOrder"] = 1
+UP17 = mv.plate_on_rivets(s17, "17프레임", np.eye(3), RV17, ["h1", "h5"])   # 17프레임 구멍 1·5 ← 리벳 윗돌기(두 겹 구멍 1·3·5 위, 구멍 6·7 은 오른쪽으로 튀어나온다)
+BT17 = s17.attach("12볼트", np.eye(3), {"p1": (UP17, "h3")}, dir=[0, 1, 0], joinOrder=3)   # 17프레임 3번 구멍 위에서 내려옴(14번과 같은 방식)
+BT17.extra["pegDepth"] = BT17.conn["pegs"][0]["len"]
+NT17 = s17.attach("너트", np.eye(3), {"p1": (LOW16, "h3")}, dir=[0, -1, 0], joinOrder=3)   # 아래 프레임 3번 구멍 아래에서 올라와 볼트 끝을 받는다
+A.steps[16].cam = (0.55, 0.65, False, None, None, None); A.steps[16].camSrc = "fit"   # mkfit3d 17_P·17_U(두 겹 구멍 4점 + 17프레임 모서리 2·구멍 3 = 9점 1.85px, 17프레임 윗면 높이 56, fov 30)
+
+# ── 18 ── 교재 25쪽 18 (읽은 것 2026-12-11) 17번 세 겹(창고 2, 15+15+17프레임) 튀어나온 끝 구멍 h7 이 한 수직선(링 5)의 맨 위쪽: 위에서 부시 2, 세 겹의 17프레임 h7, 아래로 서보혼 h1, 새 빨간 17프레임 h1, 맨 아래 T축(머리 아래·끝 위)
+#   책 18번: 세 겹은 왼쪽 위(−X), 새 17프레임은 오른쪽 아래(+X), 서보혼은 왼쪽 아래(+Z)로 뻗는다. 서보혼은 3개 돌기 면이 위(+Y), 큰 구멍이 축. 19번 책에서도 부시가 맨 위(똑바로 선 모습)라 방향이 이어진다.
+#   조립 순서(사람 손, 사용자 2026-12-11 — 책 화살촉이 T축을 향해 아래로): T축이 맨 아래에 서고 ① 새 17프레임이 T축 끝(위)에서 내려와 T축 머리 위에 앉는다 ② 서보혼 h1 이 T축 끝에 끼워져 새 프레임 위에 ③ 17번에서 만든 세 겹이 h7 로 T축 끝에 끼워져 서보혼 위에 ④ 부시 둘이 차례로. 이미 끼운 부품을 T축이 다시 뚫지 않는다.
+#   구현: 세 겹(17번 조립 묶음)을 move_made 로 위에서 내려오게 하고(재생에서 서보혼 다음), T축·새 17프레임·서보혼은 조립 순서(joinOrder 0.1·0.2·0.3 — 묶음이 내려오는 순서 1 보다 앞)대로 하나씩, 부시가 맨 마지막(2·3).
+s18 = SKEL[17]; s18.kw.pop("noPart", None)
+s18.note = "[교재 18] 맨 아래 T축에 새 17프레임, 서보혼, 17번에서 만든 세 겹의 17프레임 끝 구멍, 부시 둘을 차례로 위에서 끼워요. 모두 한 수직선(초록 선) 위에 있어요.\n▣ 사용 부품: 17프레임 1, 서보혼 1, 부시 2, T축 1"
+G18 = A.group("17번 조립(세 겹, 창고 2)", [LOW16, RV16[0], RV16[1], UP16, RV17[0], RV17[1], UP17, BT17, NT17])
+T18 = s18.attach("T축", np.eye(3), {"p1": (UP17, "h7")}, dir=[0, -1, 0], joinOrder=0.1)   # 머리 아래, 아래에서 올라와 서고(① 맨 처음) — 세 겹은 아직 위에 떠 있다
+mv.slide_end(T18, "+y", float(UP17.p[1]) - 2.5 - 10.0, end="-")   # G21: T축은 끼워지는 부품이 자리를 정한다 — 머리가 홀 테두리에 쏙 들어가 새 17프레임 밑면과 같아지게(밑면 y = 세 겹 17프레임 밑면 − 서보혼 5 − 새 프레임 5)
+_size_T18 = 30.0   # T축 길이(부품 DB 돌기 len)
+T18.extra["headDown"] = True   # 머리 아래(책 18번)
+R_HORN = np.array([[0.0, 0.0, 1.0], [0.0, -1.0, 0.0], [1.0, 0.0, 0.0]])   # 서보혼: 승인 때 자세에 길이축(x) 기준 180° 뒤집기(R_old @ diag(1,-1,-1)) — h1·hex 자리는 그대로, 육각 면 아래·돌기 위(감독 지시 2026-12-11)
+HORN18 = s18.recv("서보혼", R_HORN, {"h1": (T18, "p1")}, dir=[0, -1, 0], against=UP17, holeThick=True, joinOrder=0.3)   # 큰 구멍 h1 = 축(육각 반대쪽 끝) — 자리는 세 겹 아래에 닿게 계산(against)한 뒤 아래 dir 을 위(T축 끝 쪽)로 돌린다
+RED18 = s18.recv("17프레임", np.eye(3), {"h1": (T18, "p1")}, dir=[0, -1, 0], against=HORN18, joinOrder=0.2)   # 새 17프레임 구멍 1 = 축, 길이 +X(세 겹과 반대쪽)
+for _q18 in (HORN18, RED18):   # 새로 끼우는 부품은 T축 끝(위)에서 들어온다 — 자리(against 로 계산)는 그대로 두고 띄우는 방향만 위로, 화살촉 면(faceMarks)은 링이 구멍 중심에 오게 같이 옮긴다
+    _dn18 = np.array(_q18.extra["dir"], float); _up18 = np.array([0.0, 1.0, 0.0]); _t18 = float(_q18.extra.get("thick", 5.0))
+    _q18.extra["faceMarks"] = [[round(float(v), 3) for v in (np.array(_m, float) + (_up18 - _dn18) * _t18 / 2.0)] for _m in _q18.extra["faceMarks"]]
+    _q18.extra["dir"] = [float(v) for v in _up18]
+T18.extra["marks"] = [[float(T18.p[0]), float(RED18.p[1]) - 2.5, float(T18.p[2])]]   # T축 화살표는 새 17프레임 밑면(머리 쪽 끝이 닿는 면)을 가리킨다 — slide_end 뒤 제자리 기준
+BU18 = [mv.on_shaft(s18, "부시", T18, "+y", against=UP17, joinOrder=2), None]
+BU18[1] = mv.on_shaft(s18, "부시", T18, "+y", against=BU18[0], joinOrder=3)
+_h7_18 = UP17.hole("h7"); _mk18 = {id(UP17): [[float(_v) for _v in (np.array(_h7_18["pos"], float) + _up18 * float(_h7_18["len"]) / 2.0)]]}   # 세 겹 17프레임 구멍 h7 의 위쪽 면(링이 구멍 중심에 오게 — 두께의 절반 위)
+_z18 = np.zeros(3)
+s18.move_made(G18, np.eye(3), pivot=_z18, shift=_z18, dir=_up18, group="mm18arm", marks=_mk18, recv=(UP17,), hover=0.01)   # 세 겹은 제자리 그대로, 서보혼 위에서 T축 끝으로 내려온다(높이는 auto_hover 뒤에 서보혼 띄움에서 계산)
+A.steps[17].cam = (0.76, 0.74, False, None, None, None); A.steps[17].camSrc = "fit"   # composefit→mkfit3d 18_P·18_U(세 겹 17프레임 구멍 7 + 새 17프레임 구멍 6 + 서보혼 3점 = 16점 1.77px, fov 40, 띄운 높이는 책 간격으로 따로 풀이)
+
+# ── 19 ── 교재 25쪽 19 (읽은 것 2026-12-11) 18번 조립(창고 2: 세 겹 15+15+17프레임 + 서보혼 + 새 17프레임 + T축·부시 2)이 몸(창고 1)으로 내려와 합친다 — 책 시점은 서보 라벨 쪽(−X)에서 본 것: 일직선(세 겹이 왼쪽=−Z, 새 17프레임이 오른쪽=+Z)이 양옆 DC모터 위 35프레임 가운데 줄 끝칸(칸 5, h14)의 새 리벳 2(결합 전)로, 서보혼은 일직선과 직각으로 서보 쪽(−X)으로 뻗어 육각 구멍이 서보 황동 축 위, 8볼트가 위에서 그 구멍으로
+#   책 19번: 초록 링 2(팔 양 끝 구멍)·노랑 링 2(서보혼 구멍·서보 축), 리벳 (2). 카메라는 19_U(515프레임 15×5 holesearch 75점 0.62px)로 풀고 투영해 보니 새 리벳 자리가 책과 3px 안(칸 5 = x 41).
+#   ⚠ 팔 위치는 서보혼 hex↔서보 출력축 p1(x −7, z 0) 결합이 정한다: T축 x 33·z 0, 팔 끝 구멍 z ∓60. 리벳(35프레임 h14, x 41·z ∓60)은 팔 끝 구멍(x 33)보다 8mm 바깥(+X)이라 어긋난다.
+s19 = SKEL[18]; s19.kw.pop("noPart", None)
+s19.note = "[교재 19] 18번에서 만든 팔(세 겹 프레임·서보혼·새 프레임)을 몸 위에 올려요. 양옆 DC모터 위 35프레임 끝칸에 리벳 2개를 끼우고, 팔 양 끝 구멍(초록 원)을 그 리벳 위로 내려요. 서보혼의 구멍은 서보모터 황동 축 위에 오고, 8볼트를 위에서 넣어 조여요.\n▣ 사용 부품: 8볼트 1, 리벳 2"
+RV19 = [s19.attach("리벳", np.eye(3), {"p1": (F35R2, "h14")}, rivet=True, dir=[0, 1, 0]),
+        s19.attach("리벳", np.eye(3), {"p1": (F35L2, "h14")}, rivet=True, dir=[0, 1, 0])]   # 왼(−Z)·오른(+Z) 모터 위 35프레임 가운데 줄 끝칸 구멍 위(리벳 아래 끝 p1, 결합 전)
+R19 = np.array([[0.0, 0.0, -1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]])   # 18번 조립을 몸 위로: 일직선(+X, 새 17프레임 쪽)→+Z, 서보혼(+Z)→−X(서보 쪽), 위·아래는 그대로
+G19 = A.group("16~18번 조립(창고 2)", [LOW16, RV16[0], RV16[1], UP16, RV17[0], RV17[1], UP17, BT17, NT17, T18, HORN18, RED18, BU18[0], BU18[1]])
+for _r in RV19: _r.extra["joinOrder"] = 1   # 순서(사용자 2026-12-11): ① 리벳이 35프레임 h14 에 먼저 결합 → ② 팔 그룹 14개가 한 덩어리로 리벳 위에 → ③ 서보혼이 서보 p1 에
+_sp19 = SV1.peg("p1"); _hw19 = LOW16.hole("h1"); _gp19 = RV19[0].peg("p2"); _d19 = np.array(_gp19["dir"], float)   # 세 겹 맨 아래 15프레임 끝 구멍 1 이 왼쪽 리벳 윗돌기 p2 를 받는다
+_hp19 = R19 @ np.array(_hw19["pos"], float)
+_tp19 = np.array(_gp19["pos"], float) - _d19 * ((_hw19["len"] - _gp19["len"]) / 2)   # 리벳 윗돌기 끝이 구멍 바깥 면과 나란히(15번과 같은 높이)
+s19.move_made(G19, R19, pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in (_tp19 - _hp19)), dir=[0, 1, 0], group="mm19asm", recv=(LOW16, RED18, HORN18))
+_hosts19 = [q for q in A.parts if all(q is not _pt for _pt in G19.parts)]
+for _pt in G19.parts:   # 옮긴 뒤 자리에서 안내점을 계산한다(marks="auto" 와 같은 계산 — 서보혼은 구멍 len 이 부품 DB 에 비어 있어(수정 중) auto 가 못 해 따로 건너뛴다)
+    try: _m = join_marks(_pt, _hosts19)
+    except TypeError: _m = []
+    if _m: s19.kw["moveMade"]["%d:%d" % (_pt.step.index, _pt.step.parts.index(_pt))]["marks"] = _m
+for _pt in (UP16,): s19.kw["moveMade"]["%d:%d" % (_pt.step.index, _pt.step.parts.index(_pt))].pop("marks", None)   # 초록 링은 맨 아래 15프레임(리벳을 받는 구멍) 하나만 — 위 겹은 같은 자리
+_tmp19 = Part("8볼트", np.eye(3), (0, 0, 0), s19); _bp19 = _tmp19.peg("p1")
+_hh19 = HORN18.hole("h1"); _top19 = float(_hh19["pos"][1]) + float(_hh19["len"]) / 2   # 서보혼 윗면 높이(팔이 서보 축에 끼워진 뒤의 혼) — 볼트는 그 바로 위에서 조립 전으로 떠 있다(G1c 조립 전 띄움 20mm)
+_hexw19 = HORN18.hole("hex")["pos"]   # 서보혼이 놓인 자세의 hex 구멍 중심(세계) — 볼트는 그 위(사용자 2026-12-11: 서보 p1 이 아니라 서보혼 hex 위)
+_tip19 = np.array([float(_hexw19[0]), _top19 + 20.0 + float(_bp19["len"]), float(_hexw19[2])])   # 볼트 머리 아래 끝 높이 = 돌기 끝 + 돌기 길이, 서보 출력축 선(x −7 z 0) 위
+BT19 = s19.place("8볼트", np.eye(3), tuple(float(v) for v in (_tip19 - (np.array(_bp19["pos"], float) - np.array(_bp19["dir"], float) * (_bp19["len"] / 2)))), dir=[0, 1, 0], joinOrder=3)   # 도구한계: 서보 출력축에 나사 구멍 연결점 없음(사용자 지시로 먼저 놓음) — 서보혼 hex 가 p1 에 끼워진 뒤(joinOrder 3) 축 중심선 위에 떠 있다
+BT19.extra["loose"] = True; BT19.extra["noMarkCheck"] = True
+BT19.extra["pegDepth"] = BT19.conn["pegs"][0]["len"]
+A.steps[18].cam = (-2.22, 0.66, False, None, None, None); A.steps[18].camSrc = "fit"   # axes_fit 19_U(15×5 75점 0.62px, roll -0.9°)
+
 # (12~45번 옛 블록은 steercar_2to45_보관.txt 로 옮김 — 번호 작업 순서대로 다시 만든다)
 import moves as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import hovercheck as _hc18   # 18번: 부품이 끼워지는 순서(T축 → 새 17프레임 → 서보혼 → 세 겹 → 부시)대로 한 줄에 쌓아 띄운다 — 각 부품 띄운 자리의 바깥 면 + 최소 간격 위에 다음 부품이 뜬다(손 숫자 없이 계산)
+_top_h18 = mv._box(HORN18)[1][1] + float(HORN18.extra["hover"])   # 서보혼이 뜬 자리의 윗면
+_arm_h18 = _top_h18 + _hc18.MIN_GAP - min(mv._box(_q)[0][1] for _q in G18.parts)   # 세 겹 가장 낮은 면이 그 위(최소 간격)에 오게
+for _q in G18.parts: s18.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["hover"] = _arm_h18
+_top_h18 = max(mv._box(_q)[1][1] for _q in G18.parts) + _arm_h18   # 뜬 세 겹의 윗면
+for _b in BU18:
+    _b.extra["hover"] = round(_top_h18 + _hc18.MIN_GAP - mv._box(_b)[0][1], 1)
+    _top_h18 = mv._box(_b)[1][1] + float(_b.extra["hover"])
 import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 import stepchecks; stepchecks.apply(A, "steercar")   # 번호별 점검(없으면 --write 거부)
 # ── 03 B 번호별 사용 부품(교재 그림에서 센 값, 2026-10-26) — 1~22번은 확대해 센 값, 23~45번도 2026-12-10 책 그림 NN.jpg 로 다시 대조(합계 LIST 와 일치; 18번 어두운 핀 = T축은 추정). 합계는 LIST 와 맞춘다. 리벳은 그림 옆 "(n)" 표시 그대로 + 표시 없는 것은 LIST 에서 뺀 값.
