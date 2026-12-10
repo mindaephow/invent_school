@@ -313,11 +313,19 @@ RV19 = [s19.attach("리벳", np.eye(3), {"p1": (F35R2, "h14")}, rivet=True, dir=
         s19.attach("리벳", np.eye(3), {"p1": (F35L2, "h14")}, rivet=True, dir=[0, 1, 0])]   # 왼(−Z)·오른(+Z) 모터 위 35프레임 가운데 줄 끝칸 구멍 위(리벳 아래 끝 p1, 결합 전)
 R19 = np.array([[0.0, 0.0, -1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]])   # 18번 조립을 몸 위로: 일직선(+X, 새 17프레임 쪽)→+Z, 서보혼(+Z)→−X(서보 쪽), 위·아래는 그대로
 G19 = A.group("16~18번 조립(창고 2)", [LOW16, RV16[0], RV16[1], UP16, RV17[0], RV17[1], UP17, BT17, NT17, T18, HORN18, RED18, BU18[0], BU18[1]])
-for _r in RV19: _r.extra["joinOrder"] = 1   # 순서(사용자 2026-12-11): ① 리벳이 35프레임 h14 에 먼저 결합 → ② 팔 그룹 14개가 한 덩어리로 리벳 위에 → ③ 서보혼이 서보 p1 에
+for _r in RV19: _r.extra["joinOrder"] = 0.1   # 순서(사용자 2026-12-11): ① 리벳이 35프레임 h14 에 먼저 결합 → ② 팔 그룹 14개가 한 덩어리로 리벳 위에 → ③ 서보혼이 서보 p1 에
 _sp19 = SV1.peg("p1"); _hw19 = LOW16.hole("h1"); _gp19 = RV19[0].peg("p2"); _d19 = np.array(_gp19["dir"], float)   # 세 겹 맨 아래 15프레임 끝 구멍 1 이 왼쪽 리벳 윗돌기 p2 를 받는다
 _hp19 = R19 @ np.array(_hw19["pos"], float)
 _tp19 = np.array(_gp19["pos"], float) - _d19 * ((_hw19["len"] - _gp19["len"]) / 2)   # 리벳 윗돌기 끝이 구멍 바깥 면과 나란히(15번과 같은 높이)
-s19.move_made(G19, R19, pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in (_tp19 - _hp19)), dir=[0, 1, 0], group="mm19asm", recv=(LOW16, RED18, HORN18))
+# Y자(사용자 2026-12-11 "8mm를 −x 로 끌어당기면 Y자"): 서보혼 hex 는 서보 출력축 p1(x −7)에, 혼 h1(T)은 hex 에서 40 → T 는 x 33(리벳 줄 x 41 보다 8 안쪽). 세 겹과 새 17프레임은 서로 이어지지 않은 두 프레임이라 T축을 중심으로 각각 돌아 끝 구멍이 리벳(x 41)에 닿는다(양 끝이 +x 쪽으로 벌어진 Y). 각도 = asin(8/60) — 끝 구멍~T 거리 60(10mm 구멍 6칸)에서 계산
+_pull19 = np.array([-8.0, 0.0, 0.0]); _a19 = float(np.arcsin(8.0 / 60.0))
+def _ry19(a): return np.array([[np.cos(a), 0.0, np.sin(a)], [0.0, 1.0, 0.0], [-np.sin(a), 0.0, np.cos(a)]])
+_sh19 = (_tp19 - _hp19) + _pull19; _T19 = np.array(T18.p, float); _T19 = R19 @ _T19 + _sh19   # 당겨진 뒤 T축 자리(세계)
+for _grp19, _ang19 in ((Group("16~17번 세 겹(창고 2)", [LOW16, RV16[0], RV16[1], UP16, RV17[0], RV17[1], UP17, BT17, NT17]), -_a19),
+                       (Group("18번 새 17프레임", [RED18]), _a19),
+                       (Group("18번 T축·서보혼·부시", [T18, HORN18, BU18[0], BU18[1]]), 0.0)):
+    _Ry = _ry19(_ang19)
+    s19.move_made(_grp19, _Ry @ R19, pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in (_Ry @ (_sh19 - _T19) + _T19)), dir=[0, 1, 0], group="mm19asm", recv=(LOW16, RED18, HORN18))
 _hosts19 = [q for q in A.parts if all(q is not _pt for _pt in G19.parts)]
 for _pt in G19.parts:   # 옮긴 뒤 자리에서 안내점을 계산한다(marks="auto" 와 같은 계산 — 서보혼은 구멍 len 이 부품 DB 에 비어 있어(수정 중) auto 가 못 해 따로 건너뛴다)
     try: _m = join_marks(_pt, _hosts19)
@@ -327,14 +335,16 @@ for _pt in (UP16,): s19.kw["moveMade"]["%d:%d" % (_pt.step.index, _pt.step.parts
 _tmp19 = Part("8볼트", np.eye(3), (0, 0, 0), s19); _bp19 = _tmp19.peg("p1")
 _hh19 = HORN18.hole("h1"); _top19 = float(_hh19["pos"][1]) + float(_hh19["len"]) / 2   # 서보혼 윗면 높이(팔이 서보 축에 끼워진 뒤의 혼) — 볼트는 그 바로 위에서 조립 전으로 떠 있다(G1c 조립 전 띄움 20mm)
 _hexw19 = HORN18.hole("hex")["pos"]   # 서보혼이 놓인 자세의 hex 구멍 중심(세계) — 볼트는 그 위(사용자 2026-12-11: 서보 p1 이 아니라 서보혼 hex 위)
-_tip19 = np.array([float(_hexw19[0]), _top19 + 20.0 + float(_bp19["len"]), float(_hexw19[2])])   # 볼트 머리 아래 끝 높이 = 돌기 끝 + 돌기 길이, 서보 출력축 선(x −7 z 0) 위
-BT19 = s19.place("8볼트", np.eye(3), tuple(float(v) for v in (_tip19 - (np.array(_bp19["pos"], float) - np.array(_bp19["dir"], float) * (_bp19["len"] / 2)))), dir=[0, 1, 0], joinOrder=3)   # 도구한계: 서보 출력축에 나사 구멍 연결점 없음(사용자 지시로 먼저 놓음) — 서보혼 hex 가 p1 에 끼워진 뒤(joinOrder 3) 축 중심선 위에 떠 있다
-BT19.extra["loose"] = True; BT19.extra["noMarkCheck"] = True
+_tip19 = np.array([float(_hexw19[0]), _top19, float(_hexw19[2])])   # 최종 자리: 끝까지 박힘 — 볼트 머리 아래(돌기 뿌리)가 서보혼 윗면(구멍 윗면 _top19)에 딱 닿고 돌기(나사)는 전부 hex 구멍·서보 축 쪽으로 들어간 상태(감독 2026-12-11) — 결합 전에는 hover 로 위에 떠 있다가 마지막(joinOrder 3)에 내려와 끼운다. 서보 출력축 선(x −7 z 0) 위
+BT19 = s19.attach("8볼트", np.eye(3), {"p1": (SV1, "s1")}, dir=[0, 1, 0], joinOrder=3)   # 서보 출력축 윗끝 나사 구멍 s1(DB 2026-12-11 추가)에 끝까지 — 결합 전 띄움은 아래 hover(서보혼 hover + 돌기 길이 + 기본 띄움)
+_hd19 = float(BT19.p[1]) + float(BT19.conn["size"][1]) / 2; BT19.p = BT19.p + np.array([0.0, _top19 - _hd19, 0.0])   # 끝까지 박힘(사용자 2026-12-11): 구멍 s1(출력축 윗끝)에 attach 로 끼운 뒤, 머리 윗면이 서보혼 윗면(_top19)과 나란히(머리는 홀라인에 묻힘 — 규칙 9) 되는 자리까지 서보혼 두께만큼 밀어 올린다
 BT19.extra["pegDepth"] = BT19.conn["pegs"][0]["len"]
 A.steps[18].cam = (-2.22, 0.66, False, None, None, None); A.steps[18].camSrc = "fit"   # axes_fit 19_U(15×5 75점 0.62px, roll -0.9°)
 
 # (12~45번 옛 블록은 steercar_2to45_보관.txt 로 옮김 — 번호 작업 순서대로 다시 만든다)
 import moves as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import hovercheck as _hc19
+BT19.extra["hover"] = float(s19.kw["moveMade"]["%d:%d" % (HORN18.step.index, HORN18.step.parts.index(HORN18))]["hover"]) + float(BT19.conn["pegs"][0]["len"]) + _hc19.HOVER   # 19번 8볼트(감독·사용자 2026-12-11): 결합 전에는 서보혼과 떨어져 서보 축 위 허공에 — 서보혼이 뜬 높이(그룹 hover) + 볼트 돌기 길이(최종은 돌기가 구멍에 들어가 있으므로) + 기본 띄움(HOVER) → 나사 끝이 뜬 서보혼 윗면보다 HOVER 위. 그룹이 먼저 내려온 뒤(joinOrder 3) 볼트가 내려와 끼운다
 import hovercheck as _hc18   # 18번: 부품이 끼워지는 순서(T축 → 새 17프레임 → 서보혼 → 세 겹 → 부시)대로 한 줄에 쌓아 띄운다 — 각 부품 띄운 자리의 바깥 면 + 최소 간격 위에 다음 부품이 뜬다(손 숫자 없이 계산)
 _top_h18 = mv._box(HORN18)[1][1] + float(HORN18.extra["hover"])   # 서보혼이 뜬 자리의 윗면
 _arm_h18 = _top_h18 + _hc18.MIN_GAP - min(mv._box(_q)[0][1] for _q in G18.parts)   # 세 겹 가장 낮은 면이 그 위(최소 간격)에 오게
