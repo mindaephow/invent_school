@@ -1,1 +1,1 @@
-{"global": {"X": [-36.0, 41.6], "Y": [-4.7, -54.8], "Z": [-51.5, -19.2]}, "fit": {"from": "13_U.json", "err_px": 0.48, "points": 6, "theta": 2.18, "phi": 0.83, "origin_world": [61.0, 25.0, 0.0]}, "no_rotate": true}
+{"global": {"X": [-41.2, 55.0], "Y": [1.1, -55.0], "Z": [-55.0, -14.8]}, "fit": {"from": "13_U.json", "err_px": 1.84, "points": 15, "theta": 1.98, "phi": 0.93, "cols": "-X", "rows": "-Z", "fov": 20, "cx": 500.0, "cy": 396.0, "roll": -2.2, "mirror_other": {"theta": -1.16, "phi": 0.93, "err_px": 2.91}}, "rotate_to": "X"}
