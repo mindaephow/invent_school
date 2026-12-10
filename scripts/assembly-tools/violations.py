@@ -706,6 +706,9 @@ def collect(name):
         import hidecheck, json as _j
         for k, m, pis in hidecheck.stray_loc(_j.load(open(asmpath.resolve(name + "_asm.json"), encoding="utf-8"))["steps"]):
             add(k, "store", ["%d:%d" % (m, pi) for pi in pis], "%d번의 부품 %d개가 다른 창고에 있는데 보임(hideMade 에 없음)" % (m, len(pis)))
+        _st0 = _j.load(open(asmpath.resolve(name + "_asm.json"), encoding="utf-8"))["steps"]   # 안 만든 번호(_worked_upto 뒤)는 끝 번호까지 hideMade·showMade 가 채워져야 한다(2026-12-11) — 부품이 없으니 키는 만든 앞 번호 부품만
+        for k, js in hidecheck.plan_missing(_st0, hidecheck.worked_upto(name, len(_st0))):
+            add(k, "store", ["%d:%d" % (j, pi) for j in js if j <= len(_st0) for pi in range(len(_st0[j - 1].get("parts") or []))], "안 만든 번호: 앞 창고 %d개 번호가 hideMade·showMade 에 없음(%s…)" % (len(js), ",".join(str(x) for x in js[:5])))
         for k, pis, msg in hidecheck.twin_built(_j.load(open(asmpath.resolve(name + "_asm.json"), encoding="utf-8"))["steps"]):   # "2개 만들기" 둘째 벌을 복사하지 않고 나란히 새로 만든 번호(A3, 2026-11-15 꼬마기사 9~12번 — 사용자가 직접 잡은 것을 상시 감시로)
             add(k, "store", ["%d:%d" % (k, pi) for pi in pis], msg)
     except Exception as e_:

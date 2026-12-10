@@ -83,20 +83,27 @@
 "noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"15프레임": 2
+},
+"noPart": false
 },
 "13": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1
+},
+"noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"215프레임": 1
+},
+"noPart": false
 },
 "16": {
 "parts": {},
