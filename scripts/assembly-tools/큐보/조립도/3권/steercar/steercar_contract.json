@@ -93,24 +93,42 @@
 "noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2
+},
+"noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"15프레임": 2,
+"리벳": 2
+},
+"noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"17프레임": 1,
+"12볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"T축": 1,
+"서보혼": 1,
+"17프레임": 1,
+"부시": 2
+},
+"noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"8볼트": 1
+},
+"noPart": false
 },
 "20": {
 "parts": {},

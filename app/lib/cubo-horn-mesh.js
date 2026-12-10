@@ -2,12 +2,14 @@
 // 구멍 종류:
 //  - through : 프레임 구멍 그대로(입구 반지름 3.5 깊이 1 → 가장 좁은 곳 2.75)
 //  - pilot   : 위만 열린 얕은 홈(입구 반지름 3.5)에 나사 구멍(반지름 1.1)만 뚫림, 바닥 두께 1 로 막힘(교재 3쪽 서보혼 3·4번째 구멍)
+//  - post    : pilot 구멍(위 홈 + 나사 구멍 반지름 1.1)을 그대로 두고, 아래 면(육각의 반대쪽)에서 -y 로 속 빈 원통 돌기(길이 5, 규격 돌기 단면: 밑동 3.4·몸통 2.9·끝 2.4)가 솟는다. 나사 구멍은 돌기 끝까지 뚫려 있다(사용자 2026-12-11 "3·4번에 돌기, 원래 있던 홀은 막지 않는다").
 //  - hex     : 육각큰기어의 육각 구멍(등록된 육각큰기어 3D 를 직접 쟀다: 꼭짓점 반지름 2.5 정육각형)을 위 면에 깊이 4 로 내고,
 //              바닥(두께 1)에는 나사 구멍(반지름 1.1)만 뚫는다. 아래 면은 막힘.
 // 좌표: x·z 가운데가 0, 높이 y 는 바닥 0~5(프레임과 같은 방향).
-import { CUBO_FRAME_STD as S } from './cubo-part-maker.js'
+import { CUBO_FRAME_STD as S, CUBO_BLOCK_STD } from './cubo-part-maker.js'
 import { makeKit, trianglesToStl } from './cubo-mesh-kit.js'
 import { ringFace, circlePts } from './cubo-face-mesh.js'
+import { conformTJunctions } from './cubo-mesh-repair.js'
 
 export { trianglesToStl }
 
@@ -43,6 +45,25 @@ function addHole(kit, cx, cz, type) {
     return
   }
   kit.annulus(cx, cz, S.rimInnerR, RO, Y5, 1)
+  if (type === 'post') { // pilot 과 같은 위 구조 + 아래 면의 속 빈 원통 돌기
+    const g = CUBO_BLOCK_STD.peg, L = g.len
+    kit.cyl(cx, cz, S.rimInnerR, Y1, Y5, -1)
+    kit.annulus(cx, cz, screwR, S.rimInnerR, Y1, 1)
+    kit.cyl(cx, cz, screwR, -L, Y1, -1) // 나사 구멍: 돌기 끝까지 관통
+    kit.annulus(cx, cz, g.collarR, RO, Y0, -1)
+    const st = [[0, g.collarR], [-g.collarLen, g.collarR], [-g.collarLen, g.shaftR], [-g.shaftEnd, g.shaftR]]
+    for (let k = 1; k <= 3; k++) { const f = k / 3; st.push([-(g.shaftEnd + f * (L - g.shaftEnd)), g.shaftR - (g.shaftR - g.tipR) * (1 - Math.sqrt(1 - f * f))]) }
+    for (let i = 0; i + 1 < st.length; i++) { // 바깥 벽(원뿔 조각 포함): 단면 (r,y) 선분의 바깥쪽 법선
+      const [y0, r0] = st[i], [y1, r1] = st[i + 1], nr = -(y1 - y0), ny = r1 - r0
+      for (let q = 0; q < seg; q++) {
+        const a0 = (2 * Math.PI * q) / seg, a1 = (2 * Math.PI * (q + 1)) / seg, am = (a0 + a1) / 2, c = (a, r) => [cx + r * Math.cos(a), cz + r * Math.sin(a)]
+        const p00 = c(a0, r0), p10 = c(a1, r0), p11 = c(a1, r1), p01 = c(a0, r1)
+        quad(P(p00[0], y0, p00[1]), P(p10[0], y0, p10[1]), P(p11[0], y1, p11[1]), P(p01[0], y1, p01[1]), nr * Math.cos(am), ny, nr * Math.sin(am))
+      }
+    }
+    kit.annulus(cx, cz, screwR, g.tipR, -L, -1)
+    return
+  }
   if (type === 'pilot') { // 위에서 바닥(두께 1)까지 파인 홈 + 나사 구멍
     kit.cyl(cx, cz, S.rimInnerR, Y1, Y5, -1)
     kit.annulus(cx, cz, screwR, S.rimInnerR, Y1, 1)
@@ -75,14 +96,25 @@ function buildPlate(kit, O, I, holes) {
   for (const h of holes) addHole(kit, h.cx, h.cz, h.type)
 }
 
-// 서보혼(막대형): 15프레임과 같은 크기(50×10), 구멍 5개. 한쪽 끝부터 보통 구멍 2개 · 작은 구멍 2개 · 육각 구멍 1개(교재 3권 3쪽).
+// 돌기 끝의 일직선 점 3개가 만드는 넓이 0 삼각형을 버리고, 그 점이 놓인 이웃 변을 쪼개 모서리를 맞춘다(돌기가 없는 부품은 그대로).
+function mend(tris) {
+  const keep = []
+  for (let i = 0; i < tris.length; i += 9) {
+    const [ax, ay, az, bx, by, bz, cx, cy, cz] = tris.subarray(i, i + 9)
+    const ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az
+    if (Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) > 1e-6) keep.push(...tris.subarray(i, i + 9))
+  }
+  return conformTJunctions(Float32Array.from(keep))
+}
+
+// 서보혼(막대형): 15프레임과 같은 크기(50×10), 구멍 5개. 끝부터 1·2번 보통 구멍 · 3·4번 돌기(아래 면, 육각 반대쪽) · 5번 육각 구멍(교재 3권 3쪽·steercar 18쪽).
 export function servoHornTriangles(seg = 20) {
   const kit = makeKit(seg)
   const hx = (5 * S.pitch) / 2, hz = S.width / 2
   const rect = (a, b) => [[-a, -b], [a, -b], [a, b], [-a, b]]
-  const types = ['through', 'through', 'pilot', 'pilot', 'hex']
+  const types = ['through', 'through', 'post', 'post', 'hex'] // -x 쪽부터: 1·2번 보통 구멍(1번 = T축이 지나는 끝) · 3·4번 돌기 · 5번 육각(옛 배치에서 3·4번 작은 구멍만 돌기로)
   buildPlate(kit, rect(hx, hz), rect(hx - E, hz - E), types.map((type, i) => ({ cx: -hx + S.margin + i * S.pitch, cz: 0, type })))
-  return kit.result()
+  return mend(kit.result())
 }
 
 // 둥근서보혼: 지름 30 원판(구멍 중심에서 가장자리까지 5), 가운데 육각 구멍 + 둘레 보통 구멍 4개(가운데에서 10mm, 육각큰기어와 같은 배치).

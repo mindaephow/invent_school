@@ -128,6 +128,42 @@ def occupied_holes(A, k, lat=1.5, ov=0.5):
                 out.append((mine, "%s %s 구멍에 %s 돌기가 이미 들어 있는데 또 결합함(막힌 구멍)" % (h.n, hc["id"], " + ".join("%s.%s" % (q.n, pid) for q, pid in ins))))
     return out
 
+def blind_through(A, k, lat=1.5, ov=0.5, tol=0.5):
+    """k번 화면(최종 자세)에서 축(T축·…축)의 몸통이 막힌(through=false) 구멍의 바닥을 뚫고 지나가는 곳(사용자 지시 2026-12-11: steercar 18번 T축이 서보혼의 막힌 육각 구멍 hex(깊이 4)를 지나 반대편까지 놓였는데 경고가 없었다 — 막힌홀 칩은 돌기끼리만 봤다).
+    축 돌기 구간(pos ± len/2)이 구멍 축(옆 거리 ≤lat)의 구멍 구간(±hl/2)과 ov mm 넘게 겹치고, 구멍 바닥(구멍 방향 +hl/2)을 tol mm 넘게 지나가면 위반. through 가 없으면 관통으로 본다(partlib 기본).
+    그 번호에 새로 놓였거나 옮긴 부품이 걸린 것만. [(k번 부품 순서들, 설명)] — occupied_holes 와 같은 모양이라 같은 칩(막힌홀)으로 올린다."""
+    import stepchecks
+    out = []
+    cur = {id(p): i for i, p in enumerate(A.steps[k - 1].parts)}
+    allp = [q for j in range(1, k + 1) for q in A.steps[j - 1].parts if q.conn and not _hidden_at(q, k)]
+    pose = {id(q): stepchecks.pose_at(A, q, k) for q in allp}
+    def wr(q, c):
+        p, R = pose[id(q)]; return p + R @ np.array(c["pos"], float), R @ np.array(c["dir"], float)
+    seen = set()
+    for q in allp:
+        if not q.n.endswith("축"): continue   # 구멍을 지나가는 막대: T축·축(볼트·모터 돌기는 이름 규칙이 불확실해 뺀다)
+        for c in q.conn.get("pegs", []):
+            ln = float(c.get("len") or 0)
+            if ln <= 0: continue
+            pos, d = wr(q, c); d = d / (np.linalg.norm(d) or 1.0)
+            for h in allp:
+                if h is q: continue
+                for hc in h.conn.get("holes", []):
+                    if hc.get("through", True): continue
+                    hp, hd = wr(h, hc); hd = hd / (np.linalg.norm(hd) or 1.0); hl = float(hc.get("len") or 0) or 5.0
+                    if abs(abs(float(np.dot(d, hd))) - 1) > 0.02: continue
+                    w = pos - hp; t0 = float(np.dot(w, hd))
+                    if float(np.linalg.norm(w - t0 * hd)) > lat: continue
+                    _hf = float(np.dot(d, hd)) * ln / 2; a, b = sorted((t0 - _hf, t0 + _hf))   # 구멍 pos·돌기 pos 모두 깊이·길이의 가운데
+                    if min(b, hl / 2) - max(a, -hl / 2) > ov and b > hl / 2 + tol:
+                        key = (id(q), c["id"], id(h), hc["id"])
+                        if key in seen: continue
+                        seen.add(key)
+                        if id(q) not in cur and id(h) not in cur: continue
+                        mine = sorted(cur[id(x)] for x in (q, h) if id(x) in cur)
+                        out.append((mine, "%s %s 가 %s %s 막힌 구멍(깊이 %.0f)의 바닥을 %.1fmm 뚫고 지나감 — 막힌 구멍은 깊이까지만 들어간다" % (q.n, c["id"], h.n, hc["id"], hl, b - hl / 2)))
+    return out
+
 def _drawn_pose(A, q, k):
     """뷰어가 k번에 실제로 그리는 자세 — guidecheck 와 같은 규칙: 그 번호만의 자세(poseAt)가 있으면 그것, 옆자리(side) 묶음이면 옆자리 자세, 아니면 최종 자세."""
     import stepchecks
@@ -146,6 +182,97 @@ def screen_pose(A, q, k):
     lf = float(((A.meta.get("lift") or {}).get(str(k))) or 0)
     if lf: p = p + np.array([0.0, lf, 0.0])
     return p, R
+
+_HOVER, _HOVER_RECV = 22.0, 20.0   # 뷰어 기본 띄움(hovercheck.py 와 같은 값)
+
+def _body_obb(q, dims):
+    """몸통 상자(중심 오프셋, 반치수) — dims 에는 돌기 길이가 들어 있어 돌기가 나온 쪽을 돌기 밑동 면까지 줄인다(joincheck.overlaps 와 같은 생각). 줄인 두께가 1mm 미만이면(T축처럼 부품 전체가 돌기) 줄이지 않는다."""
+    d = np.array(dims[q.n], float) / 2; lo, hi = -d.copy(), d.copy()
+    for c in q.conn.get("pegs", []):
+        dl = np.array(c["dir"], float); ax = int(np.argmax(np.abs(dl)))
+        if abs(dl[ax]) < 0.9: continue
+        base = c["pos"][ax] - dl[ax] * (c.get("len") or 5) / 2
+        if dl[ax] > 0: hi[ax] = min(hi[ax], base)
+        else: lo[ax] = max(lo[ax], base)
+    if np.any(hi - lo < 1.0): return np.zeros(3), d
+    return (lo + hi) / 2, (hi - lo) / 2
+
+def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
+    """k번에 새로 놓이는 부품이 결합 전(제자리 + dir×hover) → 제자리로 곧게 내려오는 길에서 이미 있는 다른 부품의 몸통을 지나가는지(사용자 지시 2026-12-11 "물리법칙을 기반으로 통과 못하는 거 막아" — steercar 18번: 서보혼이 17프레임보다 먼저 끼워지고 T축 밑동(머리) 쪽으로 꿰어졌는데 hovercheck·겹침 검사는 제자리 자세·hover 수치만 봐 0건이었다).
+    길 위의 장애물 = 앞 번호 부품(제자리) + 같은 번호에서 joinOrder 가 더 작은 부품(제자리) + joinOrder 가 더 큰 부품(아직 자기 띄운 자리). 같은 joinOrder 끼리는 같이 내려오므로 보지 않는다.
+    지나가도 되는 것은 구멍·돌기로 끼는 것뿐: 같은 축에서 내 돌기가 상대 구멍으로 들어가면(돌기가 앞장서야 함 = 이동 방향 t·돌기 방향 d > 0, 막힌 구멍은 바닥 쪽으로) 통과, 내 구멍에 상대 돌기를 꿰는 것은 돌기 끝 쪽에서 와야 한다(t·d < 0) — 밑동(T축 머리 등) 쪽에서 꿰면 막힌다. 양 끝을 쓰는 '축'은 방향을 안 따진다.
+    seated·noGuide·side·settleDir·poseAt(그 번호) 부품은 길이 없어 뺀다. [(화면 부품 키들, 설명)]"""
+    import stepchecks, cubo_joint_check as cj
+    dims = stepchecks._dims(); out = []
+    cur = A.steps[k - 1].parts
+    def mover(q):
+        e = q.extra or {}
+        if not e.get("dir") or e.get("seated") or e.get("noGuide") or e.get("side") or e.get("settleDir") is not None or e.get("move") or str(k) in (e.get("poseAt") or {}): return None
+        u = np.array(e["dir"], float); n = np.linalg.norm(u)
+        if n < 1e-6: return None
+        return u / n, float(e.get("hover") or (_HOVER_RECV if e.get("recv") else _HOVER)), int(e.get("joinOrder") or 1)
+    mm_k = A.steps[k - 1].kw.get("moveMade") or {}
+    def _mm_mover(o):
+        e = mm_k.get("%d:%d" % (o.step.index, o.step.parts.index(o)))
+        if not e or not e.get("dir") or not e.get("hover"): return None
+        u = np.array(e["dir"], float); n = np.linalg.norm(u)
+        if n < 1e-6: return None
+        return u / n, float(e["hover"]), e.get("order") or e.get("joinOrder") or 1   # moveMade 묶음의 재생 순서는 항상 1 (design-assembly.js playOrders)
+    mv = {id(q): mover(q) for q in cur if q.n in dims}
+    allp = [q for j in range(1, k + 1) for q in A.steps[j - 1].parts if q.conn and q.n in dims and not _hidden_at(q, k) and not (q.extra or {}).get("copyOf")]
+    fin = {id(q): tuple(np.array(v, float) for v in _drawn_pose(A, q, k)) for q in allp}
+    body = {id(q): _body_obb(q, dims) for q in allp}
+    def wconn(q, kind):
+        p, R = fin[id(q)]
+        return [(p + R @ np.array(c["pos"], float), R @ np.array(c["dir"], float), c) for c in q.conn.get(kind, [])]
+    def key(q): return "%d:%d" % (q.step.index, q.step.parts.index(q))
+    seen = set()
+    for m in cur:
+        s = mv.get(id(m))
+        if not s or id(m) not in fin: continue
+        u, hv, od = s; t = -u                       # 이동 방향(결합 전 → 제자리)
+        pm, Rm = fin[id(m)]; off, half = body[id(m)]; cm0 = pm + Rm @ off
+        # 이동 길 전체를 덮는 AABB(빠른 걸러내기)
+        ext = np.abs(Rm) @ half; lo_m = np.minimum(cm0, cm0 + u * hv) - ext - 1; hi_m = np.maximum(cm0, cm0 + u * hv) + ext + 1
+        for o in allp:
+            if o is m: continue
+            so = mv.get(id(o)) if o.step.index == k else _mm_mover(o)   # 앞 번호 부품도 이 번호 moveMade 로 떠 있으면(dir·hover) 자기 순서가 올 때까지 띄운 자리에 있는 장애물이다
+            if so and so[2] == od: continue
+            po, Ro = fin[id(o)]; oo, ho = body[id(o)]; co = po + Ro @ oo
+            if so and so[2] > od: co = co + so[0] * so[1]   # 아직 띄운 자리에 떠 있다
+            ext_o = np.abs(Ro) @ ho
+            if np.any(co + ext_o < lo_m) or np.any(co - ext_o > hi_m): continue
+            # 구멍·돌기로 끼는 짝이면 통과(방향 조건 포함)
+            ok = wrong = None
+            for (X, Y, mine_peg) in ((m, o, True), (o, m, False)):
+                for pp, d, c in wconn(X, "pegs"):
+                    d = d / (np.linalg.norm(d) or 1.0)
+                    for hp, hd, hc in wconn(Y, "holes"):
+                        hd = hd / (np.linalg.norm(hd) or 1.0)
+                        if abs(abs(float(d @ hd)) - 1) > 0.02: continue
+                        w = pp - hp
+                        if float(np.linalg.norm(w - float(w @ hd) * hd)) > lat: continue
+                        both = X.n == "축"   # 양 끝을 쓰는 통과 축
+                        if mine_peg: good = (float(t @ d) > 0 or both) and (hc.get("through", True) or float(d @ hd) > 0)   # 내 돌기가 앞장서서 구멍으로
+                        else: good = float(t @ d) < 0 or both                                                               # 내 구멍이 상대 돌기 끝 쪽에서 와서 꿰임
+                        if good: ok = True
+                        else: wrong = (X, Y, mine_peg)
+            if ok: continue
+            # 길 위 충돌: 몸통 상자를 margin 줄여 step 간격으로 훑는다(제자리 근처 1mm 는 맞댐이라 뺀다)
+            hm = np.maximum(half - margin, 0.1); hh = np.maximum(ho - margin, 0.1); hit = None
+            for sd in np.arange(hv, 1.0, -step):
+                if cj._pen(cm0 + u * sd, Rm, hm, co, Ro, hh) > 0: hit = sd; break
+            if hit is None: continue
+            kk = (id(m), id(o))
+            if kk in seen: continue
+            seen.add(kk)
+            if wrong:
+                X, Y, mine_peg = wrong
+                msg = "%s 가 %s 와 밑동(머리) 쪽에서 끼워져 막힘 — 구멍은 돌기·축의 끝 쪽에서만 꿰어진다(끝 쪽에서 오게 순서·dir 을 바꾼다)" % (m.n, o.n) if not mine_peg else "%s 의 돌기가 %s 구멍으로 들어가는 방향이 거꾸로라 막힘 — 돌기 끝이 앞장서야 한다" % (m.n, o.n)
+            else:
+                msg = "%s 가 결합 전(%.0fmm 위)에서 제자리로 내려오는 길에 %s 의 몸통이 있어 지나갈 수 없음(joinOrder %d) — 부품이 다른 부품 몸통을 통과함, 끼우는 순서·방향을 바꾼다" % (m.n, hv, o.n, od)
+            out.append(([key(m), key(o)], msg))
+    return out
 
 def float_no_target(A):
     """화면은 방향(dir)이 있는 새 부품을 안내점(marks)·hover 가 없어도 기본 띄움(22mm)만큼 띄워 그린다. 안내점이 없으면 어디에 끼우려고 뜬 것인지 알 수 없어, 가만히 있어야 할 부품이 혼자 떠 있게 된다(포뮬러원 3번 블록 2 가 22mm 떠 블록 1 과 높이가 달라 결합이 대각선으로 보인 사고, 2026-11-17)."""
@@ -604,7 +731,7 @@ def collect(name):
         import cubo_joint_check as cj
         for k in (range(1, len(A.steps) + 1) if getattr(A, 'brand', '큐보') == '큐보' else ()):   # 큐보 결합규칙(피치 10 등)은 큐보 조립도에만
             for msg in cj.check(A, k):
-                t = "orient" if msg.startswith("규칙10") else "gap" if re.search(r"틈|피치", msg) else "overlap" if "겹침" in msg else "bond"   # 겹침 = 부품이 물리적으로 교집합일 때만(사용자 지시 2026-11-14) — 규칙1·4·5~7·16 은 결합 규칙 위반(bond)
+                t = "hexuse" if msg.startswith("규칙17") else "orient" if msg.startswith("규칙10") else "gap" if re.search(r"틈|피치", msg) else "overlap" if "겹침" in msg else "bond"   # 겹침 = 부품이 물리적으로 교집합일 때만(사용자 지시 2026-11-14) — 규칙1·4·5~7·16 은 결합 규칙 위반(bond)
                 add(k, t, cj.LAST.get(msg, []), msg)
     except Exception as e_:
         print("violations: 겹침·틈·방향 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
@@ -740,9 +867,14 @@ def collect(name):
         print("violations: 가짜 안내점 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 막힌 구멍(사용자 지시 2026-11-09): 이미 돌기·리벳이 들어 있는 프레임 구멍에 또 결합하는 번호를 ⛔ 로 올린다
         for k in range(1, len(A.steps) + 1):
-            for mine, msg in occupied_holes(A, k): add(k, "occupied", ["%d:%d" % (k, i) for i in mine], msg)
+            for mine, msg in occupied_holes(A, k) + blind_through(A, k): add(k, "occupied", ["%d:%d" % (k, i) for i in mine], msg)   # 막힌홀 칩: 돌기 겹침 + 축이 막힌 구멍 바닥을 뚫음(2026-12-11)
     except Exception as e_:
         print("violations: 막힌 구멍 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    try:   # 통과 못 함(사용자 지시 2026-12-11 "물리법칙을 기반으로 통과 못하는 거 막아"): 결합 전 → 제자리로 내려오는 길에서 다른 부품 몸통을 지나가거나 축·돌기 밑동 쪽에서 꿰는 번호를 ⤫ 로 올린다
+        for k in range(1, len(A.steps) + 1):
+            for keys, msg in sweep_bad(A, k): add(k, "sweep", keys, msg)
+    except Exception as e_:
+        print("violations: 이동 길 통과 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 결합 전(사용자 지시 2026-12-06): 새 부품이 끼워진 채 시작하면 ⇣ 로 올린다
         for k, keys, msg in prejoin_bad(A): add(k, "prejoin", keys, msg, soft=True)
     except Exception as e_:

@@ -1,0 +1,23 @@
+# ── 19 ── 교재 25쪽 19 (읽은 것 2026-12-11) 18번 조립(창고 2: 세 겹 15+15+17프레임 + 서보혼 + 새 17프레임 + T축·부시 2)이 몸(창고 1)으로 내려와 합친다 — 책 시점은 서보 라벨 쪽(−X)에서 본 것: 일직선(세 겹이 왼쪽=−Z, 새 17프레임이 오른쪽=+Z)이 양옆 DC모터 위 35프레임 가운데 줄 끝칸(칸 5, h14)의 새 리벳 2(결합 전)로, 서보혼은 일직선과 직각으로 서보 쪽(−X)으로 뻗어 육각 구멍이 서보 황동 축 위, 8볼트가 위에서 그 구멍으로
+#   책 19번: 초록 링 2(팔 양 끝 구멍)·노랑 링 2(서보혼 구멍·서보 축), 리벳 (2). 카메라는 19_U(515프레임 15×5 holesearch 75점 0.62px)로 풀고 투영해 보니 새 리벳 자리가 책과 3px 안(칸 5 = x 41).
+#   ⚠ 서보혼 육각(T축에서 40mm)이 서보 축(x −7)보다 8mm 안쪽(x 1)이다 — 책도 팔 끝이 칸 5(x 41)인데 육각이 축 바로 위로 그려져 책 자체의 어긋남. 리벳 구멍을 우선했다.
+s19 = SKEL[18]; s19.kw.pop("noPart", None)
+s19.note = "[교재 19] 18번에서 만든 팔(세 겹 프레임·서보혼·새 프레임)을 몸 위에 올려요. 양옆 DC모터 위 35프레임 끝칸에 리벳 2개를 끼우고, 팔 양 끝 구멍(초록 원)을 그 리벳 위로 내려요. 서보혼의 구멍은 서보모터 황동 축 위에 오고, 8볼트를 위에서 넣어 조여요.\n▣ 사용 부품: 8볼트 1, 리벳 2"
+RV19 = [s19.attach("리벳", np.eye(3), {"p1": (F35R2, "h14")}, rivet=True, dir=[0, 1, 0]),
+        s19.attach("리벳", np.eye(3), {"p1": (F35L2, "h14")}, rivet=True, dir=[0, 1, 0])]   # 왼(−Z)·오른(+Z) 모터 위 35프레임 가운데 줄 끝칸 구멍 위(리벳 아래 끝 p1, 결합 전)
+R19 = np.array([[0.0, 0.0, -1.0], [0.0, 1.0, 0.0], [1.0, 0.0, 0.0]])   # 18번 조립을 몸 위로: 일직선(+X, 새 17프레임 쪽)→+Z, 서보혼(+Z)→−X(서보 쪽), 위·아래는 그대로
+G19 = A.group("16~18번 조립(창고 2)", [LOW16, RV16[0], RV16[1], UP16, RV17[0], RV17[1], UP17, BT17, NT17, T18, HORN18, RED18, BU18[0], BU18[1]])
+_hw19 = LOW16.hole("h1"); _gp19 = RV19[0].peg("p2"); _d19 = np.array(_gp19["dir"], float)   # 세 겹 맨 아래 15프레임 끝 구멍 1 이 왼쪽 리벳 윗돌기 p2 를 받는다
+_hp19 = R19 @ np.array(_hw19["pos"], float)
+_tp19 = np.array(_gp19["pos"], float) - _d19 * ((_hw19["len"] - _gp19["len"]) / 2)   # 리벳 윗돌기 끝이 구멍 바깥 면과 나란히(15번과 같은 높이)
+s19.move_made(G19, R19, pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in (_tp19 - _hp19)), dir=[0, 1, 0], group="mm19asm", recv=(LOW16, RED18, HORN18))
+_hosts19 = [q for q in A.parts if all(q is not _pt for _pt in G19.parts)]
+for _pt in G19.parts:   # 옮긴 뒤 자리에서 안내점을 계산한다(marks="auto" 와 같은 계산 — 서보혼은 구멍 len 이 부품 DB 에 비어 있어(수정 중) auto 가 못 해 따로 건너뛴다)
+    try: _m = join_marks(_pt, _hosts19)
+    except TypeError: _m = []
+    if _m: s19.kw["moveMade"]["%d:%d" % (_pt.step.index, _pt.step.parts.index(_pt))]["marks"] = _m
+for _pt in (UP16,): s19.kw["moveMade"]["%d:%d" % (_pt.step.index, _pt.step.parts.index(_pt))].pop("marks", None)   # 초록 링은 맨 아래 15프레임(리벳을 받는 구멍) 하나만 — 위 겹은 같은 자리
+BT19 = s19.attach("8볼트", np.eye(3), {"p1": (HORN18, "hex")}, dir=[0, 1, 0], joinOrder=3, hostPose=True)   # 서보혼 육각 구멍(T축 반대쪽 끝) 위에서 아래로
+BT19.extra["pegDepth"] = BT19.conn["pegs"][0]["len"]
+A.steps[18].cam = (-2.22, 0.66, False, None, None, None); A.steps[18].camSrc = "fit"   # axes_fit 19_U(15×5 75점 0.62px, roll -0.9°)
+

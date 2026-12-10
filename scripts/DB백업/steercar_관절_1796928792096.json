@@ -1,0 +1,192 @@
+{
+ "ivs_assembly_joints": [
+  {
+   "id": "a274daac-4eb6-4c15-a710-a6c7a8dee0a5",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "front_axle_r",
+   "name": "앞 오른쪽 바퀴 축",
+   "step": 33,
+   "group_id": "fwheelR",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": false,
+   "part_a": "축 1번",
+   "part_b": "중간바퀴 1번",
+   "pivot_x": 0,
+   "pivot_y": 0,
+   "pivot_z": 0,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 앞 오른쪽(+Z) 바퀴 축 — 3단블록 큰 구멍 속에서 바퀴와 함께 돈다. 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.392213+00:00"
+  },
+  {
+   "id": "baf5493e-b8aa-4839-85bb-c8eee125b979",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "front_axle_l",
+   "name": "앞 왼쪽 바퀴 축",
+   "step": 35,
+   "group_id": "fwheelL",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": false,
+   "part_a": "축 2번",
+   "part_b": "중간바퀴 2번",
+   "pivot_x": 0,
+   "pivot_y": 0,
+   "pivot_z": 0,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 앞 왼쪽(−Z) 바퀴 축 — 3단블록 큰 구멍 속에서 바퀴와 함께 돈다. 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.392213+00:00"
+  },
+  {
+   "id": "474d80c3-2c43-44de-b5e0-2f7fc4ff7689",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "rear_axle_r",
+   "name": "뒤 오른쪽 구동 축",
+   "step": 38,
+   "group_id": "rwheelR",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": true,
+   "part_a": "축 3번",
+   "part_b": "중간바퀴 3번",
+   "pivot_x": 0,
+   "pivot_y": 0,
+   "pivot_z": 0,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] [모터직결] 뒤 오른쪽 DC모터 십자 구멍에 직접 꽂힌 축 — 중간바퀴·큰기어가 같이 돈다. 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.392213+00:00"
+  },
+  {
+   "id": "5916ce8b-344c-4acf-bc4c-013993a6ebcc",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "rear_axle_l",
+   "name": "뒤 왼쪽 구동 축",
+   "step": 40,
+   "group_id": "rwheelL",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": true,
+   "part_a": "축 4번",
+   "part_b": "중간바퀴 4번",
+   "pivot_x": 0,
+   "pivot_y": 0,
+   "pivot_z": 0,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] [모터직결] 뒤 왼쪽 DC모터 십자 구멍에 직접 꽂힌 축 — 중간바퀴·큰기어가 같이 돈다. 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.392213+00:00"
+  }
+ ],
+ "ivs_assembly_joint_groups": [
+  {
+   "id": "1ba31a4d-a3e8-4265-a9c3-12bdf4be9cc8",
+   "assembly_id": "cubo-3-steercar",
+   "group_id": "fwheelR",
+   "name": "앞 오른쪽 바퀴 묶음",
+   "parent_group_id": null,
+   "kind": "body",
+   "link_length": null,
+   "root_joint_id": "front_axle_r",
+   "members": [
+    {
+     "name": "축 1번"
+    },
+    {
+     "name": "중간바퀴 1번"
+    }
+   ],
+   "note": "축과 중간바퀴가 같이 돈다(블록 구멍에서 자유 회전).",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.257313+00:00"
+  },
+  {
+   "id": "6b212f95-a2c0-4495-ba65-061d95bf7b18",
+   "assembly_id": "cubo-3-steercar",
+   "group_id": "fwheelL",
+   "name": "앞 왼쪽 바퀴 묶음",
+   "parent_group_id": null,
+   "kind": "body",
+   "link_length": null,
+   "root_joint_id": "front_axle_l",
+   "members": [
+    {
+     "name": "축 2번"
+    },
+    {
+     "name": "중간바퀴 2번"
+    }
+   ],
+   "note": "축과 중간바퀴가 같이 돈다(블록 구멍에서 자유 회전).",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.257313+00:00"
+  },
+  {
+   "id": "f0476243-d730-4be9-9a53-15a595949924",
+   "assembly_id": "cubo-3-steercar",
+   "group_id": "rwheelR",
+   "name": "뒤 오른쪽 구동 묶음",
+   "parent_group_id": null,
+   "kind": "body",
+   "link_length": null,
+   "root_joint_id": "rear_axle_r",
+   "members": [
+    {
+     "name": "축 3번"
+    },
+    {
+     "name": "중간바퀴 3번"
+    },
+    {
+     "name": "큰기어 1번"
+    }
+   ],
+   "note": "DC모터 십자 구멍에 직접 꽂힌 축이 바퀴·큰기어와 함께 돈다.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.257313+00:00"
+  },
+  {
+   "id": "2e92fef5-95f4-469e-9c2b-e6e862c654e9",
+   "assembly_id": "cubo-3-steercar",
+   "group_id": "rwheelL",
+   "name": "뒤 왼쪽 구동 묶음",
+   "parent_group_id": null,
+   "kind": "body",
+   "link_length": null,
+   "root_joint_id": "rear_axle_l",
+   "members": [
+    {
+     "name": "축 4번"
+    },
+    {
+     "name": "중간바퀴 4번"
+    },
+    {
+     "name": "큰기어 2번"
+    }
+   ],
+   "note": "DC모터 십자 구멍에 직접 꽂힌 축이 바퀴·큰기어와 함께 돈다.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.257313+00:00"
+  }
+ ]
+}
