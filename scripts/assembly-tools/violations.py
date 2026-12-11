@@ -666,6 +666,7 @@ def prejoin_touch(A, k, gap=3.0):
             if o is m or np.linalg.norm(oo - om) < 0.5: continue   # 같이 떠 있는(같은 묶음) 것은 맞붙어 있는 게 정상
             if o.step.index == k and abs(odo - odm) < 1e-9 and np.any(oo): continue
             if cj._pen(pm, Rm, hm + gap / 2, po, Ro, ho + gap / 2) <= 0: continue
+            if cj._pen(pm - om, Rm, hm, po - oo, Ro, ho) <= 0: continue   # 끼운 뒤(제자리)에도 실제로는 안 겹치고 3mm 안에 스칠 뿐이면 결합 전 붙음이 아니다(축 위 부시가 옆 프레임을 스침, steercar 32번)
             kk = (id(m), id(o))
             if kk in seen: continue
             seen.add(kk)
