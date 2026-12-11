@@ -171,10 +171,10 @@ def check(A, k):
                         if g > 0.3: _em(out, "규칙13 %s↔%s 직접 결합 틈 %+.1fmm" % (P.n, F.n, g), P, F)
                         elif g < -1.0: _em(out, "규칙13 %s↔%s 겹침 %+.1fmm" % (P.n, F.n, g), P, F)
                         break
-    # 규칙 17 (서보혼 hex 는 서보모터 출력축 돌기에만 결합 — 8볼트도 불가(2026-12-11 사용자) — 사용자 2026-12-11 steercar 18번: T축이 hex 쪽을 지남. 그 밖의 부품(T축·핀·리벳…)은 h1·h2 관통 구멍으로 지난다)
+    # 규칙 17 (서보혼 hex 는 서보모터 출력축 돌기에만 결합 — 8볼트는 hex 중심을 지나 서보 나사 구멍 s1 에 고정(2026-12-11 사용자 19번) — 사용자 2026-12-11 steercar 18번: T축이 hex 쪽을 지남. 그 밖의 부품(T축·핀·리벳…)은 h1·h2 관통 구멍으로 지난다)
     for H in [o for o in vs if o.n == "서보혼"]:
         for ho in [h for h in hf[id(H)] if h["id"] == "hex"]:
-            for P in [o for o in vs if o is not H and (o.new or H.new) and o.n != "서보모터"]:
+            for P in [o for o in vs if o is not H and (o.new or H.new) and o.n not in ("서보모터", "8볼트")]:   # 8볼트는 서보혼 hex 중심을 지나 서보 출력축 나사 구멍(s1)에 고정된다(사용자 2026-12-11 steercar 19번)
                 for pg in pf[id(P)]:
                     if abs(float(pg["dir"] @ ho["dir"])) < 0.99: continue
                     rel = pg["pos"] - ho["pos"]; al = float(rel @ ho["dir"]); lat = float(np.linalg.norm(rel - al * ho["dir"]))

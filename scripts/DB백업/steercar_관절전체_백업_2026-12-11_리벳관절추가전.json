@@ -1,0 +1,345 @@
+{
+ "joints": [
+  {
+   "id": "15e584a6-5069-4b7b-b7db-fe79a4681386",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "horn_axis",
+   "name": "T축(서보혼 hex 중심 축)",
+   "step": 19,
+   "group_id": "arm19",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": false,
+   "part_a": "T축 1번",
+   "part_b": "서보혼 1번",
+   "pivot_x": 0,
+   "pivot_y": 0,
+   "pivot_z": 40,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 회전 중심 = 서보혼 hex 중심 = 서보 출력축 p1(세계 x −7, z 0). T축 1번(세계 33,59.75,0)에서 로컬 (0,0,40) — 서보 출력축 둘레로 혼과 팔 전체가 같이 돈다(2026-12-11 사용자: 칠하는 것은 T축·볼트·리벳). 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-12-10T18:53:12.563807+00:00"
+  },
+  {
+   "id": "cb7872b6-fc2f-4166-a6fc-7cbb667e1e83",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "bolt_axis",
+   "name": "8볼트(서보 축)",
+   "step": 19,
+   "group_id": "arm19",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": false,
+   "part_a": "8볼트 3번",
+   "part_b": "서보혼 1번",
+   "pivot_x": 0,
+   "pivot_y": 0,
+   "pivot_z": 0,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 8볼트 중심이 서보 출력축 p1(세계 x −7, z 0) 위 — 볼트 자기 중심이 회전 중심(2026-12-11 사용자). 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-12-10T22:41:38.064927+00:00"
+  },
+  {
+   "id": "f51d36d6-0181-4ee7-8826-5ef5471e5c6f",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "rivet_axis_l",
+   "name": "리벳(왼쪽 팔 끝)",
+   "step": 19,
+   "group_id": "arm19",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": false,
+   "part_a": "리벳 19번",
+   "part_b": "서보혼 1번",
+   "pivot_x": -48,
+   "pivot_y": 0,
+   "pivot_z": 60,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 리벳 19번(세계 41,44.75,−60)에서 서보 출력축 p1(세계 x −7, z 0)까지 로컬 (−48,0,60) (2026-12-11 사용자). 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-12-10T22:41:39.462559+00:00"
+  },
+  {
+   "id": "b3481798-f106-475c-bde0-f7b3f99dd900",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "rivet_axis_r",
+   "name": "리벳(오른쪽 팔 끝)",
+   "step": 19,
+   "group_id": "arm19",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": false,
+   "part_a": "리벳 20번",
+   "part_b": "서보혼 1번",
+   "pivot_x": -48,
+   "pivot_y": 0,
+   "pivot_z": -60,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 리벳 20번(세계 41,44.75,60)에서 서보 출력축 p1(세계 x −7, z 0)까지 로컬 (−48,0,−60) (2026-12-11 사용자). 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-12-10T22:41:41.001023+00:00"
+  },
+  {
+   "id": "a274daac-4eb6-4c15-a710-a6c7a8dee0a5",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "front_axle_r",
+   "name": "앞 오른쪽 바퀴 축",
+   "step": 33,
+   "group_id": "fwheelR",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": false,
+   "part_a": "축 1번",
+   "part_b": "중간바퀴 1번",
+   "pivot_x": 0,
+   "pivot_y": 0,
+   "pivot_z": 0,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 앞 오른쪽(+Z) 바퀴 축 — 3단블록 큰 구멍 속에서 바퀴와 함께 돈다. 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.392213+00:00"
+  },
+  {
+   "id": "baf5493e-b8aa-4839-85bb-c8eee125b979",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "front_axle_l",
+   "name": "앞 왼쪽 바퀴 축",
+   "step": 35,
+   "group_id": "fwheelL",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": false,
+   "part_a": "축 2번",
+   "part_b": "중간바퀴 2번",
+   "pivot_x": 0,
+   "pivot_y": 0,
+   "pivot_z": 0,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 앞 왼쪽(−Z) 바퀴 축 — 3단블록 큰 구멍 속에서 바퀴와 함께 돈다. 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.392213+00:00"
+  },
+  {
+   "id": "474d80c3-2c43-44de-b5e0-2f7fc4ff7689",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "rear_axle_r",
+   "name": "뒤 오른쪽 구동 축",
+   "step": 38,
+   "group_id": "rwheelR",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": true,
+   "part_a": "축 3번",
+   "part_b": "중간바퀴 3번",
+   "pivot_x": 0,
+   "pivot_y": 0,
+   "pivot_z": 0,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] [모터직결] 뒤 오른쪽 DC모터 십자 구멍에 직접 꽂힌 축 — 중간바퀴·큰기어가 같이 돈다. 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.392213+00:00"
+  },
+  {
+   "id": "5916ce8b-344c-4acf-bc4c-013993a6ebcc",
+   "assembly_id": "cubo-3-steercar",
+   "joint_id": "rear_axle_l",
+   "name": "뒤 왼쪽 구동 축",
+   "step": 40,
+   "group_id": "rwheelL",
+   "kind": "axis",
+   "rides_group_id": null,
+   "is_driver": true,
+   "part_a": "축 4번",
+   "part_b": "중간바퀴 4번",
+   "pivot_x": 0,
+   "pivot_y": 0,
+   "pivot_z": 0,
+   "axis_x": 0,
+   "axis_y": 1,
+   "axis_z": 0,
+   "min_angle": null,
+   "max_angle": null,
+   "note": "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] [모터직결] 뒤 왼쪽 DC모터 십자 구멍에 직접 꽂힌 축 — 중간바퀴·큰기어가 같이 돈다. 사용자 확인 필요.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.392213+00:00"
+  }
+ ],
+ "groups": [
+  {
+   "id": "1ba31a4d-a3e8-4265-a9c3-12bdf4be9cc8",
+   "assembly_id": "cubo-3-steercar",
+   "group_id": "fwheelR",
+   "name": "앞 오른쪽 바퀴 묶음",
+   "parent_group_id": null,
+   "kind": "body",
+   "link_length": null,
+   "root_joint_id": "front_axle_r",
+   "members": [
+    {
+     "name": "축 1번"
+    },
+    {
+     "name": "중간바퀴 1번"
+    }
+   ],
+   "note": "축과 중간바퀴가 같이 돈다(블록 구멍에서 자유 회전).",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.257313+00:00"
+  },
+  {
+   "id": "6b212f95-a2c0-4495-ba65-061d95bf7b18",
+   "assembly_id": "cubo-3-steercar",
+   "group_id": "fwheelL",
+   "name": "앞 왼쪽 바퀴 묶음",
+   "parent_group_id": null,
+   "kind": "body",
+   "link_length": null,
+   "root_joint_id": "front_axle_l",
+   "members": [
+    {
+     "name": "축 2번"
+    },
+    {
+     "name": "중간바퀴 2번"
+    }
+   ],
+   "note": "축과 중간바퀴가 같이 돈다(블록 구멍에서 자유 회전).",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.257313+00:00"
+  },
+  {
+   "id": "f0476243-d730-4be9-9a53-15a595949924",
+   "assembly_id": "cubo-3-steercar",
+   "group_id": "rwheelR",
+   "name": "뒤 오른쪽 구동 묶음",
+   "parent_group_id": null,
+   "kind": "body",
+   "link_length": null,
+   "root_joint_id": "rear_axle_r",
+   "members": [
+    {
+     "name": "축 3번"
+    },
+    {
+     "name": "중간바퀴 3번"
+    },
+    {
+     "name": "큰기어 1번"
+    }
+   ],
+   "note": "DC모터 십자 구멍에 직접 꽂힌 축이 바퀴·큰기어와 함께 돈다.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.257313+00:00"
+  },
+  {
+   "id": "2e92fef5-95f4-469e-9c2b-e6e862c654e9",
+   "assembly_id": "cubo-3-steercar",
+   "group_id": "rwheelL",
+   "name": "뒤 왼쪽 구동 묶음",
+   "parent_group_id": null,
+   "kind": "body",
+   "link_length": null,
+   "root_joint_id": "rear_axle_l",
+   "members": [
+    {
+     "name": "축 4번"
+    },
+    {
+     "name": "중간바퀴 4번"
+    },
+    {
+     "name": "큰기어 2번"
+    }
+   ],
+   "note": "DC모터 십자 구멍에 직접 꽂힌 축이 바퀴·큰기어와 함께 돈다.",
+   "updated_by": null,
+   "updated_at": "2026-11-01T09:49:25.257313+00:00"
+  },
+  {
+   "id": "e583fad1-c50b-4f6a-8ad2-26aa64328626",
+   "assembly_id": "cubo-3-steercar",
+   "group_id": "arm19",
+   "name": "팔 묶음(16~18번 조립)",
+   "parent_group_id": null,
+   "kind": "body",
+   "link_length": null,
+   "root_joint_id": "horn_axis",
+   "members": [
+    {
+     "name": "15프레임 1번"
+    },
+    {
+     "name": "리벳 15번"
+    },
+    {
+     "name": "리벳 16번"
+    },
+    {
+     "name": "15프레임 2번"
+    },
+    {
+     "name": "리벳 17번"
+    },
+    {
+     "name": "리벳 18번"
+    },
+    {
+     "name": "17프레임 2번"
+    },
+    {
+     "name": "12볼트 1번"
+    },
+    {
+     "name": "너트 3번"
+    },
+    {
+     "name": "T축 1번"
+    },
+    {
+     "name": "서보혼 1번"
+    },
+    {
+     "name": "17프레임 3번"
+    },
+    {
+     "name": "부시 1번"
+    },
+    {
+     "name": "부시 2번"
+    }
+   ],
+   "note": "서보혼이 서보 출력축에 끼워진 채 팔 14개가 같이 돈다.",
+   "updated_by": null,
+   "updated_at": "2026-12-10T18:53:12.41274+00:00"
+  }
+ ]
+}
