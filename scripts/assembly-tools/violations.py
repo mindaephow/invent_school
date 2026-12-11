@@ -596,6 +596,67 @@ def shaft_gaps(A, k, lo=0.3, hi=5.0, lat=1.5):
                 if lo < off < hi: out.append(([key(s), key(o1)], "%s 머리가 %s 면에서 %.1fmm 떠 있음 — 끝까지 끼운다(attach 가 머리 자리를 계산)" % (s.n, o1.n, off)))
     return out
 
+def _prestate(A, k):
+    """k번 시작 직전('결합 전') 자세 — 이번 번호 새 부품(dir·hover)과 이번 번호 moveMade 부품은 제자리 + dir×hover 에 떠 있고 나머지는 제자리.
+    반환 (새 부품 목록, {id: (중심, R, 반치수(돌기 포함), 떠 있는 만큼 벡터, joinOrder)}, 부품 키 함수). 같은 번호 새 부품 사이의 순서는 보지 않는다."""
+    import stepchecks
+    dims = stepchecks._dims(); cur = A.steps[k - 1].parts
+    mm = A.steps[k - 1].kw.get("moveMade") or {}
+    def key(q): return "%d:%d" % (q.step.index, q.step.parts.index(q))
+    def fl(q):
+        e = q.extra or {}; m = mm.get(key(q))
+        if m and m.get("dir") and m.get("hover"): u = np.array(m["dir"], float); return u / (np.linalg.norm(u) or 1.0) * float(m["hover"]), float(m.get("order") or m.get("joinOrder") or 1)
+        if q.step.index == k and e.get("dir") and not (e.get("seated") or e.get("noGuide") or e.get("side") or e.get("move") or e.get("settleDir") is not None or str(k) in (e.get("poseAt") or {})):
+            u = np.array(e["dir"], float); return u / (np.linalg.norm(u) or 1.0) * float(e.get("hover") or (_HOVER_RECV if e.get("recv") else _HOVER)), float(e.get("joinOrder") or 1)
+        return np.zeros(3), float(e.get("joinOrder") or 1)
+    st = {}
+    for j in range(1, k + 1):
+        for q in A.steps[j - 1].parts:
+            if not q.conn or q.n not in dims or _hidden_at(q, k) or (q.extra or {}).get("copyOf"): continue
+            p, R = (np.array(v, float) for v in _drawn_pose(A, q, k)); off, od = fl(q)
+            st[id(q)] = (p + off, R, np.array(dims[q.n], float) / 2, off, od, q)
+    return cur, st, key, mm
+
+def prejoin_touch(A, k, gap=3.0):
+    """결합 전 붙음(사용자 지시 2026-12-11 steercar 18·19번 — 리벳이 이미 구멍에 꽂혀 있고 볼트가 서보혼에 붙어 있었다): k번 새 부품이 결합 전(제자리 + dir×hover)에서
+    자기와 같이 떠 있지 않은 다른 부품 몸통(돌기 포함)과 gap(3mm) 안으로 닿거나 겹쳐 있으면 위반 — 끼우기 전에는 돌기 길이만큼 눈에 띄게 떠 있어야 한다.
+    한계: 몸통은 상자(OBB)로 잰다. [(화면 부품 키들, 설명)]"""
+    import cubo_joint_check as cj
+    cur, st, key, mm = _prestate(A, k); out = []; seen = set()
+    for m in cur:
+        if id(m) not in st: continue
+        pm, Rm, hm, om, odm, _ = st[id(m)]
+        if not np.any(om): continue   # 안 떠 있는(제자리) 부품은 대상이 아니다
+        for oid, (po, Ro, ho, oo, odo, o) in st.items():
+            if o is m or np.linalg.norm(oo - om) < 0.5: continue   # 같이 떠 있는(같은 묶음) 것은 맞붙어 있는 게 정상
+            if o.step.index == k and abs(odo - odm) < 1e-9 and np.any(oo): continue
+            if cj._pen(pm, Rm, hm + gap / 2, po, Ro, ho + gap / 2) <= 0: continue
+            kk = (id(m), id(o))
+            if kk in seen: continue
+            seen.add(kk)
+            out.append(([key(m), key(o)], "%s 가 결합 전(제자리 + 방향×띄움)에서 %s 와 %.0fmm 안으로 붙어 있음 — 끼우기 전에는 돌기 길이만큼 눈에 띄게 떠 있어야 한다(hover 를 키우거나 순서를 바꾼다)" % (m.n, o.n, gap)))
+    return out
+
+_SCREW = re.compile(r"볼트|너트|나사"); _PINLIKE = re.compile(r"리벳|핀$|^핀|듀얼핀")
+
+def join_order_bad(A, k, gap=3.0):
+    """끼우는 순서(사용자 지시 2026-12-11 steercar 18·19번): 같은 번호에서 볼트·너트(나사류)는 리벳·핀·프레임·팔보다 나중에(joinOrder 가 가장 크게) 끼워져야 하고,
+    리벳·핀이 이번 번호 moveMade 묶음(재생 순서 1)에 꿰이는 것이면 묶음보다 먼저(joinOrder < 순서 1) 끼워져야 한다. joinOrder 가 없으면 1. [(화면 부품 키들, 설명)]"""
+    cur, st, key, mm = _prestate(A, k); out = []
+    import cubo_joint_check as cj
+    mov = [(q, st[id(q)]) for q in cur if id(q) in st and np.any(st[id(q)][3])]
+    allo = {id(q): st[id(q)][4] for q in cur if id(q) in st}
+    mmo = [(st[id(q)][5], st[id(q)][4]) for j in range(1, k + 1) for q in A.steps[j - 1].parts if id(q) in st and key(q) in mm]
+    for q, (pq, Rq, hq, oq, odq, _) in mov:
+        if _SCREW.search(q.n):
+            late = [(o, od) for o, od in [(c, allo[id(c)]) for c in cur if id(c) in allo and c is not q and not _SCREW.search(c.n)] + mmo if od > odq]
+            if late: out.append(([key(q)] + [key(o) for o, _ in late[:3]], "%s(나사류) 가 joinOrder %g 로 %s(%g)보다 먼저 끼워짐 — 볼트·너트는 같은 번호에서 가장 나중(joinOrder 가 가장 큼)에 끼운다" % (q.n, odq, late[0][0].n, late[0][1])))
+        elif _PINLIKE.search(q.n) and mmo:
+            for o, od in mmo:
+                if od <= odq and cj._pen(pq - oq, Rq, hq + gap / 2, st[id(o)][0] - st[id(o)][3], st[id(o)][1], st[id(o)][2] + gap / 2) > 0:
+                    out.append(([key(q), key(o)], "%s 가 joinOrder %g 인데 그것이 꿰는 묶음(%s 외, 재생 순서 %g)보다 나중에 끼워짐 — 리벳·핀이 먼저(joinOrder < %g) 끼워진 뒤 묶음이 내려온다" % (q.n, odq, o.n, od, od))); break
+    return out
+
 def prejoin_bad(A):
     """새 부품은 결합 전(띄운) 모습에서 시작한다(사용자 2026-12-06, 기린 11번 다리·15번 발). 앞 번호 부품에 place_next·place_rest 로 대는데 dir 이 없으면 끼워진 채 나온다.
     반환 [(번호, [부품 키], 설명)]. 한계: 같은 번호에 놓은 부품에 대는 것(작업대 첫 조립)과 attach·recv 는 보지 않는다."""
@@ -879,6 +940,14 @@ def collect(name):
         for k, keys, msg in prejoin_bad(A): add(k, "prejoin", keys, msg, soft=True)
     except Exception as e_:
         print("violations: 결합 전 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    try:   # 결합 전 붙음·끼우는 순서(사용자 지시 2026-12-11 steercar 18·19번): 큐보에서 새 부품이 결합 전에 이미 닿아 있거나 볼트·리벳 순서가 거꾸로면 올린다
+        # 우선 steercar 만 — 다른 조립도 오탐 비교 후 넓힌다(사용자 2026-12-11)
+        if getattr(A, "brand", "큐보") == "큐보" and name == "steercar":
+            for k in range(1, len(A.steps) + 1):
+                for keys, msg in prejoin_touch(A, k): add(k, "touchpre", keys, msg)
+                for keys, msg in join_order_bad(A, k): add(k, "joinorder", keys, msg)
+    except Exception as e_:
+        print("violations: 결합 전 붙음·순서 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 얹기(사용자 지시 2026-12-06 "저런걸 막게 칩을 추가하자"): EQ 에서 loose 로 위에 얹어만 둔 부품을 올린다
         for k, keys, msg in stacked_loose(A): add(k, "stacked", keys, msg)
     except Exception as e_:

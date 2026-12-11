@@ -131,24 +131,36 @@
 "noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"37프레임": 1,
+"3단블록": 2
+},
+"noPart": false
 },
 "21": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "22": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"35프레임": 1,
+"8볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "23": {
-"parts": {},
-"noPart": true
+"parts": {
+"17프레임": 1,
+"2단블록": 3,
+"3단블록": 1
+},
+"noPart": false
 },
 "24": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "25": {
 "parts": {},
