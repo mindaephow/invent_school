@@ -315,6 +315,10 @@ BO18.extra["pegDepth"] = BO18.conn["pegs"][0]["len"]
 NU18 = s18.attach("너트", np.eye(3), {"p1": (BK17[1], "h2")}, hostPose=True, joinOrder=4)
 A.steps[17].cam = (-0.94, 0.84, False, None, None, None); A.steps[17].camSrc = "fit"   # 18_axes.json(mkfit3d 18_P 판 위 링 5점 2.75px — 한 평면 점이라 거울 해는 링 순서·손잡이 방향(+X 오른쪽 위, +Z 오른쪽 아래)으로 가림)
 
+# ── 19 ── 교재 36쪽 19 — 새 조립(창고 5): 서보모터를 눕혀(나사 면 위·돌기 p2~p4 면 앞·케이블 오른쪽·출력축 뒤) 37프레임을 얹고, 서보고정볼트 둘이 판 칸2 줄3(h6)·칸7 줄1(h19)을 지나 서보 나사 구멍(대각선)에 조인다.
+#   ⚠ 미해결(7단계 멈춤): 서보 나사 면(로컬 ±x) 구멍이 부품 DB 연결점에 없어 판·볼트를 서보에 결합으로 놓을 수 없다 — 손 좌표를 쓰지 않는다. 연결점이 생기면 서보 place(새 창고 첫 부품) → 37프레임 recv(h6·h19 ← 서보 나사 구멍) → 볼트 attach(p1 → h6·h19).
+A.steps[18].cam = (-0.07, 0.82, False, None, None, None); A.steps[18].camSrc = "fit"   # 19_axes.json(axes_fit 19_P 21점 1.09px)
+
 # ── 3번 이후: 옛 코드(구멍 번호 hN_M·손 좌표)라 1번 build 가 막혀 `hammerbattle_옛3번이후_보관.txt` 로 옮겨 둠. 번호 작업 때 그 번호 블록을 책 대로 다시 쓴다(보관 파일은 참고용) ──
 
 A.steps[16].kw["hideMade"] = {str(_m): "앞 창고 부품(책 그림에 없음)" for _m in range(1, 17)}   # 17번: auto_hover 가 앞 번호(1~16) 부품을 장애물로 보지 않게 아래 04 창고 정리보다 먼저 정한다(같은 내용 — 새 창고 원점의 부품이 앞 번호 몸과 겹쳐 띄움이 115·165 로 부풀던 것)
