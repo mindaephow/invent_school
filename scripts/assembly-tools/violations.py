@@ -150,7 +150,9 @@ def blind_through(A, k, lat=1.5, ov=0.5, tol=0.5):
                 if h is q: continue
                 for hc in h.conn.get("holes", []):
                     if hc.get("through", True): continue
-                    hp, hd = wr(h, hc); hd = hd / (np.linalg.norm(hd) or 1.0); hl = float(hc.get("len") or 0) or 5.0
+                    hl = float(hc.get("len") or 0)
+                    if hl <= 0: continue   # 깊이(len)를 모르는 막힌 구멍은 판정하지 않는다 — 모르는 값을 5mm 로 넣고 pos 를 구멍 가운데로 보면 바닥을 잘못 잡는다(DC모터 cross 는 len None·pos 가 모터 면 위치, hammerbattle 3번 오탐 2026-12-11)
+                    hp, hd = wr(h, hc); hd = hd / (np.linalg.norm(hd) or 1.0)
                     if abs(abs(float(np.dot(d, hd))) - 1) > 0.02: continue
                     w = pos - hp; t0 = float(np.dot(w, hd))
                     if float(np.linalg.norm(w - t0 * hd)) > lat: continue
@@ -183,6 +185,7 @@ def screen_pose(A, q, k):
     if lf: p = p + np.array([0.0, lf, 0.0])
     return p, R
 
+_GEAR_TOOTH = 2.5   # design-collision.js GEAR_TOOTH 와 같은 값
 _HOVER, _HOVER_RECV = 22.0, 20.0   # 뷰어 기본 띄움(hovercheck.py 와 같은 값)
 
 def _body_obb(q, dims):
@@ -194,8 +197,38 @@ def _body_obb(q, dims):
         base = c["pos"][ax] - dl[ax] * (c.get("len") or 5) / 2
         if dl[ax] > 0: hi[ax] = min(hi[ax], base)
         else: lo[ax] = max(lo[ax], base)
-    if np.any(hi - lo < 1.0): return np.zeros(3), d
-    return (lo + hi) / 2, (hi - lo) / 2
+    if np.any(hi - lo < 1.0): off, half = np.zeros(3), d
+    else: off, half = (lo + hi) / 2, (hi - lo) / 2
+    if "기어" in q.n:   # 기어는 이빨 깊이(GEAR_TOOTH 2.5mm, public/design-collision.js 150행과 같은 값)만큼 평면(x·z) 반폭을 줄여 본다 — 이빨 끝까지 꽉 찬 상자면 맞물리는 두 기어가 서로 막는 것으로 오탐. 축(y) 방향은 그대로
+        half = half.copy(); half[0] = max(half[0] - _GEAR_TOOTH, 1.0); half[2] = max(half[2] - _GEAR_TOOTH, 1.0)
+    return off, half
+
+# 굽은 프레임은 몸통 상자(dims)가 굽은 틈 빈 곳까지 감싼다 — 이동 길 검사는 팔(다리)마다 얇은 상자로 쪼개 본다(해머배틀 16번 713프레임이 ㄷ자 135도 프레임 굽은 틈으로 내려오는 것이 "통과 못 함"으로 오탐, 2026-12-11).
+#   (프레임 이름: 로컬 상자 [(중심, 반치수, 로컬 회전 열 3개)…]) — 135도 프레임 구멍 h1~h3 가 45° 짧은 팔, h4~h9 가 곧은 긴 팔(홀 피치 10, 폭 10, 두께 5).
+_s2 = 2 ** -0.5
+_BENT_LEGS = {"135도 프레임": [
+    (np.array([11.64, 0.0, 11.64]), np.array([30.0, 2.5, 5.0]), np.eye(3)),                                                              # 곧은 팔: x −18.4~41.6, z 6.6~16.6
+    (np.array([-25.7, 0.0, -0.7]), np.array([17.5, 2.5, 5.0]), np.array([[_s2, 0, -_s2], [0, 1, 0], [_s2, 0, _s2]], float))]}          # 45° 짧은 팔(길이 35, 길이 방향 = (1,0,1)/√2)
+
+# 중간바퀴(지름 76×32)는 앞(+y)면 가운데가 허브 관으로 움푹 파여 있어 부시·T축이 축 위에서 그 안으로 들어가 허브 관 끝(로컬 y=+4)에 닿는다 — 꽉 찬 상자로 보면 그 움푹 자리가 몸통으로 쳐져 오탐(해머배틀 6번, 2026-12-11).
+#   실측: DB 의 STL(ivs_part_catalog 중간바퀴 spec.shapes[0]) 을 app/lib/cubo-part-measure.js 의 parseStl·toConnectorFrame 으로 연결점 좌표(bbox 가운데, y 위)로 바꾼 뒤 (x,z) 격자에서 y 방향 광선 교차(가운데부터 반지름 r, 각 0·22.5·45°)로 재서 정한 값 + measure_part(돌기 r5.1 길이 10.7 = y 4~14.7 의 둥근 벽).
+#   · 허브 관 안쪽 구멍(움푹 자리): 반지름 5.1, y +4(허브 관 끝) ~ +14.7(앞면 근처) — 광선: r<5 에는 y −11~+4 뿐, 위는 비어 있음 / 허브 관 바깥 반지름 10.2, y −11 ~ +16
+#   · 살(원뿔 접시) r 10.2~25: y 5.3(r16)·−1.1(r22) ~ 15.3 (사이사이 창이 뚫려 있어 상자로는 윗면 y −1~15.3 로 감쌈) / 바깥 테 r 25~38, y −16 ~ +16
+#   움푹 자리는 반폭 5.1 로 남긴 네모 고리 4칸 — 부시 상자(반폭 5, margin 뒤 4.4)가 들어간다. 원 대신 네모라 모서리가 반지름 방향으로 더 나가는 것은 기존(꽉 찬 상자)보다 작다.
+_WHEEL_SEGS = {"중간바퀴": [
+    (np.array([0.0, -3.5, 0.0]), np.array([10.2, 7.5, 10.2]), np.eye(3)),                                                        # 허브 관 몸통 y −11~4 (끝 면 y=4 가 부시가 닿는 바닥)
+    (np.array([7.65, 10.0, 0.0]), np.array([2.55, 6.0, 10.2]), np.eye(3)), (np.array([-7.65, 10.0, 0.0]), np.array([2.55, 6.0, 10.2]), np.eye(3)),   # 허브 관 벽 y 4~16, 안 반폭 5.1·밖 10.2
+    (np.array([0.0, 10.0, 7.65]), np.array([5.1, 6.0, 2.55]), np.eye(3)), (np.array([0.0, 10.0, -7.65]), np.array([5.1, 6.0, 2.55]), np.eye(3)),
+    (np.array([17.6, 7.15, 0.0]), np.array([7.4, 8.15, 25.0]), np.eye(3)), (np.array([-17.6, 7.15, 0.0]), np.array([7.4, 8.15, 25.0]), np.eye(3)),   # 살 r 10.2~25, y −1~15.3
+    (np.array([0.0, 7.15, 17.6]), np.array([10.2, 8.15, 7.4]), np.eye(3)), (np.array([0.0, 7.15, -17.6]), np.array([10.2, 8.15, 7.4]), np.eye(3)),
+    (np.array([31.5, 0.0, 0.0]), np.array([6.5, 16.0, 38.0]), np.eye(3)), (np.array([-31.5, 0.0, 0.0]), np.array([6.5, 16.0, 38.0]), np.eye(3)),     # 바깥 테 r 25~38, y −16~16
+    (np.array([0.0, 0.0, 31.5]), np.array([25.0, 16.0, 6.5]), np.eye(3)), (np.array([0.0, 0.0, -31.5]), np.array([25.0, 16.0, 6.5]), np.eye(3))]}
+
+def _body_segs(q, dims):
+    """이동 길 검사용 몸통 상자 목록 [(로컬 중심, 반치수, 로컬 회전)] — 굽은 프레임은 팔마다, 나머지는 _body_obb 한 상자."""
+    if q.n in _BENT_LEGS: return _BENT_LEGS[q.n]
+    if q.n in _WHEEL_SEGS: return _WHEEL_SEGS[q.n]
+    off, half = _body_obb(q, dims); return [(off, half, np.eye(3))]
 
 def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
     """k번에 새로 놓이는 부품이 결합 전(제자리 + dir×hover) → 제자리로 곧게 내려오는 길에서 이미 있는 다른 부품의 몸통을 지나가는지(사용자 지시 2026-12-11 "물리법칙을 기반으로 통과 못하는 거 막아" — steercar 18번: 서보혼이 17프레임보다 먼저 끼워지고 T축 밑동(머리) 쪽으로 꿰어졌는데 hovercheck·겹침 검사는 제자리 자세·hover 수치만 봐 0건이었다).
@@ -259,9 +292,11 @@ def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
                         else: wrong = (X, Y, mine_peg)
             if ok: continue
             # 길 위 충돌: 몸통 상자를 margin 줄여 step 간격으로 훑는다(제자리 근처 1mm 는 맞댐이라 뺀다)
-            hm = np.maximum(half - margin, 0.1); hh = np.maximum(ho - margin, 0.1); hit = None
+            sh_o = (so[0] * so[1]) if (so and so[2] > od) else 0.0; hit = None
+            sg_m = [(pm + Rm @ om_, np.maximum(hm_ - margin, 0.1), Rm @ Rl_) for om_, hm_, Rl_ in _body_segs(m, dims)]
+            sg_o = [(po + Ro @ oo_ + sh_o, np.maximum(ho_ - margin, 0.1), Ro @ Rl_) for oo_, ho_, Rl_ in _body_segs(o, dims)]
             for sd in np.arange(hv, 1.0, -step):
-                if cj._pen(cm0 + u * sd, Rm, hm, co, Ro, hh) > 0: hit = sd; break
+                if any(cj._pen(cm_ + u * sd, Rm_, hm_, co_, Ro_, ho_) > 0 for cm_, hm_, Rm_ in sg_m for co_, ho_, Ro_ in sg_o): hit = sd; break
             if hit is None: continue
             kk = (id(m), id(o))
             if kk in seen: continue
