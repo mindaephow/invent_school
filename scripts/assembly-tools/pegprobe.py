@@ -75,11 +75,8 @@ def candidates(A, N, only=None):
     학생이 책을 보는 방식: 가려진 곳에는 조립하지 않으므로 끼울 자리는 이 목록 안에 있다 — 고르는 것은 책 그림으로 한다(점수로 정하지 않는다)."""
     import obb, faces, partlib
     from asmlib import euler_to_R
-    def pose(q):   # N−1번이 끝났을 때의 자세: N 전에 옮겨졌으면 옮긴 자세, 아니면 처음 자세
-        mv = q.extra.get("move")
-        if mv and mv["at"] < N: return np.array(mv["p"], float), euler_to_R(mv["r"])
-        if getattr(q, "_base", None) is not None: return q._base[0], q._base[1]
-        return q.p, q.R
+    import stepchecks
+    def pose(q): return stepchecks.pose_at(A, q, N)   # N번에서 옮긴(moveMade·옛 move·lift) 뒤, N번 새 부품 넣기 전 자세
     live = [q for q in A.parts if q.step.index < N and N not in (q.extra.get("hideAt") or [])]
     P = {id(q): pose(q) for q in live}
     W = lambda q, c: (P[id(q)][0] + P[id(q)][1] @ np.array(c["pos"], float), P[id(q)][1] @ np.array(c["dir"], float), float(c.get("len") or 0))

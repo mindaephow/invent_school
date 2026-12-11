@@ -106,16 +106,28 @@
 "noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"713프레임": 1,
+"12볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"135도 프레임": 2,
+"3단블록": 4
+},
+"noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"12볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "19": {
 "parts": {},
