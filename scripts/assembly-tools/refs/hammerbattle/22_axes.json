@@ -1,0 +1,1 @@
+{"global": {"X": [-14.4, 53.1], "Y": [-2.6, -54.9], "Z": [-54.7, -5.7]}, "fit": {"from": "22_P.json", "err_px": 1.01, "points": 16, "theta": 1.79, "phi": 0.82, "origin_world": [0.0, 42.0, -67.5]}, "no_rotate": true}
