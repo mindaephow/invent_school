@@ -7464,6 +7464,18 @@
       });
     },
     // 책 표시 애니메이션(step.bookMark): 목록 번호 idxs 의 부품을 잠시 숨기거나(false) 다시 보이게 한다 — 새 부품은 뒤집기가 끝난 뒤에 나온다.
+    // 책 표시 rotate/flip: 돌아가는 묶음 둘레를 도는 분홍 곡선 화살표(책의 곡선 화살표) — pts: 호 위의 점들(맨 끝이 화살촉). null 이면 지운다. 부품 색은 바꾸지 않는다.
+    bookArrow(pts){
+      if (window.__bmArrow) { scene.remove(window.__bmArrow); window.__bmArrow.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); window.__bmArrow = null; }
+      if (!pts || pts.length < 3) return;
+      const V = pts.map(q => new THREE.Vector3(q[0], q[1], q[2])), g = new THREE.Group();
+      const mat = () => new THREE.MeshBasicMaterial({ color: 0xec4899, depthTest: false, transparent: true });
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(V), 48, 1.6, 8, false), mat()); tube.renderOrder = 999; g.add(tube);
+      const n = V.length, dir = V[n - 1].clone().sub(V[n - 3]).normalize();
+      const head = new THREE.Mesh(new THREE.ConeGeometry(5, 12, 16), mat()); head.renderOrder = 999;
+      head.position.copy(V[n - 1]).addScaledVector(dir, 4); head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); g.add(head);
+      scene.add(g); window.__bmArrow = g;
+    },
     setVisible(idxs, on){ (idxs || []).forEach(i => { const m = assemblyListParts[i]; if (m && m.mesh) m.mesh.visible = !!on; }); },
     // 부품 묶음을 통째로 옮긴다(볼링머신 완성 발사: 중간바퀴가 레인을 굴러 내려감, 2026-10-26): 목록 번호 idxs 의 부품 위치에 v=[x,y,z] 를 더한다.
     moveParts(idxs, v){

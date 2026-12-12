@@ -1,0 +1,30 @@
+{
+ "step": 10,
+ "speed": 0.5,
+ "durationMs": 5530,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "29:8볼트@2465",
+  "30:너트@3698"
+ ],
+ "movers": [
+  {
+   "idx": 29,
+   "type": "2477d9f4",
+   "travel": 49.8,
+   "startMs": 2465,
+   "endMs": 3384
+  },
+  {
+   "idx": 30,
+   "type": "487a7ba1",
+   "travel": 24,
+   "startMs": 3698,
+   "endMs": 4617
+  }
+ ],
+ "savedAt": "2026-12-12 20:35:47",
+ "stepHash": "0b445b676a239afe"
+}

@@ -180,3 +180,17 @@ if not getattr(builtins, "_asmpath_installed", False):
             os.chdir(TOOLS)
     except Exception:
         pass
+
+
+def phrase_rows(name):
+    """진행기록.md 의 '## 책 문구' 표(번호|원문|위치|뜻|확인) → [[번호,원문,위치,뜻,확인],…]. 표가 없으면 [] — 화면 '문구정리' 배지가 이 값으로 나온다(prepDone.phrases)."""
+    f = os.path.join(DIRS[name], "진행기록.md")
+    if not os.path.exists(f): return []
+    out, on = [], False
+    for ln in open(f, encoding="utf-8").read().splitlines():
+        if ln.startswith("## "): on = ln.startswith("## 책 문구"); continue
+        if not on or not ln.startswith("|"): continue
+        c = [x.strip() for x in ln.strip().strip("|").split("|")]
+        if len(c) < 5 or c[0] in ("번호",) or set(c[0]) <= set("-: "): continue
+        out.append(c[:5])
+    return out

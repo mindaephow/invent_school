@@ -62,47 +62,79 @@
 },
 "9": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"115프레임": 1
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"115프레임": 1
+},
+"noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"DC모터": 1
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"35프레임": 1,
+"3단블록": 2
+},
+"noPart": false
 },
 "15": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"스프라켓": 2,
+"캐터필러": 28
+},
+"noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"부시": 3,
+"315프레임": 1,
+"DC모터": 1,
+"35프레임": 1,
+"3단블록": 2,
+"축": 1,
+"스프라켓": 1,
+"캐터필러": 14
+},
+"noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"713프레임": 1
+},
+"noPart": false
 },
 "20": {
 "parts": {},
