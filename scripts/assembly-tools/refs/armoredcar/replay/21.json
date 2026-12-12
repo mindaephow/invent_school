@@ -1,0 +1,15 @@
+{
+ "step": 21,
+ "speed": 0.5,
+ "durationMs": 5570,
+ "moverCount": 37,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "12번 조립 37개 부품 동시 하강(회전 없음, 자세 변화 0)"
+ ],
+ "movers": [],
+ "frames": [],
+ "savedAt": "2026-12-13 03:54:28",
+ "stepHash": "68b5c771131a8de8"
+}

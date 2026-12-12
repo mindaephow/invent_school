@@ -137,16 +137,20 @@
 "noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"27프레임": 1
+},
+"noPart": false
 },
 "21": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "22": {
-"parts": {},
-"noPart": true
+"parts": {
+"27프레임": 1
+},
+"noPart": false
 },
 "23": {
 "parts": {},

@@ -1514,7 +1514,7 @@
   const bookMarkOf = (n) => { const s = n >= 1 && n < last() ? def.steps[n - 1] : null; return s && s.bookMark && s.bookMark.type ? s.bookMark : null; };
   const qm = (a, c) => [a[3] * c[0] + a[0] * c[3] + a[1] * c[2] - a[2] * c[1], a[3] * c[1] - a[0] * c[2] + a[1] * c[3] + a[2] * c[0], a[3] * c[2] + a[0] * c[1] - a[1] * c[0] + a[2] * c[3], a[3] * c[3] - a[0] * c[0] - a[1] * c[1] - a[2] * c[2]];
   const qv = (q, v) => { const t = qm(qm(q, [v[0], v[1], v[2], 0]), [-q[0], -q[1], -q[2], q[3]]); return [t[0], t[1], t[2]]; };
-  // rotate(돌리기) 번호: 앞 번호 자세 대비 회전이 실제로 바뀐 부품의 목록 번호(제자리에 있는 부품은 moveMade 에 있어도 뺀다) — 분홍 표시·돌리는 묶음이 같은 기준을 쓴다. render 가 bmPrepare 로 자세를 바꾸기 전에 불러야 한다.
+  // rotate(돌리기)·flip(뒤집기) 번호: 앞 번호 자세 대비 회전이 실제로 바뀐 부품의 목록 번호(제자리에 있는 부품은 moveMade 에 있어도 뺀다) — 분홍 표시·돌리는 묶음이 같은 기준을 쓴다. render 가 bmPrepare 로 자세를 바꾸기 전에 불러야 한다.
   function bmRotIdx(list) {
     const b = bridge(), st = def.steps[step - 1], mm = st && st.moveMade, out = [];
     if (step < 2 || !mm || !b.quat) return out;
@@ -1619,9 +1619,9 @@
     pushSlotThumbs();
     if (b.setViewSlot) b.setViewSlot(viewSlot !== null && viewSlot !== slotOfStep(step) ? viewSlot : null, viewLabel, viewThumb);
     bmRun++; const bm = bookMarkOf(step), bmGo = !!bm && !bmSkip && (bmForce || bmLast !== step); bmForce = false; bmLast = bm ? step : 0;   // 책 표시(step.bookMark): 이 칸이 있는 번호에만 배지·애니메이션
-    const bmRotList = bm && bm.type === 'rotate' ? bmRotIdx(list) : [];
-    const bmArrowPts = bm && (bm.type === 'rotate' || bm.type === 'flip') ? bmArrow(list, bm.type === 'rotate' ? bmRotList : null) : null;   // 돌리는 표시(곡선 화살표) — bmPrepare 가 자세를 바꾸기 전에 만든다(보이는 자리 = 지금 list 의 위치)
-    const bmPlan = bmGo && (bm.type === 'flip' || bm.type === 'rotate') ? bmPrepare(list, bm.type === 'rotate' ? bmRotList : null) : null;   // rotate(돌리기)도 같은 보간 — 돌아가는 묶음 = 그 번호 moveMade, 축·각도는 앞 번호 자세와 이번 자세의 차이로 계산한다
+    const bmRotList = bm && (bm.type === 'rotate' || bm.type === 'flip') ? bmRotIdx(list) : [];
+    const bmArrowPts = bm && (bm.type === 'rotate' || bm.type === 'flip') ? bmArrow(list, bmRotList) : null;   // 돌리는 표시(곡선 화살표) — bmPrepare 가 자세를 바꾸기 전에 만든다(보이는 자리 = 지금 list 의 위치)
+    const bmPlan = bmGo && (bm.type === 'flip' || bm.type === 'rotate') ? bmPrepare(list, bmRotList) : null;   // rotate(돌리기)도 같은 보간 — 돌아가는 묶음 = 그 번호 moveMade, 축·각도는 앞 번호 자세와 이번 자세의 차이로 계산한다
     if (b.bookArrow) b.bookArrow(null);
     b.show(list.map(({ isNew, name, final, order, pre: _pre, together, rides, playDir, ...d }) => d), targets, orders, def.guideMode === 'mates' ? mateComponents(list).concat(ghostComps) : []);
     if (b.setViolations) { const V = (def.violations && def.violations[step]) || []; b.setViolations(V.map((v) => ({ type: v.type, msg: v.msg, idx: (v.keys || []).map((k) => list.findIndex((x) => x.key === k)).filter((i) => i >= 0) })).concat(bmPlan ? (window.__ivsToolMismatch = null, []) : toolMismatch(list, step))); }   // 뒤집기 애니메이션 중에는 부품 자세가 앞 번호(뒤집기 전)라 도구-화면 검사를 건너뛴다 — 끝나 다시 그릴 때(bmSkip) 정상 검사. 규칙 위반: 종류별 색·기호로 칠한다(build.py 가 def.violations 를 만든다)
