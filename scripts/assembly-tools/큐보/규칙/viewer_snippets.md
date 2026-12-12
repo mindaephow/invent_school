@@ -5,7 +5,7 @@
 전제: 개발 서버·로그인은 `CLAUDE.md` "세션을 시작할 때" 2~3번대로 되어 있다. 브라우저 패널은 `mcp__Claude_Browser__navigate` 로 그 개발 서버 주소를 연다. 화면은 오래 열어 둔 채로 두지 말고 **데이터를 고친 뒤에는 새로 불러온다**(navigate 다시).
 
 ## 1. 번호 N 을 연다 (권·차시는 조립도마다 다르다 — `list_assemblies` 로 읽는다)
-먼저 `navigate` 로 **`http://localhost:<포트>/design.html?subject=robot&view=assembly`** 를 연다 — `design.html` 만 열면 권·차시 select 가 없어 아래 코드가 못 찾는다(해머배틀 16번).
+**선생님 로그인(`http://localhost:<포트>/index.html`)이 된 것을 확인하기 전에는 아래 `design.html` 을 열지 않는다 — 안 된 채 열면 학생 로그인이 뜬다(`CLAUDE.md` 세션 시작 3번, 사용자 2026-12-12).** 로그인이 확인되면 `navigate` 로 **`http://localhost:<포트>/design.html?subject=robot&view=assembly`** 를 연다 — `design.html` 만 열면 권·차시 select 가 없어 아래 코드가 못 찾는다(해머배틀 16번).
 ```js
 await new Promise(r=>setTimeout(r,2500));
 const sel=[...document.querySelectorAll('select')];
