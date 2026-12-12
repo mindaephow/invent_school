@@ -110,6 +110,39 @@ R_SV5 = orient("서보모터", {"돌기면 -y": "아래", "홀면 +x": "-X"})   
 SV5 = s5.attach("서보모터", R_SV5, {"p2": (PL5, "홀면 +y 열7·줄4"), "p4": (PL5, "홀면 +y 열7·줄6")})
 BT5 = s5.attach("서보고정볼트", np.diag([1.0, -1.0, -1.0]), {"p1": (PL5, "홀면 -y 열7·줄5")}, dir=[0, -1, 0])
 A.steps[4].cam = (0.51, 0.81, False, None, None, None); A.steps[4].camSrc = "fit"
+# ── 6 ── 교재 43쪽 6: 5번 서보 판(창고 2)을 몸(창고 1)에 합친다. 몸 오른쪽 아래 세로 3단블록의 아래 돌기 p2(초록 링 1개)가 판 칸1·줄4 구멍으로, 2열브라켓 짧은 발의 바깥 아래 구멍 h8(노랑 링)이 판 칸2·줄7 구멍과 일직선이 된다.
+#   노란 링 = 8볼트를 위에서 브라켓 h8 → 판 칸2·줄7 로, 판 아래에서 너트가 받는다(책 확대·hf 격자 06_P·06_U 로 센 값). 판(서보 얹힌 채)은 제자리, 몸이 위에서 내려와 합친다(책 화살표 꼬리 = 몸 돌기).
+s6 = SKEL[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 43쪽 6] 서보 판을 몸 아래에 합쳐요. 몸의 아래 돌기 하나가 판 구멍에 들어가고, 브라켓 발 구멍은 8볼트를 위에서 끼워 판 아래 너트로 조여요."
+G6 = A.group("1~4번 몸(창고 1)", [q for q in A.parts if q.step.index <= 4]); G6p = A.group("5번 서보 판(창고 2)", [PL5, SV5, BT5])
+_C6 = (55.0, 0.0, 0.0)   # 합친 모습이 작업대 원점 가까이 오게 두 묶음을 같이 옮기는 평행 이동(중심 위치 검사 ±100) — 몸과 판의 상대 위치는 결합(merge_shift)이 정한다
+_sh6 = merge_shift(blkA3, "p2", PL5, "h40")   # 몸 세로 3단블록 아래 돌기 p2 → 판 칸1·줄4 구멍 h40
+s6.move_made(G6, np.eye(3), pivot=G6.center(), shift=tuple(float(v) + c for v, c in zip(_sh6, _C6)), dir=[0, 1, 0], group="1~4번 몸", marks="auto")   # 책: 몸이 판 위에서 내려와 합친다
+s6.move_made(G6p, np.eye(3), pivot=G6p.center(), shift=_C6, dir=[0, 1, 0], hover=0.01, group="5번 서보 판", noGuide=True)   # 판은 책에서 제자리(화살표 없음)
+for _q in G6p.parts: _q.extra["loose"] = True; _q.extra["noMarkCheck"] = True
+R_BT6 = orient("8볼트", {"돌기면 -y": "아래"})
+bt6 = s6.attach("8볼트", R_BT6, {"p1": (br1, "h8")}, dir=[0, 1, 0], joinOrder=3, hostPose=True); bt6.extra["pegDepth"] = bt6.conn["pegs"][0]["len"]
+nt6 = s6.attach("너트", R_BT6, {"p1": (PL5, "홀면 -y 열2·줄7")}, dir=[0, -1, 0], joinOrder=3)
+A.steps[5].cam = (-0.01, 0.98, False, None, None, None); A.steps[5].camSrc = "fit"
+# ── 7 ── 교재 43쪽 7: 1번과 좌우 반대. 새 창고(창고 2) 첫 부품 = 515프레임을 세워(구멍면이 카메라 쪽 +Z, 줄1이 위) 놓고, 리벳 3개를 칸1·줄3 / 칸1·줄4 / 칸2·줄4 에 앞에서 꽂는다(책 링 cellmap·hf 격자 07_P).
+#   2열브라켓은 1번과 같은 자세(좌우 대칭 부품이라 거울은 구멍 id 만 바뀐다): 세로벽 h4(위-왼)·h3(아래-왼)·h1(아래-오른)이 리벳 p2 에, 남은 위-오른 구멍 h2 ↔ 판 칸2·줄3 은 8볼트(앞→뒤)+너트(판 뒤).
+s7 = SKEL[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 43쪽 7] 1번과 좌우 반대로, 515프레임을 세우고 리벳 3개(왼쪽 아래)를 꽂아 2열브라켓(짧은 쪽이 앞·아래)을 대고, 남은 구멍은 8볼트+너트로 고정해요."
+p7 = s7.place("515프레임", orient("515프레임", {"홀면 +y": "+Z"}), (0, 25, 0))   # 새 창고 첫 부품(원점 중심, 예외)
+rv7 = mv.rivets(s7, p7, [(1, 3), (1, 4), (2, 4)], face="+y", R=orient("리벳", {"돌기면 +y": "+Z"}))
+br7 = mv.plate_on_rivets(s7, "2열브라켓", R_BR1, rv7, ["h4", "h3", "h1"], face="-y", faceFromHole=True)
+bt7 = s7.attach("8볼트", R_BT1, {"p1": (br7, "h2")}, dir=[0, 0, 1], joinOrder=3); bt7.extra["pegDepth"] = bt7.conn["pegs"][0]["len"]
+nt7 = s7.attach("너트", R_BT1, {"p1": (p7, "홀면 -y 열2·줄3")}, dir=[0, 0, -1], joinOrder=3)
+A.steps[6].cam = (-0.77, 1.35, False, None, None, None); A.steps[6].camSrc = "fit"
+s7.kw["hideMade"] = {str(_k): "앞 창고 부품(책 7번 그림에 없음)" for _k in range(1, 7)}   # 아래 hideMade 표(_HIDE_SC)와 같은 값 — stepchecks.apply 가 그보다 먼저 돌아 리벳 틈 점검에 숨긴 1번 판이 끼지 않게 미리 적는다
+# ── 8 ── 교재 43쪽 8: 2번과 같은 장면을 7번 판(창고 2)에서. 리벳 2개를 판 앞면 칸9·줄3 / 칸15·줄3 에 앞에서 꽂고(구멍 6칸 간격, 책 링 cellmap·hf 격자 08_P),
+#   빨간 17프레임(구멍 7개)의 양 끝 구멍 h1·h7 이 리벳 p2 에 앞에서 끼워진다(초록 링 2개). 7번 판·브라켓·리벳 3·8볼트·너트는 제자리.
+s8 = SKEL[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 43쪽 8] 리벳 2개를 판 오른쪽 앞(칸9·칸15, 줄3)에 꽂고 빨간 17프레임의 양 끝 구멍을 끼워요."
+rv8 = mv.rivets(s8, p7, [(9, 3), (15, 3)], face="+y", R=orient("리벳", {"돌기면 +y": "+Z"}))
+bar8 = mv.plate_on_rivets(s8, "17프레임", R_BAR2, rv8, ["h1", "h7"], face="-y", faceFromHole=True)
+A.steps[7].cam = (-0.37, 1.04, False, None, None, None); A.steps[7].camSrc = "fit"
+s8.kw["hideMade"] = {str(_k): "앞 창고 부품(책 8번 그림에 없음)" for _k in range(1, 7)}   # 아래 hideMade 표(_HIDE_SC)와 같은 값 — 7번과 같은 이유(리벳 틈 점검에 숨긴 1번 판이 끼지 않게 미리)
 import moves as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 import stepchecks; stepchecks.apply(A, "armoredcar")
