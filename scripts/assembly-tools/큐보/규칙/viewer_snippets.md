@@ -5,7 +5,7 @@
 전제: 개발 서버·로그인은 `CLAUDE.md` "세션을 시작할 때" 2~3번대로 되어 있다. 브라우저 패널은 `mcp__Claude_Browser__navigate` 로 그 개발 서버 주소를 연다. 화면은 오래 열어 둔 채로 두지 말고 **데이터를 고친 뒤에는 새로 불러온다**(navigate 다시).
 
 ## 1. 번호 N 을 연다 (권·차시는 조립도마다 다르다 — `list_assemblies` 로 읽는다)
-먼저 `navigate` 로 **`http://localhost:<포트>/design.html?subject=robot&view=assembly`** 를 연다 — `design.html` 만 열면 권·차시 select 가 없어 아래 코드가 못 찾는다(해머배틀 16번).
+**선생님 로그인(`http://localhost:<포트>/index.html`)이 된 것을 확인하기 전에는 아래 `design.html` 을 열지 않는다 — 안 된 채 열면 학생 로그인이 뜬다(`CLAUDE.md` 세션 시작 3번, 사용자 2026-12-12).** 로그인이 확인되면 `navigate` 로 **`http://localhost:<포트>/design.html?subject=robot&view=assembly`** 를 연다 — `design.html` 만 열면 권·차시 select 가 없어 아래 코드가 못 찾는다(해머배틀 16번).
 ```js
 await new Promise(r=>setTimeout(r,2500));
 const sel=[...document.querySelectorAll('select')];
@@ -54,6 +54,8 @@ rm -rf public/_refs_tmp/<이름>; rmdir public/_refs_tmp 2>/dev/null     # 올�
 확인: MCP `get_rows` table `ivs_assembly_refs` select `step,idx,note` filter `{"assembly_id":"cubo-2-dropchecker","step":"26"}` order_by `idx` (이 표엔 `created_at` 이 없어서 order_by 를 안 주면 오류), 화면 새로고침 후 번호의 `🖼N` 버튼 숫자. 삭제는 MCP `delete_row`(id 는 `select id` 로 먼저 읽는다). 번호를 다시 만들며 로컬 index 에서 뺀 옛 그림(`dbimgcheck` 'DB 에만 있음' = 스토리지에만 있음)은 묻지 않고 그 자리에서 지운다(사용자 2026-11-27).
 
 **3-1. 올린 뒤에는 화면을 `navigate` 로 새로 불러와 🖼 배지로 확인한다(규칙 I1·J2).** 번호 버튼 옆 🖼N 배지는 차시를 열 때 읽으므로 그 번호를 눌러 배지 숫자(그림 장수)가 올린 장수와 같은지 본다. 안 뜨면 올린 것이 아니다.
+
+**이 번호만 재생 확인(승인용)은 `scripts/assembly-tools/replay_snippet.js` 한 번 실행 + `replay_log.py save` (감독.md 2-재생·결합 전).**
 
 ## 4. 데이터를 고친 뒤 화면에 다시 불러오기
 `python build.py <이름> --write` → 브라우저 `navigate` 로 설계 화면을 새로 연다 → 1번.
