@@ -1,0 +1,134 @@
+{
+ "step": 31,
+ "speed": 0.5,
+ "durationMs": 6228,
+ "moverCount": 15,
+ "startFloating": true,
+ "order": [
+  "85:8d7f297e@2350",
+  "86:fad8071a@2350",
+  "87:2477d9f4@2350",
+  "88:487a7ba1@2350",
+  "89:6b234eed@2350",
+  "90:b0a436b3@2350",
+  "91:b0a436b3@2350",
+  "92:433d17fb@2350",
+  "93:b0a436b3@2350",
+  "94:8eb0a771@2350",
+  "95:8eb0a771@2350",
+  "96:af9d6d08@2350",
+  "97:af9d6d08@2350",
+  "98:25659ab3@2350",
+  "99:2477d9f4@4606"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 85,
+   "type": "8d7f297e",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 86,
+   "type": "fad8071a",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 87,
+   "type": "2477d9f4",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 88,
+   "type": "487a7ba1",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 89,
+   "type": "6b234eed",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 90,
+   "type": "b0a436b3",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 91,
+   "type": "b0a436b3",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 92,
+   "type": "433d17fb",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 93,
+   "type": "b0a436b3",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 94,
+   "type": "8eb0a771",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 95,
+   "type": "8eb0a771",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 96,
+   "type": "af9d6d08",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 97,
+   "type": "af9d6d08",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 98,
+   "type": "25659ab3",
+   "travel": 60,
+   "startMs": 2350,
+   "endMs": 3345
+  },
+  {
+   "idx": 99,
+   "type": "2477d9f4",
+   "travel": 94.8,
+   "startMs": 4606,
+   "endMs": 5576
+  }
+ ],
+ "savedAt": "2026-12-13 00:30:03",
+ "stepHash": "4204498326fe7823"
+}
