@@ -1,7 +1,7 @@
 # 감독 모드 도구(2026-11-18) — Sonnet 작업자(cubo-worker)에게 줄 지시문을 만들고, 번호마다 감독 결과를 기록하고, 좋아지는지 추세를 본다. 규칙은 큐보/규칙/감독.md.
 #   python supervise.py brief <이름> <번호> [--포트 N] [--아이디 계정] [--메모 "…" 필수] [--칩확인 필수]   (생략하면 pcenv 가 이 PC 의 포트·계정·저장소를 찾는다)   작업자 지시문(감독이 Agent 호출에 그대로 넣는다)
 #   python supervise.py add <이름> <번호> --판정 맞음|다름|못함 [--분 24] [--호출 90] [--저장 3] [--막힘 9] [--고침 "…"] [--메모 "…"]
-#   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"]   감독 판정 = 증거(record_check --감독)
+#   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"] [--재생못봄 "<사유 30자 이상>"]   재생 기록(replay_log.py) 없으면 막힘. 감독 판정 = 증거(record_check --감독)
 #   python supervise.py show [<이름>]                                         번호별 기록과 추세(최근 5번호 vs 그 전)
 # 기록은 저장소 큐보/규칙/감독기록.jsonl 에 쌓인다(git 으로 모든 PC 가 같이 본다). EQ로봇 이름(eqlib.EQ 접두어)은 EQ/규칙/감독기록.jsonl 에 따로 쌓인다.
 import json, os, sys, time, statistics as st
@@ -77,7 +77,14 @@ def add(name, n, a):
 def approve(name, n, shot, note, a):
     """감독 판정 = 증거: 감독이 책과 같은 시점 화면(shot)을 직접 보고 맞다고 판정했을 때 record_check --감독 으로 증거를 남긴다.
     --뒤 "…" 를 주면 다음 번호 책(N+1)에서 이 조립을 확인한 것을 <이름>_via.json 에 적는다(뒤 번호 확인 칩)."""
-    import subprocess, asmpath
+    import subprocess, asmpath, replay_log
+    why = opt(a, "--재생못봄")   # 재생 기록(replay_log.py save)이 없으면 막는다. 못 봤으면 사유 30자 이상으로 통과하고 승인 기록에 "재생 못 봄: 사유"를 남긴다
+    code, msg = replay_log.check(name, n)
+    if code != 0:
+        if not why or why.startswith("--") or len(why.strip()) < 30:
+            sys.exit("❌ %s — replay_snippet.js 를 javascript_tool 로 돌려 JSON 을 `python replay_log.py save %s %s <json 파일>` 로 저장한다. 못 봤으면 --재생못봄 \"<사유 30자 이상>\"" % (msg, name, n))
+        note = note + " [재생 못 봄: %s]" % why.strip()
+    else: print("✓", msg)
     r = subprocess.run([sys.executable, os.path.join(HERE, "record_check.py"), "--감독", name, str(n), shot, note], cwd=HERE, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
     if r.returncode != 0: sys.exit("❌ 감독 증거를 못 남겼다 — 위 출력의 원인을 고친다")
     d = subprocess.run([sys.executable, os.path.join(HERE, "dbimgcheck.py"), name, str(n)], cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))

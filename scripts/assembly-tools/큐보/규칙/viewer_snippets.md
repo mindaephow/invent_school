@@ -55,6 +55,8 @@ rm -rf public/_refs_tmp/<이름>; rmdir public/_refs_tmp 2>/dev/null     # 올�
 
 **3-1. 올린 뒤에는 화면을 `navigate` 로 새로 불러와 🖼 배지로 확인한다(규칙 I1·J2).** 번호 버튼 옆 🖼N 배지는 차시를 열 때 읽으므로 그 번호를 눌러 배지 숫자(그림 장수)가 올린 장수와 같은지 본다. 안 뜨면 올린 것이 아니다.
 
+**이 번호만 재생 확인(승인용)은 `scripts/assembly-tools/replay_snippet.js` 한 번 실행 + `replay_log.py save` (감독.md 2-재생·결합 전).**
+
 ## 4. 데이터를 고친 뒤 화면에 다시 불러오기
 `python build.py <이름> --write` → 브라우저 `navigate` 로 설계 화면을 새로 연다 → 1번.
 
