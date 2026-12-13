@@ -38,7 +38,7 @@ import json, sys
 import numpy as np
 from asmlib import *
 
-A = Asm("cubo-3-armoredcar", "장갑차", "교재 42~47쪽 · 장갑차 (1~31단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+A = Asm("cubo-3-armoredcar", "장갑차", "교재 42~47쪽 · 장갑차 (1~31단계)", camera={"target": [27.5, 55.7, -29.4], "radius": 440, "theta": 2.35, "phi": 0.95},
         listNote="만드는 중 — 단계가 끝나기 전까지 LIST 개수는 안 맞는 것이 정상", guideMode="mates", qtyOverride={"고무밴드": 0})   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("armoredcar_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
@@ -350,6 +350,78 @@ s22.note = "[교재 46쪽 22] 21번 조립은 그대로 두고, 구멍 뚫린 �
 R_SM22 = Ry(90) @ orient("27프레임", {"홀면 +y": "위"})
 SM22 = s22.recv("27프레임", R_SM22, {"h4": (MO13, "p5"), "h12": (_pairB19(MO13), "p3")}, hostPose=True)
 A.steps[21].cam = (-2.78, 0.76, False, None, None, None); A.steps[21].camSrc = "fit"
+# ── 23 ── 교재 46쪽 23: 22번 조립은 제자리(책 문구·돌리기·뒤집기 없음). 오른쪽 위에서 메인보드(90×42.2×67)가 위로 떠서 내려와, 아래 돌기 p1·p2(로컬 z ±10, 간격 20)를 큰 판(713프레임)의 가운데 줄(줄4) 칸11·칸13 구멍(x −63.5·−83.5, 초록 링 2개, 간격 2칸)에 끼운다.
+#   방향(책 23·24번): 윗면(노란 버튼·헤더)이 위, 버튼 4개(로컬 +z 가장자리 쪽 줄 3개 + 로컬 x 끝 한 개)가 있는 가장자리(+z)가 바깥(오른쪽 끝 = 월드 −X), 버튼 줄은 로컬 +x → 월드 +Z. 돌기면 −y → 아래, 축 +z → −X.
+s23 = SKEL[22]; s23.kw.pop("noPart", None)
+s23.note = "[교재 46쪽 23] 22번 조립은 그대로 두고, 메인보드를 위에서 내려 돌기 2개를 큰 판 구멍 2개에 끼워요."
+R_MB23 = orient("메인보드", {"돌기면 -y": "아래", "축 +z": "-X"})
+_h23 = lambda _k, _r: "h%d" % (13 * (_r - 1) + _k)   # 713프레임 구멍 id: 칸k(x = 36.5-10(k-1))·줄r(z = 0.6-10(r-1)), 21번 자세
+MB23 = s23.attach("메인보드", R_MB23, {"p1": (PL5, _h23(11, 4)), "p2": (PL5, _h23(13, 4))}, hostPose=True)
+A.steps[22].cam = (-3.00, 0.61, False, None, None, None); A.steps[22].camSrc = "fit"
+# ── 24 ── 교재 46쪽 24: 새 부품·화살표·링 없음. '※ 서보 모터를 OUT3에 연결한 다음 전원을 켠다.' 안내 번호 — 23번 조립(메인보드가 큰 판 줄4 칸11·13 에 끼움)이 제자리이고 책 시점만 앞쪽 대각선으로 바뀐다(서보 흰 케이블 고리는 책 안내 그림, 모델에 없음).
+s24 = SKEL[23]; s24.kw["madeNoPart"] = True   # 새 부품 없는 안내 번호(noPart 는 지우지 않는다)
+s24.note = "[교재 46쪽 24] 23번 조립 그대로 — 서보 모터를 OUT3에 연결한 다음 전원을 켜요."
+A.steps[23].cam = (-2.45, 1.00, False, None, None, None); A.steps[23].camSrc = "eye"   # 책 24번: 앞쪽 대각선(−X·−Z 사이) — 격자·점이 없어 화면 비교로 정한 눈 카메라
+# ── 25 ── 교재 46쪽 25: 24번 조립은 제자리(뒤집기·돌리기 없음). 둥근서보혼이 서보 출력축(금색 축, 서보모터 p1, 위를 봄) 위에서 내려와 가운데 육각 구멍(hex)에 끼운다(초록 링 2개 = 혼 가운데 윗면·서보 축 끝, 화살표 1개). 말풍선 '홀의 위치가 12시, 3시, 6시, 9시 방향' = 혼 구멍 h1~h4 가 ±X·±Z 십자(대각선 아님) — 부품 기본 자세가 그렇다. hex 구멍의 입구(DB 기본 +y 쪽 면)가 아래를 봐 서보 축 위로 덮는다.
+s25 = SKEL[24]; s25.kw.pop("noPart", None)
+s25.note = "[교재 46쪽 25] 24번 조립은 그대로 두고, 둥근서보혼을 서보모터 출력축 위에서 내려 가운데 육각 구멍을 축에 끼워요. 홀 4개가 12·3·6·9시 방향에 오게 해요."
+R_HN25 = orient("둥근서보혼", {"홀면 +y": "아래"})
+HN25 = s25.recv("둥근서보혼", R_HN25, {"hex": (SV5, "p1")}, hostPose=True)
+A.steps[24].cam = (-1.57, 0.35, False, None, None, None); A.steps[24].camSrc = "eye"   # 책 25번: 거의 위에서 보고 긴 흰 바가 위(+X), 메인보드가 아래(−X) — 격자·점이 없어 화면 비교로 정한 눈 카메라
+# ── 26 ── 교재 46쪽 26: 25번 조립은 제자리(뒤집기·돌리기·합치기 없음, 말풍선 '육각 큰 기어'·'12볼트'). 리벳 2개가 둥근서보혼의 마주 보는 구멍 2개(월드 ±X, 25번 12·6시)에 꽂혀 있고(초록 링 = 리벳 윗돌기), 육각큰기어가 그 위에서 내려와 기어 구멍 2개로 리벳 윗돌기를 받는다(초록 링 2·화살표 2). 12볼트는 기어 가운데 육각 구멍을 지나 혼 가운데 육각 구멍·서보 출력축에 위에서 박힌다(노란 링 1·화살표 1).
+#   순서(사람 손): 혼 위 리벳 → 육각큰기어 → 12볼트. 기어 구멍은 관통이라 리벳 윗돌기를 아래 면(홀면 -y)으로 받는다.
+s26 = SKEL[25]; s26.kw.pop("noPart", None)
+s26.note = "[교재 46쪽 26] 25번 조립은 그대로 두고, 혼의 마주 보는 구멍 2개에 리벳을 꽂고 육각큰기어를 위에서 얹은 뒤 12볼트로 가운데를 박아요."
+R_GR26 = orient("육각큰기어", {"홀면 +y": "위"})   # 관통 구멍 — 리벳 윗돌기는 아래 면(홀면 -y)으로 들어온다
+RV26 = mv.rivets(s26, HN25, ["h1", "h3"], hostPose=True)
+GR26 = mv.plate_on_rivets(s26, "육각큰기어", R_GR26, RV26, ["h5", "h1"], face="-y", faceFromHole=True)
+BT26 = s26.attach("12볼트", np.eye(3), {"p1": (GR26, "h3")}, joinOrder=3)
+_w26 = BT26.peg("p1"); BT26.extra["pegDepth"] = round(float(np.array(BT26.extra["dir"], float) @ (np.array(BT26.extra["marks"][0], float) - _w26["pos"])) + _w26["len"] / 2, 3)   # 12볼트는 기어+혼을 꿰는 긴 돌기 — 화살표 꼬리가 떠 있는 나사 끝에 오도록 안내점·돌기 길이에서 계산(손 숫자 아님, 5_부품사전 258줄 ⑤)   # 기어 가운데 육각 구멍 h3 에 위에서 — 머리는 구멍에 묻히고 나사는 혼 hex·서보 축으로 들어간다(서보 s1 에 직접 걸면 머리가 8.8mm 더 묻혀 기어 밖 안내 꼬리가 어긋난다)
+A.steps[25].cam = (-2.45, 1.00, False, None, None, None); A.steps[25].camSrc = "eye"   # 책 26번: 앞쪽 대각선 위(왼쪽 흰 바·오른쪽 메인보드) — 격자·점이 없어 화면 비교로 정한 눈 카메라(24번과 같은 구도에서 시작)
+# ── 27 ── 교재 46쪽 27: 26번 조립은 제자리(뒤집기·돌리기 없음). 카메라 쪽(−Z) 옆벽 315프레임 2번의 가운데 줄 구멍에 축을 밖(−Z)에서 안으로 꽂고, 그 축에 큰기어(주황 30니)를 가운데 구멍으로 끼워 벽에 붙인다(링 2: 벽 구멍 1·기어 가운데 1, 초록 선 하나). 사람 손 순서 = 축 → 기어.
+#   책 27: 바퀴(왼쪽, 빨간 캡)와 메인보드(오른쪽) 사이 벽 가운데 줄. 구멍은 `pegprobe 후보 27` 로 비어 드러난 315프레임 2번 줄2 칸(h17·h20·h23·h26·h29; h29 는 바퀴 캐터필러와 기어가 겹쳐 h26) 중 책 27·28 에서 센 칸으로 정한다.
+s27 = SKEL[26]; s27.kw.pop("noPart", None)
+s27.note = "[교재 46쪽 27] 26번 조립은 그대로 두고, 카메라 쪽 옆벽(3줄 프레임) 가운데 줄 구멍에 축을 꽂고 주황 큰기어를 그 축에 끼워요."
+P18b = next(_q for _q in A.parts if _q.n == "315프레임" and _q is not P13)   # 18번에서 복사한 둘째 벌 315프레임(카메라 쪽 −Z 벽)
+R_AX27 = orient("축", {"돌기면 +y": "+Z"})   # 축 돌기 p1 이 +Z(몸 안쪽)를 향해 벽 밖(−Z)에서 구멍으로 들어간다
+MOT27 = next(_q for _q in A.parts if _q.n == "DC모터" and _q.step.index == 18)   # 18번에서 복사한 둘째 벌 DC모터(카메라 쪽 벽 안쪽, 출력 십자 소켓 cross 가 벽 구멍 h11 과 같은 선)
+AX27 = s27.attach("축", R_AX27, {"p1": (MOT27, "cross")}, hostPose=True, joinOrder=2)   # 책 27번: 기어가 벽 가까이, 축이 맨 바깥에서 기어 가운데를 지나 벽 구멍으로 — 기어가 먼저(joinOrder 1)
+_ax2 = _cp18.parts[_src18.index(AX16)]   # 18번에서 복사한 둘째 축(이 벽의 바퀴 축) — 같은 만큼 벽 밖으로 나온다
+_pa27, _Ra27 = (np.array(_v, float) for _v in _vio._drawn_pose(A, _ax2, 27))
+mv.slide_end(AX27, "-z", -_obb.span(_obb.corners(_pa27, _Ra27, np.array(partlib.get("축")["size"], float) / 2), np.array([0.0, 0.0, 1.0]))[0])   # 축 밖 끝 = 둘째 축 밖 끝(−Z 끝 Z 좌표)
+_pg27 = AX27.peg("p1"); AX27.extra["pegDepth"] = round(float(np.dot(np.array(_pg27["pos"], float) + np.array(_pg27["dir"], float) * _pg27["len"] / 2 - np.array(AX27.extra["marks"][0], float), np.array(_pg27["dir"], float))), 2)   # 축 밖 끝이 구멍 입구(안내점)에서 밖으로 나온 만큼 = 꼬리 보정(16번과 같은 계산값)
+R_GR27 = orient("큰기어", {"홀면 -y": "+Z"})
+GR27 = mv.on_shaft(s27, "큰기어", AX27, "-z", R=R_GR27, against=P18b, hole="h3", hostPose=True, joinOrder=1)
+A.steps[26].cam = (-2.45, 1.00, False, None, None, None); A.steps[26].camSrc = "eye"   # 책 27번: 격자·점이 없어 눈 카메라(26번과 같은 구도에서 시작)
+# ── 28 ── 교재 47쪽 28: 27번 조립은 제자리(뒤집기·합치기 없음). 카메라 쪽(−Z) 벽을 지나 큰기어에 꽂힌 축 바깥 끝에 큰 바퀴(중간바퀴, 허브 쪽이 벽을 향함)를 끼우고, 바퀴 바깥쪽 축 끝에 빨간 캡(부시)을 끼운다(초록 링 2: 바퀴 가운데 구멍 1·캡 1, 같은 선 위). 사람 손 순서 = 바퀴 → 캡.
+s28 = SKEL[27]; s28.kw.pop("noPart", None)
+s28.note = "[교재 47쪽 28] 27번 조립은 그대로 두고, 벽 바깥으로 나온 축 끝에 큰 바퀴를 끼운 뒤 바퀴 바깥쪽 축 끝에 빨간 캡을 끼워요."
+R_WH28 = orient("중간바퀴", {"홀면 -y": "+Z"})   # 허브가 나온 -y 면이 벽(+Z) 쪽
+WH28 = mv.on_shaft(s28, "중간바퀴", AX27, "-z", R=R_WH28, against=GR27, hostPose=True, joinOrder=1)   # 타이어는 큰기어 바깥 면에 닿는다(책 00·28·31번)
+CAP28 = mv.on_shaft(s28, "부시", AX27, "-z", against=(WH28, "h1", "recess"), hostPose=True, joinOrder=2)   # 빨간 캡: 타이어 허브 오목 바닥에 앉힌다(책 28·00번)(바퀴보다 순서가 커야 한다, G12)
+A.steps[27].cam = (-2.45, 1.00, False, None, None, None); A.steps[27].camSrc = "eye"   # 책 28번: 격자·점이 없어 눈 카메라(27번과 같은 구도에서 시작)
+# ── 29 ── 교재 47쪽 29: 28번 조립은 제자리(뒤집기·합치기 없음). 27번의 거울 — 반대쪽(+Z, 18번 첫째 벌) 벽 315프레임(P13) 바깥면 앞에 큰기어(주황 30니)가 떠 있고, 축이 기어 가운데를 지나 벽 가운데 줄·모터 끝에서 4번째 구멍(h11 = 모터 출력 십자 소켓 cross 와 같은 선, 책 29 확대에서 세어 4번째·가운데 줄)을 통과해 안쪽 DC모터(MO13)의 십자 소켓에 꽂힌다(링 2: 벽 구멍 1·기어 가운데 1, 초록 선 하나). 사람 손 순서 = 기어 → 축.
+s29 = SKEL[28]; s29.kw.pop("noPart", None)
+s29.note = "[교재 47쪽 29] 28번 조립은 그대로 두고, 반대쪽 옆벽(3줄 프레임) 가운데 줄 구멍에 축을 꽂고 주황 큰기어를 그 축에 끼워요."
+R_AX29 = orient("축", {"돌기면 +y": "-Z"})   # 축 돌기 p1 이 −Z(몸 안쪽)를 향해 벽 밖(+Z)에서 구멍으로 들어간다(27번의 거울)
+AX29 = s29.attach("축", R_AX29, {"p1": (MO13, "cross")}, hostPose=True, joinOrder=2)   # 모터 십자 소켓 — 27번 AX27 과 같은 방식
+_pa29, _Ra29 = (np.array(_v, float) for _v in _vio._drawn_pose(A, AX16, 29))   # 16번 첫째 벌 축(이 벽의 바퀴 축) — 같은 만큼 벽 밖으로 나온다
+mv.slide_end(AX29, "+z", _obb.span(_obb.corners(_pa29, _Ra29, np.array(partlib.get("축")["size"], float) / 2), np.array([0.0, 0.0, 1.0]))[1])   # 축 밖 끝 = 첫째 축 밖 끝(+Z 끝 Z 좌표)
+_pg29 = AX29.peg("p1"); AX29.extra["pegDepth"] = round(float(np.dot(np.array(_pg29["pos"], float) + np.array(_pg29["dir"], float) * _pg29["len"] / 2 - np.array(AX29.extra["marks"][0], float), np.array(_pg29["dir"], float))), 2)   # 27번과 같은 꼬리 보정 계산
+R_GR29 = orient("큰기어", {"홀면 -y": "-Z"})
+GR29 = mv.on_shaft(s29, "큰기어", AX29, "+z", R=R_GR29, against=P13, hole="h3", hostPose=True, joinOrder=1)
+A.steps[28].cam = (-0.69, 1.00, False, None, None, None); A.steps[28].camSrc = "eye"   # 책 29번: 반대쪽(+Z) 벽 바깥에서 보고 모터가 왼쪽 — 27번 눈 카메라의 거울
+# ── 30 ── 교재 47쪽 30: 29번 조립은 제자리(뒤집기·합치기 없음). 28번의 거울 — 반대쪽(+Z) 벽을 지나 큰기어에 꽂힌 축 바깥 끝에 큰 바퀴(중간바퀴, 허브 쪽이 벽을 향함)를 끼우고, 바퀴 바깥쪽 축 끝에 빨간 캡(부시)을 끼운다(초록 링 2: 바퀴 가운데 구멍 1·캡 1, 같은 선 위). 사람 손 순서 = 바퀴 → 캡.
+s30 = SKEL[29]; s30.kw.pop("noPart", None)
+s30.note = "[교재 47쪽 30] 29번 조립은 그대로 두고, 반대쪽 벽 바깥으로 나온 축 끝에 큰 바퀴를 끼운 뒤 바퀴 바깥쪽 축 끝에 빨간 캡을 끼워요."
+R_WH30 = orient("중간바퀴", {"홀면 -y": "-Z"})   # 28번의 거울: 허브가 나온 -y 면이 벽(-Z) 쪽
+WH30 = mv.on_shaft(s30, "중간바퀴", AX29, "+z", R=R_WH30, against=GR29, hostPose=True, joinOrder=1)   # 타이어는 큰기어 바깥 면에 닿는다(책 30번)
+CAP30 = mv.on_shaft(s30, "부시", AX29, "+z", against=(WH30, "h1", "recess"), hostPose=True, joinOrder=2)   # 빨간 캡: 타이어 허브 오목 바닥에 앉힌다(28번과 같은 방식)
+A.steps[29].cam = (-0.69, 1.00, False, None, None, None); A.steps[29].camSrc = "eye"   # 책 30번: 29번 눈 카메라와 같은 구도(+Z 벽 바깥에서, 모터가 왼쪽)
+# ── 31 ── 교재 47쪽 31: 새 부품 없음 — 03 USED "없음(메인보드에 DC모터 연결 안내)". 책은 완성 차를 모터 쪽(−X)에서 위 앞 대각선으로 본 그림 + 흰 케이블 2가닥(각 DC모터 윗면 단자 → 메인보드 옆 포트)만 더 그렸다(글귀 "※ 메인보드 왼쪽 / 오른쪽에 DC모터 연결"). 케이블은 부품 DB 에도 다른 조립도에도 3D 모델이 없다 → 모델 없이 안내만(안내 번호 방식, 05_조립 5-8)
+s31 = SKEL[30]; s31.kw["madeNoPart"] = True   # 새 부품 없는 안내 번호(noPart 는 지우지 않는다)
+s31.note = "[교재 47쪽 31] 30번 조립 그대로 — 메인보드 왼쪽·오른쪽에 DC모터를 케이블로 연결해요(케이블은 3D 모델 없음 — 모양만 확인)."
+A.steps[30].cam = (-1.10, 0.95, False, None, None, None); A.steps[30].camSrc = "eye"   # ⚠ 카메라: 판 격자·화살표가 없어 axes_fit 불가 — 책 31번(모터 쪽 −X 에서 위 앞 대각선, 오른쪽 앞에 30번 빨간 캡 바퀴)과 뷰어 비교로 정한 눈 카메라
 import moves as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 import hovercheck as _hc18
 # 책 18번: 바퀴·캡은 16번 조립에서 멀리 떠 있고(돌리기에 묶이지 않음), 조립이 먼저 돌아간 뒤 끼워진다 — 띄움 = 조립이 도는 반지름 + 바퀴 반지름 + 최소 간격만큼 돌리는 중심에서 떨어진 자리(계산값)
@@ -361,6 +433,8 @@ for _e in s18.kw["moveMade"].values():
     if _e.get("moveGroup") == "17번 바퀴 끼우기": _e["hover"] = round(_hw18, 2)
 CAP18.extra["hover"] = round(_hw18 + float(_hc18.MIN_GAP), 2)   # 바퀴가 먼저 끼우므로 캡은 그보다 최소 간격만큼 바깥(G12 순서)
 import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+A.meta["lift"][str(len(A.steps) + 1)] = A.meta["lift"].get(str(len(A.steps)), 0.0)   # 완성 칸은 마지막 번호와 같게 띄운다(큐보는 asmlib 가 완성 lift 를 안 만든다, 감독.md 완성 마무리 2)
+A.meta["finalSlot"] = 0   # 완성 칸 슬롯(감독.md 완성 마무리 2). 케이블 2가닥은 3D 모델이 DB 에 없어 생략(31번 판단과정 ⚠) — 완성 칸에도 없다
 import stepchecks; stepchecks.apply(A, "armoredcar")
 
 # 03 부품 정리(1차) — 번호별 사용 부품. 13~18번은 2개 만들기라 2배로 적었다(첫 번호에 표시, 나머지는 2벌).

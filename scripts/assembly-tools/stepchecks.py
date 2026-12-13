@@ -154,10 +154,9 @@ def rivet_gaps(A, k):
         return pose_at(A, q, k)   # 옛 방식 extra["move"](그 번호부터 옮긴 자세)도 반영
     pool = [(q, *pose_k(q)) for k2, st2 in enumerate(A.steps, 1) if k2 <= k and str(k2) not in hide for q in st2.parts if q.n in dims and q.n != "리벳" and "%d:%d" % (k2, st2.parts.index(q)) not in hide and k not in [int(x) for x in (q.extra.get("hideAt") or [])]]   # hideAt 으로 숨긴(다른 창고에 보관 중인) 부품은 호스트가 아니다
     def host(pt, skip=None):   # 점이 든 부품 — 부품 자기 좌표 상자(obb)로 재다(기울어진 부품도 맞게, 2026-11-01)
-        for q, p, R in pool:
-            if q is skip: continue
-            if obb.contains(pt, p, R, np.array(dims[q.n]) / 2.0, 0.01): return q, p, R
-        return None
+        hits = [(q, p, R) for q, p, R in pool if q is not skip and obb.contains(pt, p, R, np.array(dims[q.n]) / 2.0, 0.01)]
+        # 상자가 겹쳐 둘 이상이 잡히면(서보 상자가 서보혼·축 자리까지 덮는 경우 등) 부피가 작은, 더 구체적인 부품을 호스트로 쓴다(armoredcar 26번: 리벳이 꽂힌 건 서보가 아니라 둥근서보혼)
+        return min(hits, key=lambda h: float(np.prod(dims[h[0].n]))) if hits else None
     for r in A.steps[k - 1].parts:
         if r.n != "리벳" or r.extra.get("copyOf"): continue   # 복사본(둘째 벌)은 원본 번호에서 이미 점검했다 — 복사 번호에서는 건너뜀
         rp, rR = pose_k(r)

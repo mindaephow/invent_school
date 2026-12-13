@@ -1,15 +1,80 @@
 {
  "step": 21,
  "speed": 0.5,
- "durationMs": 5570,
+ "durationMs": 5597,
  "moverCount": 37,
  "startFloating": true,
- "finalSeated": true,
  "order": [
-  "12번 조립 37개 부품 동시 하강(회전 없음, 자세 변화 0)"
+  "0:31d7609e@2250",
+  "19:31d7609e@2250"
  ],
- "movers": [],
- "frames": [],
- "savedAt": "2026-12-13 03:54:28",
- "stepHash": "68b5c771131a8de8"
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 0,
+   "type": "robot:31d7609e-",
+   "start": [
+    86.512,
+    141.208,
+    -36.893
+   ],
+   "final": [
+    86.512,
+    81.208,
+    -36.893
+   ],
+   "travel": 60,
+   "startMs": 2250,
+   "endMs": 3454
+  },
+  {
+   "idx": 19,
+   "type": "robot:31d7609e-",
+   "start": [
+    86.512,
+    141.208,
+    -21.893
+   ],
+   "final": [
+    86.512,
+    81.208,
+    -21.893
+   ],
+   "travel": 60,
+   "startMs": 2250,
+   "endMs": 3454
+  }
+ ],
+ "frames": [
+  {
+   "t": 0,
+   "left": [
+    60,
+    60
+   ]
+  },
+  {
+   "t": 2551,
+   "left": [
+    23,
+    23
+   ]
+  },
+  {
+   "t": 3764,
+   "left": [
+    0,
+    0
+   ]
+  },
+  {
+   "t": 5597,
+   "left": [
+    0,
+    0
+   ]
+  }
+ ],
+ "savedAt": "2026-12-13 07:48:16",
+ "stepHash": "bae65e1260c0200b"
 }

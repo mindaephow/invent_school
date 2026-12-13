@@ -153,36 +153,56 @@
 "noPart": false
 },
 "23": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인보드": 1
+},
+"noPart": false
 },
 "24": {
 "parts": {},
 "noPart": true
 },
 "25": {
-"parts": {},
-"noPart": true
+"parts": {
+"둥근서보혼": 1
+},
+"noPart": false
 },
 "26": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"육각큰기어": 1,
+"12볼트": 1
+},
+"noPart": false
 },
 "27": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"큰기어": 1
+},
+"noPart": false
 },
 "28": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 1,
+"부시": 1
+},
+"noPart": false
 },
 "29": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"큰기어": 1
+},
+"noPart": false
 },
 "30": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 1,
+"부시": 1
+},
+"noPart": false
 },
 "31": {
 "parts": {},
