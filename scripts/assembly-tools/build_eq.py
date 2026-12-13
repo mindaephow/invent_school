@@ -10,6 +10,7 @@ import re, subprocess, sys, os, json
 import atexit
 import eqlib
 if len(sys.argv) > 1 and sys.argv[1][:3] not in eqlib.EQ: sys.exit("큐보는 build.py")
+if len(sys.argv) > 1: import buildlog; buildlog.start(sys.argv[1])   # 걸린 초·동시 빌드 수 → supervise.py add 가 감독기록에 넣는다
 _exit_why = []   # 끝낸 이유(sys.exit 에 준 글·종료 코드) — 끝 요약이 "왜 멈췄나"를 한 줄로 다시 보여 준다
 _sys_exit = sys.exit
 def _exit(code=None):
@@ -110,7 +111,7 @@ try:
         print("기본 검사 항목 자동 추가:", ", ".join(_miss))
 except Exception as _e:
     print("⚠ 기본 검사 항목 자동 추가를 못 함:", str(_e)[:100])
-run([sys.executable, "partlib.py"], show=False)
+run([sys.executable, "partlib.py", "--빌드"], show=False)
 rc, out0 = run([sys.executable, asmpath.ap(name, ".py")])
 if rc: sys.exit("스크립트 실행 실패 — " + (next((l_.strip() for l_ in reversed(out0.splitlines()) if l_.strip()), "")[:200]) + " (조립 스크립트 %s.py 가 오류로 끝났다. 위 Traceback 의 조립도 줄 번호를 본다. 옛 구멍 번호(hN_M) KeyError 면 convert_hole_ids.py 로 바꾸지 않은 조립도다)" % name)
 import userdone

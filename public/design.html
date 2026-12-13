@@ -2878,6 +2878,7 @@
     floor: ['바닥 아래', '보이는 부품이 바닥(y=0)보다 0.5mm 넘게 내려간 것을 찾아요(G24).', '바닥면이 빨갛게 칠해져요.'],
     center: ['중심 위치', '번호를 끝낸 모습(그 창고에서 보이는 부품 전체)의 x·z 중심이 화면 가운데(원점)에서 100mm 넘게 떨어진 곳에서 조립을 시작한 것을 찾아요(A4). 저장해 둔 📷 카메라가 있으면 자동 가운데 맞춤이 안 먹어서 화면 밖에서 만들어도 못 알아채요 — 비행기 꼬리 23~28번 사고. 끄면 자동 가운데 맞춤(카메라)도 건너뛰어요.', '걸린 번호의 새 부품이 청록색(⊕)으로 칠해지고 위반 상자에 떠요. 부품 자리를 원점 쪽으로 옮긴다.'],
     mismatch: ['도구-화면', '검사 도구가 "화면이 이렇게 그린다"고 본 부품 자세와 화면이 실제로 놓은 자세를 번호마다 대조해요. 5mm·15° 넘게 다르면 그 번호의 겹침·바닥·중심 검사가 화면과 다른 좌표로 잰 것이라 믿을 수 없어요 — 꼬마기사 20번 중심 오탐.', '어긋난 부품이 회색(≠)으로 칠해지고 위반 상자에 떠요. 조립을 고치지 않고 도구(자세 읽는 곳)를 고친다 — 규칙대기.md 에 한 줄 남긴다.'],
+    partchange: ['부품 바뀜', '부품의 돌기·구멍·크기가 바뀐 뒤 저장해 둔 조립 좌표가 옛 것인 조립도 수예요(scripts/assembly-tools/part_change.py 가 적어요). 이름은 칩에 마우스를 올리면 아래에 나와요.', '빨간 칩이면 python part_change.py 로 번호별 차이를 보고, 문제 0건이고 ✓ 잠금이 없는 것만 --적용 으로 저장해요.'],
     autocheck: ['상시검사', '조립도 파일(.py·_read.json)을 고치면 build.py(겹침·안내점)와 rulecheck.py를 자동으로 돌려 문제만 알려 줘요. 지금 작업 중인 조립도 하나에서만 돌아요.', '조립도를 고칠 때마다 돌아요. 고친 적이 없으면 "감시 중", 훅이 연결 안 돼 있으면 빨간 "훅 없음"이에요.']
   };
   let ruleOff = new Set(); try { ruleOff = new Set(JSON.parse(localStorage.getItem('ivs-rule-off') || '[]')); } catch (e) { /* */ }
@@ -2894,8 +2895,8 @@
       const off = ruleOff.has(c.id), n = lastViolRaw.filter(v => c.types.includes(v.type)).length + (c.id === 'floor' && floorBad && !lastViolRaw.some(v => v.type === 'floor') ? 1 : 0);
       return { bad: !off && n > 0, html: '<button type="button" data-rule="' + c.id + '" class="' + (off ? 'off' : (n ? 'bad' : '')) + '" data-tip="' + c.id + '" data-on="' + (off ? 0 : 1) + '">' + (off ? '○ ' : '<span style="color:' + (BRAND_RULE_CHIPS[ruleBrand()] === EQ_RULE_CHIPS ? '#eab308' : '#16a34a') + '">●</span> ') + c.name + (off ? ' 꺼짐' : (c.auto ? ' 자동' : ' ' + n)) + '</button>' };
     });
-    const sts = [st.pt].concat(own ? [] : [st.ac, st.wl]).map(h => ({ bad: h.indexOf('class="bad"') >= 0, html: h }));
-    const all = sts.slice(0, 1).concat(chips, sts.slice(1));   // 펼친 순서: 포니테일 · 규칙 칩 · 상시검사 · 빌드 쓰기
+    const sts = [st.pt].concat(own ? [] : [st.ac, st.wl], [st.pc]).map(h => ({ bad: h.indexOf('class="bad"') >= 0, html: h }));
+    const all = sts.slice(0, 1).concat(chips, sts.slice(1));   // 펼친 순서: 포니테일 · 규칙 칩 · 상시검사 · 빌드 쓰기 · 부품 바뀜
     const fold = '<button type="button" data-fold="1" title="' + (ruleFold ? '규칙 칩 펼치기' : '규칙 칩 접기') + '">' + (ruleFold ? '▲' : '▼') + '</button>';
     if (!ruleFold) { bar.innerHTML = fold + all.map(x => x.html).join(''); return; }
     const bads = all.filter(x => x.bad);   // 접은 줄: 위반(빨간) 칩만, 없으면 초록 "규칙 0" 하나
@@ -2907,9 +2908,12 @@
     const pt = ruleStatus.ponytail, ac = ruleStatus.autocheck, now = Date.now();
     const left = pt ? Math.round((pt.ttlMin * 60000 - (now - pt.ts)) / 60000) : -1;
     const chip = (cls, txt, tip) => '<button type="button" class="' + cls + '" data-status="1" data-tip="' + tip + '">' + txt + '</button>';
+    const pc = ruleStatus.partchange;
+    if (pc && pc.n > 0) RULE_DESC.partchange[2] = '옛 좌표 조립도: ' + pc.names.join(', ') + ' — python part_change.py 로 번호별 차이를 봐요.';
     return { pt: chip(left > 0 ? '' : 'bad', (left > 0 ? '<span style="color:#16a34a">●</span> 포니테일 ' + left + '분' : '○ 포니테일 기록 없음'), 'ponytail'),
       ac: chip(ac ? (ac.ok ? '' : 'bad') : (ruleStatus.autocheckHook ? '' : 'bad'), ac ? (ac.ok ? '<span style="color:#16a34a">●</span> 상시검사 이상 없음' : '● 상시검사 ' + String(ac.msg).slice(0, 24)) : (ruleStatus.autocheckHook ? '<span style="color:#16a34a">●</span> 상시검사 감시 중' : '○ 상시검사 훅 없음'), 'autocheck'),
-      wl: (() => { const w = ruleStatus.writelock; return w && w.n > 0 ? chip('bad', '● 빌드 쓰기 잠김 ' + w.n + '건' + (w.fail ? '(실패 ' + w.fail + ')' : ''), 'writelock') : chip('', '<span style="color:#16a34a">●</span> 빌드 쓰기 정상', 'writelock'); })() };
+      wl: (() => { const w = ruleStatus.writelock; return w && w.n > 0 ? chip('bad', '● 빌드 쓰기 잠김 ' + w.n + '건' + (w.fail ? '(실패 ' + w.fail + ')' : ''), 'writelock') : chip('', '<span style="color:#16a34a">●</span> 빌드 쓰기 정상', 'writelock'); })(),
+      pc: !pc ? chip('', '○ 부품 바뀜 확인 전', 'partchange') : (pc.n > 0 ? chip('bad', '● 부품 바뀜: 옛 좌표 조립도 ' + pc.n + '개', 'partchange') : chip('', '<span style="color:#16a34a">●</span> 부품 바뀜: 옛 좌표 조립도 0개', 'partchange')) };
   }
   async function pollRuleStatus() {
     try { const r = await fetch('/_rule_status.json', { cache: 'no-store' }); ruleStatus = r.ok ? await r.json() : {}; } catch (e) { ruleStatus = {}; }
@@ -5082,7 +5086,7 @@
     scene.remove(p.mesh);
     world.removeBody(p.body);
     parts = parts.filter(x => x !== p);
-    refreshRobotPalette();
+    if (!bulkRestoring) refreshRobotPalette(); // 여러 개를 한꺼번에 지울 때(번호 넘기기)는 restoreParts 끝에서 한 번만 — 부품마다 다시 그리면 번호 버튼이 몇 초 늦다
   }
 
   document.getElementById('deletePart').addEventListener('click', () => {
@@ -6741,6 +6745,9 @@
     } catch (e) { /* 소리를 못 내도 조립은 계속 */ }
   }
   window.__ivsPlaySnap = playSnap; // 볼륨 슬라이더에서 들어 보기용
+  // 첫 소리가 늦지 않게: 오디오 장치는 처음 누를 때 미리 켜 둔다(재생 순간에 켜면 켜지는 시간만큼 늦다)
+  document.addEventListener('pointerdown', () => { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; snapAudio = snapAudio || new AC(); if (snapAudio.state === 'suspended') snapAudio.resume(); } catch (e) { /* 소리 없이 계속 */ } }, true);
+  const SNAP_AT = 0.65; // 감속(3제곱) 이동은 65% 시간에 거리의 96% 를 가서 눈에는 이때 붙는다 — 끝(100%)에 소리를 내면 늦게 들린다
   let assemblyOrders = []; // 결합 순서 번호(부품별)
   let assemblyDotsVisible = true;
   let markMoveOn = false, markDrag = null;
@@ -7009,12 +7016,13 @@
       assemblyTargets[idx] = null;
       const part = selected, p = part.body.position;
       const from = { x: p.x, y: p.y, z: p.z }, t0 = performance.now(), DUR = t.swing ? 1100 : 450;
+      let snapped = false;
       (function step(now){
         if (!parts.includes(part)) return;
         const k = Math.max(0, Math.min(1, (now - t0) / DUR));
         joinFrame(part, from, t, k); // 끝에서 부드럽게 멈춘다
+        if (!snapped && k >= (t.swing ? 0.85 : SNAP_AT)) { snapped = true; setStatus('딱! 결합했어요.', 'success'); playSnap(); }
         if (k < 1) requestAnimationFrame(step);
-        else { setStatus('딱! 결합했어요.', 'success'); playSnap(); }
       })(t0);
       if (assemblyGuideGroup) {
         assemblyGuideGroup.children.filter(c => c.userData.idx === idx).forEach(dropGuideArrow);
@@ -7035,11 +7043,12 @@
       });
       if (!moves.length) return 'notTarget';
       const t0 = performance.now(), DUR = moves.some((m) => m.t.swing) ? 1100 : 450;
+      let snapped = false;
       (function step(now){
         const k = Math.max(0, Math.min(1, (now - t0) / DUR));
         moves.forEach(({ part, from, t }) => { if (parts.includes(part)) joinFrame(part, from, t, k); });
+        if (!snapped && k >= (DUR > 450 ? 0.85 : SNAP_AT)) { snapped = true; setStatus('딱! 그룹을 결합했어요.', 'success'); playSnap(); }
         if (k < 1) requestAnimationFrame(step);
-        else { setStatus('딱! 그룹을 결합했어요.', 'success'); playSnap(); }
       })(t0);
       if (assemblyGuideGroup) {
         assemblyGuideGroup.children.filter(c => idxs.includes(c.userData.idx)).forEach(dropGuideArrow);
@@ -7087,11 +7096,12 @@
         assemblyGuideGroup.children.filter(c => idxs.includes(c.userData.idx)).forEach(dropGuideArrow);
       }
       const total = moves.some((m) => m.t.swing) ? DUR * 2.4 : DUR; // 끼우고 돌리는 부품은 두 동작이라 더 오래
+      const snapMs = total > DUR ? total * 0.85 : DUR * SNAP_AT; let snapped = false;
       (function step(now){
         const k = Math.max(0, Math.min(1, (now - t0) / total));
         moves.forEach(({ part, from, t }) => { if (parts.includes(part)) joinFrame(part, from, t, t.swing ? k : Math.min(1, k * total / DUR)); });
+        if (!snapped && moves.length && (now - t0 >= snapMs || k >= 1)) { snapped = true; playSnap(); } // 재생 중 결합도 "딱"
         if (k < 1) requestAnimationFrame(step);
-        else if (moves.length) playSnap(); // 재생 중 결합도 "딱"
       })(t0);
       return total - DUR; // 재생이 더 기다려야 하는 시간(ms)
     },

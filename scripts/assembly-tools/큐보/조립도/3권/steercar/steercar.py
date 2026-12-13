@@ -319,7 +319,9 @@ _sp19 = SV1.peg("p1"); _hw19 = LOW16.hole("h1"); _gp19 = RV19[0].peg("p2"); _d19
 _hp19 = R19 @ np.array(_hw19["pos"], float)
 _tp19 = np.array(_gp19["pos"], float) - _d19 * ((_hw19["len"] - _gp19["len"]) / 2)   # 리벳 윗돌기 끝이 구멍 바깥 면과 나란히(15번과 같은 높이)
 # Y자(사용자 2026-12-11 "8mm를 −x 로 끌어당기면 Y자"): 서보혼 hex 는 서보 출력축 p1(x −7)에, 혼 h1(T)은 hex 에서 40 → T 는 x 33(리벳 줄 x 41 보다 8 안쪽). 세 겹과 새 17프레임은 서로 이어지지 않은 두 프레임이라 T축을 중심으로 각각 돌아 끝 구멍이 리벳(x 41)에 닿는다(양 끝이 +x 쪽으로 벌어진 Y). 각도 = asin(8/60) — 끝 구멍~T 거리 60(10mm 구멍 6칸)에서 계산
-_pull19 = np.array([-8.0, 0.0, 0.0]); _a19 = float(np.arcsin(8.0 / 60.0))
+_L19 = float(np.linalg.norm(np.array(HORN18.hole('hex')['pos'], float) - np.array(HORN18.hole('h1')['pos'], float)))   # 서보혼 hex↔h1 거리(부품 DB)
+_x19 = float((R19 @ np.array(T18.p, float) + _tp19 - _hp19)[0]) - (float(_sp19['pos'][0]) + _L19)   # 당길 거리 = 리벳 줄의 T 자리 − (서보 출력축 p1 + 혼 길이)
+_pull19 = np.array([-_x19, 0.0, 0.0]); _a19 = float(np.arcsin(_x19 / 60.0))
 def _ry19(a): return np.array([[np.cos(a), 0.0, np.sin(a)], [0.0, 1.0, 0.0], [-np.sin(a), 0.0, np.cos(a)]])
 _sh19 = (_tp19 - _hp19) + _pull19; _T19 = np.array(T18.p, float); _T19 = R19 @ _T19 + _sh19   # 당겨진 뒤 T축 자리(세계)
 for _grp19, _ang19 in ((Group("16~17번 세 겹(창고 2)", [LOW16, RV16[0], RV16[1], UP16, RV17[0], RV17[1], UP17, BT17, NT17]), -_a19),

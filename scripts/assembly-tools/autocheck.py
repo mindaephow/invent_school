@@ -10,6 +10,13 @@ try:
     import rule_status; rule_status.put('autocheckAlive', {})   # 상시검사 훅이 이 세션에서 실제로 도는지 number_start 가 본다(사용자 지시 2026-11-09)
 except Exception: pass
 out = []
+# 부품 등록·수정 스크립트를 돌렸으면 partlib.py 를 뒤에서 돌린다 — 바뀐 부품이 있으면 쓰는 조립도에 적용까지 한다(part_change.py, 사용자 지시 2026-12-13). 몇 분 걸려 훅이 기다리지 않는다.
+try: cmd = (json.load(sys.stdin).get('tool_input') or {}).get('command') or ''
+except Exception: cmd = ''
+if re.search(r'(node|python3?)\s[^;&|\n]*\b(make|register|set|add|share|resize|servohorn)-[\w-]+\.(mjs|py)', cmd):
+    with open(os.path.join(HERE, 'part_change.log'), 'w', encoding='utf-8') as log:
+        subprocess.Popen([sys.executable, 'partlib.py'], cwd=HERE, env=env, stdout=log, stderr=log, creationflags=getattr(subprocess, 'CREATE_NEW_PROCESS_GROUP', 0))
+    out.append('[부품] 부품 스크립트 실행 — 바뀐 부품 확인·적용을 뒤에서 시작: scripts/assembly-tools/part_change.log 를 본다')
 # 사용자 지시 2026-11-08: 상시검사는 지금 작업 중인 차시(조립도) 하나에서만 돈다 = 조립도 파일이 가장 최근에 바뀐 것. 다음 차시로 넘어가 그 조립도를 고치면 그쪽으로 옮겨 간다.
 cands = []
 for py in [_f for _b in ("큐보", "EQ") for _f in glob.glob(os.path.join(HERE, _b, "조립도", '*', '*', '*.py'))]:

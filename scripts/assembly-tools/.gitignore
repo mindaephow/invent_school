@@ -6,3 +6,6 @@ __pycache__/
 trike_asm.json
 trike_entry.js
 parts_versions.json
+part_change.log
+.build_times.jsonl
+.build_running/

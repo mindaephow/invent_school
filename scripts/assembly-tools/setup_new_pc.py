@@ -163,7 +163,7 @@ for key in ("SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
 # 5. conn.json / dims.json (partlib.py 가 만든다)
 if not all(os.path.exists(os.path.join(HERE, n)) for n in ("conn.json", "dims.json")):
     say("INFO", "conn.json/dims.json 없음 → python partlib.py 실행 시도")
-    r = subprocess.run([sys.executable, os.path.join(HERE, "partlib.py")], cwd=HERE)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "partlib.py"), "--빌드"], cwd=HERE)
     if r.returncode != 0:
         ok = False; say("FAIL", "partlib.py 실패 — 위 출력 확인")
 else:

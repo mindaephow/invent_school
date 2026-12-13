@@ -9,6 +9,7 @@ import re, subprocess, sys, os, json
 import atexit
 import eqlib  # EQ로봇 조립도(이름 접두어 eqk/eqc)는 빌드를 분리했다 — build_eq.py 로 넘기고 끝낸다
 if len(sys.argv) > 1 and sys.argv[1][:3] in eqlib.EQ: sys.exit(subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_eq.py")] + sys.argv[1:]).returncode)
+if len(sys.argv) > 1: import buildlog; buildlog.start(sys.argv[1])   # 걸린 초·동시 빌드 수 → supervise.py add 가 감독기록에 넣는다
 _exit_why = []   # 끝낸 이유(sys.exit 에 준 글·종료 코드) — 끝 요약이 "왜 멈췄나"를 한 줄로 다시 보여 준다
 _sys_exit = sys.exit
 def _exit(code=None):
@@ -109,7 +110,7 @@ try:
         print("기본 검사 항목 자동 추가:", ", ".join(_miss))
 except Exception as _e:
     print("⚠ 기본 검사 항목 자동 추가를 못 함:", str(_e)[:100])
-run([sys.executable, "partlib.py"], show=False)
+run([sys.executable, "partlib.py", "--빌드"], show=False)
 rc, out0 = run([sys.executable, asmpath.ap(name, ".py")])
 if rc: sys.exit("스크립트 실행 실패 — " + (next((l_.strip() for l_ in reversed(out0.splitlines()) if l_.strip()), "")[:200]) + " (조립 스크립트 %s.py 가 오류로 끝났다. 위 Traceback 의 조립도 줄 번호를 본다. 옛 구멍 번호(hN_M) KeyError 면 convert_hole_ids.py 로 바꾸지 않은 조립도다)" % name)
 import userdone
@@ -436,6 +437,9 @@ if write:  # (규칙 확인은 위에서 이미 검사)
     _m = re.search(r'id: "((?:cubo|eq[a-z]+)-\d+-[A-Za-z0-9_]+)"', open(name + "_entry.js", encoding="utf-8").read())   # 항목 파일의 id(2권은 cubo-2-...). 없으면 1권 규칙
     rc, out = run([sys.executable, "emit.py", name + "_entry.js", _m.group(1) if _m else "cubo-1-" + name]); print(out.strip()); _emit_rc = rc
     if rc == 0: json.dump({"last_built": max([_k for _k, _st in enumerate(asm, 1) if _st.get("parts") or _st.get("moveMade") or _st.get("madeNoPart")] or [0])}, open(name + "_gate.json", "w", encoding="utf-8"))
+    if rc == 0:
+        try: import part_change; part_change.saved(name)   # 저장했으니 "옛 좌표 조립도"에서 뺀다
+        except Exception as _e4: print("⚠ 부품 바뀜 표시를 못 지움:", str(_e4)[:80])
 # 검사 파일 감시(CCTV, gate_watch.py): 규칙을 지키는 검사 도구가 사용자가 마지막으로 확인한 상태에서 바뀌었으면 매번 여기서 한 줄로 보인다(막지는 않는다).
 try: print(subprocess.run([sys.executable, "gate_watch.py", "--brief"], capture_output=True, text=True, encoding="utf-8").stdout.strip())
 except Exception as _e3: print("검사 파일 감시를 실행하지 못함:", str(_e3)[:80])

@@ -224,20 +224,32 @@
 "noPart": false
 },
 "33": {
-"parts": {},
-"noPart": true
+"parts": {
+"27프레임": 1,
+"리벳": 2,
+"17프레임": 1,
+"8볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "34": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"12볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "35": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "36": {
-"parts": {},
-"noPart": true
+"parts": {
+"부시": 1
+},
+"noPart": false
 },
 "37": {
 "parts": {},

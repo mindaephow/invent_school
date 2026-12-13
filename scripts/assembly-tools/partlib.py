@@ -100,11 +100,17 @@ def row_versions():
 if __name__ == "__main__":
     import sys
     here = os.path.dirname(os.path.abspath(__file__)); vp = os.path.join(here, _VERS)
+    import part_change
+    auto = "--빌드" not in sys.argv   # 직접 돌렸으면 부품 변경을 조립도에 적용까지 한다(빌드 안에서는 안 한다)
     ver = row_versions()
     if ver and "--force" not in sys.argv and all(os.path.exists(os.path.join(here, f)) for f in _OUTS):
         try: saved = json.load(open(vp, encoding="utf-8"))
         except Exception: saved = None
-        if saved == ver: print("부품 DB 변화 없음 — 받아 둔 파일 사용"); sys.exit(0)
+        if saved == ver:
+            print("부품 DB 변화 없음 — 받아 둔 파일 사용")
+            if auto: part_change.auto()
+            sys.exit(0)
+    before = part_change.values(here)
     json.dump(build_heads(), open("heads.json", "w", encoding="utf-8"), ensure_ascii=False)
     conn, dims = build_all()
     if not conn: raise SystemExit("상세내역을 읽지 못해 conn.json 을 만들지 않았다")
@@ -118,3 +124,7 @@ if __name__ == "__main__":
     json.dump(dims, open("dims.json", "w", encoding="utf-8"), ensure_ascii=False)
     if ver: json.dump(ver, open(vp, "w", encoding="utf-8"))
     print(len(conn), "parts")
+    try:
+        part_change.note(before)   # 부품 모양이 바뀌었으면 알리고 화면 칩을 켠다
+        if auto: part_change.auto()
+    except Exception as e: print("⚠ 부품 바뀜 확인을 못 함:", str(e)[:100])
