@@ -321,14 +321,22 @@ _tp19 = np.array(_gp19["pos"], float) - _d19 * ((_hw19["len"] - _gp19["len"]) / 
 # Y자(사용자 2026-12-11 "8mm를 −x 로 끌어당기면 Y자"): 서보혼 hex 는 서보 출력축 p1(x −7)에, 혼 h1(T)은 hex 에서 40 → T 는 x 33(리벳 줄 x 41 보다 8 안쪽). 세 겹과 새 17프레임은 서로 이어지지 않은 두 프레임이라 T축을 중심으로 각각 돌아 끝 구멍이 리벳(x 41)에 닿는다(양 끝이 +x 쪽으로 벌어진 Y). 각도 = asin(8/60) — 끝 구멍~T 거리 60(10mm 구멍 6칸)에서 계산
 _L19 = float(np.linalg.norm(np.array(HORN18.hole('hex')['pos'], float) - np.array(HORN18.hole('h1')['pos'], float)))   # 서보혼 hex↔h1 거리(부품 DB)
 _x19 = float((R19 @ np.array(T18.p, float) + _tp19 - _hp19)[0]) - (float(_sp19['pos'][0]) + _L19)   # 당길 거리 = 리벳 줄의 T 자리 − (서보 출력축 p1 + 혼 길이)
-_pull19 = np.array([-_x19, 0.0, 0.0]); _a19 = float(np.arcsin(_x19 / 60.0))
-def _ry19(a): return np.array([[np.cos(a), 0.0, np.sin(a)], [0.0, 1.0, 0.0], [-np.sin(a), 0.0, np.cos(a)]])
-_sh19 = (_tp19 - _hp19) + _pull19; _T19 = np.array(T18.p, float); _T19 = R19 @ _T19 + _sh19   # 당겨진 뒤 T축 자리(세계)
-for _grp19, _ang19 in ((Group("16~17번 세 겹(창고 2)", [LOW16, RV16[0], RV16[1], UP16, RV17[0], RV17[1], UP17, BT17, NT17]), -_a19),
-                       (Group("18번 새 17프레임", [RED18]), _a19),
-                       (Group("18번 T축·서보혼·부시", [T18, HORN18, BU18[0], BU18[1]]), 0.0)):
-    _Ry = _ry19(_ang19)
-    s19.move_made(_grp19, _Ry @ R19, pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in (_Ry @ (_sh19 - _T19) + _T19)), dir=[0, 1, 0], group="mm19asm", recv=(LOW16, RED18, HORN18))
+_sh19 = (_tp19 - _hp19) + np.array([-_x19, 0.0, 0.0]); _T19 = R19 @ np.array(T18.p, float) + _sh19   # 당겨진 뒤 T축 자리(세계)
+# 관절 맞춤(사용자 2026-12-14): 두 팔은 T축, 양옆 모터 뭉치는 115프레임 끝 리벳(RV11)을 축으로 돈다. 팔 끝 구멍과 리벳이 붙는 각도를 linkage.py 가 한꺼번에 푼다
+import linkage
+_J19 = {"팔R": (None, _T19, (0, 1, 0)), "팔L": (None, _T19, (0, 1, 0)), "모터R": (None, RV11[1].p, (0, 1, 0)), "모터L": (None, RV11[0].p, (0, 1, 0))}
+_A19 = linkage.solve(_J19, [("팔R", R19 @ np.array(LOW16.hole("h1")["pos"], float) + _sh19, "모터R", RV19[0].peg("p2")["pos"]),
+                            ("팔L", R19 @ np.array(RED18.hole("h7")["pos"], float) + _sh19, "모터L", RV19[1].peg("p2")["pos"])])
+print("19번 관절 각도(도):", {_k: round(float(np.degrees(_v)), 2) for _k, _v in _A19.items()})
+for _n19, _parts19, _rv19 in (("모터R", [F35R, DCR, F35R2, RV15[1]], RV19[0]), ("모터L", [F35L, DCL, F35L2, RV15[0]], RV19[1])):
+    _R, _t = linkage.pose(_J19, _A19, _n19)
+    s19.move_made(Group("19번 " + _n19 + " 뭉치", _parts19), _R, pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in _t), dir=[0, 1, 0], hover=0.01, group="mm19" + _n19, noGuide=True)
+    _rv19.p = _R @ _rv19.p + _t; _rv19.R = _R @ _rv19.R   # 새 리벳은 돌아간 모터 위 35프레임 구멍을 따라간다
+for _grp19, _n19 in ((Group("16~17번 세 겹(창고 2)", [LOW16, RV16[0], RV16[1], UP16, RV17[0], RV17[1], UP17, BT17, NT17]), "팔R"),
+                     (Group("18번 새 17프레임", [RED18]), "팔L"),
+                     (Group("18번 T축·서보혼·부시", [T18, HORN18, BU18[0], BU18[1]]), None)):
+    _R, _t = linkage.pose(_J19, _A19, _n19)
+    s19.move_made(_grp19, _R @ R19, pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in (_R @ _sh19 + _t)), dir=[0, 1, 0], group="mm19asm", recv=(LOW16, RED18, HORN18))
 _hosts19 = [q for q in A.parts if all(q is not _pt for _pt in G19.parts)]
 for _pt in G19.parts:   # 옮긴 뒤 자리에서 안내점을 계산한다(marks="auto" 와 같은 계산 — 서보혼은 구멍 len 이 부품 DB 에 비어 있어(수정 중) auto 가 못 해 따로 건너뛴다)
     try: _m = join_marks(_pt, _hosts19)
@@ -577,7 +585,11 @@ s37 = SKEL[36]; s37.kw.pop("noPart", None)
 s37.note = "[교재 37] 모터 바깥 면 십자 구멍에 축을 끼우고, 축 바깥 끝에서 부시를 모터 면 쪽으로 끼워요(초록 원).\n▣ 사용 부품: 축 1, 부시 1"
 AX37 = s37.attach("축", R_AX32, {"p1": (DCR, "cross_back")}, dir=[0, 0, -1], joinOrder=1)   # 축 p1 → 오른(−Z) 모터 바깥 십자 구멍 cross_back, 모터로 끼워 들어가는 쪽 +Z, 띄움은 바깥(−Z)
 _in37 = float(partlib.get("축")["size"][1]) - (2 * float(partlib.get("부시")["size"][1]) + float(partlib.get("중간바퀴")["size"][1]) + float(partlib.get("큰기어")["size"][1]))   # 모터 안으로 든 길이: 38번 책에서 축 바깥에 부시·바퀴·큰기어·부시가 차례로 앉아 끝이 맞는다고 읽고 DB 크기로 계산(⚠ 책에서 길이 못 잼)
-mv.slide_end(AX37, "-z", -(float(mv._box(DCR)[0][2]) + _in37), end="-")   # G21: 축 +Z 끝을 모터 바깥 면 + _in37 로(모터 십자 구멍 안), 나머지는 바깥(−Z)으로 나온다
+def _face37(m, sgn):   # 모터 바깥 십자 구멍 자리의 바깥 면 z — 관절로 모터가 조금 돌아도(19번) 감싼 상자가 아니라 구멍에서 잰다
+    i = int(np.argmax(np.abs(m.R.T @ np.array([0.0, 0.0, 1.0]))))
+    h = next(c for c in m.conn["holes"] if c["id"] == "cross_back")
+    return float(m.hole("cross_back")["pos"][2]) + sgn * (float(m.conn["size"][i]) / 2 - abs(float(h["pos"][i])))
+mv.slide_end(AX37, "-z", -(_face37(DCR, -1) + _in37), end="-")   # G21: 축 +Z 끝을 모터 바깥 면 + _in37 로(모터 십자 구멍 안), 나머지는 바깥(−Z)으로 나온다
 AX37.extra["pegDepth"] = _in37   # 안내 화살표 꼬리 = 축이 구멍 안으로 든 길이만큼 들어간 끝(손 숫자 아님 — 위에서 DB 크기로 계산한 값)
 BU37 = mv.on_shaft(s37, "부시", AX37, "-z", against=DCR, joinOrder=2)   # 축을 따라 모터 면까지 밀려 들어오는 부시(좁은 쪽이 모터 쪽)
 A.steps[36].cam = (2.42, 1.18, False, None, None, None); A.steps[36].camSrc = "eye"   # ⚠ 격자·카메라: 구멍 격자 못 만듦(713프레임 어두운 판 holesearch 240초 미달) — 713프레임 윗면 모서리 3 + 모터 십자 구멍 입구 4점 mkfit3d(평균 0.81px, θ 2.42 φ 1.18, roll −0.3°)를 눈 카메라로 둠(점 6개 미달이라 fit 아님)
@@ -598,7 +610,7 @@ A.steps[37].cam = (2.6, 0.85, False, None, None, None); A.steps[37].camSrc = "ey
 s39 = SKEL[38]; s39.kw.pop("noPart", None)
 s39.note = "[교재 39] 반대쪽 모터 바깥 면 십자 구멍에 축을 끼우고, 축 바깥 끝에서 부시를 모터 면 쪽으로 끼워요(초록 원).\n▣ 사용 부품: 축 1, 부시 1"
 AX39 = s39.attach("축", R_AX34, {"p1": (DCL, "cross_back")}, dir=[0, 0, 1], joinOrder=1)   # 축 p1 → 왼(+Z) 모터 바깥 십자 구멍 cross_back, 모터로 끼워 들어가는 쪽 −Z, 띄움은 바깥(+Z) — 37번의 거울
-mv.slide_end(AX39, "+z", float(mv._box(DCL)[1][2]) - _in37, end="-")   # G21: 축 −Z 끝을 모터 바깥 면 − _in37 로(37번과 같은 삽입 깊이)
+mv.slide_end(AX39, "+z", _face37(DCL, 1) - _in37, end="-")   # G21: 축 −Z 끝을 모터 바깥 면 − _in37 로(37번과 같은 삽입 깊이)
 AX39.extra["pegDepth"] = _in37
 BU39 = mv.on_shaft(s39, "부시", AX39, "+z", against=DCL, joinOrder=2)   # 축을 따라 모터 면까지 밀려 들어오는 부시(좁은 쪽이 모터 쪽)
 
