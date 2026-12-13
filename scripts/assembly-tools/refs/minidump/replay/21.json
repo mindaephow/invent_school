@@ -1,0 +1,31 @@
+{
+ "step": 21,
+ "speed": 0.5,
+ "durationMs": 8179,
+ "moverCount": 18,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "82:6b234eed@2267",
+  "64:15013505@3885",
+  "65:be29f6fa@3885",
+  "66:be29f6fa@3885",
+  "67:be29f6fa@3885",
+  "68:be29f6fa@3885",
+  "69:be29f6fa@3885",
+  "70:be29f6fa@3885",
+  "71:be29f6fa@3885",
+  "72:be29f6fa@3885",
+  "73:be29f6fa@3885",
+  "74:be29f6fa@3885",
+  "75:be29f6fa@3885",
+  "76:be29f6fa@3885",
+  "77:be29f6fa@3885",
+  "78:be29f6fa@3885",
+  "83:b0a436b3@5103",
+  "84:b0a436b3@6644"
+ ],
+ "note": "frames 생략(감독이 javascript_tool 결과에서 요약만 옮김)",
+ "savedAt": "2026-12-13 23:49:23",
+ "stepHash": "d0b8198fc4e094e9"
+}

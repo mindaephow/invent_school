@@ -111,9 +111,13 @@ function mend(tris) {
 export function servoHornTriangles(seg = 20) {
   const kit = makeKit(seg)
   const hx = (5 * S.pitch) / 2, hz = S.width / 2
-  const rect = (a, b) => [[-a, -b], [a, -b], [a, b], [-a, b]]
+  // 육각 끝(+x)만 반원(육각 구멍 중심에서 가장자리까지 5) — 교재 minidump 24. 반대 끝(리벳 쪽)은 네모 그대로.
+  const outline = (a, b) => [[-a, -b], ...Array.from({ length: seg / 2 + 1 }, (_, k) => {
+    const t = (2 * Math.PI * k) / seg - Math.PI / 2
+    return [hx - hz + b * Math.cos(t), b * Math.sin(t)]
+  }), [-a, b]]
   const types = ['through', 'through', 'post', 'post', 'hex'] // -x 쪽부터: 1·2번 보통 구멍(1번 = T축이 지나는 끝) · 3·4번 돌기 · 5번 육각(옛 배치에서 3·4번 작은 구멍만 돌기로)
-  buildPlate(kit, rect(hx, hz), rect(hx - E, hz - E), types.map((type, i) => ({ cx: -hx + S.margin + i * S.pitch, cz: 0, type })))
+  buildPlate(kit, outline(hx, hz), outline(hx - E, hz - E), types.map((type, i) => ({ cx: -hx + S.margin + i * S.pitch, cz: 0, type })))
   return mend(kit.result())
 }
 

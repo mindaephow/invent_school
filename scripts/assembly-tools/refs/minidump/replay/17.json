@@ -1,0 +1,44 @@
+{
+ "step": 17,
+ "speed": 0.5,
+ "durationMs": 5587,
+ "moverCount": 2,
+ "startFloating": true,
+ "order": [
+  "45:d0b9c5be@2226",
+  "46:56bced65@3754"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 45,
+   "start": [
+    0,
+    88,
+    162.5
+   ],
+   "final": [
+    0,
+    88,
+    137.5
+   ],
+   "travel": 25
+  },
+  {
+   "idx": 46,
+   "start": [
+    0,
+    73,
+    162.5
+   ],
+   "final": [
+    0,
+    73,
+    137.5
+   ],
+   "travel": 25
+  }
+ ],
+ "savedAt": "2026-12-13 22:40:44",
+ "stepHash": "bf541a7326747bb9"
+}

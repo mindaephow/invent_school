@@ -168,7 +168,7 @@ def rivet_gaps(A, k):
         h2 = host(t2 + ax * 1.0, h1[0])
         if not h2 or any(x[0].n in ("1열브라켓", "2열브라켓") for x in (h1, h2)): continue   # 브라켓은 L 자 모양이라 상자로는 면 위치를 못 잰다 — 건너뜀
         def span(h):
-            return obb.span(obb.corners(h[1], h[2], np.array(dims[h[0].n]) / 2.0), ax)
+            return obb.span(obb.body_corners(h[0].n, h[1], h[2], dims[h[0].n]), ax)
         a, b = span(h1), span(h2); gap = max(b[0] - a[1], a[0] - b[1])
         if 0.3 < gap <= 6.0 or gap < -1.0: bad.append((r.n, h1[0].n, h2[0].n, round(gap, 1)))
     return bad

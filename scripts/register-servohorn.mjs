@@ -1,5 +1,5 @@
 // 서보혼(막대형) 모델·연결점을 부품 행에 다시 등록한다(2026-12-11 사용자: 3·4번 구멍을 돌기로). 쓰기 전 원래 행을 scripts/DB백업/ 에 저장, thumbnail3d 를 비운다.
-// 사용: node scripts/register-servohorn.mjs [--write]
+// 사용: node scripts/register-servohorn.mjs [--write] [--model-only]  (--model-only: 모양만 바꾸고 DB 연결점·detail 은 그대로)
 import fs from 'fs'
 import { servoHornTriangles, trianglesToStl } from '../app/lib/cubo-horn-mesh.js'
 import { checkMesh } from '../app/lib/cubo-mesh-repair.js'
@@ -29,6 +29,7 @@ fs.mkdirSync(new URL('./DB백업/', import.meta.url), { recursive: true })
 fs.writeFileSync(new URL(`./DB백업/서보혼_${Date.now()}.json`, import.meta.url), JSON.stringify(row))
 const d = row.data
 d.spec.shapes[0].fileDataUrl = 'data:application/octet-stream;base64,' + Buffer.from(stl).toString('base64')
+if (!process.argv.includes('--model-only')) {
 d.connectors = connectors
 const bx = d.detail || {}
 bx.구멍 = { 개수: holes.length, 관통: 4, 면별: [{ 개수: 5, 방향: '-y' }], 목록: holes.map((h) => ({ 번호: h.id, 위치: h.pos, 방향: '-y', 관통: h.through, 길이: h.len ?? null, 지름: h.r * 2 })) }
@@ -37,6 +38,7 @@ bx.크기_mm = { 출처: '서보혼 생성기 실측(2026-12-11)', '가로(x)': 
 bx.연결점_메모 = note
 bx.작성 = '2026-12-11 3·4번 구멍을 돌기로 고치고 연결점을 모델에 맞춤'
 d.detail = bx
+}
 d.thumbnail3d = null
 await api('ivs_part_catalog?id=eq.' + ID, { method: 'PATCH', body: JSON.stringify({ data: d }) })
 console.log('등록 완료')

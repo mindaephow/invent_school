@@ -1,0 +1,82 @@
+{
+ "step": 16,
+ "speed": 0.5,
+ "durationMs": 9643,
+ "moverCount": 5,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "type": "리벳",
+   "start": [
+    30,
+    125,
+    30
+   ],
+   "final": [
+    30,
+    103,
+    30
+   ],
+   "travel": 22
+  },
+  {
+   "type": "리벳",
+   "start": [
+    30,
+    125,
+    40
+   ],
+   "final": [
+    30,
+    103,
+    40
+   ],
+   "travel": 22
+  },
+  {
+   "type": "리벳",
+   "start": [
+    -30,
+    125,
+    30
+   ],
+   "final": [
+    -30,
+    103,
+    30
+   ],
+   "travel": 22
+  },
+  {
+   "type": "리벳",
+   "start": [
+    -30,
+    125,
+    40
+   ],
+   "final": [
+    -30,
+    103,
+    40
+   ],
+   "travel": 22
+  },
+  {
+   "type": "27프레임",
+   "start": [
+    0,
+    148,
+    35
+   ],
+   "final": [
+    0,
+    106,
+    35
+   ],
+   "travel": 42
+  }
+ ],
+ "savedAt": "2026-12-13 21:37:06",
+ "stepHash": "96e3c1d48fd80eee"
+}
