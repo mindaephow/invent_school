@@ -7,11 +7,11 @@ name = sys.argv[1]; steps = [int(a) for a in sys.argv[2:]]
 src = open(name + ".py", encoding="utf-8").read(); cut = src.index("# ── 부품 체크")
 g = {"__name__": "x", "__file__": name + ".py"}; exec(compile(src[:cut], name + ".py", "exec"), g); A = g["A"]
 def hole_world(P):
-    return [(h["id"], np.array(P.hole(h["id"])["pos"], float), np.array(P.hole(h["id"])["dir"], float), h.get("len", 5)) for h in P.conn.get("holes", [])]
+    return [(h["id"], np.array(P.hole(h["id"])["pos"], float), np.array(P.hole(h["id"])["dir"], float), h.get("len") or 5) for h in P.conn.get("holes", [])]
 def peg_world(P):
     out = []
     for h in P.conn.get("pegs", []):
-        w = P.world("peg", h); out.append((h["id"], np.array(w["pos"], float), np.array(w["dir"], float), h.get("len", 5)))
+        w = P.world("peg", h); out.append((h["id"], np.array(w["pos"], float), np.array(w["dir"], float), h.get("len") or 5))
     return out
 allp = list(A.parts)
 def hidden_at_final(P):

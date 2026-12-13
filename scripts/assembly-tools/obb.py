@@ -15,6 +15,13 @@ def span(cs, ax):
     v = [float(np.dot(c, ax)) for c in cs]
     return min(v), max(v)
 
+# 돌기까지 상자 크기에 든 부품의 판(몸통)만 — (가운데, 반크기) 부품 로컬. 서보혼: 높이 10 = 몸통 y0~5 + 돌기 p3·p4 5 (design-collision.js 와 같은 50×5×10 판)
+BODY = {"서보혼": ((0, 2.5, 0), (25, 2.5, 5))}
+def body_corners(n, p, R, size):
+    """판 틈을 잴 때 쓰는 몸통 모서리 8개. BODY 에 없는 부품은 상자 그대로."""
+    c, h = BODY.get(n, ((0, 0, 0), np.array(size, float) / 2))
+    return corners(np.array(p, float) + np.array(R, float) @ np.array(c, float), R, h)
+
 def contains(pt, p, R, half, tol=0.3):
     """점 pt 가 상자 안인가(부품 좌표로 옮겨 재다)."""
     loc = np.array(R, float).T @ (np.array(pt, float) - np.array(p, float))

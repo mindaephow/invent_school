@@ -89,7 +89,7 @@ def check(A, k):
             def _sp(Aq, pid):   # 판 구간: 프레임·블록은 상자, 브라켓은 L자라 리벳이 들어간 구멍의 두께 5mm 날개 조각
                 if "브라켓" in Aq.n:
                     ho_ = best[pid][2]; z_ = float(ho_["pos"] @ c); return (z_ - 2.5, z_ + 2.5)
-                return obb.span(obb.corners(Aq.p, Aq.R, np.array(dims[Aq.n], float) / 2), c)
+                return obb.span(obb.body_corners(Aq.n, Aq.p, Aq.R, dims[Aq.n]), c)
             s1 = _sp(A1, "p1"); s2 = _sp(A2, "p2")
             g = float(max(s2[0] - s1[1], s1[0] - s2[1]))
             if g > 0.3 or g < -1.0: _em(out, "규칙8 리벳 틈: %s↔%s %+.1fmm" % (A1.n, A2.n, g), A1, A2)

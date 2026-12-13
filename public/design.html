@@ -7091,7 +7091,7 @@
         const k = Math.max(0, Math.min(1, (now - t0) / total));
         moves.forEach(({ part, from, t }) => { if (parts.includes(part)) joinFrame(part, from, t, t.swing ? k : Math.min(1, k * total / DUR)); });
         if (k < 1) requestAnimationFrame(step);
-        else if (moves.length) playSnap(); // 재생 중 결합도 "딱"
+        else if (moves.some(({ from, t }) => t.swing || Math.hypot(t[0] - from.x, t[1] - from.y, t[2] - from.z) > 0.5)) playSnap(); // 재생 중 결합도 "딱" — 화면에서 안 움직인 것(뒤집기로 옮긴 앞 번호 부품)은 결합이 아니라 소리 없음
       })(t0);
       return total - DUR; // 재생이 더 기다려야 하는 시간(ms)
     },
