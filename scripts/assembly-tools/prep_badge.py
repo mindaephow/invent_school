@@ -24,7 +24,7 @@ def main():
     src = open(JS, encoding="utf-8").read(); mid = re.search(r'id: "((?:cubo|eq[a-z]+)-[^"]*%s)"' % re.escape(name), src)
     if not mid: print("화면 데이터에 %s 항목이 없다 — 배지 안 올림" % name); return
     a = mid.start(); b = src.index("      steps: [", a)
-    blk = re.sub(r"      prepDone: .*\n", "", src[a:b]) + "      prepDone: %s,\n" % json.dumps({"parts": parts_ok, "slots": slots_ok})
+    blk = re.sub(r"      prepDone: .*\n", "", src[a:b]) + "      prepDone: %s,\n" % json.dumps(dict({"parts": parts_ok, "slots": slots_ok}, **({"phrases": asmpath.phrase_rows(name)} if asmpath.phrase_rows(name) else {})), ensure_ascii=False)
     open(JS, "w", encoding="utf-8").write(src[:a] + blk + src[b:])
     print("부품정리 %s · 창고정리 %s (배지만 올림)" % ("완료" if parts_ok else "미완", "완료" if slots_ok else "미완"))
 main()

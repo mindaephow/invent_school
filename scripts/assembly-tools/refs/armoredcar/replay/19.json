@@ -1,0 +1,15 @@
+{
+ "step": 19,
+ "speed": 0.5,
+ "durationMs": 5595,
+ "moverCount": 1,
+ "startFloating": true,
+ "order": [
+  "plate 713 @3720-4643 t25"
+ ],
+ "finalSeated": true,
+ "movers": [],
+ "frames": [],
+ "savedAt": "2026-12-13 02:29:56",
+ "stepHash": "89e9ef04ee22beb4"
+}

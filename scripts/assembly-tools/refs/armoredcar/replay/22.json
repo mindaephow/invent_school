@@ -1,0 +1,15 @@
+{
+ "step": 22,
+ "speed": 0.5,
+ "durationMs": 4408,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "27프레임 1개 25mm 하강, 회전 변화 0"
+ ],
+ "movers": [],
+ "frames": [],
+ "savedAt": "2026-12-13 04:15:30",
+ "stepHash": "3914371ba521613e"
+}

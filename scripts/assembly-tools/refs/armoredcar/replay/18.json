@@ -1,0 +1,17 @@
+{
+ "step": 18,
+ "speed": 0.5,
+ "durationMs": 8896,
+ "moverCount": 23,
+ "startFloating": true,
+ "order": [
+  "rotate group 0-6 @613-2150",
+  "wheel 15 parts @5847-7066 t139.8",
+  "cap @7368-8282 t149.8"
+ ],
+ "finalSeated": true,
+ "movers": [],
+ "frames": [],
+ "savedAt": "2026-12-13 02:09:10",
+ "stepHash": "06bc6cfab63dbee9"
+}

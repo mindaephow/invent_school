@@ -289,6 +289,9 @@ def tips_over(blocks):
     return LazyMarks(fn)
 
 
+# 허브 오목 바닥의 바퀴 로컬 y(mm) — design-collision.js 176행 중간바퀴 ringBoxes(사용자 측정): 허브 관 y 4~15.17 안쪽이 비어 있고 그 바닥이 y=4
+RECESS_FLOOR_Y = {("중간바퀴", "h1"): 4.0}
+
 def _host(A, h):
     """받는/고정 부품: Part 객체이거나 '315프레임 3번' 같은 부품 번호 이름."""
     return h if isinstance(h, Part) else A.find(h)
@@ -833,6 +836,9 @@ class Step:
                         _agp = _hw(_host(s.A, against[0])); _agh = _agp.hole(against[1]); _an = np.array(_agh["dir"], float); _an = _an / np.linalg.norm(_an)
                         if float(np.dot(_an, -_a)) < 0: _an = -_an   # 띄우는 방향(−_a) 쪽 면
                         _lo = float(np.dot(np.array(_agh["pos"], float) + _an * float(_agh["len"]) / 2, _a))
+                        if len(against) > 2 and against[2] == "recess":   # 선택 3번째 인자: 허브 오목 바닥 면에 닿는다(책 28·00번 장갑차 캡). 바닥 y 는 RECESS_FLOOR_Y 한 곳. 없으면 위 동작 그대로
+                            _fy = RECESS_FLOOR_Y[(_agp.n, against[1])]; _lh = [h for h in partlib.get(_agp.n)["holes"] if h["id"] == against[1]][0]; _ly = float(_lh["pos"][1]); _ld = float(_lh["dir"][1])   # 로컬 +y 의 세계 방향 = 구멍 dir / dir_y
+                            _lo = float(np.dot(np.array(_agh["pos"], float) + np.array(_agh["dir"], float) / _ld * (_fy - _ly), _a))
                     else:
                         _ag = _hw(_host(s.A, against)); _hs = np.array(_ag.conn.get("size") or partlib.get(_ag.n)["size"], float) / 2
                         _lo = obb.span(obb.corners(_ag.p, _ag.R, _hs), _a)[0]

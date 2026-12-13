@@ -1,0 +1,50 @@
+{
+ "step": 29,
+ "speed": 0.5,
+ "durationMs": 5514,
+ "moverCount": 2,
+ "startFloating": true,
+ "order": [
+  "97:gear@2278",
+  "96:axle@3973"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 97,
+   "type": "gear",
+   "start": [
+    -73.488,
+    38.208,
+    59.507
+   ],
+   "final": [
+    -73.488,
+    38.208,
+    15.107
+   ],
+   "travel": 44.4,
+   "startMs": 2278,
+   "endMs": 3204
+  },
+  {
+   "idx": 96,
+   "type": "axle",
+   "start": [
+    -73.488,
+    38.208,
+    106.507
+   ],
+   "final": [
+    -73.488,
+    38.208,
+    17.607
+   ],
+   "travel": 88.9,
+   "startMs": 3973,
+   "endMs": 4906
+  }
+ ],
+ "savedAt": "2026-12-13 15:38:44",
+ "stepHash": "5b431b83550a8751"
+}

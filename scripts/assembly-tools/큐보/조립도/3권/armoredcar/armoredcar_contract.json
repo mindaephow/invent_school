@@ -62,91 +62,147 @@
 },
 "9": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"115프레임": 1
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"115프레임": 1
+},
+"noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"DC모터": 1
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"35프레임": 1,
+"3단블록": 2
+},
+"noPart": false
 },
 "15": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"스프라켓": 2,
+"캐터필러": 28
+},
+"noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"부시": 3,
+"315프레임": 1,
+"DC모터": 1,
+"35프레임": 1,
+"3단블록": 2,
+"축": 1,
+"스프라켓": 1,
+"캐터필러": 14
+},
+"noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"713프레임": 1
+},
+"noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"27프레임": 1
+},
+"noPart": false
 },
 "21": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "22": {
-"parts": {},
-"noPart": true
+"parts": {
+"27프레임": 1
+},
+"noPart": false
 },
 "23": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인보드": 1
+},
+"noPart": false
 },
 "24": {
 "parts": {},
 "noPart": true
 },
 "25": {
-"parts": {},
-"noPart": true
+"parts": {
+"둥근서보혼": 1
+},
+"noPart": false
 },
 "26": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"육각큰기어": 1,
+"12볼트": 1
+},
+"noPart": false
 },
 "27": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"큰기어": 1
+},
+"noPart": false
 },
 "28": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 1,
+"부시": 1
+},
+"noPart": false
 },
 "29": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"큰기어": 1
+},
+"noPart": false
 },
 "30": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 1,
+"부시": 1
+},
+"noPart": false
 },
 "31": {
 "parts": {},
