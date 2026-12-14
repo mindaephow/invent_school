@@ -220,20 +220,32 @@
 "noPart": false
 },
 "37": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "38": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 1,
+"부시": 2
+},
+"noPart": false
 },
 "39": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "40": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 1,
+"부시": 2
+},
+"noPart": false
 },
 "41": {
 "parts": {},

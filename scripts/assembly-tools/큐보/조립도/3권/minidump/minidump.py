@@ -466,8 +466,70 @@ _sh36 = -merge_shift(_armb36[0], "p3", Part(_f36.n, _Rg36 @ _f36.R, _Rg36 @ _f36
 s36.move_made(Group("35번 상자", _bx36), _Rg36, pivot=(0, 0, 0), shift=_sh36, dir=[float(v) for v in _n36], marks="auto", recv=(_f36,))
 s36.cam = (2.78, 1.65, False, None, None, None); s36.camSrc = "fit"
 
+# ── 37 ── 교재 57쪽 37번: +X 쪽 DC모터 바깥 37프레임(2번) 가운데 구멍 h11 로 축을 바깥에서 넣어 모터 십자 구멍에 물리고, 부시를 옆판 바깥면까지 민다. 링 1(h11 = 7칸의 칸4·3줄의 줄2), 화살표 선 1줄
+#   축 깊이(G21): 38번까지 다 끼웠을 때 바깥 끝 = 마지막 부시 바깥 면 (옆판 면 + 부시 + 중간바퀴(안쪽 면 → 허브 오목 바닥) + 부시 2)
+import partlib, asmlib
+_bl = float(partlib.get("부시")["size"][1])
+def _rear_axle(st, sx, fr, motor):   # 뒷바퀴 축 = 옆판 가운데 h11 로 바깥에서 모터 십자 구멍까지 + 부시. sx = 바깥 방향(+1 = +X). 39번 거울쌍에서 다시 쓴다
+    X = np.array([float(sx), 0, 0]); h = fr.hole("h11")
+    face = sx * float(h["pos"][0]) + float(h["len"]) / 2   # 이 아래 깊이 값들은 바깥 방향(X) 좌표
+    end = face + _bl + float(partlib.get("중간바퀴")["size"][1]) / 2 + asmlib.RECESS_FLOOR_Y[("중간바퀴", "h1")] + 2 * _bl
+    ax = st.attach("축", np.array([[0, -sx, 0], [sx, 0, 0], [0, 0, 1]], float), {"p1": (fr, "h11")}, dir=[float(sx), 0, 0], hostPose=True, joinOrder=1)
+    mv.slide_end(ax, X, end)
+    inner = end - float(partlib.get("축")["size"][1])   # 축 안쪽 끝 — 모터 십자 구멍 안(cross ~ cross_back 사이)이어야 물린다
+    cr, cb = motor.hole("cross")["pos"], motor.hole("cross_back")["pos"]
+    assert np.allclose(cr[[1, 2]], ax.p[[1, 2]], atol=0.1) and sx * cb[0] <= inner < sx * cr[0], (cr, cb, ax.p, inner)
+    ax.extra["pegDepth"] = face - inner   # 옆판 바깥면에서 축 안쪽 끝까지(화살표 꼬리 = 안쪽 끝)
+    bush = st.recv("부시", mv.bush_R(X), {"h1": (ax, "p1")}, dir=[float(sx), 0, 0], against=fr, hostPose=True, joinOrder=2)
+    return ax, bush
+s37 = SKEL[36]; s37.kw.pop("noPart", None)
+s37.note = "[교재 37] 옆판의 가운데 구멍으로 축을 넣어 DC모터에 꽂고, 부시를 옆판에 닿게 끼워요."
+_ax37, _bu37 = _rear_axle(s37, 1, s2.parts[0], s1.parts[1])
+s37.cam = (1.03, 1.23, False, None, None, None); s37.camSrc = "fit"
+
+# ── 38 ── 교재 57쪽 38번: 37번 +X 축에 중간바퀴(살 면 바깥, 37번 부시에 닿게) + 바깥 부시 2개(허브 오목 바닥부터). 링 3, 화살표 선 1줄
+def _rear_wheel(st, sx, axle, bush):   # 뒷바퀴 = 축 끝에 바퀴 → 부시 → 부시. sx = 바깥 방향(+1 = +X). 40번 거울쌍에서 다시 쓴다
+    X = np.array([float(sx), 0, 0])
+    wh = mv.on_shaft(st, "중간바퀴", axle, X, R=mv.bush_R(-X), against=bush, hostPose=True, joinOrder=1)   # bush_R(-X): 모델 +y(살·오목 면) → 바깥
+    _ws = partlib.get("중간바퀴")["size"]   # 띄움: 축 끝에서 바퀴 반지름만큼 더 바깥(책 38: 축 끝이 바퀴에 안 가려진다). auto_hover 의 최소값(높이+20)으로는 축 끝이 숨는다
+    wh.extra["hover"] = float(sx * (axle.p[0] - wh.p[0]) + float(partlib.get("축")["size"][1]) / 2 + _ws[1] / 2 + _ws[0] / 2)
+    b1 = mv.on_shaft(st, "부시", axle, X, against=(wh, "h1", "recess"), hostPose=True, joinOrder=2)
+    b2 = mv.on_shaft(st, "부시", axle, X, against=b1, hostPose=True, joinOrder=3)
+    assert abs(float(b2.p[0] - axle.p[0]) * sx + _bl / 2 - float(partlib.get("축")["size"][1]) / 2) < 0.1, (b2.p, axle.p)   # 바깥 부시 면 = 축 바깥 끝(G21)
+s38 = SKEL[37]; s38.kw.pop("noPart", None)
+s38.note = "[교재 38] 바퀴를 축에 끼우고, 그 바깥에 부시를 2개 끼워 빠지지 않게 해요."
+_rear_wheel(s38, 1, _ax37, _bu37)
+s38.cam = (1.02, 1.18, False, None, None, None); s38.camSrc = "fit"
+
+# ── 39 ── 교재 58쪽 39번: 37번의 거울쌍 — -X 쪽 DC모터 바깥 37프레임 h11 에 축과 부시. 링 1, 화살표 선 1줄
+s39 = SKEL[38]; s39.kw.pop("noPart", None)
+s39.note = "[교재 39] 반대쪽 옆판의 가운데 구멍에도 축을 넣어 DC모터에 꽂고, 부시를 옆판에 닿게 끼워요."
+_ax39, _bu39 = _rear_axle(s39, -1, s2.parts[1], s1.parts[2])
+s39.cam = (-0.99, 1.18, False, None, None, None); s39.camSrc = "fit"
+
+# ── 40 ── 교재 58쪽 40번: 38번의 거울쌍 — 39번 -X 축에 중간바퀴 + 바깥 부시 2개
+s40 = SKEL[39]; s40.kw.pop("noPart", None)
+s40.note = "[교재 40] 반대쪽 축에도 바퀴를 끼우고, 그 바깥에 부시를 2개 끼워 빠지지 않게 해요."
+_rear_wheel(s40, -1, _ax39, _bu39)
+s40.cam = (-0.84, 1.32, False, None, None, None); s40.camSrc = "fit"
+
+# ── 41 ── 교재 58쪽 41번: 새 부품 없음. 분홍 글 "메인보드 왼쪽 / 오른쪽에 DC모터 연결"(케이블은 3D 모델이 없어 만들지 않는다)
+s41 = SKEL[40]   # noPart 는 그대로 둔다(23번과 같음)
+s41.note = "[교재 41] DC모터 케이블을 메인보드의 왼쪽·오른쪽에 연결해요."
+s41.kw["madeNoPart"] = True
+s41.cam = (2.42, 0.81, False, None, None, None); s41.camSrc = "fit"
+
 mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+if str(len(A.steps)) in (A.meta.get("lift") or {}): A.meta["lift"][str(len(A.steps) + 1)] = A.meta["lift"][str(len(A.steps))]   # 완성 화면은 floor_lift_all 이 안 넣는다 — 마지막 번호 값(A11, 38번 뒷바퀴가 바닥 아래 3.7)
+A.meta["finalSlot"] = 0   # 완성 화면은 창고 번호를 붙이지 않는다(감독.md 완성 마무리 2)
+# 완성 화면: 00.jpg 는 서보 팔이 곧게 서서 적재함이 수평이다(41번까지는 팔이 40° 올라간 자세) → 팔+적재함만 서보 축(27번 8볼트, X축) 둘레로 50° 더 세워 보여 준다
+import stepchecks
+_bolt = s27.parts[0]; _ax = stepchecks.pose_at(A, _bolt, len(A.steps))[0]; _Rf = asmlib.Rx(50)
+for q in [q for q in A.parts if q.step.index in (24, 25, 28, 30, 31, 32, 33, 34, 35) or q is _bolt]:
+    _p, _R = stepchecks.pose_at(A, q, len(A.steps))
+    q.extra["poseAt"] = {**(q.extra.get("poseAt") or {}), str(len(A.steps) + 1): {"p": asmlib.rnd(_ax + _Rf @ (_p - _ax)), "r": asmlib.R_to_euler(_Rf @ _R)}}
+assert abs(float((_Rf @ np.array([0, .6428, -.766]))[1]) - 1) < 1e-3   # 팔 방향(40° 올림)이 수직이 된다
 import stepchecks; stepchecks.apply(A, "minidump")
 
 # ── 03 부품 정리(1차) ── 번호별 새로 쓰는 부품(2026-12-13 책 1~41 그림). 합계 = LIST(리모컨 1은 조립에 안 씀)
