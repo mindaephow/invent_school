@@ -1,0 +1,86 @@
+{
+ "step": 5,
+ "speed": 0.5,
+ "durationMs": 8236,
+ "moverCount": 4,
+ "startFloating": true,
+ "order": [
+  "6:8eb0a771@2418",
+  "7:8eb0a771@3636",
+  "8:8eb0a771@5169",
+  "9:8eb0a771@6689"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 6,
+   "type": "robot:3단블록",
+   "start": [
+    -130,
+    134,
+    -20
+   ],
+   "final": [
+    -130,
+    94,
+    -20
+   ],
+   "travel": 40,
+   "startMs": 2418,
+   "endMs": 3336
+  },
+  {
+   "idx": 7,
+   "type": "robot:3단블록",
+   "start": [
+    -80,
+    134,
+    -20
+   ],
+   "final": [
+    -80,
+    94,
+    -20
+   ],
+   "travel": 40,
+   "startMs": 3636,
+   "endMs": 4866
+  },
+  {
+   "idx": 8,
+   "type": "robot:3단블록",
+   "start": [
+    -60,
+    134,
+    -20
+   ],
+   "final": [
+    -60,
+    94,
+    -20
+   ],
+   "travel": 40,
+   "startMs": 5169,
+   "endMs": 6076
+  },
+  {
+   "idx": 9,
+   "type": "robot:3단블록",
+   "start": [
+    10,
+    193,
+    -20
+   ],
+   "final": [
+    10,
+    94,
+    -20
+   ],
+   "travel": 99,
+   "startMs": 6689,
+   "endMs": 7610
+  }
+ ],
+ "savedAt": "2026-12-14 15:50:16",
+ "stepHash": "bca743c6bb31bf25"
+}

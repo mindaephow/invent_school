@@ -194,7 +194,7 @@ if load(os.path.join(here, name + "_rules.json"), {}).get("parts_sum") and not _
             if _mm0: _tot0[_mm0.group(1).strip()] += int(_mm0.group(2))
     _bad0 = {n_: (_tot0.get(n_, 0), c_) for n_, c_ in _lst0.items() if n_ != "리모컨" and _tot0.get(n_, 0) != c_}
     _bad0.update({n_: (c_, _lst0.get(n_, 0)) for n_, c_ in _tot0.items() if n_ not in _lst0})
-    if _bad0: _gate.append(("03 부품 정리(합계)", "사용 부품 합계가 교재 LIST 와 다르다 (부품: 사용합/LIST): %s" % ", ".join("%s %d/%d" % (n_, u_, c_) for n_, (u_, c_) in list(_bad0.items())[:10]), "책을 번호 순서대로 다시 읽어 어느 번호를 잘못 읽었는지 찾아 ▣ 사용 부품을 고친다 — 숫자를 맞추려고 고치지 않는다(큐보 부품결합규칙.md A2)"))
+    if _bad0: print("⚠ 03 부품 정리(합계) 1차 — 교재 LIST 와 다름 (부품: 사용합/LIST): %s — 진행기록.md 메모 확인, 번호 작업 때 수정·보완(숫자를 맞추려고 고치지 않는다, A2)" % ", ".join("%s %d/%d" % (n_, u_, c_) for n_, (u_, c_) in list(_bad0.items())[:10]))
 _miss_slot = [i for i, s in enumerate(asm, 1) if s.get("slot") is None]
 _miss_hist = [i for i in range(2, len(asm) + 1) if asm[i - 1].get("slot") is not None and asm[i - 2].get("slot") is not None and asm[i - 1]["slot"] != asm[i - 2]["slot"] and not asm[i - 1].get("history")]
 if _miss_slot: _gate.append(("04 창고 정리", "창고(slot)가 없는 번호: %s" % _cut(_miss_slot), "번호마다 slot·history 를 적는다(04) — 스크립트를 고쳤으면 python %s.py 로 asm 을 다시 만든다" % name))

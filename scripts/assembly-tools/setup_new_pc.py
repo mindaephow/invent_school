@@ -67,6 +67,8 @@ def ponytail():
         say("MADE", ".claude/settings.json 에 세션 시작 자동 세팅 훅 연결(Claude 를 다시 열어야 적용)")
     for ev, key, ent, label in (   # 범위 관문(작업 중인 조립도만)·끝까지 가 지킴이(B7: ❌ 가 남으면 턴을 못 끝낸다, 목표는 python finish_guard.py on <이름>)
             ("PreToolUse", "scope_guard.py", {"matcher": "Bash", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/scope_guard.py"'}]}, "작업 범위 관문 훅"),
+            ("PreToolUse", "login_guard.py", {"matcher": "Agent", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/login_guard.py"'}]}, "로그인 질문 관문 훅(작업자 호출 전)"),
+            ("PostToolUse", "login_guard.py", {"matcher": "AskUserQuestion", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/login_guard.py"'}]}, "로그인 질문 기록 훅"),
             ("Stop", "finish_guard.py", {"hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/finish_guard.py"'}]}, "끝까지 가 지킴이 Stop 훅")):
         lst = cfg["hooks"].setdefault(ev, [])
         if any(key in h.get("command", "") for e in lst for h in e.get("hooks", [])):
