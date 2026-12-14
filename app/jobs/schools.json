@@ -1,0 +1,2913 @@
+[
+ {
+  "name": "안일초등학교",
+  "region": "안양시 만안구",
+  "home": "https://anil-e.goeay.kr/anil-e/main.do",
+  "boards": [
+   "https://anil-e.goeay.kr/anil-e/na/ntt/selectNttList.do?mi=1840&bbsId=366",
+   "https://anil-e.goeay.kr/anil-e/na/ntt/selectNttList.do?mi=1982&bbsId=454"
+  ]
+ },
+ {
+  "name": "안말초등학교",
+  "region": "성남시 분당구",
+  "home": "https://anmal-e.goesn.kr/anmal-e/main.do",
+  "boards": [
+   "https://anmal-e.goesn.kr/anmal-e/na/ntt/selectNttList.do?mi=15876&bbsId=13238",
+   "https://anmal-e.goesn.kr/anmal-e/na/ntt/selectNttList.do?mi=15948&bbsId=13275",
+   "https://anmal-e.goesn.kr/anmal-e/na/ntt/selectNttList.do?mi=16040&bbsId=13332",
+   "https://anmal-e.goesn.kr/anmal-e/na/ntt/selectNttList.do?mi=16066&bbsId=13349"
+  ]
+ },
+ {
+  "name": "안양초등학교",
+  "region": "안양시 만안구",
+  "home": "https://anyang-e.goeay.kr/anyang-e/main.do",
+  "boards": [
+   "https://anyang-e.goeay.kr/anyang-e/na/ntt/selectNttList.do?mi=4492&bbsId=1821",
+   "https://anyang-e.goeay.kr/anyang-e/na/ntt/selectNttList.do?mi=4499&bbsId=1824",
+   "https://anyang-e.goeay.kr/anyang-e/na/ntt/selectNttList.do?mi=4818&bbsId=1967",
+   "https://anyang-e.goeay.kr/anyang-e/na/ntt/selectNttList.do?mi=10605&bbsId=5375"
+  ]
+ },
+ {
+  "name": "안양고등학교",
+  "region": "안양시 만안구",
+  "home": "https://anyang-h.goeay.kr/anyang-h/main.do",
+  "boards": [
+   "https://anyang-h.goeay.kr/anyang-h/na/ntt/selectNttList.do?mi=3194&bbsId=1105",
+   "https://anyang-h.goeay.kr/anyang-h/na/ntt/selectNttList.do?mi=3392&bbsId=1230",
+   "https://anyang-h.goeay.kr/anyang-h/na/ntt/selectNttList.do?mi=3517&bbsId=1292"
+  ]
+ },
+ {
+  "name": "안양중학교",
+  "region": "안양시 만안구",
+  "home": "https://anyang-m.goeay.kr/anyang-m/main.do",
+  "boards": [
+   "https://anyang-m.goeay.kr/anyang-m/na/ntt/selectNttList.do?mi=8795&bbsId=4341",
+   "https://anyang-m.goeay.kr/anyang-m/na/ntt/selectNttList.do?mi=8814&bbsId=4354",
+   "https://anyang-m.goeay.kr/anyang-m/na/ntt/selectNttList.do?mi=8861&bbsId=4383"
+  ]
+ },
+ {
+  "name": "안양상업고등학교",
+  "region": "안양시 만안구",
+  "home": "https://anyangco-h.goeay.kr/anyangco-h/main.do",
+  "boards": [
+   "https://anyangco-h.goeay.kr/anyangco-h/na/ntt/selectNttList.do?mi=9506&bbsId=4749"
+  ]
+ },
+ {
+  "name": "안양문화고등학교",
+  "region": "안양시 만안구",
+  "home": "https://anyangculture-h.goeay.kr/anyangculture-h/main.do",
+  "boards": [
+   "https://anyangculture-h.goeay.kr/anyangculture-h/na/ntt/selectNttList.do?mi=12721&bbsId=6613",
+   "https://anyangculture-h.goeay.kr/anyangculture-h/na/ntt/selectNttList.do?mi=12758&bbsId=6623",
+   "https://anyangculture-h.goeay.kr/anyangculture-h/na/ntt/selectNttList.do?mi=12771&bbsId=6633"
+  ]
+ },
+ {
+  "name": "안양동초등학교",
+  "region": "안양시 동안구",
+  "home": "https://anyangdong-e.goeay.kr/anyangdong-e/main.do",
+  "boards": [
+   "https://anyangdong-e.goeay.kr/anyangdong-e/na/ntt/selectNttList.do?mi=4618&bbsId=1875",
+   "https://anyangdong-e.goeay.kr/anyangdong-e/na/ntt/selectNttList.do?mi=12528&bbsId=6477",
+   "https://anyangdong-e.goeay.kr/anyangdong-e/na/ntt/selectNttList.do?mi=5018&bbsId=2093",
+   "https://anyangdong-e.goeay.kr/anyangdong-e/na/ntt/selectNttList.do?mi=5074&bbsId=2133"
+  ]
+ },
+ {
+  "name": "안양외국어고등학교",
+  "region": "안양시 만안구",
+  "home": "https://anyangfl-h.goeay.kr/anyangfl-h/main.do",
+  "boards": [
+   "https://anyangfl-h.goeay.kr/anyangfl-h/na/ntt/selectNttList.do?mi=9329&bbsId=4646",
+   "https://anyangfl-h.goeay.kr/anyangfl-h/na/ntt/selectNttList.do?mi=9388&bbsId=4683"
+  ]
+ },
+ {
+  "name": "안양여자중학교",
+  "region": "안양시 만안구",
+  "home": "https://anyangg-m.goeay.kr/anyangg-m/main.do",
+  "boards": [
+   "https://anyangg-m.goeay.kr/anyangg-m/na/ntt/selectNttList.do?mi=8662&bbsId=4252",
+   "https://anyangg-m.goeay.kr/anyangg-m/na/ntt/selectNttList.do?mi=8669&bbsId=4256",
+   "https://anyangg-m.goeay.kr/anyangg-m/na/ntt/selectNttList.do?mi=8771&bbsId=4328",
+   "https://anyangg-m.goeay.kr/anyangg-m/na/ntt/selectNttList.do?mi=8777&bbsId=4333"
+  ]
+ },
+ {
+  "name": "안양서중학교",
+  "region": "안양시 만안구",
+  "home": "https://anyangseo-m.goeay.kr/anyangseo-m/main.do",
+  "boards": [
+   "https://anyangseo-m.goeay.kr/anyangseo-m/na/ntt/selectNttList.do?mi=9527&bbsId=4759",
+   "https://anyangseo-m.goeay.kr/anyangseo-m/na/ntt/selectNttList.do?mi=12706&bbsId=6607"
+  ]
+ },
+ {
+  "name": "안양공업고등학교",
+  "region": "안양시 만안구",
+  "home": "https://anyangtech-h.goeay.kr/anyangtech-h/main.do",
+  "boards": [
+   "https://anyangtech-h.goeay.kr/anyangtech-h/na/ntt/selectNttList.do?mi=12132&bbsId=6226",
+   "https://anyangtech-h.goeay.kr/anyangtech-h/na/ntt/selectNttList.do?mi=12172&bbsId=6250",
+   "https://anyangtech-h.goeay.kr/anyangtech-h/na/ntt/selectNttList.do?mi=12176&bbsId=6252",
+   "https://anyangtech-h.goeay.kr/anyangtech-h/na/ntt/selectNttList.do?mi=12191&bbsId=6262"
+  ]
+ },
+ {
+  "name": "안양양지초등학교",
+  "region": "안양시 만안구",
+  "home": "https://ayangji-e.goeay.kr/ayangji-e/main.do",
+  "boards": [
+   "https://ayangji-e.goeay.kr/ayangji-e/na/ntt/selectNttList.do?mi=2298&bbsId=627",
+   "https://ayangji-e.goeay.kr/ayangji-e/na/ntt/selectNttList.do?mi=2471&bbsId=721",
+   "https://ayangji-e.goeay.kr/ayangji-e/na/ntt/selectNttList.do?mi=2619&bbsId=797",
+   "https://ayangji-e.goeay.kr/ayangji-e/na/ntt/selectNttList.do?mi=2663&bbsId=819"
+  ]
+ },
+ {
+  "name": "안양부안초등학교",
+  "region": "안양시 동안구",
+  "home": "https://aybuan-e.goeay.kr/aybuan-e/main.do",
+  "boards": [
+   "https://aybuan-e.goeay.kr/aybuan-e/na/ntt/selectNttList.do?mi=1914&bbsId=407",
+   "https://aybuan-e.goeay.kr/aybuan-e/na/ntt/selectNttList.do?mi=1988&bbsId=457",
+   "https://aybuan-e.goeay.kr/aybuan-e/na/ntt/selectNttList.do?mi=1994&bbsId=462",
+   "https://aybuan-e.goeay.kr/aybuan-e/na/ntt/selectNttList.do?mi=2030&bbsId=488"
+  ]
+ },
+ {
+  "name": "안양부흥중학교",
+  "region": "안양시 동안구",
+  "home": "https://aybuheung-m.goeay.kr/aybuheung-m/main.do",
+  "boards": [
+   "https://aybuheung-m.goeay.kr/aybuheung-m/na/ntt/selectNttList.do?mi=9759&bbsId=4869",
+   "https://aybuheung-m.goeay.kr/aybuheung-m/na/ntt/selectNttList.do?mi=9768&bbsId=4874"
+  ]
+ },
+ {
+  "name": "안양덕현초등학교",
+  "region": "안양시 동안구",
+  "home": "https://aydh-e.goeay.kr/aydh-e/main.do",
+  "boards": [
+   "https://aydh-e.goeay.kr/aydh-e/na/ntt/selectNttList.do?mi=7120&bbsId=3325",
+   "https://aydh-e.goeay.kr/aydh-e/na/ntt/selectNttList.do?mi=7130&bbsId=3333",
+   "https://aydh-e.goeay.kr/aydh-e/na/ntt/selectNttList.do?mi=7163&bbsId=3352",
+   "https://aydh-e.goeay.kr/aydh-e/na/ntt/selectNttList.do?mi=11105&bbsId=5647"
+  ]
+ },
+ {
+  "name": "안양여자고등학교",
+  "region": "안양시 만안구",
+  "home": "https://aygh-h.goeay.kr/aygh-h/main.do",
+  "boards": [
+   "https://aygh-h.goeay.kr/aygh-h/na/ntt/selectNttList.do?mi=5294&bbsId=2223",
+   "https://aygh-h.goeay.kr/aygh-h/na/ntt/selectNttList.do?mi=5920&bbsId=2615"
+  ]
+ },
+ {
+  "name": "안양호암초등학교",
+  "region": "안양시 만안구",
+  "home": "https://ayhoam-e.goeay.kr/ayhoam-e/main.do",
+  "boards": [
+   "https://ayhoam-e.goeay.kr/ayhoam-e/na/ntt/selectNttList.do?mi=4625&bbsId=1877",
+   "https://ayhoam-e.goeay.kr/ayhoam-e/na/ntt/selectNttList.do?mi=4740&bbsId=1921",
+   "https://ayhoam-e.goeay.kr/ayhoam-e/na/ntt/selectNttList.do?mi=4806&bbsId=1959",
+   "https://ayhoam-e.goeay.kr/ayhoam-e/na/ntt/selectNttList.do?mi=4924&bbsId=2028"
+  ]
+ },
+ {
+  "name": "호계초등학교",
+  "region": "안양시 동안구",
+  "home": "https://ayhogye-e.goeay.kr/ayhogye-e/main.do",
+  "boards": [
+   "https://ayhogye-e.goeay.kr/ayhogye-e/na/ntt/selectNttList.do?mi=3936&bbsId=1515",
+   "https://ayhogye-e.goeay.kr/ayhogye-e/na/ntt/selectNttList.do?mi=4028&bbsId=1576",
+   "https://ayhogye-e.goeay.kr/ayhogye-e/na/ntt/selectNttList.do?mi=4074&bbsId=1599"
+  ]
+ },
+ {
+  "name": "임곡중학교",
+  "region": "안양시 동안구",
+  "home": "https://ayimgok-m.goeay.kr/ayimgok-m/main.do",
+  "boards": [
+   "https://ayimgok-m.goeay.kr/ayimgok-m/na/ntt/selectNttList.do?mi=3078&bbsId=1034",
+   "https://ayimgok-m.goeay.kr/ayimgok-m/na/ntt/selectNttList.do?mi=3227&bbsId=1126"
+  ]
+ },
+ {
+  "name": "안양중앙초등학교",
+  "region": "안양시 동안구",
+  "home": "https://ayja-e.goeay.kr/ayja-e/main.do",
+  "boards": [
+   "https://ayja-e.goeay.kr/ayja-e/na/ntt/selectNttList.do?mi=7358&bbsId=3469",
+   "https://ayja-e.goeay.kr/ayja-e/na/ntt/selectNttList.do?mi=7386&bbsId=3489",
+   "https://ayja-e.goeay.kr/ayja-e/na/ntt/selectNttList.do?mi=7446&bbsId=3535"
+  ]
+ },
+ {
+  "name": "안양남초등학교",
+  "region": "안양시 동안구",
+  "home": "https://aynam-e.goeay.kr/aynam-e/main.do",
+  "boards": [
+   "https://aynam-e.goeay.kr/aynam-e/na/ntt/selectNttList.do?mi=2612&bbsId=794",
+   "https://aynam-e.goeay.kr/aynam-e/na/ntt/selectNttList.do?mi=2742&bbsId=868",
+   "https://aynam-e.goeay.kr/aynam-e/na/ntt/selectNttList.do?mi=2745&bbsId=870"
+  ]
+ },
+ {
+  "name": "안양서초등학교",
+  "region": "안양시 만안구",
+  "home": "https://ayseo-e.goeay.kr/ayseo-e/main.do",
+  "boards": [
+   "https://ayseo-e.goeay.kr/ayseo-e/na/ntt/selectNttList.do?mi=7222&bbsId=3386",
+   "https://ayseo-e.goeay.kr/ayseo-e/na/ntt/selectNttList.do?mi=7275&bbsId=3414",
+   "https://ayseo-e.goeay.kr/ayseo-e/na/ntt/selectNttList.do?mi=7279&bbsId=3417",
+   "https://ayseo-e.goeay.kr/ayseo-e/na/ntt/selectNttList.do?mi=7299&bbsId=3431"
+  ]
+ },
+ {
+  "name": "안양신기초등학교",
+  "region": "안양시 동안구",
+  "home": "https://ayshingi-e.goeay.kr/ayshingi-e/main.do",
+  "boards": [
+   "https://ayshingi-e.goeay.kr/ayshingi-e/na/ntt/selectNttList.do?mi=1925&bbsId=415",
+   "https://ayshingi-e.goeay.kr/ayshingi-e/na/ntt/selectNttList.do?mi=2047&bbsId=495",
+   "https://ayshingi-e.goeay.kr/ayshingi-e/na/ntt/selectNttList.do?mi=2144&bbsId=556"
+  ]
+ },
+ {
+  "name": "백현초등학교",
+  "region": "성남시 분당구",
+  "home": "https://baekhyeon-e.goesn.kr/baekhyeon-e/main.do",
+  "boards": [
+   "https://baekhyeon-e.goesn.kr/baekhyeon-e/na/ntt/selectNttList.do?mi=11977&bbsId=11032",
+   "https://baekhyeon-e.goesn.kr/baekhyeon-e/na/ntt/selectNttList.do?mi=12111&bbsId=11099",
+   "https://baekhyeon-e.goesn.kr/baekhyeon-e/na/ntt/selectNttList.do?mi=12155&bbsId=11124"
+  ]
+ },
+ {
+  "name": "백운호수초등학교",
+  "region": "의왕시 ",
+  "home": "https://baekunhosucho.goegu.kr/baekunhosucho/main.do",
+  "boards": [
+   "https://baekunhosucho.goegu.kr/baekunhosucho/na/ntt/selectNttList.do?mi=6340&bbsId=3893",
+   "https://baekunhosucho.goegu.kr/baekunhosucho/na/ntt/selectNttList.do?mi=6525&bbsId=4014",
+   "https://baekunhosucho.goegu.kr/baekunhosucho/na/ntt/selectNttList.do?mi=6613&bbsId=4087"
+  ]
+ },
+ {
+  "name": "백운호수중학교",
+  "region": "의왕시 ",
+  "home": "https://baekunhosujung.goegu.kr/baekunhosujung/main.do",
+  "boards": [
+   "https://baekunhosujung.goegu.kr/baekunhosujung/na/ntt/selectNttList.do?mi=7417&bbsId=4424",
+   "https://baekunhosujung.goegu.kr/baekunhosujung/na/ntt/selectNttList.do?mi=7447&bbsId=4441"
+  ]
+ },
+ {
+  "name": "백운중학교",
+  "region": "의왕시 ",
+  "home": "https://baekunjung.goegu.kr/baekunjung/main.do",
+  "boards": [
+   "https://baekunjung.goegu.kr/baekunjung/na/ntt/selectNttList.do?mi=3312&bbsId=2213",
+   "https://baekunjung.goegu.kr/baekunjung/na/ntt/selectNttList.do?mi=3421&bbsId=2261",
+   "https://baekunjung.goegu.kr/baekunjung/na/ntt/selectNttList.do?mi=3737&bbsId=2441"
+  ]
+ },
+ {
+  "name": "백운초등학교",
+  "region": "의왕시 ",
+  "home": "https://baekwooncho.goegu.kr/baekwooncho/main.do",
+  "boards": [
+   "https://baekwooncho.goegu.kr/baekwooncho/na/ntt/selectNttList.do?mi=2305&bbsId=1642",
+   "https://baekwooncho.goegu.kr/baekwooncho/na/ntt/selectNttList.do?mi=2321&bbsId=1653",
+   "https://baekwooncho.goegu.kr/baekwooncho/na/ntt/selectNttList.do?mi=2353&bbsId=1674",
+   "https://baekwooncho.goegu.kr/baekwooncho/na/ntt/selectNttList.do?mi=2356&bbsId=1676"
+  ]
+ },
+ {
+  "name": "백영고등학교",
+  "region": "안양시 동안구",
+  "home": "https://baekyoung-h.goeay.kr/baekyoung-h/main.do",
+  "boards": [
+   "https://baekyoung-h.goeay.kr/baekyoung-h/na/ntt/selectNttList.do?mi=5140&bbsId=2163",
+   "https://baekyoung-h.goeay.kr/baekyoung-h/na/ntt/selectNttList.do?mi=11811&bbsId=6087",
+   "https://baekyoung-h.goeay.kr/baekyoung-h/na/ntt/selectNttList.do?mi=12787&bbsId=6645",
+   "https://baekyoung-h.goeay.kr/baekyoung-h/na/ntt/selectNttList.do?mi=5347&bbsId=2255"
+  ]
+ },
+ {
+  "name": "박달초등학교",
+  "region": "안양시 만안구",
+  "home": "https://bakdal-e.goeay.kr/bakdal-e/main.do",
+  "boards": [
+   "https://bakdal-e.goeay.kr/bakdal-e/na/ntt/selectNttList.do?mi=2917&bbsId=967",
+   "https://bakdal-e.goeay.kr/bakdal-e/na/ntt/selectNttList.do?mi=2970&bbsId=989",
+   "https://bakdal-e.goeay.kr/bakdal-e/na/ntt/selectNttList.do?mi=12680&bbsId=6590",
+   "https://bakdal-e.goeay.kr/bakdal-e/na/ntt/selectNttList.do?mi=3196&bbsId=1107"
+  ]
+ },
+ {
+  "name": "박달중학교",
+  "region": "안양시 만안구",
+  "home": "https://bakdal-m.goeay.kr/bakdal-m/main.do",
+  "boards": [
+   "https://bakdal-m.goeay.kr/bakdal-m/na/ntt/selectNttList.do?mi=1788&bbsId=355",
+   "https://bakdal-m.goeay.kr/bakdal-m/na/ntt/selectNttList.do?mi=1835&bbsId=363"
+  ]
+ },
+ {
+  "name": "백현중학교",
+  "region": "성남시 분당구",
+  "home": "https://bakhyun-m.goesn.kr/bakhyun-m/main.do",
+  "boards": [
+   "https://bakhyun-m.goesn.kr/bakhyun-m/na/ntt/selectNttList.do?mi=15226&bbsId=12898",
+   "https://bakhyun-m.goesn.kr/bakhyun-m/na/ntt/selectNttList.do?mi=15241&bbsId=12910",
+   "https://bakhyun-m.goesn.kr/bakhyun-m/na/ntt/selectNttList.do?mi=15298&bbsId=12950",
+   "https://bakhyun-m.goesn.kr/bakhyun-m/na/ntt/selectNttList.do?mi=24596&bbsId=18913"
+  ]
+ },
+ {
+  "name": "벌말초등학교",
+  "region": "안양시 동안구",
+  "home": "https://beolmal-e.goeay.kr/beolmal-e/main.do",
+  "boards": [
+   "https://beolmal-e.goeay.kr/beolmal-e/na/ntt/selectNttList.do?mi=3687&bbsId=1374",
+   "https://beolmal-e.goeay.kr/beolmal-e/na/ntt/selectNttList.do?mi=12073&bbsId=6202",
+   "https://beolmal-e.goeay.kr/beolmal-e/na/ntt/selectNttList.do?mi=12651&bbsId=6579",
+   "https://beolmal-e.goeay.kr/beolmal-e/na/ntt/selectNttList.do?mi=4016&bbsId=1565"
+  ]
+ },
+ {
+  "name": "부곡중앙초등학교",
+  "region": "군포시 ",
+  "home": "https://bgjacho.goegu.kr/bgjacho/main.do",
+  "boards": [
+   "https://bgjacho.goegu.kr/bgjacho/na/ntt/selectNttList.do?mi=6925&bbsId=4252",
+   "https://bgjacho.goegu.kr/bgjacho/na/ntt/selectNttList.do?mi=6928&bbsId=4255",
+   "https://bgjacho.goegu.kr/bgjacho/na/ntt/selectNttList.do?mi=6932&bbsId=4256",
+   "https://bgjacho.goegu.kr/bgjacho/na/ntt/selectNttList.do?mi=6937&bbsId=4260"
+  ]
+ },
+ {
+  "name": "비산초등학교",
+  "region": "안양시 동안구",
+  "home": "https://bisan-e.goeay.kr/bisan-e/main.do",
+  "boards": [
+   "https://bisan-e.goeay.kr/bisan-e/na/ntt/selectNttList.do?mi=3834&bbsId=1459",
+   "https://bisan-e.goeay.kr/bisan-e/na/ntt/selectNttList.do?mi=4068&bbsId=1594",
+   "https://bisan-e.goeay.kr/bisan-e/na/ntt/selectNttList.do?mi=12395&bbsId=6408"
+  ]
+ },
+ {
+  "name": "비산중학교",
+  "region": "안양시 동안구",
+  "home": "https://bisan-m.goeay.kr/bisan-m/main.do",
+  "boards": [
+   "https://bisan-m.goeay.kr/bisan-m/na/ntt/selectNttList.do?mi=3360&bbsId=1207",
+   "https://bisan-m.goeay.kr/bisan-m/na/ntt/selectNttList.do?mi=3410&bbsId=1243",
+   "https://bisan-m.goeay.kr/bisan-m/na/ntt/selectNttList.do?mi=3454&bbsId=1266"
+  ]
+ },
+ {
+  "name": "복정초등학교",
+  "region": "성남시 수정구",
+  "home": "https://bokjeong-e.goesn.kr/bokjeong-e/main.do",
+  "boards": [
+   "https://bokjeong-e.goesn.kr/bokjeong-e/na/ntt/selectNttList.do?mi=12310&bbsId=11211",
+   "https://bokjeong-e.goesn.kr/bokjeong-e/na/ntt/selectNttList.do?mi=23273&bbsId=11223",
+   "https://bokjeong-e.goesn.kr/bokjeong-e/na/ntt/selectNttList.do?mi=12508&bbsId=11334",
+   "https://bokjeong-e.goesn.kr/bokjeong-e/na/ntt/selectNttList.do?mi=12536&bbsId=11351"
+  ]
+ },
+ {
+  "name": "보평중학교",
+  "region": "성남시 분당구",
+  "home": "https://bopyung-m.goesn.kr/bopyung-m/main.do",
+  "boards": [
+   "https://bopyung-m.goesn.kr/bopyung-m/na/ntt/selectNttList.do?mi=17511&bbsId=13903",
+   "https://bopyung-m.goesn.kr/bopyung-m/na/ntt/selectNttList.do?mi=17681&bbsId=14214",
+   "https://bopyung-m.goesn.kr/bopyung-m/na/ntt/selectNttList.do?mi=17717&bbsId=14233"
+  ]
+ },
+ {
+  "name": "보평초등학교",
+  "region": "성남시 분당구",
+  "home": "https://bp-e.goesn.kr/bp-e/main.do",
+  "boards": [
+   "https://bp-e.goesn.kr/bp-e/na/ntt/selectNttList.do?mi=12220&bbsId=11157",
+   "https://bp-e.goesn.kr/bp-e/na/ntt/selectNttList.do?mi=12226&bbsId=11161",
+   "https://bp-e.goesn.kr/bp-e/na/ntt/selectNttList.do?mi=12381&bbsId=11252",
+   "https://bp-e.goesn.kr/bp-e/na/ntt/selectNttList.do?mi=12398&bbsId=11265"
+  ]
+ },
+ {
+  "name": "부안중학교",
+  "region": "안양시 동안구",
+  "home": "https://buan-m.goeay.kr/buan-m/main.do",
+  "boards": [
+   "https://buan-m.goeay.kr/buan-m/na/ntt/selectNttList.do?mi=3653&bbsId=1352",
+   "https://buan-m.goeay.kr/buan-m/na/ntt/selectNttList.do?mi=3728&bbsId=1403"
+  ]
+ },
+ {
+  "name": "부곡중앙중학교",
+  "region": "군포시 ",
+  "home": "https://bugokjungangjung.goegu.kr/bugokjungangjung/main.do",
+  "boards": [
+   "https://bugokjungangjung.goegu.kr/bugokjungangjung/na/ntt/selectNttList.do?mi=3846&bbsId=2498",
+   "https://bugokjungangjung.goegu.kr/bugokjungangjung/na/ntt/selectNttList.do?mi=4044&bbsId=2632",
+   "https://bugokjungangjung.goegu.kr/bugokjungangjung/na/ntt/selectNttList.do?mi=4057&bbsId=2639"
+  ]
+ },
+ {
+  "name": "안양부흥초등학교",
+  "region": "안양시 동안구",
+  "home": "https://buheung-e.goeay.kr/buheung-e/main.do",
+  "boards": [
+   "https://buheung-e.goeay.kr/buheung-e/na/ntt/selectNttList.do?mi=2325&bbsId=638",
+   "https://buheung-e.goeay.kr/buheung-e/na/ntt/selectNttList.do?mi=2422&bbsId=692"
+  ]
+ },
+ {
+  "name": "불곡초등학교",
+  "region": "성남시 분당구",
+  "home": "https://bulgok-e.goesn.kr/bulgok-e/main.do",
+  "boards": [
+   "https://bulgok-e.goesn.kr/bulgok-e/na/ntt/selectNttList.do?mi=12199&bbsId=11148",
+   "https://bulgok-e.goesn.kr/bulgok-e/na/ntt/selectNttList.do?mi=12318&bbsId=11218"
+  ]
+ },
+ {
+  "name": "불곡중학교",
+  "region": "성남시 분당구",
+  "home": "https://bulgok-m.goesn.kr/bulgok-m/main.do",
+  "boards": [
+   "https://bulgok-m.goesn.kr/bulgok-m/na/ntt/selectNttList.do?mi=17990&bbsId=14369",
+   "https://bulgok-m.goesn.kr/bulgok-m/na/ntt/selectNttList.do?mi=25634&bbsId=19835",
+   "https://bulgok-m.goesn.kr/bulgok-m/na/ntt/selectNttList.do?mi=25635&bbsId=19836",
+   "https://bulgok-m.goesn.kr/bulgok-m/na/ntt/selectNttList.do?mi=18581&bbsId=14722"
+  ]
+ },
+ {
+  "name": "불정초등학교",
+  "region": "성남시 ",
+  "home": "https://buljung-e.goesn.kr/buljung-e/main.do",
+  "boards": [
+   "https://buljung-e.goesn.kr/buljung-e/na/ntt/selectNttList.do?mi=12636&bbsId=11390",
+   "https://buljung-e.goesn.kr/buljung-e/na/ntt/selectNttList.do?mi=12809&bbsId=11497",
+   "https://buljung-e.goesn.kr/buljung-e/na/ntt/selectNttList.do?mi=12835&bbsId=11518",
+   "https://buljung-e.goesn.kr/buljung-e/na/ntt/selectNttList.do?mi=26771&bbsId=20784"
+  ]
+ },
+ {
+  "name": "범계초등학교",
+  "region": "안양시 동안구",
+  "home": "https://bumgye-e.goeay.kr/bumgye-e/main.do",
+  "boards": [
+   "https://bumgye-e.goeay.kr/bumgye-e/na/ntt/selectNttList.do?mi=3602&bbsId=1322"
+  ]
+ },
+ {
+  "name": "범계중학교",
+  "region": "안양시 동안구",
+  "home": "https://bumgye-m.goeay.kr/bumgye-m/main.do",
+  "boards": [
+   "https://bumgye-m.goeay.kr/bumgye-m/na/ntt/selectNttList.do?mi=3179&bbsId=1093"
+  ]
+ },
+ {
+  "name": "분당초등학교",
+  "region": "성남시 분당구",
+  "home": "https://bundang-e.goesn.kr/bundang-e/main.do",
+  "boards": [
+   "https://bundang-e.goesn.kr/bundang-e/na/ntt/selectNttList.do?mi=12203&bbsId=11151",
+   "https://bundang-e.goesn.kr/bundang-e/na/ntt/selectNttList.do?mi=12372&bbsId=11247",
+   "https://bundang-e.goesn.kr/bundang-e/na/ntt/selectNttList.do?mi=12451&bbsId=11301",
+   "https://bundang-e.goesn.kr/bundang-e/na/ntt/selectNttList.do?mi=26928&bbsId=20888"
+  ]
+ },
+ {
+  "name": "분당중학교",
+  "region": "성남시 분당구",
+  "home": "https://bundang-m.goesn.kr/bundang-m/main.do",
+  "boards": [
+   "https://bundang-m.goesn.kr/bundang-m/na/ntt/selectNttList.do?mi=17894&bbsId=14320"
+  ]
+ },
+ {
+  "name": "부림초등학교",
+  "region": "안양시 동안구",
+  "home": "https://burim-e.goeay.kr/burim-e/main.do",
+  "boards": [
+   "https://burim-e.goeay.kr/burim-e/na/ntt/selectNttList.do?mi=2989&bbsId=998",
+   "https://burim-e.goeay.kr/burim-e/na/ntt/selectNttList.do?mi=3143&bbsId=1078",
+   "https://burim-e.goeay.kr/burim-e/na/ntt/selectNttList.do?mi=3158&bbsId=1083",
+   "https://burim-e.goeay.kr/burim-e/na/ntt/selectNttList.do?mi=3300&bbsId=1167"
+  ]
+ },
+ {
+  "name": "부림중학교",
+  "region": "안양시 동안구",
+  "home": "https://burim-m.goeay.kr/burim-m/main.do",
+  "boards": [
+   "https://burim-m.goeay.kr/burim-m/na/ntt/selectNttList.do?mi=8233&bbsId=3986",
+   "https://burim-m.goeay.kr/burim-m/na/ntt/selectNttList.do?mi=8241&bbsId=3993",
+   "https://burim-m.goeay.kr/burim-m/na/ntt/selectNttList.do?mi=12694&bbsId=6602",
+   "https://burim-m.goeay.kr/burim-m/na/ntt/selectNttList.do?mi=8297&bbsId=4036"
+  ]
+ },
+ {
+  "name": "창성중학교",
+  "region": "성남시 수정구",
+  "home": "https://changseong-m.goesn.kr/changseong-m/main.do",
+  "boards": [
+   "https://changseong-m.goesn.kr/changseong-m/na/ntt/selectNttList.do?mi=13146&bbsId=11698",
+   "https://changseong-m.goesn.kr/changseong-m/na/ntt/selectNttList.do?mi=13185&bbsId=11728"
+  ]
+ },
+ {
+  "name": "청계초등학교",
+  "region": "과천시 ",
+  "home": "https://chonggye-e.goeay.kr/chonggye-e/main.do",
+  "boards": [
+   "https://chonggye-e.goeay.kr/chonggye-e/na/ntt/selectNttList.do?mi=9870&bbsId=4936",
+   "https://chonggye-e.goeay.kr/chonggye-e/na/ntt/selectNttList.do?mi=12254&bbsId=6294",
+   "https://chonggye-e.goeay.kr/chonggye-e/na/ntt/selectNttList.do?mi=10000&bbsId=5026"
+  ]
+ },
+ {
+  "name": "초림초등학교",
+  "region": "성남시 분당구",
+  "home": "https://chorim-e.goesn.kr/chorim-e/main.do",
+  "boards": [
+   "https://chorim-e.goesn.kr/chorim-e/na/ntt/selectNttList.do?mi=16882&bbsId=13780",
+   "https://chorim-e.goesn.kr/chorim-e/na/ntt/selectNttList.do?mi=16957&bbsId=13836",
+   "https://chorim-e.goesn.kr/chorim-e/na/ntt/selectNttList.do?mi=16934&bbsId=13819",
+   "https://chorim-e.goesn.kr/chorim-e/na/ntt/selectNttList.do?mi=16970&bbsId=13845"
+  ]
+ },
+ {
+  "name": "충훈고등학교",
+  "region": "안양시 만안구",
+  "home": "https://chunghun-h.goeay.kr/chunghun-h/main.do",
+  "boards": [
+   "https://chunghun-h.goeay.kr/chunghun-h/na/ntt/selectNttList.do?mi=4875&bbsId=2002",
+   "https://chunghun-h.goeay.kr/chunghun-h/na/ntt/selectNttList.do?mi=5511&bbsId=2359",
+   "https://chunghun-h.goeay.kr/chunghun-h/na/ntt/selectNttList.do?mi=5673&bbsId=2454"
+  ]
+ },
+ {
+  "name": "청솔초등학교",
+  "region": "성남시 분당구",
+  "home": "https://chungsol-e.goesn.kr/chungsol-e/main.do",
+  "boards": [
+   "https://chungsol-e.goesn.kr/chungsol-e/na/ntt/selectNttList.do?mi=17129&bbsId=13925",
+   "https://chungsol-e.goesn.kr/chungsol-e/na/ntt/selectNttList.do?mi=26233&bbsId=20387",
+   "https://chungsol-e.goesn.kr/chungsol-e/na/ntt/selectNttList.do?mi=25108&bbsId=19290",
+   "https://chungsol-e.goesn.kr/chungsol-e/na/ntt/selectNttList.do?mi=25078&bbsId=14044"
+  ]
+ },
+ {
+  "name": "대안여자중학교",
+  "region": "안양시 동안구",
+  "home": "https://daean-g-m.goeay.kr/daean-g-m/main.do",
+  "boards": [
+   "https://daean-g-m.goeay.kr/daean-g-m/na/ntt/selectNttList.do?mi=8121&bbsId=3921",
+   "https://daean-g-m.goeay.kr/daean-g-m/na/ntt/selectNttList.do?mi=8127&bbsId=3925",
+   "https://daean-g-m.goeay.kr/daean-g-m/na/ntt/selectNttList.do?mi=8133&bbsId=3930",
+   "https://daean-g-m.goeay.kr/daean-g-m/na/ntt/selectNttList.do?mi=8138&bbsId=3933"
+  ]
+ },
+ {
+  "name": "대안중학교",
+  "region": "안양시 동안구",
+  "home": "https://daean-m.goeay.kr/daean-m/main.do",
+  "boards": [
+   "https://daean-m.goeay.kr/daean-m/na/ntt/selectNttList.do?mi=8176&bbsId=3953",
+   "https://daean-m.goeay.kr/daean-m/na/ntt/selectNttList.do?mi=8198&bbsId=3969",
+   "https://daean-m.goeay.kr/daean-m/na/ntt/selectNttList.do?mi=8213&bbsId=3979"
+  ]
+ },
+ {
+  "name": "대하초등학교",
+  "region": "성남시 중원구",
+  "home": "https://daeha-e.goesn.kr/daeha-e/main.do",
+  "boards": [
+   "https://daeha-e.goesn.kr/daeha-e/na/ntt/selectNttList.do?mi=11904&bbsId=11001",
+   "https://daeha-e.goesn.kr/daeha-e/na/ntt/selectNttList.do?mi=11938&bbsId=11013",
+   "https://daeha-e.goesn.kr/daeha-e/na/ntt/selectNttList.do?mi=26507&bbsId=20595"
+  ]
+ },
+ {
+  "name": "대일초등학교",
+  "region": "성남시 중원구",
+  "home": "https://daeil-e.goesn.kr/daeil-e/main.do",
+  "boards": [
+   "https://daeil-e.goesn.kr/daeil-e/na/ntt/selectNttList.do?mi=11836&bbsId=10965",
+   "https://daeil-e.goesn.kr/daeil-e/na/ntt/selectNttList.do?mi=11854&bbsId=10974",
+   "https://daeil-e.goesn.kr/daeil-e/na/ntt/selectNttList.do?mi=11818&bbsId=10948",
+   "https://daeil-e.goesn.kr/daeil-e/na/ntt/selectNttList.do?mi=11943&bbsId=11015"
+  ]
+ },
+ {
+  "name": "대원중학교",
+  "region": "성남시 중원구",
+  "home": "https://daewon-m.goesn.kr/daewon-m/main.do",
+  "boards": [
+   "https://daewon-m.goesn.kr/daewon-m/na/ntt/selectNttList.do?mi=17374&bbsId=14063",
+   "https://daewon-m.goesn.kr/daewon-m/na/ntt/selectNttList.do?mi=17400&bbsId=14080",
+   "https://daewon-m.goesn.kr/daewon-m/na/ntt/selectNttList.do?mi=17452&bbsId=14104",
+   "https://daewon-m.goesn.kr/daewon-m/na/ntt/selectNttList.do?mi=17516&bbsId=14133"
+  ]
+ },
+ {
+  "name": "단대초등학교",
+  "region": "성남시 수정구",
+  "home": "https://dandae-e.goesn.kr/dandae-e/main.do",
+  "boards": [
+   "https://dandae-e.goesn.kr/dandae-e/na/ntt/selectNttList.do?mi=11624&bbsId=10829",
+   "https://dandae-e.goesn.kr/dandae-e/na/ntt/selectNttList.do?mi=11776&bbsId=10926",
+   "https://dandae-e.goesn.kr/dandae-e/na/ntt/selectNttList.do?mi=11817&bbsId=10947"
+  ]
+ },
+ {
+  "name": "당촌초등학교",
+  "region": "성남시 분당구",
+  "home": "https://dangchon-e.goesn.kr/dangchon-e/main.do",
+  "boards": [
+   "https://dangchon-e.goesn.kr/dangchon-e/na/ntt/selectNttList.do?mi=11665&bbsId=10848",
+   "https://dangchon-e.goesn.kr/dangchon-e/na/ntt/selectNttList.do?mi=22961&bbsId=17302",
+   "https://dangchon-e.goesn.kr/dangchon-e/na/ntt/selectNttList.do?mi=11719&bbsId=10883",
+   "https://dangchon-e.goesn.kr/dangchon-e/na/ntt/selectNttList.do?mi=11732&bbsId=10891"
+  ]
+ },
+ {
+  "name": "당동초등학교",
+  "region": "군포시 ",
+  "home": "https://dangdongcho.goegu.kr/dangdongcho/main.do",
+  "boards": [
+   "https://dangdongcho.goegu.kr/dangdongcho/na/ntt/selectNttList.do?mi=2072&bbsId=1525",
+   "https://dangdongcho.goegu.kr/dangdongcho/na/ntt/selectNttList.do?mi=2121&bbsId=1550",
+   "https://dangdongcho.goegu.kr/dangdongcho/na/ntt/selectNttList.do?mi=2123&bbsId=1551",
+   "https://dangdongcho.goegu.kr/dangdongcho/na/ntt/selectNttList.do?mi=2158&bbsId=1578"
+  ]
+ },
+ {
+  "name": "당동중학교",
+  "region": "군포시 ",
+  "home": "https://dangdongjung.goegu.kr/dangdongjung/main.do",
+  "boards": [
+   "https://dangdongjung.goegu.kr/dangdongjung/na/ntt/selectNttList.do?mi=2543&bbsId=1780",
+   "https://dangdongjung.goegu.kr/dangdongjung/na/ntt/selectNttList.do?mi=2558&bbsId=1788",
+   "https://dangdongjung.goegu.kr/dangdongjung/na/ntt/selectNttList.do?mi=2641&bbsId=1839",
+   "https://dangdongjung.goegu.kr/dangdongjung/na/ntt/selectNttList.do?mi=6988&bbsId=4298"
+  ]
+ },
+ {
+  "name": "당정초등학교",
+  "region": "군포시 ",
+  "home": "https://dangjeongcho.goegu.kr/dangjeongcho/main.do",
+  "boards": [
+   "https://dangjeongcho.goegu.kr/dangjeongcho/na/ntt/selectNttList.do?mi=2421&bbsId=1703",
+   "https://dangjeongcho.goegu.kr/dangjeongcho/na/ntt/selectNttList.do?mi=2623&bbsId=1825",
+   "https://dangjeongcho.goegu.kr/dangjeongcho/na/ntt/selectNttList.do?mi=2547&bbsId=1784",
+   "https://dangjeongcho.goegu.kr/dangjeongcho/na/ntt/selectNttList.do?mi=2599&bbsId=1808"
+  ]
+ },
+ {
+  "name": "당정중학교",
+  "region": "군포시 ",
+  "home": "https://dangjeongjung.goegu.kr/dangjeongjung/main.do",
+  "boards": [
+   "https://dangjeongjung.goegu.kr/dangjeongjung/na/ntt/selectNttList.do?mi=3405&bbsId=2250",
+   "https://dangjeongjung.goegu.kr/dangjeongjung/na/ntt/selectNttList.do?mi=3470&bbsId=2281"
+  ]
+ },
+ {
+  "name": "단남초등학교",
+  "region": "성남시 중원구",
+  "home": "https://dannam-e.goesn.kr/dannam-e/main.do",
+  "boards": [
+   "https://dannam-e.goesn.kr/dannam-e/na/ntt/selectNttList.do?mi=10227&bbsId=10069",
+   "https://dannam-e.goesn.kr/dannam-e/na/ntt/selectNttList.do?mi=10259&bbsId=10082",
+   "https://dannam-e.goesn.kr/dannam-e/na/ntt/selectNttList.do?mi=10262&bbsId=10084",
+   "https://dannam-e.goesn.kr/dannam-e/na/ntt/selectNttList.do?mi=10273&bbsId=10090"
+  ]
+ },
+ {
+  "name": "달안초등학교",
+  "region": "안양시 동안구",
+  "home": "https://daran-e.goeay.kr/daran-e/main.do",
+  "boards": [
+   "https://daran-e.goeay.kr/daran-e/na/ntt/selectNttList.do?mi=6253&bbsId=2824",
+   "https://daran-e.goeay.kr/daran-e/na/ntt/selectNttList.do?mi=6296&bbsId=2857"
+  ]
+ },
+ {
+  "name": "덕장초등학교",
+  "region": "의왕시 ",
+  "home": "https://deokjangcho.goegu.kr/deokjangcho/main.do",
+  "boards": [
+   "https://deokjangcho.goegu.kr/deokjangcho/na/ntt/selectNttList.do?mi=6767&bbsId=4175",
+   "https://deokjangcho.goegu.kr/deokjangcho/na/ntt/selectNttList.do?mi=6773&bbsId=4179",
+   "https://deokjangcho.goegu.kr/deokjangcho/na/ntt/selectNttList.do?mi=6789&bbsId=4187",
+   "https://deokjangcho.goegu.kr/deokjangcho/na/ntt/selectNttList.do?mi=6804&bbsId=4195"
+  ]
+ },
+ {
+  "name": "덕장중학교",
+  "region": "의왕시 ",
+  "home": "https://deokjangjung.goegu.kr/deokjangjung/main.do",
+  "boards": [
+   "https://deokjangjung.goegu.kr/deokjangjung/na/ntt/selectNttList.do?mi=4754&bbsId=3001",
+   "https://deokjangjung.goegu.kr/deokjangjung/na/ntt/selectNttList.do?mi=4809&bbsId=3035",
+   "https://deokjangjung.goegu.kr/deokjangjung/na/ntt/selectNttList.do?mi=5308&bbsId=3323",
+   "https://deokjangjung.goegu.kr/deokjangjung/na/ntt/selectNttList.do?mi=5329&bbsId=3340"
+  ]
+ },
+ {
+  "name": "도촌중학교",
+  "region": "성남시 중원구",
+  "home": "https://dochon-m.goesn.kr/dochon-m/main.do",
+  "boards": [
+   "https://dochon-m.goesn.kr/dochon-m/na/ntt/selectNttList.do?mi=17672&bbsId=14208",
+   "https://dochon-m.goesn.kr/dochon-m/na/ntt/selectNttList.do?mi=18063&bbsId=14413",
+   "https://dochon-m.goesn.kr/dochon-m/na/ntt/selectNttList.do?mi=17773&bbsId=14265"
+  ]
+ },
+ {
+  "name": "도장초등학교",
+  "region": "군포시 ",
+  "home": "https://dojangcho.goegu.kr/dojangcho/main.do",
+  "boards": [
+   "https://dojangcho.goegu.kr/dojangcho/na/ntt/selectNttList.do?mi=3071&bbsId=2071",
+   "https://dojangcho.goegu.kr/dojangcho/na/ntt/selectNttList.do?mi=3072&bbsId=2072",
+   "https://dojangcho.goegu.kr/dojangcho/na/ntt/selectNttList.do?mi=3114&bbsId=2096",
+   "https://dojangcho.goegu.kr/dojangcho/na/ntt/selectNttList.do?mi=3119&bbsId=2099"
+  ]
+ },
+ {
+  "name": "도장중학교",
+  "region": "군포시 ",
+  "home": "https://dojangjung.goegu.kr/dojangjung/main.do",
+  "boards": [
+   "https://dojangjung.goegu.kr/dojangjung/na/ntt/selectNttList.do?mi=6228&bbsId=3835",
+   "https://dojangjung.goegu.kr/dojangjung/na/ntt/selectNttList.do?mi=6289&bbsId=3862",
+   "https://dojangjung.goegu.kr/dojangjung/na/ntt/selectNttList.do?mi=6316&bbsId=3879",
+   "https://dojangjung.goegu.kr/dojangjung/na/ntt/selectNttList.do?mi=6638&bbsId=4100"
+  ]
+ },
+ {
+  "name": "돌마초등학교",
+  "region": "성남시 분당구",
+  "home": "https://dolma-e.goesn.kr/dolma-e/main.do",
+  "boards": [
+   "https://dolma-e.goesn.kr/dolma-e/na/ntt/selectNttList.do?mi=11963&bbsId=11024",
+   "https://dolma-e.goesn.kr/dolma-e/na/ntt/selectNttList.do?mi=12169&bbsId=11132",
+   "https://dolma-e.goesn.kr/dolma-e/na/ntt/selectNttList.do?mi=26524&bbsId=20609",
+   "https://dolma-e.goesn.kr/dolma-e/na/ntt/selectNttList.do?mi=26525&bbsId=20610"
+  ]
+ },
+ {
+  "name": "동안초등학교",
+  "region": "안양시 동안구",
+  "home": "https://dongan-e.goeay.kr/dongan-e/main.do",
+  "boards": [
+   "https://dongan-e.goeay.kr/dongan-e/na/ntt/selectNttList.do?mi=6316&bbsId=2863",
+   "https://dongan-e.goeay.kr/dongan-e/na/ntt/selectNttList.do?mi=6347&bbsId=2883",
+   "https://dongan-e.goeay.kr/dongan-e/na/ntt/selectNttList.do?mi=6357&bbsId=2889",
+   "https://dongan-e.goeay.kr/dongan-e/na/ntt/selectNttList.do?mi=6387&bbsId=2913"
+  ]
+ },
+ {
+  "name": "동안고등학교",
+  "region": "안양시 동안구",
+  "home": "https://dongan-h.goeay.kr/dongan-h/main.do",
+  "boards": [
+   "https://dongan-h.goeay.kr/dongan-h/na/ntt/selectNttList.do?mi=2524&bbsId=750",
+   "https://dongan-h.goeay.kr/dongan-h/na/ntt/selectNttList.do?mi=2816&bbsId=921",
+   "https://dongan-h.goeay.kr/dongan-h/na/ntt/selectNttList.do?mi=2871&bbsId=952"
+  ]
+ },
+ {
+  "name": "덕천초등학교",
+  "region": "안양시 만안구",
+  "home": "https://dukchon-e.goeay.kr/dukchon-e/main.do",
+  "boards": [
+   "https://dukchon-e.goeay.kr/dukchon-e/na/ntt/selectNttList.do?mi=4722&bbsId=1913",
+   "https://dukchon-e.goeay.kr/dukchon-e/na/ntt/selectNttList.do?mi=4917&bbsId=1998",
+   "https://dukchon-e.goeay.kr/dukchon-e/na/ntt/selectNttList.do?mi=5046&bbsId=2115"
+  ]
+ },
+ {
+  "name": "둔대초등학교",
+  "region": "군포시 ",
+  "home": "https://dundaecho.goegu.kr/dundaecho/main.do",
+  "boards": [
+   "https://dundaecho.goegu.kr/dundaecho/na/ntt/selectNttList.do?mi=7803&bbsId=2304",
+   "https://dundaecho.goegu.kr/dundaecho/na/ntt/selectNttList.do?mi=3516&bbsId=2428",
+   "https://dundaecho.goegu.kr/dundaecho/na/ntt/selectNttList.do?mi=3664&bbsId=2392"
+  ]
+ },
+ {
+  "name": "둔전초등학교",
+  "region": "군포시 ",
+  "home": "https://dunjeoncho.goegu.kr/dunjeoncho/main.do",
+  "boards": [
+   "https://dunjeoncho.goegu.kr/dunjeoncho/na/ntt/selectNttList.do?mi=4421&bbsId=2820",
+   "https://dunjeoncho.goegu.kr/dunjeoncho/na/ntt/selectNttList.do?mi=4517&bbsId=4501",
+   "https://dunjeoncho.goegu.kr/dunjeoncho/na/ntt/selectNttList.do?mi=4520&bbsId=4611",
+   "https://dunjeoncho.goegu.kr/dunjeoncho/na/ntt/selectNttList.do?mi=4617&bbsId=2930"
+  ]
+ },
+ {
+  "name": "은행중학교",
+  "region": "성남시 중원구",
+  "home": "https://eunhaeng-m.goesn.kr/eunhaeng-m/main.do",
+  "boards": [
+   "https://eunhaeng-m.goesn.kr/eunhaeng-m/na/ntt/selectNttList.do?mi=20040&bbsId=15600",
+   "https://eunhaeng-m.goesn.kr/eunhaeng-m/na/ntt/selectNttList.do?mi=21326&bbsId=16378"
+  ]
+ },
+ {
+  "name": "경기폴리텍고등학교",
+  "region": "군포시 ",
+  "home": "https://g-polytechgo.goegu.kr/g-polytechgo/main.do",
+  "boards": [
+   "https://g-polytechgo.goegu.kr/g-polytechgo/na/ntt/selectNttList.do?mi=1945&bbsId=1468",
+   "https://g-polytechgo.goegu.kr/g-polytechgo/na/ntt/selectNttList.do?mi=1991&bbsId=1484",
+   "https://g-polytechgo.goegu.kr/g-polytechgo/na/ntt/selectNttList.do?mi=1997&bbsId=1489",
+   "https://g-polytechgo.goegu.kr/g-polytechgo/na/ntt/selectNttList.do?mi=2034&bbsId=1514"
+  ]
+ },
+ {
+  "name": "갈뫼초등학교",
+  "region": "의왕시 ",
+  "home": "https://galmoecho.goegu.kr/galmoecho/main.do",
+  "boards": [
+   "https://galmoecho.goegu.kr/galmoecho/na/ntt/selectNttList.do?mi=1341&bbsId=1141",
+   "https://galmoecho.goegu.kr/galmoecho/na/ntt/selectNttList.do?mi=1312&bbsId=1122",
+   "https://galmoecho.goegu.kr/galmoecho/na/ntt/selectNttList.do?mi=1339&bbsId=1140"
+  ]
+ },
+ {
+  "name": "갈뫼중학교",
+  "region": "의왕시 ",
+  "home": "https://galmoejung.goegu.kr/galmoejung/main.do",
+  "boards": [
+   "https://galmoejung.goegu.kr/galmoejung/na/ntt/selectNttList.do?mi=6262&bbsId=3848",
+   "https://galmoejung.goegu.kr/galmoejung/na/ntt/selectNttList.do?mi=6268&bbsId=3852",
+   "https://galmoejung.goegu.kr/galmoejung/na/ntt/selectNttList.do?mi=6497&bbsId=3995",
+   "https://galmoejung.goegu.kr/galmoejung/na/ntt/selectNttList.do?mi=6594&bbsId=4070"
+  ]
+ },
+ {
+  "name": "과천갈현초등학교",
+  "region": "과천시 ",
+  "home": "https://gcgh-e.goeay.kr/gcgh-e/main.do",
+  "boards": [
+   "https://gcgh-e.goeay.kr/gcgh-e/na/ntt/selectNttList.do?mi=4308&bbsId=1742",
+   "https://gcgh-e.goeay.kr/gcgh-e/na/ntt/selectNttList.do?mi=4339&bbsId=1761",
+   "https://gcgh-e.goeay.kr/gcgh-e/na/ntt/selectNttList.do?mi=4353&bbsId=1770"
+  ]
+ },
+ {
+  "name": "과천중앙고등학교",
+  "region": "과천시 ",
+  "home": "https://gcja-h.goeay.kr/gcja-h/main.do",
+  "boards": [
+   "https://gcja-h.goeay.kr/gcja-h/na/ntt/selectNttList.do?mi=5763&bbsId=2506"
+  ]
+ },
+ {
+  "name": "과천문원중학교",
+  "region": "과천시 ",
+  "home": "https://gcmunwon-m.goeay.kr/gcmunwon-m/main.do",
+  "boards": [
+   "https://gcmunwon-m.goeay.kr/gcmunwon-m/na/ntt/selectNttList.do?mi=4122&bbsId=1632"
+  ]
+ },
+ {
+  "name": "과천여자고등학교",
+  "region": "과천시 ",
+  "home": "https://gcwoman-h.goeay.kr/gcwoman-h/main.do",
+  "boards": [
+   "https://gcwoman-h.goeay.kr/gcwoman-h/na/ntt/selectNttList.do?mi=5540&bbsId=2379",
+   "https://gcwoman-h.goeay.kr/gcwoman-h/na/ntt/selectNttList.do?mi=5554&bbsId=2383"
+  ]
+ },
+ {
+  "name": "금빛초등학교",
+  "region": "성남시 수정구",
+  "home": "https://geumbit-e.goesn.kr/geumbit-e/main.do",
+  "boards": [
+   "https://geumbit-e.goesn.kr/geumbit-e/na/ntt/selectNttList.do?mi=11068&bbsId=10530",
+   "https://geumbit-e.goesn.kr/geumbit-e/na/ntt/selectNttList.do?mi=11154&bbsId=10561"
+  ]
+ },
+ {
+  "name": "금정초등학교",
+  "region": "군포시 ",
+  "home": "https://geumjeongcho.goegu.kr/geumjeongcho/main.do",
+  "boards": [
+   "https://geumjeongcho.goegu.kr/geumjeongcho/na/ntt/selectNttList.do?mi=5272&bbsId=3300",
+   "https://geumjeongcho.goegu.kr/geumjeongcho/na/ntt/selectNttList.do?mi=5345&bbsId=3353",
+   "https://geumjeongcho.goegu.kr/geumjeongcho/na/ntt/selectNttList.do?mi=5364&bbsId=3363",
+   "https://geumjeongcho.goegu.kr/geumjeongcho/na/ntt/selectNttList.do?mi=5376&bbsId=3366"
+  ]
+ },
+ {
+  "name": "금정중학교",
+  "region": "군포시 ",
+  "home": "https://geumjeongjung.goegu.kr/geumjeongjung/main.do",
+  "boards": [
+   "https://geumjeongjung.goegu.kr/geumjeongjung/na/ntt/selectNttList.do?mi=2117&bbsId=1546",
+   "https://geumjeongjung.goegu.kr/geumjeongjung/na/ntt/selectNttList.do?mi=2218&bbsId=1606",
+   "https://geumjeongjung.goegu.kr/geumjeongjung/na/ntt/selectNttList.do?mi=2311&bbsId=1648",
+   "https://geumjeongjung.goegu.kr/geumjeongjung/na/ntt/selectNttList.do?mi=2325&bbsId=1656"
+  ]
+ },
+ {
+  "name": "경기게임마이스터고등학교",
+  "region": "안양시 동안구",
+  "home": "https://ggm-h.goeay.kr/ggm-h/main.do",
+  "boards": [
+   "https://ggm-h.goeay.kr/ggm-h/na/ntt/selectNttList.do?mi=2852&bbsId=939",
+   "https://ggm-h.goeay.kr/ggm-h/na/ntt/selectNttList.do?mi=2913&bbsId=965",
+   "https://ggm-h.goeay.kr/ggm-h/na/ntt/selectNttList.do?mi=10880&bbsId=5539",
+   "https://ggm-h.goeay.kr/ggm-h/na/ntt/selectNttList.do?mi=3058&bbsId=1025"
+  ]
+ },
+ {
+  "name": "분당구미중학교",
+  "region": "성남시 분당구",
+  "home": "https://gm-m.goesn.kr/gm-m/main.do",
+  "boards": [
+   "https://gm-m.goesn.kr/gm-m/na/ntt/selectNttList.do?mi=13650&bbsId=11973",
+   "https://gm-m.goesn.kr/gm-m/na/ntt/selectNttList.do?mi=13600&bbsId=11941",
+   "https://gm-m.goesn.kr/gm-m/na/ntt/selectNttList.do?mi=13795&bbsId=12044"
+  ]
+ },
+ {
+  "name": "고천초등학교",
+  "region": "의왕시 ",
+  "home": "https://gocheoncho.goegu.kr/gocheoncho/main.do",
+  "boards": [
+   "https://gocheoncho.goegu.kr/gocheoncho/na/ntt/selectNttList.do?mi=1351&bbsId=1142",
+   "https://gocheoncho.goegu.kr/gocheoncho/na/ntt/selectNttList.do?mi=1375&bbsId=1158",
+   "https://gocheoncho.goegu.kr/gocheoncho/na/ntt/selectNttList.do?mi=1384&bbsId=1166",
+   "https://gocheoncho.goegu.kr/gocheoncho/na/ntt/selectNttList.do?mi=1410&bbsId=1184"
+  ]
+ },
+ {
+  "name": "고천중학교",
+  "region": "의왕시 ",
+  "home": "https://gocheonjung.goegu.kr/gocheonjung/main.do",
+  "boards": [
+   "https://gocheonjung.goegu.kr/gocheonjung/na/ntt/selectNttList.do?mi=7685&bbsId=3895",
+   "https://gocheonjung.goegu.kr/gocheonjung/na/ntt/selectNttList.do?mi=6460&bbsId=3967",
+   "https://gocheonjung.goegu.kr/gocheonjung/na/ntt/selectNttList.do?mi=6534&bbsId=4020"
+  ]
+ },
+ {
+  "name": "곡란초등학교",
+  "region": "군포시 ",
+  "home": "https://gokrancho.goegu.kr/gokrancho/main.do",
+  "boards": [
+   "https://gokrancho.goegu.kr/gokrancho/na/ntt/selectNttList.do?mi=1444&bbsId=1202",
+   "https://gokrancho.goegu.kr/gokrancho/na/ntt/selectNttList.do?mi=1483&bbsId=1233",
+   "https://gokrancho.goegu.kr/gokrancho/na/ntt/selectNttList.do?mi=1481&bbsId=1231",
+   "https://gokrancho.goegu.kr/gokrancho/na/ntt/selectNttList.do?mi=1496&bbsId=1240"
+  ]
+ },
+ {
+  "name": "곡란중학교",
+  "region": "군포시 ",
+  "home": "https://gokranjung.goegu.kr/gokranjung/main.do",
+  "boards": [
+   "https://gokranjung.goegu.kr/gokranjung/na/ntt/selectNttList.do?mi=6009&bbsId=3736",
+   "https://gokranjung.goegu.kr/gokranjung/na/ntt/selectNttList.do?mi=6052&bbsId=3766",
+   "https://gokranjung.goegu.kr/gokranjung/na/ntt/selectNttList.do?mi=6127&bbsId=3811"
+  ]
+ },
+ {
+  "name": "검단초등학교",
+  "region": "성남시 중원구",
+  "home": "https://gomdan-e.goesn.kr/gomdan-e/main.do",
+  "boards": [
+   "https://gomdan-e.goesn.kr/gomdan-e/na/ntt/selectNttList.do?mi=10892&bbsId=10408",
+   "https://gomdan-e.goesn.kr/gomdan-e/na/ntt/selectNttList.do?mi=10979&bbsId=10475",
+   "https://gomdan-e.goesn.kr/gomdan-e/na/ntt/selectNttList.do?mi=11008&bbsId=10498",
+   "https://gomdan-e.goesn.kr/gomdan-e/na/ntt/selectNttList.do?mi=10866&bbsId=10392"
+  ]
+ },
+ {
+  "name": "군포중앙고등학교",
+  "region": "군포시 ",
+  "home": "https://gpjago.goegu.kr/gpjago/main.do",
+  "boards": [
+   "https://gpjago.goegu.kr/gpjago/na/ntt/selectNttList.do?mi=2736&bbsId=1880",
+   "https://gpjago.goegu.kr/gpjago/na/ntt/selectNttList.do?mi=2723&bbsId=1876",
+   "https://gpjago.goegu.kr/gpjago/na/ntt/selectNttList.do?mi=7374&bbsId=1877",
+   "https://gpjago.goegu.kr/gpjago/na/ntt/selectNttList.do?mi=2726&bbsId=1878"
+  ]
+ },
+ {
+  "name": "금상초등학교",
+  "region": "성남시 중원구",
+  "home": "https://gumsang-e.goesn.kr/gumsang-e/main.do",
+  "boards": [
+   "https://gumsang-e.goesn.kr/gumsang-e/na/ntt/selectNttList.do?mi=11382&bbsId=10694",
+   "https://gumsang-e.goesn.kr/gumsang-e/na/ntt/selectNttList.do?mi=11389&bbsId=10700",
+   "https://gumsang-e.goesn.kr/gumsang-e/na/ntt/selectNttList.do?mi=11448&bbsId=10741"
+  ]
+ },
+ {
+  "name": "궁내초등학교",
+  "region": "군포시 ",
+  "home": "https://gungnaecho.goegu.kr/gungnaecho/main.do",
+  "boards": [
+   "https://gungnaecho.goegu.kr/gungnaecho/na/ntt/selectNttList.do?mi=4306&bbsId=2755",
+   "https://gungnaecho.goegu.kr/gungnaecho/na/ntt/selectNttList.do?mi=4531&bbsId=2873",
+   "https://gungnaecho.goegu.kr/gungnaecho/na/ntt/selectNttList.do?mi=4534&bbsId=2874",
+   "https://gungnaecho.goegu.kr/gungnaecho/na/ntt/selectNttList.do?mi=4540&bbsId=2878"
+  ]
+ },
+ {
+  "name": "궁내중학교",
+  "region": "군포시 ",
+  "home": "https://gungnaejung.goegu.kr/gungnaejung/main.do",
+  "boards": [
+   "https://gungnaejung.goegu.kr/gungnaejung/na/ntt/selectNttList.do?mi=5144&bbsId=3230",
+   "https://gungnaejung.goegu.kr/gungnaejung/na/ntt/selectNttList.do?mi=4996&bbsId=3137",
+   "https://gungnaejung.goegu.kr/gungnaejung/na/ntt/selectNttList.do?mi=5248&bbsId=3287",
+   "https://gungnaejung.goegu.kr/gungnaejung/na/ntt/selectNttList.do?mi=5435&bbsId=3411"
+  ]
+ },
+ {
+  "name": "군포초등학교",
+  "region": "군포시 ",
+  "home": "https://gunpocho.goegu.kr/gunpocho/main.do",
+  "boards": [
+   "https://gunpocho.goegu.kr/gunpocho/na/ntt/selectNttList.do?mi=2284&bbsId=1631",
+   "https://gunpocho.goegu.kr/gunpocho/na/ntt/selectNttList.do?mi=2659&bbsId=1846",
+   "https://gunpocho.goegu.kr/gunpocho/na/ntt/selectNttList.do?mi=2678&bbsId=1856",
+   "https://gunpocho.goegu.kr/gunpocho/na/ntt/selectNttList.do?mi=2682&bbsId=1859"
+  ]
+ },
+ {
+  "name": "군포대야초등학교",
+  "region": "군포시 ",
+  "home": "https://gunpodaeyacho.goegu.kr/gunpodaeyacho/main.do",
+  "boards": [
+   "https://gunpodaeyacho.goegu.kr/gunpodaeyacho/na/ntt/selectNttList.do?mi=6853&bbsId=4219",
+   "https://gunpodaeyacho.goegu.kr/gunpodaeyacho/na/ntt/selectNttList.do?mi=6878&bbsId=4231",
+   "https://gunpodaeyacho.goegu.kr/gunpodaeyacho/na/ntt/selectNttList.do?mi=6887&bbsId=4235",
+   "https://gunpodaeyacho.goegu.kr/gunpodaeyacho/na/ntt/selectNttList.do?mi=6895&bbsId=4239"
+  ]
+ },
+ {
+  "name": "군포화산초등학교",
+  "region": "군포시 ",
+  "home": "https://gunpohwasancho.goegu.kr/gunpohwasancho/main.do",
+  "boards": [
+   "https://gunpohwasancho.goegu.kr/gunpohwasancho/na/ntt/selectNttList.do?mi=2838&bbsId=1935",
+   "https://gunpohwasancho.goegu.kr/gunpohwasancho/na/ntt/selectNttList.do?mi=2939&bbsId=1987",
+   "https://gunpohwasancho.goegu.kr/gunpohwasancho/na/ntt/selectNttList.do?mi=3163&bbsId=2126",
+   "https://gunpohwasancho.goegu.kr/gunpohwasancho/na/ntt/selectNttList.do?mi=3980&bbsId=2588"
+  ]
+ },
+ {
+  "name": "군포중학교",
+  "region": "군포시 ",
+  "home": "https://gunpojung.goegu.kr/gunpojung/main.do",
+  "boards": [
+   "https://gunpojung.goegu.kr/gunpojung/na/ntt/selectNttList.do?mi=5553&bbsId=3469",
+   "https://gunpojung.goegu.kr/gunpojung/na/ntt/selectNttList.do?mi=5634&bbsId=3513",
+   "https://gunpojung.goegu.kr/gunpojung/na/ntt/selectNttList.do?mi=5756&bbsId=3594",
+   "https://gunpojung.goegu.kr/gunpojung/na/ntt/selectNttList.do?mi=5814&bbsId=3622"
+  ]
+ },
+ {
+  "name": "군포옥천초등학교",
+  "region": "군포시 ",
+  "home": "https://gunpookcheoncho.goegu.kr/gunpookcheoncho/main.do",
+  "boards": [
+   "https://gunpookcheoncho.goegu.kr/gunpookcheoncho/na/ntt/selectNttList.do?mi=1844&bbsId=1420",
+   "https://gunpookcheoncho.goegu.kr/gunpookcheoncho/na/ntt/selectNttList.do?mi=1861&bbsId=1428",
+   "https://gunpookcheoncho.goegu.kr/gunpookcheoncho/na/ntt/selectNttList.do?mi=7538&bbsId=4477",
+   "https://gunpookcheoncho.goegu.kr/gunpookcheoncho/na/ntt/selectNttList.do?mi=7540&bbsId=4479"
+  ]
+ },
+ {
+  "name": "군포신기초등학교",
+  "region": "군포시 ",
+  "home": "https://gunposingicho.goegu.kr/gunposingicho/main.do",
+  "boards": [
+   "https://gunposingicho.goegu.kr/gunposingicho/na/ntt/selectNttList.do?mi=1705&bbsId=1344",
+   "https://gunposingicho.goegu.kr/gunposingicho/na/ntt/selectNttList.do?mi=1715&bbsId=1351",
+   "https://gunposingicho.goegu.kr/gunposingicho/na/ntt/selectNttList.do?mi=1731&bbsId=1360",
+   "https://gunposingicho.goegu.kr/gunposingicho/na/ntt/selectNttList.do?mi=1746&bbsId=1369"
+  ]
+ },
+ {
+  "name": "군포양정초등학교",
+  "region": "군포시 ",
+  "home": "https://gunpoyangjeongcho.goegu.kr/gunpoyangjeongcho/main.do",
+  "boards": [
+   "https://gunpoyangjeongcho.goegu.kr/gunpoyangjeongcho/na/ntt/selectNttList.do?mi=1771&bbsId=1381",
+   "https://gunpoyangjeongcho.goegu.kr/gunpoyangjeongcho/na/ntt/selectNttList.do?mi=1791&bbsId=1390",
+   "https://gunpoyangjeongcho.goegu.kr/gunpoyangjeongcho/na/ntt/selectNttList.do?mi=1819&bbsId=1408",
+   "https://gunpoyangjeongcho.goegu.kr/gunpoyangjeongcho/na/ntt/selectNttList.do?mi=1820&bbsId=1409"
+  ]
+ },
+ {
+  "name": "과천초등학교",
+  "region": "과천시 ",
+  "home": "https://gwacheon-e.goeay.kr/gwacheon-e/main.do",
+  "boards": [
+   "https://gwacheon-e.goeay.kr/gwacheon-e/na/ntt/selectNttList.do?mi=4368&bbsId=1775",
+   "https://gwacheon-e.goeay.kr/gwacheon-e/na/ntt/selectNttList.do?mi=4437&bbsId=1818"
+  ]
+ },
+ {
+  "name": "과천고등학교",
+  "region": "과천시 ",
+  "home": "https://gwacheon-h.goeay.kr/gwacheon-h/main.do",
+  "boards": [
+   "https://gwacheon-h.goeay.kr/gwacheon-h/na/ntt/selectNttList.do?mi=9132&bbsId=4545",
+   "https://gwacheon-h.goeay.kr/gwacheon-h/na/ntt/selectNttList.do?mi=9182&bbsId=4578",
+   "https://gwacheon-h.goeay.kr/gwacheon-h/na/ntt/selectNttList.do?mi=9186&bbsId=4581"
+  ]
+ },
+ {
+  "name": "과천중학교",
+  "region": "과천시 ",
+  "home": "https://gwacheon-m.goeay.kr/gwacheon-m/main.do",
+  "boards": [
+   "https://gwacheon-m.goeay.kr/gwacheon-m/na/ntt/selectNttList.do?mi=7949&bbsId=3818",
+   "https://gwacheon-m.goeay.kr/gwacheon-m/na/ntt/selectNttList.do?mi=7941&bbsId=3813",
+   "https://gwacheon-m.goeay.kr/gwacheon-m/na/ntt/selectNttList.do?mi=7993&bbsId=3850",
+   "https://gwacheon-m.goeay.kr/gwacheon-m/na/ntt/selectNttList.do?mi=8007&bbsId=3858"
+  ]
+ },
+ {
+  "name": "광정초등학교",
+  "region": "군포시 ",
+  "home": "https://gwangjeongcho.goegu.kr/gwangjeongcho/main.do",
+  "boards": [
+   "https://gwangjeongcho.goegu.kr/gwangjeongcho/na/ntt/selectNttList.do?mi=1596&bbsId=1290",
+   "https://gwangjeongcho.goegu.kr/gwangjeongcho/na/ntt/selectNttList.do?mi=1614&bbsId=1300",
+   "https://gwangjeongcho.goegu.kr/gwangjeongcho/na/ntt/selectNttList.do?mi=1615&bbsId=1301",
+   "https://gwangjeongcho.goegu.kr/gwangjeongcho/na/ntt/selectNttList.do?mi=1628&bbsId=1309"
+  ]
+ },
+ {
+  "name": "관모초등학교",
+  "region": "군포시 ",
+  "home": "https://gwanmocho.goegu.kr/gwanmocho/main.do",
+  "boards": [
+   "https://gwanmocho.goegu.kr/gwanmocho/na/ntt/selectNttList.do?mi=1521&bbsId=1251",
+   "https://gwanmocho.goegu.kr/gwanmocho/na/ntt/selectNttList.do?mi=1550&bbsId=1267",
+   "https://gwanmocho.goegu.kr/gwanmocho/na/ntt/selectNttList.do?mi=1553&bbsId=1268",
+   "https://gwanmocho.goegu.kr/gwanmocho/na/ntt/selectNttList.do?mi=1537&bbsId=1261"
+  ]
+ },
+ {
+  "name": "관양고등학교",
+  "region": "안양시 동안구",
+  "home": "https://gwanyang-h.goeay.kr/gwanyang-h/main.do",
+  "boards": [
+   "https://gwanyang-h.goeay.kr/gwanyang-h/na/ntt/selectNttList.do?mi=3563&bbsId=1309",
+   "https://gwanyang-h.goeay.kr/gwanyang-h/na/ntt/selectNttList.do?mi=3709&bbsId=1390",
+   "https://gwanyang-h.goeay.kr/gwanyang-h/na/ntt/selectNttList.do?mi=3801&bbsId=1447"
+  ]
+ },
+ {
+  "name": "귀인중학교",
+  "region": "안양시 동안구",
+  "home": "https://gwiin-m.goeay.kr/gwiin-m/main.do",
+  "boards": [
+   "https://gwiin-m.goeay.kr/gwiin-m/na/ntt/selectNttList.do?mi=1596&bbsId=253",
+   "https://gwiin-m.goeay.kr/gwiin-m/na/ntt/selectNttList.do?mi=1632&bbsId=279",
+   "https://gwiin-m.goeay.kr/gwiin-m/na/ntt/selectNttList.do?mi=1634&bbsId=280",
+   "https://gwiin-m.goeay.kr/gwiin-m/na/ntt/selectNttList.do?mi=1639&bbsId=285"
+  ]
+ },
+ {
+  "name": "해오름초등학교",
+  "region": "안양시 동안구",
+  "home": "https://haeoleum-e.goeay.kr/haeoleum-e/main.do",
+  "boards": [
+   "https://haeoleum-e.goeay.kr/haeoleum-e/na/ntt/selectNttList.do?mi=3503&bbsId=1285",
+   "https://haeoleum-e.goeay.kr/haeoleum-e/na/ntt/selectNttList.do?mi=3513&bbsId=1291",
+   "https://haeoleum-e.goeay.kr/haeoleum-e/na/ntt/selectNttList.do?mi=3528&bbsId=1298",
+   "https://haeoleum-e.goeay.kr/haeoleum-e/na/ntt/selectNttList.do?mi=3551&bbsId=1306"
+  ]
+ },
+ {
+  "name": "한얼초등학교",
+  "region": "군포시 ",
+  "home": "https://haneolcho.goegu.kr/haneolcho/main.do",
+  "boards": [
+   "https://haneolcho.goegu.kr/haneolcho/na/ntt/selectNttList.do?mi=5823&bbsId=3628",
+   "https://haneolcho.goegu.kr/haneolcho/na/ntt/selectNttList.do?mi=5865&bbsId=3652",
+   "https://haneolcho.goegu.kr/haneolcho/na/ntt/selectNttList.do?mi=5983&bbsId=3721",
+   "https://haneolcho.goegu.kr/haneolcho/na/ntt/selectNttList.do?mi=6003&bbsId=3731"
+  ]
+ },
+ {
+  "name": "하탑초등학교",
+  "region": "성남시 분당구",
+  "home": "https://hatap-e.goesn.kr/hatap-e/main.do",
+  "boards": [
+   "https://hatap-e.goesn.kr/hatap-e/na/ntt/selectNttList.do?mi=14638&bbsId=12535",
+   "https://hatap-e.goesn.kr/hatap-e/na/ntt/selectNttList.do?mi=14715&bbsId=12581",
+   "https://hatap-e.goesn.kr/hatap-e/na/ntt/selectNttList.do?mi=14741&bbsId=12599",
+   "https://hatap-e.goesn.kr/hatap-e/na/ntt/selectNttList.do?mi=14792&bbsId=12634"
+  ]
+ },
+ {
+  "name": "하탑중학교",
+  "region": "성남시 분당구",
+  "home": "https://hatap-m.goesn.kr/hatap-m/main.do",
+  "boards": [
+   "https://hatap-m.goesn.kr/hatap-m/na/ntt/selectNttList.do?mi=21122&bbsId=16241",
+   "https://hatap-m.goesn.kr/hatap-m/na/ntt/selectNttList.do?mi=21207&bbsId=16306",
+   "https://hatap-m.goesn.kr/hatap-m/na/ntt/selectNttList.do?mi=21376&bbsId=16407"
+  ]
+ },
+ {
+  "name": "희성초등학교",
+  "region": "안양시 동안구",
+  "home": "https://heesung-e.goeay.kr/heesung-e/main.do",
+  "boards": [
+   "https://heesung-e.goeay.kr/heesung-e/na/ntt/selectNttList.do?mi=2974&bbsId=991",
+   "https://heesung-e.goeay.kr/heesung-e/na/ntt/selectNttList.do?mi=12441&bbsId=6427",
+   "https://heesung-e.goeay.kr/heesung-e/na/ntt/selectNttList.do?mi=3113&bbsId=1061",
+   "https://heesung-e.goeay.kr/heesung-e/na/ntt/selectNttList.do?mi=3121&bbsId=1065"
+  ]
+ },
+ {
+  "name": "흥진초등학교",
+  "region": "군포시 ",
+  "home": "https://heungjincho.goegu.kr/heungjincho/main.do",
+  "boards": [
+   "https://heungjincho.goegu.kr/heungjincho/na/ntt/selectNttList.do?mi=4861&bbsId=3057",
+   "https://heungjincho.goegu.kr/heungjincho/na/ntt/selectNttList.do?mi=5040&bbsId=3162",
+   "https://heungjincho.goegu.kr/heungjincho/na/ntt/selectNttList.do?mi=5049&bbsId=3167",
+   "https://heungjincho.goegu.kr/heungjincho/na/ntt/selectNttList.do?mi=5083&bbsId=3191"
+  ]
+ },
+ {
+  "name": "흥진고등학교",
+  "region": "군포시 ",
+  "home": "https://heungjingo.goegu.kr/heungjingo/main.do",
+  "boards": [
+   "https://heungjingo.goegu.kr/heungjingo/na/ntt/selectNttList.do?mi=2846&bbsId=1941",
+   "https://heungjingo.goegu.kr/heungjingo/na/ntt/selectNttList.do?mi=3151&bbsId=2117",
+   "https://heungjingo.goegu.kr/heungjingo/na/ntt/selectNttList.do?mi=3300&bbsId=2203",
+   "https://heungjingo.goegu.kr/heungjingo/na/ntt/selectNttList.do?mi=3535&bbsId=2319"
+  ]
+ },
+ {
+  "name": "흥진중학교",
+  "region": "군포시 ",
+  "home": "https://heungjinjung.goegu.kr/heungjinjung/main.do",
+  "boards": [
+   "https://heungjinjung.goegu.kr/heungjinjung/na/ntt/selectNttList.do?mi=4915&bbsId=3074",
+   "https://heungjinjung.goegu.kr/heungjinjung/na/ntt/selectNttList.do?mi=4963&bbsId=3111",
+   "https://heungjinjung.goegu.kr/heungjinjung/na/ntt/selectNttList.do?mi=5080&bbsId=3188",
+   "https://heungjinjung.goegu.kr/heungjinjung/na/ntt/selectNttList.do?mi=5126&bbsId=3217"
+  ]
+ },
+ {
+  "name": "희망대초등학교",
+  "region": "성남시 수정구",
+  "home": "https://hmd-e.goesn.kr/hmd-e/main.do",
+  "boards": [
+   "https://hmd-e.goesn.kr/hmd-e/na/ntt/selectNttList.do?mi=15851&bbsId=13226",
+   "https://hmd-e.goesn.kr/hmd-e/na/ntt/selectNttList.do?mi=27108&bbsId=20976",
+   "https://hmd-e.goesn.kr/hmd-e/na/ntt/selectNttList.do?mi=15962&bbsId=13284",
+   "https://hmd-e.goesn.kr/hmd-e/na/ntt/selectNttList.do?mi=15994&bbsId=13306"
+  ]
+ },
+ {
+  "name": "호계중학교",
+  "region": "안양시 동안구",
+  "home": "https://hogye-m.goeay.kr/hogye-m/main.do",
+  "boards": [
+   "https://hogye-m.goeay.kr/hogye-m/na/ntt/selectNttList.do?mi=3464&bbsId=1268",
+   "https://hogye-m.goeay.kr/hogye-m/na/ntt/selectNttList.do?mi=3835&bbsId=1460"
+  ]
+ },
+ {
+  "name": "호성초등학교",
+  "region": "안양시 동안구",
+  "home": "https://hoseong-e.goeay.kr/hoseong-e/main.do",
+  "boards": [
+   "https://hoseong-e.goeay.kr/hoseong-e/na/ntt/selectNttList.do?mi=7795&bbsId=3745",
+   "https://hoseong-e.goeay.kr/hoseong-e/na/ntt/selectNttList.do?mi=7804&bbsId=3750"
+  ]
+ },
+ {
+  "name": "호성중학교",
+  "region": "안양시 동안구",
+  "home": "https://hoseong-m.goeay.kr/hoseong-m/main.do",
+  "boards": [
+   "https://hoseong-m.goeay.kr/hoseong-m/na/ntt/selectNttList.do?mi=9057&bbsId=4501",
+   "https://hoseong-m.goeay.kr/hoseong-m/na/ntt/selectNttList.do?mi=9061&bbsId=4503"
+  ]
+ },
+ {
+  "name": "호원초등학교",
+  "region": "안양시 동안구",
+  "home": "https://howon-e.goeay.kr/howon-e/main.do",
+  "boards": [
+   "https://howon-e.goeay.kr/howon-e/na/ntt/selectNttList.do?mi=7850&bbsId=3771",
+   "https://howon-e.goeay.kr/howon-e/na/ntt/selectNttList.do?mi=7856&bbsId=3775",
+   "https://howon-e.goeay.kr/howon-e/na/ntt/selectNttList.do?mi=7869&bbsId=3783",
+   "https://howon-e.goeay.kr/howon-e/na/ntt/selectNttList.do?mi=7905&bbsId=3803"
+  ]
+ },
+ {
+  "name": "한솔초등학교",
+  "region": "성남시 분당구",
+  "home": "https://hs-e.goesn.kr/hs-e/main.do",
+  "boards": [
+   "https://hs-e.goesn.kr/hs-e/na/ntt/selectNttList.do?mi=14986&bbsId=12743",
+   "https://hs-e.goesn.kr/hs-e/na/ntt/selectNttList.do?mi=15066&bbsId=12782",
+   "https://hs-e.goesn.kr/hs-e/na/ntt/selectNttList.do?mi=15102&bbsId=12808",
+   "https://hs-e.goesn.kr/hs-e/na/ntt/selectNttList.do?mi=15113&bbsId=12816"
+  ]
+ },
+ {
+  "name": "하원초등학교",
+  "region": "성남시 중원구",
+  "home": "https://hw-e.goesn.kr/hw-e/main.do",
+  "boards": [
+   "https://hw-e.goesn.kr/hw-e/na/ntt/selectNttList.do?mi=14188&bbsId=12290",
+   "https://hw-e.goesn.kr/hw-e/na/ntt/selectNttList.do?mi=14300&bbsId=12356",
+   "https://hw-e.goesn.kr/hw-e/na/ntt/selectNttList.do?mi=14322&bbsId=12368",
+   "https://hw-e.goesn.kr/hw-e/na/ntt/selectNttList.do?mi=14353&bbsId=12381"
+  ]
+ },
+ {
+  "name": "화창초등학교",
+  "region": "안양시 만안구",
+  "home": "https://hwachang-e.goeay.kr/hwachang-e/main.do",
+  "boards": [
+   "https://hwachang-e.goeay.kr/hwachang-e/na/ntt/selectNttList.do?mi=5267&bbsId=2214",
+   "https://hwachang-e.goeay.kr/hwachang-e/na/ntt/selectNttList.do?mi=5313&bbsId=2233",
+   "https://hwachang-e.goeay.kr/hwachang-e/na/ntt/selectNttList.do?mi=6055&bbsId=2716"
+  ]
+ },
+ {
+  "name": "성남화랑초등학교",
+  "region": "성남시 분당구",
+  "home": "https://hwarang-e.goesn.kr/hwarang-e/main.do",
+  "boards": [
+   "https://hwarang-e.goesn.kr/hwarang-e/na/ntt/selectNttList.do?mi=15038&bbsId=12766",
+   "https://hwarang-e.goesn.kr/hwarang-e/na/ntt/selectNttList.do?mi=15143&bbsId=12840",
+   "https://hwarang-e.goesn.kr/hwarang-e/na/ntt/selectNttList.do?mi=15058&bbsId=12777",
+   "https://hwarang-e.goesn.kr/hwarang-e/na/ntt/selectNttList.do?mi=15297&bbsId=12949"
+  ]
+ },
+ {
+  "name": "이매초등학교",
+  "region": "성남시 분당구",
+  "home": "https://imae-e.goesn.kr/imae-e/main.do",
+  "boards": [
+   "https://imae-e.goesn.kr/imae-e/na/ntt/selectNttList.do?mi=16495&bbsId=13578",
+   "https://imae-e.goesn.kr/imae-e/na/ntt/selectNttList.do?mi=16599&bbsId=13634",
+   "https://imae-e.goesn.kr/imae-e/na/ntt/selectNttList.do?mi=17028&bbsId=13880",
+   "https://imae-e.goesn.kr/imae-e/na/ntt/selectNttList.do?mi=17100&bbsId=13911"
+  ]
+ },
+ {
+  "name": "이매중학교",
+  "region": "성남시 분당구",
+  "home": "https://imae-m.goesn.kr/imae-m/main.do",
+  "boards": [
+   "https://imae-m.goesn.kr/imae-m/na/ntt/selectNttList.do?mi=18956&bbsId=14922",
+   "https://imae-m.goesn.kr/imae-m/na/ntt/selectNttList.do?mi=19192&bbsId=15079",
+   "https://imae-m.goesn.kr/imae-m/na/ntt/selectNttList.do?mi=19449&bbsId=15249"
+  ]
+ },
+ {
+  "name": "인덕원초등학교",
+  "region": "안양시 동안구",
+  "home": "https://indeogwon-e.goeay.kr/indeogwon-e/main.do",
+  "boards": [
+   "https://indeogwon-e.goeay.kr/indeogwon-e/na/ntt/selectNttList.do?mi=7489&bbsId=3565",
+   "https://indeogwon-e.goeay.kr/indeogwon-e/na/ntt/selectNttList.do?mi=7547&bbsId=3607"
+  ]
+ },
+ {
+  "name": "인덕원고등학교",
+  "region": "안양시 동안구",
+  "home": "https://indeogwon-h.goeay.kr/indeogwon-h/main.do",
+  "boards": [
+   "https://indeogwon-h.goeay.kr/indeogwon-h/na/ntt/selectNttList.do?mi=2220&bbsId=588",
+   "https://indeogwon-h.goeay.kr/indeogwon-h/na/ntt/selectNttList.do?mi=2290&bbsId=624",
+   "https://indeogwon-h.goeay.kr/indeogwon-h/na/ntt/selectNttList.do?mi=2353&bbsId=659"
+  ]
+ },
+ {
+  "name": "인덕원중학교",
+  "region": "안양시 동안구",
+  "home": "https://indeogwon-m.goeay.kr/indeogwon-m/main.do",
+  "boards": [
+   "https://indeogwon-m.goeay.kr/indeogwon-m/na/ntt/selectNttList.do?mi=2269&bbsId=617",
+   "https://indeogwon-m.goeay.kr/indeogwon-m/na/ntt/selectNttList.do?mi=2274&bbsId=619",
+   "https://indeogwon-m.goeay.kr/indeogwon-m/na/ntt/selectNttList.do?mi=2354&bbsId=660"
+  ]
+ },
+ {
+  "name": "장안중학교",
+  "region": "성남시 분당구",
+  "home": "https://jangan-m.goesn.kr/jangan-m/main.do",
+  "boards": [
+   "https://jangan-m.goesn.kr/jangan-m/na/ntt/selectNttList.do?mi=17769&bbsId=14261",
+   "https://jangan-m.goesn.kr/jangan-m/na/ntt/selectNttList.do?mi=17856&bbsId=14300"
+  ]
+ },
+ {
+  "name": "정자중학교",
+  "region": "성남시 분당구",
+  "home": "https://jeongja-m.goesn.kr/jeongja-m/main.do",
+  "boards": [
+   "https://jeongja-m.goesn.kr/jeongja-m/na/ntt/selectNttList.do?mi=20217&bbsId=15721",
+   "https://jeongja-m.goesn.kr/jeongja-m/na/ntt/selectNttList.do?mi=20214&bbsId=15719",
+   "https://jeongja-m.goesn.kr/jeongja-m/na/ntt/selectNttList.do?mi=20291&bbsId=15763"
+  ]
+ },
+ {
+  "name": "중원초등학교",
+  "region": "성남시 중원구",
+  "home": "https://joongwon-e.goesn.kr/joongwon-e/main.do",
+  "boards": [
+   "https://joongwon-e.goesn.kr/joongwon-e/na/ntt/selectNttList.do?mi=16643&bbsId=13657",
+   "https://joongwon-e.goesn.kr/joongwon-e/na/ntt/selectNttList.do?mi=23100&bbsId=13661",
+   "https://joongwon-e.goesn.kr/joongwon-e/na/ntt/selectNttList.do?mi=16672&bbsId=13669"
+  ]
+ },
+ {
+  "name": "중부초등학교",
+  "region": "성남시 중원구",
+  "home": "https://jungbu-e.goesn.kr/jungbu-e/main.do",
+  "boards": [
+   "https://jungbu-e.goesn.kr/jungbu-e/na/ntt/selectNttList.do?mi=16468&bbsId=13564",
+   "https://jungbu-e.goesn.kr/jungbu-e/na/ntt/selectNttList.do?mi=16436&bbsId=13546",
+   "https://jungbu-e.goesn.kr/jungbu-e/na/ntt/selectNttList.do?mi=16619&bbsId=13643",
+   "https://jungbu-e.goesn.kr/jungbu-e/na/ntt/selectNttList.do?mi=16530&bbsId=13601"
+  ]
+ },
+ {
+  "name": "중탑초등학교",
+  "region": "성남시 분당구",
+  "home": "https://jungtap-e.goesn.kr/jungtap-e/main.do",
+  "boards": [
+   "https://jungtap-e.goesn.kr/jungtap-e/na/ntt/selectNttList.do?mi=16723&bbsId=13695",
+   "https://jungtap-e.goesn.kr/jungtap-e/na/ntt/selectNttList.do?mi=16729&bbsId=13697",
+   "https://jungtap-e.goesn.kr/jungtap-e/na/ntt/selectNttList.do?mi=16898&bbsId=13795"
+  ]
+ },
+ {
+  "name": "금광중학교",
+  "region": "성남시 중원구",
+  "home": "https://keumgwang-m.goesn.kr/keumgwang-m/main.do",
+  "boards": [
+   "https://keumgwang-m.goesn.kr/keumgwang-m/na/ntt/selectNttList.do?mi=10020&bbsId=188",
+   "https://keumgwang-m.goesn.kr/keumgwang-m/na/ntt/selectNttList.do?mi=10119&bbsId=10025",
+   "https://keumgwang-m.goesn.kr/keumgwang-m/na/ntt/selectNttList.do?mi=10117&bbsId=10024",
+   "https://keumgwang-m.goesn.kr/keumgwang-m/na/ntt/selectNttList.do?mi=10162&bbsId=10042"
+  ]
+ },
+ {
+  "name": "근명중학교",
+  "region": "안양시 만안구",
+  "home": "https://km-m.goeay.kr/km-m/main.do",
+  "boards": [
+   "https://km-m.goeay.kr/km-m/na/ntt/selectNttList.do?mi=8034&bbsId=3868",
+   "https://km-m.goeay.kr/km-m/na/ntt/selectNttList.do?mi=8051&bbsId=3880",
+   "https://km-m.goeay.kr/km-m/na/ntt/selectNttList.do?mi=11219&bbsId=3905"
+  ]
+ },
+ {
+  "name": "근명고등학교",
+  "region": "안양시 만안구",
+  "home": "https://kmh-h.goeay.kr/kmh-h/main.do",
+  "boards": [
+   "https://kmh-h.goeay.kr/kmh-h/na/ntt/selectNttList.do?mi=5367&bbsId=2269",
+   "https://kmh-h.goeay.kr/kmh-h/na/ntt/selectNttList.do?mi=5432&bbsId=2313",
+   "https://kmh-h.goeay.kr/kmh-h/na/ntt/selectNttList.do?mi=5512&bbsId=2360",
+   "https://kmh-h.goeay.kr/kmh-h/na/ntt/selectNttList.do?mi=5576&bbsId=2394"
+  ]
+ },
+ {
+  "name": "구미초등학교",
+  "region": "성남시 분당구",
+  "home": "https://kumi-e.goesn.kr/kumi-e/main.do",
+  "boards": [
+   "https://kumi-e.goesn.kr/kumi-e/na/ntt/selectNttList.do?mi=10900&bbsId=10414",
+   "https://kumi-e.goesn.kr/kumi-e/na/ntt/selectNttList.do?mi=10951&bbsId=10455",
+   "https://kumi-e.goesn.kr/kumi-e/na/ntt/selectNttList.do?mi=10986&bbsId=10480"
+  ]
+ },
+ {
+  "name": "안양관악초등학교",
+  "region": "안양시 동안구",
+  "home": "https://kwanak-e.goeay.kr/kwanak-e/main.do",
+  "boards": [
+   "https://kwanak-e.goeay.kr/kwanak-e/na/ntt/selectNttList.do?mi=7057&bbsId=3287",
+   "https://kwanak-e.goeay.kr/kwanak-e/na/ntt/selectNttList.do?mi=7089&bbsId=3308"
+  ]
+ },
+ {
+  "name": "관문초등학교",
+  "region": "과천시 ",
+  "home": "https://kwanmun-e.goeay.kr/kwanmun-e/main.do",
+  "boards": [
+   "https://kwanmun-e.goeay.kr/kwanmun-e/na/ntt/selectNttList.do?mi=1680&bbsId=304",
+   "https://kwanmun-e.goeay.kr/kwanmun-e/na/ntt/selectNttList.do?mi=1712&bbsId=325"
+  ]
+ },
+ {
+  "name": "관양초등학교",
+  "region": "안양시 동안구",
+  "home": "https://kwanyang-e.goeay.kr/kwanyang-e/main.do",
+  "boards": [
+   "https://kwanyang-e.goeay.kr/kwanyang-e/na/ntt/selectNttList.do?mi=1744&bbsId=337",
+   "https://kwanyang-e.goeay.kr/kwanyang-e/na/ntt/selectNttList.do?mi=12356&bbsId=6381",
+   "https://kwanyang-e.goeay.kr/kwanyang-e/na/ntt/selectNttList.do?mi=1753&bbsId=342",
+   "https://kwanyang-e.goeay.kr/kwanyang-e/na/ntt/selectNttList.do?mi=12348&bbsId=6376"
+  ]
+ },
+ {
+  "name": "관양중학교",
+  "region": "안양시",
+  "home": "https://kwanyang-m.goeay.kr/kwanyang-m/main.do",
+  "boards": [
+   "https://kwanyang-m.goeay.kr/kwanyang-m/na/ntt/selectNttList.do?mi=3965&bbsId=1529",
+   "https://kwanyang-m.goeay.kr/kwanyang-m/na/ntt/selectNttList.do?mi=4045&bbsId=1584",
+   "https://kwanyang-m.goeay.kr/kwanyang-m/na/ntt/selectNttList.do?mi=4132&bbsId=1641"
+  ]
+ },
+ {
+  "name": "귀인초등학교",
+  "region": "안양시 동안구",
+  "home": "https://kwiin-e.goeay.kr/kwiin-e/main.do",
+  "boards": [
+   "https://kwiin-e.goeay.kr/kwiin-e/na/ntt/selectNttList.do?mi=6183&bbsId=2799",
+   "https://kwiin-e.goeay.kr/kwiin-e/na/ntt/selectNttList.do?mi=6202&bbsId=2808",
+   "https://kwiin-e.goeay.kr/kwiin-e/na/ntt/selectNttList.do?mi=12388&bbsId=6404",
+   "https://kwiin-e.goeay.kr/kwiin-e/na/ntt/selectNttList.do?mi=6207&bbsId=2811"
+  ]
+ },
+ {
+  "name": "매송중학교",
+  "region": "성남시 분당구",
+  "home": "https://maesong-m.goesn.kr/maesong-m/main.do",
+  "boards": [
+   "https://maesong-m.goesn.kr/maesong-m/na/ntt/selectNttList.do?mi=17590&bbsId=14163",
+   "https://maesong-m.goesn.kr/maesong-m/na/ntt/selectNttList.do?mi=17942&bbsId=14342"
+  ]
+ },
+ {
+  "name": "만안초등학교",
+  "region": "안양시 만안구",
+  "home": "https://manan-e.goeay.kr/manan-e/main.do",
+  "boards": [
+   "https://manan-e.goeay.kr/manan-e/na/ntt/selectNttList.do?mi=6404&bbsId=2920",
+   "https://manan-e.goeay.kr/manan-e/na/ntt/selectNttList.do?mi=6471&bbsId=2964",
+   "https://manan-e.goeay.kr/manan-e/na/ntt/selectNttList.do?mi=6467&bbsId=2962",
+   "https://manan-e.goeay.kr/manan-e/na/ntt/selectNttList.do?mi=6461&bbsId=2958"
+  ]
+ },
+ {
+  "name": "민백초등학교",
+  "region": "안양시 동안구",
+  "home": "https://minbaeg-e.goeay.kr/minbaeg-e/main.do",
+  "boards": [
+   "https://minbaeg-e.goeay.kr/minbaeg-e/na/ntt/selectNttList.do?mi=2427&bbsId=696",
+   "https://minbaeg-e.goeay.kr/minbaeg-e/na/ntt/selectNttList.do?mi=2460&bbsId=713"
+  ]
+ },
+ {
+  "name": "모락초등학교",
+  "region": "의왕시 ",
+  "home": "https://morakcho.goegu.kr/morakcho/main.do",
+  "boards": [
+   "https://morakcho.goegu.kr/morakcho/na/ntt/selectNttList.do?mi=5482&bbsId=3434",
+   "https://morakcho.goegu.kr/morakcho/na/ntt/selectNttList.do?mi=5617&bbsId=3500",
+   "https://morakcho.goegu.kr/morakcho/na/ntt/selectNttList.do?mi=5639&bbsId=3516",
+   "https://morakcho.goegu.kr/morakcho/na/ntt/selectNttList.do?mi=5660&bbsId=3530"
+  ]
+ },
+ {
+  "name": "모락고등학교",
+  "region": "의왕시 ",
+  "home": "https://morakgo.goegu.kr/morakgo/main.do",
+  "boards": [
+   "https://morakgo.goegu.kr/morakgo/na/ntt/selectNttList.do?mi=2877&bbsId=1958",
+   "https://morakgo.goegu.kr/morakgo/na/ntt/selectNttList.do?mi=2886&bbsId=1964",
+   "https://morakgo.goegu.kr/morakgo/na/ntt/selectNttList.do?mi=2903&bbsId=1977"
+  ]
+ },
+ {
+  "name": "모락중학교",
+  "region": "의왕시 ",
+  "home": "https://morakjung.goegu.kr/morakjung/main.do",
+  "boards": [
+   "https://morakjung.goegu.kr/morakjung/na/ntt/selectNttList.do?mi=6271&bbsId=3854",
+   "https://morakjung.goegu.kr/morakjung/na/ntt/selectNttList.do?mi=6348&bbsId=3896",
+   "https://morakjung.goegu.kr/morakjung/na/ntt/selectNttList.do?mi=6408&bbsId=3935",
+   "https://morakjung.goegu.kr/morakjung/na/ntt/selectNttList.do?mi=6457&bbsId=3965"
+  ]
+ },
+ {
+  "name": "문원초등학교",
+  "region": "과천시 ",
+  "home": "https://munwon-e.goeay.kr/munwon-e/main.do",
+  "boards": [
+   "https://munwon-e.goeay.kr/munwon-e/na/ntt/selectNttList.do?mi=6555&bbsId=3005",
+   "https://munwon-e.goeay.kr/munwon-e/na/ntt/selectNttList.do?mi=6572&bbsId=3016",
+   "https://munwon-e.goeay.kr/munwon-e/na/ntt/selectNttList.do?mi=6614&bbsId=3045",
+   "https://munwon-e.goeay.kr/munwon-e/na/ntt/selectNttList.do?mi=6624&bbsId=3052"
+  ]
+ },
+ {
+  "name": "명학초등학교",
+  "region": "안양시 만안구",
+  "home": "https://myeonghak-e.goeay.kr/myeonghak-e/main.do",
+  "boards": [
+   "https://myeonghak-e.goeay.kr/myeonghak-e/na/ntt/selectNttList.do?mi=6485&bbsId=2967",
+   "https://myeonghak-e.goeay.kr/myeonghak-e/na/ntt/selectNttList.do?mi=6506&bbsId=2981"
+  ]
+ },
+ {
+  "name": "내동초등학교",
+  "region": "의왕시 ",
+  "home": "https://naedongcho.goegu.kr/naedongcho/main.do",
+  "boards": [
+   "https://naedongcho.goegu.kr/naedongcho/na/ntt/selectNttList.do?mi=3728&bbsId=2435",
+   "https://naedongcho.goegu.kr/naedongcho/na/ntt/selectNttList.do?mi=3765&bbsId=2459",
+   "https://naedongcho.goegu.kr/naedongcho/na/ntt/selectNttList.do?mi=3774&bbsId=2467",
+   "https://naedongcho.goegu.kr/naedongcho/na/ntt/selectNttList.do?mi=3778&bbsId=2469"
+  ]
+ },
+ {
+  "name": "내정초등학교",
+  "region": "성남시 분당구",
+  "home": "https://naejeong-e.goesn.kr/naejeong-e/main.do",
+  "boards": [
+   "https://naejeong-e.goesn.kr/naejeong-e/na/ntt/selectNttList.do?mi=11424&bbsId=10721",
+   "https://naejeong-e.goesn.kr/naejeong-e/na/ntt/selectNttList.do?mi=11464&bbsId=10752",
+   "https://naejeong-e.goesn.kr/naejeong-e/na/ntt/selectNttList.do?mi=11481&bbsId=10765",
+   "https://naejeong-e.goesn.kr/naejeong-e/na/ntt/selectNttList.do?mi=11480&bbsId=10764"
+  ]
+ },
+ {
+  "name": "내정중학교",
+  "region": "성남시 분당구",
+  "home": "https://naejung-m.goesn.kr/naejung-m/main.do",
+  "boards": [
+   "https://naejung-m.goesn.kr/naejung-m/na/ntt/selectNttList.do?mi=10587&bbsId=10257",
+   "https://naejung-m.goesn.kr/naejung-m/na/ntt/selectNttList.do?mi=10641&bbsId=10280",
+   "https://naejung-m.goesn.kr/naejung-m/na/ntt/selectNttList.do?mi=10869&bbsId=10394"
+  ]
+ },
+ {
+  "name": "내손중고등학교",
+  "region": "의왕시 ",
+  "home": "https://naeson.goegu.kr/naeson/main.do",
+  "boards": [
+   "https://naeson.goegu.kr/naeson/na/ntt/selectNttList.do?mi=1889&bbsId=1439",
+   "https://naeson.goegu.kr/naeson/na/ntt/selectNttList.do?mi=1927&bbsId=1465"
+  ]
+ },
+ {
+  "name": "내손초등학교",
+  "region": "의왕시 ",
+  "home": "https://naesoncho.goegu.kr/naesoncho/main.do",
+  "boards": [
+   "https://naesoncho.goegu.kr/naesoncho/na/ntt/selectNttList.do?mi=4147&bbsId=2664",
+   "https://naesoncho.goegu.kr/naesoncho/na/ntt/selectNttList.do?mi=4163&bbsId=2676",
+   "https://naesoncho.goegu.kr/naesoncho/na/ntt/selectNttList.do?mi=4226&bbsId=2717",
+   "https://naesoncho.goegu.kr/naesoncho/na/ntt/selectNttList.do?mi=4227&bbsId=2718"
+  ]
+ },
+ {
+  "name": "낙원중학교",
+  "region": "성남시 분당구",
+  "home": "https://nagwon-m.goesn.kr/nagwon-m/main.do",
+  "boards": [
+   "https://nagwon-m.goesn.kr/nagwon-m/na/ntt/selectNttList.do?mi=16861&bbsId=13767",
+   "https://nagwon-m.goesn.kr/nagwon-m/na/ntt/selectNttList.do?mi=16938&bbsId=13823",
+   "https://nagwon-m.goesn.kr/nagwon-m/na/ntt/selectNttList.do?mi=16932&bbsId=13817"
+  ]
+ },
+ {
+  "name": "낙생초등학교",
+  "region": "성남시 분당구",
+  "home": "https://naksaeng-e.goesn.kr/naksaeng-e/main.do",
+  "boards": [
+   "https://naksaeng-e.goesn.kr/naksaeng-e/na/ntt/selectNttList.do?mi=11250&bbsId=10603",
+   "https://naksaeng-e.goesn.kr/naksaeng-e/na/ntt/selectNttList.do?mi=24045&bbsId=18371"
+  ]
+ },
+ {
+  "name": "나눔초등학교",
+  "region": "안양시 동안구",
+  "home": "https://nanum-e.goeay.kr/nanum-e/main.do",
+  "boards": [
+   "https://nanum-e.goeay.kr/nanum-e/na/ntt/selectNttList.do?mi=1836&bbsId=364",
+   "https://nanum-e.goeay.kr/nanum-e/na/ntt/selectNttList.do?mi=1931&bbsId=420"
+  ]
+ },
+ {
+  "name": "능내초등학교",
+  "region": "군포시 ",
+  "home": "https://neungnaecho.goegu.kr/neungnaecho/main.do",
+  "boards": [
+   "https://neungnaecho.goegu.kr/neungnaecho/na/ntt/selectNttList.do?mi=4899&bbsId=3070",
+   "https://neungnaecho.goegu.kr/neungnaecho/na/ntt/selectNttList.do?mi=5033&bbsId=3159",
+   "https://neungnaecho.goegu.kr/neungnaecho/na/ntt/selectNttList.do?mi=5171&bbsId=3245",
+   "https://neungnaecho.goegu.kr/neungnaecho/na/ntt/selectNttList.do?mi=5186&bbsId=3256"
+  ]
+ },
+ {
+  "name": "늘푸른초등학교",
+  "region": "성남시 분당구",
+  "home": "https://npr-e.goesn.kr/npr-e/main.do",
+  "boards": [
+   "https://npr-e.goesn.kr/npr-e/na/ntt/selectNttList.do?mi=11517&bbsId=10776",
+   "https://npr-e.goesn.kr/npr-e/na/ntt/selectNttList.do?mi=11596&bbsId=10813",
+   "https://npr-e.goesn.kr/npr-e/na/ntt/selectNttList.do?mi=11607&bbsId=10821"
+  ]
+ },
+ {
+  "name": "늘푸른중학교",
+  "region": "성남시 분당구",
+  "home": "https://npr-m.goesn.kr/npr-m/main.do",
+  "boards": [
+   "https://npr-m.goesn.kr/npr-m/na/ntt/selectNttList.do?mi=17091&bbsId=13905",
+   "https://npr-m.goesn.kr/npr-m/na/ntt/selectNttList.do?mi=17243&bbsId=13996",
+   "https://npr-m.goesn.kr/npr-m/na/ntt/selectNttList.do?mi=17572&bbsId=14158",
+   "https://npr-m.goesn.kr/npr-m/na/ntt/selectNttList.do?mi=17605&bbsId=14171"
+  ]
+ },
+ {
+  "name": "오금초등학교",
+  "region": "군포시 ",
+  "home": "https://ogeumcho.goegu.kr/ogeumcho/main.do",
+  "boards": [
+   "https://ogeumcho.goegu.kr/ogeumcho/na/ntt/selectNttList.do?mi=3900&bbsId=2532",
+   "https://ogeumcho.goegu.kr/ogeumcho/na/ntt/selectNttList.do?mi=7793&bbsId=4616",
+   "https://ogeumcho.goegu.kr/ogeumcho/na/ntt/selectNttList.do?mi=4074&bbsId=2646",
+   "https://ogeumcho.goegu.kr/ogeumcho/na/ntt/selectNttList.do?mi=4193&bbsId=2696"
+  ]
+ },
+ {
+  "name": "오전초등학교",
+  "region": "의왕시 ",
+  "home": "https://ojeoncho.goegu.kr/ojeoncho/main.do",
+  "boards": [
+   "https://ojeoncho.goegu.kr/ojeoncho/na/ntt/selectNttList.do?mi=4746&bbsId=2999",
+   "https://ojeoncho.goegu.kr/ojeoncho/na/ntt/selectNttList.do?mi=4785&bbsId=3023",
+   "https://ojeoncho.goegu.kr/ojeoncho/na/ntt/selectNttList.do?mi=5133&bbsId=3223",
+   "https://ojeoncho.goegu.kr/ojeoncho/na/ntt/selectNttList.do?mi=5085&bbsId=3192"
+  ]
+ },
+ {
+  "name": "오리초등학교",
+  "region": "성남시 분당구",
+  "home": "https://ori-e.goesn.kr/ori-e/main.do",
+  "boards": [
+   "https://ori-e.goesn.kr/ori-e/na/ntt/selectNttList.do?mi=16331&bbsId=13505",
+   "https://ori-e.goesn.kr/ori-e/na/ntt/selectNttList.do?mi=16415&bbsId=13536",
+   "https://ori-e.goesn.kr/ori-e/na/ntt/selectNttList.do?mi=16567&bbsId=18002",
+   "https://ori-e.goesn.kr/ori-e/na/ntt/selectNttList.do?mi=25227&bbsId=19509"
+  ]
+ },
+ {
+  "name": "백운고등학교",
+  "region": "의왕시 ",
+  "home": "https://paekungo.goegu.kr/paekungo/main.do",
+  "boards": [
+   "https://paekungo.goegu.kr/paekungo/na/ntt/selectNttList.do?mi=3127&bbsId=2104",
+   "https://paekungo.goegu.kr/paekungo/na/ntt/selectNttList.do?mi=3140&bbsId=2111",
+   "https://paekungo.goegu.kr/paekungo/na/ntt/selectNttList.do?mi=3206&bbsId=2146"
+  ]
+ },
+ {
+  "name": "판교초등학교",
+  "region": "성남시 분당구",
+  "home": "https://pangyo-e.goesn.kr/pangyo-e/main.do",
+  "boards": [
+   "https://pangyo-e.goesn.kr/pangyo-e/na/ntt/selectNttList.do?mi=13618&bbsId=11949",
+   "https://pangyo-e.goesn.kr/pangyo-e/na/ntt/selectNttList.do?mi=13673&bbsId=11979",
+   "https://pangyo-e.goesn.kr/pangyo-e/na/ntt/selectNttList.do?mi=13856&bbsId=12081",
+   "https://pangyo-e.goesn.kr/pangyo-e/na/ntt/selectNttList.do?mi=13911&bbsId=12112"
+  ]
+ },
+ {
+  "name": "판교중학교",
+  "region": "성남시 분당구",
+  "home": "https://pangyo-m.goesn.kr/pangyo-m/main.do",
+  "boards": [
+   "https://pangyo-m.goesn.kr/pangyo-m/na/ntt/selectNttList.do?mi=20478&bbsId=15837",
+   "https://pangyo-m.goesn.kr/pangyo-m/na/ntt/selectNttList.do?mi=20432&bbsId=15813",
+   "https://pangyo-m.goesn.kr/pangyo-m/na/ntt/selectNttList.do?mi=20718&bbsId=15982"
+  ]
+ },
+ {
+  "name": "판교대장초등학교",
+  "region": "성남시 분당구",
+  "home": "https://pangyodaejang-e.goesn.kr/pangyodaejang-e/main.do",
+  "boards": [
+   "https://pangyodaejang-e.goesn.kr/pangyodaejang-e/na/ntt/selectNttList.do?mi=12952&bbsId=11587",
+   "https://pangyodaejang-e.goesn.kr/pangyodaejang-e/na/ntt/selectNttList.do?mi=13065&bbsId=11642",
+   "https://pangyodaejang-e.goesn.kr/pangyodaejang-e/na/ntt/selectNttList.do?mi=24196&bbsId=18488",
+   "https://pangyodaejang-e.goesn.kr/pangyodaejang-e/na/ntt/selectNttList.do?mi=13124&bbsId=11687"
+  ]
+ },
+ {
+  "name": "판교대장중학교",
+  "region": "성남시 분당구",
+  "home": "https://pangyodaejang-m.goesn.kr/pangyodaejang-m/main.do",
+  "boards": [
+   "https://pangyodaejang-m.goesn.kr/pangyodaejang-m/na/ntt/selectNttList.do?mi=20988&bbsId=16147",
+   "https://pangyodaejang-m.goesn.kr/pangyodaejang-m/na/ntt/selectNttList.do?mi=21080&bbsId=16203"
+  ]
+ },
+ {
+  "name": "평촌초등학교",
+  "region": "안양시 동안구",
+  "home": "https://pc-e.goeay.kr/pc-e/main.do",
+  "boards": [
+   "https://pc-e.goeay.kr/pc-e/na/ntt/selectNttList.do?mi=7701&bbsId=3692",
+   "https://pc-e.goeay.kr/pc-e/na/ntt/selectNttList.do?mi=7765&bbsId=3729",
+   "https://pc-e.goeay.kr/pc-e/na/ntt/selectNttList.do?mi=7768&bbsId=3731"
+  ]
+ },
+ {
+  "name": "평촌경영고등학교",
+  "region": "안양시 동안구",
+  "home": "https://pcm-h.goeay.kr/pcm-h/main.do",
+  "boards": [
+   "https://pcm-h.goeay.kr/pcm-h/na/ntt/selectNttList.do?mi=9416&bbsId=4694",
+   "https://pcm-h.goeay.kr/pcm-h/na/ntt/selectNttList.do?mi=9419&bbsId=4696",
+   "https://pcm-h.goeay.kr/pcm-h/na/ntt/selectNttList.do?mi=9436&bbsId=4704",
+   "https://pcm-h.goeay.kr/pcm-h/na/ntt/selectNttList.do?mi=9440&bbsId=4707"
+  ]
+ },
+ {
+  "name": "평촌과학기술고등학교",
+  "region": "안양시 동안구",
+  "home": "https://pcst-h.goeay.kr/pcst-h/main.do",
+  "boards": [
+   "https://pcst-h.goeay.kr/pcst-h/na/ntt/selectNttList.do?mi=5893&bbsId=2596",
+   "https://pcst-h.goeay.kr/pcst-h/na/ntt/selectNttList.do?mi=5905&bbsId=2603"
+  ]
+ },
+ {
+  "name": "포일초등학교",
+  "region": "의왕시 ",
+  "home": "https://poilcho.goegu.kr/poilcho/main.do",
+  "boards": [
+   "https://poilcho.goegu.kr/poilcho/na/ntt/selectNttList.do?mi=4931&bbsId=3086",
+   "https://poilcho.goegu.kr/poilcho/na/ntt/selectNttList.do?mi=5141&bbsId=3227",
+   "https://poilcho.goegu.kr/poilcho/na/ntt/selectNttList.do?mi=7818&bbsId=4630",
+   "https://poilcho.goegu.kr/poilcho/na/ntt/selectNttList.do?mi=5333&bbsId=3343"
+  ]
+ },
+ {
+  "name": "부흥고등학교",
+  "region": "안양시",
+  "home": "https://puhung-h.goeay.kr/puhung-h/main.do",
+  "boards": [
+   "https://puhung-h.goeay.kr/puhung-h/na/ntt/selectNttList.do?mi=9204&bbsId=4587",
+   "https://puhung-h.goeay.kr/puhung-h/na/ntt/selectNttList.do?mi=9219&bbsId=4598",
+   "https://puhung-h.goeay.kr/puhung-h/na/ntt/selectNttList.do?mi=9287&bbsId=4634"
+  ]
+ },
+ {
+  "name": "평촌고등학교",
+  "region": "안양시 동안구",
+  "home": "https://pyeongchon-h.goeay.kr/pyeongchon-h/main.do",
+  "boards": [
+   "https://pyeongchon-h.goeay.kr/pyeongchon-h/na/ntt/selectNttList.do?mi=5320&bbsId=2236",
+   "https://pyeongchon-h.goeay.kr/pyeongchon-h/na/ntt/selectNttList.do?mi=5324&bbsId=2240",
+   "https://pyeongchon-h.goeay.kr/pyeongchon-h/na/ntt/selectNttList.do?mi=11513&bbsId=5947"
+  ]
+ },
+ {
+  "name": "평촌중학교",
+  "region": "안양시 동안구",
+  "home": "https://pyeongchon-m.goeay.kr/pyeongchon-m/main.do",
+  "boards": [
+   "https://pyeongchon-m.goeay.kr/pyeongchon-m/na/ntt/selectNttList.do?mi=8984&bbsId=4457"
+  ]
+ },
+ {
+  "name": "샛별중학교",
+  "region": "성남시 분당구",
+  "home": "https://saetbyeol-m.goesn.kr/saetbyeol-m/main.do",
+  "boards": [
+   "https://saetbyeol-m.goesn.kr/saetbyeol-m/na/ntt/selectNttList.do?mi=18495&bbsId=14675",
+   "https://saetbyeol-m.goesn.kr/saetbyeol-m/na/ntt/selectNttList.do?mi=19150&bbsId=15046",
+   "https://saetbyeol-m.goesn.kr/saetbyeol-m/na/ntt/selectNttList.do?mi=19397&bbsId=15214",
+   "https://saetbyeol-m.goesn.kr/saetbyeol-m/na/ntt/selectNttList.do?mi=19502&bbsId=15286"
+  ]
+ },
+ {
+  "name": "삼봉초등학교",
+  "region": "안양시 만안구",
+  "home": "https://sambong-e.goeay.kr/sambong-e/main.do",
+  "boards": [
+   "https://sambong-e.goeay.kr/sambong-e/na/ntt/selectNttList.do?mi=9638&bbsId=4809",
+   "https://sambong-e.goeay.kr/sambong-e/na/ntt/selectNttList.do?mi=9698&bbsId=4841",
+   "https://sambong-e.goeay.kr/sambong-e/na/ntt/selectNttList.do?mi=9691&bbsId=4836",
+   "https://sambong-e.goeay.kr/sambong-e/na/ntt/selectNttList.do?mi=9692&bbsId=4837"
+  ]
+ },
+ {
+  "name": "샘모루초등학교",
+  "region": "안양시 동안구",
+  "home": "https://sammoru-e.goeay.kr/sammoru-e/main.do",
+  "boards": [
+   "https://sammoru-e.goeay.kr/sammoru-e/na/ntt/selectNttList.do?mi=6853&bbsId=3166",
+   "https://sammoru-e.goeay.kr/sammoru-e/na/ntt/selectNttList.do?mi=6880&bbsId=",
+   "https://sammoru-e.goeay.kr/sammoru-e/na/ntt/selectNttList.do?mi=6888&bbsId=3190",
+   "https://sammoru-e.goeay.kr/sammoru-e/na/ntt/selectNttList.do?mi=11395&bbsId=3213"
+  ]
+ },
+ {
+  "name": "삼평중학교",
+  "region": "성남시 분당구",
+  "home": "https://sampyung-m.goesn.kr/sampyung-m/main.do",
+  "boards": [
+   "https://sampyung-m.goesn.kr/sampyung-m/na/ntt/selectNttList.do?mi=15746&bbsId=13191",
+   "https://sampyung-m.goesn.kr/sampyung-m/na/ntt/selectNttList.do?mi=23841&bbsId=18006",
+   "https://sampyung-m.goesn.kr/sampyung-m/na/ntt/selectNttList.do?mi=15873&bbsId=13236",
+   "https://sampyung-m.goesn.kr/sampyung-m/na/ntt/selectNttList.do?mi=25707&bbsId=19867"
+  ]
+ },
+ {
+  "name": "삼성초등학교",
+  "region": "안양시 만안구",
+  "home": "https://samsung-e.goeay.kr/samsung-e/main.do",
+  "boards": [
+   "https://samsung-e.goeay.kr/samsung-e/na/ntt/selectNttList.do?mi=6764&bbsId=3112",
+   "https://samsung-e.goeay.kr/samsung-e/na/ntt/selectNttList.do?mi=6793&bbsId=3131",
+   "https://samsung-e.goeay.kr/samsung-e/na/ntt/selectNttList.do?mi=6794&bbsId=3132"
+  ]
+ },
+ {
+  "name": "산본초등학교",
+  "region": "군포시 ",
+  "home": "https://sanboncho.goegu.kr/sanboncho/main.do",
+  "boards": [
+   "https://sanboncho.goegu.kr/sanboncho/na/ntt/selectNttList.do?mi=6202&bbsId=3824",
+   "https://sanboncho.goegu.kr/sanboncho/na/ntt/selectNttList.do?mi=6250&bbsId=3845",
+   "https://sanboncho.goegu.kr/sanboncho/na/ntt/selectNttList.do?mi=7641&bbsId=4538",
+   "https://sanboncho.goegu.kr/sanboncho/na/ntt/selectNttList.do?mi=6291&bbsId=3864"
+  ]
+ },
+ {
+  "name": "산본고등학교",
+  "region": "군포시 ",
+  "home": "https://sanbongo.goegu.kr/sanbongo/main.do",
+  "boards": [
+   "https://sanbongo.goegu.kr/sanbongo/na/ntt/selectNttList.do?mi=3400&bbsId=2247",
+   "https://sanbongo.goegu.kr/sanbongo/na/ntt/selectNttList.do?mi=3665&bbsId=2393",
+   "https://sanbongo.goegu.kr/sanbongo/na/ntt/selectNttList.do?mi=3690&bbsId=2409"
+  ]
+ },
+ {
+  "name": "산본중학교",
+  "region": "군포시 ",
+  "home": "https://sanbonjung.goegu.kr/sanbonjung/main.do",
+  "boards": [
+   "https://sanbonjung.goegu.kr/sanbonjung/na/ntt/selectNttList.do?mi=4376&bbsId=2791",
+   "https://sanbonjung.goegu.kr/sanbonjung/na/ntt/selectNttList.do?mi=4384&bbsId=2796",
+   "https://sanbonjung.goegu.kr/sanbonjung/na/ntt/selectNttList.do?mi=4632&bbsId=2937",
+   "https://sanbonjung.goegu.kr/sanbonjung/na/ntt/selectNttList.do?mi=4688&bbsId=2973"
+  ]
+ },
+ {
+  "name": "상탑초등학교",
+  "region": "성남시 분당구",
+  "home": "https://sangtap-e.goesn.kr/sangtap-e/main.do",
+  "boards": [
+   "https://sangtap-e.goesn.kr/sangtap-e/na/ntt/selectNttList.do?mi=13031&bbsId=11618",
+   "https://sangtap-e.goesn.kr/sangtap-e/na/ntt/selectNttList.do?mi=13264&bbsId=11761"
+  ]
+ },
+ {
+  "name": "상원초등학교",
+  "region": "성남시 중원구",
+  "home": "https://sangwon-e.goesn.kr/sangwon-e/main.do",
+  "boards": [
+   "https://sangwon-e.goesn.kr/sangwon-e/na/ntt/selectNttList.do?mi=25176&bbsId=11555",
+   "https://sangwon-e.goesn.kr/sangwon-e/na/ntt/selectNttList.do?mi=12922&bbsId=11572",
+   "https://sangwon-e.goesn.kr/sangwon-e/na/ntt/selectNttList.do?mi=12925&bbsId=11574",
+   "https://sangwon-e.goesn.kr/sangwon-e/na/ntt/selectNttList.do?mi=12945&bbsId=11585"
+  ]
+ },
+ {
+  "name": "상원여자중학교",
+  "region": "성남시 수정구",
+  "home": "https://sangwon-m.goesn.kr/sangwon-m/main.do",
+  "boards": [
+   "https://sangwon-m.goesn.kr/sangwon-m/na/ntt/selectNttList.do?mi=18497&bbsId=15342",
+   "https://sangwon-m.goesn.kr/sangwon-m/na/ntt/selectNttList.do?mi=19167&bbsId=15059",
+   "https://sangwon-m.goesn.kr/sangwon-m/na/ntt/selectNttList.do?mi=19442&bbsId=15246"
+  ]
+ },
+ {
+  "name": "산운초등학교",
+  "region": "성남시 분당구",
+  "home": "https://sanun-e.goesn.kr/sanun-e/main.do",
+  "boards": [
+   "https://sanun-e.goesn.kr/sanun-e/na/ntt/selectNttList.do?mi=12592&bbsId=11368",
+   "https://sanun-e.goesn.kr/sanun-e/na/ntt/selectNttList.do?mi=12884&bbsId=11552"
+  ]
+ },
+ {
+  "name": "신백현중학교",
+  "region": "성남시 분당구",
+  "home": "https://sbh-m.goesn.kr/sbh-m/main.do",
+  "boards": [
+   "https://sbh-m.goesn.kr/sbh-m/na/ntt/selectNttList.do?mi=16249&bbsId=13455",
+   "https://sbh-m.goesn.kr/sbh-m/na/ntt/selectNttList.do?mi=16272&bbsId=13473",
+   "https://sbh-m.goesn.kr/sbh-m/na/ntt/selectNttList.do?mi=16333&bbsId=13506",
+   "https://sbh-m.goesn.kr/sbh-m/na/ntt/selectNttList.do?mi=16336&bbsId=13508"
+  ]
+ },
+ {
+  "name": "도촌초등학교",
+  "region": "성남시 중원구",
+  "home": "https://sdc-e.goesn.kr/sdc-e/main.do",
+  "boards": [
+   "https://sdc-e.goesn.kr/sdc-e/na/ntt/selectNttList.do?mi=17317&bbsId=14031",
+   "https://sdc-e.goesn.kr/sdc-e/na/ntt/selectNttList.do?mi=17381&bbsId=14068",
+   "https://sdc-e.goesn.kr/sdc-e/na/ntt/selectNttList.do?mi=17384&bbsId=14070",
+   "https://sdc-e.goesn.kr/sdc-e/na/ntt/selectNttList.do?mi=17554&bbsId=14151"
+  ]
+ },
+ {
+  "name": "서당초등학교",
+  "region": "성남시 분당구",
+  "home": "https://seodang-e.goesn.kr/seodang-e/main.do",
+  "boards": [
+   "https://seodang-e.goesn.kr/seodang-e/na/ntt/selectNttList.do?mi=19703&bbsId=15387",
+   "https://seodang-e.goesn.kr/seodang-e/na/ntt/selectNttList.do?mi=24674&bbsId=18965",
+   "https://seodang-e.goesn.kr/seodang-e/na/ntt/selectNttList.do?mi=24696&bbsId=18981",
+   "https://seodang-e.goesn.kr/seodang-e/na/ntt/selectNttList.do?mi=24684&bbsId=18971"
+  ]
+ },
+ {
+  "name": "서현초등학교",
+  "region": "성남시 분당구",
+  "home": "https://seohyeon-e.goesn.kr/seohyeon-e/main.do",
+  "boards": [
+   "https://seohyeon-e.goesn.kr/seohyeon-e/na/ntt/selectNttList.do?mi=13287&bbsId=11769",
+   "https://seohyeon-e.goesn.kr/seohyeon-e/na/ntt/selectNttList.do?mi=23692&bbsId=17900",
+   "https://seohyeon-e.goesn.kr/seohyeon-e/na/ntt/selectNttList.do?mi=13463&bbsId=11883",
+   "https://seohyeon-e.goesn.kr/seohyeon-e/na/ntt/selectNttList.do?mi=13426&bbsId=11860"
+  ]
+ },
+ {
+  "name": "서현중학교",
+  "region": "성남시 분당구",
+  "home": "https://seohyeon-m.goesn.kr/seohyeon-m/main.do",
+  "boards": [
+   "https://seohyeon-m.goesn.kr/seohyeon-m/na/ntt/selectNttList.do?mi=12593&bbsId=11369",
+   "https://seohyeon-m.goesn.kr/seohyeon-m/na/ntt/selectNttList.do?mi=12629&bbsId=11385",
+   "https://seohyeon-m.goesn.kr/seohyeon-m/na/ntt/selectNttList.do?mi=12991&bbsId=11603"
+  ]
+ },
+ {
+  "name": "성남여자중학교",
+  "region": "성남시 수정구",
+  "home": "https://seongnam-m.goesn.kr/seongnam-m/main.do",
+  "boards": [
+   "https://seongnam-m.goesn.kr/seongnam-m/na/ntt/selectNttList.do?mi=21936&bbsId=16732",
+   "https://seongnam-m.goesn.kr/seongnam-m/na/ntt/selectNttList.do?mi=22179&bbsId=16879",
+   "https://seongnam-m.goesn.kr/seongnam-m/na/ntt/selectNttList.do?mi=22285&bbsId=16947"
+  ]
+ },
+ {
+  "name": "성남중학교",
+  "region": "성남시 중원구",
+  "home": "https://seongnam-ms.goesn.kr/seongnam-ms/main.do",
+  "boards": [
+   "https://seongnam-ms.goesn.kr/seongnam-ms/na/ntt/selectNttList.do?mi=22416&bbsId=17016",
+   "https://seongnam-ms.goesn.kr/seongnam-ms/na/ntt/selectNttList.do?mi=22420&bbsId=17019"
+  ]
+ },
+ {
+  "name": "성남서초등학교",
+  "region": "성남시 수정구",
+  "home": "https://seongnamseo-e.goesn.kr/seongnamseo-e/main.do",
+  "boards": [
+   "https://seongnamseo-e.goesn.kr/seongnamseo-e/na/ntt/selectNttList.do?mi=13376&bbsId=11828",
+   "https://seongnamseo-e.goesn.kr/seongnamseo-e/na/ntt/selectNttList.do?mi=27231&bbsId=21032",
+   "https://seongnamseo-e.goesn.kr/seongnamseo-e/na/ntt/selectNttList.do?mi=27232&bbsId=21033",
+   "https://seongnamseo-e.goesn.kr/seongnamseo-e/na/ntt/selectNttList.do?mi=23214&bbsId=17560"
+  ]
+ },
+ {
+  "name": "성수초등학교",
+  "region": "성남시 수정구",
+  "home": "https://seongsu-e.goesn.kr/seongsu-e/main.do",
+  "boards": [
+   "https://seongsu-e.goesn.kr/seongsu-e/na/ntt/selectNttList.do?mi=15588&bbsId=13092",
+   "https://seongsu-e.goesn.kr/seongsu-e/na/ntt/selectNttList.do?mi=15526&bbsId=13053",
+   "https://seongsu-e.goesn.kr/seongsu-e/na/ntt/selectNttList.do?mi=15548&bbsId=13067",
+   "https://seongsu-e.goesn.kr/seongsu-e/na/ntt/selectNttList.do?mi=15564&bbsId=13077"
+  ]
+ },
+ {
+  "name": "신안중학교",
+  "region": "안양시 만안구",
+  "home": "https://shinan-m.goeay.kr/shinan-m/main.do",
+  "boards": [
+   "https://shinan-m.goeay.kr/shinan-m/na/ntt/selectNttList.do?mi=12696&bbsId=6603",
+   "https://shinan-m.goeay.kr/shinan-m/na/ntt/selectNttList.do?mi=8528&bbsId=4183"
+  ]
+ },
+ {
+  "name": "신백현초등학교",
+  "region": "성남시 분당구",
+  "home": "https://shinbh-e.goesn.kr/shinbh-e/main.do",
+  "boards": [
+   "https://shinbh-e.goesn.kr/shinbh-e/na/ntt/selectNttList.do?mi=15502&bbsId=13037",
+   "https://shinbh-e.goesn.kr/shinbh-e/na/ntt/selectNttList.do?mi=23278&bbsId=17616",
+   "https://shinbh-e.goesn.kr/shinbh-e/na/ntt/selectNttList.do?mi=15610&bbsId=13107",
+   "https://shinbh-e.goesn.kr/shinbh-e/na/ntt/selectNttList.do?mi=15621&bbsId=13114"
+  ]
+ },
+ {
+  "name": "신성고등학교",
+  "region": "안양시 만안구",
+  "home": "https://shinsung-h.goeay.kr/shinsung-h/main.do",
+  "boards": [
+   "https://shinsung-h.goeay.kr/shinsung-h/na/ntt/selectNttList.do?mi=5290&bbsId=2221",
+   "https://shinsung-h.goeay.kr/shinsung-h/na/ntt/selectNttList.do?mi=5791&bbsId=2526",
+   "https://shinsung-h.goeay.kr/shinsung-h/na/ntt/selectNttList.do?mi=6005&bbsId=2680",
+   "https://shinsung-h.goeay.kr/shinsung-h/na/ntt/selectNttList.do?mi=6032&bbsId=2701"
+  ]
+ },
+ {
+  "name": "신성중학교",
+  "region": "안양시 만안구",
+  "home": "https://shinsung-m.goeay.kr/shinsung-m/main.do",
+  "boards": [
+   "https://shinsung-m.goeay.kr/shinsung-m/na/ntt/selectNttList.do?mi=4462&bbsId=1820",
+   "https://shinsung-m.goeay.kr/shinsung-m/na/ntt/selectNttList.do?mi=4520&bbsId=1831",
+   "https://shinsung-m.goeay.kr/shinsung-m/na/ntt/selectNttList.do?mi=4685&bbsId=1902",
+   "https://shinsung-m.goeay.kr/shinsung-m/na/ntt/selectNttList.do?mi=12682&bbsId=6592"
+  ]
+ },
+ {
+  "name": "신안초등학교",
+  "region": "안양시 만안구",
+  "home": "https://sinan-e.goeay.kr/sinan-e/main.do",
+  "boards": [
+   "https://sinan-e.goeay.kr/sinan-e/na/ntt/selectNttList.do?mi=2173&bbsId=569",
+   "https://sinan-e.goeay.kr/sinan-e/na/ntt/selectNttList.do?mi=2519&bbsId=747",
+   "https://sinan-e.goeay.kr/sinan-e/na/ntt/selectNttList.do?mi=2760&bbsId=877"
+  ]
+ },
+ {
+  "name": "신기중학교",
+  "region": "안양시 동안구",
+  "home": "https://singi-m.goeay.kr/singi-m/main.do",
+  "boards": [
+   "https://singi-m.goeay.kr/singi-m/na/ntt/selectNttList.do?mi=8434&bbsId=4124",
+   "https://singi-m.goeay.kr/singi-m/na/ntt/selectNttList.do?mi=8478&bbsId=4152",
+   "https://singi-m.goeay.kr/singi-m/na/ntt/selectNttList.do?mi=8490&bbsId=4162"
+  ]
+ },
+ {
+  "name": "신흥초등학교",
+  "region": "군포시 ",
+  "home": "https://sinheungcho.goegu.kr/sinheungcho/main.do",
+  "boards": [
+   "https://sinheungcho.goegu.kr/sinheungcho/na/ntt/selectNttList.do?mi=2991&bbsId=2031",
+   "https://sinheungcho.goegu.kr/sinheungcho/na/ntt/selectNttList.do?mi=3310&bbsId=2212",
+   "https://sinheungcho.goegu.kr/sinheungcho/na/ntt/selectNttList.do?mi=3430&bbsId=2268"
+  ]
+ },
+ {
+  "name": "성남초등학교",
+  "region": "성남시 수정구",
+  "home": "https://sn-e.goesn.kr/sn-e/main.do",
+  "boards": [
+   "https://sn-e.goesn.kr/sn-e/na/ntt/selectNttList.do?mi=15144&bbsId=12839",
+   "https://sn-e.goesn.kr/sn-e/na/ntt/selectNttList.do?mi=15150&bbsId=12846",
+   "https://sn-e.goesn.kr/sn-e/na/ntt/selectNttList.do?mi=15120&bbsId=12821",
+   "https://sn-e.goesn.kr/sn-e/na/ntt/selectNttList.do?mi=15358&bbsId=12987"
+  ]
+ },
+ {
+  "name": "성남북초등학교",
+  "region": "성남시 수정구",
+  "home": "https://snb-e.goesn.kr/snb-e/main.do",
+  "boards": [
+   "https://snb-e.goesn.kr/snb-e/na/ntt/selectNttList.do?mi=10653&bbsId=10283",
+   "https://snb-e.goesn.kr/snb-e/na/ntt/selectNttList.do?mi=10758&bbsId=10343",
+   "https://snb-e.goesn.kr/snb-e/na/ntt/selectNttList.do?mi=10777&bbsId=10352",
+   "https://snb-e.goesn.kr/snb-e/na/ntt/selectNttList.do?mi=10958&bbsId=10460"
+  ]
+ },
+ {
+  "name": "성남동초등학교",
+  "region": "성남시 중원구",
+  "home": "https://snd-e.goesn.kr/snd-e/main.do",
+  "boards": [
+   "https://snd-e.goesn.kr/snd-e/na/ntt/selectNttList.do?mi=13033&bbsId=11619",
+   "https://snd-e.goesn.kr/snd-e/na/ntt/selectNttList.do?mi=13053&bbsId=11634",
+   "https://snd-e.goesn.kr/snd-e/na/ntt/selectNttList.do?mi=13062&bbsId=11640",
+   "https://snd-e.goesn.kr/snd-e/na/ntt/selectNttList.do?mi=13184&bbsId=11727"
+  ]
+ },
+ {
+  "name": "성남동중학교",
+  "region": "성남시 중원구",
+  "home": "https://snd-m.goesn.kr/snd-m/main.do",
+  "boards": [
+   "https://snd-m.goesn.kr/snd-m/na/ntt/selectNttList.do?mi=14865&bbsId=12671",
+   "https://snd-m.goesn.kr/snd-m/na/ntt/selectNttList.do?mi=25041&bbsId=19246",
+   "https://snd-m.goesn.kr/snd-m/na/ntt/selectNttList.do?mi=15025&bbsId=12763"
+  ]
+ },
+ {
+  "name": "성남은행초등학교",
+  "region": "성남시 중원구",
+  "home": "https://sneh-e.goesn.kr/sneh-e/main.do",
+  "boards": [
+   "https://sneh-e.goesn.kr/sneh-e/na/ntt/selectNttList.do?mi=14630&bbsId=12529",
+   "https://sneh-e.goesn.kr/sneh-e/na/ntt/selectNttList.do?mi=14791&bbsId=12635",
+   "https://sneh-e.goesn.kr/sneh-e/na/ntt/selectNttList.do?mi=15203&bbsId=12878"
+  ]
+ },
+ {
+  "name": "성남장안초등학교",
+  "region": "성남시 분당구",
+  "home": "https://snjangan-e.goesn.kr/snjangan-e/main.do",
+  "boards": [
+   "https://snjangan-e.goesn.kr/snjangan-e/na/ntt/selectNttList.do?mi=15082&bbsId=12792",
+   "https://snjangan-e.goesn.kr/snjangan-e/na/ntt/selectNttList.do?mi=15152&bbsId=12848",
+   "https://snjangan-e.goesn.kr/snjangan-e/na/ntt/selectNttList.do?mi=15273&bbsId=12934",
+   "https://snjangan-e.goesn.kr/snjangan-e/na/ntt/selectNttList.do?mi=15276&bbsId=12935"
+  ]
+ },
+ {
+  "name": "성남제일초등학교",
+  "region": "성남시 중원구",
+  "home": "https://snji-e.goesn.kr/snji-e/main.do",
+  "boards": [
+   "https://snji-e.goesn.kr/snji-e/na/ntt/selectNttList.do?mi=14658&bbsId=12545",
+   "https://snji-e.goesn.kr/snji-e/na/ntt/selectNttList.do?mi=14798&bbsId=12638",
+   "https://snji-e.goesn.kr/snji-e/na/ntt/selectNttList.do?mi=26820&bbsId=20822",
+   "https://snji-e.goesn.kr/snji-e/na/ntt/selectNttList.do?mi=14889&bbsId=12683"
+  ]
+ },
+ {
+  "name": "성남정자초등학교",
+  "region": "성남시 분당구",
+  "home": "https://snjj-e.goesn.kr/snjj-e/main.do",
+  "boards": [
+   "https://snjj-e.goesn.kr/snjj-e/na/ntt/selectNttList.do?mi=14296&bbsId=12354",
+   "https://snjj-e.goesn.kr/snjj-e/na/ntt/selectNttList.do?mi=14697&bbsId=12567",
+   "https://snjj-e.goesn.kr/snjj-e/na/ntt/selectNttList.do?mi=14704&bbsId=12570"
+  ]
+ },
+ {
+  "name": "성남중앙초등학교",
+  "region": "성남시 중원구",
+  "home": "https://snjungang-e.goesn.kr/snjungang-e/main.do",
+  "boards": [
+   "https://snjungang-e.goesn.kr/snjungang-e/na/ntt/selectNttList.do?mi=14719&bbsId=12583",
+   "https://snjungang-e.goesn.kr/snjungang-e/na/ntt/selectNttList.do?mi=14748&bbsId=12605",
+   "https://snjungang-e.goesn.kr/snjungang-e/na/ntt/selectNttList.do?mi=14765&bbsId=12618",
+   "https://snjungang-e.goesn.kr/snjungang-e/na/ntt/selectNttList.do?mi=14855&bbsId=12666"
+  ]
+ },
+ {
+  "name": "성남미금초등학교",
+  "region": "성남시 분당구",
+  "home": "https://snmg-e.goesn.kr/snmg-e/main.do",
+  "boards": [
+   "https://snmg-e.goesn.kr/snmg-e/na/ntt/selectNttList.do?mi=11193&bbsId=10577",
+   "https://snmg-e.goesn.kr/snmg-e/na/ntt/selectNttList.do?mi=11204&bbsId=10584",
+   "https://snmg-e.goesn.kr/snmg-e/na/ntt/selectNttList.do?mi=11321&bbsId=10647"
+  ]
+ },
+ {
+  "name": "성남매송초등학교",
+  "region": "성남시 분당구",
+  "home": "https://snms-e.goesn.kr/snms-e/main.do",
+  "boards": [
+   "https://snms-e.goesn.kr/snms-e/na/ntt/selectNttList.do?mi=13315&bbsId=11788",
+   "https://snms-e.goesn.kr/snms-e/na/ntt/selectNttList.do?mi=13399&bbsId=11844",
+   "https://snms-e.goesn.kr/snms-e/na/ntt/selectNttList.do?mi=13478&bbsId=11891",
+   "https://snms-e.goesn.kr/snms-e/na/ntt/selectNttList.do?mi=13543&bbsId=11918"
+  ]
+ },
+ {
+  "name": "성남문원중학교",
+  "region": "성남시 수정구",
+  "home": "https://snmw-m.goesn.kr/snmw-m/main.do",
+  "boards": [
+   "https://snmw-m.goesn.kr/snmw-m/na/ntt/selectNttList.do?mi=14373&bbsId=12390",
+   "https://snmw-m.goesn.kr/snmw-m/na/ntt/selectNttList.do?mi=14481&bbsId=12463"
+  ]
+ },
+ {
+  "name": "성남서중학교",
+  "region": "성남시 수정구",
+  "home": "https://snseo-m.goesn.kr/snseo-m/main.do",
+  "boards": [
+   "https://snseo-m.goesn.kr/snseo-m/na/ntt/selectNttList.do?mi=19002&bbsId=14948",
+   "https://snseo-m.goesn.kr/snseo-m/na/ntt/selectNttList.do?mi=19433&bbsId=15240",
+   "https://snseo-m.goesn.kr/snseo-m/na/ntt/selectNttList.do?mi=19042&bbsId=14971"
+  ]
+ },
+ {
+  "name": "성남신기초등학교",
+  "region": "성남시 분당구",
+  "home": "https://snsg-e.goesn.kr/snsg-e/main.do",
+  "boards": [
+   "https://snsg-e.goesn.kr/snsg-e/na/ntt/selectNttList.do?mi=13733&bbsId=12006",
+   "https://snsg-e.goesn.kr/snsg-e/na/ntt/selectNttList.do?mi=27308&bbsId=21136"
+  ]
+ },
+ {
+  "name": "성남신흥초등학교",
+  "region": "성남시 수정구",
+  "home": "https://snsh-e.goesn.kr/snsh-e/main.do",
+  "boards": [
+   "https://snsh-e.goesn.kr/snsh-e/na/ntt/selectNttList.do?mi=14265&bbsId=12331",
+   "https://snsh-e.goesn.kr/snsh-e/na/ntt/selectNttList.do?mi=23700&bbsId=17907",
+   "https://snsh-e.goesn.kr/snsh-e/na/ntt/selectNttList.do?mi=14510&bbsId=12476"
+  ]
+ },
+ {
+  "name": "성남수정초등학교",
+  "region": "성남시 수정구",
+  "home": "https://snsj-e.goesn.kr/snsj-e/main.do",
+  "boards": [
+   "https://snsj-e.goesn.kr/snsj-e/na/ntt/selectNttList.do?mi=13584&bbsId=11932",
+   "https://snsj-e.goesn.kr/snsj-e/na/ntt/selectNttList.do?mi=13855&bbsId=12080",
+   "https://snsj-e.goesn.kr/snsj-e/na/ntt/selectNttList.do?mi=14009&bbsId=12175"
+  ]
+ },
+ {
+  "name": "성남송현초등학교",
+  "region": "성남시 분당구",
+  "home": "https://snsonghyeon-e.goesn.kr/snsonghyeon-e/main.do",
+  "boards": [
+   "https://snsonghyeon-e.goesn.kr/snsonghyeon-e/na/ntt/selectNttList.do?mi=13694&bbsId=11987",
+   "https://snsonghyeon-e.goesn.kr/snsonghyeon-e/na/ntt/selectNttList.do?mi=13857&bbsId=12082",
+   "https://snsonghyeon-e.goesn.kr/snsonghyeon-e/na/ntt/selectNttList.do?mi=26230&bbsId=20385",
+   "https://snsonghyeon-e.goesn.kr/snsonghyeon-e/na/ntt/selectNttList.do?mi=13944&bbsId=12134"
+  ]
+ },
+ {
+  "name": "성남양지초등학교",
+  "region": "성남시 수정구",
+  "home": "https://snyj-e.goesn.kr/snyj-e/main.do",
+  "boards": [
+   "https://snyj-e.goesn.kr/snyj-e/na/ntt/selectNttList.do?mi=14163&bbsId=12277",
+   "https://snyj-e.goesn.kr/snyj-e/na/ntt/selectNttList.do?mi=14475&bbsId=12457",
+   "https://snyj-e.goesn.kr/snyj-e/na/ntt/selectNttList.do?mi=14308&bbsId=12360"
+  ]
+ },
+ {
+  "name": "성남여수초등학교",
+  "region": "성남시 중원구",
+  "home": "https://snys-e.goesn.kr/snys-e/main.do",
+  "boards": [
+   "https://snys-e.goesn.kr/snys-e/na/ntt/selectNttList.do?mi=13840&bbsId=12070",
+   "https://snys-e.goesn.kr/snys-e/na/ntt/selectNttList.do?mi=13980&bbsId=12159",
+   "https://snys-e.goesn.kr/snys-e/na/ntt/selectNttList.do?mi=14103&bbsId=12243",
+   "https://snys-e.goesn.kr/snys-e/na/ntt/selectNttList.do?mi=27713&bbsId=21288"
+  ]
+ },
+ {
+  "name": "송안초등학교",
+  "region": "군포시 ",
+  "home": "https://songancho.goegu.kr/songancho/main.do",
+  "boards": [
+   "https://songancho.goegu.kr/songancho/na/ntt/selectNttList.do?mi=6685&bbsId=4134",
+   "https://songancho.goegu.kr/songancho/na/ntt/selectNttList.do?mi=6712&bbsId=4152",
+   "https://songancho.goegu.kr/songancho/na/ntt/selectNttList.do?mi=6751&bbsId=4167"
+  ]
+ },
+ {
+  "name": "수진초등학교",
+  "region": "성남시 수정구",
+  "home": "https://sujin-e.goesn.kr/sujin-e/main.do",
+  "boards": [
+   "https://sujin-e.goesn.kr/sujin-e/na/ntt/selectNttList.do?mi=15468&bbsId=13018",
+   "https://sujin-e.goesn.kr/sujin-e/na/ntt/selectNttList.do?mi=15790&bbsId=13209",
+   "https://sujin-e.goesn.kr/sujin-e/na/ntt/selectNttList.do?mi=15865&bbsId=13232",
+   "https://sujin-e.goesn.kr/sujin-e/na/ntt/selectNttList.do?mi=15887&bbsId=13243"
+  ]
+ },
+ {
+  "name": "수진중학교",
+  "region": "성남시 수정구",
+  "home": "https://sujin-m.goesn.kr/sujin-m/main.do",
+  "boards": [
+   "https://sujin-m.goesn.kr/sujin-m/na/ntt/selectNttList.do?mi=20417&bbsId=15806",
+   "https://sujin-m.goesn.kr/sujin-m/na/ntt/selectNttList.do?mi=20420&bbsId=15808",
+   "https://sujin-m.goesn.kr/sujin-m/na/ntt/selectNttList.do?mi=20546&bbsId=15868"
+  ]
+ },
+ {
+  "name": "석수초등학교",
+  "region": "안양시 만안구",
+  "home": "https://suksu-e.goeay.kr/suksu-e/main.do",
+  "boards": [
+   "https://suksu-e.goeay.kr/suksu-e/na/ntt/selectNttList.do?mi=6985&bbsId=3244",
+   "https://suksu-e.goeay.kr/suksu-e/na/ntt/selectNttList.do?mi=7027&bbsId=3272",
+   "https://suksu-e.goeay.kr/suksu-e/na/ntt/selectNttList.do?mi=7021&bbsId=3268"
+  ]
+ },
+ {
+  "name": "수내초등학교",
+  "region": "성남시 분당구",
+  "home": "https://sunae-e.goesn.kr/sunae-e/main.do",
+  "boards": [
+   "https://sunae-e.goesn.kr/sunae-e/na/ntt/selectNttList.do?mi=15537&bbsId=13059",
+   "https://sunae-e.goesn.kr/sunae-e/na/ntt/selectNttList.do?mi=15540&bbsId=13062",
+   "https://sunae-e.goesn.kr/sunae-e/na/ntt/selectNttList.do?mi=24863&bbsId=19100",
+   "https://sunae-e.goesn.kr/sunae-e/na/ntt/selectNttList.do?mi=25034&bbsId=19240"
+  ]
+ },
+ {
+  "name": "수내중학교",
+  "region": "성남시 분당구",
+  "home": "https://sunae-m.goesn.kr/sunae-m/main.do",
+  "boards": [
+   "https://sunae-m.goesn.kr/sunae-m/na/ntt/selectNttList.do?mi=18966&bbsId=14929",
+   "https://sunae-m.goesn.kr/sunae-m/na/ntt/selectNttList.do?mi=19233&bbsId=15102",
+   "https://sunae-m.goesn.kr/sunae-m/na/ntt/selectNttList.do?mi=19499&bbsId=15284",
+   "https://sunae-m.goesn.kr/sunae-m/na/ntt/selectNttList.do?mi=19609&bbsId=15349"
+  ]
+ },
+ {
+  "name": "성문고등학교",
+  "region": "안양시 만안구",
+  "home": "https://sungmoon-h.goeay.kr/sungmoon-h/main.do",
+  "boards": [
+   "https://sungmoon-h.goeay.kr/sungmoon-h/na/ntt/selectNttList.do?mi=4557&bbsId=1845",
+   "https://sungmoon-h.goeay.kr/sungmoon-h/na/ntt/selectNttList.do?mi=4824&bbsId=1970",
+   "https://sungmoon-h.goeay.kr/sungmoon-h/na/ntt/selectNttList.do?mi=5036&bbsId=2107"
+  ]
+ },
+ {
+  "name": "성문중학교",
+  "region": "안양시 만안구",
+  "home": "https://sungmoon-m.goeay.kr/sungmoon-m/main.do",
+  "boards": [
+   "https://sungmoon-m.goeay.kr/sungmoon-m/na/ntt/selectNttList.do?mi=8342&bbsId=4058",
+   "https://sungmoon-m.goeay.kr/sungmoon-m/na/ntt/selectNttList.do?mi=8343&bbsId=4059",
+   "https://sungmoon-m.goeay.kr/sungmoon-m/na/ntt/selectNttList.do?mi=8362&bbsId=4071"
+  ]
+ },
+ {
+  "name": "수리초등학교",
+  "region": "군포시 ",
+  "home": "https://suricho.goegu.kr/suricho/main.do",
+  "boards": [
+   "https://suricho.goegu.kr/suricho/na/ntt/selectNttList.do?mi=6184&bbsId=3816",
+   "https://suricho.goegu.kr/suricho/na/ntt/selectNttList.do?mi=6287&bbsId=3861",
+   "https://suricho.goegu.kr/suricho/na/ntt/selectNttList.do?mi=7608&bbsId=4510",
+   "https://suricho.goegu.kr/suricho/na/ntt/selectNttList.do?mi=7661&bbsId=4373"
+  ]
+ },
+ {
+  "name": "수리고등학교",
+  "region": "군포시 ",
+  "home": "https://surigo.goegu.kr/surigo/main.do",
+  "boards": [
+   "https://surigo.goegu.kr/surigo/na/ntt/selectNttList.do?mi=3817&bbsId=2490",
+   "https://surigo.goegu.kr/surigo/na/ntt/selectNttList.do?mi=3884&bbsId=2527",
+   "https://surigo.goegu.kr/surigo/na/ntt/selectNttList.do?mi=3990&bbsId=2595",
+   "https://surigo.goegu.kr/surigo/na/ntt/selectNttList.do?mi=4051&bbsId=2635"
+  ]
+ },
+ {
+  "name": "수리중학교",
+  "region": "군포시 ",
+  "home": "https://surijung.goegu.kr/surijung/main.do",
+  "boards": [
+   "https://surijung.goegu.kr/surijung/na/ntt/selectNttList.do?mi=5602&bbsId=3490",
+   "https://surijung.goegu.kr/surijung/na/ntt/selectNttList.do?mi=5705&bbsId=3558",
+   "https://surijung.goegu.kr/surijung/na/ntt/selectNttList.do?mi=5906&bbsId=3678",
+   "https://surijung.goegu.kr/surijung/na/ntt/selectNttList.do?mi=5946&bbsId=3704"
+  ]
+ },
+ {
+  "name": "태을초등학교",
+  "region": "군포시 ",
+  "home": "https://taeeulcho.goegu.kr/taeeulcho/main.do",
+  "boards": [
+   "https://taeeulcho.goegu.kr/taeeulcho/na/ntt/selectNttList.do?mi=4101&bbsId=2649",
+   "https://taeeulcho.goegu.kr/taeeulcho/na/ntt/selectNttList.do?mi=4129&bbsId=2658",
+   "https://taeeulcho.goegu.kr/taeeulcho/na/ntt/selectNttList.do?mi=7625&bbsId=4524",
+   "https://taeeulcho.goegu.kr/taeeulcho/na/ntt/selectNttList.do?mi=4323&bbsId=4612"
+  ]
+ },
+ {
+  "name": "태평중학교",
+  "region": "성남시 수정구",
+  "home": "https://taepyung-m.goesn.kr/taepyung-m/main.do",
+  "boards": [
+   "https://taepyung-m.goesn.kr/taepyung-m/na/ntt/selectNttList.do?mi=20346&bbsId=15792",
+   "https://taepyung-m.goesn.kr/taepyung-m/na/ntt/selectNttList.do?mi=20875&bbsId=16096",
+   "https://taepyung-m.goesn.kr/taepyung-m/na/ntt/selectNttList.do?mi=20343&bbsId=15790"
+  ]
+ },
+ {
+  "name": "탄천초등학교",
+  "region": "성남시 분당구",
+  "home": "https://tanchun-e.goesn.kr/tanchun-e/main.do",
+  "boards": [
+   "https://tanchun-e.goesn.kr/tanchun-e/na/ntt/selectNttList.do?mi=12071&bbsId=11090",
+   "https://tanchun-e.goesn.kr/tanchun-e/na/ntt/selectNttList.do?mi=24885&bbsId=19113",
+   "https://tanchun-e.goesn.kr/tanchun-e/na/ntt/selectNttList.do?mi=12202&bbsId=11149",
+   "https://tanchun-e.goesn.kr/tanchun-e/na/ntt/selectNttList.do?mi=12198&bbsId=11147"
+  ]
+ },
+ {
+  "name": "태평초등학교",
+  "region": "성남시 수정구",
+  "home": "https://tp-e.goesn.kr/tp-e/main.do",
+  "boards": [
+   "https://tp-e.goesn.kr/tp-e/na/ntt/selectNttList.do?mi=12666&bbsId=11410",
+   "https://tp-e.goesn.kr/tp-e/na/ntt/selectNttList.do?mi=12748&bbsId=11454"
+  ]
+ },
+ {
+  "name": "의왕부곡초등학교",
+  "region": "의왕시 ",
+  "home": "https://uiwangbugokcho.goegu.kr/uiwangbugokcho/main.do",
+  "boards": [
+   "https://uiwangbugokcho.goegu.kr/uiwangbugokcho/na/ntt/selectNttList.do?mi=2944&bbsId=1991",
+   "https://uiwangbugokcho.goegu.kr/uiwangbugokcho/na/ntt/selectNttList.do?mi=3041&bbsId=2052",
+   "https://uiwangbugokcho.goegu.kr/uiwangbugokcho/na/ntt/selectNttList.do?mi=3180&bbsId=2135",
+   "https://uiwangbugokcho.goegu.kr/uiwangbugokcho/na/ntt/selectNttList.do?mi=2981&bbsId=2022"
+  ]
+ },
+ {
+  "name": "의왕부곡중학교",
+  "region": "의왕시 ",
+  "home": "https://uiwangbugokjung.goegu.kr/uiwangbugokjung/main.do",
+  "boards": [
+   "https://uiwangbugokjung.goegu.kr/uiwangbugokjung/na/ntt/selectNttList.do?mi=5653&bbsId=3525",
+   "https://uiwangbugokjung.goegu.kr/uiwangbugokjung/na/ntt/selectNttList.do?mi=5698&bbsId=3554",
+   "https://uiwangbugokjung.goegu.kr/uiwangbugokjung/na/ntt/selectNttList.do?mi=5714&bbsId=3563",
+   "https://uiwangbugokjung.goegu.kr/uiwangbugokjung/na/ntt/selectNttList.do?mi=5740&bbsId=3581"
+  ]
+ },
+ {
+  "name": "의왕초등학교",
+  "region": "의왕시 ",
+  "home": "https://uiwangcho.goegu.kr/uiwangcho/main.do",
+  "boards": [
+   "https://uiwangcho.goegu.kr/uiwangcho/na/ntt/selectNttList.do?mi=3476&bbsId=2285",
+   "https://uiwangcho.goegu.kr/uiwangcho/na/ntt/selectNttList.do?mi=3489&bbsId=2292",
+   "https://uiwangcho.goegu.kr/uiwangcho/na/ntt/selectNttList.do?mi=3519&bbsId=2306",
+   "https://uiwangcho.goegu.kr/uiwangcho/na/ntt/selectNttList.do?mi=3583&bbsId=2350"
+  ]
+ },
+ {
+  "name": "의왕덕성초등학교",
+  "region": "의왕시 ",
+  "home": "https://uiwangdeokseongcho.goegu.kr/uiwangdeokseongcho/main.do",
+  "boards": [
+   "https://uiwangdeokseongcho.goegu.kr/uiwangdeokseongcho/na/ntt/selectNttList.do?mi=2761&bbsId=1900",
+   "https://uiwangdeokseongcho.goegu.kr/uiwangdeokseongcho/na/ntt/selectNttList.do?mi=2812&bbsId=1928",
+   "https://uiwangdeokseongcho.goegu.kr/uiwangdeokseongcho/na/ntt/selectNttList.do?mi=2859&bbsId=1949",
+   "https://uiwangdeokseongcho.goegu.kr/uiwangdeokseongcho/na/ntt/selectNttList.do?mi=2866&bbsId=1954"
+  ]
+ },
+ {
+  "name": "의왕고등학교",
+  "region": "의왕시 ",
+  "home": "https://uiwanggo.goegu.kr/uiwanggo/main.do",
+  "boards": [
+   "https://uiwanggo.goegu.kr/uiwanggo/na/ntt/selectNttList.do?mi=4137&bbsId=2659",
+   "https://uiwanggo.goegu.kr/uiwanggo/na/ntt/selectNttList.do?mi=4179&bbsId=2688",
+   "https://uiwanggo.goegu.kr/uiwanggo/na/ntt/selectNttList.do?mi=4301&bbsId=2751"
+  ]
+ },
+ {
+  "name": "의왕중학교",
+  "region": "의왕시 ",
+  "home": "https://uiwangjung.goegu.kr/uiwangjung/main.do",
+  "boards": [
+   "https://uiwangjung.goegu.kr/uiwangjung/na/ntt/selectNttList.do?mi=5367&bbsId=3364",
+   "https://uiwangjung.goegu.kr/uiwangjung/na/ntt/selectNttList.do?mi=5392&bbsId=3382",
+   "https://uiwangjung.goegu.kr/uiwangjung/na/ntt/selectNttList.do?mi=5463&bbsId=3430",
+   "https://uiwangjung.goegu.kr/uiwangjung/na/ntt/selectNttList.do?mi=5486&bbsId=3438"
+  ]
+ },
+ {
+  "name": "의왕푸른초등학교",
+  "region": "의왕시 ",
+  "home": "https://uiwangpureuncho.goegu.kr/uiwangpureuncho/main.do",
+  "boards": [
+   "https://uiwangpureuncho.goegu.kr/uiwangpureuncho/na/ntt/selectNttList.do?mi=7460&bbsId=4445",
+   "https://uiwangpureuncho.goegu.kr/uiwangpureuncho/na/ntt/selectNttList.do?mi=7478&bbsId=4455",
+   "https://uiwangpureuncho.goegu.kr/uiwangpureuncho/na/ntt/selectNttList.do?mi=7480&bbsId=4457",
+   "https://uiwangpureuncho.goegu.kr/uiwangpureuncho/na/ntt/selectNttList.do?mi=7507&bbsId=4471"
+  ]
+ },
+ {
+  "name": "운중초등학교",
+  "region": "성남시 분당구",
+  "home": "https://uj-e.goesn.kr/uj-e/main.do",
+  "boards": [
+   "https://uj-e.goesn.kr/uj-e/na/ntt/selectNttList.do?mi=16488&bbsId=13574",
+   "https://uj-e.goesn.kr/uj-e/na/ntt/selectNttList.do?mi=16606&bbsId=13635",
+   "https://uj-e.goesn.kr/uj-e/na/ntt/selectNttList.do?mi=16625&bbsId=13648",
+   "https://uj-e.goesn.kr/uj-e/na/ntt/selectNttList.do?mi=26595&bbsId=20652"
+  ]
+ },
+ {
+  "name": "운중중학교",
+  "region": "성남시 분당구",
+  "home": "https://unjung-m.goesn.kr/unjung-m/main.do",
+  "boards": [
+   "https://unjung-m.goesn.kr/unjung-m/na/ntt/selectNttList.do?mi=23347&bbsId=17683",
+   "https://unjung-m.goesn.kr/unjung-m/na/ntt/selectNttList.do?mi=18701&bbsId=14797",
+   "https://unjung-m.goesn.kr/unjung-m/na/ntt/selectNttList.do?mi=25205&bbsId=18508",
+   "https://unjung-m.goesn.kr/unjung-m/na/ntt/selectNttList.do?mi=18789&bbsId=14855"
+  ]
+ },
+ {
+  "name": "왕남초등학교",
+  "region": "성남시 수정구",
+  "home": "https://wang-e.goesn.kr/wang-e/main.do",
+  "boards": [
+   "https://wang-e.goesn.kr/wang-e/na/ntt/selectNttList.do?mi=16386&bbsId=13523",
+   "https://wang-e.goesn.kr/wang-e/na/ntt/selectNttList.do?mi=16398&bbsId=13528",
+   "https://wang-e.goesn.kr/wang-e/na/ntt/selectNttList.do?mi=16405&bbsId=13532",
+   "https://wang-e.goesn.kr/wang-e/na/ntt/selectNttList.do?mi=16409&bbsId=13533"
+  ]
+ },
+ {
+  "name": "왕곡초등학교",
+  "region": "의왕시 ",
+  "home": "https://wanggokcho.goegu.kr/wanggokcho/main.do",
+  "boards": [
+   "https://wanggokcho.goegu.kr/wanggokcho/na/ntt/selectNttList.do?mi=5610&bbsId=3495",
+   "https://wanggokcho.goegu.kr/wanggokcho/na/ntt/selectNttList.do?mi=5731&bbsId=3575",
+   "https://wanggokcho.goegu.kr/wanggokcho/na/ntt/selectNttList.do?mi=5916&bbsId=3682"
+  ]
+ },
+ {
+  "name": "위례한빛초등학교",
+  "region": "성남시 수정구",
+  "home": "https://whb-e.goesn.kr/whb-e/main.do",
+  "boards": [
+   "https://whb-e.goesn.kr/whb-e/na/ntt/selectNttList.do?mi=10841&bbsId=10373",
+   "https://whb-e.goesn.kr/whb-e/na/ntt/selectNttList.do?mi=10952&bbsId=10456",
+   "https://whb-e.goesn.kr/whb-e/na/ntt/selectNttList.do?mi=10944&bbsId=10450",
+   "https://whb-e.goesn.kr/whb-e/na/ntt/selectNttList.do?mi=10955&bbsId=10458"
+  ]
+ },
+ {
+  "name": "위례한빛중학교",
+  "region": "성남시 수정구",
+  "home": "https://wiryehanbit-m.goesn.kr/wiryehanbit-m/main.do",
+  "boards": [
+   "https://wiryehanbit-m.goesn.kr/wiryehanbit-m/na/ntt/selectNttList.do?mi=19904&bbsId=15516",
+   "https://wiryehanbit-m.goesn.kr/wiryehanbit-m/na/ntt/selectNttList.do?mi=24277&bbsId=18637",
+   "https://wiryehanbit-m.goesn.kr/wiryehanbit-m/na/ntt/selectNttList.do?mi=24828&bbsId=19063"
+  ]
+ },
+ {
+  "name": "위례중앙중학교",
+  "region": "성남시 수정구",
+  "home": "https://wiryejoongang-m.goesn.kr/wiryejoongang-m/main.do",
+  "boards": [
+   "https://wiryejoongang-m.goesn.kr/wiryejoongang-m/na/ntt/selectNttList.do?mi=19615&bbsId=15353",
+   "https://wiryejoongang-m.goesn.kr/wiryejoongang-m/na/ntt/selectNttList.do?mi=19725&bbsId=15402",
+   "https://wiryejoongang-m.goesn.kr/wiryejoongang-m/na/ntt/selectNttList.do?mi=19731&bbsId=15405",
+   "https://wiryejoongang-m.goesn.kr/wiryejoongang-m/na/ntt/selectNttList.do?mi=19807&bbsId=15452"
+  ]
+ },
+ {
+  "name": "위례푸른초등학교",
+  "region": "성남시 수정구",
+  "home": "https://wiryepureun-e.goesn.kr/wiryepureun-e/main.do",
+  "boards": [
+   "https://wiryepureun-e.goesn.kr/wiryepureun-e/na/ntt/selectNttList.do?mi=11186&bbsId=10571",
+   "https://wiryepureun-e.goesn.kr/wiryepureun-e/na/ntt/selectNttList.do?mi=23383&bbsId=17718",
+   "https://wiryepureun-e.goesn.kr/wiryepureun-e/na/ntt/selectNttList.do?mi=11357&bbsId=10675",
+   "https://wiryepureun-e.goesn.kr/wiryepureun-e/na/ntt/selectNttList.do?mi=11352&bbsId=10672"
+  ]
+ },
+ {
+  "name": "우성고등학교",
+  "region": "의왕시 ",
+  "home": "https://woosunggo.goegu.kr/woosunggo/main.do",
+  "boards": [
+   "https://woosunggo.goegu.kr/woosunggo/na/ntt/selectNttList.do?mi=4731&bbsId=2994",
+   "https://woosunggo.goegu.kr/woosunggo/na/ntt/selectNttList.do?mi=4791&bbsId=3026"
+  ]
+ },
+ {
+  "name": "위례고운초등학교",
+  "region": "성남시 수정구",
+  "home": "https://wrgoun-e.goesn.kr/wrgoun-e/main.do",
+  "boards": [
+   "https://wrgoun-e.goesn.kr/wrgoun-e/na/ntt/selectNttList.do?mi=17504&bbsId=14128",
+   "https://wrgoun-e.goesn.kr/wrgoun-e/na/ntt/selectNttList.do?mi=18118&bbsId=14455",
+   "https://wrgoun-e.goesn.kr/wrgoun-e/na/ntt/selectNttList.do?mi=18240&bbsId=14536",
+   "https://wrgoun-e.goesn.kr/wrgoun-e/na/ntt/selectNttList.do?mi=18263&bbsId=14549"
+  ]
+ },
+ {
+  "name": "위례해솔초등학교",
+  "region": "성남시 수정구",
+  "home": "https://wrhs-e.goesn.kr/wrhs-e/main.do",
+  "boards": [
+   "https://wrhs-e.goesn.kr/wrhs-e/na/ntt/selectNttList.do?mi=27200&bbsId=21015",
+   "https://wrhs-e.goesn.kr/wrhs-e/na/ntt/selectNttList.do?mi=27208&bbsId=21019",
+   "https://wrhs-e.goesn.kr/wrhs-e/na/ntt/selectNttList.do?mi=27223&bbsId=21027",
+   "https://wrhs-e.goesn.kr/wrhs-e/na/ntt/selectNttList.do?mi=27225&bbsId=21029"
+  ]
+ },
+ {
+  "name": "위례중앙초등학교",
+  "region": "성남시 수정구",
+  "home": "https://wrjungang-e.goesn.kr/wrjungang-e/main.do",
+  "boards": [
+   "https://wrjungang-e.goesn.kr/wrjungang-e/na/ntt/selectNttList.do?mi=10356&bbsId=10130",
+   "https://wrjungang-e.goesn.kr/wrjungang-e/na/ntt/selectNttList.do?mi=10414&bbsId=10167",
+   "https://wrjungang-e.goesn.kr/wrjungang-e/na/ntt/selectNttList.do?mi=10437&bbsId=10183",
+   "https://wrjungang-e.goesn.kr/wrjungang-e/na/ntt/selectNttList.do?mi=26958&bbsId=20905"
+  ]
+ },
+ {
+  "name": "양명고등학교",
+  "region": "안양시 만안구",
+  "home": "https://yangmyung-h.goeay.kr/yangmyung-h/main.do",
+  "boards": [
+   "https://yangmyung-h.goeay.kr/yangmyung-h/na/ntt/selectNttList.do?mi=4971&bbsId=2062"
+  ]
+ },
+ {
+  "name": "양영중학교",
+  "region": "성남시 분당구",
+  "home": "https://yangyoung-m.goesn.kr/yangyoung-m/main.do",
+  "boards": [
+   "https://yangyoung-m.goesn.kr/yangyoung-m/na/ntt/selectNttList.do?mi=18424&bbsId=14633",
+   "https://yangyoung-m.goesn.kr/yangyoung-m/na/ntt/selectNttList.do?mi=18549&bbsId=14703"
+  ]
+ },
+ {
+  "name": "야탑초등학교",
+  "region": "성남시 분당구",
+  "home": "https://yatap-e.goesn.kr/yatap-e/main.do",
+  "boards": [
+   "https://yatap-e.goesn.kr/yatap-e/na/ntt/selectNttList.do?mi=15814&bbsId=13215",
+   "https://yatap-e.goesn.kr/yatap-e/na/ntt/selectNttList.do?mi=16119&bbsId=13380",
+   "https://yatap-e.goesn.kr/yatap-e/na/ntt/selectNttList.do?mi=16239&bbsId=13448",
+   "https://yatap-e.goesn.kr/yatap-e/na/ntt/selectNttList.do?mi=15925&bbsId=13263"
+  ]
+ },
+ {
+  "name": "야탑중학교",
+  "region": "성남시 분당구",
+  "home": "https://yatap-m.goesn.kr/yatap-m/main.do",
+  "boards": [
+   "https://yatap-m.goesn.kr/yatap-m/na/ntt/selectNttList.do?mi=20259&bbsId=15740",
+   "https://yatap-m.goesn.kr/yatap-m/na/ntt/selectNttList.do?mi=20622&bbsId=15916",
+   "https://yatap-m.goesn.kr/yatap-m/na/ntt/selectNttList.do?mi=20810&bbsId=16050"
+  ]
+ },
+ {
+  "name": "연현초등학교",
+  "region": "안양시 만안구",
+  "home": "https://yeonhyeon-e.goeay.kr/yeonhyeon-e/main.do",
+  "boards": [
+   "https://yeonhyeon-e.goeay.kr/yeonhyeon-e/na/ntt/selectNttList.do?mi=2748&bbsId=873",
+   "https://yeonhyeon-e.goeay.kr/yeonhyeon-e/na/ntt/selectNttList.do?mi=2812&bbsId=917",
+   "https://yeonhyeon-e.goeay.kr/yeonhyeon-e/na/ntt/selectNttList.do?mi=2789&bbsId=900",
+   "https://yeonhyeon-e.goeay.kr/yeonhyeon-e/na/ntt/selectNttList.do?mi=2833&bbsId=931"
+  ]
+ },
+ {
+  "name": "연현중학교",
+  "region": "안양시 만안구",
+  "home": "https://yeonhyeon-m.goeay.kr/yeonhyeon-m/main.do",
+  "boards": [
+   "https://yeonhyeon-m.goeay.kr/yeonhyeon-m/na/ntt/selectNttList.do?mi=8901&bbsId=4402",
+   "https://yeonhyeon-m.goeay.kr/yeonhyeon-m/na/ntt/selectNttList.do?mi=8945&bbsId=4432",
+   "https://yeonhyeon-m.goeay.kr/yeonhyeon-m/na/ntt/selectNttList.do?mi=8954&bbsId=4439"
+  ]
+ },
+ {
+  "name": "양명여자고등학교",
+  "region": "안양시 만안구",
+  "home": "https://ymgh-h.goeay.kr/ymgh-h/main.do",
+  "boards": [
+   "https://ymgh-h.goeay.kr/ymgh-h/na/ntt/selectNttList.do?mi=6128&bbsId=2766"
+  ]
+ },
+ {
+  "name": "용호초등학교",
+  "region": "군포시 ",
+  "home": "https://yonghocho.goegu.kr/yonghocho/main.do",
+  "boards": [
+   "https://yonghocho.goegu.kr/yonghocho/na/ntt/selectNttList.do?mi=1993&bbsId=1486",
+   "https://yonghocho.goegu.kr/yonghocho/na/ntt/selectNttList.do?mi=2129&bbsId=1555",
+   "https://yonghocho.goegu.kr/yonghocho/na/ntt/selectNttList.do?mi=2186&bbsId=1592",
+   "https://yonghocho.goegu.kr/yonghocho/na/ntt/selectNttList.do?mi=2201&bbsId=1598"
+  ]
+ },
+ {
+  "name": "용호고등학교",
+  "region": "군포시 ",
+  "home": "https://yonghogo.goegu.kr/yonghogo/main.do",
+  "boards": [
+   "https://yonghogo.goegu.kr/yonghogo/na/ntt/selectNttList.do?mi=4128&bbsId=2657",
+   "https://yonghogo.goegu.kr/yonghogo/na/ntt/selectNttList.do?mi=4494&bbsId=2853",
+   "https://yonghogo.goegu.kr/yonghogo/na/ntt/selectNttList.do?mi=4544&bbsId=2881",
+   "https://yonghogo.goegu.kr/yonghogo/na/ntt/selectNttList.do?mi=4608&bbsId=2925"
+  ]
+ },
+ {
+  "name": "용호중학교",
+  "region": "군포시 ",
+  "home": "https://yonghojung.goegu.kr/yonghojung/main.do",
+  "boards": [
+   "https://yonghojung.goegu.kr/yonghojung/na/ntt/selectNttList.do?mi=6013&bbsId=3740",
+   "https://yonghojung.goegu.kr/yonghojung/na/ntt/selectNttList.do?mi=6044&bbsId=3760",
+   "https://yonghojung.goegu.kr/yonghojung/na/ntt/selectNttList.do?mi=6093&bbsId=3793"
+  ]
+ },
+ {
+  "name": "영성중학교",
+  "region": "성남시 중원구",
+  "home": "https://youngsung-m.goesn.kr/youngsung-m/main.do",
+  "boards": [
+   "https://youngsung-m.goesn.kr/youngsung-m/na/ntt/selectNttList.do?mi=18207&bbsId=14519",
+   "https://youngsung-m.goesn.kr/youngsung-m/na/ntt/selectNttList.do?mi=18271&bbsId=14553",
+   "https://youngsung-m.goesn.kr/youngsung-m/na/ntt/selectNttList.do?mi=18286&bbsId=14564",
+   "https://youngsung-m.goesn.kr/youngsung-m/na/ntt/selectNttList.do?mi=18307&bbsId=14578"
+  ]
+ },
+ {
+  "name": "과천율목초등학교",
+  "region": "과천시 ",
+  "home": "https://yulmok-e.goeay.kr/yulmok-e/main.do",
+  "boards": [
+   "https://yulmok-e.goeay.kr/yulmok-e/na/ntt/selectNttList.do?mi=10976&bbsId=5581",
+   "https://yulmok-e.goeay.kr/yulmok-e/na/ntt/selectNttList.do?mi=11004&bbsId=5597",
+   "https://yulmok-e.goeay.kr/yulmok-e/na/ntt/selectNttList.do?mi=12548&bbsId=5599",
+   "https://yulmok-e.goeay.kr/yulmok-e/na/ntt/selectNttList.do?mi=11099&bbsId=5644"
+  ]
+ },
+ {
+  "name": "과천율목중학교",
+  "region": "과천시 ",
+  "home": "https://yulmok-m.goeay.kr/yulmok-m/main.do",
+  "boards": [
+   "https://yulmok-m.goeay.kr/yulmok-m/na/ntt/selectNttList.do?mi=11151&bbsId=5600",
+   "https://yulmok-m.goeay.kr/yulmok-m/na/ntt/selectNttList.do?mi=11521&bbsId=5949",
+   "https://yulmok-m.goeay.kr/yulmok-m/na/ntt/selectNttList.do?mi=11049&bbsId=5616"
+  ]
+ },
+ {
+  "name": "양영초등학교",
+  "region": "성남시 분당구",
+  "home": "https://yy-e.goesn.kr/yy-e/main.do",
+  "boards": [
+   "https://yy-e.goesn.kr/yy-e/na/ntt/selectNttList.do?mi=15910&bbsId=13255",
+   "https://yy-e.goesn.kr/yy-e/na/ntt/selectNttList.do?mi=16007&bbsId=13313",
+   "https://yy-e.goesn.kr/yy-e/na/ntt/selectNttList.do?mi=16027&bbsId=13326",
+   "https://yy-e.goesn.kr/yy-e/na/ntt/selectNttList.do?mi=15932&bbsId=13266"
+  ]
+ }
+]
