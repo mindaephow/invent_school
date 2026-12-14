@@ -103,6 +103,11 @@
   .topbar{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:18px;}
   .brand{display:inline-flex; align-items:center; gap:10px; font-weight:800; font-size:19px; letter-spacing:-0.04em;}
   .brand .logo{width:32px; height:32px; border-radius:10px; flex:none;}
+  .brand .brand-name{display:flex; flex-direction:column; align-items:center; line-height:1.15; white-space:nowrap;}
+  .brand .brand-name small{font-size:11px; font-weight:700; letter-spacing:0.34em; text-indent:0.34em; color:#B98200; background:none; padding:0;}
+  @media (prefers-color-scheme: dark){ .brand .brand-name small{color:#F2B705;} }
+  .headlogo{flex:none; width:42px; height:37px; display:block; transform:scaleX(-1);}
+  @media (max-width:520px){ .brand .headlogo{width:34px; height:30px;} .brand .brand-name small{font-size:10px;} }
   .tb-left{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
   button.discard{border:1px solid var(--panel-border); background:transparent; cursor:pointer; font-family:inherit;}
   button.discard[hidden]{display:none;}
@@ -561,7 +566,7 @@
       <button id="asmExitBtn" class="level-badge discard" type="button" hidden>조립도 나가기</button>
       <div class="level-badge" id="topCtx">3D · 코어 구조 (판·기둥·직선레일)</div>
     </div>
-    <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2D5BFF"/><path d="M6 10 L20 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 23 L26 19" stroke="#fff" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="6.5" r="3" fill="#FF6A3D"/></svg>발명융합과학교실</div>
+    <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2D5BFF"/><path d="M6 10 L20 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 23 L26 19" stroke="#fff" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="6.5" r="3" fill="#FF6A3D"/></svg><span class="brand-name"><small>think</small>발명융합과학교실</span><svg class="headlogo" viewBox="140 0 390 345" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M262 332 L262 296 C214 270 190 224 190 172 C190 94 254 42 336 42 C420 42 474 98 474 168 C474 180 480 192 494 214 C500 224 496 230 482 232 L474 233 C474 244 478 250 470 256 C478 262 472 270 466 273 C470 296 454 308 428 305 L404 302 L404 332" stroke="currentColor" stroke-width="20" /><path d="M262 184 C236 180 228 152 244 136 C236 112 258 92 282 96 C290 76 322 70 338 86 C358 72 390 82 392 104 C418 106 430 132 416 150 C428 174 408 196 384 190 C374 208 346 210 332 196 C316 212 284 208 280 190 C274 192 268 190 262 184 Z" fill="#FFF3B0" stroke="#F2B705" stroke-width="13" /><g stroke="#F2B705" stroke-width="12"><path d="M332 90 C320 108 344 120 330 138 C318 154 340 168 332 192" /><path d="M264 142 C282 130 298 142 292 158" /><path d="M360 110 C372 122 362 138 380 144" /></g><path d="M332 24 L332 8 M222 62 L208 48 M442 62 L456 48 M172 146 L152 146 M494 140 L514 140" stroke="#F2B705" stroke-width="18" /></svg></div>
     <div style="visibility:hidden;" aria-hidden="true"></div>
   </header>
 
@@ -8143,6 +8148,7 @@
           await db.auth.signOut();
           throw new Error('not a student');
         }
+        try { sessionStorage.removeItem('ivsLandingDone'); } catch (e2) {}   // 새 로그인은 학교 페이지부터
         await enterAsStudent();
       } catch (err) {
         msgEl.hidden = false;
@@ -8301,10 +8307,20 @@
     if (workOnlyFlag()) { startOverlay.hidden = true; projectBar.hidden = true; openWorkModal(true); return; }
     const allowed = await allowedSubjects();
     try { sessionStorage.setItem('ivsStudentSubjects', JSON.stringify(allowed)); } catch (e) {}   // 설계 종류 선택 화면이 열린 과목만 보여 준다
-    if (allowed.includes(SUBJECT)) { openDraft(); notifyFeedback(); return; }
     const explicit = new URLSearchParams(location.search).get('subject');
+    // 로그인 뒤에는 자기 학교 페이지 → 과목 선택 → 설계·조립 순서(사용자 2026-12-14)
+    const school = await studentSchool();
+    if (school && !landingDone(school)) { showSchoolLanding(school, true); return; }
+    if (school && !explicit) { location.replace('design-select.html'); return; }
+    if (allowed.includes(SUBJECT)) { openDraft(); notifyFeedback(); return; }
     if (!explicit && allowed.length) { location.replace('design.html?subject=' + allowed[0]); return; }
     showSubjectDenied(allowed);
+  }
+
+  // 학생의 학교 이름(학생에게는 자기 학교 달력 문서만 보인다). 못 읽으면 '' — 그때는 바로 설계 화면.
+  async function studentSchool(){
+    try { const snap = await db.collection('schoolCalendars').get(); const d = snap.docs.find(x => x.data().school); return d ? d.data().school : ''; }
+    catch (err) { console.error('[school] 확인 실패', err); return ''; }
   }
 
   async function loadStudent(){
@@ -8565,6 +8581,7 @@
         await db.auth.signOut();
         throw new Error('not a student');
       }
+      try { sessionStorage.removeItem('ivsLandingDone'); } catch (e) {}
       await enterAsStudent();
       return true;
     } catch (err) {
@@ -8601,17 +8618,17 @@
     });
   }
 
-  function showSchoolLanding(school){
-    mode = 'guest'; accessToken = SUPABASE_KEY; student = null; project = null;
+  function showSchoolLanding(school, loggedIn){
+    if (!loggedIn) { mode = 'guest'; accessToken = SUPABASE_KEY; student = null; project = null; }
     [nameInput, pbSaveBtn, pbLoadBtn].forEach(el => { el.hidden = true; });
     projectBar.hidden = true;
     startOverlay.hidden = false;
     startBody.innerHTML = `
       <h2><span id="lndSchool">${esc(school)}</span><span id="lndSubj"></span></h2>
+      <div id="lndMine" hidden style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:10px; padding:12px; margin:8px 0; font-size:14px; white-space:pre-wrap;"></div>
       <div id="lndNotice" hidden style="background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; padding:12px; margin:8px 0; font-size:14px; white-space:pre-wrap;"></div>
       <p class="note">무엇을 할까요?</p>
-      <button id="lndDesign" class="primary" type="button" style="width:100%; padding:16px; font-size:16px; margin-top:8px;">📐 설계도</button>
-      <button id="lndView" class="primary" type="button" style="width:100%; padding:16px; font-size:16px; margin-top:12px;">🧩 조립도</button>
+      <button id="lndSubjects" class="primary" type="button" style="width:100%; padding:16px; font-size:16px; margin-top:8px;">📚 과목 선택</button>
       <button id="lndCompare" class="primary" type="button" hidden style="width:100%; padding:16px; font-size:16px; margin-top:12px;">⚖️ 교구비교</button>
       <button id="lndTheory" class="primary" type="button" hidden style="width:100%; padding:16px; font-size:16px; margin-top:12px;">💡 로봇이론</button>
       <button id="lndFaq" class="primary" type="button" hidden style="width:100%; padding:16px; font-size:16px; margin-top:12px;">❓ FAQ (로봇이 안 움직여요)</button>
@@ -8620,6 +8637,24 @@
       <button id="lndInstall" class="ghost" type="button" style="width:100%; padding:12px; margin-top:8px;">📲 바로가기 설치</button>
       <div id="lndInstallHelp" class="note" hidden style="margin-top:8px; white-space:pre-line;"></div>`;
     setupInstallButton();
+    // 선생님이 나에게만 보낸 글(학생 행은 본인만 읽힌다). 로그인한 학생에게만.
+    if (loggedIn) db.collection('students').get().then((snap) => {
+      const list = (snap.docs[0] && snap.docs[0].data().messages) || [], el = startBody.querySelector('#lndMine');
+      if (!el || !list.length) return;
+      el.innerHTML = '<b>💌 ' + esc(student.name) + ' 학생에게</b>' + list.map(m => '<div style="margin-top:8px;">' + esc(m.text) + ' <span style="color:#64748b; font-size:12px;">' + new Date(m.createdAt).toLocaleDateString('ko-KR') + '</span> '
+        + (m.readAt ? '<b style="color:#15803d; font-size:12px;">✅ 확인함</b>' : '<button type="button" class="primary" data-read="' + esc(m.id) + '" style="padding:4px 10px; font-size:13px;">확인했어요</button>') + '</div>').join('');
+      el.addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-read]'); if (!b) return;
+        b.disabled = true;
+        try {
+          const { data: { session } } = await db.auth.getSession();
+          const res = await fetch('/api/messages', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token }, body: JSON.stringify({ id: b.dataset.read }) });
+          if (!res.ok) throw new Error(res.status);
+          b.outerHTML = '<b style="color:#15803d; font-size:12px;">✅ 확인함</b>';
+        } catch (err) { console.error('[messages] 확인 저장 실패', err); b.disabled = false; b.textContent = '다시 눌러 주세요'; }
+      });
+      el.hidden = false;
+    }).catch((err) => console.error('[messages] 읽기 실패', err));
     // 학교가 열어 둔 과목을 학교 이름 옆에 보여준다. 교구비교·로봇이론·FAQ 는 로봇 과목이 열린 학교만.
     let subjectKeys = [];
     guestAllowedSubjects(school).then((keys) => {
@@ -8636,10 +8671,13 @@
     startBody.querySelector('#lndFaq').addEventListener('click', () => { location.href = 'robot-theory.html?faq&school=' + encodeURIComponent(school); });
     startBody.querySelector('#lndTheory').addEventListener('click', () => { location.href = 'robot-theory.html?school=' + encodeURIComponent(school); });
     startBody.querySelector('#lndCompare').addEventListener('click', () => { location.href = 'kit-compare.html?school=' + encodeURIComponent(school); });
-    startBody.querySelector('#lndDesign').addEventListener('click', async () => {
+    startBody.querySelector('#lndSubjects').addEventListener('click', async () => {
       const keys = subjectKeys.length ? subjectKeys : await guestAllowedSubjects(school);
-      try { sessionStorage.setItem('ivsLandingDone', school); sessionStorage.removeItem('ivsWorkOnly'); } catch (e) {}
-      location.href = 'design.html?subject=' + (keys[0] || 'robot') + '&view=design&school=' + encodeURIComponent(school);
+      try {
+        sessionStorage.setItem('ivsLandingDone', school); sessionStorage.removeItem('ivsWorkOnly');
+        if (!loggedIn) sessionStorage.setItem('ivsStudentSubjects', JSON.stringify(keys));   // 학생은 개인 추가 과목까지 이미 저장돼 있다
+      } catch (e) {}
+      location.href = 'design-select.html';
     });
     db.rpc('school_notice', { p_school: school }).then(({ data }) => {
       const el = startBody.querySelector('#lndNotice'); if (!data || !el) return;
@@ -8669,12 +8707,9 @@
       }
       el.hidden = false;
     }).catch(() => { /* 안내를 못 읽어도 버튼은 쓸 수 있다 */ });
-    startBody.querySelector('#lndView').addEventListener('click', async () => {
-      try { sessionStorage.setItem('ivsLandingDone', school); sessionStorage.removeItem('ivsWorkOnly'); } catch (e) {}
-      await enterAsGuest(school);
-    });
     startBody.querySelector('#lndWork').addEventListener('click', () => {
       try { sessionStorage.setItem('ivsWorkOnly', '1'); } catch (e) {}
+      if (loggedIn) { location.reload(); return; }   // 이미 본인 확인됨 → enterAsStudent 가 과제 창을 연다
       mode = 'student'; accessToken = null;
       showLoginStep('본인 확인: 내 QR 코드를 찍거나 갤러리에서 고르거나, 내 아이디와 비밀번호를 넣어 주세요.');
     });

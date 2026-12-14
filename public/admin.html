@@ -45,6 +45,11 @@
   .topbar{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px;}
   .brand{display:inline-flex; align-items:center; gap:10px; font-weight:800; font-size:19px; letter-spacing:-0.04em; color:inherit; text-decoration:none;}
   .brand .logo{width:32px; height:32px; border-radius:10px; flex:none;}
+  .brand .brand-name{display:flex; flex-direction:column; align-items:center; line-height:1.15; white-space:nowrap;}
+  .brand .brand-name small{font-size:11px; font-weight:700; letter-spacing:0.34em; text-indent:0.34em; color:#B98200; background:none; padding:0;}
+  @media (prefers-color-scheme: dark){ .brand .brand-name small{color:#F2B705;} }
+  .headlogo{flex:none; width:42px; height:37px; display:block; transform:scaleX(-1);}
+  @media (max-width:520px){ .brand .headlogo{width:34px; height:30px;} .brand .brand-name small{font-size:10px;} }
   .brand small{font-size:12px; font-weight:600; color:var(--accent); background:var(--accent-soft); padding:3px 9px; border-radius:999px; letter-spacing:0;}
   .chip{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); background:var(--surface); border:1px solid var(--border); border-radius:999px; padding:6px 12px;}
   .chip button{padding:3px 9px; font-size:12px;}
@@ -71,7 +76,7 @@
   .toolbar h3{margin:0;}
   .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   #createForm{margin-top:14px; padding-top:14px; border-top:1px dashed var(--border);}
-  #createForm[hidden]{display:none;}
+  #createForm[hidden], #popupForm[hidden], #pRemoveWrap[hidden]{display:none;}
   @media (max-width:520px){ .row{flex-direction:column; align-items:stretch;} .acts{flex-direction:column; align-items:stretch;} .acts button{width:100%;} .grid2{grid-template-columns:1fr;} }
 </style>
 
@@ -79,7 +84,7 @@
   <header class="topbar">
     <a class="brand" href="/">
       <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2D5BFF"/><path d="M6 10 L20 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 23 L26 19" stroke="#fff" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="6.5" r="3" fill="#FF6A3D"/></svg>
-      발명융합과학교실 <small>본사 관리자</small>
+      <span class="brand-name"><small>think</small>발명융합과학교실</span><svg class="headlogo" viewBox="140 0 390 345" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M262 332 L262 296 C214 270 190 224 190 172 C190 94 254 42 336 42 C420 42 474 98 474 168 C474 180 480 192 494 214 C500 224 496 230 482 232 L474 233 C474 244 478 250 470 256 C478 262 472 270 466 273 C470 296 454 308 428 305 L404 302 L404 332" stroke="currentColor" stroke-width="20" /><path d="M262 184 C236 180 228 152 244 136 C236 112 258 92 282 96 C290 76 322 70 338 86 C358 72 390 82 392 104 C418 106 430 132 416 150 C428 174 408 196 384 190 C374 208 346 210 332 196 C316 212 284 208 280 190 C274 192 268 190 262 184 Z" fill="#FFF3B0" stroke="#F2B705" stroke-width="13" /><g stroke="#F2B705" stroke-width="12"><path d="M332 90 C320 108 344 120 330 138 C318 154 340 168 332 192" /><path d="M264 142 C282 130 298 142 292 158" /><path d="M360 110 C372 122 362 138 380 144" /></g><path d="M332 24 L332 8 M222 62 L208 48 M442 62 L456 48 M172 146 L152 146 M494 140 L514 140" stroke="#F2B705" stroke-width="18" /></svg> <small>본사 관리자</small>
     </a>
     <a href="/" style="text-decoration:none; color:inherit; font-size:14px;">🏠 홈</a>
     <div class="chip" id="chip" hidden></div>
@@ -99,6 +104,24 @@
   </section>
 
   <div id="body" hidden>
+    <section class="card">
+      <div class="toolbar"><h3 style="font-size:16px;">팝업창 관리<span class="count" id="popupCount">0</span></h3><button type="button" id="togglePopup">+ 새 팝업</button></div>
+      <form id="popupForm" class="form" hidden style="margin-top:14px;">
+        <div><label for="pTitle">제목</label><input id="pTitle" required maxlength="80" autocomplete="off"></div>
+        <div><label for="pText">내용 (선택)</label><textarea id="pText" rows="4" maxlength="1000"></textarea></div>
+        <div><label for="pImage">이미지 (선택, 3MB 까지)</label><input id="pImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
+        <label id="pRemoveWrap" hidden><input id="pRemove" type="checkbox" style="width:auto;"> 지금 이미지 빼기</label>
+        <div><label for="pLink">링크 (선택, https:// 또는 /)</label><input id="pLink" autocomplete="off"></div>
+        <div class="grid2">
+          <div><label for="pStart">시작하는 날 (비우면 바로)</label><input id="pStart" type="date"></div>
+          <div><label for="pEnd">끝나는 날 (비우면 계속)</label><input id="pEnd" type="date"></div>
+        </div>
+        <label><input id="pOn" type="checkbox" checked style="width:auto;"> 홈페이지에 보이기</label>
+        <p class="note err" id="popupMsg" hidden></p>
+        <button type="submit" class="primary" id="popupBtn">저장</button>
+      </form>
+      <div id="popupList"></div>
+    </section>
     <section class="card">
       <div class="toolbar"><h3 style="font-size:16px;">선생님 등록</h3><button type="button" id="toggleCreate">+ 선생님 등록</button></div>
       <form id="createForm" class="form" hidden>
@@ -217,6 +240,43 @@
     $('approvedList').innerHTML = approved.length ? approved.map(rowHtml).join('') : '<p class="empty">아직 승인된 선생님이 없어요.</p>';
   }
 
+  // ---------- 홈페이지 팝업창 ----------
+  let popups = [], editing = '';
+  function renderPopups(list){
+    popups = list;
+    const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+    $('popupCount').textContent = list.length;
+    $('popupList').innerHTML = list.length ? list.map((p) => {
+      const state = !p.on ? '꺼짐' : p.start && today < p.start ? '예약' : p.end && today > p.end ? '기간 끝' : '보이는 중';
+      const sub = [state, (p.start || p.end) && (p.start || '') + ' ~ ' + (p.end || ''), p.image && '이미지 있음', p.link].filter(Boolean).map(esc).join(' · ');
+      return `<div class="row"><div class="who"><b>${esc(p.title)}</b><span>${sub}</span></div><div class="acts">`
+        + `<button class="ghost" data-popedit="${esc(p.id)}">고치기</button><button class="ghost" data-popdel="${esc(p.id)}" data-armed-text="한 번 더 누르면 삭제돼요">삭제</button></div></div>`;
+    }).join('') : '<p class="empty">등록한 팝업이 없어요.</p>';
+  }
+  function openPopupForm(p){
+    const f = $('popupForm');
+    f.reset(); f.hidden = false; $('popupMsg').hidden = true;
+    editing = p ? p.id : '';
+    if (p) { $('pTitle').value = p.title; $('pText').value = p.text; $('pLink').value = p.link; $('pStart').value = p.start; $('pEnd').value = p.end; $('pOn').checked = p.on; }
+    $('pRemoveWrap').hidden = !(p && p.image);
+    $('togglePopup').textContent = '숨기기';
+    $('pTitle').focus();
+  }
+  function closePopupForm(){ $('popupForm').hidden = true; $('togglePopup').textContent = '+ 새 팝업'; }
+  $('togglePopup').addEventListener('click', () => { if ($('popupForm').hidden) openPopupForm(); else closePopupForm(); });
+  $('popupForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = $('popupBtn'), m = $('popupMsg'), file = $('pImage').files[0];
+    btn.disabled = true; m.hidden = true;
+    try {
+      if (file && file.size > 3 * 1024 * 1024) throw new Error('이미지는 3MB 까지 올릴 수 있어요.');
+      const image = file ? await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(file); }) : '';
+      const data = await api({ action: 'popup_save', id: editing, title: $('pTitle').value, text: $('pText').value, link: $('pLink').value, start: $('pStart').value, end: $('pEnd').value, on: $('pOn').checked, image, removeImage: $('pRemove').checked }, await token());
+      renderPopups(data.popups); closePopupForm();
+    } catch (err) { m.textContent = err.message; m.hidden = false; }
+    finally { btn.disabled = false; }
+  });
+
   async function load(){
     const data = await api({ action: 'list' }, await token());
     render(data.teachers);
@@ -225,7 +285,7 @@
   async function run(payload){
     try {
       const data = await api(payload, await token());
-      if (data.teachers) render(data.teachers); else await load();
+      if (data.popups) renderPopups(data.popups); else if (data.teachers) render(data.teachers); else await load();
     } catch (err) { alert(err.message); }
   }
 
@@ -248,13 +308,16 @@
       run({ action: 'set_profile_published', teacherId: p.dataset.publish, publish: true, updatedAt: p.dataset.updated, badges, afterSchoolVerified, activeCheckedAt });
       return;
     }
-    const btn = e.target.closest('[data-revoke], [data-delete], [data-unpublish]');
+    const ed = e.target.closest('[data-popedit]');
+    if (ed) { disarm(); openPopupForm(popups.find((x) => x.id === ed.dataset.popedit)); return; }
+    const btn = e.target.closest('[data-revoke], [data-delete], [data-unpublish], [data-popdel]');
     if (!btn) return;
-    const { revoke, delete: del, unpublish } = btn.dataset;
-    const key = del ? 'delete:' + del : unpublish ? 'unpublish:' + unpublish : 'revoke:' + revoke;
+    const { revoke, delete: del, unpublish, popdel } = btn.dataset;
+    const key = popdel ? 'popdel:' + popdel : del ? 'delete:' + del : unpublish ? 'unpublish:' + unpublish : 'revoke:' + revoke;
     if (armed && armed.key === key) {
       disarm();
-      run(del ? { action: 'delete_teacher', teacherId: del }
+      run(popdel ? { action: 'popup_delete', id: popdel }
+        : del ? { action: 'delete_teacher', teacherId: del }
         : unpublish ? { action: 'set_profile_published', teacherId: unpublish, publish: false }
         : { action: 'set_approved', teacherId: revoke, approved: false });
       return;
@@ -301,6 +364,7 @@
       return;
     }
     currentUser = session.user.id;
+    api({ action: 'popup_list' }, session.access_token).then((d) => renderPopups(d.popups)).catch((err) => { $('popupList').innerHTML = '<p class="note err">팝업 목록을 읽지 못했어요: ' + esc(err.message) + '</p>'; });
     loginCard.hidden = true; body.hidden = false;
     chip.hidden = false;
     chip.innerHTML = '<b>' + esc(session.user.email) + '</b> <button class="ghost" id="logout">로그아웃</button>';

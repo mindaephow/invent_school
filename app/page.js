@@ -1,6 +1,7 @@
 import Tabs from './Tabs'
 import HeroArt from './HeroArt'
 import LoginLinks from './LoginLinks'
+import HomePopup from './HomePopup'
 import { css, CONTACT_PHONE, SiteHeader, SiteFooter } from './site'
 
 export const metadata = {
@@ -334,6 +335,7 @@ export default function Home() {
     <>
       <style dangerouslySetInnerHTML={{ __html: css }} />
       <SiteHeader />
+      <HomePopup />
       <div className="wrap">
 
         <div className="hero">

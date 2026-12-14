@@ -38,6 +38,11 @@
   .topbar{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px;}
   .brand{display:inline-flex; align-items:center; gap:10px; font-weight:800; font-size:19px; letter-spacing:-0.04em; color:inherit; text-decoration:none;}
   .brand .logo{width:32px; height:32px; border-radius:10px; flex:none;}
+  .brand .brand-name{display:flex; flex-direction:column; align-items:center; line-height:1.15; white-space:nowrap;}
+  .brand .brand-name small{font-size:11px; font-weight:700; letter-spacing:0.34em; text-indent:0.34em; color:#B98200; background:none; padding:0;}
+  @media (prefers-color-scheme: dark){ .brand .brand-name small{color:#F2B705;} }
+  .headlogo{flex:none; width:42px; height:37px; display:block; transform:scaleX(-1);}
+  @media (max-width:520px){ .brand .headlogo{width:34px; height:30px;} .brand .brand-name small{font-size:10px;} }
   .back-link{display:inline-block; font-size:13px; color:var(--ink-soft); text-decoration:none; margin-bottom:14px;}
   .back-link:hover{color:var(--ink);}
   .intro{margin-bottom:22px;}
@@ -63,7 +68,7 @@
 
 <div class="app">
   <header class="topbar">
-    <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2D5BFF"/><path d="M6 10 L20 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 23 L26 19" stroke="#fff" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="6.5" r="3" fill="#FF6A3D"/></svg>발명융합과학교실</a>
+    <a class="brand" href="index.html"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2D5BFF"/><path d="M6 10 L20 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 23 L26 19" stroke="#fff" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="6.5" r="3" fill="#FF6A3D"/></svg><span class="brand-name"><small>think</small>발명융합과학교실</span><svg class="headlogo" viewBox="140 0 390 345" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M262 332 L262 296 C214 270 190 224 190 172 C190 94 254 42 336 42 C420 42 474 98 474 168 C474 180 480 192 494 214 C500 224 496 230 482 232 L474 233 C474 244 478 250 470 256 C478 262 472 270 466 273 C470 296 454 308 428 305 L404 302 L404 332" stroke="currentColor" stroke-width="20" /><path d="M262 184 C236 180 228 152 244 136 C236 112 258 92 282 96 C290 76 322 70 338 86 C358 72 390 82 392 104 C418 106 430 132 416 150 C428 174 408 196 384 190 C374 208 346 210 332 196 C316 212 284 208 280 190 C274 192 268 190 262 184 Z" fill="#FFF3B0" stroke="#F2B705" stroke-width="13" /><g stroke="#F2B705" stroke-width="12"><path d="M332 90 C320 108 344 120 330 138 C318 154 340 168 332 192" /><path d="M264 142 C282 130 298 142 292 158" /><path d="M360 110 C372 122 362 138 380 144" /></g><path d="M332 24 L332 8 M222 62 L208 48 M442 62 L456 48 M172 146 L152 146 M494 140 L514 140" stroke="#F2B705" stroke-width="18" /></svg></a>
     <a href="/" style="text-decoration:none; color:inherit; font-size:14px;">🏠 홈</a>
   </header>
 
@@ -116,20 +121,28 @@
   </div>
 </div>
 <script>
-// 학생은 들어왔던 곳 밖으로 나가지 않는다(사용자 2026-12-01): 학교 QR 로 온 탭이면 그 학교 첫 화면으로,
-// 아이디로 로그인한 학생이면 선생님 화면 링크를 없애고 열린 과목만 보여 준다. 선생님 화면(index.html)에서 온 경우는 그대로.
+// 학생은 들어왔던 곳 밖으로 나가지 않는다(사용자 2026-12-01). 흐름은 학교 페이지 → 과목 선택(사용자 2026-12-14):
+// 학교 QR 로 온 탭이 학교 페이지를 아직 안 거쳤으면 그리로 보내고, 학생·손님에게는 선생님 화면 링크 대신 학교 페이지 링크와 열린 과목만 보여 준다.
+// 선생님 화면(index.html)에서 온 경우는 그대로.
+let guestSchoolQuery = '';
 (function(){
   try {
     if (/\/index\.html/.test(document.referrer)) { sessionStorage.removeItem('ivsEntrySchool'); return; }
     const school = sessionStorage.getItem('ivsEntrySchool');
-    if (school) {
-      sessionStorage.removeItem('ivsLandingDone'); sessionStorage.removeItem('ivsWorkOnly');
-      location.replace('design.html?school=' + encodeURIComponent(school));
-      return;
+    const loggedIn = !!sessionStorage.getItem('ivs-student-auth');
+    if (!school && !loggedIn) return;
+    if (!loggedIn) {
+      if (sessionStorage.getItem('ivsLandingDone') !== school) {
+        sessionStorage.removeItem('ivsWorkOnly');
+        location.replace('design.html?school=' + encodeURIComponent(school));
+        return;
+      }
+      guestSchoolQuery = 'school=' + encodeURIComponent(school);
     }
-    if (!sessionStorage.getItem('ivs-student-auth')) return;
-    const back = document.querySelector('.back-link'); if (back) back.remove();
-    document.querySelector('.brand').href = '/';
+    const home = guestSchoolQuery ? 'design.html?' + guestSchoolQuery : 'design.html';
+    const back = document.querySelector('.back-link'), brand = document.querySelector('.brand');
+    back.textContent = '← 학교 페이지';
+    [back, brand].forEach((el) => { el.href = home; el.addEventListener('click', () => sessionStorage.removeItem('ivsLandingDone')); });
     const open = JSON.parse(sessionStorage.getItem('ivsStudentSubjects') || 'null');
     if (Array.isArray(open) && open.length) document.querySelectorAll('.subject-card[href^="design.html?subject="]').forEach((c) => {
       if (!open.includes(c.getAttribute('href').split('subject=')[1])) c.remove();
@@ -147,6 +160,7 @@
       document.getElementById('goDesign').href = base + '&view=design';
       document.getElementById('goAssembly').href = base + '&view=assembly';
       ['goCompare', 'goTheory', 'goFaq'].forEach((id) => { document.getElementById(id).style.display = base.indexOf('subject=robot') >= 0 ? 'flex' : 'none'; });   // 교구비교·로봇이론·FAQ 는 로봇만
+      if (guestSchoolQuery) pick.querySelectorAll('a').forEach((a) => { const h = a.getAttribute('href'); if (h && !h.includes('school=')) a.setAttribute('href', h + (h.includes('?') ? '&' : '?') + guestSchoolQuery); });
       pick.style.display = 'flex';
     });
   });
