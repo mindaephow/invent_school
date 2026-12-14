@@ -6512,6 +6512,8 @@
     }
     frameContactGroup.visible = robotEdgeMaterial.visible;
   }
+  // 따라가는 고무줄(userData.follow = {i: 부품 목록 번호, at: 제자리}) — 부품이 제자리에서 벗어난 만큼 줄을 옮긴다
+  function bandFollow(m){ const f = m.userData.follow, p = f && assemblyListParts[f.i]; if (p) m.position.set(p.body.position.x - f.at[0], p.body.position.y - f.at[1], p.body.position.z - f.at[2]); }
   function animate(){
     requestAnimationFrame(animate);
     if (playing) {
@@ -6553,6 +6555,7 @@
       b.mesh.quaternion.copy(b.body.quaternion);
     });
     if (assemblyGuideGroup) assemblyGuideGroup.children.forEach(c => { if (c.userData.update) c.userData.update(); }); // 조립 안내 화살표가 부품을 따라가게
+    if (window.__asmBandGroup) window.__asmBandGroup.children.forEach(bandFollow);
     updateFloorAlert();
     updateGoalFlag();
     updateCamera();
@@ -7503,7 +7506,9 @@
       const g = new THREE.Group();
       list.forEach(b_ => {
         const cv = new THREE.CatmullRomCurve3((b_.pts || []).map(v => new THREE.Vector3(v[0], v[1], v[2])), !!b_.closed, 'catmullrom', 0.5);
-        g.add(new THREE.Mesh(new THREE.TubeGeometry(cv, 64, b_.r || 0.8, 8, !!b_.closed), new THREE.MeshStandardMaterial({ color: b_.color || 0xfacc15, roughness: 0.6 })));
+        const m = new THREE.Mesh(new THREE.TubeGeometry(cv, 64, b_.r || 0.8, 8, !!b_.closed), new THREE.MeshStandardMaterial({ color: b_.color || 0xfacc15, roughness: 0.6 }));
+        if (b_.follow) { m.userData.follow = b_.follow; bandFollow(m); }
+        g.add(m);
       });
       scene.add(g); window.__asmBandGroup = g;
     },

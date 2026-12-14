@@ -1,0 +1,20 @@
+{
+ "step": 8,
+ "speed": 0.5,
+ "durationMs": 5520,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "note": "frames 생략(감독이 화면에서 실행)",
+ "movers": [
+  {
+   "idx": 24,
+   "type": "25659ab3-c8be-4bb0-8bc3-4f72935c9225",
+   "travel": 30,
+   "startMs": 3687,
+   "endMs": 4603
+  }
+ ],
+ "savedAt": "2026-12-14 18:54:52",
+ "stepHash": "e7756dfd63e7428f"
+}

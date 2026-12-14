@@ -201,7 +201,7 @@
     $('asmHingeName').textContent = '팔 당기기'; rng.max = String(mx); num.max = String(mx); rng.value = '0'; num.value = '0';
     $('asmHingeHint').textContent = '0° = 선 모양, ' + mx + '° = 브라켓에 걸림';
     hingeActive = true;
-    const redraw = () => { if (b.bands) b.bands(bandsAt(step)); };
+    const redraw = () => { if (b.bands) b.bands(followBands(bandsAt(step), list)); };
     const setArm = (v) => {   // 당김 각도(°): 팔을 T축 선 기준으로 시계 방향(−)으로 돌린다
       v = Math.min(Math.max(Number(v) || 0, 0), mx); const d = v - hingeAng.arm; if (!d) return;
       b.hinge(armIdx, armPv, arm.axis || [0, 0, 1], -d * Math.PI / 180); hingeAng.arm = v; rng.value = String(Math.round(v * 10) / 10); num.value = String(Math.round(v * 10) / 10); redraw();
@@ -492,6 +492,10 @@
       if (st.bandsEnd) return [];
     }
     return [];
+  }
+  // 고무줄 선택 필드 follow: "만든번호:부품순서"(moveMade 키) — 그 부품이 제자리(at)에서 벗어난 만큼 design.html 이 줄을 같이 옮긴다. follow 없는 줄은 그대로.
+  function followBands(bands, list) {
+    return bands.map((x) => { if (!x.follow) return x; const i = list.findIndex((d) => d.key === x.follow); return Object.assign({}, x, { follow: i < 0 ? null : { i, at: (list[i].final || list[i].pos).slice() } }); });
   }
   function buildList(target) {
     const b = bridge();
@@ -1643,7 +1647,7 @@
     if (stc && Array.isArray(stc.rings)) stc.rings.forEach((m) => guides.push({ from: m, to: m, dir: [0, 1, 0], idx: -1, ringOnly: true })); // cam.rings: 이 단계에 고정으로 칠할 결합 점(예: 받침 흰 판 구멍)
     if (b.bookArrow && bmArrowPts) b.bookArrow(bmArrowPts);
     b.guides(bmPlan ? [] : guides);   // 책 표시 애니메이션 중에는 화살표·고무줄을 숨겼다가 끝나면 다시 그린다
-    if (b.bands) b.bands(bmPlan ? [] : bandsAt(step));   // 고무줄 같은 규격 없는 줄(노란 곡선) — 만든 번호 이후 계속 보인다
+    if (b.bands) b.bands(bmPlan ? [] : followBands(bandsAt(step), list));   // 고무줄 같은 규격 없는 줄(노란 곡선) — 만든 번호 이후 계속 보인다
     setupHinge(list, b);   // 팔 당기기 슬라이더(완성 화면에서)
     setupFire(list, b);   // 볼링머신 1번·2번 발사 버튼(완성 화면에서)
     // 앞 벽이 뒤쪽 끝에 있는 단계(flip)는 반대편에서 보여준다

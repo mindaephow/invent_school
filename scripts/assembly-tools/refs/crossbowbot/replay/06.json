@@ -1,0 +1,83 @@
+{
+ "step": 6,
+ "durationMs": 4021,
+ "moverCount": 10,
+ "movers": [
+  {
+   "idx": 11,
+   "type": "25659ab3-c8be-4bb0-8bc3-4f72935c9225",
+   "travel": 60,
+   "startMs": 2476,
+   "endMs": 3392
+  },
+  {
+   "idx": 12,
+   "type": "af9d6d08-204a-4817-ba16-9d61df0716f7",
+   "travel": 60,
+   "startMs": 2476,
+   "endMs": 3392
+  },
+  {
+   "idx": 13,
+   "type": "af9d6d08-204a-4817-ba16-9d61df0716f7",
+   "travel": 60,
+   "startMs": 2476,
+   "endMs": 3392
+  },
+  {
+   "idx": 14,
+   "type": "7ebf4def-3969-4bd9-b47e-8b23f20e467b",
+   "travel": 60,
+   "startMs": 2476,
+   "endMs": 3392
+  },
+  {
+   "idx": 15,
+   "type": "2477d9f4-74d7-4f6d-8650-1c9883f6724e",
+   "travel": 60,
+   "startMs": 2476,
+   "endMs": 3392
+  },
+  {
+   "idx": 16,
+   "type": "487a7ba1-886c-4ce2-a883-05605713af24",
+   "travel": 60,
+   "startMs": 2476,
+   "endMs": 3392
+  },
+  {
+   "idx": 17,
+   "type": "8eb0a771-cdf6-481d-b8c5-e8a393d1d823",
+   "travel": 60,
+   "startMs": 2476,
+   "endMs": 3392
+  },
+  {
+   "idx": 18,
+   "type": "8eb0a771-cdf6-481d-b8c5-e8a393d1d823",
+   "travel": 60,
+   "startMs": 2476,
+   "endMs": 3392
+  },
+  {
+   "idx": 19,
+   "type": "8eb0a771-cdf6-481d-b8c5-e8a393d1d823",
+   "travel": 60,
+   "startMs": 2476,
+   "endMs": 3392
+  },
+  {
+   "idx": 20,
+   "type": "8eb0a771-cdf6-481d-b8c5-e8a393d1d823",
+   "travel": 60,
+   "startMs": 2476,
+   "endMs": 3392
+  }
+ ],
+ "speed": 0.5,
+ "startFloating": true,
+ "finalSeated": true,
+ "note": "frames 생략(감독이 화면에서 replay_snippet 로 실행)",
+ "savedAt": "2026-12-14 18:30:06",
+ "stepHash": "e0fc768bc89f1c41"
+}

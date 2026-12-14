@@ -1,22 +1,20 @@
 {
  "step": 3,
- "speed": 0.5,
- "durationMs": 5501,
+ "durationMs": 5534,
  "moverCount": 1,
- "startFloating": true,
- "order": [
-  "10:33c9ad6e@3652"
- ],
- "finalSeated": true,
  "movers": [
   {
    "idx": 10,
-   "type": "59프레임",
+   "type": "33c9ad6e-671c-4cb8-8e46-f0ed42b51cb8",
    "travel": 114,
-   "startMs": 3652,
-   "endMs": 4885
+   "startMs": 3697,
+   "endMs": 4930
   }
  ],
- "savedAt": "2026-12-14 15:28:09",
- "stepHash": "b8805a9a637c52bf"
+ "speed": 0.5,
+ "startFloating": true,
+ "finalSeated": true,
+ "note": "frames 생략(감독이 화면에서 replay_snippet 로 실행)",
+ "savedAt": "2026-12-14 18:30:05",
+ "stepHash": "1699e73d65732619"
 }
