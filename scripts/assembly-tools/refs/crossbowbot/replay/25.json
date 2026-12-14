@@ -1,0 +1,13 @@
+{
+ "step": 25,
+ "speed": 0.5,
+ "durationMs": 5435,
+ "moverCount": 26,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "석궁 부품 26개가 함께 @2520ms, 60mm 아래로, @3446ms 끝; 고무줄은 follow=15:0 으로 같이 내려옴"
+ ],
+ "savedAt": "2026-12-15 02:32:58",
+ "stepHash": "3a8d14822d2b36cf"
+}

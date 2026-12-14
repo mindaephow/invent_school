@@ -332,6 +332,16 @@ def tool_pose(A):
                 p, R = screen_pose(A, q, k); v = [round(float(x), 1) for x in p] + [round(float(x), 1) for x in R_to_euler(R)]
                 key = "%d:%d" % (j, i)
                 if last.get(key) != v: last[key] = v; out.setdefault(str(k), {})[key] = v
+    fin = len(A.steps) + 1   # 완성 화면에만 따로 준 자세(poseAt[len+1], minidump 적재함) — 화면이 그것을 그리므로 도구도 같은 값을 본다
+    for n, st in enumerate(A.steps, 1):
+        for i, q in enumerate(st.parts):
+            pa = ((q.extra or {}).get("poseAt") or {}).get(str(fin))
+            if not pa: continue
+            from asmlib import euler_to_R
+            p = np.array(pa["p"], float); R = np.array(euler_to_R(pa["r"]), float); xf = xform_at(A.meta, fin)
+            if xf and not q.extra.get("noXform"): M = np.array(xf["m"], float); p = M @ p + np.array(xf["t"], float); R = M @ R
+            p = p + np.array([0.0, float(((A.meta.get("lift") or {}).get(str(fin))) or 0), 0.0])
+            out.setdefault(str(fin), {})["%d:%d" % (n, i)] = [round(float(x), 1) for x in p] + [round(float(x), 1) for x in R_to_euler(R)]
     return out
 
 def tool_pre(A):

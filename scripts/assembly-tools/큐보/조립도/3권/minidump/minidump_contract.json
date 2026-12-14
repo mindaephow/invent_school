@@ -147,68 +147,105 @@
 "noPart": false
 },
 "25": {
-"parts": {},
-"noPart": true
+"parts": {
+"25프레임": 1,
+"2단블록": 4
+},
+"noPart": false
 },
 "26": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "27": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 1
+},
+"noPart": false
 },
 "28": {
-"parts": {},
-"noPart": true
+"parts": {
+"15프레임": 1,
+"리벳": 2,
+"17프레임": 1
+},
+"noPart": false
 },
 "29": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "30": {
-"parts": {},
-"noPart": true
+"parts": {
+"35프레임": 2,
+"3단블록": 4
+},
+"noPart": false
 },
 "31": {
-"parts": {},
-"noPart": true
+"parts": {
+"25프레임": 2,
+"15프레임": 2
+},
+"noPart": false
 },
 "32": {
-"parts": {},
-"noPart": true
+"parts": {
+"59프레임": 1
+},
+"noPart": false
 },
 "33": {
-"parts": {},
-"noPart": true
+"parts": {
+"15프레임": 2
+},
+"noPart": false
 },
 "34": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 4,
+"39프레임": 1
+},
+"noPart": false
 },
 "35": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 6,
+"39프레임": 1
+},
+"noPart": false
 },
 "36": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "37": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "38": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 1,
+"부시": 2
+},
+"noPart": false
 },
 "39": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "40": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 1,
+"부시": 2
+},
+"noPart": false
 },
 "41": {
 "parts": {},

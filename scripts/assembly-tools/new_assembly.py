@@ -39,6 +39,10 @@ SKELETON = '''# 큐보 {volume}권 {title}(교재 ?~?쪽) — 조립 프로그�
 # 각 단계: 교재 그림을 왼쪽→오른쪽, 위→아래로 읽고(부품·초록 원·화살표), get_step_context 로 직전 상태(쓴 부품·남은 부품·빈 구멍)를 본 뒤 적는다.
 # 교재 LIST(부품 목록, {count}개 종류):
 {list_comment}
+import os as _o, sys as _s  # asmpath bootstrap: 조립도 폴더에서 도구 폴더를 찾는다
+_d = _o.path.dirname(_o.path.abspath(__file__))
+while not _o.path.exists(_o.path.join(_d, "asmlib.py")) and _o.path.dirname(_d) != _d: _d = _o.path.dirname(_d)
+_s.path.insert(0, _d)
 import json, sys
 import numpy as np
 from asmlib import *

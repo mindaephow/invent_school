@@ -1,7 +1,7 @@
 # 프로젝트 전체(큐보 조립도·로봇이론·부품·설계 화면 …)의 "마지막 작업"을 작업 이름별 블록으로 인수인계.md 에 쓴다(같은 작업 이름은 덮어쓰고, 다른 작업의 블록은 그대로 둔다. 이력은 git).
 #   여러 PC·여러 세션이 서로 다른 작업을 동시에 하므로 한 블록만 두면 남의 기록이 지워진다(2026-12-06).
 #   (끝낼 때) python handoff.py <작업 이름> --아이디 <작업한 계정> --어디까지 "15번 완료, 16번 시작" --다음 "USED 4건 고친 뒤 number_start hammerbattle 16"
-#   (시작할 때) python handoff.py <작업 이름> --아이디 <내 계정> --시작     → "- 이어받음: 날짜 · PC · 아이디" 한 줄을 적는다(마지막 작업 줄은 그대로)
+#   (시작할 때) python handoff.py <작업 이름> --시작     → 계정 없이 된다. --아이디 <내 계정> 을 주고 그 작업 블록이 이미 있으면 "- 이어받음: 날짜 · PC · 아이디" 한 줄을 적는다(마지막 작업 줄은 그대로)
 # <작업 이름> = 조립도 이름(balance) 또는 규칙 정리 같은 작업 이름. PC 이름·날짜·현재 커밋은 자동. 작업을 끝내거나 멈추기 전에 돌린다(큐보 부품결합규칙.md I4). 푸시는 사용자가 "업로드"라고 할 때만 한다.
 import sys, os, socket, subprocess, datetime
 sys.stdout.reconfigure(encoding="utf-8")
@@ -37,12 +37,18 @@ def save(bl):
 
 
 def start():
+    # 아이디 없이 시작해도 된다(사용자 지시 2026-12-14) — 이어받음 줄은 --아이디 가 있고 그 작업 블록이 이미 있을 때만 적는다. 아이디는 업로드·끝 기록 때 남긴다.
     name = sys.argv[1]
+    uid = arg("--아이디")
+    if not uid:
+        print("계정(아이디) 없이 시작 — 이어받음 줄은 적지 않는다(아이디는 업로드·끝 기록 때 --아이디 로 남긴다)")
+        return
     bl = blocks()
     k = next((i for i, (n, _) in enumerate(bl) if n == name), None)
     if k is None:
-        sys.exit("'%s' 블록이 아직 없다 — 끝낼 때 handoff.py 로 먼저 적는다" % name)
-    line = "- 이어받음: %s · PC %s · 아이디 %s" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), socket.gethostname(), arg("--아이디"))
+        print("'%s' 블록이 아직 없다(새 조립도) — 이어받음 줄은 적지 않는다(끝 기록 때 블록이 생긴다)" % name)
+        return
+    line = "- 이어받음: %s · PC %s · 아이디 %s" % (datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), socket.gethostname(), uid)
     ls = [l for l in bl[k][1] if not l.startswith("- 이어받음:")] + [line]
     bl[k] = (name, ls)
     save(bl)
@@ -50,7 +56,7 @@ def start():
 
 
 def main():
-    if "--시작" in sys.argv and len(sys.argv) > 2 and not sys.argv[1].startswith("--") and arg("--아이디"):
+    if "--시작" in sys.argv and len(sys.argv) > 2 and not sys.argv[1].startswith("--"):
         start()
         # 시작하면 작업 중인 조립도로 켠다 — 안 켜면 끝까지 가 지킴이(finish_guard)·범위 훅이 이 조립도를 몰라 중간에 멈춰 보고하게 된다(꼬마기사 2026-11-14)
         subprocess.run([sys.executable, os.path.join(HERE, "set_active.py"), sys.argv[1]])

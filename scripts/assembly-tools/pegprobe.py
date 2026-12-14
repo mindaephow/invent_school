@@ -64,7 +64,7 @@ def main():
                         hw = q2.world("hole", h)
                         if abs(float(hw["dir"] @ w["dir"])) > 0.9:
                             d = w["pos"] - hw["pos"]; al = float(d @ hw["dir"]); lat = float(np.linalg.norm(d - al * hw["dir"]))
-                            if lat < 1.2 and abs(al) < hw["len"] / 2 + w["len"] / 2 + 0.5: used = q2.name
+                            if lat < 1.2 and abs(al) < (hw["len"] or 0) / 2 + (w["len"] or 0) / 2 + 0.5: used = q2.name
                 print("   %-3s 방향 %-14s 위치 %-24s 사용중: %s" % (c["id"], np.round(w["dir"], 1).tolist(), np.round(w["pos"], 1).tolist(), used))
     elif mode == "후보":
         candidates(A, int(pos[0]), pos[1] if len(pos) > 1 else None)

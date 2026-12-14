@@ -1,5 +1,5 @@
 # 부품정리·창고정리 배지만 화면 데이터(public/design-assemblies.js)에 올린다 — 사전작업이라 번호 작업(격자·카메라·읽기 표) 산출물과 상관없이 올라가야 한다(사용자 지시 2026-11-14: "미리 하는 작업인데 왜 2번하고 함께 올라가").
-#   python prep_badge.py <이름>   build.py 가 --write 를 번호 산출물 때문에 거부하기 직전에 자동으로 부른다. 판정 기준은 build.py 와 같다(A2a·A3a): 모든 번호에 ▣ 사용 부품 + 합계=LIST, 모든 번호에 slot + 바뀌는 번호마다 history.
+#   python prep_badge.py <이름>   build.py 가 --write 를 번호 산출물 때문에 거부하기 직전에 자동으로 부른다. 판정 기준은 build.py 와 같다(A2a·A3a): 모든 번호에 ▣ 사용 부품 + 적힌 이름이 LIST 에 있음(합계 불일치는 메모), 모든 번호에 slot + 바뀌는 번호마다 history.
 import asmpath  # 조립도 파일 자리 연결
 import sys, os, re, json, collections
 sys.stdout.reconfigure(encoding="utf-8")
@@ -17,7 +17,9 @@ def main():
         for p in re.sub(r"\([^)]*\)", "", m.group(1)).split(","):
             mm = re.match(r"\s*(.+?)\s+(\d+)\s*$", p)
             if mm: tot[mm.group(1).strip()] += int(mm.group(2))
-    parts_ok = bool(all_used and all(tot.get(n, 0) == c for n, c in lst.items() if n != "리모컨") and all(n in lst for n in tot))
+    parts_ok = bool(all_used and all(n in lst for n in tot))   # 1차 완료: 합계 불일치는 막지 않고 메모로 알린다(사용자 지시 2026-12-14)
+    sumbad = ["%s %d/%d" % (n, tot.get(n, 0), c) for n, c in lst.items() if n != "리모컨" and tot.get(n, 0) != c]
+    if parts_ok and sumbad: print("부품정리 1차 완료 — 합계 불일치 메모 필요: 부품 사용합/LIST " + ", ".join(sumbad[:12]))
     sl = [s.get("slot") for s in steps]
     bad = [i for i in range(2, len(steps) + 1) if sl[i - 1] is not None and sl[i - 2] is not None and sl[i - 1] != sl[i - 2] and not steps[i - 1].get("history")]
     slots_ok = any(v is not None for v in sl) and all(v is not None for v in sl) and not bad

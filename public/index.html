@@ -96,6 +96,11 @@
   }
   .brand{display:inline-flex; align-items:center; gap:10px; font-weight:800; font-size:19px; letter-spacing:-0.04em; color:inherit; text-decoration:none;}
   .brand .logo{width:32px; height:32px; border-radius:10px; flex:none;}
+  .brand .brand-name{display:flex; flex-direction:column; align-items:center; line-height:1.15; white-space:nowrap;}
+  .brand .brand-name small{font-size:11px; font-weight:700; letter-spacing:0.34em; text-indent:0.34em; color:#B98200; background:none; padding:0;}
+  @media (prefers-color-scheme: dark){ .brand .brand-name small{color:#F2B705;} }
+  .headlogo{flex:none; width:42px; height:37px; display:block; transform:scaleX(-1);}
+  @media (max-width:520px){ .brand .headlogo{width:34px; height:30px;} .brand .brand-name small{font-size:10px;} }
   .google-btn{display:flex; align-items:center; justify-content:center; gap:10px; width:100%; font-weight:600;}
   .google-btn svg{width:18px; height:18px; flex:none;}
   .or{display:flex; align-items:center; gap:10px; color:var(--ink-soft); font-size:12px; margin:2px 0;}
@@ -205,7 +210,7 @@
 
 <div class="app">
   <header class="topbar">
-    <a class="brand" href="/"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2D5BFF"/><path d="M6 10 L20 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 23 L26 19" stroke="#fff" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="6.5" r="3" fill="#FF6A3D"/></svg>발명융합과학교실</a>
+    <a class="brand" href="/"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#2D5BFF"/><path d="M6 10 L20 15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 23 L26 19" stroke="#fff" stroke-opacity="0.7" stroke-width="2.6" stroke-linecap="round"/><circle cx="9" cy="6.5" r="3" fill="#FF6A3D"/></svg><span class="brand-name"><small>think</small>발명융합과학교실</span><svg class="headlogo" viewBox="140 0 390 345" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M262 332 L262 296 C214 270 190 224 190 172 C190 94 254 42 336 42 C420 42 474 98 474 168 C474 180 480 192 494 214 C500 224 496 230 482 232 L474 233 C474 244 478 250 470 256 C478 262 472 270 466 273 C470 296 454 308 428 305 L404 302 L404 332" stroke="currentColor" stroke-width="20" /><path d="M262 184 C236 180 228 152 244 136 C236 112 258 92 282 96 C290 76 322 70 338 86 C358 72 390 82 392 104 C418 106 430 132 416 150 C428 174 408 196 384 190 C374 208 346 210 332 196 C316 212 284 208 280 190 C274 192 268 190 262 184 Z" fill="#FFF3B0" stroke="#F2B705" stroke-width="13" /><g stroke="#F2B705" stroke-width="12"><path d="M332 90 C320 108 344 120 330 138 C318 154 340 168 332 192" /><path d="M264 142 C282 130 298 142 292 158" /><path d="M360 110 C372 122 362 138 380 144" /></g><path d="M332 24 L332 8 M222 62 L208 48 M442 62 L456 48 M172 146 L152 146 M494 140 L514 140" stroke="#F2B705" stroke-width="18" /></svg></a>
     <a href="/" style="text-decoration:none; color:inherit; font-size:14px; margin-left:8px;">🏠 홈</a>
     <div class="teacher-chip" id="teacherChip">
       <span>불러오는 중...</span>
@@ -282,6 +287,16 @@
         </div>
         <div id="noticeList" style="margin-top:14px;"></div>
       </div>
+    </div>
+    <div class="card">
+      <h3 style="font-size:15px;">학생 개인 전달</h3>
+      <p class="note">고른 학생이 로그인했을 때 그 학생 화면에만 보여요.</p>
+      <select id="msgStudent"><option value="">전체 학생</option></select>
+      <div id="msgBody" hidden style="margin-top:10px;">
+        <textarea id="msgText" rows="3" maxlength="500" placeholder="전달할 내용" style="width:100%;"></textarea>
+        <div style="display:flex; gap:8px; align-items:center; margin-top:8px;"><button type="button" class="primary" id="msgSend">보내기</button><span id="msgState" class="note"></span></div>
+      </div>
+      <div id="msgList" style="margin-top:14px;"></div>
     </div>
   </section>
 
@@ -4573,7 +4588,54 @@
     noticeSel.innerHTML = '<option value="">학교 선택</option>' + schools.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
     if (schools.includes(keep)) noticeSel.value = keep; else if (schools.length === 1) noticeSel.value = schools[0];
     loadNotice();
+    loadMsgStudents(snap.docs);
   }
+  // ---------- 학생 개인 전달: 학생 행 data.messages 에 저장 — 학생은 자기 행만 읽는다(students_self_read) ----------
+  const msgSel = document.getElementById('msgStudent');
+  let msgStudents = [];   // { id, courseId, name, messages }
+  async function loadMsgStudents(courses){
+    const lists = await Promise.all(courses.map(c => db.collection('students').where('courseId', '==', c.id).get()));
+    msgStudents = lists.flatMap((sn, i) => sn.docs.map(d => {
+      const c = courses[i].data();
+      return { id: d.id, courseId: courses[i].id, name: d.data().name || '', cls: [c.school, c.section || c.name].filter(Boolean).join(' · '), messages: d.data().messages || [] };
+    }));
+    const keep = msgSel.value;
+    msgSel.innerHTML = '<option value="">전체 학생</option>' + msgStudents.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.cls)})</option>`).join('');
+    msgSel.value = keep; if (msgSel.selectedIndex < 0) msgSel.value = '';
+    renderMsgs();
+  }
+  // 보낸 글 목록(누가 확인했는지): 학생을 고르면 그 학생 것만
+  function renderMsgs(){
+    document.getElementById('msgBody').hidden = !msgSel.value;
+    const rows = msgStudents.filter(s => !msgSel.value || s.id === msgSel.value).flatMap(s => s.messages.map(m => ({ s, m }))).sort((a, b) => b.m.createdAt - a.m.createdAt);
+    const day = (t) => new Date(t).toLocaleDateString('ko-KR');
+    document.getElementById('msgList').innerHTML = rows.length ? rows.map(({ s, m }) => `<div class="design-row"><div class="item-main"><span class="item-title">${escapeHtml(m.text)}</span><span class="item-sub"><b>${escapeHtml(s.name)}</b> · 보냄 ${day(m.createdAt)} · ${m.readAt ? `<b style="color:#15803d;">✅ 확인함 ${day(m.readAt)}</b>` : '<b style="color:#c2410c;">⏳ 아직 확인 안 함</b>'}</span></div><button type="button" class="ghost" data-msg-del="${escapeHtml(m.id)}" data-msg-student="${escapeHtml(s.id)}">삭제</button></div>`).join('') : '<p class="note">보낸 글이 없어요.</p>';
+  }
+  // 저장 직전에 다시 읽어 고친다(그 사이 학생의 확인 표시·다른 기기에서 보낸 글을 덮지 않게).
+  // db-shim 에는 문서 한 건 읽기가 없어 그 수업 학생 목록에서 고른다.
+  async function changeMsgs(studentId, change){
+    const s = msgStudents.find(x => x.id === studentId);
+    const snap = await db.collection('students').where('courseId', '==', s.courseId).get();
+    const d = snap.docs.find(x => x.id === studentId);
+    const next = change((d && d.data().messages) || []);
+    await db.collection('students').doc(studentId).update({ messages: next });
+    s.messages = next; renderMsgs();
+  }
+  msgSel.addEventListener('change', () => { document.getElementById('msgState').textContent = ''; renderMsgs(); });
+  document.getElementById('msgSend').addEventListener('click', async (e) => {
+    const box = document.getElementById('msgText'), state_ = document.getElementById('msgState'), text = box.value.trim();
+    if (!text) { state_.textContent = '내용을 적어 주세요.'; return; }
+    e.target.disabled = true;
+    try {
+      await changeMsgs(msgSel.value, list => [{ id: 'm' + Date.now(), text, createdAt: Date.now() }, ...list].slice(0, 20));   // shortcut: 학생당 최근 20개만
+      box.value = ''; state_.textContent = '보냈어요.';
+    } catch (err) { state_.textContent = '보내지 못했어요: ' + err.message; }
+    e.target.disabled = false;
+  });
+  document.getElementById('msgList').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-msg-del]'); if (!b) return;
+    try { await changeMsgs(b.dataset.msgStudent, list => list.filter(m => m.id !== b.dataset.msgDel)); } catch (err) { alert(err.message); }
+  });
   async function loadNotice(){
     const school = noticeSel.value;
     document.getElementById('noticeBody').hidden = !school;

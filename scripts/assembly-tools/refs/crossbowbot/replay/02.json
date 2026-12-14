@@ -1,0 +1,46 @@
+{
+ "step": 2,
+ "speed": 0.5,
+ "durationMs": 8294,
+ "moverCount": 4,
+ "startFloating": true,
+ "order": [
+  "6:8eb0a771@2465",
+  "7:8eb0a771@3698",
+  "8:8eb0a771@5243",
+  "9:8eb0a771@6464"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 6,
+   "type": "3단블록",
+   "travel": 40,
+   "startMs": 2465,
+   "endMs": 3382
+  },
+  {
+   "idx": 7,
+   "type": "3단블록",
+   "travel": 40,
+   "startMs": 3698,
+   "endMs": 4619
+  },
+  {
+   "idx": 8,
+   "type": "3단블록",
+   "travel": 40,
+   "startMs": 5243,
+   "endMs": 6162
+  },
+  {
+   "idx": 9,
+   "type": "3단블록",
+   "travel": 40,
+   "startMs": 6464,
+   "endMs": 7681
+  }
+ ],
+ "savedAt": "2026-12-14 15:10:21",
+ "stepHash": "bbcc2c4ee345c9b4"
+}

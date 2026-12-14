@@ -1,0 +1,534 @@
+{
+ "step": 36,
+ "speed": 0.5,
+ "durationMs": 4182,
+ "moverCount": 25,
+ "startFloating": true,
+ "order": [
+  "99@2329",
+  "100@2329",
+  "101@2329"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 99,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 100,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 101,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 102,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 103,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 104,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 105,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 106,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 107,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 108,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 109,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 110,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 111,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 112,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 113,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 114,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 115,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 116,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 117,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 118,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 119,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 120,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 121,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 122,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  },
+  {
+   "idx": 123,
+   "type": "robot:box",
+   "start": [
+    0,
+    194.2,
+    0
+   ],
+   "final": [
+    0,
+    148.2,
+    -38
+   ],
+   "travel": 60,
+   "startMs": 2329,
+   "endMs": 3252
+  }
+ ],
+ "frames": [
+  {
+   "t": 0,
+   "left": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ]
+  },
+  {
+   "t": 3252,
+   "left": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "t": 4182,
+   "left": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "savedAt": "2026-12-14 06:06:07",
+ "stepHash": "aeec849b03ecf9b1"
+}
