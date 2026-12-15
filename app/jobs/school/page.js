@@ -11,7 +11,7 @@ import { studentsOf, mapOf } from './students'
 import { zoneOf } from './zone'
 import { createClient } from '@supabase/supabase-js'
 import { readArchive } from '../archive'
-import { savedFiles, readInfo, readPrograms, docKey } from '../docs'
+import { savedFiles, readInfo, readPrograms, docKey, pastFiles } from '../docs'
 import { schoolKey, isRecruit, isUsefulNotice } from '../schoolKey'
 import SCHOOLS from '../schools.json'
 import { css, SiteHeader, SiteFooter } from '../../site'
@@ -159,6 +159,8 @@ export default async function SchoolPage({ searchParams }) {
   const mapDoc = pin && `<meta charset="utf-8"><body style="margin:0"><div id="daumRoughmapContainer${pin.timestamp}" class="root_daum_roughmap root_daum_roughmap_landing" style="width:100%"></div><script charset="UTF-8" src="https://ssl.daumcdn.net/dmaps/map_js_init/roughmapLoader.js"></script><script>new daum.roughmap.Lander({timestamp:"${pin.timestamp}",key:"${pin.key}",mapHeight:"360"}).render()</script>`
   const zone = sido === '경기' ? await zoneOf(name, classes?.address) : null
   const students = sido === '경기' ? await studentsOf(home) : null
+  const address = classes?.address || SCHOOLS.find((s) => schoolKey(s.name) === schoolKey(name))?.region
+  const past = sido === '경기' ? await pastFiles(schoolKey(name), address).catch(() => []) : []
   const read = jobs.flatMap((j) => j.links.map((l) => info[docKey(l.url)]).filter(Boolean))
 
   const tile = (label, value, more) => (
@@ -213,6 +215,21 @@ export default async function SchoolPage({ searchParams }) {
         </section>
 
         {planYears.length > 0 && <Plans years={planYears} />}
+
+        {past.length > 0 && (
+          <section className="box" style={{ padding: 20, marginTop: 16 }}>
+            <h2>지난 자료</h2>
+            <p className="note">선생님이 모아 둔 지난 안내장·공고입니다. 전화번호는 지웠습니다.</p>
+            {[...new Set(past.map((f) => f.year))].sort((a, b) => b.localeCompare(a)).map((year) => (
+              <details key={year} style={{ marginBottom: 8 }}>
+                <summary><b>{year}년</b> <small>{past.filter((f) => f.year === year).length}건</small></summary>
+                <div className="links" style={{ marginTop: 8 }}>
+                  {past.filter((f) => f.year === year).map((f) => <a key={f.href} href={f.href}>⬇ {f.name}</a>)}
+                </div>
+              </details>
+            ))}
+          </section>
+        )}
 
 
         <h2 style={{ margin: '24px 4px 10px' }}>지난 공고 {jobs.length}건</h2>

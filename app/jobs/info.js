@@ -1,7 +1,7 @@
 // 첨부 서류 글자에서 강사에게 중요한 조건을 찾는다. 자동으로 읽은 것이라 화면에는 '서류에서 읽음'으로 표시한다.
 import { SUBJECTS } from './subjects'
 
-export const VERSION = 11 // 뽑는 항목이 바뀌면 올린다. 옛 것은 다시 읽는다.
+export const VERSION = 13 // 뽑는 항목이 바뀌면 올린다. 옛 것은 다시 읽는다.
 
 const MONEY = /(?<![\d,])\d{2,3},\d{3}(?![\d,])/g
 const DAY = /(^|[\s|(,·])[월화수목금토](요일)?($|[\s|),~/·:])/
@@ -18,7 +18,7 @@ export function timetableOf(lines) {
   let start = lines.findIndex((l) => /시간표\s?및\s?수강료/.test(l))
   // 다른 양식: 머리줄이 "번호 · 부서명 · … · 요일 · … · 수강료".
   if (start < 0) start = lines.findIndex((l, i) => /^번호/.test(l) && /수강료/.test(lines.slice(i, i + 12).join(' ')))
-  if (start < 0) return []
+  if (start < 0) return plainTimetableOf(lines)
   const cells = lines.slice(start + 1).flatMap((l) => l.split('|')).map((c) => c.trim()).filter(Boolean)
   const isDay = (c) => /^[월화수목금토]([,·/][월화수목금토])*$/.test(c)
   const starts = []
@@ -50,7 +50,41 @@ export function timetableOf(lines) {
     }]
   })
   // 합쳐진 줄(로봇과학/코딩)은 비어 있는 장소·수강료·정원을 윗줄에서 잇는다.
-  return rows.map(({ merged, ...row }, i) => (merged && i ? { ...row, place: row.place || rows[i - 1].place, fee: row.fee || rows[i - 1].fee, max: row.max || rows[i - 1].max } : row))
+  const table = rows.map(({ merged, ...row }, i) => (merged && i ? { ...row, place: row.place || rows[i - 1].place, fee: row.fee || rows[i - 1].fee, max: row.max || rows[i - 1].max } : row))
+  return table.length ? table : plainTimetableOf(lines)
+}
+
+// 순번이 없는 표. 과목 이름 뒤 몇 칸 안에 요일·시간과 수강료가 함께 있을 때만 적힌 대로 옮긴다.
+const FEE = /^(\d{2},\d{3})원?(\s?[x×*]\s?\d텀)?$/
+const ONE_LINE = /^(.*?)\s?\d{1,2}\s([월화수목금토])\sA반.*?\((\d{1,2}:\d{2}-\d{1,2}:\d{2})\)\s(\d{2},\d{3})원/
+export function plainTimetableOf(lines) {
+  const cells = lines.flatMap((l) => l.split('|')).map((c) => c.trim()).filter(Boolean)
+  const isName = (c) => c.length >= 2 && c.length <= 15 && !/[0-9,:원▪■※○ㅇ]|수강|학년|프로그램|방과|교실|강사|요일|신청|운영|안내|실$/.test(c.replace(/3D/i, '')) && SUBJECTS.some(([name, re]) => name !== '돌봄·맞춤형' && re.test(c))
+  const found = new Map()
+  cells.forEach((c, i) => {
+    const one = c.match(ONE_LINE)
+    if (one) {
+      // 이름이 두 줄로 갈라진 칸은 윗줄을 붙인다.
+      const head = /^[가-힣&+ ]{2,10}[&+]?$/.test(cells[i - 1] || '') && !/학년|시간|강사|장소/.test(cells[i - 1]) ? cells[i - 1] : ''
+      const subject = `${head} ${one[1]}`.trim()
+      if (subject && !found.has(subject)) found.set(subject, { subject, day: one[2], time: [one[3], cells.slice(i + 1, i + 3).join(' ').match(/B반.*?\((\d{1,2}:\d{2}-\d{1,2}:\d{2})\)/)?.[1]].filter(Boolean).join(' / '), fee: `${one[4]}원` })
+      return
+    }
+    if (!isName(c)) return
+    // '&'로 시작하면 윗칸에서 갈라진 이름이다.
+    const subject = c.startsWith('&') ? `${cells[i - 1]}${c}` : c
+    if (found.has(subject)) return
+    const after = cells.slice(i + 1, i + 9)
+    const end = after.findIndex(isName)
+    const block = end < 0 ? after : after.slice(0, end)
+    const fee = block.find((x) => FEE.test(x) && num(x.match(FEE)[1]) >= 15000 && num(x.match(FEE)[1]) <= 90000)
+    const when = block.join(' ').match(/(?:([월화수목금토])\s+)?(\d{1,2}:\d{2}\s?[-~∼]\s?\d{1,2}:\d{2})/)
+    // A반·B반 시간은 모두 적는다.
+    const times = [...new Set(block.join(' ').match(/\d{1,2}:\d{2}\s?[-~∼]\s?\d{1,2}:\d{2}/g))].join(' / ')
+    if (fee && when) found.set(subject, { subject, day: when[1] || block.find((x) => /^[월화수목금토]$/.test(x)) || null, time: times, fee: /원/.test(fee) ? fee : `${fee}원` })
+  })
+  // 몇 줄만 걸리면 표가 아니라 본문일 수 있다.
+  return found.size < 5 ? [] : [...found.values()].map((r) => ({ ...r, place: null, material: null, max: null }))
 }
 
 // 공개수업 계획안: "프로그램명 … 일시 …(월요일)". 안내문이 막힌 학교도 어떤 과목이 무슨 요일인지 알 수 있다. 강사 이름은 옮기지 않는다.

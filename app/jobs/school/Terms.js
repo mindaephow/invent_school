@@ -67,7 +67,7 @@ export default function Terms({ years }) {
   const lastNotices = years.find((y) => y.year === lastYear)?.notices || []
   const lastRun = ['2학기', '1학기'].map((name) => lastNotices.find((n) => periodOf(n.title) === name && n.lessons.length)).find(Boolean)
   const last = new Map((lastRun?.lessons || []).map((l) => [key(l), l]))
-  const how = (l) => (l ? [`${l.day}요일`, price(l.fee), l.max && `${l.max}명`].filter(Boolean).join(' · ') + (l.time ? `\n${lines(l.time)}` : '') + (l.material ? `\n교재·재료비: ${l.material}` : '') : '-')
+  const how = (l) => (l ? [l.day && `${l.day}요일`, price(l.fee), l.max && `${l.max}명`].filter(Boolean).join(' · ') + (l.time ? `\n${lines(l.time)}` : '') + (l.material ? `\n교재·재료비: ${l.material}` : '') : '-')
   const lastMax = [...new Set((lastRun?.lessons || []).map((l) => Number(l.max)).filter(Boolean))].sort((a, b) => a - b)
   const extra = now.extra.map(([label, value]) => (!value && label === '반 정원' && lastMax.length ? [label, `${lastYear}년 기준 ${lastMax.join('·')}명`] : [label, value]))
   return (

@@ -151,3 +151,15 @@ export async function savePrograms(items) {
   if (error) throw error
   return all.size
 }
+
+// 선생님이 모아 둔 지난 학교 서류(전화번호를 지운 사본). past/index.json 에 학교·연도가 있다.
+export async function pastFiles(school, address) {
+  const { data } = await store().from(BUCKET).download('past/index.json')
+  if (!data) return []
+  // 같은 이름의 학교가 여러 시에 있으면 city 로 가른다.
+  const mine = JSON.parse(await data.text()).filter((f) => f.school === school && (!f.city || address?.includes(f.city)))
+  return Promise.all(mine.map(async (f) => {
+    const signed = await store().from(BUCKET).createSignedUrl(f.path, 3600, { download: f.name })
+    return { year: f.year, name: f.name, href: signed.data?.signedUrl }
+  }))
+}
