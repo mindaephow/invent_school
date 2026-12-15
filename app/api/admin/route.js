@@ -130,6 +130,7 @@ async function listTeachers(sb) {
   return (rows.data || []).map((r) => ({
     id: r.id,
     name: r.data?.name || '',
+    nickname: r.data?.nickname || '',
     phone: r.data?.phone || '',
     email: users[r.id]?.email || '',
     isAdmin: !!users[r.id]?.isAdmin,
@@ -471,6 +472,7 @@ export async function POST(request) {
       const name = String(body.name || '').trim()
       const email = String(body.email || '').trim().toLowerCase()
       const phone = String(body.phone || '').trim()
+      const nickname = String(body.nickname || '').trim().slice(0, 20)
       const password = String(body.password || '')
       if (!name) return json({ error: '성함을 입력해주세요.' }, 400)
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: '이메일 형식이 맞지 않아요.' }, 400)
@@ -486,7 +488,7 @@ export async function POST(request) {
         if (/already|registered|exists/i.test(error.message)) return json({ error: '이미 등록된 이메일이에요.' }, 409)
         throw new Error(error.message)
       }
-      const { error: insErr } = await sb.from('ivs_teachers').insert({ id: data.user.id, data: { name, phone, createdAt: Date.now() }, approved: true })
+      const { error: insErr } = await sb.from('ivs_teachers').insert({ id: data.user.id, data: { name, phone, nickname, createdAt: Date.now() }, approved: true })
       if (insErr) {
         await sb.auth.admin.deleteUser(data.user.id)
         throw new Error(insErr.message)

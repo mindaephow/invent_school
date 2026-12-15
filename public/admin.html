@@ -127,6 +127,7 @@
       <form id="createForm" class="form" hidden>
         <div class="grid2">
           <div><label for="cName">성함</label><input id="cName" required autocomplete="off"></div>
+          <div><label for="cNickname">닉네임</label><input id="cNickname" maxlength="20" autocomplete="off"></div>
           <div><label for="cPhone">전화번호</label><input id="cPhone" autocomplete="off"></div>
         </div>
         <div><label for="cEmail">이메일 (구글 로그인에 쓰는 이메일)</label><input id="cEmail" type="email" required autocomplete="off"></div>
@@ -192,7 +193,7 @@
   });
 
   function rowHtml(t){
-    const sub = [t.email, t.phone, fmtDate(t.createdAt) && '신청 ' + fmtDate(t.createdAt), '수업 ' + t.courseCount + '개 · 학생 ' + t.studentCount + '명'].filter(Boolean).map(esc).join(' · ');
+    const sub = [t.nickname && '닉네임 ' + t.nickname, t.email, t.phone, fmtDate(t.createdAt) && '신청 ' + fmtDate(t.createdAt), '수업 ' + t.courseCount + '개 · 학생 ' + t.studentCount + '명'].filter(Boolean).map(esc).join(' · ');
     let acts;
     if (t.isAdmin) acts = '<span class="count">관리자</span>';
     else {
@@ -339,7 +340,7 @@
     const btn = $('createBtn'), m = $('createMsg');
     btn.disabled = true; m.hidden = true;
     try {
-      const data = await api({ action: 'create_teacher', name: $('cName').value, email: $('cEmail').value, phone: $('cPhone').value, password: $('cPassword').value }, await token());
+      const data = await api({ action: 'create_teacher', name: $('cName').value, nickname: $('cNickname').value, email: $('cEmail').value, phone: $('cPhone').value, password: $('cPassword').value }, await token());
       $('createForm').reset();
       $('createForm').hidden = true;
       $('toggleCreate').textContent = '+ 선생님 등록';

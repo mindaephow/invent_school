@@ -345,7 +345,7 @@ function HeadLogo() {
   )
 }
 
-export function SiteHeader() {
+export function SiteHeader({ homeOnly }) {
   return (
     <header className="topbar">
       <div className="wrap nav">
@@ -355,11 +355,14 @@ export function SiteHeader() {
           <HeadLogo />
         </a>
         <nav className="nav-links" aria-label="페이지 안내">
+          {homeOnly ? <a href="/">홈</a> : (<>
           <a href="/#how">수업 방식</a>
           <a href="/#subjects">수업 과목</a>
           <a href="/#ops">수업 운영</a>
           <a href="/teachers">인증선생님</a>
+          <a href="/jobs">강사 공고</a>
           <a href="/#faq">자주 묻는 질문</a>
+          </>)}
         </nav>
         <div className="nav-actions">
           <LoginLinks variant="nav" />

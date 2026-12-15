@@ -1,4 +1,5 @@
 {
   "framework": "nextjs",
-  "regions": ["icn1"]
+  "regions": ["icn1"],
+  "crons": [{ "path": "/jobs/collect", "schedule": "0 21 * * *" }, { "path": "/jobs/collect?programs=1", "schedule": "0 20 * * 1" }]
 }
