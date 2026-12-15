@@ -219,7 +219,6 @@ export default async function SchoolPage({ searchParams }) {
         {past.length > 0 && (
           <section className="box" style={{ padding: 20, marginTop: 16 }}>
             <h2>지난 자료</h2>
-            <p className="note">선생님이 모아 둔 지난 안내장·공고입니다. 전화번호는 지웠습니다.</p>
             {[...new Set(past.map((f) => f.year))].sort((a, b) => b.localeCompare(a)).map((year) => (
               <details key={year} style={{ marginBottom: 8 }}>
                 <summary><b>{year}년</b> <small>{past.filter((f) => f.year === year).length}건</small></summary>
