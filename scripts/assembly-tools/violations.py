@@ -851,11 +851,14 @@ def collect(name):
         for m_ in re.finditer(r"겹침\s+(\d+)\.(\d+)\s+([^\n]+?)\s+<>\s+(\d+)\.(\d+)\s+([^\r\n]+)", _o):
             ka, ia, na, kb, ib, nb = int(m_.group(1)), int(m_.group(2)), m_.group(3), int(m_.group(4)), int(m_.group(5)), m_.group(6)
             gear = ("기어" in na) or ("기어" in nb)
+            gear2 = ("기어" in na) and ("기어" in nb)   # 기어끼리 = 톱니 칩(사용자 지시 2026-12-15)
             _kk = max(_at(ka, ia), _at(kb, ib))
             # 그 번호 화면에서 창고에 보관 중(hideAt)인 부품은 안 보이는 부품이라 겹침으로 세지 않는다(배틀로봇 5번: 보관 중인 315프레임이 다른 창고의 135도 프레임과 겹친다고 나왔다, 2026-11-13)
             if _hidden_at(A.steps[ka - 1].parts[ia], _kk) or _hidden_at(A.steps[kb - 1].parts[ib], _kk): continue
             _d = re.search(r"겹침상세\s+%d\.%d\s+%d\.%d\s+깊이=(\S+)\s+위치=(\S+)\s+A중심=(\S+)\s+B중심=(\S+)" % (ka, ia, kb, ib), _o)   # check_local.js 가 같이 내는 상세(2026-11-17: 어느 부품·어디서·얼마나 겹쳤는지 없던 설명을 채운다)
             _det = (" — %d번에서 만든 %d번째 %s(중심 %s) ↔ %d번에서 만든 %d번째 %s(중심 %s), 가장 깊은 곳 (%s)에서 %smm 들어감 — 그만큼 떼면 닿기만 한다" % (ka, ia + 1, na, _d.group(3), kb, ib + 1, nb, _d.group(4), _d.group(2), _d.group(1))) if _d else (" — %d번에서 만든 %d번째 %s ↔ %d번에서 만든 %d번째 %s" % (ka, ia + 1, na, kb, ib + 1, nb))
+            if gear2:
+                add(_kk, "gear", ["%d:%d" % (ka, ia), "%d:%d" % (kb, ib)], "%s ↔ %s 톱니가 엇갈리지 않고 겹침(이끝이 마주 서거나 중심이 너무 가까움)%s — 작은기어(와 꿴 T축)를 자기 축으로 반 피치 돌려 엇갈리게(mv.mesh_gear)" % (na, nb, _det)); continue
             add(_kk, "overlap", ["%d:%d" % (ka, ia), "%d:%d" % (kb, ib)], "%s ↔ %s 몸통이 겹침(뚫고 들어감)%s%s" % (na, nb, _det, " — 기어는 상자 근사라 모서리 오탐일 수 있음, 중심 거리로 확인" if gear else ""))
         # 띄우는 길(check_local.js): 끼우러 오는 길에 이미 놓인 부품을 뚫고 지나감 — 같은 겹침 칩에 ✕ 로(EQ 규칙 E6, 기린 18번 판↔T 줄기, 사용자 2026-12-05)
         for m_ in re.finditer(r"^\s+(\d+)단계 (.+?)\((\d+)\.(\d+)\): 띄우는 방향 (\S+)\(거리 ([\d.]+)\) 쪽에 이미 놓인 (.+?)\((\d+)\.(\d+)\)가", _o, re.M):

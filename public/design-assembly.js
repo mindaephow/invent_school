@@ -507,7 +507,7 @@
     const stored = {};
     const deferredShift = []; // 화살표 시작점을 먼저 결합하는 부품(리벳)의 떠 있는 자리로 옮기는 일 — 목록이 다 만들어진 뒤에 한다 // 이 단계에서 화면에서 치워 창고에 넣어 둔 부품(이름 → 개수)
     const n = total();
-    const upTo = Math.min(target, n);
+    const upTo = (target > n && def.finalState) ? def.finalState : Math.min(target, n); // finalState(선택): 완성 화면이 이 번호까지의 상태로 그려진다(마지막 번호가 새 창고로 끝나는 조립도)
     const flipOn = flipActive(target);
     const viewS = (viewSlot !== null && viewSlot !== slotOfStep(upTo)) ? viewSlot : null; // 다른 창고 화면을 보는 중이면 그 창고에 있는 묶음만 그린다
     let viewEff = 0; // 보는 창고의 묶음이 마지막으로 만들어진 단계(예: 창고 0 = 14번) — 그 단계의 마지막 시점으로 보여 준다

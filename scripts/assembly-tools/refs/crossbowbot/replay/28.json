@@ -1,0 +1,14 @@
+{
+ "step": 28,
+ "speed": 0.5,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "durationMs": 1880,
+ "order": [
+  "1 plate@1247"
+ ],
+ "note": "supervisor inline replay, frames omitted",
+ "savedAt": "2026-12-15 05:52:39",
+ "stepHash": "8c28f834f36c338b"
+}

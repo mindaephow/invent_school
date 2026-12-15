@@ -1,0 +1,17 @@
+{
+ "step": 27,
+ "speed": 0.5,
+ "moverCount": 18,
+ "startFloating": true,
+ "finalSeated": true,
+ "durationMs": 3882,
+ "order": [
+  "95 axle@1144",
+  "80-94 wheel(15)@2014",
+  "97 bush@2637",
+  "96 bush@3425"
+ ],
+ "note": "supervisor inline replay, frames omitted",
+ "savedAt": "2026-12-15 05:29:38",
+ "stepHash": "adc604d89b7a9171"
+}

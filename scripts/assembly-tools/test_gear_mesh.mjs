@@ -10,8 +10,13 @@ const big = C.coreBoxes('큰기어', [46, 9, 46]), small = C.coreBoxes('작은�
 let fails = 0
 const eq = (label, got, want) => { const ok = got === want; if (!ok) fails++; console.log((ok ? '✓ ' : '✗ ') + label, got, ok ? '' : '(기대 ' + want + ')') }
 const hit = (dist, d1 = 42.37, d2 = 138.8) => C.boxesOverlap(big, { x: dist, y: 0, z: 82 }, q(d1), small, { x: 0, y: 0, z: 81.5 }, q(d2), 0.05)
-eq('정상 물림(중심 30)', hit(30), false)
-eq('정상 물림, 다른 회전각', hit(30, 0, 45), false)
+// 큐보 이빨 위상(2026-12-15): 큰기어 36이·작은기어 12이 이끝은 로컬 +x. 중심선이 x 축이면 큰기어 0° 일 때 작은기어는 반 피치(±15°, 45° …) 돌아 있어야 엇갈려 물린다
+eq('정상 물림(중심 30, 이가 엇갈림 0°/45°)', hit(30, 0, 45), false)
+eq('정상 물림(중심 30, 이가 엇갈림 0°/15°)', hit(30, 0, 15), false)
+eq('정상 물림(중심 30, 이가 엇갈림 0°/−15°)', hit(30, 0, -15), false)
+eq('이끝이 마주 찌름(0°/0°) = 겹침', hit(30, 0, 0), true)
+eq('이끝이 마주 찌름(0°/30°) = 겹침', hit(30, 0, 30), true)
+eq('이끝이 마주 찌름(강아지 30번 옛 각도) = 겹침', hit(30), true)
 eq('멀리 떨어짐(35)', hit(35), false)
 eq('가짜로 5mm 가깝게(25) = 파고듦', hit(25), true)
 eq('3mm 가깝게(27) = 파고듦', hit(27), true)

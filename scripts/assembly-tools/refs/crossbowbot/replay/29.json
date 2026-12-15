@@ -1,0 +1,15 @@
+{
+ "step": 29,
+ "speed": 0.5,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "durationMs": 2637,
+ "order": [
+  "2 block@1224",
+  "3 block@1852"
+ ],
+ "note": "supervisor inline replay, frames omitted",
+ "savedAt": "2026-12-15 05:52:39",
+ "stepHash": "09fdd8e8fdb25884"
+}

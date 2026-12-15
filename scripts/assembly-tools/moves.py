@@ -245,3 +245,28 @@ def center_between(part, host_a, host_b, axis=2):
     """긴 부품(축)을 두 받는 부품(판 둘) 가운데에 맞춘다 — attach 가 축 한쪽 끝만 구멍에 대 한쪽으로 나오게 놓으므로, 축 가운데의 axis 좌표(0=x 1=y 2=z)를 두 부품 가운데로 옮긴다(계산, 손값 아님)."""
     p = np.array(part.p, float); p[axis] = 0.5 * (float(host_a.p[axis]) + float(host_b.p[axis])); part.p = p
     return part
+
+
+# ── 기어 톱니 맞춤(2026-12-15, 사용자 지시) ── 맞물리는 큰기어(36이)·작은기어(12이)는 이끝이 마주 서면 안 된다(화면 '기어 톱니' 칩이 잡는다).
+#   두 기어 모두 이끝 기준 = 부품 로컬 +x, 회전축 = 로컬 +y(design-collision.js CUBO_GEAR 와 같은 윤곽). 작은기어를 자기 축(로컬 y)으로 돌려 한쪽 이끝이 다른 쪽 골에 들어가게 한다.
+#   사용: R_small2, deg = mv.mesh_gear(R_small, p_small, R_big, p_big)   → 작은기어를 R_small2 로 놓고, 그 기어에 꿴 T축·축도 같은 deg 만큼(자기 축으로) 돌린다.
+def mesh_gear(R_small, p_small, R_big, p_big, teeth_small=12, teeth_big=36):
+    """(새 작은기어 자세, 자기 축(로컬 y) 둘레로 돌린 각도 deg). 이미 엇갈려 있으면 deg 0."""
+    R_small, R_big = np.array(R_small, float), np.array(R_big, float)
+    ab, a_s = R_big @ np.array([0.0, 1.0, 0.0]), R_small @ np.array([0.0, 1.0, 0.0])
+    sg = float(np.sign(ab @ a_s)); assert abs(abs(float(ab @ a_s)) - 1) < 1e-3, "mesh_gear: 두 기어의 회전축이 나란하지 않다"
+    d = np.array(p_small, float) - np.array(p_big, float)
+    u = d - (d @ ab) * ab
+    assert np.linalg.norm(u) > 1e-6, "mesh_gear: 두 기어 중심이 같은 축 위다"
+    u = u / np.linalg.norm(u)
+    def ang(R, v):   # v 방향이 기어 이끝(로컬 +x)에서 공통 축(큰기어 축 ab) 둘레로 몇 도 떨어졌나
+        x = R @ np.array([1.0, 0.0, 0.0]); return float(np.degrees(np.arctan2(float(np.cross(x, v) @ ab), float(x @ v))))
+    pb, ps = 360.0 / teeth_big, 360.0 / teeth_small
+    fb = (ang(R_big, u) / pb) % 1.0           # 접점이 큰기어 이끝 가운데에서 몇 마디 뒤에 있나(0 = 이끝 가운데가 접점)
+    th_s = ang(R_small, -u)                    # 접점(큰기어 쪽)이 작은기어 이끝 가운데에서 공통 축 둘레로 몇 도 뒤에 있나
+    # 두 기어는 접점에서 서로 반대로 돈다 → 작은기어 이끝 위치(접선 방향) = −th_s, 큰기어 이끝 위치 = −fb 마디. 둘이 반 마디 어긋나야 한다 ⇒ th_s ≡ ps·(0.5 − fb)
+    delta_ab = (th_s - ps * (0.5 - fb) + ps / 2) % ps - ps / 2   # 가장 적게 돌리는 각(−반 마디 ~ +반 마디), 공통 축 기준
+    delta = sg * delta_ab                                         # 작은기어 자기 축(로컬 y) 기준
+    c, sn = np.cos(np.radians(delta)), np.sin(np.radians(delta))
+    Ry = np.array([[c, 0, sn], [0, 1, 0], [-sn, 0, c]])   # 로컬 y 축 둘레, 로컬 +x → −z 쪽이 +각(design-collision.js gearOutline 과 같은 방향)
+    return R_small @ Ry, round(float(delta), 3)

@@ -147,7 +147,7 @@
     // 눈블록: 모델 아래쪽(y 0~2)의 둥근 판만 몸통 — 위쪽 돌기(프레임 구멍에 꽂는 쪽)는 제외. 판 두께는 등록 모델 실측 2mm(2026-11-05, 예전 2.5 는 프레임에 0.5mm 겹쳐 보였다)
     if (/눈블록/.test(n)) return [{ c: [0, -sy / 2 + 1, 0], h: [sx / 2, 1, sz / 2], rd: sx / 2 }];   // rd: 둥근 부품(원기둥 반지름, 축 = 모델 y) — 상자 모서리는 비어 있다
     // 기어: 이빨 끝까지 통짜 상자로 보면 맞물리는 두 기어(중심 간격 = 피치 반지름 합 < 상자 반폭 합)가 항상 겹쳐 막힌다 → 이빨 깊이(2.5mm)만큼 평면 반폭을 줄여 맞물림 높이까지 들어갈 수 있게 한다(사용자 지시 2026-10-12: 큰기어가 작은기어 높이까지 들어가야 한다).
-    if (/기어/.test(n)) return [{ c: [0, 0, 0], h: [Math.max(sx / 2 - GEAR_TOOTH, 1), sy / 2, Math.max(sz / 2 - GEAR_TOOTH, 1)], rd: sx / 2, gear: true }];   // 상자는 이빨 깊이만큼 줄인 것(기어끼리 맞물림용), rd 는 이빨 끝까지의 실제 반지름 — 기어와 다른 부품은 원기둥으로 다시 본다
+    if (/기어/.test(n)) return [{ c: [0, 0, 0], h: [Math.max(sx / 2 - GEAR_TOOTH, 1), sy / 2, Math.max(sz / 2 - GEAR_TOOTH, 1)], rd: sx / 2, gear: true, ...(CUBO_GEAR[n] && Math.abs(sx - CUBO_GEAR[n].d) < 0.3 ? { teeth: CUBO_GEAR[n].teeth, prof: CUBO_GEAR[n].prof } : {}) }];   // 상자는 이빨 깊이만큼 줄인 것(기어끼리 맞물림용), rd 는 이빨 끝까지의 실제 반지름 — 기어와 다른 부품은 원기둥으로 다시 본다
     if (/부시/.test(n)) return [{ c: [0, 0, 0], h: [sx / 2, sy / 2, sz / 2], rd: sx / 2 }];
     // ── 큐보 나머지 부품(2026-12-10, 사용자 지시 "겹침 칩에 부품 리스트에서 빠진 부품을 모두 추가"): 몸통 = 3D 모델 실측(STL 단면, 가운데 기준) − 돌기(연결점 pegs 가 있는 쪽). 크기가 다른 브랜드 같은 이름 부품은 건드리지 않는다.
     const near = (a, b, c) => Math.abs(sx - a) < 1.5 && Math.abs(sy - b) < 1.5 && Math.abs(sz - c) < 1.5;
@@ -253,7 +253,20 @@
   // 기어↔기어(둘 다 gear 상자, 축 평행): 원판 두 개로 잰다. 해당 없으면 null(기존 상자 검사), 있으면 {hit, depth, axis, at}. depth = 끝 반지름 합 − 평면 중심 거리(그만큼 떼면 닿기만 한다).
   // 이빨 위상: 이빨 수(teeth)를 아는 기어(EQ)는 중심 거리만이 아니라 실제 이빨 윤곽끼리 겹치는지 본다 — 이빨이 마주 찌르면(엇갈리지 않으면) 겹침(사용자 2026-12-05). 윤곽 식은 app/lib/eq-wheel-shapes.js gear() 와 같다.
   const TEETH_TOL = 0.5;
-  function gearOutline(z, w) {
+  // 큐보 기어 이빨 윤곽(2026-12-15, 부품 DB STL 윗면을 재서 만든 값): 큰기어 36이·작은기어 12이(모듈 1.25, 중심 거리 30). prof = 이 한 개를 가운데(−½~+½ 피치) 24칸으로 나눈 바깥 반지름(mm), 이 가운데 = 부품 로컬 +x.
+  const CUBO_GEAR = {
+    '큰기어': { d: 46, teeth: 36, prof: [21.05, 21.13, 21.13, 21.2, 21.35, 21.65, 22.4, 22.63, 22.78, 22.85, 22.93, 22.93, 22.93, 22.93, 22.85, 22.78, 22.63, 22.4, 21.65, 21.35, 21.2, 21.13, 21.13, 21.05] },
+    '작은기어': { d: 17.6, teeth: 12, prof: [6.7, 6.7, 6.77, 6.85, 6.92, 7.07, 7.37, 8.12, 8.5, 8.65, 8.72, 8.72, 8.72, 8.72, 8.65, 8.5, 8.12, 7.37, 7.07, 6.92, 6.85, 6.77, 6.7, 6.7] },
+  };
+  function gearOutline(z, w, prof) {
+    if (prof) {   // 큐보: 실측 윤곽(이 가운데가 로컬 +x, 한 바퀴 z 개)
+      const out = [];
+      for (let i = 0; i < z; i++) prof.forEach((r, k) => {
+        const g = ((i + (k + 0.5) / prof.length - 0.5) * 2 * Math.PI) / z, x = r * Math.cos(g), v = -r * Math.sin(g);
+        out.push([0, 1, 2].map((q) => w.c[q] + x * w.axes[0][q] + v * w.axes[2][q]));
+      });
+      return out;
+    }
     const m = 52 / 40, ro = (m * (z + 2)) / 2, rr = (m * (z - 2.5)) / 2, pts = [];
     for (let i = 0; i < z; i++) for (const [f, r] of [[0, rr], [0.18, rr], [0.34, ro], [0.62, ro], [0.78, rr]]) {
       const g = ((i + f) * 2 * Math.PI) / z, x = r * Math.cos(g), v = -r * Math.sin(g);
@@ -264,13 +277,13 @@
   // 두 윤곽 중 한쪽 테두리 점이 다른 쪽 안으로 가장 깊이 들어간 길이(mm) — 첫 기어 평면의 2차원에서 잰다
   function teethDepth(a, wa, b, wb) {
     const flat = (p) => { const d = [p[0] - wa.c[0], p[1] - wa.c[1], p[2] - wa.c[2]]; return [dot(d, wa.axes[0]), dot(d, wa.axes[2])]; };
-    const A = gearOutline(a.teeth, wa).map(flat), B = gearOutline(b.teeth, wb).map(flat);
+    const A = gearOutline(a.teeth, wa, a.prof).map(flat), B = gearOutline(b.teeth, wb, b.prof).map(flat);
     const into = (P, Q) => {
-      let worst = 0;
+      let worst = 0; const steps = P.length > 400 ? 4 : 8;   // 큐보 윤곽은 점이 많아 한 변을 덜 쪼갠다
       P.forEach((p, i) => {
         const n = P[(i + 1) % P.length];
-        for (let s = 0; s < 8; s++) {
-          const x = p[0] + ((n[0] - p[0]) * s) / 8, y = p[1] + ((n[1] - p[1]) * s) / 8;
+        for (let s = 0; s < steps; s++) {
+          const x = p[0] + ((n[0] - p[0]) * s) / steps, y = p[1] + ((n[1] - p[1]) * s) / steps;
           let inside = false, near = Infinity;
           for (let j = 0, k = Q.length - 1; j < Q.length; k = j++) {
             const q = Q[j], r = Q[k], ex = r[0] - q[0], ey = r[1] - q[1];
