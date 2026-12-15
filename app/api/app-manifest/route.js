@@ -20,10 +20,25 @@ async function appLook(school) {
   };
 }
 
+// ?school=학교&subject=과목키&role=teacher — 학교·과목·(학생/선생님)마다 다른 앱으로 설치되게 id·이름·시작 주소를 모두 다르게 준다.
+// subject 가 없으면 예전처럼 학교 하나짜리(허용 과목으로 이름·아이콘을 정함). role=teacher 는 선생님 전용 첫 화면(teacher.html)으로 연다.
 export async function GET(request) {
-  const school = (new URL(request.url).searchParams.get('school') || '').trim().slice(0, 40);
-  const start = '/design.html' + (school ? '?school=' + encodeURIComponent(school) : '');
-  const { label, kind } = school ? await appLook(school) : { label: '발명교실', kind: 'invent' };
+  const q = new URL(request.url).searchParams;
+  const school = (q.get('school') || '').trim().slice(0, 40);
+  const subject = (q.get('subject') || '').trim().toLowerCase();
+  const teacher = q.get('role') === 'teacher';
+  const me = q.get('me') === '1';   // 학생 개인 화면용: 학교 주소 없이 열어야 로그인 유지된 개인 화면이 뜬다(이름·아이콘은 학교 규칙 그대로)
+  const params = new URLSearchParams();
+  if (school) params.set('school', school);
+  if (SUBJECT_LABELS[subject]) params.set('subject', subject);
+  const qs = params.toString() ? '?' + params.toString() : '';
+  const start = me ? '/design.html?me=1' : (teacher ? '/teacher.html' : '/design.html') + qs;   // 선생님용은 선생님 전용 첫 화면(teacher.html)으로 연다
+  let { label, kind } = school ? await appLook(school) : { label: '발명교실', kind: 'invent' };
+  if (SUBJECT_LABELS[subject]) {
+    label = `${school || '발명교실'} ${SUBJECT_LABELS[subject]}`;
+    kind = subject === 'robot' || subject === 'goldberg' ? subject : 'invent';
+  }
+  if (teacher) label += ' 선생님';
   const icon = (size) => ['any', 'maskable'].map((purpose) => ({ src: `/icons/${kind}-${size}.png`, sizes: `${size}x${size}`, type: 'image/png', purpose }));
   return new Response(JSON.stringify({
     id: start,

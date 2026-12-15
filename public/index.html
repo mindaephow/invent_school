@@ -1,4 +1,14 @@
 <title>발명융합과학교실</title>
+<script>
+// 선생님 바로가기(?school=&subject=)로 열리면 학교·과목별 선생님 앱으로 설치되게 manifest 를 붙인다.
+(function () {
+  const q = new URLSearchParams(location.search), school = (q.get('school') || '').trim();
+  if (!school) return;
+  const l = document.createElement('link'); l.rel = 'manifest';
+  l.href = '/api/app-manifest?role=teacher&school=' + encodeURIComponent(school) + (q.get('subject') ? '&subject=' + encodeURIComponent(q.get('subject')) : '');
+  document.head.appendChild(l);
+})();
+</script>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <script src="/vendor/xlsx.full.min.js"></script>
 <script src="/vendor/supabase.min.js"></script>
@@ -243,6 +253,7 @@
       <div id="authPhoneRow" hidden><label>전화번호</label><input id="authPhone" autocomplete="tel"></div>
       <div><label>이메일</label><input id="authEmail" type="email" required autocomplete="username"></div>
       <div><label>비밀번호 (6자 이상)</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></div>
+      <div id="authAgreeRow" hidden><label style="display:flex; gap:8px; align-items:flex-start; font-size:13px; line-height:1.5;"><input type="checkbox" id="authAgree" style="width:auto; margin-top:3px;"><span>[필수] 학생 개인정보 처리 확인 — 학생 정보는 보호자 동의를 받았거나 소속 기관(학교·학원 등)에서 정당하게 받은 것만 입력합니다. 입력한 정보는 이 서비스가 대신 보관하며(해외 서버 포함), AI 기능을 쓰면 AI 회사(Google·Anthropic)의 기능을 활용합니다.</span></label></div>
       <p class="note" id="authMsg" hidden></p>
       <button type="submit" class="primary" id="authSubmit">로그인</button>
       <button type="button" class="ghost" id="authToggle">처음이신가요? 선생님 등록</button>
@@ -258,15 +269,34 @@
     <button class="tab-btn" data-tab="attend">출석부</button>
     <button class="tab-btn" data-tab="notice">안내</button>
     <button class="tab-btn" data-tab="assign">과제</button>
-    <button class="tab-btn" data-tab="curriculum">커리큘럼</button>
+    <a class="tab-btn" id="designTabLink" href="design-select.html" style="text-decoration:none; cursor:pointer;">설계&amp;조립도</a>
     <button class="tab-btn" data-tab="profile">내 소개</button>
+    <button class="tab-btn" id="curriculumTabBtn" data-tab="curriculum" hidden>커리큘럼</button>
     <button class="tab-btn" id="textbooksTabBtn" data-tab="textbooks" hidden>교재관리</button>
     <button class="tab-btn" id="partsTabBtn" data-tab="parts" hidden>부품 관리</button>
-    <a class="tab-btn" id="designTabLink" href="design-select.html" style="text-decoration:none; cursor:pointer;">설계&amp;조립도</a>
     <a class="tab-btn" id="adminLink" href="admin.html" hidden style="text-decoration:none; cursor:pointer; margin-left:auto;">본사 관리자</a>
   </nav>
 
   <section id="tab-home">
+    <div class="card" id="consultBanner" hidden style="border-color:#fdba74; background:#fff7ed;"></div>
+    <div class="card" id="workBanner" hidden style="border-color:#93c5fd; background:#eff6ff; justify-content:space-between; align-items:center; gap:8px;"></div>
+    <div class="card" id="homeInstall">
+      <b style="font-size:14px;" id="homeInstallTitle">바로가기 설치</b>
+      <p class="note" style="margin:4px 0 8px;">학생용을 설치하면 학생이 보는 화면을 직접 확인할 수 있어요.</p>
+      <div style="display:flex; gap:8px;">
+        <a class="ghost" id="homeInstT" target="_blank" rel="noopener" style="flex:1; text-align:center; text-decoration:none; padding:12px 4px; border:1px solid #2D5BFF; border-radius:8px; font-weight:700;">📲 선생님용 바로가기 만들기</a>
+        <a class="ghost" id="homeInstS" target="_blank" rel="noopener" style="flex:1; text-align:center; text-decoration:none; padding:12px 4px; border:1px solid #2D5BFF; border-radius:8px; font-weight:700;">📲 학생용 바로가기 만들기</a>
+      </div>
+      <script>
+        (function () {
+          const q = new URLSearchParams(location.search), sc = (q.get('school') || '').trim(), sub = (q.get('subject') || '').trim();
+          const qs = (sc ? '&school=' + encodeURIComponent(sc) : '') + (sub ? '&subject=' + encodeURIComponent(sub) : '');
+          document.getElementById('homeInstT').href = '/install.html?role=teacher' + qs;
+          document.getElementById('homeInstS').href = '/install.html?role=student' + qs;
+          if (sc) document.getElementById('homeInstallTitle').textContent = '바로가기 설치 · ' + sc + (sub ? ' ' + ({ goldberg: '골드버그', robot: '로봇', aviation: '항공', rocket: '로켓' }[sub] || sub) : '');
+        })();
+      </script>
+    </div>
     <div class="card">
       <p class="list-empty" id="homeEmpty">불러오는 중...</p>
       <div id="homeDays"></div>
@@ -306,6 +336,18 @@
         <div id="noticeList" style="margin-top:14px;"></div>
       </div>
     </div>
+    <div class="card" id="absentPrep" hidden></div>
+    <div class="card">
+      <h3 style="font-size:15px;">미리 만들어 둔 안내 문구</h3>
+      <p class="note">자주 보내는 안내를 저장해 두세요. 각 문구의 대상(개인 전달·전체·결석생)을 정해 두면, 비서에게 "청계초 A반 승원이 안 왔어, 결석안내 준비해줘"나 "청계초 A반 휴강안내 준비해줘"라고 할 때 그 문구로 알맞은 학생들에게 준비해 줘요. {이름}·{날짜}는 보낼 때 자동으로 바뀌어요.</p>
+      <div id="tplList"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
+        <input id="tplTitle" placeholder="제목 (예: 결석 안내)" style="flex:1; min-width:140px;" maxlength="30">
+        <select id="tplTo" style="width:auto;"><option value="one">개인 전달</option><option value="all">전체(반 전체)</option><option value="absent">결석생</option></select>
+      </div>
+      <textarea id="tplText" rows="3" maxlength="500" placeholder="안내 문구 (예: {이름} 학생이 {날짜} 수업에 결석했어요.)" style="width:100%; margin-top:8px;"></textarea>
+      <div style="display:flex; gap:8px; align-items:center; margin-top:8px;"><button type="button" class="primary" id="tplAdd">문구 저장</button><button type="button" class="ghost" id="tplCancel" hidden>취소</button><span class="note" id="tplMsg"></span></div>
+    </div>
     <div class="card">
       <h3 style="font-size:15px;">학생 개인 전달</h3>
       <p class="note">고른 학생이 로그인했을 때 그 학생 화면에만 보여요.</p>
@@ -321,7 +363,16 @@
   <section id="tab-profile" hidden>
     <div class="card">
       <h3 style="font-size:15px;">인증선생님 소개</h3>
-      <p role="note" style="border:2px solid #D92D20; border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.6; margin:8px 0 12px;"><strong style="color:#D92D20;">⚠ 사실과 다른 내용이나 위조한 증명서를 등록하지 마세요.</strong><br><strong>20년 경력의 방과후 전문가가 모든 서류를 직접 검토합니다.</strong><br>등록한 내용은 크로스 체크 기능으로 다른 등록 강사들의 정보와 대조해 확인합니다. 허위로 확인되면 인증이 취소됩니다.</p>
+      <p role="note" style="border:2px solid #D92D20; border-radius:10px; padding:10px 12px; font-size:13.5px; line-height:1.6; margin:8px 0 12px;"><strong style="color:#D92D20;">⚠ 사실과 다른 내용이나 위조한 증명서를 등록하지 마세요.</strong><br><strong>20년 경력의 방과후 전문가가 모든 서류를 직접 검토합니다.</strong><br>등록한 내용은 크로스 체크 기능으로 다른 등록 강사들의 정보와 대조해 확인합니다. 허위로 확인되면 인증이 취소됩니다.<br><strong style="color:#D92D20;">서류를 조작하거나 위조해 등록하면 인증 취소는 물론, 그로 인한 손해에 대해 손해배상 청구와 형사 고소를 당할 수 있습니다.</strong></p>
+      <details style="border:1px solid #F3B5B0; border-radius:10px; padding:8px 12px; font-size:13px; line-height:1.6; margin:-4px 0 12px;">
+        <summary style="cursor:pointer; font-weight:700; color:#D92D20;">어떤 근거인가요? (눌러서 펼치기)</summary>
+        <ul style="margin:8px 0 4px 18px; padding:0;">
+          <li><b>위계에 의한 업무방해</b>(형법 제314조 제1항, 제313조): 허위 서류로 상대를 속여 사업 업무(강사 인증·모집·학교 연결)를 방해하면 해당할 수 있어요. 방해 결과가 실제로 생기지 않아도, 위험이 생기면 성립할 수 있다는 것이 판례의 입장이에요.</li>
+          <li><b>사문서 위조·행사</b>(형법 제231조, 제234조): 자격증·경력·출강 증명서를 만들어 내거나 고쳐서 제출하면 위조·행사에 해당할 수 있어요.</li>
+          <li><b>사기</b>(형법 제347조): 허위 서류로 인증이나 출강 기회 같은 이익을 얻으면 해당할 수 있어요.</li>
+          <li><b>손해배상</b>(민법 제750조 불법행위): 허위 등록으로 우리 사업과 학교·학부모의 <b>신뢰가 훼손</b>되거나 학교 계약·인증 제도에 손해가 생기면, 그 손해를 배상해야 할 수 있어요.</li>
+        </ul>
+      </details>
       <p class="note">저장하면 본사에서 확인하고 인증한 뒤 홈페이지의 인증선생님 화면에 보여요. 이름과 아래 항목만 공개돼요.</p>
       <p class="note" id="profileState"></p>
       <label style="font-size:13px; display:block;">사진</label>
@@ -333,22 +384,31 @@
       <div id="profileRegions" style="display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:4px;"></div>
       <label style="font-size:13px; display:block; margin-top:10px;">세부 지역 (예: 군포, 안양, 의왕)</label>
       <input id="profileAreas" maxlength="200" style="width:100%;">
-      <label style="font-size:13px; display:block; margin-top:10px;">누적 지도 수 (명)</label>
-      <input id="profileTotal" type="number" min="0" max="100000" style="max-width:160px;">
-      <label style="font-size:13px; display:block; margin-top:10px;">현 지도 수 (명)</label>
-      <input id="profileCurrent" type="number" min="0" max="100000" style="max-width:160px;">
-      <label style="font-size:13px; display:block; margin-top:10px;">지도 경력 (예: 10년)</label>
-      <input id="profileCareer" maxlength="100" style="width:100%;">
-      <label style="font-size:13px; display:block; margin-top:10px;">방과후 경력 (예: 7년)</label>
-      <input id="profileAfterCareer" maxlength="100" style="width:100%;">
+      <label style="font-size:13px; display:block; margin-top:10px;">누적 지도 수 (명) <span class="note" style="display:inline;">· 자동 계산</span></label>
+      <input id="profileTotal" type="number" readonly style="max-width:160px; background:#F1F5F9;">
+      <p class="note" style="margin:2px 0 0;">등록된 학생 기준으로 자동 계산돼요. 수업 관리에서 학생을 등록하면 저절로 바뀌어요.</p>
+      <label style="font-size:13px; display:block; margin-top:10px;">현 지도 수 (명) <span class="note" style="display:inline;">· 자동 계산</span></label>
+      <input id="profileCurrent" type="number" readonly style="max-width:160px; background:#F1F5F9;">
+      <p class="note" style="margin:2px 0 0;">등록된 학생 중 이번 학기·분기에 수강 중인 학생 수예요(수강스토리를 안 적은 학생은 수강 중으로 세요).</p>
+      <label style="font-size:13px; display:block; margin-top:10px;">지도 경력 <span class="note" style="display:inline;">· 자동 계산</span></label>
+      <input id="profileCareer" readonly style="width:100%; background:#F1F5F9;">
+      <p class="note" style="margin:2px 0 0;">등록된 수강스토리·수업 중 가장 이른 해부터 올해까지예요.</p>
+      <label style="font-size:13px; display:block; margin-top:10px;">방과후 경력 <span class="note" style="display:inline;">· 자동 계산</span></label>
+      <input id="profileAfterCareer" readonly style="width:100%; background:#F1F5F9;">
+      <p class="note" style="margin:2px 0 0;">실제로 수업을 등록한 해의 수예요. 증명 자료를 보낸 것만 본사에서 인증해요.</p>
       <label style="font-size:13px; display:block; margin-top:10px;">보유 자격증 (한 줄에 하나)</label>
-      <textarea id="profileCerts" rows="3" style="width:100%;"></textarea>
+      <label class="ghost" style="display:inline-block; padding:8px 12px; border:1px solid #2D5BFF; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; margin:4px 0;">📷 스캔본·사진·PDF로 자동 입력<input type="file" id="profileCertScan" accept="image/*,application/pdf" multiple hidden></label> <span class="note" id="profileCertScanMsg"></span>
+      <p class="note" style="margin:0 0 4px;">한글(HWP) 파일은 읽을 수 없어요. PDF 로 저장해서 올리거나, 화면·서류를 사진으로 찍어 올려 주세요.</p>
+      <textarea id="profileCerts" rows="3" style="width:100%;" placeholder="자격증 사진을 올리면 자동으로 채워져요. 직접 고칠 수 있어요."></textarea>
       <label style="font-size:13px; display:block; margin-top:10px;">출강 이력 (한 줄에 하나: 년도, 학교명, 과목)</label>
-      <textarea id="profileSchools" rows="4" style="width:100%;" placeholder="2025, 청계초, 로봇"></textarea>
+      <label class="ghost" style="display:inline-block; padding:8px 12px; border:1px solid #2D5BFF; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; margin:4px 0;">📷 스캔본·카메라·PDF로 자동 입력<input type="file" id="profileSchoolScan" accept="image/*,application/pdf" multiple hidden></label> <span class="note" id="profileSchoolScanMsg"></span>
+      <p class="note" style="margin:0 0 4px;">한글(HWP) 파일은 읽을 수 없어요. PDF 로 저장해서 올리거나, 화면·서류를 사진으로 찍어 올려 주세요.</p>
+      <textarea id="profileSchools" rows="4" style="width:100%;" placeholder="출강 증명서 사진을 올리면 자동으로 채워져요. 직접 고칠 수 있어요.&#10;예: 2025, 청계초, 로봇"></textarea>
       <p class="note">같은 해에 같은 학교·과목을 다른 선생님도 적으면 크로스 체크에 이유가 표시돼요. 여러 반을 운영했다면 본인이 증빙해 주세요.</p>
       <div style="display:flex; gap:8px; align-items:center; margin-top:10px;"><button type="button" class="primary" id="profileSave" disabled>저장</button><span class="note" id="profileMsg"></span></div>
       <h3 style="font-size:15px; margin-top:22px;">증명서 등록</h3>
-      <p class="note">보유 자격증, 방과후 강사 경력증명서, 출강 증명서를 올려 주세요. 방과후 경력은 증명 자료를 보낸 것만 인증돼요. 경력증명서가 없으면 본인 이름과 전화번호가 실린 해당 학교 안내문이나, 학교 홈페이지 미리보기 화면을 캡처한 사진처럼 증명할 수 있는 것을 올려 주세요. 출강 이력은 실제 수업 모습과 출강 증명서 등을, 보유 자격증은 제출한 자격증을 확인합니다. 현직 방과후 강사인지는 매년 확인하니 올해 출강(위촉·계약)을 증명하는 자료도 올려 주세요. 본사만 확인하고 홈페이지에는 공개되지 않아요. (JPG·PNG·PDF, 파일당 5MB)</p>
+      <p role="note" style="border:2px solid #D92D20; border-radius:10px; padding:8px 12px; font-size:13px; margin:6px 0;"><strong style="color:#D92D20;">⚠ 서류 조작 경고:</strong> 증명서·자격증·출강 서류를 조작하거나 위조해 올리면 손해배상 청구와 고소를 당할 수 있습니다.</p>
+      <p class="note">보유 자격증, 방과후 강사 경력증명서, 출강 증명서를 올려 주세요. 방과후 경력은 증명 자료를 보낸 것만 인증돼요. 경력증명서가 없으면 본인 이름과 전화번호가 실린 해당 학교 안내문이나, 학교 홈페이지 미리보기 화면을 캡처한 사진처럼 증명할 수 있는 것을 올려 주세요. 출강 이력은 실제 수업 모습과 출강 증명서 등을, 보유 자격증은 제출한 자격증을 확인합니다. 현직 방과후 강사인지는 매년 확인하니 올해 출강(위촉·계약)을 증명하는 자료도 올려 주세요. 본사만 확인하고 홈페이지에는 공개되지 않아요. (JPG·PNG·PDF, 파일당 5MB) 한글(HWP) 파일은 PDF 로 저장해서 올려 주세요.</p>
       <input id="profileDoc" type="file" accept="image/jpeg,image/png,application/pdf" multiple disabled>
       <p class="note" id="profileDocMsg"></p>
       <div id="profileDocList"></div>
@@ -378,7 +438,7 @@
     </div>
     <div class="card">
       <h3 style="font-size:15px;">작품 검사 요청 <span class="note" id="workCount"></span></h3>
-      <p class="note">학생(부모님)이 올린 작품 사진·영상입니다. 통과를 누르거나 답변을 보내면 학생 화면에 나타납니다.</p>
+      <p class="note">학생(부모님)이 올린 작품 사진·영상입니다. 통과·실패를 누르거나 의견을 보내면 학생 화면에 나타납니다. 실패는 진도에 넣지 않아요.</p>
       <div id="workList" style="margin-top:8px;"></div>
     </div>
   </section>
@@ -701,6 +761,18 @@
   </div>
 </div>
 
+<div class="img-modal-backdrop" id="agreeGate" hidden style="z-index:300;">
+  <div class="img-modal-box" style="text-align:left; max-width:min(92vw,480px);">
+    <div style="font-weight:700; margin-bottom:10px;">학생 개인정보 처리 확인</div>
+    <label style="display:flex; gap:8px; align-items:flex-start; font-size:13px; line-height:1.5;"><input type="checkbox" id="agreeGateCheck" style="width:auto; margin-top:3px;"><span>학생 정보는 보호자 동의를 받았거나 소속 기관(학교·학원 등)에서 정당하게 받은 것만 입력합니다. 입력한 정보는 이 서비스가 대신 보관하며(해외 서버 포함), AI 기능을 쓰면 AI 회사(Google·Anthropic)의 기능을 활용합니다.</span></label>
+    <p class="note err" id="agreeGateMsg" hidden></p>
+    <div style="display:flex; gap:8px; margin-top:14px; justify-content:flex-end;">
+      <button type="button" class="ghost" id="agreeGateLogout">로그아웃</button>
+      <button type="button" id="agreeGateOk" disabled>확인하고 시작</button>
+    </div>
+  </div>
+</div>
+
 <div class="img-modal-backdrop" id="imgModalBackdrop" hidden>
   <div class="img-modal-box">
     <button type="button" class="img-modal-close" id="imgModalClose">✕</button>
@@ -741,6 +813,8 @@
     document.getElementById('authPhoneRow').hidden = !signup;
     document.getElementById('authName').required = signup;
     document.getElementById('authPhone').required = signup;
+    document.getElementById('authAgreeRow').hidden = !signup;
+    document.getElementById('authAgree').required = signup;
     document.getElementById('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
     authSubmit.textContent = signup ? '등록하고 시작' : '로그인';
     authToggle.textContent = signup ? '이미 등록했어요. 로그인' : '처음이신가요? 선생님 등록';
@@ -764,7 +838,7 @@
       if (authMode === 'signup') {
         const name = document.getElementById('authName').value.trim();
         const phone = document.getElementById('authPhone').value.trim();
-        const { data, error } = await db.auth.signUp({ email, password, options: { data: { name, phone } } });
+        const { data, error } = await db.auth.signUp({ email, password, options: { data: { name, phone, studentDataAgreedAt: Date.now() } } });
         if (error) throw error;
         if (!data.session) { showAuthMsg('가입 확인 메일을 보냈어요. 메일의 링크를 누른 뒤 로그인해주세요.'); return; }
       } else {
@@ -800,7 +874,66 @@
     return info;
   }
 
+  // 학생 정보 처리 확인(user_metadata.studentDataAgreedAt) 이 없으면 확인할 때까지 못 닫는 창을 띄운다(Google 가입·기존 강사용).
+  const agreeGate = document.getElementById('agreeGate'), agreeCheck = document.getElementById('agreeGateCheck'), agreeOk = document.getElementById('agreeGateOk'), agreeMsg = document.getElementById('agreeGateMsg');
+  agreeCheck.addEventListener('change', () => { agreeOk.disabled = !agreeCheck.checked; });
+  document.getElementById('agreeGateLogout').addEventListener('click', async () => { agreeGate.hidden = true; await db.auth.signOut(); });
+  agreeOk.addEventListener('click', async () => {
+    agreeOk.disabled = true; agreeMsg.hidden = true;
+    const { error } = await db.auth.updateUser({ data: { studentDataAgreedAt: Date.now() } });
+    if (error) { agreeMsg.textContent = '저장하지 못했어요. 다시 눌러 주세요: ' + error.message; agreeMsg.hidden = false; agreeOk.disabled = false; return; }
+    agreeGate.hidden = true;
+  });
+  function maybeShowAgreeGate(user){
+    if ((user.user_metadata || {}).studentDataAgreedAt) return;
+    agreeCheck.checked = false; agreeOk.disabled = true; agreeMsg.hidden = true; agreeGate.hidden = false;
+  }
+
   let currentUserId = null;
+  // 학부모 상담 요청 알림: 홈 맨 위 배너 + 홈 탭 숫자 + 창 제목 숫자. 로그인 중 1분마다·화면으로 돌아올 때 다시 확인한다.
+  // shortcut: 열려 있는 화면에서만 알려 준다(닫혀 있으면 못 알림). 휴대폰 푸시 알림이 필요하면 Web Push 로 바꾼다.
+  const baseTitle = document.title, alertCounts = { consult: 0, work: 0 };
+  const setAlertTitle = () => { const t = alertCounts.consult + alertCounts.work; document.title = t ? `(${t}) ${baseTitle}` : baseTitle; };
+  // 과제(작품 검사) 제출 알림: 검사 기다리는 작품이 있으면 홈 맨 위 안내 + 과제 탭 숫자. 상담 알림과 같은 때 확인한다.
+  async function refreshWorkAlerts(){
+    if (!state.teacherId || document.hidden) return;
+    const snap = await db.collection('workChecks').get(); if (snap.error) return;
+    const m = snap.docs.filter((d) => { const x = d.data(); return x.status !== 'passed' && x.status !== 'failed' && !x.reply && !(x.replyFiles || []).length; }).length;
+    alertCounts.work = m; setAlertTitle();
+    const box = document.getElementById('workBanner'), tab = document.querySelector('.tab-btn[data-tab="assign"]');
+    tab.textContent = m ? `과제 📸${m}` : '과제';
+    box.hidden = !m; box.style.display = m ? 'flex' : '';
+    if (m) box.innerHTML = `<b style="font-size:15px; color:#1d4ed8;">📸 과제 제출이 있습니다~~ (${m}건)</b><button type="button" class="primary" id="workBannerGo">보러 가기</button>`;
+  }
+  document.getElementById('workBanner').addEventListener('click', (e) => { if (e.target.closest('#workBannerGo')) document.querySelector('.tab-btn[data-tab="assign"]').click(); });
+  setInterval(() => refreshWorkAlerts().catch(() => {}), 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshWorkAlerts().catch(() => {}); });
+  setTimeout(() => refreshWorkAlerts().catch(() => {}), 3000);
+  async function refreshConsultAlerts(){
+    if (!state.teacherId || document.hidden) return;
+    const [{ data: sts }, { data: crs }] = await Promise.all([db.client.from('ivs_students').select('id, data'), db.client.from('ivs_courses').select('id, data')]);
+    const rows = (sts || []).filter((r) => (r.data.consults || []).some((c) => !c.doneAt));
+    const box = document.getElementById('consultBanner'), homeBtn = document.querySelector('.tab-btn[data-tab="home"]');
+    const n = rows.reduce((a, r) => a + r.data.consults.filter((c) => !c.doneAt).length, 0);
+    alertCounts.consult = n; setAlertTitle();
+    homeBtn.textContent = n ? `홈 💬${n}` : '홈';
+    if (!n) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = `<b style="font-size:15px; color:#c2410c;">💬 상담 요청 ${n}건</b>` + rows.map((r) => r.data.consults.filter((c) => !c.doneAt).map((c) => `<div style="margin-top:8px; display:flex; gap:8px; align-items:flex-start;" data-cs-id="${escapeHtml(c.id)}" data-cs-stu="${escapeHtml(r.id)}"><span style="flex:1;"><b>${escapeHtml(r.data.name || '')}</b> <span class="note">${escapeHtml(r.data.grade || '')}${r.data.grade ? '학년 ' : ''}${escapeHtml(r.data.classLabel || '')}${r.data.classLabel ? '반' : ''} · 희망 ${escapeHtml(c.way)}${r.data.phone ? ' · ' + escapeHtml(r.data.phone) : ''}</span><br>${escapeHtml(c.text)} <span class="note">${new Date(c.createdAt).toLocaleString('ko-KR')}</span></span><button type="button" class="ghost" data-cs-ok style="font-size:12px; padding:3px 10px;">처리완료</button></div>`).join('')).join('');
+  }
+  document.getElementById('consultBanner').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-cs-ok]'); if (!b) return;
+    const row = b.closest('[data-cs-id]'); b.disabled = true;
+    const { data: r } = await db.client.from('ivs_students').select('data').eq('id', row.dataset.csStu).maybeSingle();
+    const consults = (r.data.consults || []).map((c) => c.id === row.dataset.csId ? { ...c, doneAt: Date.now() } : c);
+    const { error } = await db.client.from('ivs_students').update({ data: { ...r.data, consults } }).eq('id', row.dataset.csStu);
+    if (error) { b.disabled = false; b.textContent = '다시 눌러 주세요'; return; }
+    refreshConsultAlerts();
+  });
+  setInterval(() => refreshConsultAlerts().catch(() => {}), 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshConsultAlerts().catch(() => {}); });
+  setTimeout(() => refreshConsultAlerts().catch(() => {}), 3000);
+
   async function applySession(session){
     if (!session) {
       currentUserId = null;
@@ -832,9 +965,11 @@
     const isAdmin = !!(session.user.app_metadata && session.user.app_metadata.role === 'admin');
     IS_ADMIN = isAdmin;
     document.getElementById('adminLink').hidden = !isAdmin;
+    document.getElementById('curriculumTabBtn').hidden = !isAdmin;   // 커리큘럼부터는 본사 관리자만
     document.getElementById('partsTabBtn').hidden = !isAdmin;
     document.getElementById('textbooksTabBtn').hidden = !isAdmin;
     renderTeacherChip();
+    maybeShowAgreeGate(session.user);
     renderHome();
     renderManage();
     ensureAiName();
@@ -850,6 +985,9 @@
     if (back.get('tab') === 'attend' && back.get('course')) {
       history.replaceState(null, '', location.pathname);
       openAttendanceFor(back.get('course'));
+    } else if (['attend', 'assign', 'manage', 'profile'].includes(back.get('tab'))) {   // 선생님 첫 화면(teacher.html)의 [출석부 보기]·[과제 보기]
+      const tb = document.querySelector(`.tab-btn[data-tab="${back.get('tab')}"]`);
+      if (tb && !tb.hidden) tb.click();
     } else {
       let savedTab = null;
       try { savedTab = sessionStorage.getItem('ivs-active-tab'); } catch (e) {}
@@ -966,6 +1104,106 @@
   // QR 은 주소 글자를 보여주지 않고 그림만 인쇄한다(학생에게 접속주소를 보이지 않게 — 사용자 지시 2026-11-24).
   // 과목 목록이 아직 저장된 적 없으면 모두 열려 있는 상태로 보여준다(기존 학생이 갑자기 막히지 않게).
   // 학생 한 명에게만 더 열어줄 과목(학교 허용 과목 외 추가). 체크하면 바로 저장한다.
+  // 아이마다 안내를 어떻게 받을지(문자·카카오톡·푸시 중 여러 개) + 받는 번호를 저장한다. 결석·지각 안내 등을 준비할 때 이 설정대로 보낸다.
+  const NOTIFY_OPTS = [{ k: 'sms', label: '문자' }, { k: 'kakao', label: '카카오톡' }, { k: 'push', label: '푸시(앱 알림)' }];
+  const notifyKeys = (d) => [].concat((d && d.contactVia) || []).map((v) => ({ '문자': 'sms', '카카오톡': 'kakao', '앱 알림': 'push' }[v] || v)).filter((v) => NOTIFY_OPTS.some((o) => o.k === v));
+  const notifyLabel = (d) => { const k = notifyKeys(d); return k.length ? '안내: ' + NOTIFY_OPTS.filter((o) => k.includes(o.k)).map((o) => o.label.replace('(앱 알림)', '')).join('·') : '안내 설정'; };
+  // 아이별 특이사항: 상태(늘봄·돌봄 등) · 일찍 귀가(시간) · 귀가 방법 · 특이사항 메모. 출석부 이름 옆에 배지로 보인다.
+  const CARE_TYPES = ['일반', '늘봄', '돌봄', '기타'];
+  const GOHOME_EXAMPLES = ['혼자 걸어서 귀가', '부모님이 데리러 와요', '학원 차량 탑승', '돌봄교실로 이동', '늘봄교실로 이동', '형·누나와 함께 귀가', '조부모님이 데리러 와요'];
+  function careBadges(d){
+    const out = [];
+    if (d.careType && d.careType !== '일반') out.push(`<span style="font-size:11px; font-weight:700; color:#fff; background:#7C3AED; border-radius:999px; padding:1px 8px; margin-left:4px;">${escapeHtml(d.careType)}</span>`);
+    if (d.earlyLeave && d.earlyLeave.on) out.push(`<span style="font-size:11px; font-weight:700; color:#B45309; background:#FEF3C7; border-radius:999px; padding:1px 8px; margin-left:4px;">🏠 일찍 귀가${d.earlyLeave.time ? ' ' + escapeHtml(d.earlyLeave.time) : ''}</span>`);
+    if (d.goHomeMethod) out.push(`<span style="font-size:11px; color:#475569; background:#F1F5F9; border-radius:999px; padding:1px 8px; margin-left:4px;">${escapeHtml(d.goHomeMethod)}</span>`);
+    if (d.parentChange && !d.parentChange.seenAt) out.push(`<span data-pc title="눌러서 확인" style="cursor:pointer; font-size:11px; font-weight:700; color:#fff; background:#0891B2; border-radius:999px; padding:1px 8px; margin-left:4px;">🔄 학부모 변경: ${escapeHtml((d.parentChange.labels || []).join('·'))}</span>`);
+    const openCs = (d.consults || []).filter((c) => !c.doneAt).length;
+    if (openCs) out.push(`<span style="font-size:11px; font-weight:700; color:#fff; background:#EA580C; border-radius:999px; padding:1px 8px; margin-left:4px;">💬 상담요청 ${openCs}</span>`);
+    if (typeof d.notes === 'string' && d.notes.trim()) out.push(`<span title="${escapeHtml(d.notes)}" style="font-size:11px; color:#475569; margin-left:4px;">📝 ${escapeHtml(d.notes.trim().slice(0, 14))}${d.notes.trim().length > 14 ? '…' : ''}</span>`);
+    return out.join('');
+  }
+  function openStudentCareModal(studentId, name, d){
+    // 열어 보면 '확인함'으로 처리 → 출석부 표시가 사라진다(다시 그릴 때)
+    if (d.parentChange && !d.parentChange.seenAt) { db.collection('students').doc(studentId).update({ parentChange: { ...d.parentChange, seenAt: Date.now() } }).catch(() => {}); }
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px;';
+    const ctype = d.careType || '일반', inList = CARE_TYPES.includes(ctype), method = d.goHomeMethod || '', mInList = GOHOME_EXAMPLES.includes(method);
+    overlay.innerHTML = `
+      <div style="background:#fff; border-radius:16px; padding:22px; max-width:440px; width:100%; max-height:92vh; overflow:auto;">
+        <h3 style="font-size:17px; margin-bottom:10px;">${escapeHtml(name || '학생')} <span style="font-size:13px; color:#475569; font-weight:600;">${escapeHtml([d.grade && d.grade + '학년', d.classLabel && d.classLabel + '반', d.number && d.number + '번'].filter(Boolean).join(' '))}</span> 특이사항</h3>
+        <label style="font-size:13px; font-weight:700;">상태</label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 10px;"><select id="careType" style="width:auto;">${CARE_TYPES.map(t => `<option${(inList ? ctype : '기타') === t ? ' selected' : ''}>${t}</option>`).join('')}</select><input id="careTypeText" placeholder="직접 입력 (예: 방과후 연계)" maxlength="20" value="${escapeHtml(!inList ? ctype : '')}" ${(inList ? ctype : '기타') === '기타' ? '' : 'hidden'} style="flex:1; min-width:140px;"></div>
+        <label style="display:flex; gap:8px; align-items:center; font-size:14px; font-weight:700;"><input type="checkbox" id="earlyOn" style="width:auto;" ${d.earlyLeave && d.earlyLeave.on ? 'checked' : ''}> 🏠 일찍 귀가하는 친구</label>
+        <div id="earlyRow" style="margin:6px 0 10px;" ${d.earlyLeave && d.earlyLeave.on ? '' : 'hidden'}><label style="font-size:13px;">귀가 시간</label> <input type="time" id="earlyTime" value="${escapeHtml((d.earlyLeave && d.earlyLeave.time) || '')}" style="width:auto;"></div>
+        <label style="font-size:13px; font-weight:700;">귀가 방법</label>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 10px;"><select id="goMethod" style="flex:1; min-width:160px;"><option value="">선택 안 함</option>${GOHOME_EXAMPLES.map(t => `<option${method === t ? ' selected' : ''}>${t}</option>`).join('')}<option value="__custom"${method && !mInList ? ' selected' : ''}>직접 입력</option></select><input id="goMethodText" placeholder="귀가 방법 직접 입력" maxlength="40" value="${escapeHtml(method && !mInList ? method : '')}" ${method && !mInList ? '' : 'hidden'} style="flex:1; min-width:140px;"></div>
+        ${(d.emergencyContacts || []).length ? `<div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:8px 10px; font-size:13px; margin-bottom:10px;"><b>🚨 보호자 긴급 연락처</b>${d.emergencyContacts.map((c, i) => `<div style="margin-top:4px;">${i + 1}번 ${escapeHtml(c.rel || '')} <a href="tel:${escapeHtml(String(c.phone).replace(/[^0-9+]/g, ''))}">${escapeHtml(c.phone)}</a></div>`).join('')}</div>` : ''}
+        ${(d.consults || []).length ? `<div style="background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 10px; font-size:13px; margin-bottom:10px;"><b>💬 상담 요청</b>${d.consults.map((c) => `<div data-cs="${escapeHtml(c.id)}" style="margin-top:6px; display:flex; gap:6px; align-items:flex-start;"><span style="flex:1;">${c.doneAt ? '✅' : '⏳'} <b>${escapeHtml(c.way)}</b> · ${escapeHtml(c.text)} <span class="note">${new Date(c.createdAt).toLocaleDateString('ko-KR')}</span></span>${c.doneAt ? '' : '<button type="button" class="ghost" data-cs-done style="font-size:12px; padding:2px 8px;">처리완료</button>'}</div>`).join('')}</div>` : ''}
+        ${d.parentAnsweredAt ? `<div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:8px 10px; font-size:13px; margin-bottom:10px;"><b>학부모 답변</b> (${new Date(d.parentAnsweredAt).toLocaleDateString('ko-KR')})${d.parentNote ? '<br>' + escapeHtml(d.parentNote) : ''}</div>` : ''}
+        <label style="font-size:13px; font-weight:700;">특이사항</label>
+        <textarea id="careNotes" rows="3" maxlength="300" placeholder="예: 알레르기, 화요일은 학원 차량 시간 때문에 20분 일찍 나가요" style="width:100%;">${escapeHtml(d.notes || '')}</textarea>
+        ${d.parentGuard && d.parentGuard.h ? '<div style="margin:0 0 8px;"><button type="button" class="ghost" id="guardReset" style="font-size:12px; padding:3px 10px;">보호자 메뉴 번호 초기화</button> <span class="note" id="guardMsg">학부모가 번호를 잊었을 때만 쓰세요.</span></div>' : ''}
+        <p class="note" id="careMsg" style="margin:8px 0 14px; min-height:18px;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" class="ghost" id="careCancel">닫기</button><button type="button" class="primary" id="careSave">저장</button></div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const g = (id) => overlay.querySelector('#' + id);
+    g('careType').addEventListener('change', () => { g('careTypeText').hidden = g('careType').value !== '기타'; });
+    g('earlyOn').addEventListener('change', () => { g('earlyRow').hidden = !g('earlyOn').checked; });
+    g('goMethod').addEventListener('change', () => { g('goMethodText').hidden = g('goMethod').value !== '__custom'; });
+    overlay.addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-cs-done]'); if (!b) return;
+      const id = b.closest('[data-cs]').dataset.cs;
+      d.consults = (d.consults || []).map((c) => c.id === id ? { ...c, doneAt: Date.now() } : c);
+      try { await db.collection('students').doc(studentId).update({ consults: d.consults }); const sp = b.closest('[data-cs]').firstElementChild; sp.innerHTML = sp.innerHTML.replace('⏳', '✅'); b.remove(); } catch (err) { b.textContent = '다시 눌러 주세요'; }
+    });
+    const gr = overlay.querySelector('#guardReset');
+    if (gr) gr.addEventListener('click', async () => {
+      if (gr.dataset.sure !== '1') { gr.dataset.sure = '1'; gr.textContent = '정말 초기화? 한 번 더 누르세요'; return; }
+      try { await db.collection('students').doc(studentId).update({ parentGuard: null }); overlay.querySelector('#guardMsg').textContent = '초기화했어요. 학부모가 다시 정하게 됩니다.'; gr.remove(); } catch (err) { overlay.querySelector('#guardMsg').textContent = '실패: ' + err.message; }
+    });
+    g('careSave').addEventListener('click', async () => {
+      const type = g('careType').value === '기타' ? (g('careTypeText').value.trim() || '기타') : g('careType').value;
+      const gm = g('goMethod').value === '__custom' ? g('goMethodText').value.trim() : g('goMethod').value;
+      const patch = { careType: type, earlyLeave: { on: g('earlyOn').checked, time: g('earlyOn').checked ? g('earlyTime').value : '' }, goHomeMethod: gm, notes: g('careNotes').value.trim() };
+      g('careMsg').textContent = '저장 중...';
+      try { await db.collection('students').doc(studentId).update(patch); g('careMsg').textContent = '저장했어요.'; setTimeout(() => { overlay.remove(); renderAttendTable(); }, 500); }
+      catch (err) { g('careMsg').textContent = '저장하지 못했어요: ' + err.message; }
+    });
+    const close = () => overlay.remove();
+    g('careCancel').addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  }
+  function openStudentNotifyModal(studentId, name, d){
+    const have = new Set(notifyKeys(d));
+    const phone0 = (d && typeof d.phone === 'string') ? d.phone : '';
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px;';
+    overlay.innerHTML = `
+      <div style="background:#fff; border-radius:16px; padding:22px; max-width:420px; width:100%;">
+        <h3 style="font-size:17px; margin-bottom:4px;">${escapeHtml(name || '학생')} 안내 받는 방법</h3>
+        <p class="note" style="margin-bottom:12px;">결석·지각 등 안내를 보낼 때 여기서 고른 방법으로 모두 보내요. 여러 개를 고를 수 있어요.</p>
+        <div class="check-group" id="notifyChecks">${NOTIFY_OPTS.map(x => `<label class="check-chip${have.has(x.k) ? ' checked' : ''}"><input type="checkbox" value="${x.k}" ${have.has(x.k) ? 'checked' : ''}>${x.label}</label>`).join('')}</div>
+        <label style="font-size:13px; display:block; margin-top:12px;">받는 번호 (문자·카카오톡용)</label>
+        <input id="notifyPhone" value="${escapeHtml(phone0)}" inputmode="tel" placeholder="010-0000-0000" style="width:100%;">
+        <p class="note" id="notifyMsg" style="margin:8px 0 14px; min-height:18px;"></p>
+        <div style="display:flex; justify-content:flex-end; gap:8px;"><button type="button" class="ghost" id="notifyCancel">닫기</button><button type="button" class="primary" id="notifySave">저장</button></div>
+      </div>`;
+    document.body.appendChild(overlay);
+    const msgEl = overlay.querySelector('#notifyMsg');
+    overlay.querySelectorAll('#notifyChecks input').forEach(cb => cb.addEventListener('change', () => cb.closest('.check-chip').classList.toggle('checked', cb.checked)));
+    overlay.querySelector('#notifySave').addEventListener('click', async () => {
+      const contactVia = Array.from(overlay.querySelectorAll('#notifyChecks input:checked')).map(x => x.value);
+      const phone = overlay.querySelector('#notifyPhone').value.trim();
+      if (contactVia.some((k) => k === 'sms' || k === 'kakao') && !phone) { msgEl.textContent = '문자·카카오톡은 받는 번호가 필요해요.'; return; }
+      msgEl.textContent = '저장 중...';
+      try { await db.collection('students').doc(studentId).update({ contactVia, phone }); msgEl.textContent = '저장했어요.'; setTimeout(() => { overlay.remove(); renderAttendTable(); }, 500); }
+      catch (err) { msgEl.textContent = '저장하지 못했어요: ' + err.message; }
+    });
+    const close = () => overlay.remove();
+    overlay.querySelector('#notifyCancel').addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+  }
   function openStudentSubjectsModal(studentId, name, current){
     const have = new Set(Array.isArray(current) ? current : []);
     const overlay = document.createElement('div');
@@ -1014,6 +1252,9 @@
         <div class="check-group" id="schoolSubjChecks">${SUBJECTS.map(s => `<label class="check-chip${current.has(s.k) ? ' checked' : ''}"><input type="checkbox" value="${s.k}" ${current.has(s.k) ? 'checked' : ''}>${s.label}</label>`).join('')}</div>
         <p class="note" id="schoolSubjMsg" style="margin:8px 0 14px; min-height:18px;"></p>
         <div style="text-align:center; margin-bottom:14px;" id="schoolQrBox">${qrImg}</div>
+        <h4 style="font-size:14px; margin:0 0 4px;">바로가기 설치 (학교·과목별)</h4>
+        <p class="note" style="margin-bottom:8px;">선생님용·학생용을 각각 설치하면 아이콘이 따로 생겨요. 학생용을 설치하면 학생이 보는 화면을 직접 확인할 수 있어요.</p>
+        <div id="schoolInstallList" style="margin-bottom:14px;"></div>
         <div style="display:flex; gap:8px; justify-content:flex-end;">
           <button type="button" class="ghost" id="schoolQrSave">QR 저장</button>
           <button type="button" class="ghost" id="schoolQrPrint">QR 스티커 출력</button>
@@ -1045,6 +1286,25 @@
         if (schoolCalDoc && schoolCalDoc.data.school === school) schoolCalDoc.data.subjects = subjects;
       } catch (err) { msgEl.textContent = '저장하지 못했어요: ' + err.message; }
     }));
+    // 열어 둔 과목마다 학생용(design.html)·선생님용(index.html) 설치 링크 복사 버튼
+    const renderInstall = () => {
+      const box = overlay.querySelector('#schoolInstallList');
+      const keys = Array.from(overlay.querySelectorAll('#schoolSubjChecks input:checked')).map(x => x.value);
+      const url = (page, k) => `${qrOrigin()}/${page}?school=${encodeURIComponent(school)}&subject=${k}`;
+      const inst = (role, k) => `/install.html?role=${role}&school=${encodeURIComponent(school)}&subject=${k}`;
+      box.innerHTML = keys.length ? keys.map(k => `<div style="margin:8px 0;"><b style="font-size:13px;">${escapeHtml(school)} ${SUBJECTS.find(x => x.k === k).label}</b><div style="display:flex; gap:6px; margin-top:4px;"><a class="ghost" style="flex:1; text-align:center; text-decoration:none; padding:10px 4px; border:1px solid #2D5BFF; border-radius:8px; font-weight:700; font-size:13px;" target="_blank" rel="noopener" href="${inst('teacher', k)}">선생님용 바로가기 만들기</a><a class="ghost" style="flex:1; text-align:center; text-decoration:none; padding:10px 4px; border:1px solid #2D5BFF; border-radius:8px; font-weight:700; font-size:13px;" target="_blank" rel="noopener" href="${inst('student', k)}">학생용 바로가기 만들기</a></div><div style="display:flex; gap:6px; margin-top:4px;"><button type="button" class="ghost" style="flex:1; padding:6px 4px; font-size:12px;" data-copy="${qrOrigin()}${inst('teacher', k)}">선생님용 링크 복사</button><button type="button" class="ghost" style="flex:1; padding:6px 4px; font-size:12px;" data-copy="${qrOrigin()}${inst('student', k)}">학생용 링크 복사</button></div></div>`).join('') : '<p class="note">열어 둔 과목이 없어요.</p>';
+      box.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+        const label = b.textContent;
+        let ok = false;
+        try { await navigator.clipboard.writeText(b.dataset.copy); ok = true; }
+        catch (e) { const t = document.createElement('textarea'); t.value = b.dataset.copy; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e2) {} t.remove(); }
+        if (!ok) { b.textContent = '복사 못 함'; b.style.color = '#C6501E'; prompt('링크를 복사하세요', b.dataset.copy); setTimeout(() => { b.textContent = label; b.style.color = ''; }, 1500); return; }
+        b.textContent = '복사됨 ✓'; b.style.background = '#E4F7EA'; b.style.color = '#1F8F44';
+        setTimeout(() => { b.textContent = label; b.style.background = ''; b.style.color = ''; }, 1500);
+      }));
+    };
+    renderInstall();
+    overlay.querySelectorAll('#schoolSubjChecks input').forEach(cb => cb.addEventListener('change', renderInstall));
     const close = () => overlay.remove();
     overlay.querySelector('#schoolSubjClose').addEventListener('click', close);
     overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
@@ -1499,7 +1759,9 @@
       {k:'term', label:'학기제 또는 분기제', type:'select', options: TERM_SYSTEMS, required:true},
       {k:'section', label:'반 (여러 개 선택 시 반마다 수업이 각각 생성됩니다)', type:'multiselect', options: SECTIONS, required:true},
       {k:'startTime', label:'시작 시간 (선택, 한국 시간 — 여러 반을 고르면 같은 시간이 들어갑니다)', type:'time'},
-      {k:'endTime', label:'종료 시간 (선택)', type:'time'}
+      {k:'endTime', label:'종료 시간 (선택)', type:'time'},
+      {k:'place', label:'수업 장소 (선택, 예: 3층 로봇실)', type:'text'},
+      {k:'emergencyPhone', label:'선생님 비상연락처 (선택, 학부모 화면에 보여요)', type:'text'}
     ]},
     { key: 'student', label: '학생', parentKey: 'course', collection: 'students', parentField: 'courseId', fields: [
       {k:'grade', label:'학년', type:'text'},
@@ -1507,6 +1769,7 @@
       {k:'number', label:'번호', type:'text'},
       {k:'name', label:'이름', type:'toggleText'},
       {k:'phone', label:'전화번호', type:'toggleText'},
+      {k:'contactVia', label:'안내 받는 방법 (여러 개 선택 가능 — 선택한 방법으로 모두 보내요)', type:'subjectCheck', items:[{k:'sms',label:'문자'},{k:'kakao',label:'카카오톡'},{k:'push',label:'푸시(앱 알림)'}]},
       {k:'enroll', label:'수강스토리', type:'enrollStory'},
       {k:'subjects', label:'이 학생만 더 열어줄 과목 (학교 설정 외 추가)', type:'subjectCheck'},
       {k:'robot', label:'교구 (로봇 · 권 · 진도)', type:'robotProgress'},
@@ -1604,7 +1867,13 @@
         }
         return '';
       };
-      chEl.innerHTML = chapters.map((c, i) => { const on = doneIds.includes(c.id), dt = on ? dateOf(c.id) : ''; return `<label class="check-chip${on ? ' checked' : ''}"><input type="checkbox" value="${escapeHtml(c.id)}" ${on ? 'checked' : ''}>${i + 1}. ${escapeHtml(c.title || '')}${dt ? ` <span style="font-weight:400; font-size:11px; opacity:.85;">· ${dt}</span>` : ''}</label>`; }).join('');
+      const creativeN = state.doneLog.filter(l => l.chapterId === 'creative' && l.categoryId === curCatId && l.textbookId === curTbId).length;
+      chEl.innerHTML = chapters.map((c, i) => { const on = doneIds.includes(c.id), dt = on ? dateOf(c.id) : ''; return `<label class="check-chip${on ? ' checked' : ''}"><input type="checkbox" value="${escapeHtml(c.id)}" ${on ? 'checked' : ''}>${i + 1}. ${escapeHtml(c.title || '')}${dt ? ` <span style="font-weight:400; font-size:11px; opacity:.85;">· ${dt}</span>` : ''}</label>`; }).join('') + `<button type="button" class="ghost" data-creative style="font-size:12px; padding:4px 9px;">🎨 창작${creativeN ? ' (' + creativeN + '회)' : ''} 기록 추가</button>`;
+      chEl.querySelector('[data-creative]').addEventListener('click', () => {   // 창작 = 교재 차시가 아닌 자유 작품: categories 에는 안 넣고 doneLog 에만 남긴다
+        const nm = (prompt('창작 작품 이름 (예: 청소 로봇)') || '').trim().slice(0, 30); if (!nm) return;   // 창작은 여러 개 만들기도 해서 이름으로 구분한다(학생 작품 검사와 같은 '창작 · 이름')
+        state.doneLog.push({ categoryId: curCatId, textbookId: curTbId, chapterId: 'creative', title: '창작 · ' + nm, at: checkedAtMs || Date.now() });
+        renderChapters();
+      });
       chEl.querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => {
         cb.closest('.check-chip').classList.toggle('checked', cb.checked);
         syncCurrentVol();
@@ -1755,7 +2024,7 @@
       return `<select id="${prefix}_${f.k}" ${f.required ? 'required' : ''}><option value="">선택</option>${f.options.map(o => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`).join('')}</select>`;
     }
     if (f.type === 'textarea') return `<textarea id="${prefix}_${f.k}" rows="2" ${f.required ? 'required' : ''}></textarea>`;
-    if (f.type === 'subjectCheck') return `<div class="check-group" id="${prefix}_${f.k}">${SUBJECTS.map(x => `<label class="check-chip"><input type="checkbox" value="${x.k}">${x.label}</label>`).join('')}</div>`;
+    if (f.type === 'subjectCheck') return `<div class="check-group" id="${prefix}_${f.k}">${(f.items || SUBJECTS).map(x => `<label class="check-chip"><input type="checkbox" value="${x.k}">${x.label}</label>`).join('')}</div>`;
     if (f.type === 'robotProgress') return robotProgressHtml(prefix);
     if (f.type === 'enrollStory') return enrollStoryHtml(prefix);
     if (f.type === 'toggleText') return toggleTextHtml(prefix, f);
@@ -2001,7 +2270,7 @@
         } else if (f.type === 'textarea') {
           control = `<textarea id="f_${f.k}" rows="2" ${f.required ? 'required' : ''}></textarea>`;
         } else if (f.type === 'subjectCheck') {
-          control = `<div class="check-group" id="f_${f.k}">${SUBJECTS.map(s => `
+          control = `<div class="check-group" id="f_${f.k}">${(f.items || SUBJECTS).map(s => `
             <label class="check-chip"><input type="checkbox" value="${s.k}">${s.label}</label>
           `).join('')}</div>`;
         } else if (f.type === 'robotProgress') {
@@ -2475,6 +2744,32 @@
       aiMsg(r.message); setUndo(null); setReview('', []); refreshAfterAi(); renderAttendTable();
     } catch (err) { aiMsg(err.message); }
   }
+  // 비서가 화면을 열어 줘요: "수업관리 열어줘" "출석부 보여줘" "안내 열어줘" "조립도 열어줘" …
+  const AI_NAV = [
+    { re: /수업\s*관리/, name: '수업 관리', tab: 'manage' }, { re: /출석부/, name: '출석부', tab: 'attend' }, { re: /안내/, name: '안내', tab: 'notice' },
+    { re: /과제/, name: '과제', tab: 'assign' }, { re: /내\s*소개/, name: '내 소개', tab: 'profile' }, { re: /(설계\s*&?\s*)?조립도|설계/, name: '설계&조립도', href: 'design-select.html' },
+  ];
+  const AI_NAV_VERB = /(열어|열기|열어줘|보여|보기|이동|가줘|가\s*줘|띄워|켜)/;
+  function aiNavTarget(text){
+    if (/결석/.test(text) || !AI_NAV_VERB.test(text) || text.length > 30) return null;
+    return AI_NAV.find((n) => n.re.test(text)) || null;
+  }
+  const AI_QR_RE = /((QR|큐알|접속\s*링크).{0,15}(안내|보내|준비|문자))|((안내|보내|준비).{0,10}(QR|큐알|접속\s*링크))/i;
+  const AI_ABSENT_RE = /((결석|안\s*왔|못\s*왔|불참).{0,30}(안내|연락|알림|문자))|((안내|공지|알림).{0,8}(준비|만들|작성|써\s*줘))/;
+  const AI_INTRO_RE = /(내\s*소개|선생님\s*소개|소개\s*(글|등록|작성|써|채|도와)|프로필|자격증|출강\s*이력)/;
+  async function runIntroHelp(text){
+    document.querySelector('.tab-btn[data-tab="profile"]').click();
+    await new Promise((r) => setTimeout(r, 600));
+    const r = await aiPost('/api/assistant/profile-intro', { text });
+    const g = (id) => document.getElementById(id);
+    const add = (id, lines) => { const ta = g(id), have = ta.value.split('\n').map((x) => x.trim()).filter(Boolean); ta.value = [...have, ...lines.filter((x) => !have.includes(x))].join('\n'); };
+    if (r.intro) g('profileIntro').value = r.intro;
+    if (r.regions.length) g('profileRegions').querySelectorAll('input').forEach((c) => { if (r.regions.includes(c.value)) c.checked = true; });
+    if (r.areas) g('profileAreas').value = r.areas;
+    if (r.certificates.length) add('profileCerts', r.certificates);
+    if (r.schools.length) add('profileSchools', r.schools);
+    aiMsg(r.message + usageTxt(r) + ' 자격증·출강 이력은 사진으로도 올릴 수 있어요(📷 버튼). 지도 수·경력은 등록된 수업·학생으로 자동 계산돼요.');
+  }
   async function runAiText(text){
     const input = document.getElementById('aiAttendText');
     if (!text || aiBusy) return;
@@ -2490,6 +2785,16 @@
         input.value = '';
         if (r.status === 'ask') aiMsg(r.message);
         else { aiFlow.courseId = r.courseId; aiFlow.label = r.label; await rosterContinue(); }
+      } else if (!aiFlow && AI_QR_RE.test(text)) {
+        input.value = '';
+        aiMsg(await prepareQr(text));
+      } else if (!aiFlow && AI_ABSENT_RE.test(text)) {
+        input.value = '';
+        aiMsg(await prepareNotice(text));
+      } else if (!aiFlow && aiNavTarget(text)) {
+        const t = aiNavTarget(text); input.value = '';
+        if (t.href) { aiMsg(`${t.name}를 여는 중이에요…`); location.href = t.href; }
+        else { document.querySelector(`.tab-btn[data-tab="${t.tab}"]`).click(); aiMsg(`${t.name}를 열었어요.`); }
       } else if (!aiFlow && CourseTime.isTimeIntent(text)) {
         const r = await aiPost('/api/assistant/coursetime', { text });
         if (r.saved) { input.value = ''; setUndo(r.undo); refreshAfterAi(); setReview('course', r.courseIds); }
@@ -2500,6 +2805,10 @@
         if (r.cancelled || r.done) { aiFlow = null; if (r.done) { refreshAfterAi(); setReview('course', r.courseIds); if ((r.courseIds || []).length) setUndo({ kind: 'course', ids: r.courseIds }); } }
         else aiFlow = { type: 'course', draft: r.draft, asking: r.asking };
         aiMsg(r.message + usageTxt(r) + (aiFlow ? ' (그만두려면 "취소")' : ''));
+      } else if (!aiFlow && AI_INTRO_RE.test(text)) {
+        // 내 소개 등록 도우미: 말한 내용을 소개 칸에 채운다(저장은 선생님이 확인 후 직접)
+        input.value = '';
+        await runIntroHelp(text);
       } else if (/명단/.test(text)) {
         aiFlow = { type: 'roster', ctext: text, courseId: null, label: '', files: null };
         const r = await aiPost('/api/assistant/roster', { text });
@@ -2772,7 +3081,7 @@
         if (r.attendance === 'absent') absentNames.push(escapeHtml(sd.name) + (r.absentReason ? ` <span class="note">(${escapeHtml(r.absentReason)})</span>` : ''));   // 한 친구·안 한 친구는 출석과 상관없다(사용자 지시 2026-11-24)
         const items = [];
         // 그날 체크해서 지금도 체크돼 있는 차시만(체크를 풀었으면 뺀다)
-        const stillChecked = (l) => ((((sd.robot && sd.robot.categories) || {})[l.categoryId] || {}).books || {})[l.textbookId] ? (((sd.robot.categories[l.categoryId] || {}).books || {})[l.textbookId] || []).includes(l.chapterId) : false;
+        const stillChecked = (l) => l.chapterId === 'creative' || (((((sd.robot || {}).categories || {})[l.categoryId] || {}).books || {})[l.textbookId] || []).includes(l.chapterId);
         const chapters = ((sd.robot && sd.robot.doneLog) || []).filter(l => l.at && kstDay(l.at) === attendDate && stillChecked(l)).map(l => l.title || '차시');
         if (chapters.length) items.push('만들고 검사 받음: ' + chapters.map(escapeHtml).join(', '));
         if ((r.mission || '').trim()) items.push('메모 ' + escapeHtml(r.mission.trim()));
@@ -2785,7 +3094,7 @@
       const lastNothing = [];
       sortedStudents.forEach(st => {
         const sd = st.data(), lr = lastRecByStudent[st.id] || {};
-        const stillChecked = (l) => (((((sd.robot || {}).categories || {})[l.categoryId] || {}).books || {})[l.textbookId] || []).includes(l.chapterId);
+        const stillChecked = (l) => l.chapterId === 'creative' || (((((sd.robot || {}).categories || {})[l.categoryId] || {}).books || {})[l.textbookId] || []).includes(l.chapterId);
         const doneLast = ((sd.robot && sd.robot.doneLog) || []).some(l => l.at && kstDay(l.at) === lastDate && stillChecked(l));
         if (!doneLast && !(lr.mission || '').trim()) lastNothing.push(escapeHtml(sd.name) + (lr.attendance === 'absent' ? ' <span class="note">(결석)</span>' : ''));
       });
@@ -2796,6 +3105,7 @@
         <div style="margin-top:8px;"><b>안 한 친구 ${notYet.length}명 (진도·메모 없음)</b> ${notYet.length ? notYet.join(', ') : '<span class="note">없어요</span>'}</div>
         ${otherOnly.length ? `<div style="margin-top:8px;"><b>진도는 아직 (메모만 있음) ${otherOnly.length}명</b> ${otherOnly.join(', ')}</div>` : ''}
         ${lastNothing.length ? `<div style="margin-top:8px; color:#b45309;"><b>지난주(${lastDate})에 아무것도 안 한 친구 ${lastNothing.length}명</b> ${lastNothing.join(', ')}</div>` : ''}
+        ${(() => { const early = [], care = []; sortedStudents.forEach(st => { const sd = st.data(); if (sd.earlyLeave && sd.earlyLeave.on) early.push(escapeHtml(sd.name) + (sd.earlyLeave.time ? ` <span class="note">(${escapeHtml(sd.earlyLeave.time)}${sd.goHomeMethod ? ' · ' + escapeHtml(sd.goHomeMethod) : ''})</span>` : '')); if (sd.careType && sd.careType !== '일반') care.push(escapeHtml(sd.name) + ` <span class="note">(${escapeHtml(sd.careType)})</span>`); }); return (early.length ? `<div style="margin-top:8px; color:#b45309;"><b>🏠 일찍 귀가 ${early.length}명</b> ${early.join(', ')}</div>` : '') + (care.length ? `<div style="margin-top:8px;"><b>늘봄·돌봄 등 ${care.length}명</b> ${care.join(', ')}</div>` : ''); })()}
         ${absentNames.length ? `<div style="margin-top:8px;"><b>결석 ${absentNames.length}명 (사유)</b> ${absentNames.join(', ')}</div>` : ''}`;
       summaryEl.hidden = false;
     };
@@ -2808,7 +3118,7 @@
       aiMark(s.id, tr);
       tr.innerHTML = `
         <td class="num">${escapeHtml(d.number || '')}</td>
-        <td>${escapeHtml(d.name)}${aiHi.ids.has(s.id) ? ' <b style="font-size:11px; color:#a16207;">방금 등록</b>' : ''} <button type="button" class="ghost" data-student-subjects style="font-size:11px; padding:1px 6px; margin-left:4px;">과목</button> <button type="button" class="ghost" data-student-qr style="font-size:11px; padding:1px 6px;">QR</button></td>
+        <td>${escapeHtml(d.name)}${aiHi.ids.has(s.id) ? ' <b style="font-size:11px; color:#a16207;">방금 등록</b>' : ''} <button type="button" class="ghost" data-student-subjects style="font-size:11px; padding:1px 6px; margin-left:4px;">과목</button> <button type="button" class="ghost" data-student-notify style="font-size:11px; padding:1px 6px;">${escapeHtml(notifyLabel(d))}</button> <button type="button" class="ghost" data-student-care style="font-size:11px; padding:1px 6px;">특이</button>${careBadges(d)} <button type="button" class="ghost" data-student-qr style="font-size:11px; padding:1px 6px;">QR</button></td>
         <td>
           <div class="status-btns">
             <button type="button" class="status-btn present ${rec.attendance==='present'?'active':''}" data-status="present">출석</button>
@@ -2831,6 +3141,9 @@
         }
       };
       tr.querySelector('[data-student-subjects]').addEventListener('click', () => openStudentSubjectsModal(s.id, d.name, d.subjects));
+      tr.querySelector('[data-student-care]').addEventListener('click', () => openStudentCareModal(s.id, d.name, d));
+      tr.querySelectorAll('[data-pc]').forEach((b) => b.addEventListener('click', () => openStudentCareModal(s.id, d.name, d)));
+      tr.querySelector('[data-student-notify]').addEventListener('click', () => openStudentNotifyModal(s.id, d.name, d));
       tr.querySelector('[data-student-qr]').addEventListener('click', () => openStudentQrModal(s.id));
       tr.querySelector('[data-progress]').addEventListener('click', () => openStudentProgressModal(s.id, d.name, d.robot));
       tr.querySelector('[data-waiting]').addEventListener('click', () => openStudentWaitingModal(s.id, d.name, d.waiting));
@@ -4875,6 +5188,81 @@
     document.getElementById('assignStatus').innerHTML = '';
   });
   // ---------- 작품 검사 요청: 학생이 올린 사진·영상에 "통과"나 답변을 남긴다 ----------
+  let workRowsById = {};
+  function workChapterLine(ch){
+    if (!ch || !ch.title) return '';
+    const cat = robotCategories.find(c => c.id === ch.categoryId), tb = allTextbooks.find(t => t.id === ch.textbookId);
+    return `<span class="item-sub">📘 ${escapeHtml((cat ? cat.name : '') + (tb && tb.volume != null ? ' ' + tb.volume + '권' : ''))} · ${escapeHtml(ch.title)}</span>`;
+  }
+  // 통과한 작품의 차시를 그 학생 진도에 체크한다(고른 차시 하나만, 순서 가정 없음). 이미 체크돼 있으면 아무것도 안 바꾼다. 형식은 진도 창 syncCurrentVol 과 같다.
+  async function applyWorkChapterProgress(row){
+    const ch = row.d.chapter; if (!ch || !ch.categoryId || !ch.textbookId || !ch.chapterId) return '';
+    const sn = await db.collection('students').where('courseId', '==', row.cid).get();
+    const doc = sn.docs.find(d => d.id === row.sid); if (!doc) return '';
+    const robot = doc.data().robot || {};
+    const categories = robot.categories || {}, doneLog = robot.doneLog || [];
+    const catState = categories[ch.categoryId] || (categories[ch.categoryId] = { books: {} });
+    const books = catState.books || (catState.books = {}), list = books[ch.textbookId] || [];
+    if (ch.chapterId !== 'creative') {   // 창작은 차시 완료 수에 안 세고 기록(doneLog)에만 남긴다(여러 번 가능)
+      if (list.includes(ch.chapterId)) return '이미 진도에 체크된 차시예요.';
+      books[ch.textbookId] = list.concat(ch.chapterId);
+    }
+    doneLog.push({ categoryId: ch.categoryId, textbookId: ch.textbookId, chapterId: ch.chapterId, title: ch.title || '', at: Date.now(), via: 'workCheck' });
+    await db.collection('students').doc(row.sid).update({ robot: { ...robot, categories, doneLog } });
+    return '진도에 체크했어요.';
+  }
+  // 선생님이 의견과 함께 보낼 사진(요청 id → 줄인 JPEG data URL 목록, 최대 3장). 틀린 곳 표시한 사진도 여기에 담긴다.
+  const workPics = {}, WORK_PIC_MAX = 3;
+  function workPicsHtml(id){ return (workPics[id] || []).map((u, i) => `<span style="position:relative;"><img src="${u}" style="width:64px; height:64px; border-radius:6px; object-fit:cover; display:block;"><button type="button" data-work-pic-x="${id}:${i}" style="position:absolute; top:-6px; right:-6px; width:20px; height:20px; padding:0; border-radius:50%; line-height:1;">✕</button></span>`).join(''); }
+  function refreshWorkPics(id){ const el = document.querySelector(`[data-work-pics="${id}"]`); if (el) el.innerHTML = workPicsHtml(id); }
+  function addWorkPic(id, dataUrl){ const a = workPics[id] = workPics[id] || []; if (a.length >= WORK_PIC_MAX) { alert('사진은 최대 ' + WORK_PIC_MAX + '장까지 보낼 수 있어요.'); return false; } a.push(dataUrl); refreshWorkPics(id); return true; }
+  async function uploadReplyPics(id){   // 선생님은 자기 uid 폴더에만 올릴 수 있다(supabase/work_checks.sql 정책)
+    const out = [];
+    for (const u of (workPics[id] || [])) {
+      const blob = await (await fetch(u)).blob();
+      const path = `${state.teacherId}/reply_${Date.now()}_${Math.random().toString(36).slice(2, 10)}.jpg`;
+      const { error } = await db.client.storage.from('student-works').upload(path, blob, { contentType: 'image/jpeg' });
+      if (error) throw new Error('사진 올리기 실패: ' + error.message);
+      out.push({ url: db.client.storage.from('student-works').getPublicUrl(path).data.publicUrl, type: 'image', name: 'reply.jpg' });
+    }
+    return out;
+  }
+  // 학생 사진 위에 빨간 펜으로 틀린 곳을 그려 "보낼 사진"에 붙인다(모달 안 캔버스)
+  let markCtx = null;
+  async function openWorkMark(id, src, label){
+    document.getElementById('imgModalTitle').textContent = (label || '작품 사진') + ' — 틀린 곳 표시';
+    document.getElementById('imgModalBody').innerHTML = '<div id="wkMarkWrap" class="note">불러오는 중...</div>';
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    const loaded = await new Promise(res => { im.onload = () => res(true); im.onerror = () => res(false); im.src = src; });
+    if (!loaded) { alert('사진을 불러오지 못했어요.'); closeImgModal(); return; }
+    const wrap = document.getElementById('wkMarkWrap'); if (!wrap) return;   // 불러오는 사이에 닫았으면 그만둔다
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+    c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.style.cssText = 'display:block; max-width:100%; max-height:65vh; margin:0 auto; touch-action:none; border-radius:8px;';
+    const ctx = c.getContext('2d'); ctx.drawImage(im, 0, 0, c.width, c.height);
+    ctx.strokeStyle = '#ef4444'; ctx.lineCap = ctx.lineJoin = 'round';
+    const undo = []; let last = null;
+    const pos = (e) => { const r = c.getBoundingClientRect(); return { x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height, w: 5 * c.width / r.width }; };
+    c.addEventListener('pointerdown', (e) => { e.preventDefault(); c.setPointerCapture(e.pointerId); undo.push(ctx.getImageData(0, 0, c.width, c.height)); if (undo.length > 15) undo.shift(); last = pos(e); ctx.lineWidth = last.w; ctx.beginPath(); ctx.arc(last.x, last.y, last.w / 2, 0, 7); ctx.fillStyle = '#ef4444'; ctx.fill(); });
+    c.addEventListener('pointermove', (e) => { if (!last) return; e.preventDefault(); const p = pos(e); ctx.lineWidth = p.w; ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
+    ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, () => { last = null; }));
+    wrap.className = ''; wrap.innerHTML = '<div style="display:flex; gap:6px; justify-content:center; margin-top:10px; flex-wrap:wrap;"><button type="button" class="ghost" data-wkm="undo">되돌리기</button><button type="button" class="ghost" data-wkm="clear">모두 지우기</button><button type="button" class="primary" data-wkm="attach">이 사진 첨부</button></div>';
+    wrap.insertBefore(c, wrap.firstChild);
+    markCtx = { id, c, ctx, undo, im, k };
+  }
+  document.getElementById('imgModalBody').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-wkm]'); if (!b || !markCtx) return;
+    const { id, c, ctx, undo, im } = markCtx;
+    if (b.dataset.wkm === 'undo') { const d = undo.pop(); if (d) ctx.putImageData(d, 0, 0); }
+    else if (b.dataset.wkm === 'clear') { undo.push(ctx.getImageData(0, 0, c.width, c.height)); ctx.drawImage(im, 0, 0, c.width, c.height); }
+    else if (addWorkPic(id, c.toDataURL('image/jpeg', 0.85))) { markCtx = null; closeImgModal(); }
+  });
+  document.getElementById('workList').addEventListener('change', async (e) => {
+    const f = e.target.closest('[data-work-pic-file]'); if (!f) return;
+    const id = f.dataset.workPicFile;
+    for (const file of f.files) { try { if (!addWorkPic(id, await shrinkImage(file, 1600, 0.85))) break; } catch (err) { alert(err.message); } }
+    f.value = '';
+  });
   async function loadWorkChecks(){
     const box = document.getElementById('workList');
     const [ws, cs] = await Promise.all([db.collection('workChecks').get(), db.collection('courses').where('teacherId', '==', state.teacherId).get()]);
@@ -4883,7 +5271,9 @@
     const ss = await Promise.all(cs.docs.map(c => db.collection('students').where('courseId', '==', c.id).get()));
     const stu = {}; ss.forEach(sn => sn.docs.forEach(d => { stu[d.id] = d.data(); }));
     const rows = ws.docs.map(d => ({ id: d.id, d: d.data(), sid: d.row.student_id, cid: d.row.course_id }));
-    const pending = rows.filter(r => r.d.status !== 'passed' && !r.d.reply).length;
+    workRowsById = {}; rows.forEach(r => { workRowsById[r.id] = r; });
+    if (!robotCategories.length) await loadCategories().catch(() => {}); if (!allTextbooks.length) await loadTextbooks().catch(() => {});
+    const pending = rows.filter(r => r.d.status !== 'passed' && r.d.status !== 'failed' && !r.d.reply).length;
     document.getElementById('workCount').textContent = rows.length ? `(기다리는 ${pending}건 / 전체 ${rows.length}건)` : '';
     if (!rows.length) { box.innerHTML = '<p class="note">아직 올라온 작품이 없어요.</p>'; return; }
     const kst = (t) => new Date((t || 0) + 9 * 3600000).toISOString().slice(0, 10);
@@ -4893,22 +5283,32 @@
       const byDate = {}; bySchool[sc].forEach(r => (byDate[kst(r.d.createdAt)] = byDate[kst(r.d.createdAt)] || []).push(r));
       return `<h4 style="font-size:14px; margin:12px 0 4px;">${escapeHtml(sc)}</h4>` + Object.keys(byDate).sort().reverse().map(dt => `<div class="note" style="margin:8px 0 2px; font-weight:700;">${dt}</div>` + byDate[dt].map(r => {
         const st = stu[r.sid] || {}, c = courseInfo[r.cid] || {};
-        const files = (r.d.files || []).map(f => f.type === 'video' ? `<video src="${escapeHtml(f.url)}" controls preload="metadata" style="max-width:220px; max-height:160px; border-radius:8px;"></video>` : `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener"><img src="${escapeHtml(f.url)}" style="max-width:160px; max-height:160px; border-radius:8px; object-fit:cover;"></a>`).join(' ');
-        const done = r.d.status === 'passed' ? '<span class="pill">✅ 통과</span>' : (r.d.reply ? '<span class="pill">💬 답변함</span>' : '<span class="pill">검사 대기</span>');
-        return `<div class="design-row" style="display:block;"><div style="display:flex; justify-content:space-between; gap:8px;"><div class="item-main"><span class="item-title">${escapeHtml(c.section || c.name || '')} ${st.number ? escapeHtml(String(st.number)) + '번 ' : ''}${escapeHtml(st.name || '')}</span>${r.d.note ? `<span class="item-sub">${escapeHtml(r.d.note)}</span>` : ''}</div>${done}</div><div style="display:flex; gap:6px; flex-wrap:wrap; margin:8px 0;">${files}</div>${r.d.reply ? `<div class="note" style="white-space:pre-wrap;">내 답변: ${escapeHtml(r.d.reply)}</div>` : ''}<div style="display:flex; gap:6px; flex-wrap:wrap;"><input data-work-reply="${r.id}" placeholder="답변 (선택)" value="" style="flex:1; min-width:140px;"><button type="button" class="primary" data-work-pass="${r.id}">통과</button><button type="button" class="ghost" data-work-send="${r.id}">답변 보내기</button></div></div>`;
+        const files = (r.d.files || []).map(f => (f.viewLabel ? `<span style="display:inline-flex; flex-direction:column; gap:2px; align-items:flex-start;"><b style="font-size:12px; background:#eff6ff; color:#1d4ed8; border-radius:6px; padding:0 6px;">${escapeHtml(f.viewLabel)}</b>` : '') + (f.type === 'video' ? `<a href="${escapeHtml(f.url)}" data-wk-vid="${escapeHtml(f.viewLabel || '')}" style="position:relative; display:inline-block;"><video src="${escapeHtml(f.url)}#t=0.1" preload="metadata" muted playsinline style="display:block; max-width:220px; max-height:160px; border-radius:8px; background:#000; pointer-events:none;"></video><span style="position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:36px; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6);">▶</span></a>` : `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" data-wk-mark="1" data-wk-img="${escapeHtml(f.viewLabel || '')}"><img src="${escapeHtml(f.url)}" style="max-width:160px; max-height:160px; border-radius:8px; object-fit:cover;"></a>`) + (f.viewLabel ? '</span>' : '')).join(' ');
+        const done = r.d.status === 'passed' ? '<span class="pill">✅ 통과</span>' : r.d.status === 'failed' ? '<span class="pill" style="color:#b91c1c;">❌ 실패</span>' : (r.d.reply ? '<span class="pill">💬 답변함</span>' : '<span class="pill">검사 대기</span>');
+        return `<div class="design-row" style="display:block;"><div style="display:flex; justify-content:space-between; gap:8px;"><div class="item-main"><span class="item-title">${escapeHtml(c.section || c.name || '')} ${st.number ? escapeHtml(String(st.number)) + '번 ' : ''}${escapeHtml(st.name || '')}</span>${r.d.note ? `<span class="item-sub">${escapeHtml(r.d.note)}</span>` : ''}${workChapterLine(r.d.chapter)}</div>${done}</div><div style="display:flex; gap:6px; flex-wrap:wrap; margin:8px 0;">${files}</div>${r.d.reply ? `<div class="note" style="white-space:pre-wrap;">내 답변: ${escapeHtml(r.d.reply)}</div>` : ''}${(r.d.replyFiles || []).length ? '<div style="display:flex; gap:6px; flex-wrap:wrap; margin:4px 0;">' + r.d.replyFiles.map(f => `<a href="${escapeHtml(f.url)}" target="_blank" rel="noopener" data-wk-img="내가 보낸 사진"><img src="${escapeHtml(f.url)}" style="width:64px; height:64px; border-radius:6px; object-fit:cover;"></a>`).join('') + '</div>' : ''}<div style="display:flex; gap:6px; flex-wrap:wrap;"><input data-work-reply="${r.id}" placeholder="조언·의견 (선택) — 통과·실패와 함께 학생에게 보여요" value="" style="flex:1; min-width:140px;"><button type="button" class="primary" data-work-pass="${r.id}">통과</button><button type="button" class="ghost" data-work-fail="${r.id}" style="color:#b91c1c; border-color:#fca5a5;">실패</button><button type="button" class="ghost" data-work-send="${r.id}">의견만 보내기</button><button type="button" class="ghost" data-work-pic-btn="${r.id}">📷 사진</button><input type="file" accept="image/*" multiple hidden data-work-pic-file="${r.id}"></div><div data-work-pics="${r.id}" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">${workPicsHtml(r.id)}</div></div>`;
       }).join('')).join('');
     }).join('');
   }
   document.getElementById('workList').addEventListener('click', async (e) => {
-    const pass = e.target.closest('[data-work-pass]'), send = e.target.closest('[data-work-send]');
-    const id = pass ? pass.dataset.workPass : send ? send.dataset.workSend : null; if (!id) return;
+    const im = e.target.closest('a[data-wk-img]');   // 작품 사진은 새 창 대신 화면 위 모달로 크게 본다(부품 3D 보기와 같은 모달)
+    const vd = e.target.closest('a[data-wk-vid]');   // 영상도 사진과 같은 모달에서 크게 재생한다(안드로이드에서 작게만 보이던 문제)
+    if (vd) { e.preventDefault(); document.getElementById('imgModalTitle').textContent = vd.dataset.wkVid || '작품 영상'; document.getElementById('imgModalBody').innerHTML = '<video src="' + escapeHtml(vd.href) + '" controls autoplay playsinline style="display:block; width:min(600px, 85vw); max-height:75vh; margin:0 auto; border-radius:8px; background:#000;"></video>'; document.getElementById('imgModalBackdrop').hidden = false; return; }
+    if (im) { e.preventDefault(); markCtx = null; document.getElementById('imgModalTitle').textContent = im.dataset.wkImg || '작품 사진'; const mid = im.dataset.wkMark && im.closest('.design-row').querySelector('[data-work-reply]').dataset.workReply; document.getElementById('imgModalBody').innerHTML = '<img src="' + escapeHtml(im.href) + '" style="display:block; max-width:100%; max-height:70vh; margin:0 auto; border-radius:8px;">' + (mid ? '<button type="button" class="ghost" data-wk-markbtn style="margin-top:10px;">✏️ 틀린 곳 표시</button>' : ''); document.getElementById('imgModalBackdrop').hidden = false; if (mid) document.querySelector('[data-wk-markbtn]').onclick = () => openWorkMark(mid, im.href, im.dataset.wkImg); return; }
+    const pb = e.target.closest('[data-work-pic-btn]'); if (pb) { document.querySelector(`[data-work-pic-file="${pb.dataset.workPicBtn}"]`).click(); return; }
+    const px = e.target.closest('[data-work-pic-x]'); if (px) { const [pid, pi] = px.dataset.workPicX.split(':'); workPics[pid].splice(+pi, 1); refreshWorkPics(pid); return; }
+    const pass = e.target.closest('[data-work-pass]'), send = e.target.closest('[data-work-send]'), fail = e.target.closest('[data-work-fail]');
+    const id = pass ? pass.dataset.workPass : fail ? fail.dataset.workFail : send ? send.dataset.workSend : null; if (!id) return;
     const reply = document.querySelector(`[data-work-reply="${id}"]`).value.trim();
-    if (send && !reply) { alert('보낼 답변을 적어 주세요.'); return; }
+    if (send && !reply && !(workPics[id] || []).length) { alert('보낼 답변이나 사진을 넣어 주세요.'); return; }
     try {
-      const patch = { status: pass ? 'passed' : 'replied', repliedAt: Date.now() };
+      const patch = { status: pass ? 'passed' : fail ? 'failed' : 'replied', repliedAt: Date.now() };   // 실패는 진도에 넣지 않는다(답변에 고칠 점을 적으면 학생 화면에 함께 보인다)
       if (reply) patch.reply = reply;
+      if ((workPics[id] || []).length) patch.replyFiles = ((workRowsById[id] && workRowsById[id].d.replyFiles) || []).concat(await uploadReplyPics(id));
       await db.collection('workChecks').doc(id).update(patch);
-      loadWorkChecks();
+      let note = '';
+      if (pass && workRowsById[id] && workRowsById[id].d.status !== 'passed') { try { note = await applyWorkChapterProgress(workRowsById[id]); } catch (e) { note = '통과는 저장했지만 진도 체크는 못 했어요: ' + (e.message || e); } }
+      if (note) alert('통과했어요. ' + note);
+      delete workPics[id]; loadWorkChecks(); refreshWorkAlerts().catch(() => {});
     } catch (err) { alert('저장하지 못했어요: ' + (err.message || err)); }
   });
 
@@ -4925,6 +5325,7 @@
     if (schools.includes(keep)) noticeSel.value = keep; else if (schools.length === 1) noticeSel.value = schools[0];
     loadNotice();
     loadMsgStudents(snap.docs);
+    loadTemplates();
   }
   // ---------- 학생 개인 전달: 학생 행 data.messages 에 저장 — 학생은 자기 행만 읽는다(students_self_read) ----------
   const msgSel = document.getElementById('msgStudent');
@@ -4933,7 +5334,7 @@
     const lists = await Promise.all(courses.map(c => db.collection('students').where('courseId', '==', c.id).get()));
     msgStudents = lists.flatMap((sn, i) => sn.docs.map(d => {
       const c = courses[i].data();
-      return { id: d.id, courseId: courses[i].id, name: d.data().name || '', cls: [c.school, c.section || c.name].filter(Boolean).join(' · '), messages: d.data().messages || [] };
+      return { id: d.id, courseId: courses[i].id, name: d.data().name || '', cls: [c.school, c.section || c.name].filter(Boolean).join(' · '), messages: d.data().messages || [], phone: String(d.data().phone || ''), via: [].concat(d.data().contactVia || []).map((v) => ({ '문자': 'sms', '카카오톡': 'kakao', '앱 알림': 'push' }[v] || v)).filter((v) => ['sms', 'kakao', 'push'].includes(v)) };
     }));
     const keep = msgSel.value;
     msgSel.innerHTML = '<option value="">전체 학생</option>' + msgStudents.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} (${escapeHtml(s.cls)})</option>`).join('');
@@ -4971,6 +5372,204 @@
   document.getElementById('msgList').addEventListener('click', async (e) => {
     const b = e.target.closest('[data-msg-del]'); if (!b) return;
     try { await changeMsgs(b.dataset.msgStudent, list => list.filter(m => m.id !== b.dataset.msgDel)); } catch (err) { alert(err.message); }
+  });
+  // ---------- 미리 만들어 둔 안내 문구: 선생님 정보(teachers 문서) data.noticeTemplates 에 저장. 없으면 기본 문구를 보여 준다 ----------
+  const TPL_DEFAULT = [
+    { id: 't-absent', to: 'absent', title: '결석 안내', text: '{이름} 학생이 {날짜} 수업에 결석했어요. 다음 수업에서 만나요! 궁금한 점은 편하게 말씀해 주세요.' },
+    { id: 't-supply', to: 'all', title: '준비물 안내', text: '{이름} 학생, 다음 수업 준비물을 챙겨 주세요.' },
+    { id: 't-cancel', to: 'all', title: '휴강 안내', text: '{날짜} 수업은 쉬어요. 다음 수업에서 만나요.' },
+    { id: 't-work', to: 'all', title: '과제 안내', text: '{이름} 학생, 과제 제출을 잊지 마세요. 만든 작품의 사진을 올려 주세요.' },
+    { id: 't-first', to: 'all', title: '첫 수업 안내', text: '{이름} 학생, 반가워요! 첫 수업은 {날짜}예요. 편한 복장으로 오고, 필요한 준비물은 수업 때 안내할게요. 궁금한 점은 편하게 물어봐 주세요.' },
+    { id: 't-open', to: 'all', title: '개강 안내', text: '이번 학기 개강일은 {날짜}예요. 수업 시간에 맞춰 와 주세요. 개강일 준비물과 일정은 수업 때 다시 안내할게요.' },
+    { id: 't-late', to: 'one', title: '지각 안내', text: '{이름} 학생이 {날짜} 수업에 늦게 왔어요. 다음에는 수업 시작 전에 도착할 수 있도록 도와주세요.' },
+    { id: 't-early', to: 'one', title: '조퇴 안내', text: '{이름} 학생이 {날짜} 수업 중에 일찍 돌아갔어요. 몸이 좋지 않거나 사정이 있었는지 확인해 주세요.' },
+    { id: 't-makeup', to: 'all', title: '보강 안내', text: '{날짜} 수업은 보강으로 진행돼요. 시간과 장소는 수업 때 다시 알려 드릴게요.' },
+    { id: 't-done', to: 'one', title: '작품 완성 안내', text: '{이름} 학생이 {날짜} 오늘 작품을 멋지게 완성했어요! 집에서 칭찬 많이 해 주세요.' },
+    { id: 't-quarter', to: 'all', title: '분기 종료 안내', text: '{이름} 학생, 이번 분기 수업이 {날짜}에 마무리돼요. 그동안 잘 따라와 줘서 고마워요. 다음 분기 수강 안내는 곧 알려 드릴게요.' },
+    { id: 't-final', to: 'all', title: '학기 종료 안내', text: '{이름} 학생, 이번 학기 수업이 {날짜}에 마무리돼요. 그동안 잘 따라와 줘서 고마워요. 다음 학기 수강 안내는 곧 알려 드릴게요.' },
+    { id: 't-consult', to: 'one', title: '상담 안내', text: '{이름} 학생의 수업 모습과 진도에 대해 이야기 나누고 싶어요. 편한 시간을 알려 주세요.' },
+  ];
+  let tplDocId = null, tplSaved = null;
+  // 기본 문구 위에 선생님이 고친 것·지운 것·새로 만든 것을 덮어 쓴다(저장 목록 tplSaved = 선생님이 손댄 것만). 기본 문구가 나중에 늘어도 손대지 않은 건 그대로 새로 보인다.
+  let tplEditing = null;
+  const tplEffective = () => {
+    const saved = tplSaved || [], sm = new Map(saved.map((t) => [t.id, t]));
+    const out = TPL_DEFAULT.filter((d) => !(sm.get(d.id) || {}).deleted).map((d) => (sm.has(d.id) ? { ...d, ...sm.get(d.id) } : d));
+    saved.forEach((t) => { if (!t.deleted && !TPL_DEFAULT.some((d) => d.id === t.id)) out.push({ to: 'one', ...t }); });
+    return out;
+  };
+  const TPL_TO = { one: '개인 전달', all: '전체(반 전체)', absent: '결석생' };
+  const tplPut = (entry) => [...(tplSaved || []).filter((t) => t.id !== entry.id), entry];
+  const dayKo = (d) => { const [, m, dd] = String(d).split('-'); return `${Number(m)}월 ${Number(dd)}일`; };
+  const fillTpl = (text, name, date) => text.replace(/\{이름\}/g, name).replace(/\{날짜\}/g, dayKo(date));
+  async function loadTemplates(){
+    try {
+      const own = await db.collection('teachers').get();
+      if (own.docs.length) { tplDocId = own.docs[0].id; tplSaved = Array.isArray(own.docs[0].data().noticeTemplates) ? own.docs[0].data().noticeTemplates : null; }
+    } catch (e) { console.error('[안내문구] 불러오기 실패', e); }
+    renderTemplates();
+  }
+  async function saveTemplates(list){
+    if (!tplDocId) throw new Error('선생님 정보를 불러오지 못했어요.');
+    await db.collection('teachers').doc(tplDocId).update({ noticeTemplates: list });
+    tplSaved = list; renderTemplates();
+  }
+  function renderTemplates(){
+    document.getElementById('tplList').innerHTML = tplEffective().map((t) => `<div class="design-row"><div class="item-main"><span class="item-title">${escapeHtml(t.title)} <span class="note" style="border:1px solid #cbd5e1; border-radius:6px; padding:0 6px; font-weight:400;">${TPL_TO[t.to] || '개인 전달'}</span></span><span class="item-sub">${escapeHtml(t.text)}</span></div><div class="item-actions">${t.to === 'one' ? `<button type="button" class="ghost" data-tpl-use="${escapeHtml(t.id)}">개인 전달에 쓰기</button>` : ''}<button type="button" class="ghost" data-tpl-edit="${escapeHtml(t.id)}">수정</button><button type="button" class="ghost" data-tpl-del="${escapeHtml(t.id)}">삭제</button></div></div>`).join('') || '<p class="list-empty">저장된 문구가 없어요.</p>';
+  }
+  const tplFormReset = () => { tplEditing = null; document.getElementById('tplTitle').value = ''; document.getElementById('tplText').value = ''; document.getElementById('tplTo').value = 'one'; document.getElementById('tplAdd').textContent = '문구 저장'; document.getElementById('tplCancel').hidden = true; };
+  document.getElementById('tplAdd').addEventListener('click', async () => {
+    const title = document.getElementById('tplTitle').value.trim(), text = document.getElementById('tplText').value.trim(), msg = document.getElementById('tplMsg');
+    if (!title || !text) { msg.textContent = '제목과 문구를 모두 적어 주세요.'; return; }
+    try { await saveTemplates(tplPut({ id: tplEditing || 't' + Date.now(), title, text, to: document.getElementById('tplTo').value })); msg.textContent = tplEditing ? '고쳐서 저장했어요.' : '저장했어요.'; tplFormReset(); }
+    catch (e) { msg.textContent = '저장하지 못했어요: ' + e.message; }
+  });
+  document.getElementById('tplCancel').addEventListener('click', () => { tplFormReset(); document.getElementById('tplMsg').textContent = ''; });
+  document.getElementById('tplList').addEventListener('click', async (e) => {
+    const use = e.target.closest('[data-tpl-use]'), del = e.target.closest('[data-tpl-del]'), edit = e.target.closest('[data-tpl-edit]'), msg = document.getElementById('tplMsg');
+    if (edit) {
+      const t = tplEffective().find((x) => x.id === edit.dataset.tplEdit); if (!t) return;
+      tplEditing = t.id; document.getElementById('tplTitle').value = t.title; document.getElementById('tplText').value = t.text; document.getElementById('tplTo').value = t.to || 'one';
+      document.getElementById('tplAdd').textContent = '고친 내용 저장'; document.getElementById('tplCancel').hidden = false;
+      msg.textContent = `"${t.title}"을(를) 고치는 중이에요.`; document.getElementById('tplTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (use) {
+      const t = tplEffective().find((x) => x.id === use.dataset.tplUse); if (!t) return;
+      document.getElementById('msgText').value = t.text.replace(/\{날짜\}/g, dayKo(noticeKst()));
+      msg.textContent = msgSel.value ? '아래 "학생 개인 전달"에 넣었어요. {이름}은 직접 고쳐 주세요.' : '아래 "학생 개인 전달"에서 학생을 고르면 보낼 수 있어요.';
+    } else if (del) {
+      const id = del.dataset.tplDel;
+      try { await saveTemplates(TPL_DEFAULT.some((d) => d.id === id) ? tplPut({ id, deleted: true }) : (tplSaved || []).filter((x) => x.id !== id)); if (tplEditing === id) tplFormReset(); msg.textContent = '삭제했어요.'; } catch (err) { msg.textContent = '삭제하지 못했어요: ' + err.message; }
+    }
+  });
+  // ---------- 결석생 안내 준비: 출석부에서 고른 수업·날짜의 결석 학생마다 "결석 안내" 문구를 채워 보여 주고, 선생님은 확인 후 발송만 한다 ----------
+  // "청계초 A반 승원이 안 왔어, 결석안내 준비해줘" / "청계초 A반 휴강안내 준비해줘" 처럼 말하면: 문구(제목) → 대상(개인·전체·결석생) → 학생을 찾아 문구를 채운 카드를 만든다.
+  // 학생 전용 접속 링크 안내: 반 학생마다 (아이디+비밀번호가 담긴) 개별 링크를 문구에 넣어 준비한다. 선생님이 [발송]만 누른다.
+  async function prepareQr(text){
+    const cs = await db.collection('courses').where('teacherId', '==', state.teacherId).get();
+    if (!cs.docs.length) return '수업이 없어요. 먼저 수업을 만들어 주세요.';
+    await loadMsgStudents(cs.docs);
+    const norm = (v) => String(v || '').replace(/\s+/g, '').toLowerCase(), t = norm(text);
+    let pool = cs.docs.filter((c) => c.data().school && t.includes(norm(c.data().school)));
+    const spoke = pool.length > 0;
+    if (!pool.length) pool = cs.docs;
+    const sec = pool.filter((c) => c.data().section && t.includes(norm(c.data().section)));
+    if (sec.length) pool = sec;
+    if (!spoke && cs.docs.length > 1) return '어느 학교 어느 반인가요? 예: "청계초 A반 QR 안내 준비해줘"';
+    const ids = new Set(pool.map((c) => c.id));
+    const ss = msgStudents.filter((st) => ids.has(st.courseId));
+    if (!ss.length) return '그 반에 등록된 학생이 없어요.';
+    const { data: accs } = await db.client.from('ivs_students').select('id, login_id').in('id', ss.map((x) => x.id));
+    const loginOf = Object.fromEntries((accs || []).map((a) => [a.id, a.login_id]));
+    const pins = await Promise.all(ss.map(async (st) => { if (!loginOf[st.id]) return null; try { return (await studentAccountsApi({ action: 'reveal', studentId: st.id })).pin || null; } catch (e) { return null; } }));
+    const label = [...new Set(pool.map((c) => [c.data().school, c.data().section || c.data().name].filter(Boolean).join(' ')))].join(', ');
+    document.querySelector('.tab-btn[data-tab="notice"]').click();
+    const box = document.getElementById('absentPrep');
+    box.hidden = false;
+    const msg = (name, link) => `${name} 학부모님 안녕하세요. 발명융합과학교실 학생 전용 접속 링크예요.\n1) 아래 링크를 눌러 들어오세요.\n2) 화면의 [📲 바로가기 설치]를 눌러 두면 다음부터 아이콘으로 바로 들어와요.\n3) 안내 받는 방법·긴급 연락처·귀가 방법을 입력해 주세요.\n${link}`;
+    let ready = 0;
+    const rowsHtml = ss.map((st, i) => {
+      const pin = pins[i], lid = loginOf[st.id];
+      const phone = String(st.phone || '').replace(/[^0-9+]/g, '');
+      if (!lid || !pin) return `<div class="design-row" style="display:block;"><b>${escapeHtml(st.name)}</b> <span class="note" style="color:#C6501E;">${!lid ? '로그인 계정이 아직 없어요. 수업 관리에서 계정(QR)을 먼저 만들어 주세요.' : '보관된 비밀번호가 없어요. 출석부 이름 옆 [QR] → 재설정을 한 번 해 주세요.'}</span></div>`;
+      ready++;
+      const link = `${location.origin}/design.html?sid=${encodeURIComponent(lid)}&spin=${encodeURIComponent(pin)}`;
+      const set = (st.via || []).filter((v) => v !== 'push').length ? st.via.filter((v) => v !== 'push') : ['sms'];
+      const chip = (k, l) => `<label class="check-chip${set.includes(k) ? ' checked' : ''}" style="margin:0;"><input type="checkbox" data-abs-via value="${k}" ${set.includes(k) ? 'checked' : ''}>${l}</label>`;
+      return `<div class="design-row" data-abs="${escapeHtml(st.id)}" style="display:block;"><div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><b>${escapeHtml(st.name)}</b>${chip('sms', '문자')}${chip('kakao', '카카오톡')}<input data-abs-phone value="${escapeHtml(phone)}" placeholder="학부모 번호" inputmode="tel" style="width:130px;"></div><textarea rows="5" style="width:100%; margin-top:6px;" data-abs-text>${escapeHtml(msg(st.name, link))}</textarea><div style="display:flex; gap:8px; align-items:center; margin-top:6px;"><button type="button" class="primary" data-abs-send>발송</button><span class="note" data-abs-state></span></div></div>`;
+    }).join('');
+    box.innerHTML = `<h3 style="font-size:15px;">학생 전용 접속 링크 안내 · ${escapeHtml(label)}</h3>
+      <p class="note">${ready}명 준비했어요. 학부모 번호를 확인하고 [발송]만 누르세요. 링크에 그 학생의 비밀번호가 들어 있으니 해당 학부모에게만 보내세요.</p>${rowsHtml}
+      <p class="note" style="margin-top:8px;">문자는 선생님 휴대폰의 문자 앱이 열려요(PC에서는 문구 복사). QR 이미지가 필요하면 출석부 이름 옆 [QR]에서 저장해 보내세요.</p>`;
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return `${label} ${ready}명의 접속 링크 안내를 준비했어요. 안내 탭에서 확인하고 [발송]만 누르세요.`;
+  }
+  async function prepareNotice(text){
+    const cs = await db.collection('courses').where('teacherId', '==', state.teacherId).get();
+    if (!cs.docs.length) return '수업이 없어요. 먼저 수업을 만들어 주세요.';
+    await loadMsgStudents(cs.docs);
+    await loadTemplates();
+    const norm = (v) => String(v || '').replace(/\s+/g, '').toLowerCase();
+    const t = norm(text);
+    const base = (title) => norm(title).replace(/안내$/, '');
+    // 문구 고르기: 말 속에 제목이 들어 있는 것(긴 제목 우선). "안 왔어" 같은 결석 표현은 결석 안내.
+    const list = tplEffective();
+    let tpl = list.filter((x) => base(x.title).length >= 2 && t.includes(base(x.title))).sort((x, y) => base(y.title).length - base(x.title).length)[0];
+    if (!tpl && /(결석|안왔|못왔|불참)/.test(t)) tpl = list.find((x) => x.id === 't-absent') || list.find((x) => x.to === 'absent');
+    if (!tpl) return `어떤 안내인지 모르겠어요. 안내 이름을 함께 말씀해 주세요. 예: "청계초 A반 휴강안내 준비해줘" (저장된 안내: ${list.map((x) => x.title).join(', ')})`;
+    const courseLabel = (c) => [c.data().school, c.data().section || c.data().name].filter(Boolean).join(' ');
+    let pool = cs.docs.filter((c) => c.data().school && t.includes(norm(c.data().school)));
+    const spoke = pool.length > 0;
+    if (!pool.length) pool = cs.docs;
+    const sec = pool.filter((c) => c.data().section && t.includes(norm(c.data().section)));
+    if (sec.length) pool = sec;
+    const ids = new Set(pool.map((c) => c.id));
+    const given = (n) => (n.length >= 3 ? n.slice(1) : n);   // "승원이"처럼 성을 빼고 부르는 말
+    const named = msgStudents.filter((st) => ids.has(st.courseId) && st.name.length >= 2 && (t.includes(norm(st.name)) || t.includes(norm(given(st.name)))));
+    const date = noticeKst();
+    let rows = [], label = '', date2 = date;
+    const one = (st) => ({ stu: { id: st.id, name: st.name }, reason: '' });
+    if (named.length) {
+      const byName = {};
+      named.forEach((st) => { (byName[st.name] = byName[st.name] || []).push(st); });
+      const dup = Object.values(byName).find((l) => l.length > 1);
+      if (dup) return `이름이 같은 학생이 여러 명이에요: ${dup.map((x) => `${x.name} (${x.cls})`).join(' / ')}. 학교와 반을 함께 말씀해 주세요.`;
+      rows = named.map(one); label = [...new Set(named.map((st) => st.cls))].join(', ');
+    } else if (tpl.to === 'all') {
+      if (!spoke && cs.docs.length > 1) return `어느 학교 어느 반에 보낼까요? 예: "청계초 A반 ${tpl.title.replace(/\s+/g, '')} 준비해줘"`;
+      const ss = msgStudents.filter((st) => ids.has(st.courseId));
+      if (!ss.length) return '그 반에 등록된 학생이 없어요.';
+      rows = ss.map(one); label = pool.map(courseLabel).join(', ');
+    } else if (tpl.to === 'absent') {
+      // 이름 없이 "결석생 안내 준비해줘": 출석부에서 고른 수업·날짜의 결석 기록을 쓴다
+      const courseId = ids.size === 1 ? [...ids][0] : (classForAttend.value || (classForAttend.options[1] && classForAttend.options[1].value));
+      if (!courseId) return '어느 반 누가 안 왔는지 말씀해 주세요. 예: 청계초 A반 승원이 안 왔어, 결석안내 준비해줘';
+      date2 = selectedDate;
+      const recs = await db.collection('records').where('courseId', '==', courseId).where('date', '==', date2).get();
+      label = courseLabel(cs.docs.find((c) => c.id === courseId));
+      rows = recs.docs.filter((r) => r.data().attendance === 'absent').map((r) => ({ stu: msgStudents.find((x) => x.id === r.data().studentId), reason: r.data().absentReason || '' })).filter((x) => x.stu).map((x) => ({ stu: { id: x.stu.id, name: x.stu.name }, reason: x.reason }));
+      if (!rows.length) return `${label} ${dayKo(date2)} 결석 체크된 학생이 없어요. 누가 안 왔는지 말씀해 주세요. 예: ${label} 승원이 안 왔어, 결석안내 준비해줘`;
+    } else {
+      return `"${tpl.title}"은 개인 전달 문구예요. 어느 학생인지 말씀해 주세요. 예: "청계초 A반 승원이 ${tpl.title.replace(/\s+/g, '')} 준비해줘"`;
+    }
+    document.querySelector('.tab-btn[data-tab="notice"]').click();
+    const box = document.getElementById('absentPrep');
+    box.hidden = false;
+    box.innerHTML = `<h3 style="font-size:15px;">${escapeHtml(tpl.title)} 준비 · ${escapeHtml(label)} ${dayKo(date2)}</h3>
+      <p class="note">${rows.length}명의 안내를 준비했어요. 고칠 곳은 고치고 [발송]만 누르세요. 학생마다 정해 둔 방법(문자·카카오톡·푸시)이 체크돼 있어요. 고칠 곳은 고치고 [발송]만 누르세요.</p>
+      ${rows.map(({ stu, reason }) => {
+        const m = msgStudents.find((x) => x.id === stu.id) || {};
+        const phone = String(m.phone || '').replace(/[^0-9+]/g, '');
+        const set = (m.via || []).length ? m.via : ['sms'];
+        const chip = (k, label) => `<label class="check-chip${set.includes(k) ? ' checked' : ''}" style="margin:0;"><input type="checkbox" data-abs-via value="${k}" ${set.includes(k) ? 'checked' : ''}>${label}</label>`;
+        return `<div class="design-row" data-abs="${escapeHtml(stu.id)}" style="display:block;"><div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><b>${escapeHtml(stu.name)}</b>${reason ? `<span class="note">(${escapeHtml(reason)})</span>` : ''}${chip('sms', '문자')}${chip('kakao', '카카오톡')}${chip('push', '푸시')}<input data-abs-phone value="${escapeHtml(phone)}" placeholder="받는 번호" inputmode="tel" style="width:130px;"></div>${(m.via || []).length ? '' : '<p class="note" style="margin:4px 0 0; color:#C6501E;">보내는 방법을 정해 두지 않았어요. 학생 정보의 "안내 받는 방법"에서 정해 두세요.</p>'}<textarea rows="3" maxlength="500" style="width:100%; margin-top:6px;" data-abs-text>${escapeHtml(fillTpl(tpl.text, stu.name, date2))}</textarea><div style="display:flex; gap:8px; align-items:center; margin-top:6px;"><button type="button" class="primary" data-abs-send>발송</button><span class="note" data-abs-state></span></div></div>`;
+      }).join('')}
+      <p class="note" style="margin-top:8px;">[발송]을 누르면 체크한 방법을 모두 처리해요. 푸시(앱 알림)는 바로 저장돼 학생 화면에 보이고, 카카오톡은 문구를 복사하며, 문자는 선생님 휴대폰의 문자 앱이 열려요(PC에서는 문구 복사).</p>`;
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return `${label} ${rows.length > 3 ? rows.length + '명' : rows.map((r) => r.stu.name).join(', ')} "${tpl.title}"을(를) 준비했어요. 안내 탭에서 확인하고 [발송]만 누르세요.`;
+  }
+  document.getElementById('absentPrep').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-abs-send]'); if (!btn) return;
+    const row = btn.closest('[data-abs]'), st = row.querySelector('.note[data-abs-state]');
+    const text = row.querySelector('[data-abs-text]').value.trim(), phone = row.querySelector('[data-abs-phone]').value.replace(/[^0-9+]/g, '');
+    const via = [...row.querySelectorAll('[data-abs-via]:checked')].map((c) => c.value);
+    if (!text) { st.textContent = '내용을 적어 주세요.'; return; }
+    if (!via.length) { st.textContent = '보내는 방법을 하나 이상 체크해 주세요.'; return; }
+    if (via.includes('sms') && !phone) { st.textContent = '문자로 보내려면 받는 번호를 적어 주세요.'; return; }
+    const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent), done = [];
+    btn.disabled = true;
+    try {
+      if (via.includes('push')) { await changeMsgs(row.dataset.abs, (list) => [{ id: 'm' + Date.now(), text, createdAt: Date.now() }, ...list].slice(0, 20)); done.push('푸시 ✅'); }
+      if (via.includes('kakao') || (via.includes('sms') && !mobile)) {
+        let ok = false;
+        try { await navigator.clipboard.writeText(text); ok = true; } catch (err) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e2) {} t.remove(); }
+        if (via.includes('kakao')) done.push(ok ? '카카오톡: 문구 복사됨(붙여넣어 보내세요)' : '카카오톡: 복사 실패');
+        else done.push(ok ? '문자: 문구 복사됨(휴대폰에서 열면 문자 앱이 바로 열려요)' : '문자: 휴대폰에서 열어 주세요');
+      }
+      st.textContent = done.join(' · ');
+      if (via.includes('sms') && mobile) { st.textContent = (done.concat(['문자 앱을 열었어요. 보내기를 눌러 주세요'])).join(' · '); setTimeout(() => { location.href = `sms:${phone}?&body=${encodeURIComponent(text)}`; }, 400); }
+      else if (via.includes('kakao') && mobile) setTimeout(() => { location.href = 'kakaotalk://launch'; }, 600);
+    } catch (err) { st.textContent = '보내지 못했어요: ' + err.message; }
+    btn.disabled = false;
   });
   async function loadNotice(){
     const school = noticeSel.value;
@@ -5069,10 +5668,7 @@
     showProfilePhoto();
     $pf('profileIntro').value = d.intro || '';
     $pf('profileAreas').value = d.areas || '';
-    $pf('profileTotal').value = d.totalStudents || '';
-    $pf('profileCurrent').value = d.currentStudents || '';
-    $pf('profileCareer').value = d.career || '';
-    $pf('profileAfterCareer').value = d.afterSchoolCareer || '';
+    await fillProfileAuto(d);
     $pf('profileCerts').value = (d.certificates || []).join('\n');
     $pf('profileSchools').value = (d.schools || []).join('\n');
     $pf('profileRegions').querySelectorAll('input').forEach((c) => { c.checked = (d.regions || []).includes(c.value); });
@@ -5097,6 +5693,67 @@
     }).join('') : '<p class="note">등록한 증명서가 없어요.</p>';
     $pf('profileDoc').disabled = false;
   }
+  // 지도 수·경력: 등록된 수업·학생에서 자동 계산(직접 입력하지 않는다). 계산이 안 되면 저장돼 있던 값을 그대로 보여 준다.
+  async function fillProfileAuto(d){
+    let total = null, current = null, career = '', after = '';
+    try {
+      const [cs, ss] = await Promise.all([db.collection('courses').get(), db.collection('students').get()]);
+      const school = {}; cs.docs.forEach((c) => { school[c.id] = (c.data() || {}).school || ''; });
+      const kst = new Date(Date.now() + 9 * 3600000), y = kst.getUTCFullYear(), m = kst.getUTCMonth() + 1;
+      const yy = (n) => String(n).slice(2);
+      const sem = m >= 3 && m <= 8 ? `${yy(y)}년1학기` : m >= 9 ? `${yy(y)}년2학기` : `${yy(y - 1)}년2학기`;
+      const q = `${yy(y)}년${Math.ceil(m / 3)}분기`;
+      const idx = (t) => ENROLL_TERMS.indexOf(t);
+      const seen = new Set(), cur = new Set(), years = new Set();
+      ss.docs.forEach((doc) => {
+        const s = doc.data() || {}, e = s.enroll || {};
+        const key = [school[s.courseId] || '', s.grade || '', s.classLabel || '', s.number || '', s.name || doc.id].join('|');
+        seen.add(key);
+        const terms = e.mode === 'individual' ? (e.terms || []) : (e.start && e.end ? ENROLL_TERMS.slice(idx(e.start), idx(e.end) + 1) : []);
+        terms.forEach((t) => { const n = parseInt(t, 10); if (n) years.add(2000 + n); });
+        if (!terms.length || terms.includes(sem) || terms.includes(q)) cur.add(key);
+      });
+      cs.docs.forEach((c) => { const t = (c.data() || {}).createdAt; if (t) years.add(new Date(t).getFullYear()); });
+      total = seen.size; current = cur.size;
+      if (years.size) { career = `${y - Math.min(...years) + 1}년`; after = `${years.size}년`; }
+    } catch (e) { console.error('[profile] 자동 계산 실패', e); }
+    $pf('profileTotal').value = total != null ? total : (d.totalStudents || '');
+    $pf('profileCurrent').value = current != null ? current : (d.currentStudents || '');
+    $pf('profileCareer').value = career || d.career || '';
+    $pf('profileAfterCareer').value = after || d.afterSchoolCareer || '';
+  }
+  // 자격증·출강 이력: 스캔본/카메라 사진을 AI 가 읽어 칸에 채운다(저장 전에 선생님이 고칠 수 있다). PDF 는 사진으로 올려 주세요.
+  const fileToDataUrl = (file) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('파일을 읽지 못했어요.')); r.readAsDataURL(file); });
+  async function toJpegDataUrl(file){
+    if (/\.hwpx?$/i.test(file.name)) throw new Error(file.name + ': 한글(HWP) 파일은 읽을 수 없어요. PDF 로 저장해서 올리거나 사진으로 찍어 올려 주세요.');
+    if (file.type === 'application/pdf') {   // PDF 는 그대로 보낸다(합쳐서 약 3MB 까지)
+      if (file.size > 3 * 1024 * 1024) throw new Error(file.name + ': PDF 는 3MB 까지 읽을 수 있어요. 쪽수를 줄이거나 사진으로 올려 주세요.');
+      return fileToDataUrl(file);
+    }
+    const bmp = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.8);
+  }
+  function wireProfileScan(inputId, kind, targetId, msgId){
+    $pf(inputId).addEventListener('change', async () => {
+      const files = [...$pf(inputId).files], msg = $pf(msgId);
+      if (!files.length) return;
+      msg.textContent = '읽는 중…';
+      try {
+        const images = []; for (const f of files.slice(0, 4)) images.push(await toJpegDataUrl(f));
+        const r = await aiPost('/api/assistant/profile-doc', { kind, images });
+        if (r.items && r.items.length) {
+          const ta = $pf(targetId), have = ta.value.split('\n').map((x) => x.trim()).filter(Boolean);
+          ta.value = [...have, ...r.items.filter((x) => !have.includes(x))].join('\n');
+        }
+        msg.textContent = r.message + usageTxt(r);
+      } catch (e) { msg.textContent = '읽지 못했어요: ' + e.message + ' (사진·PDF 만 올릴 수 있어요)'; }
+      $pf(inputId).value = '';
+    });
+  }
+  wireProfileScan('profileCertScan', 'cert', 'profileCerts', 'profileCertScanMsg');
+  wireProfileScan('profileSchoolScan', 'history', 'profileSchools', 'profileSchoolScanMsg');
   $pf('profileDoc').addEventListener('change', async () => {
     const files = [...$pf('profileDoc').files];
     if (!files.length) return;

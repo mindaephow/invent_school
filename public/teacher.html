@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>선생님 첫 화면</title>
+<link rel="apple-touch-icon" href="/icons/invent-180.png">
+<script>
+// 선생님용 바로가기의 첫 화면(/teacher.html?school=학교&subject=과목). 학생 QR 첫 화면의 선생님 버전:
+// 선생님 화면 열기 · 학생 화면 보기 · 선생님용/학생용 바로가기 설치.
+const q = new URLSearchParams(location.search);
+const school = (q.get('school') || '').trim(), subject = (q.get('subject') || '').trim();
+const mq = new URLSearchParams({ role: 'teacher' }); if (school) mq.set('school', school); if (subject) mq.set('subject', subject);
+const link = document.createElement('link'); link.rel = 'manifest'; link.href = '/api/app-manifest?' + mq; document.head.appendChild(link);
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.ivsInstallEvent = e; });
+</script>
+<style>
+  body{font-family:Pretendard,system-ui,sans-serif;background:#F4F7FB;margin:0;padding:24px;color:#202A3C}
+  .box{max-width:420px;margin:30px auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 10px 28px rgba(32,42,60,.1)}
+  h1{font-size:20px;margin:0 0 4px} .note{font-size:13px;color:#57647A;margin:4px 0 8px;white-space:pre-line}
+  button,a.b{display:block;width:100%;box-sizing:border-box;text-align:center;padding:16px;border-radius:10px;font-size:16px;font-weight:700;border:0;margin-top:12px;text-decoration:none;cursor:pointer;background:#2D5BFF;color:#fff}
+  .g{background:#E4ECFF;color:#2D5BFF;padding:12px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1 id="ttl"></h1>
+  <p class="note">선생님 전용 화면이에요.</p>
+  <a class="b" id="goManage">🗂️ 수업 관리</a>
+  <a class="b" id="goAttend">📋 출석부 보기</a>
+  <a class="b" id="goAssign">📝 과제 보기</a>
+  <a class="b" id="goProfile">🙋 내 소개</a>
+  <a class="b" href="/design-select.html">🧩 설계&amp;조립도</a>
+  <a class="b" id="goTeacher">🏠 선생님 화면 열기</a>
+  <a class="b" id="goStudent" target="_blank" rel="noopener">👀 학생 화면 보기</a>
+  <p class="note" style="margin-top:14px">학생 화면 보기: 학생이 QR 로 들어오면 보는 화면을 선생님이 그대로 확인해요.</p>
+  <button class="g" id="inst" type="button">📲 선생님용 바로가기 설치</button>
+  <a class="b g" id="instStudent" target="_blank" rel="noopener">📲 학생용 바로가기 만들기</a>
+  <p class="note" id="help" hidden></p>
+</div>
+<script>
+  const sl = { goldberg: '골드버그', robot: '로봇', aviation: '항공', rocket: '로켓' }[subject] || subject;
+  document.getElementById('ttl').textContent = [school || '발명교실', sl, '선생님'].filter(Boolean).join(' ');
+  const qs = new URLSearchParams(); if (school) qs.set('school', school); if (subject) qs.set('subject', subject);
+  const s = qs.toString() ? '?' + qs : '';
+  document.getElementById('goTeacher').href = '/index.html' + s;
+  ['Manage', 'Attend', 'Assign', 'Profile'].forEach((n) => { const u = new URLSearchParams(qs); u.set('tab', n.toLowerCase()); document.getElementById('go' + n).href = '/index.html?' + u; });
+  const sv = new URLSearchParams(qs); sv.set('view', '1');
+  document.getElementById('goStudent').href = subject ? '/design.html?' + sv : '/design.html' + s;
+  document.getElementById('instStudent').href = '/install.html?role=student' + (s ? '&' + qs : '');
+  const btn = document.getElementById('inst'), help = document.getElementById('help');
+  const say = (t) => { help.textContent = t; help.hidden = false; };
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) btn.hidden = true;
+  window.addEventListener('appinstalled', () => { btn.hidden = true; say('✅ 설치했어요. 다음부터는 아이콘을 눌러 들어오세요.'); });
+  btn.addEventListener('click', () => {
+    const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (/KAKAOTALK/i.test(ua)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); return; }
+    const ev = window.ivsInstallEvent; if (ev) { window.ivsInstallEvent = null; ev.prompt(); return; }
+    if (ios) say('1. 사파리의 공유 버튼(네모에서 위로 화살표)을 눌러요.\n2. "홈 화면에 추가"를 눌러요.\n3. 오른쪽 위 "추가"를 눌러요.');
+    else if (/Android/i.test(ua)) say('브라우저 메뉴(⋮ 또는 ≡)에서 "홈 화면에 추가" 또는 "앱 설치"를 눌러 주세요. 이미 설치했다면 홈 화면에 아이콘이 있어요.');
+    else say('크롬·엣지의 주소창 오른쪽 설치 아이콘을 누르거나, 메뉴에서 "앱 설치"를 눌러 주세요. 이미 설치했다면 앱 목록에 있어요.');
+  });
+</script>
+</body>
+</html>

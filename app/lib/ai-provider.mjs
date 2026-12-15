@@ -1,7 +1,7 @@
 // ---- AI 공급자: Gemini 키 순서대로 → 전부 429·오류면 Claude Haiku ----
 // fetchFn 을 주입해 시험한다. 반환: {text, provider, model, keyIndex, fallbackUsed, attempts:[{provider,keyIndex,status}], tokens}
 // 키 값은 반환·로그에 남기지 않는다(keyIndex 만).
-// images: [{mime:'image/jpeg', data:'<base64>'}] (선택). maxTokens: Claude 출력 한도(기본 2000).
+// images: [{mime:'image/jpeg' 또는 'application/pdf', data:'<base64>'}] (선택). maxTokens: Claude 출력 한도(기본 2000).
 export async function callAi({ system, user, images = [], maxTokens = 2000 }, env, fetchFn = fetch) {
   const geminiKeys = String(env.GEMINI_API_KEYS || '').split(',').map((k) => k.trim()).filter(Boolean)
   // 모델 이름은 코드에 박지 않는다(Google 이 모델을 종료하므로). 사진 요청은 GEMINI_IMAGE_MODEL, 없으면 GEMINI_MODEL.
@@ -47,7 +47,7 @@ export async function callAi({ system, user, images = [], maxTokens = 2000 }, en
       const r = await fetchFn('https://api.anthropic.com/v1/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model: claudeModel, max_tokens: maxTokens, temperature: 0, system, messages: [{ role: 'user', content: images.length ? [...images.map((m) => ({ type: 'image', source: { type: 'base64', media_type: m.mime, data: m.data } })), { type: 'text', text: user }] : user }] }),
+        body: JSON.stringify({ model: claudeModel, max_tokens: maxTokens, temperature: 0, system, messages: [{ role: 'user', content: images.length ? [...images.map((m) => ({ type: m.mime === 'application/pdf' ? 'document' : 'image', source: { type: 'base64', media_type: m.mime, data: m.data } })), { type: 'text', text: user }] : user }] }),
       })
       if (r.ok) {
         const j = await r.json()

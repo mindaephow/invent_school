@@ -2158,10 +2158,21 @@
   (function restoreAfterReload() {
     let st = null; try { st = JSON.parse(sessionStorage.getItem('ivs-asm-restore') || 'null'); sessionStorage.removeItem('ivs-asm-restore'); } catch (e) { st = null; }
     if (!st) { try { st = JSON.parse(localStorage.getItem('ivs-asm-last') || 'null'); } catch (e) { st = null; } } // 일반 새로고침: 마지막으로 보던 위치
-    if (!st || !Array.isArray(st.sel)) return;
+    // 주소로 바로 열기(?asm=<조립도 id>&step=N — "조립도 띄워줘"): 교재 차시 목록이 도착하면 분류·권·차시를 이 조립도 것으로 맞춘다. 모르는 id·차시를 못 찾으면 그냥 기본 화면.
+    const qp = new URLSearchParams(location.search), wantAsm = qp.get('asm');
+    if (wantAsm) st = { sel: null, step: Math.max(1, parseInt(qp.get('step'), 10) || 1), asm: wantAsm };
+    if (!st || (!wantAsm && !Array.isArray(st.sel))) return;
     let tries = 0;
+    const asmSel = () => {   // 조립도 id → [분류 값, 권, 차시 번호]. 아직 모르면(교재 목록 전) null
+      const d = (window.IVS_ASSEMBLIES || []).find((x) => x.id === wantAsm);
+      if (!d || !window.__ivsFindSession) return null;
+      const s0 = document.querySelectorAll('select')[0], o = s0 && [...s0.options].find((x) => x.textContent === d.category);
+      const i = o ? window.__ivsFindSession(o.value, d.volume, d.chapter) : -1;
+      return i >= 0 ? [o.value, String(d.volume), String(i)] : null;
+    };
     const timer = setInterval(() => {
       tries++;
+      if (wantAsm && !st.sel) { st.sel = asmSel(); if (!st.sel) { if (tries > 120) clearInterval(timer); return; } }
       const sels = [...document.querySelectorAll('select')].slice(0, 3);
       const ready = sels.length === 3 && sels[2].options.length > 1 && sels[0].querySelector('option[value="' + st.sel[0] + '"]');
       if (ready) {

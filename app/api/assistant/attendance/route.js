@@ -54,7 +54,7 @@ export async function POST(request) {
   const schools = [...new Set(courses.map((c) => c.school).filter(Boolean))]
   const closed = {}
   if (schools.length) {
-    const { data: cal } = await sb.from('ivs_school_calendars').select('data').in('data->>school', schools)
+    const { data: cal } = await sb.from('ivs_school_calendars').select('data').eq('teacher_id', teacherId).in('data->>school', schools)
     ;(cal || []).forEach((x) => { if (x.data?.school) closed[x.data.school] = x.data.closedDates || [] })
   }
   const auto = CT.pickAuto(text, courses, nowMs, closed)

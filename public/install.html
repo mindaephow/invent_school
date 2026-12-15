@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바로가기 설치</title>
+<script>
+// /install.html?role=teacher|student&school=학교&subject=과목 — 학교·과목별 선생님용/학생용 바로가기를 설치한다.
+// 선생님이 학생용을 따로 설치해 학생 화면을 확인할 수 있다. manifest 는 /api/app-manifest 가 role 로 구분해 준다.
+const q = new URLSearchParams(location.search);
+const role = q.get('role') === 'teacher' ? 'teacher' : 'student';
+const school = (q.get('school') || '').trim(), subject = (q.get('subject') || '').trim();
+const mq = new URLSearchParams(); if (school) mq.set('school', school); if (subject) mq.set('subject', subject); if (role === 'teacher') mq.set('role', 'teacher');
+const link = document.createElement('link'); link.rel = 'manifest'; link.href = '/api/app-manifest?' + mq; document.head.appendChild(link);
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.ivsInstallEvent = e; });
+</script>
+<style>
+  body{font-family:Pretendard,system-ui,sans-serif;background:#F4F7FB;margin:0;padding:24px;color:#202A3C}
+  .box{max-width:420px;margin:40px auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 10px 28px rgba(32,42,60,.1)}
+  h1{font-size:19px;margin:0 0 6px} p{font-size:14px;color:#57647A;white-space:pre-line}
+  button,a.b{display:block;width:100%;box-sizing:border-box;text-align:center;padding:14px;border-radius:10px;font-size:16px;font-weight:700;border:0;margin-top:12px;text-decoration:none;cursor:pointer}
+  a.tab{flex:1;text-align:center;padding:12px 4px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;border:2px solid #2D5BFF;color:#2D5BFF;background:#fff}
+  a.tab.on{background:#2D5BFF;color:#fff}
+  button{background:#2D5BFF;color:#fff} a.b{background:#E4ECFF;color:#2D5BFF}
+</style>
+</head>
+<body>
+<div class="box">
+  <div style="display:flex; gap:8px;">
+    <a class="tab" id="tabT">👩‍🏫 선생님용</a><a class="tab" id="tabS">🧒 학생용</a>
+  </div>
+  <h1 id="ttl" style="margin-top:16px"></h1>
+  <p id="desc"></p>
+  <button id="inst" type="button">📲 바로가기 설치</button>
+  <p id="help" hidden></p>
+  <a class="b" id="open" target="_blank" rel="noopener">설치 없이 열어 보기</a>
+</div>
+<script>
+  const label = (school || '발명교실') + (subject ? ' ' + ({ goldberg: '골드버그', robot: '로봇', aviation: '항공', rocket: '로켓' }[subject] || subject) : '') + (role === 'teacher' ? ' 선생님용' : ' 학생용');
+  document.getElementById('ttl').textContent = label + ' 바로가기';
+  document.getElementById('desc').textContent = role === 'teacher'
+    ? '설치하면 홈 화면·앱 목록에 선생님용 아이콘이 생겨요. 누르면 선생님 화면으로 들어가요.'
+    : '설치하면 학생이 보는 화면으로 바로 들어가는 아이콘이 생겨요. 선생님이 학생 화면을 확인할 때 쓰세요.';
+  const qs = new URLSearchParams(); if (school) qs.set('school', school); if (subject) qs.set('subject', subject);
+  document.getElementById('open').href = (role === 'teacher' ? '/index.html' : '/design.html') + (qs.toString() ? '?' + qs : '');
+  ['teacher', 'student'].forEach((r) => {
+    const t = document.getElementById(r === 'teacher' ? 'tabT' : 'tabS'), u = new URLSearchParams(location.search); u.set('role', r);
+    t.href = '/install.html?' + u; if (r === role) t.classList.add('on');
+  });
+  const btn = document.getElementById('inst'), help = document.getElementById('help');
+  const say = (t) => { help.textContent = t; help.hidden = false; };
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) btn.hidden = true;
+  window.addEventListener('appinstalled', () => { btn.hidden = true; say('✅ 설치했어요. 다음부터는 아이콘을 눌러 들어오세요.'); });
+  btn.addEventListener('click', () => {
+    const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (/KAKAOTALK/i.test(ua)) { say('카카오톡 안에서는 설치할 수 없어요. 다른 브라우저로 여는 중이에요.'); location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href); return; }
+    const ev = window.ivsInstallEvent; if (ev) { window.ivsInstallEvent = null; ev.prompt(); return; }
+    if (/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua)) say('이 앱 안에서는 설치할 수 없어요. 메뉴에서 "다른 브라우저로 열기"를 누른 뒤 다시 눌러 주세요.');
+    else if (ios) say('1. 사파리의 공유 버튼(네모에서 위로 화살표)을 눌러요.\n2. "홈 화면에 추가"를 눌러요.\n3. 오른쪽 위 "추가"를 눌러요.');
+    else if (/Android/i.test(ua)) say('브라우저 메뉴(⋮ 또는 ≡)에서 "홈 화면에 추가" 또는 "앱 설치"를 눌러 주세요. 이미 설치했다면 홈 화면에 아이콘이 있어요.');
+    else say('크롬·엣지의 주소창 오른쪽 설치 아이콘을 누르거나, 메뉴에서 "앱 설치"를 눌러 주세요. 이미 설치했다면 앱 목록에 있어요.');
+  });
+</script>
+</body>
+</html>
