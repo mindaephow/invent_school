@@ -137,6 +137,11 @@
       </form>
     </section>
     <section class="card">
+      <h3 style="font-size:16px;">AI 도우미 사용량 (최근 14일)</h3>
+      <p class="note">볼 것: 성공률이 낮거나 대체(폴백) 비율이 높으면 Gemini 키·한도 문제, 한도 도달이 잦으면 AI_DAILY_LIMIT_PER_TEACHER 조정.</p>
+      <div id="aiUsage"></div>
+    </section>
+    <section class="card">
       <h3 style="font-size:16px;">승인 대기<span class="count warn" id="pendingCount">0</span></h3>
       <div id="pendingList"></div>
     </section>
@@ -365,6 +370,9 @@
       return;
     }
     currentUser = session.user.id;
+    api({ action: 'ai_usage' }, session.access_token).then((d) => {
+      $('aiUsage').innerHTML = d.rows.length ? '<table style="width:100%; font-size:13px;"><tr><th>날짜</th><th>선생님</th><th>기능</th><th>호출</th><th>성공률</th><th>폴백</th><th>평균 지연</th><th>한도 도달</th></tr>' + d.rows.map((r) => '<tr><td>' + esc(r.day) + '</td><td>' + esc(r.teacherName) + '</td><td>' + esc(({ attendance: '출석체크', course_create: '수업개설', roster_photo: '명단(사진)', roster_excel: '명단(엑셀)' })[r.feature] || r.feature) + '</td><td>' + r.calls + '</td><td>' + (r.success_pct ?? '-') + '%</td><td>' + (r.fallback_pct ?? '-') + '%</td><td>' + (r.avg_latency_ms ?? '-') + 'ms</td><td>' + r.limit_blocked_calls + '</td></tr>').join('') + '</table>' : '<p class="note">아직 사용 기록이 없어요.</p>';
+    }).catch((err) => { $('aiUsage').innerHTML = '<p class="note err">' + esc(err.message) + '</p>'; });
     api({ action: 'popup_list' }, session.access_token).then((d) => renderPopups(d.popups)).catch((err) => { $('popupList').innerHTML = '<p class="note err">팝업 목록을 읽지 못했어요: ' + esc(err.message) + '</p>'; });
     loginCard.hidden = true; body.hidden = false;
     chip.hidden = false;

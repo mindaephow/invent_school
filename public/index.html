@@ -8,6 +8,8 @@
 <script src="local-cache.js"></script>
 <script src="eq-part-groups.js"></script>
 <script src="chapter-labels.js"></script>
+<script src="assistant-wake.js"></script>
+<script src="course-time.js"></script>
 <style>
   :root{
     --bg:#F3F5F9;
@@ -162,6 +164,22 @@
   .add-form[hidden]{display:none;}
   .add-form .row2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .add-form .row3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+  /* AI 입력 영역: PC 는 글자 입력칸이 주(마이크는 작게), 휴대폰(폭 640px 이하 또는 터치 기기)은 입력칸 아래 전체 폭의 큰 마이크 */
+  .ai-form{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px; align-items:center;}
+  .ai-form #aiAttendText{flex:1; min-width:220px;}
+  .ai-mic{width:36px; height:36px; border-radius:50%; font-size:18px; line-height:1; padding:0; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; background:#2563eb; color:#fff; border:0;}
+  .ai-mic .ai-mic-label{display:none;}
+  .ai-notice{margin:0 0 8px; padding:10px 14px; border-radius:12px; background:#fef3c7; border:1px solid #f59e0b; font-size:14px; font-weight:600; position:sticky; top:0; z-index:20;}
+  .ai-notice button{font-size:13px; padding:4px 12px; margin-top:6px;}
+  @media (max-width:640px), (pointer:coarse){
+    .ai-form #aiAttendText{flex:1 1 100%; order:1; min-height:44px; font-size:16px;}
+    .ai-mic{order:2; flex:1 1 100%; width:100%; height:64px; border-radius:32px; font-size:26px;}
+    .ai-mic .ai-mic-label{display:inline; font-size:18px; font-weight:700;}
+    .ai-form #aiAttendBtn{order:3; flex:1 1 40%; min-height:44px;}
+    .ai-form #aiRosterBtn{order:4; flex:1 1 40%; min-height:44px;}
+    .ai-notice{position:fixed; left:0; right:0; top:0; margin:0; border-radius:0 0 14px 14px; padding:14px 16px; font-size:16px; box-shadow:0 4px 14px rgba(0,0,0,.25);}
+    .ai-notice button{min-height:48px; width:100%; font-size:16px; margin-top:10px;}
+  }
   @media (max-width:480px){ .add-form .row3{grid-template-columns:1fr 1fr;} }
   .check-group{display:flex; flex-wrap:wrap; gap:8px;}
   .check-chip{display:flex; align-items:center; gap:5px; border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer;}
@@ -385,6 +403,22 @@
     </div>
     <div class="card">
       <p class="note">수업을 고르면 학생별 출석·진도·대기·메모를 바로 체크할 수 있습니다. 달력에서 날짜를 누르면 그 날짜의 출석부가 보여요.</p>
+      <div id="aiNotice" class="ai-notice" hidden></div>
+      <form id="aiAttendForm" class="ai-form">
+        <input type="text" id="aiAttendText" maxlength="1000" autocomplete="off" placeholder="입력: 민수 결석(감기), 나머지 출석 / 민수 조퇴 3시 반 / 수업개설 해줘 / 명단등록 해줘 / 청계초 월요일 A반 2시~3시 시간 등록">
+        <button type="submit" id="aiAttendBtn">AI 입력</button>
+        <button type="button" id="aiMicBtn" class="ai-mic" title="짧게 탭: 시작(말이 끝나면 자동 종료, 다시 탭하면 종료) / 길게 누르기: 누르는 동안만 듣기" aria-label="말하기 버튼">🎤<span class="ai-mic-label"> 말하기</span></button>
+        <button type="button" class="ghost" id="aiRosterBtn" title="학생 명단 사진 또는 엑셀을 올려 한 번에 등록">명단 올리기(사진/엑셀)</button>
+        <input type="file" id="aiRosterFile" accept="image/*,.xlsx,.xls,.csv" multiple hidden>
+      </form>
+      <div id="aiListening" hidden style="margin:0 0 6px; padding:10px 14px; border-radius:12px; background:#dc2626; color:#fff; font-weight:700; font-size:16px;">🎤 듣는 중… <span id="aiLiveText" style="font-weight:400;"></span></div>
+      <p class="note" style="margin:0 0 6px;">🎤 비서 이름: <b id="aiNameShow"></b> <button type="button" class="ghost" id="aiNameBtn" style="font-size:12px; padding:2px 8px;">이름 정하기</button>
+        <span id="aiNameEdit" hidden><input type="text" id="aiNameInput" maxlength="8" placeholder="1~8자 한글·영문·숫자" style="width:150px;"> <button type="button" class="ghost" id="aiNameSave" style="font-size:12px; padding:2px 8px;">저장</button></span>
+        <button type="button" class="ghost" id="aiUndoBtn" hidden style="font-size:12px; padding:2px 8px; margin-left:6px;">방금 작업 되돌리기</button><br>
+        <span id="aiMicHint" style="font-size:12px;">마이크: 짧게 탭하면 시작(말이 끝나면 자동 종료), 길게 누르면 누르는 동안만 들어요. 이름으로 시작해야 처리해요(예: "비서야, 청계초 A반 민수 결석"). 말소리는 이 브라우저의 음성 인식(크롬은 구글 서버)으로 글자가 되며 우리 서버에는 글자만 가요.</span></p>
+      <p class="note" style="margin:0 0 6px;"><label><input type="checkbox" id="aiNoticeOn" checked> 수업 시작·종료 알림(화면이 켜져 있을 때만 떠요)</label> <label style="margin-left:8px;"><input type="checkbox" id="aiNoticeSound"> 소리</label> <label style="margin-left:8px;"><input type="checkbox" id="aiNoticeVibe"> 진동</label></p>
+      <p class="note" id="aiAttendMsg" hidden style="margin:0 0 10px;"></p>
+      <button type="button" class="ghost" id="aiReviewBtn" hidden style="margin:0 0 10px; font-weight:600;">검토하기</button>
       <div class="session-picker">
         <select id="classForAttend"></select>
         <span class="note" id="todayLabel"></span>
@@ -803,6 +837,7 @@
     renderTeacherChip();
     renderHome();
     renderManage();
+    ensureAiName();
     await populateAttendClassPicker();
     // 출석부에 들어가면 수업을 따로 고르지 않아도 첫 수업 기준으로 학교 달력이 바로 보이게 한다
     // (사용자 지시: "출석부를 들어가면 달력은 그냥 나와야 하는건데").
@@ -1462,7 +1497,9 @@
       {k:'school', label:'학교', type:'text', required:true},
       {k:'day', label:'요일', type:'select', options: DAYS, required:true},
       {k:'term', label:'학기제 또는 분기제', type:'select', options: TERM_SYSTEMS, required:true},
-      {k:'section', label:'반 (여러 개 선택 시 반마다 수업이 각각 생성됩니다)', type:'multiselect', options: SECTIONS, required:true}
+      {k:'section', label:'반 (여러 개 선택 시 반마다 수업이 각각 생성됩니다)', type:'multiselect', options: SECTIONS, required:true},
+      {k:'startTime', label:'시작 시간 (선택, 한국 시간 — 여러 반을 고르면 같은 시간이 들어갑니다)', type:'time'},
+      {k:'endTime', label:'종료 시간 (선택)', type:'time'}
     ]},
     { key: 'student', label: '학생', parentKey: 'course', collection: 'students', parentField: 'courseId', fields: [
       {k:'grade', label:'학년', type:'text'},
@@ -1918,7 +1955,8 @@
         }
         const row = document.createElement('div');
         row.className = 'item-row';
-        const sub = level.key === 'course' ? [d.section, d.term].filter(Boolean).join(' · ')
+        aiMark(doc.id, row);
+        const sub = level.key === 'course' ? [d.section, d.term, CourseTime.hasTime(d) ? CourseTime.fmtRange(d.startTime, d.endTime) : ''].filter(Boolean).join(' · ')
           : level.key === 'student' ? [d.grade, d.classLabel, d.number ? (d.number + '번') : '', d.phone].filter(Boolean).join(' · ')
           : '';
         const title = d.name || (level.key === 'student' ? (d.number ? d.number + '번 학생' : '이름 미기재 학생') : '');
@@ -1958,6 +1996,8 @@
           control = `<div class="check-group" id="f_${f.k}">${f.options.map(o => `
             <label class="check-chip"><input type="checkbox" value="${escapeHtml(o)}">${escapeHtml(o)}</label>
           `).join('')}</div>`;
+        } else if (f.type === 'time') {
+          control = `<input type="time" id="f_${f.k}">`;
         } else if (f.type === 'textarea') {
           control = `<textarea id="f_${f.k}" rows="2" ${f.required ? 'required' : ''}></textarea>`;
         } else if (f.type === 'subjectCheck') {
@@ -2010,6 +2050,10 @@
         }
       });
       if (!ok) return;
+      if (level.key === 'course') {   // 시간은 둘 다 비우거나 둘 다 넣고, 종료가 시작보다 늦어야 한다
+        const a = baseBody.startTime, b = baseBody.endTime;
+        if (a || b) { const v = CourseTime.validateTimes(a, b); if (!v.ok) { alert(a && b ? v.error : '시작 시간과 종료 시간을 둘 다 넣어 주세요. (시간 없이 만들려면 둘 다 비워 두세요)'); return; } }
+      }
       if (editingId) {
         await db.collection(level.collection).doc(editingId).update(baseBody);
       } else if (multiField) {
@@ -2060,11 +2104,13 @@
   const attendBody = document.getElementById('attendBody');
   const attendEmpty = document.getElementById('attendEmpty');
 
+  let noticeCourses = [];   // 먼저 말 걸기(대기)용 수업 목록(시간 있는 것만 쓴다)
   async function populateAttendClassPicker(){
     if (!db || !state.teacherId) { classForAttend.innerHTML = '<option value="">수업 선택</option>'; return; }
     const courseSnap = await db.collection('courses').where('teacherId', '==', state.teacherId).get();
     // 이 함수가 거의 동시에 두 번 불리면 둘 다 목록을 비운 뒤 채워 같은 수업이 겹쳐 보였다. 받은 뒤에 한 번에 비우고 채워서(동기) 겹치지 않게 한다.
     classForAttend.innerHTML = '<option value="">수업 선택</option>';
+    noticeCourses = courseSnap.docs.map(c => Object.assign({ id: c.id }, c.data()));
     courseSnap.docs.forEach(c => {
       const d = c.data();
       const opt = document.createElement('option');
@@ -2073,7 +2119,7 @@
       opt.dataset.term = d.term || '';
       opt.dataset.day = d.day || '';
       opt.dataset.section = d.section || '';
-      opt.textContent = `${d.name} (${[d.school, d.section, d.day ? d.day+'요일' : ''].filter(Boolean).join(' · ')})`;
+      opt.textContent = `${d.name} (${[d.school, d.section, d.day ? d.day+'요일' : '', CourseTime.hasTime(d) ? CourseTime.fmtRange(d.startTime, d.endTime) : ''].filter(Boolean).join(' · ')})`;
       classForAttend.appendChild(opt);
     });
     applyDayFilter();
@@ -2385,6 +2431,295 @@
     renderAttendTable();
   }
 
+  // 말로 입력창 하나로 세 가지를 한다(입력창을 따로 만들지 않는 쪽이 더 단순): "수업개설" 말이 있으면 수업개설 대화,
+  // "명단" 말이 있거나 [명단 올리기]를 누르면 명단등록, 그 밖에는 출석체크. 진행 중인 대화(aiFlow)는 이 브라우저 메모리에만 있다(DB 임시저장 없음).
+  //  - 출석체크: /api/assistant/attendance  - 수업개설: /api/assistant/course (draft·asking 을 매번 같이 보냄)  - 명단: /api/assistant/roster
+  let aiFlow = null;   // {type:'course', draft, asking} | {type:'roster', ctext, courseId, label, files}
+  const aiMsg = (t) => { const m = document.getElementById('aiAttendMsg'); m.hidden = false; m.textContent = t; };
+  async function aiPost(url, payload){
+    const { data: { session } } = await db.auth.getSession();
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (session ? session.access_token : '') }, body: JSON.stringify(payload) });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || (res.status === 413 ? '올린 파일이 너무 커요. 사진 장수를 줄여 주세요.' : '처리하지 못했어요.'));
+    return body;
+  }
+  const usageTxt = (b) => (b.usage && b.usage.limit ? ` (오늘 ${b.usage.today}/${b.usage.limit}회)` : '');
+  const refreshAfterAi = () => { populateAttendClassPicker(); renderManage(); };
+  // 방금 AI 가 만든 수업·학생(검토 대상). 줄에 노란 배경 + "방금" 표시를 붙인다. 다음 AI 입력 때 지운다.
+  let aiHi = { ids: new Set(), kind: '', courseId: '' };
+  const aiMark = (id, el) => { if (aiHi.ids.has(id)) { el.style.background = '#fef9c3'; el.classList.add('ai-new'); } };
+  function setReview(kind, ids, courseId){
+    aiHi = { ids: new Set(ids || []), kind, courseId: courseId || '' };
+    document.getElementById('aiReviewBtn').hidden = !aiHi.ids.size;
+  }
+  document.getElementById('aiReviewBtn').addEventListener('click', async () => {
+    if (aiHi.kind === 'course') {
+      state.nav = [];
+      document.querySelector('.tab-btn[data-tab="manage"]').click();
+      await renderManage();
+    } else if (aiHi.kind === 'roster') await openAttendanceFor(aiHi.courseId);
+    const el = document.querySelector('.ai-new');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  let aiBusy = false;   // 처리 중에는 입력·마이크 모두 막는다(연타·동시 요청 방지)
+  let aiUndo = null;    // 직전 AI 작업 하나를 되돌릴 값(브라우저 메모리에만 있다 → 새로고침하면 사라진다)
+  const setUndo = (u) => { aiUndo = u; document.getElementById('aiUndoBtn').hidden = !u; };
+  const setBusy = (b) => { aiBusy = b; document.getElementById('aiAttendBtn').disabled = b; document.getElementById('aiMicBtn').disabled = b; document.getElementById('aiUndoBtn').disabled = b; };
+  document.getElementById('aiAttendForm').addEventListener('submit', (e) => { e.preventDefault(); runAiText(document.getElementById('aiAttendText').value.trim()); });   // 글자 입력은 이름 없이도 처리(선생님이 직접 친 것)
+  async function runUndo(){
+    if (!aiUndo) { aiMsg('되돌릴 AI 작업이 없어요. (새로고침하면 기록이 사라져요)'); return; }
+    const u = aiUndo;
+    try {
+      const r = await aiPost('/api/assistant/undo', (u.kind === 'attendance' || u.kind === 'coursetime') ? u : { kind: u.kind, ids: u.ids });
+      aiMsg(r.message); setUndo(null); setReview('', []); refreshAfterAi(); renderAttendTable();
+    } catch (err) { aiMsg(err.message); }
+  }
+  async function runAiText(text){
+    const input = document.getElementById('aiAttendText');
+    if (!text || aiBusy) return;
+    setBusy(true); aiMsg('처리 중…'); setReview('', []);
+    try {
+      const cancel = /^\s*(취소|그만|그만해|중단)\s*[.!]?\s*$/.test(text);
+      if (aiFlow && aiFlow.type === 'roster' && aiFlow.courseId && !cancel) aiFlow = null;   // 수업은 정해졌고 파일을 기다리는 중에 다른 말을 하면 그 말을 새로 처리한다
+      if (AssistantWake.isUndo(text) && !(cancel && aiFlow)) { input.value = ''; await runUndo(); }
+      else if (cancel && aiFlow) { aiFlow = null; input.value = ''; aiMsg('진행 중이던 대화를 취소했어요.'); }
+      else if (aiFlow && aiFlow.type === 'roster') {
+        aiFlow.ctext += ' ' + text;
+        const r = await aiPost('/api/assistant/roster', { text: aiFlow.ctext });
+        input.value = '';
+        if (r.status === 'ask') aiMsg(r.message);
+        else { aiFlow.courseId = r.courseId; aiFlow.label = r.label; await rosterContinue(); }
+      } else if (!aiFlow && CourseTime.isTimeIntent(text)) {
+        const r = await aiPost('/api/assistant/coursetime', { text });
+        if (r.saved) { input.value = ''; setUndo(r.undo); refreshAfterAi(); setReview('course', r.courseIds); }
+        aiMsg(r.message);
+      } else if (aiFlow || isCourseIntentText(text)) {
+        const r = await aiPost('/api/assistant/course', { text, draft: aiFlow && aiFlow.draft, asking: aiFlow && aiFlow.asking });
+        input.value = '';
+        if (r.cancelled || r.done) { aiFlow = null; if (r.done) { refreshAfterAi(); setReview('course', r.courseIds); if ((r.courseIds || []).length) setUndo({ kind: 'course', ids: r.courseIds }); } }
+        else aiFlow = { type: 'course', draft: r.draft, asking: r.asking };
+        aiMsg(r.message + usageTxt(r) + (aiFlow ? ' (그만두려면 "취소")' : ''));
+      } else if (/명단/.test(text)) {
+        aiFlow = { type: 'roster', ctext: text, courseId: null, label: '', files: null };
+        const r = await aiPost('/api/assistant/roster', { text });
+        input.value = '';
+        if (r.status === 'ask') aiMsg(r.message + ' (그만두려면 "취소")');
+        else { aiFlow.courseId = r.courseId; aiFlow.label = r.label; await rosterContinue(); }
+      } else {
+        const body = await aiPost('/api/assistant/attendance', { text });
+        aiMsg(`${body.message}${usageTxt(body)}`);
+        if (body.saved) { input.value = ''; setUndo(body.undo); }
+        if (body.date === selectedDate && (body.courseIds || []).includes(classForAttend.value)) renderAttendTable();
+      }
+    } catch (err) {
+      aiMsg(err.message);
+    }
+    setBusy(false);
+  }
+  // ---- 마이크(무전기): 짧게 탭 = 시작·말이 끝나면 자동 종료(다시 탭하면 즉시 종료) / 길게 누르기 = 누르는 동안만 ----
+  // 음성 → 글자는 브라우저 SpeechRecognition 이 한다(우리 서버는 오디오를 받지 않는다). 항상 듣는 방식은 없다.
+  // 이름으로 시작한 말만 처리하고, 이름을 뗀 나머지만 runAiText 로 보낸다. 이름은 서버·AI 지시문에 보내지 않는다.
+  const AW = AssistantWake;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const VS = AW.voiceSupport({ ua: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints, hasSR: !!SR });   // 안드로이드 크롬만 음성, iPhone·iPad 는 글자만
+  const aiAssist = { name: '', docId: null, loaded: false };
+  async function ensureAiName(){
+    if (aiAssist.loaded || !db) return;
+    try {
+      const own = await db.collection('teachers').get();
+      if (own.docs.length) { aiAssist.docId = own.docs[0].id; aiAssist.name = AW.validName(own.docs[0].data().assistantName) || ''; }
+      aiAssist.loaded = true;
+    } catch (e) {}
+    renderAiName();
+  }
+  function renderAiName(){ document.getElementById('aiNameShow').textContent = aiAssist.name || `AI 비서 (이름 안 정함 — "${AW.DEFAULT_CALL}"라고 불러요)`; }
+  document.getElementById('aiNameBtn').addEventListener('click', () => {
+    const ed = document.getElementById('aiNameEdit'); ed.hidden = !ed.hidden;
+    document.getElementById('aiNameInput').value = aiAssist.name; if (!ed.hidden) document.getElementById('aiNameInput').focus();
+  });
+  document.getElementById('aiNameSave').addEventListener('click', async () => {
+    const raw = document.getElementById('aiNameInput').value.trim();
+    const n = raw ? AW.validName(raw) : '';
+    if (n === null) { aiMsg('이름은 1~8자, 한글·영문·숫자만 쓸 수 있어요(공백·기호·이모지 안 돼요).'); return; }
+    await ensureAiName();
+    if (!aiAssist.docId) { aiMsg('선생님 정보를 불러오지 못해 저장하지 못했어요.'); return; }
+    try { await db.collection('teachers').doc(aiAssist.docId).update({ assistantName: n }); } catch (e) { aiMsg('이름을 저장하지 못했어요.'); return; }
+    aiAssist.name = n; renderAiName(); document.getElementById('aiNameEdit').hidden = true;
+    aiMsg(n ? `비서 이름을 "${n}"(으)로 정했어요.` : `이름을 지웠어요. 이제 "${AW.DEFAULT_CALL}"라고 불러 주세요.`);
+  });
+  document.getElementById('aiUndoBtn').addEventListener('click', () => { if (!aiBusy) runUndo(); });
+
+  const mic = document.getElementById('aiMicBtn');
+  const voice = { rec: null, mode: '', startedAt: 0, lastResultAt: 0, text: '', err: '', timer: null, downAt: 0 };
+  const liveBox = document.getElementById('aiListening'), liveText = document.getElementById('aiLiveText');
+  const buzz = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+  function micUi(on){
+    liveBox.hidden = !on; liveBox.firstChild.textContent = '🎤 듣는 중… ';
+    mic.style.background = on ? '#dc2626' : '#2563eb'; mic.style.boxShadow = on ? '0 0 0 8px rgba(220,38,38,.25)' : '';
+    if (on) liveText.textContent = '';
+  }
+  function micStart(mode){
+    if (!VS.supported) { aiMsg(VS.message); return; }
+    if (aiBusy || voice.rec) return;
+    const rec = new SR(); rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+    Object.assign(voice, { rec, mode, startedAt: Date.now(), lastResultAt: 0, text: '', err: '' });
+    rec.onresult = (ev) => {
+      let t = ''; for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+      voice.text = t; voice.lastResultAt = Date.now(); liveText.textContent = t;
+    };
+    rec.onerror = (ev) => { voice.err = ev.error || 'error'; };
+    rec.onend = () => micEnded(rec);
+    micUi(true); aiMsg('듣는 중…');
+    try { rec.start(); } catch (e) { voice.rec = null; micUi(false); aiMsg('마이크를 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    clearInterval(voice.timer);
+    voice.timer = setInterval(() => {   // 최대 30초(두 방식 공통) + 탭 방식은 무음이면 자동 종료
+      const now = Date.now();
+      const stop = voice.mode === 'tap'
+        ? AW.shouldAutoStop({ sinceStart: now - voice.startedAt, sinceResult: voice.lastResultAt ? now - voice.lastResultAt : null })
+        : now - voice.startedAt >= AW.MAX_MS;
+      if (stop) { buzz(60); micStop(); }
+    }, 200);
+  }
+  function micStop(){ if (voice.rec) { try { voice.rec.stop(); } catch (e) {} } }
+  async function micEnded(rec){
+    if (voice.rec !== rec) return;
+    clearInterval(voice.timer); voice.rec = null; micUi(false);
+    const heard = voice.text.trim(), err = voice.err;
+    if (err === 'not-allowed' || err === 'service-not-allowed') { aiMsg('마이크 권한이 막혀 있어요. 주소창 왼쪽 자물쇠에서 마이크를 허용해 주세요.'); return; }
+    if (err === 'audio-capture') { aiMsg('마이크를 찾지 못했어요. 연결을 확인해 주세요.'); return; }
+    if (err === 'network') { aiMsg('음성 인식 서비스에 연결하지 못했어요. 인터넷을 확인해 주세요.'); return; }
+    if (!heard) { aiMsg('말소리를 듣지 못했어요. 마이크를 탭하고 말씀하세요.'); return; }
+    const w = AW.matchWake(heard, aiAssist.name);
+    liveBox.hidden = false; liveBox.firstChild.textContent = '들린 말: '; liveText.textContent = heard;
+    if (w.status === 'ignored') { aiMsg(`이름을 부르지 않아서 무시했어요(들린 말: ${heard})`); return; }
+    if (w.status === 'call') { aiMsg('네, 말씀하세요.'); return; }
+    await runAiText(w.rest);
+  }
+  // 누르기 판정: 눌러서 TAP_MS 안에 떼면 탭, 넘기면 길게 누르기. 시작은 누르는 순간 하고(말을 놓치지 않게), 탭이면 계속 듣는다.
+  mic.addEventListener('contextmenu', (e) => e.preventDefault());
+  mic.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (voice.rec) { voice.mode = 'stopping'; micStop(); return; }   // 듣는 중에 다시 탭하면 즉시 종료
+    voice.downAt = Date.now(); micStart('hold');
+  });
+  const micUp = () => {
+    if (!voice.rec || voice.mode !== 'hold') return;
+    if (AW.classifyPress(voice.downAt, Date.now()) === 'tap') voice.mode = 'tap'; else micStop();
+  };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => mic.addEventListener(n, micUp));
+  // 선택: 블루투스 이어폰·리모컨의 재생/일시정지 키 = 탭. 입력칸·글자 입력 중에는 가로채지 않는다.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'MediaPlayPause' || e.repeat) return;
+    const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    e.preventDefault(); if (voice.rec) micStop(); else micStart('tap');
+  });
+  if (!VS.supported) {
+    document.getElementById('aiMicHint').textContent = VS.message;
+    if (VS.reason === 'no-sr') mic.style.background = '#94a3b8'; else mic.hidden = true;   // iOS·안드로이드 비크롬은 마이크를 숨기고 한 줄 안내만
+  }
+  renderAiName();
+
+  // ---- 먼저 말 걸기(대기): 페이지가 열려 있고 로그인한 동안에만. 수업 시작 때·끝나기 5분 전에 배너만 띄운다(저장·AI 호출 없음) ----
+  const noticeBox = document.getElementById('aiNotice');
+  const nKey = (k) => `ivs-notice-${k}-${state.teacherId || ''}`;
+  const nGet = (k, def) => { try { const v = localStorage.getItem(nKey(k)); return v == null ? def : v === '1'; } catch (e) { return def; } };
+  const nSet = (k, v) => { try { localStorage.setItem(nKey(k), v ? '1' : '0'); } catch (e) {} };
+  const noticeCtl = { on: 'aiNoticeOn', sound: 'aiNoticeSound', vibe: 'aiNoticeVibe' };
+  const noticeDef = { on: true, sound: false, vibe: false };
+  const syncNoticeUi = () => Object.keys(noticeDef).forEach(k => { document.getElementById(noticeCtl[k]).checked = nGet(k, noticeDef[k]); });
+  Object.keys(noticeDef).forEach(k => document.getElementById(noticeCtl[k]).addEventListener('change', (e) => nSet(k, e.target.checked)));
+  const closedByCal = {}; let closedAt = 0;   // 학교 휴강일(5분마다 다시 읽는다)
+  async function loadClosed(){
+    if (Date.now() - closedAt < 300000) return;
+    closedAt = Date.now();
+    for (const sc of new Set(noticeCourses.map(c => c.school).filter(Boolean))) {
+      try { const sn = await db.collection('schoolCalendars').where('school', '==', sc).get(); closedByCal[sc] = sn.docs.length ? (sn.docs[0].data().closedDates || []) : []; } catch (e) {}
+    }
+  }
+  function noticeBeep(){ try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(); o.connect(a.destination); o.frequency.value = 880; o.start(); o.stop(a.currentTime + 0.25); } catch (e) {} }
+  async function noticeTick(){
+    if (state.teacherId && noticeCtl.synced !== state.teacherId) { noticeCtl.synced = state.teacherId; syncNoticeUi(); }
+    if (!db || !state.teacherId || !noticeCourses.length || !nGet('on', true)) return;
+    await loadClosed();
+    let fired = []; try { fired = JSON.parse(localStorage.getItem(nKey('fired')) || '[]'); } catch (e) {}
+    const due = CourseTime.dueNotices(noticeCourses, Date.now(), fired, closedByCal);
+    if (!due.length) return;
+    try { localStorage.setItem(nKey('fired'), JSON.stringify(fired.filter(k => k.startsWith(CourseTime.kstParts(Date.now()).date)).concat(due.map(n => n.key)))); } catch (e) {}
+    noticeBox.innerHTML = due.map(n => `<div>${escapeHtml(n.text)}</div>`).join('') + '<button type="button" id="aiNoticeClose">닫기</button>';
+    noticeBox.hidden = false;
+    document.getElementById('aiNoticeClose').addEventListener('click', () => { noticeBox.hidden = true; });
+    if (nGet('sound', false)) noticeBeep();
+    if (nGet('vibe', false)) buzz(200);
+  }
+  setInterval(noticeTick, 30000);
+  setTimeout(() => { syncNoticeUi(); noticeTick(); }, 3000);
+
+  const isCourseIntentText = (t) => /수업\s*(개설|만들|추가|등록)/.test(t);
+
+  // ---- 명단등록(사진/엑셀) ----
+  const rosterFile = document.getElementById('aiRosterFile');
+  document.getElementById('aiRosterBtn').addEventListener('click', () => {
+    if (!db) return;
+    // 수업은 말로 정한 것 → 없으면 지금 열린 수업(출석부에서 고른 것)을 기본으로 쓴다(어느 수업인지 결과 문장에 나온다)
+    if (!(aiFlow && aiFlow.type === 'roster' && aiFlow.courseId) && classForAttend.value) {
+      const o = classForAttend.selectedOptions[0];
+      aiFlow = { type: 'roster', ctext: '', courseId: classForAttend.value, label: `${o.dataset.school || ''} ${o.dataset.section || ''}`.trim(), files: null };
+    }
+    rosterFile.value = ''; rosterFile.click();
+  });
+  rosterFile.addEventListener('change', async () => {
+    const files = Array.from(rosterFile.files || []);
+    if (!files.length) return;
+    if (!aiFlow || aiFlow.type !== 'roster') aiFlow = { type: 'roster', ctext: '', courseId: null, label: '', files: null };
+    aiFlow.files = files;
+    if (aiFlow.courseId) await rosterContinue();
+    else aiMsg('어느 학교 몇 반 명단인가요? (예: 청계초 A반) 위 입력칸에 말해 주세요.');
+  });
+  // 수업이 정해졌다: 파일이 있으면 올리고, 없으면 올리기 안내
+  async function rosterContinue(){
+    if (!aiFlow.files) { aiMsg(`${aiFlow.label || '이'} 수업이군요. [명단 올리기]로 사진(여러 장 가능) 또는 엑셀 파일을 올려 주세요.`); return; }
+    const flow = aiFlow, files = flow.files;
+    aiMsg('명단 읽는 중…');
+    try {
+      const isSheet = (f) => /\.(xlsx|xls|csv)$/i.test(f.name);
+      const payload = { courseId: flow.courseId };
+      if (files.some(isSheet)) {
+        if (files.length > 1) throw new Error('엑셀은 파일 하나만 올릴 수 있어요. 사진과 같이 올릴 수도 없어요.');
+        if (typeof XLSX === 'undefined') throw new Error('엑셀 기능을 불러오지 못했어요. 새로고침해 주세요.');
+        const wb = XLSX.read(new Uint8Array(await files[0].arrayBuffer()), { type: 'array' });
+        // 기존 "엑셀 일괄등록"과 같은 읽기: 첫 시트, 헤더(학년/반/번호/이름/전화번호/특이사항), rowToStudent 로 열 이름을 맞춘다
+        payload.rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' }).map(rowToStudent);
+      } else {
+        if (files.some(f => !/^image\//.test(f.type))) throw new Error('사진(JPG·PNG) 또는 엑셀(.xlsx·.xls·.csv)만 올릴 수 있어요.');
+        if (files.length > 4) throw new Error('사진은 한 번에 4장까지 올릴 수 있어요.');
+        let imgs = await Promise.all(files.map(f => shrinkImage(f, 1600, 0.8)));
+        if (imgs.join('').length > 3500000) imgs = await Promise.all(files.map(f => shrinkImage(f, 1200, 0.6)));   // 너무 크면 한 번 더 줄인다
+        if (imgs.join('').length > 3500000) throw new Error('사진 전체 크기가 너무 커요. 장수를 줄여서 올려 주세요.');
+        payload.images = imgs;
+      }
+      const r = await aiPost('/api/assistant/roster', payload);
+      aiFlow = null;
+      if (r.saved) { aiMsg(r.message + ' 로그인 계정 만드는 중…'); await issueAccountsFor(r.courseId); }
+      aiMsg(r.message + usageTxt(r));
+      if (r.saved) { if ((r.studentIds || []).length) setUndo({ kind: 'roster', ids: r.studentIds }); setReview('roster', r.studentIds, r.courseId); refreshAfterAi(); if (classForAttend.value === r.courseId) renderAttendTable(); }
+    } catch (err) { flow.files = null; aiMsg(err.message); }
+  }
+  // 사진을 브라우저에서 JPEG 로 줄인다(긴 변 maxSide, 품질 q) → data URL
+  function shrinkImage(file, maxSide, q){
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, maxSide / Math.max(im.width, im.height));
+        const c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); resolve(c.toDataURL('image/jpeg', q));
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('사진을 읽지 못했어요: ' + file.name)); };
+      im.src = url;
+    });
+  }
+
   async function renderAttendTable(){
     const courseId = classForAttend.value;
     if (!db || !courseId) {
@@ -2470,9 +2805,10 @@
       const rec = recordByStudent[s.id] || {};
       recsByStudent.set(s.id, rec);
       const tr = document.createElement('tr');
+      aiMark(s.id, tr);
       tr.innerHTML = `
         <td class="num">${escapeHtml(d.number || '')}</td>
-        <td>${escapeHtml(d.name)} <button type="button" class="ghost" data-student-subjects style="font-size:11px; padding:1px 6px; margin-left:4px;">과목</button> <button type="button" class="ghost" data-student-qr style="font-size:11px; padding:1px 6px;">QR</button></td>
+        <td>${escapeHtml(d.name)}${aiHi.ids.has(s.id) ? ' <b style="font-size:11px; color:#a16207;">방금 등록</b>' : ''} <button type="button" class="ghost" data-student-subjects style="font-size:11px; padding:1px 6px; margin-left:4px;">과목</button> <button type="button" class="ghost" data-student-qr style="font-size:11px; padding:1px 6px;">QR</button></td>
         <td>
           <div class="status-btns">
             <button type="button" class="status-btn present ${rec.attendance==='present'?'active':''}" data-status="present">출석</button>

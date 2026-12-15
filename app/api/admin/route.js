@@ -425,6 +425,17 @@ export async function POST(request) {
   try {
     if (body?.action === 'list') return json({ teachers: await listTeachers(sb) })
 
+    // AI 도우미 사용량(supabase/ai_usage.sql): 최근 14일, 선생님별·날짜별 집계 view
+    if (body?.action === 'ai_usage') {
+      const since = new Date(Date.now() + 9 * 3600 * 1000 - 14 * 86400000).toISOString().slice(0, 10)
+      const { data, error } = await sb.from('ivs_ai_usage_daily').select('*').gte('day', since).order('day', { ascending: false })
+      if (error) return json({ error: 'ivs_ai_usage_daily 를 읽지 못했어요. supabase/ai_usage.sql 을 실행했는지 확인해 주세요.' }, 500)
+      const { data: ts } = await sb.from('ivs_teachers').select('id, data')
+      const names = {}
+      ;(ts || []).forEach((t) => { names[t.id] = t.data?.name || t.data?.nickname || t.id.slice(0, 8) })
+      return json({ rows: (data || []).map((r) => ({ ...r, teacherName: names[r.teacher_id] || r.teacher_id.slice(0, 8) })) })
+    }
+
     if (body?.action === 'popup_list') return json({ popups: await readPopups(sb) })
     if (body?.action === 'popup_save' || body?.action === 'popup_delete') {
       const out = body.action === 'popup_save' ? await savePopup(sb, body) : await deletePopup(sb, body.id)
