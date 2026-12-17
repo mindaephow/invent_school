@@ -304,6 +304,7 @@
     <button class="tab-btn" id="curriculumTabBtn" data-tab="curriculum" hidden>커리큘럼</button>
     <button class="tab-btn" id="textbooksTabBtn" data-tab="textbooks" hidden>교재관리</button>
     <button class="tab-btn" id="partsTabBtn" data-tab="parts" hidden>부품 관리</button>
+    <button class="tab-btn" id="aiAdminTabBtn" data-tab="aiadmin" hidden>AI 관리</button>
     <a class="tab-btn" id="adminLink" href="admin.html" hidden style="text-decoration:none; cursor:pointer; margin-left:auto;">본사 관리자</a>
   </nav>
 
@@ -719,6 +720,29 @@
     </div>
   </section>
 
+  <section id="tab-aiadmin" hidden>
+    <div class="card">
+      <h3>비용 기준점 (2026-12-18 실측)</h3>
+      <p class="note">제미나이 gemini-3.8-flash 로 실제 한 번씩 시켜서 잰 값이에요. 비용은 1달러=1,400원, 2027년 1월부터 요금(입력 $1.50·출력 $7.50 / 100만 토큰)으로 계산했어요. 토큰은 입력·출력 합계만 기록돼서, 전부 입력 요금일 때(최소)~전부 출력 요금일 때(최대)로 보여 줘요.</p>
+      <div class="table-wrap"><table><thead><tr><th>기능</th><th>1회 토큰</th><th>1회 걸린 시간</th><th>1회 비용(최소~최대)</th></tr></thead><tbody id="aiBaseBody"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h3>선생님 1명 한 달 예상 (가정)</h3>
+      <p class="note">가정: 출석체크 40회, 수업개설 4회, 명단 사진 4회, 내 소개 2회, 서류 사진 4회.</p>
+      <div class="table-wrap"><table><thead><tr><th>기능</th><th>회수</th><th>비용(최소~최대)</th></tr></thead><tbody id="aiMonthBody"></tbody></table></div>
+      <p class="note" id="aiMonthScale" style="margin-top:8px;"></p>
+    </div>
+    <div class="card">
+      <h3>실제 사용량 (최근 14일)</h3>
+      <p class="note" id="aiUsageMsg">불러오는 중…</p>
+      <div id="aiUsageArea" hidden>
+        <div class="table-wrap"><table><thead><tr><th>기능</th><th>호출 수</th><th>토큰 합계</th><th>평균 걸린 시간</th><th>예상 비용(최소~최대)</th></tr></thead><tbody id="aiUsageFeatBody"></tbody></table></div>
+        <h4 style="margin:14px 0 6px;">선생님별 합계</h4>
+        <div class="table-wrap"><table><thead><tr><th>선생님</th><th>호출 수</th><th>토큰</th><th>예상 비용 최대</th></tr></thead><tbody id="aiUsageTeacherBody"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
   <section id="tab-textbooks" hidden>
     <div class="card">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
@@ -1030,6 +1054,7 @@
     document.getElementById('adminLink').hidden = !isAdmin;
     document.getElementById('curriculumTabBtn').hidden = !isAdmin;   // 커리큘럼부터는 본사 관리자만
     document.getElementById('partsTabBtn').hidden = !isAdmin;
+    document.getElementById('aiAdminTabBtn').hidden = !isAdmin;
     document.getElementById('textbooksTabBtn').hidden = !isAdmin;
     renderTeacherChip();
     maybeShowAgreeGate(session.user);
@@ -5991,6 +6016,72 @@
     $pf('profileMsg').textContent = '저장했어요.';
   });
 
+  // ---------- AI 관리 (관리자) ----------
+  // 2026-12-18 실측 기준점. 1회 토큰·초는 카드 1·2·3 이 같이 쓴다. test: scripts/test-ai-cost.mjs (같은 식)
+  const AI_BASELINE = {
+    inPer1M: 1.5, outPer1M: 7.5, krwPerUsd: 1400,
+    items: [
+      { key: 'attendance', label: '출석체크(말 한 줄)', tokens: 806, sec: 3.5, month: 40 },
+      { key: 'course_create', label: '수업개설', tokens: 517, sec: 3.2, month: 4 },
+      { key: 'profile_intro', label: '내 소개 글 채우기', tokens: 986, sec: 6.0, month: 2 },
+      { key: 'roster_photo', label: '명단 사진 읽기(10명)', tokens: 2127, sec: 8.8, month: 4 },
+      { key: 'profile_doc', label: '자격증·출강 이력 사진 읽기', tokens: 1522, sec: 3.9, month: 4 },
+    ],
+    free: '명단 엑셀·되돌리기·수업 시간',
+  };
+  const AI_FEATURE_LABEL = { attendance: '출석체크', course_create: '수업개설', roster_photo: '명단(사진)', roster_excel: '명단(엑셀)', profile_intro: '내 소개 글', profile_doc: '서류 사진 읽기', course_time: '수업 시간(AI 안 씀)', assembly_show: '수업 화면 보내기(AI 안 씀)', undo: '되돌리기(AI 안 씀)' };
+  function aiCost(tokens){
+    const b = AI_BASELINE;
+    return { min: tokens * b.inPer1M / 1e6 * b.krwPerUsd, max: tokens * b.outPer1M / 1e6 * b.krwPerUsd };
+  }
+  const aiWon = (n) => n.toFixed(1);
+  const aiRange = (c) => `${aiWon(c.min)}~${aiWon(c.max)}원`;
+  const aiNum = (n) => Number(n || 0).toLocaleString('ko-KR');
+  function renderAiBaseline(){
+    const rows = AI_BASELINE.items.map((it) => `<tr><td>${it.label}</td><td class="num">${aiNum(it.tokens)}</td><td class="num">${it.sec.toFixed(1)}초</td><td class="num">${aiRange(aiCost(it.tokens))}</td></tr>`);
+    rows.push(`<tr><td>${AI_BASELINE.free}</td><td colspan="2">AI 안 씀</td><td class="num">0원</td></tr>`);
+    document.getElementById('aiBaseBody').innerHTML = rows.join('');
+    let min = 0, max = 0;
+    const mrows = AI_BASELINE.items.map((it) => {
+      const c = aiCost(it.tokens); min += c.min * it.month; max += c.max * it.month;
+      return `<tr><td>${it.label}</td><td class="num">${it.month}회</td><td class="num">${aiRange({ min: c.min * it.month, max: c.max * it.month })}</td></tr>`;
+    });
+    mrows.push(`<tr><th>합계</th><th></th><th class="num">${aiRange({ min, max })}</th></tr>`);
+    document.getElementById('aiMonthBody').innerHTML = mrows.join('');
+    document.getElementById('aiMonthScale').textContent = '선생님 ' + [10, 50, 100].map((n) => `${n}명이면 한 달 최대 약 ${aiNum(Math.round(max * n))}원`).join(', ') + '.';
+  }
+  async function loadAiUsage(){
+    const msg = document.getElementById('aiUsageMsg'), area = document.getElementById('aiUsageArea');
+    msg.className = 'note'; msg.textContent = '불러오는 중…'; msg.hidden = false; area.hidden = true;
+    try {
+      const rows = (await adminApi({ action: 'ai_usage' })).rows || [];
+      if (!rows.length) { msg.textContent = '아직 사용 기록이 없어요.'; return; }
+      const byF = {}, byT = {};
+      rows.forEach((r) => {
+        const f = byF[r.feature] || (byF[r.feature] = { calls: 0, tokens: 0, latSum: 0, latCalls: 0 });
+        const calls = Number(r.calls) || 0, blocked = Number(r.limit_blocked_calls) || 0;
+        f.calls += calls; f.tokens += Number(r.tokens) || 0;
+        if (r.avg_latency_ms != null) { f.latSum += Number(r.avg_latency_ms) * (calls - blocked); f.latCalls += calls - blocked; }
+        const t = byT[r.teacherName] || (byT[r.teacherName] = { calls: 0, tokens: 0 });
+        t.calls += calls; t.tokens += Number(r.tokens) || 0;
+      });
+      let tc = 0, tt = 0, tl = 0, tn = 0;
+      const frows = Object.keys(byF).sort((a, b) => byF[b].calls - byF[a].calls).map((k) => {
+        const f = byF[k]; tc += f.calls; tt += f.tokens; tl += f.latSum; tn += f.latCalls;
+        return `<tr><td>${escapeHtml(AI_FEATURE_LABEL[k] || k)}</td><td class="num">${aiNum(f.calls)}</td><td class="num">${aiNum(f.tokens)}</td><td class="num">${f.latCalls ? (f.latSum / f.latCalls / 1000).toFixed(1) + '초' : '-'}</td><td class="num">${aiRange(aiCost(f.tokens))}</td></tr>`;
+      });
+      frows.push(`<tr><th>합계</th><th class="num">${aiNum(tc)}</th><th class="num">${aiNum(tt)}</th><th class="num">${tn ? (tl / tn / 1000).toFixed(1) + '초' : '-'}</th><th class="num">${aiRange(aiCost(tt))}</th></tr>`);
+      document.getElementById('aiUsageFeatBody').innerHTML = frows.join('');
+      document.getElementById('aiUsageTeacherBody').innerHTML = Object.keys(byT).sort((a, b) => byT[b].tokens - byT[a].tokens).map((k) => `<tr><td>${escapeHtml(k)}</td><td class="num">${aiNum(byT[k].calls)}</td><td class="num">${aiNum(byT[k].tokens)}</td><td class="num">${aiWon(aiCost(byT[k].tokens).max)}원</td></tr>`).join('');
+      msg.hidden = true; area.hidden = false;
+    } catch (e) {
+      msg.textContent = e.message || '사용량을 불러오지 못했어요.'; msg.style.color = '#D92D20';
+      return;
+    }
+    msg.style.color = '';
+  }
+  function openAiAdminTab(){ renderAiBaseline(); loadAiUsage(); }
+
   // ---------- tabs ----------
   document.querySelectorAll('button.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -6011,6 +6102,8 @@
       if (btn.dataset.tab === 'home') renderHome();
       if (btn.dataset.tab === 'curriculum') { loadCategories().then(() => { fillCurriculumCategoryOptions(curriculumSubjectSel.value, curriculumCategorySel); syncCurriculumSubjectUI(); renderCurriculumList(); }); }
       if (btn.dataset.tab === 'parts') openPartsTab();
+      document.getElementById('tab-aiadmin').hidden = btn.dataset.tab !== 'aiadmin';
+      if (btn.dataset.tab === 'aiadmin') openAiAdminTab();
       if (btn.dataset.tab === 'textbooks') {
         // 카테고리·부품·교재를 동시에 요청(예전엔 카테고리를 기다린 뒤에야 나머지를 요청해서 왕복이 두 번이었음)
         // 부품은 화면에 필요한 이름만 받고, 부품 탭 화면을 다시 그리지도 않는다.
