@@ -8,6 +8,8 @@
     'background:linear-gradient(90deg,#7C3AED,#2563EB);padding:2px 6px;box-shadow:0 1px 3px rgba(0,0,0,.18);white-space:nowrap}' +
     '.ai-badge{position:absolute;top:-6px;right:-6px;cursor:help;pointer-events:auto}' +
     '.ai-badge-inline{position:static;display:inline-block;vertical-align:middle}' +
+    'th[data-ai]>.ai-badge{position:static;display:inline-block;vertical-align:middle;margin-left:4px}' +   // 표 제목 칸에서는 모서리에 얹으면 표 경계에 잘려서 글자 옆에 둔다
+
     '.ai-tip{position:fixed;display:none;z-index:99999;background:#1F2937;color:#fff;font-size:12px;padding:6px 10px;border-radius:8px;white-space:nowrap}';
   document.head.appendChild(st);
 

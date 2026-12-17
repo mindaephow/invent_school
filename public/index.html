@@ -251,6 +251,7 @@
   .note{font-size:12px; color:var(--ink-soft);}
   .part-thumb{width:44px; height:44px; min-width:44px; flex:none; display:flex; align-items:center; justify-content:center; background:#fff; border:1px solid var(--border); border-radius:8px; overflow:hidden; padding:0; margin:0; cursor:pointer;}
   .part-thumb svg{width:100%; height:100%; display:block;}
+  #attendTable.no-progress th:nth-child(4), #attendTable.no-progress td:nth-child(4){display:none !important;}
   .img-modal-backdrop{position:fixed; inset:0; background:rgba(15,17,21,0.6); align-items:center; justify-content:center; padding:24px; z-index:200;}
   .img-modal-backdrop:not([hidden]){display:flex;}
   .img-modal-box{background:#fff; border-radius:14px; padding:20px; max-width:min(92vw,760px); max-height:85vh; overflow:auto; text-align:center; position:relative;}
@@ -502,7 +503,8 @@
 
   <section id="tab-attend" hidden>
     <div class="card" id="schoolCalCard" hidden>
-      <h3 style="font-size:15px;">학교 달력 (<span id="schoolCalName"></span>)</h3>
+      <h3 style="font-size:15px;">달력<span id="schoolCalName" hidden></span></h3>
+      <div id="schoolCalTabs" style="display:flex; gap:6px; flex-wrap:wrap; margin:6px 0;"></div>
       <p class="note" id="schoolCalTodayNote"></p>
       <div style="display:flex; align-items:center; gap:10px; margin-top:10px;">
         <button type="button" class="ghost" id="schoolCalPrev">◀</button>
@@ -510,9 +512,10 @@
         <button type="button" class="ghost" id="schoolCalNext">▶</button>
       </div>
       <div id="schoolCalGrid" class="cal-grid" style="margin-top:10px;"></div>
+      <details id="calPointDetail" hidden style="margin-top:6px; font-size:12px;"><summary style="cursor:pointer; color:#7C3AED; font-weight:600;"></summary><div id="calPointList" style="padding:4px 0 0 14px; line-height:1.6;"></div></details>
       <p class="note" style="margin-top:8px;">설정을 펼친 상태에서 날짜를 누르면 휴강으로 표시/해제돼요. 방학·공휴일·개교기념일 같은 사유는 아래서 적어주세요.</p>
       <details id="schoolCalSettings" style="margin-top:14px;">
-        <summary style="cursor:pointer; font-size:13px; font-weight:700; color:var(--ink-soft); padding:4px 0;">설정 (휴강 사유·학기·텀·방특)</summary>
+        <summary style="cursor:pointer; font-size:13px; font-weight:700; color:var(--ink-soft); padding:4px 0;" data-ai="AI 비서에게 '청계초 1학기 3월 2일부터 7월 17일' · '1학기 1텀 3월 2일~3월 27일' · '5월 5일 휴강 어린이날'처럼 말하면 채워져요(방특은 직접)">설정 (휴강 사유·학기·텀·방특)</summary>
         <div id="schoolCalClosedList" style="margin-top:8px;"></div>
         <div id="schoolCalPeriods" style="margin-top:8px;"></div>
         <button type="button" class="ghost" id="schoolCalAddPeriod" style="margin-top:8px; font-size:13px;">+ 기간 추가</button>
@@ -520,6 +523,7 @@
     </div>
     <div class="card">
       <p class="note">수업을 고르면 학생별 출석·진도·대기·메모를 바로 체크할 수 있습니다. 달력에서 날짜를 누르면 그 날짜의 출석부가 보여요.</p>
+      <p class="note" id="progressLockNote" hidden style="margin:0 0 6px; color:#b45309;">진도 기능은 본사 승인 후 쓸 수 있어요. 본사 관리자에게 문의해 주세요.</p>
       <p class="note" style="margin:0 0 6px;">출석 체크는 화면 오른쪽 아래 <span class="ai-badge-inline">✨AI</span> 비서 버튼으로 말이나 글로 할 수 있어요.</p>
       <div class="session-picker">
         <select id="classForAttend"></select>
@@ -529,7 +533,7 @@
       <div class="table-wrap">
         <table id="attendTable">
           <thead>
-            <tr><th>번호</th><th>이름</th><th data-ai="AI 비서에게 '민수 결석(감기), 나머지 출석' · '민수 조퇴 3시 반'처럼 말하면 체크돼요">출석</th><th>진도</th><th>대기</th><th>메모</th></tr>
+            <tr><th>번호</th><th>이름</th><th data-ai="AI 비서에게 '민수 결석(감기), 나머지 출석' · '민수 조퇴 3시 반'처럼 말하면 체크돼요">출석</th><th data-ai="AI 비서에게 '청계초 A반 길동이 큐보 1권 토끼(2차시) 완료체크'처럼 말하면 진도가 체크돼요">진도</th><th>대기</th><th>메모</th></tr>
           </thead>
           <tbody id="attendBody"></tbody>
         </table>
@@ -727,13 +731,14 @@
       <div class="table-wrap"><table><thead><tr><th>기능</th><th>1회 토큰</th><th>1회 걸린 시간</th><th>1회 비용(최소~최대)</th></tr></thead><tbody id="aiBaseBody"></tbody></table></div>
     </div>
     <div class="card">
-      <h3>선생님 1명 한 달 예상 (가정)</h3>
-      <p class="note">가정: 출석체크 40회, 수업개설 4회, 명단 사진 4회, 내 소개 2회, 서류 사진 4회.</p>
+      <h3>선생님 1명 한 달 최대 예상 (월~금 A·B반 20명)</h3>
+      <p class="note">가장 많이 쓰는 달(학기 시작 달) 기준 가정: 월~금 5일 × A·B반(반마다 20명) = 하루 2수업, 한 달 4주 = 40수업. 수업마다 출석체크 1번 + 지각·조퇴 고치기 1번, 학기 시작이라 수업개설 10번·명단 사진 10반, 내 소개 2번, 서류 사진 4번.</p>
       <div class="table-wrap"><table><thead><tr><th>기능</th><th>회수</th><th>비용(최소~최대)</th></tr></thead><tbody id="aiMonthBody"></tbody></table></div>
       <p class="note" id="aiMonthScale" style="margin-top:8px;"></p>
     </div>
     <div class="card">
       <h3>실제 사용량 (최근 14일)</h3>
+      <p class="note" id="aiAdminPointLeft" style="font-weight:600;"></p>
       <p class="note" id="aiUsageMsg">불러오는 중…</p>
       <div id="aiUsageArea" hidden>
         <div class="table-wrap"><table><thead><tr><th>기능</th><th>호출 수</th><th>토큰 합계</th><th>평균 걸린 시간</th><th>예상 비용(최소~최대)</th></tr></thead><tbody id="aiUsageFeatBody"></tbody></table></div>
@@ -840,6 +845,7 @@
         <button type="button" class="ghost" id="aiUndoBtn" data-ai="AI 비서가 방금 한 작업을 되돌려요" hidden style="font-size:12px; padding:2px 8px; margin-left:6px;">방금 작업 되돌리기</button><br>
         <span id="aiMicHint" style="font-size:12px;">마이크: 짧게 탭하면 시작(말이 끝나면 자동 종료), 길게 누르면 누르는 동안만 들어요. 이름으로 시작해야 처리해요(예: "비서야, 청계초 A반 민수 결석"). 말소리는 이 브라우저의 음성 인식(크롬은 구글 서버)으로 글자가 되며 우리 서버에는 글자만 가요.</span></p>
       <p class="note" style="margin:0 0 6px;"><label><input type="checkbox" id="aiNoticeOn" checked> 수업 시작·종료 알림(화면이 켜져 있을 때만 떠요)</label> <label style="margin-left:8px;"><input type="checkbox" id="aiNoticeSound"> 소리</label> <label style="margin-left:8px;"><input type="checkbox" id="aiNoticeVibe"> 진동</label></p>
+      <p class="note" id="aiPointLeft" style="margin:0 0 6px; font-weight:600;"></p>
       <p class="note" id="aiAttendMsg" hidden style="margin:0 0 10px;"></p>
       <button type="button" class="ghost" id="aiReviewBtn" hidden style="margin:0 0 10px; font-weight:600;">검토하기</button>
   </div>
@@ -1825,6 +1831,10 @@
   const SECTIONS = ['A반', 'B반', 'C반', 'D반'];
   const TERMS = ['1학기', '2학기', '1분기', '2분기', '3분기', '4분기'];
   const TERM_SYSTEMS = ['학기제', '분기제'];
+  // 수업의 과목(수업 이름과 별개). 비어 있는 예전 수업은 로봇으로 본다. 로봇 수업만 출석부에 진도 칸이 나온다.
+  const COURSE_SUBJECTS = ['로봇', '항공', '발명', '골드버그', '일반'];
+  const isRobotCourseSubject = (v) => !v || v === '로봇';
+  let progressApproved = false;   // 관리자가 진도 기능을 켜 준 선생님(본사 관리자는 항상). 켜져 있고 로봇 수업일 때만 진도 칸이 나온다
   // 수강스토리(언제부터 다녔는지): "25년1학기" 같은 연도+학기/분기 조합 — 2020년부터 올해+1년까지(사용자 지시 2026-11-23)
   const ENROLL_TERMS = (() => {
     const curYear = new Date().getFullYear();
@@ -1842,6 +1852,7 @@
   const LEVELS = [
     { key: 'course', label: '수업', parentKey: 'teacher', collection: 'courses', parentField: 'teacherId', fields: [
       {k:'name', label:'수업 이름', type:'text', required:true},
+      {k:'subject', label:'과목', type:'select', options: COURSE_SUBJECTS, required:true},
       {k:'school', label:'학교', type:'text', required:true},
       {k:'day', label:'요일', type:'select', options: DAYS, required:true},
       {k:'term', label:'학기제 또는 분기제', type:'select', options: TERM_SYSTEMS, required:true},
@@ -2320,7 +2331,7 @@
         const row = document.createElement('div');
         row.className = 'item-row';
         aiMark(doc.id, row);
-        const sub = level.key === 'course' ? [d.section, d.term, CourseTime.hasTime(d) ? CourseTime.fmtRange(d.startTime, d.endTime) : ''].filter(Boolean).join(' · ')
+        const sub = level.key === 'course' ? [d.subject, d.section, d.term, CourseTime.hasTime(d) ? CourseTime.fmtRange(d.startTime, d.endTime) : ''].filter(Boolean).join(' · ')
           : level.key === 'student' ? [d.grade, d.classLabel, d.number ? (d.number + '번') : '', d.phone].filter(Boolean).join(' · ')
           : '';
         const title = d.name || (level.key === 'student' ? (d.number ? d.number + '번 학생' : '이름 미기재 학생') : '');
@@ -2506,6 +2517,7 @@
       opt.value = c.id;
       opt.dataset.school = d.school || '';
       opt.dataset.term = d.term || '';
+      opt.dataset.subject = d.subject || '';
       opt.dataset.day = d.day || '';
       opt.dataset.section = d.section || '';
       opt.textContent = `${d.name} (${[d.school, d.section, d.day ? d.day+'요일' : '', CourseTime.hasTime(d) ? CourseTime.fmtRange(d.startTime, d.endTime) : ''].filter(Boolean).join(' · ')})`;
@@ -2525,6 +2537,7 @@
   }
   updateAttendLabel();
   // 고른 날짜의 요일과 같은 요일의 수업만 목록에 보이게 한다. 지금 고른 수업이 그 요일이 아니면 그 요일의 첫 수업으로 옮긴다(옮겼으면 true).
+  let calSchoolPick = '';   // 달력 위 학교 탭으로 고른 학교(수업을 새로 고르거나 날짜를 눌러 수업이 바뀌면 비운다)
   let calOptFallback = null;   // 고른 수업이 없을 때(그 요일에 수업이 없을 때)도 달력이 사라지지 않게, 마지막으로 보던 수업의 학교를 기억한다
   function applyDayFilter(){
     const wd = weekdayOf(selectedDate);
@@ -2553,6 +2566,7 @@
   }
 
   classForAttend.addEventListener('change', async () => {
+    calSchoolPick = '';
     renderAttendTable();
     loadSchoolCalendarFor();
     bulkCourseId = classForAttend.value;
@@ -2616,8 +2630,13 @@
   async function loadSchoolCalendarFor(){
     const selOpt0 = classForAttend.selectedOptions[0];
     if (selOpt0 && selOpt0.value) calOptFallback = selOpt0;
-    const opt = (selOpt0 && selOpt0.value) ? selOpt0 : calOptFallback;
+    // 학교 탭을 눌렀으면 그 학교의 첫 수업(학기제·요일 기준), 아니면 고른 수업(없으면 마지막으로 본 수업)의 학교
+    const picked = calSchoolPick ? Array.from(classForAttend.options).find(o => o.value && o.dataset.school === calSchoolPick) : null;
+    const opt = picked || ((selOpt0 && selOpt0.value) ? selOpt0 : calOptFallback);
     const school = opt ? opt.dataset.school : '';
+    const schools = [...new Set(Array.from(classForAttend.options).filter(o => o.value && o.dataset.school).map(o => o.dataset.school))];
+    document.getElementById('schoolCalTabs').innerHTML = schools.length ? schools.map(n => `<button type="button" class="ghost" data-cal-school="${escapeHtml(n)}" style="font-size:13px; padding:4px 12px;${n === school ? ' background:var(--accent); color:#fff; border-color:var(--accent); font-weight:700;' : ''}">${escapeHtml(n)}</button>`).join('') : '';
+    document.querySelectorAll('#schoolCalTabs [data-cal-school]').forEach(b => b.addEventListener('click', () => { calSchoolPick = b.dataset.calSchool; loadSchoolCalendarFor(); }));
     if (!school) { schoolCalCard.hidden = true; schoolCalDoc = null; return; }
     schoolCalCard.hidden = false;
     schoolCalNameEl.textContent = school;
@@ -2632,6 +2651,7 @@
       // 안 바꾸면 사유를 입력할 때 entry 가 undefined 라 그 자리에서 멈춘다(사용자 지시: "휴일수정하다가" 멈춤의 원인).
       schoolCalDoc.data.closedDates = (schoolCalDoc.data.closedDates || []).map(c => typeof c === 'string' ? { date: c, reason: '' } : c);
       schoolCalDoc._term = opt.dataset.term || '학기제';
+      document.getElementById('schoolCalAddPeriod').textContent = schoolCalDoc._term === '분기제' ? '+ 분기 추가' : '+ 기간 추가';
       schoolCalDoc._day = opt.dataset.day || '';
       renderSchoolCal();
     } catch (err) {
@@ -2640,9 +2660,35 @@
       schoolCalDoc = null;
     }
   }
+  // 달력 칸에 그날 쓴 AI 포인트를 보여 준다(달마다 한 번 받아 두고, AI 를 쓴 뒤엔 다시 받는다)
+  const calPointCache = {};
+  async function loadCalPoints(ym){
+    calPointCache[ym] = { days: {}, items: [] };   // 받는 동안 중복 요청 방지
+    try {
+      const { data: { session } } = await db.auth.getSession();
+      const res = await fetch('/api/assistant/points?month=' + ym, { headers: { Authorization: 'Bearer ' + (session ? session.access_token : '') } });
+      if (!res.ok) { delete calPointCache[ym]; return; }
+      const b = await res.json();
+      calPointCache[ym] = { days: b.days || {}, items: b.items || [] };
+      renderSchoolCal(); showCalPointDetail();
+    } catch (e) { delete calPointCache[ym]; }
+  }
+  // 달력에서 고른 날짜에 AI 포인트를 쓴 내역(시간·기능·포인트)을 달력 아래에 보여 준다
+  function showCalPointDetail(){
+    const box = document.getElementById('calPointDetail');
+    const items = ((calPointCache[selectedDate.slice(0, 7)] || {}).items || []).filter((i) => i.date === selectedDate);
+    if (!items.length) { box.hidden = true; return; }
+    const total = items.reduce((a, i) => a + i.pts, 0);
+    box.querySelector('summary').textContent = `${selectedDate.slice(5)} AI 포인트 ${total}P · 내역 ${items.length}건`;
+    document.getElementById('calPointList').innerHTML = items.map((i) => `<div>${i.time} · ${escapeHtml(AI_FEATURE_LABEL[i.feature] || i.feature)} · ${i.pts}P</div>`).join('');
+    box.hidden = false;
+  }
   function renderSchoolCal(){
     if (!schoolCalDoc) return;
     const y = schoolCalMonth.getFullYear(), m = schoolCalMonth.getMonth();
+    const ym = `${y}-${String(m + 1).padStart(2, '0')}`;
+    const calPts = (calPointCache[ym] || {}).days || {};
+    if (!calPointCache[ym]) loadCalPoints(ym);
     schoolCalMonthLabel.textContent = `${y}년 ${m + 1}월`;
     const startWeekday = new Date(y, m, 1).getDay();
     const daysInMonth = new Date(y, m + 1, 0).getDate();
@@ -2660,7 +2706,7 @@
       const isSel = dateStr === selectedDate;
       let label = '';
       if (closedInfo && closedInfo.reason) label = closedInfo.reason;
-      else if (found) {
+      else if (found && (!schoolCalDoc._day || weekdayOf(dateStr) === schoolCalDoc._day)) {   // 수업이 있는 요일에만 학기·텀·차시를 붙인다
         if (found.special) {
           label = specialLabel(found.period, found.special);
           if (!closedInfo) { const n = sessionNumberFor(found.special, dateStr); if (n) label += ` ${n}차`; }
@@ -2669,14 +2715,14 @@
           if (!closedInfo) { const n = sessionNumberFor(found.subterm, dateStr); if (n) label += ` ${n}차`; }
         } else label = found.period.label;
       }
-      return `<div class="cal-day${closedInfo ? ' closed' : ''}" data-date="${dateStr}" style="${isSel ? 'outline:2px solid var(--accent); background:#eef2ff;' : isToday ? 'outline:2px dashed var(--accent);' : ''}"><span class="dnum">${d}</span>${label ? `<span class="plabel">${escapeHtml(label)}</span>` : ''}</div>`;
+      return `<div class="cal-day${closedInfo ? ' closed' : ''}" data-date="${dateStr}" style="${isSel ? 'outline:2px solid var(--accent); background:#eef2ff;' : isToday ? 'outline:2px dashed var(--accent);' : ''}"><span class="dnum">${d}</span>${label ? `<span class="plabel">${escapeHtml(label)}</span>` : ''}${calPts[dateStr] ? `<span class="plabel" style="color:#7C3AED; font-weight:600;" title="이날 AI 비서로 쓴 포인트">AI ${calPts[dateStr]}P</span>` : ''}</div>`;
     }).join('');
     schoolCalGrid.innerHTML = weekdayHtml + dayHtml;
     schoolCalGrid.querySelectorAll('[data-date]').forEach(cell => cell.addEventListener('click', () => {
       if (document.getElementById('schoolCalSettings').open) { toggleClosed(cell.dataset.date); return; }
       selectedDate = cell.dataset.date; dateChosen = true;   // 설정이 접혀 있을 때 날짜를 누르면 그 날짜의 출석을 본다
       updateAttendLabel();
-      renderSchoolCal();
+      renderSchoolCal(); showCalPointDetail();
       if (!applyDayFilter()) renderAttendTable();
     }));
     const todayFound = findPeriodForDate(TODAY_STR);
@@ -2832,7 +2878,17 @@
     if (!res.ok) throw new Error(body.error || (res.status === 413 ? '올린 파일이 너무 커요. 사진 장수를 줄여 주세요.' : '처리하지 못했어요.'));
     return body;
   }
-  const usageTxt = (b) => (b.usage && b.usage.limit ? ` (오늘 ${b.usage.today}/${b.usage.limit}회)` : '');
+  // AI 포인트: 한 달 300P·하루 60P(출석·내 소개 1P, 서류 사진 2P, 명단 사진 3P). 화면에는 이번 달 남은 포인트를 보여 준다.
+  const pointTxt = (u) => u.trial ? `무료 체험 남은 포인트 ${u.monthLeft}P (AI 사용은 월 9,900원)` : `이번 달 남은 포인트 ${u.monthLeft}P (오늘 ${u.today}/${u.limit}P 사용)`;
+  const showPoints = (u) => { if (!u || u.monthLeft == null) return; Object.keys(calPointCache).forEach((k) => delete calPointCache[k]); if (typeof renderSchoolCal === 'function') renderSchoolCal(); ['aiPointLeft', 'aiAdminPointLeft'].forEach((id) => { const el = document.getElementById(id); if (el) el.textContent = pointTxt(u); }); };
+  async function loadPoints(){
+    try {
+      const { data: { session } } = await db.auth.getSession();
+      const res = await fetch('/api/assistant/points', { headers: { Authorization: 'Bearer ' + (session ? session.access_token : '') } });
+      if (res.ok) showPoints((await res.json()).usage);
+    } catch (e) { /* 잔액 표시만 못 하는 것, 무시 */ }
+  }
+  const usageTxt = (b) => { showPoints(b.usage); return b.usage && b.usage.monthLeft != null ? ` (${b.usage.trial ? '무료 체험 ' : ''}남은 포인트 ${b.usage.monthLeft}P)` : ''; };
   const refreshAfterAi = () => { populateAttendClassPicker(); renderManage(); };
   // 방금 AI 가 만든 수업·학생(검토 대상). 줄에 노란 배경 + "방금" 표시를 붙인다. 다음 AI 입력 때 지운다.
   let aiHi = { ids: new Set(), kind: '', courseId: '' };
@@ -2860,12 +2916,13 @@
     if (!aiUndo) { aiMsg('되돌릴 AI 작업이 없어요. (새로고침하면 기록이 사라져요)'); return; }
     const u = aiUndo;
     try {
-      const r = await aiPost('/api/assistant/undo', (u.kind === 'attendance' || u.kind === 'coursetime') ? u : { kind: u.kind, ids: u.ids });
+      const r = await aiPost('/api/assistant/undo', (u.kind === 'attendance' || u.kind === 'coursetime' || u.kind === 'progress' || u.kind === 'calendar') ? u : { kind: u.kind, ids: u.ids });
       aiMsg(r.message); setUndo(null); setReview('', []); refreshAfterAi(); renderAttendTable();
+      if (u.kind === 'calendar') await loadSchoolCalendarFor();   // 달력 설정을 되돌렸으면 달력도 다시 불러온다
     } catch (err) { aiMsg(err.message); }
   }
   const aiFloatBtn = document.getElementById('aiFloatBtn'), aiFloatPanel = document.getElementById('aiFloatPanel');
-  function setAiFloat(open){ aiFloatPanel.hidden = !open; aiFloatBtn.setAttribute('aria-expanded', String(open)); if (open) document.getElementById('aiAttendText').focus(); }
+  function setAiFloat(open){ aiFloatPanel.hidden = !open; aiFloatBtn.setAttribute('aria-expanded', String(open)); if (open) { document.getElementById('aiAttendText').focus(); loadPoints(); } }
   aiFloatBtn.addEventListener('click', () => setAiFloat(aiFloatPanel.hidden));
   document.getElementById('aiFloatClose').addEventListener('click', () => document.documentElement.classList.contains('ai-only') ? parent.postMessage({ ivsAi: 'close' }, location.origin) : setAiFloat(false));
   window.openAiFloat = (text) => { setAiFloat(true); if (text) document.getElementById('aiAttendText').value = text; };
@@ -2882,6 +2939,10 @@
   }
   const AI_QR_RE = /((QR|큐알|접속\s*링크).{0,15}(안내|보내|준비|문자))|((안내|보내|준비).{0,10}(QR|큐알|접속\s*링크))/i;
   const AI_ABSENT_RE = /((결석|안\s*왔|못\s*왔|불참).{0,30}(안내|연락|알림|문자))|((안내|공지|알림).{0,8}(준비|만들|작성|써\s*줘))/;
+  // 진도 체크: "청계초 A반 길동이 큐보 1권 토끼(2차시) 완료체크"처럼 차시·완료체크·진도를 말하면 진도 라우트로 보낸다(수업 개설 말은 제외)
+  const AI_PROGRESS_RE = /(완료\s*체크|차시|진도)/;
+  // 달력 설정: "청계초 1분기 3월 2일부터 5월 29일", "5월 5일 휴강 어린이날"처럼 기간·텀·휴강을 말하면 달력 라우트로 보낸다
+  const AI_CALENDAR_RE = /(\d\s*(학기|분기|텀)|(학기|분기|텀)\s*(기간|날짜|설정)|휴강|방학)/;
   const AI_INTRO_RE = /(내\s*소개|선생님\s*소개|소개\s*(글|등록|작성|써|채|도와)|프로필|자격증|출강\s*이력)/;
   async function runIntroHelp(text){
     document.querySelector('.tab-btn[data-tab="profile"]').click();
@@ -2926,6 +2987,14 @@
         const r = await aiPost('/api/assistant/coursetime', { text });
         if (r.saved) { input.value = ''; setUndo(r.undo); refreshAfterAi(); setReview('course', r.courseIds); }
         aiMsg(r.message);
+      } else if (!aiFlow && !isCourseIntentText(text) && AI_CALENDAR_RE.test(text)) {
+        const r = await aiPost('/api/assistant/calendar', { text, school: schoolCalDoc && schoolCalDoc.data.school });
+        if (r.saved) { input.value = ''; setUndo(r.undo); Object.keys(calPointCache).forEach((k) => delete calPointCache[k]); await loadSchoolCalendarFor(); }
+        aiMsg(r.message + usageTxt(r));
+      } else if (!aiFlow && !isCourseIntentText(text) && AI_PROGRESS_RE.test(text)) {
+        const r = await aiPost('/api/assistant/progress', { text });
+        if (r.saved) { input.value = ''; setUndo(r.undo); await renderAttendTable(); }
+        aiMsg(r.message + usageTxt(r));
       } else if (aiFlow || isCourseIntentText(text)) {
         const r = await aiPost('/api/assistant/course', { text, draft: aiFlow && aiFlow.draft, asking: aiFlow && aiFlow.asking });
         input.value = '';
@@ -2964,7 +3033,7 @@
     if (aiAssist.loaded || !db) return;
     try {
       const own = await db.collection('teachers').get();
-      if (own.docs.length) { aiAssist.docId = own.docs[0].id; aiAssist.name = AW.validName(own.docs[0].data().assistantName) || ''; }
+      if (own.docs.length) { progressApproved = IS_ADMIN || own.docs[0].data().progressEnabled === true; aiAssist.docId = own.docs[0].id; aiAssist.name = AW.validName(own.docs[0].data().assistantName) || ''; }
       aiAssist.loaded = true;
     } catch (e) {}
     renderAiName();
@@ -3218,6 +3287,8 @@
     attendEmpty.hidden = true;
     // 날짜를 골랐는데 선택한 수업이 그 요일 수업이 아니면 출석 표 대신 안내를 보인다.
     const selOpt = classForAttend.selectedOptions[0];
+    document.getElementById('progressLockNote').hidden = !(selOpt && isRobotCourseSubject(selOpt.dataset.subject) && !progressApproved);   // 로봇 수업인데 승인 전이면 문의 안내
+    document.getElementById('attendTable').classList.toggle('no-progress', !!selOpt && !(progressApproved && isRobotCourseSubject(selOpt.dataset.subject)));   // 로봇이 아닌 과목은 진도 칸을 숨긴다
     if (dateChosen && selOpt && selOpt.dataset.day && selOpt.dataset.day !== weekdayOf(selectedDate)) {
       attendBody.innerHTML = `<tr><td colspan="6" class="note">${selectedDate}은 ${weekdayOf(selectedDate)}요일이에요. 이 요일에 수업이 있는 반이 없어요(선택한 수업은 ${escapeHtml(selOpt.dataset.day)}요일).</td></tr>`;
       credArea.innerHTML = '';
@@ -6021,15 +6092,16 @@
   const AI_BASELINE = {
     inPer1M: 1.5, outPer1M: 7.5, krwPerUsd: 1400,
     items: [
-      { key: 'attendance', label: '출석체크(말 한 줄)', tokens: 806, sec: 3.5, month: 40 },
-      { key: 'course_create', label: '수업개설', tokens: 517, sec: 3.2, month: 4 },
+      { key: 'attendance', label: '출석체크 한 번에(20명, "민준 결석 감기, 서연 지각, 나머지 출석")', tokens: 1533, sec: 9.2, month: 40 },
+      { key: 'attendance', label: '지각·조퇴 고치기("도윤 조퇴 3시 반")', tokens: 1130, sec: 3.7, month: 40 },
+      { key: 'course_create', label: '수업개설(반 1개)', tokens: 537, sec: 3.0, month: 10 },
+      { key: 'roster_photo', label: '명단 사진 읽기(20명)', tokens: 2346, sec: 8.8, month: 10 },
       { key: 'profile_intro', label: '내 소개 글 채우기', tokens: 986, sec: 6.0, month: 2 },
-      { key: 'roster_photo', label: '명단 사진 읽기(10명)', tokens: 2127, sec: 8.8, month: 4 },
       { key: 'profile_doc', label: '자격증·출강 이력 사진 읽기', tokens: 1522, sec: 3.9, month: 4 },
     ],
     free: '명단 엑셀·되돌리기·수업 시간',
   };
-  const AI_FEATURE_LABEL = { attendance: '출석체크', course_create: '수업개설', roster_photo: '명단(사진)', roster_excel: '명단(엑셀)', profile_intro: '내 소개 글', profile_doc: '서류 사진 읽기', course_time: '수업 시간(AI 안 씀)', assembly_show: '수업 화면 보내기(AI 안 씀)', undo: '되돌리기(AI 안 씀)' };
+  const AI_FEATURE_LABEL = { attendance: '출석체크', course_create: '수업개설', roster_photo: '명단(사진)', roster_excel: '명단(엑셀)', profile_intro: '내 소개 글', profile_doc: '서류 사진 읽기', progress: '진도 체크', calendar: '달력 설정', course_time: '수업 시간(AI 안 씀)', assembly_show: '수업 화면 보내기(AI 안 씀)', undo: '되돌리기(AI 안 씀)' };
   function aiCost(tokens){
     const b = AI_BASELINE;
     return { min: tokens * b.inPer1M / 1e6 * b.krwPerUsd, max: tokens * b.outPer1M / 1e6 * b.krwPerUsd };
@@ -6048,7 +6120,9 @@
     });
     mrows.push(`<tr><th>합계</th><th></th><th class="num">${aiRange({ min, max })}</th></tr>`);
     document.getElementById('aiMonthBody').innerHTML = mrows.join('');
-    document.getElementById('aiMonthScale').textContent = '선생님 ' + [10, 50, 100].map((n) => `${n}명이면 한 달 최대 약 ${aiNum(Math.round(max * n))}원`).join(', ') + '.';
+    // 이 선생님 한 명 기준: 수업 하루(A·B반 2수업)·보통 달(출석만)·학기 시작 달(위 합계)
+    const att = AI_BASELINE.items.filter((it) => it.key === 'attendance').reduce((a, it) => a + aiCost(it.tokens).max, 0);
+    document.getElementById('aiMonthScale').textContent = `이 선생님 한 명이 쓰는 돈(최대): 수업 있는 하루 약 ${aiNum(Math.round(att * 2))}원 · 보통 달(출석만) 약 ${aiNum(Math.round(att * 40))}원 · 학기 시작 달 약 ${aiNum(Math.round(max))}원.`;
   }
   async function loadAiUsage(){
     const msg = document.getElementById('aiUsageMsg'), area = document.getElementById('aiUsageArea');
@@ -6080,7 +6154,7 @@
     }
     msg.style.color = '';
   }
-  function openAiAdminTab(){ renderAiBaseline(); loadAiUsage(); }
+  function openAiAdminTab(){ renderAiBaseline(); loadAiUsage(); loadPoints(); }
 
   // ---------- tabs ----------
   document.querySelectorAll('button.tab-btn').forEach(btn => {

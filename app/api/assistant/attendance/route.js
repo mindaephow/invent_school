@@ -2,13 +2,13 @@
 // POST { text }  헤더: Authorization: Bearer <선생님 access_token>
 // 서버에서 로그인 선생님을 확인하고, 그 선생님의 수업·학생만 읽고 쓴다(service key 를 쓰지만 모든 질의에 teacher_id 조건).
 // 환경변수: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, GEMINI_API_KEYS(쉼표), GEMINI_MODEL, ANTHROPIC_API_KEY, ANTHROPIC_MODEL,
-//           AI_DAILY_LIMIT_PER_TEACHER(기본 50, 출석체크+수업개설 합산), AI_LOG_TEXT(1 이면 입력 원문을 서버 로그에 남김, 기본 꺼짐)
+//           AI_POINT_LIMIT_MONTH(기본 300)·AI_POINT_LIMIT_DAY(기본 60) — 기능별 포인트(assistant-server.mjs POINT_COST), AI_LOG_TEXT(1 이면 입력 원문을 서버 로그에 남김, 기본 꺼짐)
 // 사용 기록(ivs_ai_usage)에는 입력 원문·학생 이름·키 값을 남기지 않는다.
 
 import CT from '../../../../public/course-time.js'
 import { buildRoster, buildPrompt, parseAiJson, resolveAi, mergeRecord, leaveSkip, summarize, callAi, kstDate, bigChangeNote } from '../../../lib/attendance-assistant.mjs'
 import { attendanceUndoItem } from '../../../lib/undo-assistant.mjs'
-import { json, admin, requireTeacher, countUsed, logUsage, failAi, aiConfigured, noteGemini, markChanged } from '../../../lib/assistant-server.mjs'
+import { json, admin, requireTeacher, POINT_COST, pointStatus, pointBlock, pointUsage, logUsage, failAi, aiConfigured, noteGemini, markChanged } from '../../../lib/assistant-server.mjs'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -17,7 +17,7 @@ const MAX_INPUT = 1000
 
 export async function POST(request) {
   const sb = admin()
-  const who = await requireTeacher(sb, request)
+  const who = await requireTeacher(sb, request, { ai: true })
   if (who.error) return who.error
   const teacherId = who.teacherId
 
@@ -31,11 +31,11 @@ export async function POST(request) {
   if (!aiConfigured(env)) return json({ error: 'AI 설정 안 됨 — 본사에 문의해 주세요.' }, 503)
 
   const today = kstDate()
-  const limit = Math.max(1, parseInt(env.AI_DAILY_LIMIT_PER_TEACHER, 10) || 50)
-  const used = await countUsed(sb, teacherId, ['attendance', 'course_create'], today)
-  if (used >= limit) {
+  const st = await pointStatus(sb, teacherId, today, env, who)
+  const blocked = pointBlock(st, POINT_COST.attendance, ' 출석부에서 직접 체크하셔도 돼요.')
+  if (blocked) {
     await logUsage(sb, { teacher_id: teacherId, status: 'limit_blocked', input_chars: text.length })
-    return json({ error: `오늘 AI 사용 한도(${limit}회)를 다 썼어요. 내일 다시 쓸 수 있어요. 출석부에서 직접 체크하셔도 돼요.`, usage: { today: used, limit } }, 429)
+    return json({ error: blocked, usage: pointUsage(st) }, 429)
   }
 
   // 이 선생님의 수업·학생만 (AI 에는 코드·학교·반·이름·번호만 보낸다)
@@ -58,7 +58,7 @@ export async function POST(request) {
     ;(cal || []).forEach((x) => { if (x.data?.school) closed[x.data.school] = x.data.closedDates || [] })
   }
   const auto = CT.pickAuto(text, courses, nowMs, closed)
-  if (auto.mode === 'ask') return json({ ok: true, saved: 0, unresolved: [], message: `지금 시간에 수업이 여러 개예요: ${auto.candidates.map(CT.courseLabel).join(' / ')}. 학교와 반을 함께 말씀해 주세요.`, usage: { today: used, limit } })
+  if (auto.mode === 'ask') return json({ ok: true, saved: 0, unresolved: [], message: `지금 시간에 수업이 여러 개예요: ${auto.candidates.map(CT.courseLabel).join(' / ')}. 학교와 반을 함께 말씀해 주세요.`, usage: pointUsage(st) })
   const picked = auto.mode === 'single' ? auto.course : null
   const roster = buildRoster(picked ? courses.filter((c) => c.id === picked.id) : courses)
   const prompt = buildPrompt(roster, text, today)
@@ -69,7 +69,7 @@ export async function POST(request) {
   try {
     ai = await callAi(prompt, env)
   } catch (e) {
-    return failAi(sb, e, { teacher_id: teacherId, input_chars: text.length, latency_ms: Date.now() - t0 }, { today: used + 1, limit })
+    return failAi(sb, e, { teacher_id: teacherId, input_chars: text.length, latency_ms: Date.now() - t0 }, pointUsage(st, POINT_COST.attendance))
   }
 
   await noteGemini(sb, { teacher_id: teacherId }, ai)
@@ -112,7 +112,7 @@ export async function POST(request) {
     input_chars: text.length, output_chars: ai.text.length, tokens: ai.tokens, latency_ms: Date.now() - t0,
     students_total: r.items.length + unresolved.length, students_saved: saved.length, students_unresolved: unresolved.length,
   })
-  const usage = { today: used + 1, limit }
+  const usage = pointUsage(st, POINT_COST.attendance)
   if (saved.length) await markChanged(sb, teacherId, { kind: 'attendance', studentIds: saved.map((s) => s.studentId) })
   return json({ ok: true, message: (picked && saved.length ? `${CT.courseLabel(picked)}으로 ` : '') + summarize(saved, unresolved, r.date, usage) + (picked && !saved.length ? ` (${CT.courseLabel(picked)} 수업으로 정했어요)` : '') + (auto.note ? ' ' + auto.note : '') + bigChangeNote(saved, roster), undo: saved.length ? { kind: 'attendance', date: r.date, items: undoItems } : null, date: r.date, courseIds: [...new Set(saved.map((s) => s.courseId))], saved: saved.length, unresolved, usage })
 }

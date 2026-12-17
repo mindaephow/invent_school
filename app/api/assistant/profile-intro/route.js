@@ -1,9 +1,9 @@
 // AI 비서 "내 소개 등록": 선생님이 말·글로 자기를 설명하면 소개 글·활동 지역·자격증·출강 이력으로 나눠 돌려준다(저장하지 않는다 — 화면 칸에 채우고 선생님이 확인해 저장).
 // POST { text } → { ok, intro, regions:[], areas, certificates:[], schools:[], message, usage }
 // 말하지 않은 것은 비워 둔다(지어내지 않는다). 지도 수·경력은 등록된 수업·학생에서 자동 계산되므로 여기서 받지 않는다.
-// 환경변수: 공통 + AI_DAILY_LIMIT_PER_TEACHER(기본 50, 출석체크·수업개설과 합산).
+// 환경변수: 공통 + AI_POINT_LIMIT_MONTH·AI_POINT_LIMIT_DAY(포인트, assistant-server.mjs).
 import { callAi, parseAiJson, kstDate } from '../../../lib/attendance-assistant.mjs'
-import { json, admin, requireTeacher, countUsed, logUsage, failAi, aiConfigured, noteGemini } from '../../../lib/assistant-server.mjs'
+import { json, admin, requireTeacher, POINT_COST, pointStatus, pointBlock, pointUsage, logUsage, failAi, aiConfigured, noteGemini } from '../../../lib/assistant-server.mjs'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -24,7 +24,7 @@ const system = [
 
 export async function POST(request) {
   const sb = admin()
-  const who = await requireTeacher(sb, request)
+  const who = await requireTeacher(sb, request, { ai: true })
   if (who.error) return who.error
   let body
   try { body = await request.json() } catch { return json({ error: '잘못된 요청입니다.' }, 400) }
@@ -35,16 +35,16 @@ export async function POST(request) {
   if (!aiConfigured(env)) return json({ error: 'AI 설정 안 됨 — 본사에 문의해 주세요.' }, 503)
 
   const today = kstDate()
-  const limit = Math.max(1, parseInt(env.AI_DAILY_LIMIT_PER_TEACHER, 10) || 50)
-  const used = await countUsed(sb, who.teacherId, ['attendance', 'course_create', 'profile_intro'], today)
-  if (used >= limit) {
+  const st = await pointStatus(sb, who.teacherId, today, env, who)
+  const blocked = pointBlock(st, POINT_COST.profile_intro, ' 직접 입력해 주세요.')
+  if (blocked) {
     await logUsage(sb, { teacher_id: who.teacherId, feature: 'profile_intro', status: 'limit_blocked', input_chars: text.length })
-    return json({ error: `오늘 AI 사용 한도(${limit}회)를 다 썼어요. 내일 다시 쓰시거나 직접 입력해 주세요.`, usage: { today: used, limit } }, 429)
+    return json({ error: blocked, usage: pointUsage(st) }, 429)
   }
   const t0 = Date.now()
   let ai
   try { ai = await callAi({ system, user: text, maxTokens: 1500 }, env) }
-  catch (e) { return failAi(sb, e, { teacher_id: who.teacherId, feature: 'profile_intro', input_chars: text.length, latency_ms: Date.now() - t0 }, { today: used + 1, limit }) }
+  catch (e) { return failAi(sb, e, { teacher_id: who.teacherId, feature: 'profile_intro', input_chars: text.length, latency_ms: Date.now() - t0 }, pointUsage(st, POINT_COST.profile_intro)) }
   await noteGemini(sb, { teacher_id: who.teacherId, feature: 'profile_intro' }, ai)
 
   const j = parseAiJson(ai.text) || {}
@@ -56,5 +56,5 @@ export async function POST(request) {
   const schools = [...new Set((Array.isArray(j.schools) ? j.schools : []).map((l) => clean(l, 80)).filter((l) => HISTORY_OK.test(l)))].slice(0, 50)
   const got = !!(intro || regions.length || areas || certificates.length || schools.length)
   await logUsage(sb, { teacher_id: who.teacherId, feature: 'profile_intro', provider: ai.provider, model: ai.model, key_index: ai.keyIndex, fallback_used: ai.fallbackUsed, input_chars: text.length, output_chars: ai.text.length, tokens: ai.tokens, latency_ms: Date.now() - t0, status: got ? 'ok' : 'unresolved' })
-  return json({ ok: true, intro, regions, areas, certificates, schools, usage: { today: used + 1, limit }, message: got ? '내 소개 칸에 채웠어요. 틀린 곳은 고치고 [저장]을 눌러 주세요.' : '소개에 쓸 내용을 찾지 못했어요. 예: "청계초에서 2025년부터 로봇 가르치고, 경기 군포·안양에서 활동해요"처럼 말씀해 주세요.' })
+  return json({ ok: true, intro, regions, areas, certificates, schools, usage: pointUsage(st, POINT_COST.profile_intro), message: got ? '내 소개 칸에 채웠어요. 틀린 곳은 고치고 [저장]을 눌러 주세요.' : '소개에 쓸 내용을 찾지 못했어요. 예: "청계초에서 2025년부터 로봇 가르치고, 경기 군포·안양에서 활동해요"처럼 말씀해 주세요.' })
 }

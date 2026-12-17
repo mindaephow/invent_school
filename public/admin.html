@@ -130,6 +130,7 @@
           <div><label for="cNickname">닉네임</label><input id="cNickname" maxlength="20" autocomplete="off"></div>
           <div><label for="cPhone">전화번호</label><input id="cPhone" autocomplete="off"></div>
         </div>
+        <div><label for="cPhoto">사진 (선택, 얼굴이 보이는 사진 — 가운데를 정사각형으로 잘라 올려요)</label><div class="dropzone" id="cDrop" style="display:flex; align-items:center; gap:10px; border:2px dashed #cbd5e1; border-radius:12px; padding:10px;"><img id="cPhotoView" alt="" hidden style="width:64px; height:64px; border-radius:50%; object-fit:cover;"><span class="note">사진을 여기에 끌어다 놓거나</span><input id="cPhoto" type="file" accept="image/*"></div></div>
         <div><label for="cEmail">이메일 (구글 로그인에 쓰는 이메일)</label><input id="cEmail" type="email" required autocomplete="off"></div>
         <div><label for="cPassword">비밀번호 (6자 이상) — 구글로 로그인할 선생님은 비워두세요</label><input id="cPassword" type="text" minlength="6" autocomplete="off"></div>
         <p class="note err" id="createMsg" hidden></p>
@@ -138,7 +139,7 @@
     </section>
     <section class="card">
       <h3 style="font-size:16px;">AI 도우미 사용량 (최근 14일)</h3>
-      <p class="note">볼 것: 성공률이 낮거나 대체(폴백) 비율이 높으면 Gemini 키·한도 문제, 한도 도달이 잦으면 AI_DAILY_LIMIT_PER_TEACHER 조정.</p>
+      <p class="note">볼 것: 성공률이 낮거나 대체(폴백) 비율이 높으면 Gemini 키·한도 문제, 한도 도달이 잦으면 AI_POINT_LIMIT_MONTH·AI_POINT_LIMIT_DAY 조정.</p>
       <div id="aiUsage"></div>
     </section>
     <section class="card">
@@ -197,17 +198,33 @@
     if (error) showMsg('Google 로그인을 시작하지 못했어요: ' + error.message);
   });
 
+  // AI 사용 만료일(한국 날짜). 켤 때 묻고, 비워 두면 기한 없음.
+  const todayKst = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const monthEndKst = () => { const [y, m] = todayKst().split('-').map(Number); return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10); };
+  function askUntil(def){
+    const v = window.prompt('AI 사용 만료일(그날까지 사용, 예: ' + def + ')\n비워 두면 기한 없이 켜요.', def);
+    return v === null ? null : v.trim();
+  }
+  // AI 사용·진도 기능 켜기/끄기 버튼(목록 줄과 상세 창이 같이 쓴다)
+  function rowAiButtons(t){
+      const aiExpired = t.aiEnabled && t.aiUntil && t.aiUntil < todayKst();
+      const aiState = !t.aiEnabled ? '꺼짐' : aiExpired ? `만료(${t.aiUntil})` : t.aiUntil ? `켜짐 ~${t.aiUntil}` : '켜짐(평생)';
+      const aiBtn = `<button class="${t.aiEnabled && !aiExpired ? 'primary' : 'ghost'}" data-ai-toggle="${esc(t.id)}" data-on="${t.aiEnabled && !aiExpired ? '1' : '0'}" title="AI 비서 사용(출석·수업개설·명단·소개·진도·달력)">AI 사용 ${aiState}</button>${t.aiEnabled ? `<button class="ghost" data-ai-until="${esc(t.id)}" data-until="${esc(t.aiUntil)}">만료일 변경</button>` : ''}`;
+      const prog = `<button class="${t.progressEnabled ? 'primary' : 'ghost'}" data-progress="${esc(t.id)}" data-on="${t.progressEnabled ? '1' : '0'}" title="출석부 진도 칸과 AI 진도 체크">진도 기능 ${t.progressEnabled ? '켜짐' : '꺼짐'}</button>`;
+    return aiBtn + prog;
+  }
   function rowHtml(t){
-    const sub = [t.nickname && '닉네임 ' + t.nickname, t.email, t.phone, fmtDate(t.createdAt) && '신청 ' + fmtDate(t.createdAt), '수업 ' + t.courseCount + '개 · 학생 ' + t.studentCount + '명'].filter(Boolean).map(esc).join(' · ');
+    const sub = [t.nickname && '닉네임 ' + t.nickname, t.email, t.phone, fmtDate(t.createdAt) && '신청 ' + fmtDate(t.createdAt), '수업 ' + t.courseCount + '개 · 학생 ' + t.studentCount + '명', Object.keys(t.subjects || {}).length && '과목 ' + Object.entries(t.subjects).map(([k, n]) => k + ' ' + n).join(' · ')].filter(Boolean).map(esc).join(' · ');
     let acts;
     if (t.isAdmin) acts = '<span class="count">관리자</span>';
     else {
       const main = t.approved
         ? `<button class="ghost" data-revoke="${esc(t.id)}" data-armed-text="한 번 더 누르면 취소돼요">승인 취소</button>`
         : `<button class="primary" data-approve="${esc(t.id)}">승인</button>`;
-      acts = main + `<button class="ghost" data-delete="${esc(t.id)}" data-armed-text="한 번 더 누르면 삭제돼요">삭제</button>`;
+      const aiProg = t.approved ? rowAiButtons(t) : '';
+      acts = aiProg + main + `<button class="ghost" data-delete="${esc(t.id)}" data-armed-text="한 번 더 누르면 삭제돼요">삭제</button>`;
     }
-    return `<div class="row"><div class="who"><b>${esc(t.name || '(이름 없음)')}</b><span>${sub}</span></div><div class="acts">${acts}</div></div>`;
+    return `<div class="row" data-open-teacher="${esc(t.id)}" style="cursor:pointer;" title="눌러서 상세 보기"><div class="who"><b>${t.photo || (t.profile && t.profile.draft && t.profile.draft.photo) ? `<img src="${esc(t.photo || t.profile.draft.photo)}" alt="" style="width:24px; height:24px; border-radius:50%; object-fit:cover; vertical-align:middle; margin-right:6px;">` : ''}${esc(t.name || '(이름 없음)')} <span style="font-weight:400; color:var(--ink-soft);">›</span></b><span>${sub}</span></div><div class="acts">${acts}</div></div>`;
   }
   // 분야별 인증 목록은 app/teachers/profile.js 의 BADGES 와 같아야 한다.
   const BADGES = ['심리', '발명', '과학', '로봇', '골드버그', '항공', '로켓'];
@@ -234,7 +251,9 @@
       + (p.published ? `<button class="ghost" data-unpublish="${esc(t.id)}" data-armed-text="한 번 더 누르면 내려가요">공개 내리기</button>` : '');
     return `<div class="row"><div class="who" style="white-space:pre-line;"><b>${esc(t.name || '(이름 없음)')} · ${state}</b>${img}${lines}${docs}${checksHtml(p.checks)}${career}${active}${checks}</div><div class="acts">${acts}</div></div>`;
   }
+  let teacherList = [];
   function render(teachers){
+    teacherList = teachers;
     const profiles = teachers.filter((t) => t.approved && t.profile);
     $('profileCount').textContent = profiles.filter((t) => t.profile.changed).length;
     $('profileList').innerHTML = profiles.length ? profiles.map(profileHtml).join('') : '<p class="empty">작성된 선생님 소개가 없어요.</p>';
@@ -289,6 +308,7 @@
   }
 
   async function run(payload){
+    closeTeacherModal();   // 상세 창에서 실행한 승인·수정이면 창을 닫고 목록을 새로 그린다(다시 보려면 줄을 누른다)
     try {
       const data = await api(payload, await token());
       if (data.popups) renderPopups(data.popups); else if (data.teachers) render(data.teachers); else await load();
@@ -302,7 +322,105 @@
     if (armed && armed.btn.isConnected) { armed.btn.textContent = armed.text; armed.btn.classList.remove('danger-armed'); }
     armed = null;
   }
+  // 선생님 상세 창: 줄(버튼 제외)을 누르면 그 선생님의 수업·과목, AI·진도 승인, 포인트 사용량을 보여 준다.
+  const FEATURE_NAME = { attendance: '출석체크', course_create: '수업개설', profile_intro: '내 소개', profile_doc: '서류 사진', roster_photo: '명단 사진', progress: '진도 체크', calendar: '달력 설정' };
+  function closeTeacherModal(){ const m = $('teacherModal'); if (m) m.remove(); }
+  async function openTeacherModal(t){
+    closeTeacherModal();
+    const m = document.createElement('div');
+    m.id = 'teacherModal';
+    m.style.cssText = 'position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.45); display:flex; align-items:center; justify-content:center; padding:16px;';
+    m.innerHTML = '<div style="background:#fff; border-radius:16px; padding:22px; max-width:560px; width:100%; max-height:90vh; overflow:auto;"><div class="note">불러오는 중…</div></div>';
+    m.addEventListener('click', (e) => { if (e.target === m) closeTeacherModal(); });
+    body.appendChild(m);
+    const box = m.firstElementChild;
+    try {
+      const d = await api({ action: 'teacher_detail', teacherId: t.id }, await token());
+      const aiExpired = t.aiEnabled && t.aiUntil && t.aiUntil < todayKst();
+      const aiState = t.isAdmin ? '관리자(무제한)' : !t.aiEnabled ? '꺼짐 (무료 체험 30P)' : aiExpired ? `만료(${t.aiUntil})` : t.aiUntil ? `켜짐 ~${t.aiUntil}` : '켜짐(평생)';
+      const courses = d.courses.length ? d.courses.map((c) => `<tr><td>${esc(c.school)}</td><td>${esc(c.name)}</td><td><select data-course-subj="${esc(c.id)}" style="width:auto;">${['로봇', '항공', '발명', '골드버그', '일반'].map((k) => `<option ${k === c.subject ? 'selected' : ''}>${k}</option>`).join('')}</select></td><td>${esc([c.section, c.day && c.day + '요일', c.term].filter(Boolean).join(' · '))}</td><td>${c.students}명</td></tr>`).join('') : '<tr><td colspan="5" class="note">등록한 수업이 없어요.</td></tr>';
+      const feats = Object.entries(d.usage.byFeature).map(([k, n]) => `${esc(FEATURE_NAME[k] || k)} ${n}회`).join(' · ') || '아직 없음';
+      const mainBtn = t.approved
+        ? `<button class="ghost" data-revoke="${esc(t.id)}" data-armed-text="한 번 더 누르면 취소돼요">승인 취소</button>`
+        : `<button class="primary" data-approve="${esc(t.id)}">승인</button>`;
+      const SUBJ_LIST = ['로봇', '항공', '발명', '골드버그', '일반'];
+      const subOn = (k) => k === '로봇' ? !!t.progressEnabled : !!(t.subjectsApproved && t.subjectsApproved[k]);
+      const sel = (v, opts) => opts.map(([val, lab]) => `<option value="${val}" ${String(v) === val ? 'selected' : ''}>${lab}</option>`).join('');
+      const aiOn = t.isAdmin ? '2' : !t.aiEnabled ? '0' : t.aiUntil ? '1' : '2';   // 0 꺼짐, 1 켜짐(만료일), 2 켜짐(평생)
+      const subRows = SUBJ_LIST.map((k) => `<label style="display:inline-flex; align-items:center; gap:4px; width:auto; margin:0 12px 6px 0;">${k} <select data-subj="${k}" style="width:auto;">${sel(subOn(k) ? '1' : '0', [['1', '승인'], ['0', '미승인']])}</select></label>`).join('');
+      const toggles = !t.approved ? `<div class="acts" style="margin-top:12px; justify-content:flex-start;">${mainBtn}<button class="ghost" data-delete="${esc(t.id)}" data-armed-text="한 번 더 누르면 삭제돼요">삭제</button></div>`
+        : `<div style="border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:10px;"><h4 style="font-size:14px; margin:0 0 8px;">과목 승인</h4>
+          <div>${subRows}</div>
+          <div class="note">로봇 승인 = 출석부 진도 칸·AI 진도 사용. 다른 과목은 승인 표시만 저장돼요(막을 기능은 아직 없음).</div>
+          <div class="acts" style="margin-top:8px; justify-content:flex-start;"><button class="primary" data-ap-save>과목 승인 저장</button><span class="note" data-ap-msg></span></div></div>
+        ${t.isAdmin ? '' : `<div class="acts" style="margin-top:10px; justify-content:flex-start;">${mainBtn}<button class="ghost" data-delete="${esc(t.id)}" data-armed-text="한 번 더 누르면 삭제돼요">삭제</button></div>`}`;
+      const aiBox = !t.approved ? '' : `<div style="border:1px solid var(--border); border-radius:12px; padding:12px; margin-top:10px;"><h4 style="font-size:14px; margin:0 0 8px;">AI 승인</h4>
+          <label style="display:inline-flex; align-items:center; gap:6px; width:auto; margin:0 10px 8px 0;">AI 사용 <select id="tAi" style="width:auto;">${sel(aiOn, [['0', '꺼짐 (무료 체험 30P)'], ['1', '켜짐 (유료·만료일)'], ['2', t.isAdmin ? '평생 (관리자)' : '켜짐 (평생)']])}</select></label><label style="display:inline-flex; align-items:center; gap:6px; width:auto; margin:0 0 8px;">만료일 <input id="tUntil" type="date" value="${esc(t.aiUntil || '')}" ${aiOn === '1' ? '' : 'disabled'} style="width:auto;"></label>
+          <div class="acts" style="justify-content:flex-start;"><button class="primary" data-ap-save>AI 승인 저장</button><span class="note" data-ap-msg></span></div></div>`;
+      const ph = t.photo || (t.profile && t.profile.draft && t.profile.draft.photo);   // 등록 때 올린 사진 또는 선생님이 '내 소개'에 올린 사진(없으면 이름 첫 글자)
+      const avatar = ph ? `<img src="${esc(ph)}" alt="선생님 사진" style="width:64px; height:64px; border-radius:50%; object-fit:cover; flex:none;">` : `<div style="width:64px; height:64px; border-radius:50%; background:#e0e7ff; color:#3730a3; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:22px; flex:none;">${esc((t.name || '?').slice(0, 1))}</div>`;
+      box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;"><div style="display:flex; gap:12px; align-items:center;">${avatar}<div><h3 style="font-size:17px; margin:0 0 2px;">${esc(t.name || '(이름 없음)')}</h3><div class="note">${esc([t.email, t.phone].filter(Boolean).join(' · '))}</div></div></div><button class="ghost" data-close-teacher>닫기</button></div>
+        <h4 style="font-size:14px; margin:16px 0 6px;">정보 수정</h4>
+        <div class="grid2"><div><label>성함</label><input id="tName" value="${esc(t.name || '')}"></div><div><label>닉네임</label><input id="tNick" maxlength="20" value="${esc(t.nickname || '')}"></div><div><label>전화번호</label><input id="tPhone" value="${esc(t.phone || '')}"></div><div><label>사진 (끌어다 놓기·선택)</label><div id="tDrop" style="border:2px dashed #cbd5e1; border-radius:12px; padding:8px;"><input id="tPhoto" type="file" accept="image/*"></div></div></div>
+        <div class="acts" style="margin-top:8px; justify-content:flex-start;"><button class="primary" id="tSave">저장</button>${ph ? '<button class="ghost" id="tPhotoDel">사진 삭제</button>' : ''}<span class="note" id="tMsg"></span></div>
+        <h4 style="font-size:14px; margin:16px 0 6px;">수업·과목 <span class="note" style="font-weight:400;">(과목을 바로 바꿀 수 있어요)</span></h4>
+        <div style="overflow:auto;"><table style="width:100%; font-size:13px;"><thead><tr><th>학교</th><th>수업</th><th>과목</th><th>반·요일</th><th>학생</th></tr></thead><tbody>${courses}</tbody></table></div>
+        <h4 style="font-size:14px; margin:16px 0 6px;">승인 상태 / AI·과목 승인</h4>
+        <div class="note">${t.isAdmin ? '<b>관리자</b> · AI 사용 무제한 · 모든 과목·진도 기능 사용 (아래 선택은 저장만 되고 관리자는 막히지 않아요)' : `승인: ${t.approved ? '승인됨' : '대기'} · AI 사용: ${esc(aiState)} · 로봇 과목(진도 칸·AI 진도): ${t.progressEnabled ? '켜짐' : '꺼짐'}`}</div>
+        ${toggles}
+        <h4 style="font-size:14px; margin:16px 0 6px;">AI 포인트 사용</h4>
+        <div class="note">오늘 ${d.usage.today}P · 이번 달 ${d.usage.month}P · 지금까지 ${d.usage.lifetime}P</div>
+        <div class="note" style="margin-top:4px;">기능별: ${feats}</div>
+        ${aiBox}`;
+      box.querySelectorAll('select[data-course-subj]').forEach((x) => x.addEventListener('change', async () => {
+        const m3 = box.querySelector('#tMsg'); m3.textContent = '과목 저장 중…';
+        try { await api({ action: 'set_course_subject', teacherId: t.id, courseId: x.dataset.courseSubj, subject: x.value }, await token()); m3.textContent = '과목이 저장됐어요.'; load(); }
+        catch (e5) { m3.textContent = e5.message; }
+      }));
+      let newPhoto = '';
+      const setTPhoto = async (f) => {
+        newPhoto = ''; if (!f) return;
+        try { newPhoto = await cropSquare(f); box.querySelector('#tMsg').textContent = '사진 준비됨 — 저장을 눌러야 바뀌어요.'; } catch (e2) { box.querySelector('#tMsg').textContent = '이 사진은 열 수 없어요.'; }
+      };
+      box.querySelector('#tPhoto').addEventListener('change', (ev) => setTPhoto(ev.target.files[0]));
+      attachDrop(box.querySelector('#tDrop'), setTPhoto);
+      const apBtns = box.querySelectorAll('[data-ap-save]');
+      if (apBtns.length) {
+        const aiSel = box.querySelector('#tAi'), untilIn = box.querySelector('#tUntil');
+        aiSel.addEventListener('change', () => { untilIn.disabled = aiSel.value !== '1'; if (aiSel.value !== '1') untilIn.value = ''; else if (!untilIn.value) untilIn.value = monthEndKst(); });
+        apBtns.forEach((btn) => btn.addEventListener('click', async () => {
+          const subjects = {}; box.querySelectorAll('select[data-subj]').forEach((x) => { subjects[x.dataset.subj] = x.value === '1'; });
+          const m2 = btn.parentElement.querySelector('[data-ap-msg]'); m2.textContent = '저장 중…';
+          try { const r = await api({ action: 'set_approvals', teacherId: t.id, aiEnabled: aiSel.value !== '0', aiUntil: aiSel.value === '1' ? untilIn.value : '', subjects }, await token()); if (r.teachers) render(r.teachers); closeTeacherModal(); }
+          catch (e4) { m2.textContent = e4.message; }
+        }));
+      }
+      const save = async (extra) => {
+        const msgEl = box.querySelector('#tMsg'); msgEl.textContent = '저장 중…';
+        try {
+          const r = await api({ action: 'update_teacher', teacherId: t.id, name: box.querySelector('#tName').value, nickname: box.querySelector('#tNick').value, phone: box.querySelector('#tPhone').value, photo: newPhoto, ...extra }, await token());
+          if (r.teachers) render(r.teachers); closeTeacherModal();
+        } catch (e3) { msgEl.textContent = e3.message; }
+      };
+      box.querySelector('#tSave').addEventListener('click', () => save({}));
+      const del = box.querySelector('#tPhotoDel'); if (del) del.addEventListener('click', () => { newPhoto = ''; save({ removePhoto: true }); });
+    } catch (err) { box.innerHTML = `<div class="note err">${esc(err.message)}</div><button class="ghost" data-close-teacher>닫기</button>`; }
+  }
   body.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close-teacher]')) { closeTeacherModal(); return; }
+    const op = e.target.closest('[data-open-teacher]');
+    if (op && !e.target.closest('button, a, input, select, textarea') && !e.target.closest('#teacherModal')) { const t = teacherList.find((x) => x.id === op.dataset.openTeacher); if (t) openTeacherModal(t); return; }
+    const ag = e.target.closest('[data-ai-toggle]');
+    if (ag) {
+      disarm();
+      if (ag.dataset.on === '1') { run({ action: 'set_ai', teacherId: ag.dataset.aiToggle, enabled: false }); return; }
+      const until = askUntil(monthEndKst()); if (until === null) return;
+      run({ action: 'set_ai', teacherId: ag.dataset.aiToggle, enabled: true, until }); return;
+    }
+    const au = e.target.closest('[data-ai-until]');
+    if (au) { disarm(); const until = askUntil(au.dataset.until || monthEndKst()); if (until === null) return; run({ action: 'set_ai', teacherId: au.dataset.aiUntil, enabled: true, until }); return; }
+    const pg = e.target.closest('[data-progress]');
+    if (pg) { disarm(); run({ action: 'set_progress', teacherId: pg.dataset.progress, enabled: pg.dataset.on !== '1' }); return; }
     const a = e.target.closest('[data-approve]');
     if (a) { disarm(); run({ action: 'set_approved', teacherId: a.dataset.approve, approved: true }); return; }
     const p = e.target.closest('[data-publish]');
@@ -340,13 +458,37 @@
     f.hidden = !f.hidden;
     $('toggleCreate').textContent = f.hidden ? '+ 선생님 등록' : '숨기기';
   });
+  // 사진을 가운데 정사각형으로 잘라 400x400 JPEG 데이터로(선생님 '내 소개' 사진과 같은 크기·형식)
+  async function cropSquare(file){
+    const bmp = await createImageBitmap(file);
+    const side = Math.min(bmp.width, bmp.height);
+    const c = document.createElement('canvas'); c.width = c.height = 400;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 400);
+    g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 400, 400);
+    return c.toDataURL('image/jpeg', 0.85);
+  }
+  let cPhotoData = '';
+  // 사진 끌어다 놓기(드롭) 공통: zone 에 파일을 놓으면 handler(file)
+  function attachDrop(zone, handler){
+    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.style.background = '#eef2ff'; });
+    zone.addEventListener('dragleave', () => { zone.style.background = ''; });
+    zone.addEventListener('drop', (e) => { e.preventDefault(); zone.style.background = ''; const f = e.dataTransfer.files[0]; if (f) handler(f); });
+  }
+  async function setCPhoto(file){
+    cPhotoData = ''; $('cPhotoView').hidden = true;
+    if (!file) return;
+    try { cPhotoData = await cropSquare(file); $('cPhotoView').src = cPhotoData; $('cPhotoView').hidden = false; }
+    catch (err) { $('createMsg').textContent = '이 사진은 열 수 없어요. JPG나 PNG 사진을 골라주세요.'; $('createMsg').hidden = false; }
+  }
+  $('cPhoto').addEventListener('change', () => setCPhoto($('cPhoto').files[0]));
+  attachDrop($('cDrop'), setCPhoto);
   $('createForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = $('createBtn'), m = $('createMsg');
     btn.disabled = true; m.hidden = true;
     try {
-      const data = await api({ action: 'create_teacher', name: $('cName').value, nickname: $('cNickname').value, email: $('cEmail').value, phone: $('cPhone').value, password: $('cPassword').value }, await token());
-      $('createForm').reset();
+      const data = await api({ action: 'create_teacher', name: $('cName').value, nickname: $('cNickname').value, email: $('cEmail').value, phone: $('cPhone').value, password: $('cPassword').value, photo: cPhotoData }, await token());
+      $('createForm').reset(); cPhotoData = ''; $('cPhotoView').hidden = true;
       $('createForm').hidden = true;
       $('toggleCreate').textContent = '+ 선생님 등록';
       if (data.teachers) render(data.teachers); else await load();

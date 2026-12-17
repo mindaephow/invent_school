@@ -5,8 +5,13 @@
 // 카테고리 액션(list_parts~delete_robot_category)은 ivs_teachers에 등록된 로그인한 선생님이면 누구나.
 //
 // POST { action: 'list' }                                           선생님 전체 목록 (이메일, 수업/학생 수 포함) — 관리자만
+// POST { action: 'set_ai', teacherId, enabled, until? }          (until: 만료일 YYYY-MM-DD, 그날까지 사용)                    선생님의 AI 사용 켜기/끄기 — 관리자만
+// POST { action: 'set_approvals', teacherId, aiEnabled, aiUntil?, subjects: {로봇,항공,발명,골드버그,일반: true|false} }   승인 한 번에 저장 — 관리자만
+// POST { action: 'update_teacher', teacherId, name, nickname?, phone?, photo?, removePhoto? }   선생님 정보 수정 — 관리자만
+// POST { action: 'set_progress', teacherId, enabled }              선생님의 출석부 진도 기능 켜기/끄기 — 관리자만
 // POST { action: 'set_approved', teacherId, approved }              선생님 승인 / 승인 취소 — 관리자만
-// POST { action: 'create_teacher', name, email, phone?, password? } 본사에서 선생님 등록 (바로 승인됨) — 관리자만
+// POST { action: 'create_teacher', name, email, phone?, password?, photo? }   photo: data:image/jpeg;base64 (200KB 이하)
+// (구) POST { action: 'create_teacher', name, email, phone?, password? } 본사에서 선생님 등록 (바로 승인됨) — 관리자만
 // POST { action: 'set_profile_published', teacherId, publish, updatedAt?, badges?, afterSchoolVerified?, activeCheckedAt? } 선생님 소개·분야 인증 공개 / 공개 내리기 — 관리자만
 // POST { action: 'delete_teacher', teacherId }                      선생님 삭제 (수업·학생·학생 로그인 계정·과제까지 함께 삭제) — 관리자만
 // POST { action: 'popup_list' | 'popup_save', id?, title, text, link, start, end, on, image?, removeImage? | 'popup_delete', id } 홈페이지 팝업창 — 관리자만
@@ -31,6 +36,8 @@ import crypto from 'crypto'
 import { toPublicProfile, toBadges, activeDate } from '../../teachers/profile'
 import { crossCheck } from '../../teachers/crosscheck'
 import { readPopups, savePopup, deletePopup } from '../../lib/popups'
+import { pointStatus, lifetimePoints, POINT_COST } from '../../lib/assistant-server.mjs'
+import { kstDate } from '../../lib/attendance-assistant.mjs'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -108,7 +115,7 @@ async function teacherDocs(sb, teacherId) {
 async function listTeachers(sb) {
   const [rows, courses, students, users, profiles] = await Promise.all([
     sb.from('ivs_teachers').select('id, data, approved, created_at').order('created_at', { ascending: false }),
-    sb.from('ivs_courses').select('id, teacher_id'),
+    sb.from('ivs_courses').select('id, teacher_id, data->subject'),
     sb.from('ivs_students').select('course_id'),
     usersById(sb),
     // 소개 표가 아직 없으면(supabase/teacher_profiles.sql 실행 전) 소개 없이 목록만 보여준다
@@ -119,7 +126,8 @@ async function listTeachers(sb) {
   ;(profiles.data || []).forEach((p) => { profileOf[p.teacher_id] = p })
   const courseOwner = {}
   const courseCount = {}
-  ;(courses.data || []).forEach((c) => { courseOwner[c.id] = c.teacher_id; courseCount[c.teacher_id] = (courseCount[c.teacher_id] || 0) + 1 })
+  const subjectCount = {}   // 선생님별 수업 과목 개수(과목이 비어 있는 예전 수업은 로봇)
+  ;(courses.data || []).forEach((c) => { courseOwner[c.id] = c.teacher_id; courseCount[c.teacher_id] = (courseCount[c.teacher_id] || 0) + 1; const sj = c.subject || '로봇'; const m = subjectCount[c.teacher_id] || (subjectCount[c.teacher_id] = {}); m[sj] = (m[sj] || 0) + 1 })
   const studentCount = {}
   ;(students.data || []).forEach((s) => { const t = courseOwner[s.course_id]; if (t) studentCount[t] = (studentCount[t] || 0) + 1 })
   const docsOf = {}
@@ -131,12 +139,18 @@ async function listTeachers(sb) {
     id: r.id,
     name: r.data?.name || '',
     nickname: r.data?.nickname || '',
+    photo: typeof r.data?.photo === 'string' ? r.data.photo : '',   // 본사가 등록할 때 올린 사진(선생님 '내 소개' 사진과 별개)
     phone: r.data?.phone || '',
     email: users[r.id]?.email || '',
     isAdmin: !!users[r.id]?.isAdmin,
     approved: r.approved === true,
+    aiEnabled: r.data?.aiEnabled === true,
+    aiUntil: r.data?.aiUntil || '',
+    subjectsApproved: r.data?.subjectsApproved || {},   // 관리자가 켜 준 선생님만 AI 비서를 쓴다
+    progressEnabled: r.data?.progressEnabled === true,   // 관리자가 켜 준 선생님만 출석부 진도 기능을 쓴다
     createdAt: r.created_at,
     courseCount: courseCount[r.id] || 0,
+    subjects: subjectCount[r.id] || {},
     studentCount: studentCount[r.id] || 0,
     profile: profileOf[r.id] ? {
       draft: toPublicProfile(r.data?.name, profileOf[r.id].data),
@@ -425,6 +439,22 @@ export async function POST(request) {
   try {
     if (body?.action === 'list') return json({ teachers: await listTeachers(sb) })
 
+    // 선생님 상세(관리자 화면에서 줄을 누르면): 수업·과목 목록 + AI 포인트 사용량(이번 달·평생·기능별). 원문·학생 이름은 없다.
+    if (body?.action === 'teacher_detail') {
+      if (typeof body.teacherId !== 'string') return json({ error: '잘못된 요청입니다.' }, 400)
+      const { data: cs, error: cErr } = await sb.from('ivs_courses').select('id, data').eq('teacher_id', body.teacherId)
+      if (cErr) throw new Error(cErr.message)
+      const { data: ss } = await sb.from('ivs_students').select('course_id').in('course_id', (cs || []).map((c) => c.id))
+      const n = {}; (ss || []).forEach((s) => { n[s.course_id] = (n[s.course_id] || 0) + 1 })
+      const st = await pointStatus(sb, body.teacherId, kstDate())
+      const { data: us } = await sb.from('ivs_ai_usage').select('feature').eq('teacher_id', body.teacherId).in('status', ['ok', 'unresolved']).limit(5000)
+      const byFeature = {}; (us || []).forEach((u) => { if (POINT_COST[u.feature]) byFeature[u.feature] = (byFeature[u.feature] || 0) + 1 })
+      return json({
+        courses: (cs || []).map((c) => ({ id: c.id, school: c.data?.school || '', section: c.data?.section || '', name: c.data?.name || '', subject: c.data?.subject || '로봇', day: c.data?.day || '', term: c.data?.term || '', students: n[c.id] || 0 })),
+        usage: { today: st.day, month: st.month, lifetime: await lifetimePoints(sb, body.teacherId), byFeature },
+      })
+    }
+
     // AI 도우미 사용량(supabase/ai_usage.sql): 최근 14일, 선생님별·날짜별 집계 view
     if (body?.action === 'ai_usage') {
       const since = new Date(Date.now() + 9 * 3600 * 1000 - 14 * 86400000).toISOString().slice(0, 10)
@@ -440,6 +470,63 @@ export async function POST(request) {
     if (body?.action === 'popup_save' || body?.action === 'popup_delete') {
       const out = body.action === 'popup_save' ? await savePopup(sb, body) : await deletePopup(sb, body.id)
       return out.error ? json(out, 400) : json(out)
+    }
+
+    // 선생님 정보 수정(성함·닉네임·전화·사진) — 관리자만. photo: data:image/jpeg(바꿀 때만), removePhoto: true 면 사진 삭제
+    // 수업 하나의 과목 바꾸기(상세 창 수업 표) — 관리자만. 그 선생님의 수업인지 확인한다.
+    if (body?.action === 'set_course_subject') {
+      if (typeof body.teacherId !== 'string' || typeof body.courseId !== 'string') return json({ error: '잘못된 요청입니다.' }, 400)
+      if (!['로봇', '항공', '발명', '골드버그', '일반'].includes(body.subject)) return json({ error: '과목이 올바르지 않아요.' }, 400)
+      const { data: c, error: cErr } = await sb.from('ivs_courses').select('data').eq('id', body.courseId).eq('teacher_id', body.teacherId).maybeSingle()
+      if (cErr) throw new Error(cErr.message)
+      if (!c) return json({ error: '수업을 찾지 못했어요.' }, 404)
+      const { error: uErr } = await sb.from('ivs_courses').update({ data: { ...(c.data || {}), subject: body.subject } }).eq('id', body.courseId).eq('teacher_id', body.teacherId)
+      if (uErr) throw new Error(uErr.message)
+      return json({ ok: true })
+    }
+
+    if (body?.action === 'update_teacher') {
+      if (typeof body.teacherId !== 'string') return json({ error: '잘못된 요청입니다.' }, 400)
+      const name = String(body.name || '').trim()
+      if (!name) return json({ error: '성함을 입력해주세요.' }, 400)
+      const photo = typeof body.photo === 'string' ? body.photo : ''
+      if (photo && !(photo.length <= 200000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo))) return json({ error: '사진 형식이 맞지 않아요. 다시 골라 주세요.' }, 400)
+      const { data: row, error: rErr } = await sb.from('ivs_teachers').select('data').eq('id', body.teacherId).maybeSingle()
+      if (rErr) throw new Error(rErr.message)
+      if (!row) return json({ error: '선생님을 찾지 못했어요.' }, 404)
+      const next = { ...(row.data || {}), name, nickname: String(body.nickname || '').trim().slice(0, 20), phone: String(body.phone || '').trim() }
+      if (photo) next.photo = photo; else if (body.removePhoto === true) delete next.photo
+      const { error: uErr } = await sb.from('ivs_teachers').update({ data: next }).eq('id', body.teacherId)
+      if (uErr) throw new Error(uErr.message)
+      return json({ ok: true, teachers: await listTeachers(sb) })
+    }
+
+    // 승인 한 번에 저장(상세 창의 드롭다운): AI 사용·만료일·과목별 승인. 로봇 과목 승인 = 진도 기능(progressEnabled)
+    if (body?.action === 'set_approvals') {
+      if (typeof body.teacherId !== 'string') return json({ error: '잘못된 요청입니다.' }, 400)
+      const SUBJ = ['로봇', '항공', '발명', '골드버그', '일반']
+      const until = body.aiEnabled === true && typeof body.aiUntil === 'string' ? body.aiUntil : ''
+      if (until && (!/^\d{4}-\d{2}-\d{2}$/.test(until) || new Date(until + 'T00:00:00Z').toISOString().slice(0, 10) !== until)) return json({ error: '만료일 형식이 올바르지 않아요(예: 2026-12-31).' }, 400)
+      const sub = {}; SUBJ.forEach((k) => { sub[k] = body.subjects?.[k] === true })
+      const { data: row, error: rErr } = await sb.from('ivs_teachers').select('data').eq('id', body.teacherId).maybeSingle()
+      if (rErr) throw new Error(rErr.message)
+      if (!row) return json({ error: '선생님을 찾지 못했어요.' }, 404)
+      const { error: uErr } = await sb.from('ivs_teachers').update({ data: { ...(row.data || {}), aiEnabled: body.aiEnabled === true, aiUntil: until || null, subjectsApproved: sub, progressEnabled: sub['로봇'] } }).eq('id', body.teacherId)
+      if (uErr) throw new Error(uErr.message)
+      return json({ ok: true, teachers: await listTeachers(sb) })
+    }
+
+    if (body?.action === 'set_progress' || body?.action === 'set_ai') {   // 진도 기능 / AI 사용 켜기·끄기 — 관리자만. data 의 다른 값은 그대로 둔다
+      const key = body.action === 'set_ai' ? 'aiEnabled' : 'progressEnabled'
+      const until = body.action === 'set_ai' && body.enabled && typeof body.until === 'string' && body.until ? body.until : ''   // AI 사용 만료일(YYYY-MM-DD, 그날까지), 비우면 기한 없음
+      if (until && (!/^\d{4}-\d{2}-\d{2}$/.test(until) || new Date(until + 'T00:00:00Z').toISOString().slice(0, 10) !== until)) return json({ error: '만료일 형식이 올바르지 않아요(예: 2026-12-31).' }, 400)
+      if (typeof body.teacherId !== 'string' || typeof body.enabled !== 'boolean') return json({ error: '잘못된 요청입니다.' }, 400)
+      const { data: row, error: gErr } = await sb.from('ivs_teachers').select('data').eq('id', body.teacherId).maybeSingle()
+      if (gErr) throw new Error(gErr.message)
+      if (!row) return json({ error: '선생님을 찾지 못했습니다.' }, 404)
+      const { error } = await sb.from('ivs_teachers').update({ data: { ...(row.data || {}), [key]: body.enabled, ...(body.action === 'set_ai' ? { aiUntil: until || null } : {}) } }).eq('id', body.teacherId)
+      if (error) throw new Error(error.message)
+      return json({ ok: true, teachers: await listTeachers(sb) })
     }
 
     if (body?.action === 'set_approved') {
@@ -485,6 +572,8 @@ export async function POST(request) {
       const phone = String(body.phone || '').trim()
       const nickname = String(body.nickname || '').trim().slice(0, 20)
       const password = String(body.password || '')
+      const photo = typeof body.photo === 'string' && body.photo ? body.photo : ''
+      if (photo && !(photo.length <= 200000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo))) return json({ error: '사진 형식이 맞지 않아요. 다시 골라 주세요.' }, 400)
       if (!name) return json({ error: '성함을 입력해주세요.' }, 400)
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: '이메일 형식이 맞지 않아요.' }, 400)
       if (password && password.length < 6) return json({ error: '비밀번호는 6자 이상이어야 해요.' }, 400)
@@ -499,7 +588,7 @@ export async function POST(request) {
         if (/already|registered|exists/i.test(error.message)) return json({ error: '이미 등록된 이메일이에요.' }, 409)
         throw new Error(error.message)
       }
-      const { error: insErr } = await sb.from('ivs_teachers').insert({ id: data.user.id, data: { name, phone, nickname, createdAt: Date.now() }, approved: true })
+      const { error: insErr } = await sb.from('ivs_teachers').insert({ id: data.user.id, data: { name, phone, nickname, ...(photo ? { photo } : {}), createdAt: Date.now() }, approved: true })
       if (insErr) {
         await sb.auth.admin.deleteUser(data.user.id)
         throw new Error(insErr.message)

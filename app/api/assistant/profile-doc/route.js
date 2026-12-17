@@ -2,9 +2,9 @@
 // POST { kind:'cert'|'history', images:[JPEG 또는 PDF dataURL...] } → { ok, items:[문자열], message, usage }
 //   cert    → 한 줄에 하나: "자격증 이름 (발급기관, 취득년도)"
 //   history → 한 줄에 하나: "년도, 학교명, 과목"  (내 소개 저장 형식과 같다)
-// 환경변수: 공통 + AI_DAILY_LIMIT_PHOTO_PER_TEACHER(사진 하루 한도, 기본 10, 명단 사진과 따로 센다).
+// 환경변수: 공통 + AI_POINT_LIMIT_MONTH·AI_POINT_LIMIT_DAY(포인트, 서류 사진 2P).
 import { callAi, parseAiJson, kstDate } from '../../../lib/attendance-assistant.mjs'
-import { json, admin, requireTeacher, countUsed, logUsage, failAi, aiConfigured, noteGemini } from '../../../lib/assistant-server.mjs'
+import { json, admin, requireTeacher, POINT_COST, pointStatus, pointBlock, pointUsage, logUsage, failAi, aiConfigured, noteGemini } from '../../../lib/assistant-server.mjs'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -59,7 +59,7 @@ function toLines(kind, items) {
 
 export async function POST(request) {
   const sb = admin()
-  const who = await requireTeacher(sb, request)
+  const who = await requireTeacher(sb, request, { ai: true })
   if (who.error) return who.error
   if (Number(request.headers.get('content-length') || 0) > 4_400_000) return json({ error: '올린 파일이 너무 커요. 사진 장수를 줄여 주세요.' }, 413)
   let body
@@ -72,22 +72,22 @@ export async function POST(request) {
   if (!aiConfigured(env)) return json({ error: 'AI 설정 안 됨 — 본사에 문의해 주세요.' }, 503)
 
   const today = kstDate()
-  const limit = Math.max(1, parseInt(env.AI_DAILY_LIMIT_PHOTO_PER_TEACHER, 10) || 10)
-  const used = await countUsed(sb, who.teacherId, ['profile_doc'], today)
-  if (used >= limit) {
+  const st = await pointStatus(sb, who.teacherId, today, env, who)
+  const blocked = pointBlock(st, POINT_COST.profile_doc, ' 직접 입력해 주세요.')
+  if (blocked) {
     await logUsage(sb, { teacher_id: who.teacherId, feature: 'profile_doc', status: 'limit_blocked' })
-    return json({ error: `오늘 사진 읽기 한도(${limit}회)를 다 썼어요. 직접 입력하거나 내일 다시 해 주세요.`, usage: { today: used, limit } }, 429)
+    return json({ error: blocked, usage: pointUsage(st) }, 429)
   }
   const t0 = Date.now()
   let ai
   try {
     ai = await callAi({ ...prompt(kind, ck.images.length), images: ck.images, maxTokens: 2000 }, env)
   } catch (e) {
-    return failAi(sb, e, { teacher_id: who.teacherId, feature: 'profile_doc', input_chars: 0, latency_ms: Date.now() - t0 }, { today: used + 1, limit })
+    return failAi(sb, e, { teacher_id: who.teacherId, feature: 'profile_doc', input_chars: 0, latency_ms: Date.now() - t0 }, pointUsage(st, POINT_COST.profile_doc))
   }
   await noteGemini(sb, { teacher_id: who.teacherId, feature: 'profile_doc' }, ai)
   const items = toLines(kind, parseAiJson(ai.text)?.items)
   await logUsage(sb, { teacher_id: who.teacherId, feature: 'profile_doc', provider: ai.provider, model: ai.model, key_index: ai.keyIndex, fallback_used: ai.fallbackUsed, output_chars: ai.text.length, tokens: ai.tokens, latency_ms: Date.now() - t0, status: items.length ? 'ok' : 'unresolved' })
   const what = kind === 'cert' ? '자격증' : '출강 이력'
-  return json({ ok: true, items, message: items.length ? `${what} ${items.length}개를 읽어 채웠어요. 틀린 곳은 고쳐서 저장해 주세요.` : `읽은 ${what}이 없어요. 글씨가 잘 보이게 다시 찍어 올려 주세요.`, usage: { today: used + 1, limit } })
+  return json({ ok: true, items, message: items.length ? `${what} ${items.length}개를 읽어 채웠어요. 틀린 곳은 고쳐서 저장해 주세요.` : `읽은 ${what}이 없어요. 글씨가 잘 보이게 다시 찍어 올려 주세요.`, usage: pointUsage(st, POINT_COST.profile_doc) })
 }
