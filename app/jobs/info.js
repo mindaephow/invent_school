@@ -1,7 +1,7 @@
 // 첨부 서류 글자에서 강사에게 중요한 조건을 찾는다. 자동으로 읽은 것이라 화면에는 '서류에서 읽음'으로 표시한다.
 import { SUBJECTS } from './subjects'
 
-export const VERSION = 13 // 뽑는 항목이 바뀌면 올린다. 옛 것은 다시 읽는다.
+export const VERSION = 19 // 뽑는 항목이 바뀌면 올린다. 옛 것은 다시 읽는다.
 
 const MONEY = /(?<![\d,])\d{2,3},\d{3}(?![\d,])/g
 const DAY = /(^|[\s|(,·])[월화수목금토](요일)?($|[\s|),~/·:])/
@@ -18,7 +18,7 @@ export function timetableOf(lines) {
   let start = lines.findIndex((l) => /시간표\s?및\s?수강료/.test(l))
   // 다른 양식: 머리줄이 "번호 · 부서명 · … · 요일 · … · 수강료".
   if (start < 0) start = lines.findIndex((l, i) => /^번호/.test(l) && /수강료/.test(lines.slice(i, i + 12).join(' ')))
-  if (start < 0) return plainTimetableOf(lines)
+  if (start < 0) return plainTimetableOf(lines).length ? plainTimetableOf(lines) : rateTableOf(lines)
   const cells = lines.slice(start + 1).flatMap((l) => l.split('|')).map((c) => c.trim()).filter(Boolean)
   const isDay = (c) => /^[월화수목금토]([,·/][월화수목금토])*$/.test(c)
   const starts = []
@@ -37,6 +37,9 @@ export function timetableOf(lines) {
     // 반(학년)마다 시간이 다르다: "A(1-2) 13:10-14:20".
     const classes = block.flatMap((c, i) => (/^[A-Z]\(\d-\d\)$/.test(c) && /\d:\d\d/.test(block[i + 1] || '') ? [`${c} ${block[i + 1]}`] : []))
     const feeAt = block.findIndex((c) => /\d,\d{3}원?\s?\(\d+회/.test(c))
+    // 수강료 칸 뒤에 재료비 칸("5,000*4텀")이 있다. 수강료는 재료비 칸 앞에서만 찾는다.
+    const matAt = block.findIndex((c) => /재료|제본/.test(c))
+    const feePart = block.slice(0, matAt < 0 ? block.length : matAt)
     const endAt = block.findIndex((c, i) => i > feeAt && /^(최대|정원)/.test(c))
     return [{
       merged,
@@ -45,13 +48,31 @@ export function timetableOf(lines) {
       subject: block.slice(0, d).filter((c) => !/^주\s?\d회$|^\d+분$/.test(c)).join(' '),
       day: above,
       time: (classes.length ? classes : times).join(' / ') || null,
-      fee: all.match(/\d{1,3},\d{3}원?\s?\(\d+회\)(\s?\(텀 [\d,]+\))?/)?.[0] || (all.match(/(\d{1,3},\d{3})원?\s?\*\s?\d텀/) ? `텀 ${all.match(/(\d{1,3},\d{3})원?\s?\*\s?\d텀/)[1]}` : null),
+      fee: totalFeeOf(all)
+        || all.match(/\d{1,3},\d{3}원?\s?\(\d+회\)(\s?\(텀 [\d,]+\))?/)?.[0]
+        || (feePart.find((c) => /^\d{2,3},\d{3}$/.test(c) && num(c) >= 15000) ? `${feePart.find((c) => /^\d{2,3},\d{3}$/.test(c) && num(c) >= 15000)}원` : null)
+        || (feePart.join(' ').match(/(\d{1,3},\d{3})원?\s?\*\s?\d텀/) ? `텀 ${feePart.join(' ').match(/(\d{1,3},\d{3})원?\s?\*\s?\d텀/)[1]}` : null),
       max: all.match(/(?:최대|정원)\s?(\d{1,2})(?!\d)/)?.[1] || null,
     }]
   })
   // 합쳐진 줄(로봇과학/코딩)은 비어 있는 장소·수강료·정원을 윗줄에서 잇는다.
   const table = rows.map(({ merged, ...row }, i) => (merged && i ? { ...row, place: row.place || rows[i - 1].place, fee: row.fee || rows[i - 1].fee, max: row.max || rows[i - 1].max } : row))
-  return table.length ? table : plainTimetableOf(lines)
+  return fillFees(table.length ? table : plainTimetableOf(lines), lines)
+}
+
+// "110,000원 (월27,500*4)" · "123,750원 (텀27,500*4텀)+13,750(2회)": 앞의 합계가 수강료이고 괄호는 계산식이다.
+// 계산식의 '텀 27,500' 이 텀당 금액으로 잘못 읽히지 않게 ×로 바꿔 적는다.
+export function totalFeeOf(text) {
+  const m = text.match(/(\d{2,3},\d{3})원\s*\|?\s*\(\s?(월|텀)\s?(\d{1,3},\d{3})\s?\*\s?(\d)\s?(텀)?\s?\)(?:\s?\+\s?(\d{1,3},\d{3})원?\s?\((\d)회\))?/)
+  if (!m) return null
+  return `${m[1]}원 (${m[2] === '월' ? '월' : `${m[4]}텀`}${m[2] === '월' ? ` ${m[3]}×${m[4]}` : `×${m[3]}`}${m[6] ? ` + ${m[7]}회 ${m[6]}` : ''})`
+}
+
+// 요일·시간표 표에 금액이 없으면(관문초: 금액은 다른 표) 같은 과목의 요율표 금액을 채운다.
+function fillFees(table, lines) {
+  if (!table.length || table.every((r) => r.fee)) return table
+  const rates = new Map(rateTableOf(lines).map((r) => [r.subject, r.fee]))
+  return table.map((r) => (r.fee ? r : { ...r, fee: rates.get(r.subject) || null, feeFrom: rates.has(r.subject) ? 'rate' : undefined }))
 }
 
 // 순번이 없는 표. 과목 이름 뒤 몇 칸 안에 요일·시간과 수강료가 함께 있을 때만 적힌 대로 옮긴다.
@@ -77,7 +98,10 @@ export function plainTimetableOf(lines) {
     const after = cells.slice(i + 1, i + 9)
     const end = after.findIndex(isName)
     const block = end < 0 ? after : after.slice(0, end)
-    const fee = block.find((x) => FEE.test(x) && num(x.match(FEE)[1]) >= 15000 && num(x.match(FEE)[1]) <= 90000)
+    const feeAt = block.findIndex((x) => FEE.test(x) && num(x.match(FEE)[1]) >= 15000 && num(x.match(FEE)[1]) <= 90000)
+    const fee = feeAt < 0 ? undefined
+      // "29,680원x2텀 / 22,260원x3텀 / 126,140원"처럼 텀마다 다른 금액과 합계가 이어지면 모두 적는다.
+      : [block[feeAt], ...block.slice(feeAt + 1, feeAt + 3).filter((x) => /^\d{2,3},\d{3}원?(\s?[x×*]\s?\d텀)?$/.test(x))].join(' / ')
     const when = block.join(' ').match(/(?:([월화수목금토])\s+)?(\d{1,2}:\d{2}\s?[-~∼]\s?\d{1,2}:\d{2})/)
     // A반·B반 시간은 모두 적는다.
     const times = [...new Set(block.join(' ').match(/\d{1,2}:\d{2}\s?[-~∼]\s?\d{1,2}:\d{2}/g))].join(' / ')
@@ -85,6 +109,49 @@ export function plainTimetableOf(lines) {
   })
   // 몇 줄만 걸리면 표가 아니라 본문일 수 있다.
   return found.size < 5 ? [] : [...found.values()].map((r) => ({ ...r, place: null, material: null, max: null }))
+}
+
+// 요일·시간표 없이 "과목 · 주N회 · 몇 분 · 강사료 · 수용비 · 수강료" 만 있는 표(문원초 강좌별, 과천갈현초 부서별).
+// 강사료 + 수용비 = 수강료 가 맞는 줄만 받는다. 요일은 모르므로 비워 두고 '주1회 70분' 을 시간 칸에 적는다.
+export function rateTableOf(lines) {
+  const tokens = lines.flatMap((l) => l.split(/[|\s]+/)).filter(Boolean)
+  const found = new Map()
+  tokens.forEach((t, j) => {
+    if (!/^주\s?\d회$/.test(t)) return
+    let k = j - 1
+    while (k >= 0 && j - k <= 5 && !/^\d{1,2}$/.test(tokens[k]) && !/^[\d,]{4,}$/.test(tokens[k])) k--
+    const subject = tokens.slice(k + 1, j).join(' ').replace(/[,\s]+$/, '')
+    const after = tokens.slice(j + 1, j + 14)
+    const min = after.find((x) => /^\d{2,3}분$/.test(x))
+    const n = after.filter((x) => /^\d{1,3},\d{3}$/.test(x)).map(num)
+    const at = n.findIndex((v, i) => i + 2 < n.length && v + n[i + 1] === n[i + 2])
+    // 2025년·2026년 열이 나란한 표: 강사료 둘, 수용비 둘, 계 둘. 2026년(뒤쪽) 계를 쓴다.
+    const two = n.length >= 6 && n[0] + n[2] === n[4] && n[1] + n[3] === n[5]
+    if (!subject || subject.length > 14 || !min || (at < 0 && !two)) return
+    const fee = (two && at < 0 ? n[5] : n[at + 2]).toLocaleString('en-US')
+    const row = { subject, day: null, time: `${t} ${min}`, fee: `${fee}원`, place: null, material: null, max: null }
+    found.set(`${subject}|${row.time}|${fee}`, row)
+  })
+  return found.size < 5 ? [] : [...found.values()]
+}
+
+// 표 위에 서류가 적어 둔 표 제목과 금액 기준(월·텀·회)을 글자 그대로 옮긴다. 방과후인지 돌봄인지 따위는 추측하지 않는다.
+export function tableNoteOf(lines, table) {
+  if (!table?.length) return null
+  const first = table[0].subject.split(/[ &]/)[0]
+  const i = lines.findIndex((l, x) => l.includes(first) && /\d{2},\d{3}|\d{5}/.test(lines.slice(x, x + 12).join(' ')))
+  if (i < 0) return null
+  const back = lines.slice(Math.max(0, i - 400), i).reverse()
+  const title = back.slice(0, 40).find((l) => l.length <= 70 && /시간표|수강료/.test(l) && /학년도|프로그램|안내|산출|부서|계획|현황/.test(l) && !/※|습니다|니다\.|어렵|불가|바랍니다/.test(l))
+  // 금액 기준은 수강료 이야기 줄에서만(강사료 지급 단위 같은 줄은 제외). 표에서 가까운 줄부터.
+  const basis = back.filter((l) => l.length <= 130 && /수강료/.test(l) && /텀당|텀\)?\s?기준|1개월|4주|월\s?기준|수강료\s?\(월\)|수강료\s?\(\d+회\)/.test(l) && !/스쿨뱅킹|인출|납부/.test(l)).slice(0, 2)
+  // 금액 칸의 머리글(강사료인지 수강료인지)을 그대로 옮긴다. 요율표(주N회 N분)는 우리가 합계를 계산한 것이라 건너뛴다.
+  let feeHeader = null
+  if (!/^주\d회 \d+분$/.test(table[0].time || '') && !table.some((r) => r.feeFrom)) {
+    const h = back.slice(0, 30).findIndex((l) => l.length <= 30 && /^[\s(]*(1인당\s*)?(예상\s*)?(강사료|수강료)/.test(l))
+    if (h >= 0) { const next = back[h - 1]; feeHeader = [back[h], next && /^\(/.test(next) && next.length <= 24 ? next : ''].filter(Boolean).join(' ') }
+  }
+  return title || basis.length || feeHeader ? { title: title || null, basis: basis.join(' / ') || null, feeHeader } : null
 }
 
 // 공개수업 계획안: "프로그램명 … 일시 …(월요일)". 안내문이 막힌 학교도 어떤 과목이 무슨 요일인지 알 수 있다. 강사 이름은 옮기지 않는다.
@@ -149,6 +216,7 @@ export function infoOf(text) {
   return {
     v: VERSION,
     timetable: timetableOf(lines),
+    tableNote: tableNoteOf(lines, timetableOf(lines)),
     openClasses: openClassesOf(text),
     rows,
     fees: sorted(fees).filter((n) => n >= 10000 && n <= 200000),

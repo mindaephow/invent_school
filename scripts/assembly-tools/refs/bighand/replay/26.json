@@ -1,0 +1,156 @@
+{
+ "step": 26,
+ "speed": 0.5,
+ "durationMs": 9619,
+ "moverCount": 5,
+ "startFloating": true,
+ "order": [
+  "5:af9d6d08@2438",
+  "6:af9d6d08@3793",
+  "7:af9d6d08@5021",
+  "8:af9d6d08@6552",
+  "9:d0b9c5be@8086"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 5,
+   "type": "robot:af9d6d08-204a-4817-ba16-9d61df0716f7",
+   "travel": 22,
+   "startMs": 2438,
+   "endMs": 3187,
+   "start": [
+    -18,
+    62,
+    5
+   ],
+   "final": [
+    -40,
+    62,
+    5
+   ]
+  },
+  {
+   "idx": 6,
+   "type": "robot:af9d6d08-204a-4817-ba16-9d61df0716f7",
+   "travel": 22,
+   "startMs": 3793,
+   "endMs": 4713,
+   "start": [
+    -18,
+    72,
+    5
+   ],
+   "final": [
+    -40,
+    72,
+    5
+   ]
+  },
+  {
+   "idx": 7,
+   "type": "robot:af9d6d08-204a-4817-ba16-9d61df0716f7",
+   "travel": 22,
+   "startMs": 5021,
+   "endMs": 5938,
+   "start": [
+    -18,
+    62,
+    -5
+   ],
+   "final": [
+    -40,
+    62,
+    -5
+   ]
+  },
+  {
+   "idx": 8,
+   "type": "robot:af9d6d08-204a-4817-ba16-9d61df0716f7",
+   "travel": 22,
+   "startMs": 6552,
+   "endMs": 7483,
+   "start": [
+    -18,
+    72,
+    -5
+   ],
+   "final": [
+    -40,
+    72,
+    -5
+   ]
+  },
+  {
+   "idx": 9,
+   "type": "robot:d0b9c5be-a98b-4992-aef5-dc4491c31391",
+   "travel": 42,
+   "startMs": 8086,
+   "endMs": 9015,
+   "start": [
+    4.5,
+    67,
+    5
+   ],
+   "final": [
+    -37.5,
+    67,
+    5
+   ]
+  }
+ ],
+ "frames": [
+  {
+   "t": 0,
+   "left": [
+    22,
+    22,
+    22,
+    22,
+    42
+   ]
+  },
+  {
+   "t": 2438,
+   "left": [
+    11.9,
+    22,
+    22,
+    22,
+    42
+   ]
+  },
+  {
+   "t": 5021,
+   "left": [
+    0,
+    0,
+    21.4,
+    22,
+    42
+   ]
+  },
+  {
+   "t": 7483,
+   "left": [
+    0,
+    0,
+    0,
+    0.1,
+    42
+   ]
+  },
+  {
+   "t": 9619,
+   "left": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "savedAt": "2026-12-17 18:23:45",
+ "stepHash": "eb749e5fd200810d"
+}

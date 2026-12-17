@@ -16,10 +16,12 @@ export async function GET(request) {
   const budget = (ms) => (process.env.NODE_ENV === 'development' ? 500000 : ms)
   // ?programs=1: 학교의 수강신청 안내문을 모은다(운영 중인 과목 파악).
   if (new URL(request.url).searchParams.get('programs') === '1') {
-    const since = new Date(Date.now() - 365 * 86400000).toISOString().slice(0, 10)
+    // &wide=1: 최근 3년, 방과후 밖의 글(교육과정·학사 등)까지.
+    const wide = new URL(request.url).searchParams.get('wide') === '1'
+    const since = new Date(Date.now() - (wide ? 3 * 365 : 365) * 86400000).toISOString().slice(0, 10)
     // &school=학교이름: 그 학교의 안내글을 모든 게시판에서 모은다.
     const only = new URL(request.url).searchParams.get('school')
-    const items = (await (only ? fetchSchoolNotices(only, since) : fetchPrograms(since))).map((p) => ({ school: p.school, region: p.region, title: p.title, posted: p.posted, links: [{ source: 'school', url: p.url }] }))
+    const items = (await (only ? fetchSchoolNotices(only, since, wide) : fetchPrograms(since))).map((p) => ({ school: p.school, region: p.region, title: p.title, posted: p.posted, links: [{ source: 'school', url: p.url }] }))
     const total = await savePrograms(items)
     const docs = await saveDocs(items, budget(25000))
     return Response.json({ programs: items.length, total, docs, info: await updateInfo(budget(10000)) })

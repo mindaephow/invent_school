@@ -159,12 +159,13 @@ const isProgramGuide = (title) => /수강\s?(신청|생)/.test(title) && /방과
 export const fetchPrograms = (since) => fetchSchools(since, 5, isProgramGuide)
 
 // 한 학교는 홈페이지의 모든 게시판에서 수강신청·공개수업·만족도 글을 모은다.
-export async function fetchSchoolNotices(name, since) {
+// wide: 최근 3년, 게시판 20쪽까지. 보관하는 글은 isUsefulNotice 와 같은 기준(화면도 같음).
+export async function fetchSchoolNotices(name, since, wide = false) {
   const school = SCHOOLS.find((s) => s.name === name)
   if (!school) return []
   const main = await (await fetch(school.home, { headers: { 'User-Agent': AGENT }, cache: 'no-store', signal: AbortSignal.timeout(20000) })).text()
   const links = [...main.matchAll(/href="([^"]*selectNttList\.do\?[^"]+)"/g)].map((m) => new URL(m[1].replace(/&amp;/g, '&'), school.home).href)
-  return fetchSchools(since, 5, isUsefulNotice, [{ ...school, all: true, boards: [...new Set(links)] }])
+  return fetchSchools(since, wide ? 20 : 5, isUsefulNotice, [{ ...school, all: true, boards: [...new Set(links)] }])
 }
 
 async function fetchSchools(since, maxPages, keep = isJobPost, schools = SCHOOLS) {

@@ -47,6 +47,51 @@ function changes(tables) {
   })
 }
 
+// 서류 본문을 담는 쪽(스크립트 없는 격리 창). 표에 줄을 그어 서류처럼 보이게 한다.
+const PAGE = (html) => `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:"><style>body{font:13px/1.6 sans-serif;margin:14px;color:#111}table{border-collapse:collapse;margin:8px 0;width:100%}td,th{border:1px solid #94a3b8;padding:3px 6px;vertical-align:top}h1,h2,h3{font-size:15px}</style>${html}`
+
+// 첨부 서류: 내려받기와 함께 "미리보기"(서류 글자를 화면에서 바로 본다. 표는 칸이 | 로 나뉜다).
+function Files({ url, files }) {
+  const [open, setOpen] = useState(null)
+  const [views, setViews] = useState({})
+  const show = async (i) => {
+    if (open === i) return setOpen(null)
+    setOpen(i)
+    if (views[i]) return
+    setViews((v) => ({ ...v, [i]: { loading: true } }))
+    try {
+      const r = await fetch(`/jobs/school/preview?url=${encodeURIComponent(url)}&n=${i}`)
+      const data = await r.json()
+      setViews((v) => ({ ...v, [i]: data }))
+    } catch {
+      setViews((v) => ({ ...v, [i]: { error: '불러오지 못했습니다.' } }))
+    }
+  }
+  const view = open === null ? null : views[open]
+  return (
+    <div className="links" style={{ marginTop: 4 }}>
+      {files.map((f, i) => (
+        <span key={f.href} style={{ display: 'inline-flex', gap: 4, alignItems: 'center', marginRight: 10 }}>
+          <a href={f.href}>⬇ {f.name}</a>
+          <button type="button" onClick={() => show(i)} style={{ border: '1px solid #cbd5e1', borderRadius: 8, background: open === i ? '#e2e8f0' : '#fff', fontSize: 12, padding: '2px 8px', cursor: 'pointer' }}>{open === i ? '닫기' : '미리보기'}</button>
+        </span>
+      ))}
+      {view && (
+        <div style={{ marginTop: 6, flexBasis: '100%' }}>
+          {view.loading ? <p className="note">불러오는 중…</p> : view.error || view.note ? <p className="note">{view.error || view.note}</p> : view.pdf ? (
+            <iframe title={view.name} src={view.pdf} style={{ width: '100%', height: 560, border: '1px solid #e2e8f0', borderRadius: 8 }} />
+          ) : (
+            <>
+              <iframe title={view.name} sandbox="" srcDoc={PAGE(view.html)} style={{ width: '100%', height: 560, border: '1px solid #e2e8f0', borderRadius: 8, background: '#fff' }} />
+              {view.cut && <p className="note" style={{ margin: '4px 0 0' }}>앞부분만 보여 줍니다.</p>}
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
+
 export default function Terms({ years }) {
   const [picked, setPicked] = useState(years[0]?.year)
   const [part, setPart] = useState('분석')
@@ -127,6 +172,7 @@ export default function Terms({ years }) {
       {shown.filter((n) => n.lessons.length > 0).map((n) => (
         <div key={n.url}>
           <h3 style={{ fontSize: 14, margin: '18px 0 4px' }}>{n.title} <small>({n.posted})</small></h3>
+          <p className="note" style={{ margin: '0 0 6px' }}>{n.tableNote?.title && !n.tableNote?.basis?.includes(n.tableNote.title) && `서류의 표 제목: ${n.tableNote.title} · `}{n.tableNote?.basis ? `서류의 금액 기준: ${n.tableNote.basis}` : '금액 기준: 서류에서 확인하지 못함'}{n.tableNote?.feeHeader && ` · 서류의 금액 칸 머리글: ${n.tableNote.feeHeader}`}{/강사료/.test(n.tableNote?.feeHeader || '') && !/수강료/.test(n.tableNote.feeHeader) && <b style={RED}> ※ 이 금액은 서류에서 수강료가 아니라 강사료입니다</b>}</p>
           <table className="lessons">
             <thead><tr><th>과목</th><th>요일</th><th>반(학년)·시간</th><th>장소</th><th>수강료</th><th>교재·재료비</th><th>정원</th></tr></thead>
             <tbody>
@@ -152,7 +198,7 @@ export default function Terms({ years }) {
           {shown.map((n) => (
             <div className="line" key={n.url} style={{ display: 'block' }}>
               <span>{n.posted} </span><a href={n.url} target="_blank" rel="noopener noreferrer">{n.title} ↗</a>
-              {n.files.length > 0 && <div className="links" style={{ marginTop: 4 }}>{n.files.map((f) => <a key={f.href} href={f.href}>⬇ {f.name}</a>)}</div>}
+              {n.files.length > 0 && <Files url={n.url} files={n.files} />}
             </div>
           ))}
         </>
