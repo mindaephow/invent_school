@@ -3,13 +3,13 @@
 // POST { courseId, rows:[...] }          → 엑셀: 화면이 읽은 행(rowToStudent 결과)을 검증해 저장. AI 를 부르지 않는다.
 // POST { courseId, images:[dataURL...] } → 사진: AI(Gemini → Claude Haiku)가 이름을 읽고 서버가 검증해 저장.
 // 로그인 계정·QR 은 여기서 만들지 않는다. 화면이 저장 뒤 기존 issueAccountsFor() 를 부른다(학생 추가와 같은 흐름).
-// 환경변수: 공통(attendance/route.js) + AI_DAILY_LIMIT_PHOTO_PER_TEACHER(사진 하루 한도, 기본 10).
+// 환경변수: 공통(attendance/route.js) + AI_POINT_LIMIT_MONTH·AI_POINT_LIMIT_DAY(포인트, 명단 사진 3P).
 // 사용 기록에는 이름·사진·원문을 남기지 않는다. 사진·이름은 읽는 동안 외부 AI(Gemini/Claude)로 전송된다.
 
 import { callAi, parseAiJson, kstDate } from '../../../lib/attendance-assistant.mjs'
 import { validateRoster, rosterSummary, buildRosterPrompt, checkImages, resolveCourse, pickCourse, studentData, MAX_ROSTER } from '../../../lib/roster-assistant.mjs'
 import { withReview } from '../../../lib/course-assistant.mjs'
-import { json, admin, requireTeacher, countUsed, logUsage, failAi, aiConfigured, noteGemini, markChanged } from '../../../lib/assistant-server.mjs'
+import { json, admin, requireTeacher, POINT_COST, pointStatus, pointBlock, pointUsage, logUsage, failAi, aiConfigured, noteGemini, markChanged } from '../../../lib/assistant-server.mjs'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -18,7 +18,7 @@ const MAX_ROWS = 300
 
 export async function POST(request) {
   const sb = admin()
-  const who = await requireTeacher(sb, request)
+  const who = await requireTeacher(sb, request, { ai: true })
   if (who.error) return who.error
   const teacherId = who.teacherId
 
@@ -46,7 +46,7 @@ export async function POST(request) {
   const existingNames = (ss || []).map((s) => ({ name: s.data?.name, number: s.data?.number }))
 
   const today = kstDate()
-  let rows, mode, rowsRead, ai = null, t0 = Date.now(), photoUsed = 0, photoLimit = 0
+  let rows, mode, rowsRead, ai = null, t0 = Date.now(), st = null
   if (Array.isArray(body.rows)) {
     mode = 'excel'
     if (body.rows.length > MAX_ROWS) return json({ error: `엑셀은 ${MAX_ROWS}줄까지 읽을 수 있어요.` }, 400)
@@ -57,16 +57,16 @@ export async function POST(request) {
     if (ck.error) return json({ error: ck.error }, 400)
     const env = process.env
     if (!aiConfigured(env)) return json({ error: 'AI 설정 안 됨 — 본사에 문의해 주세요.' }, 503)
-    photoLimit = Math.max(1, parseInt(env.AI_DAILY_LIMIT_PHOTO_PER_TEACHER, 10) || 10)
-    photoUsed = await countUsed(sb, teacherId, ['roster_photo'], today)
-    if (photoUsed >= photoLimit) {
+    st = await pointStatus(sb, teacherId, today, env, who)
+    const blocked = pointBlock(st, POINT_COST.roster_photo, ' 엑셀로 올려 주세요.')
+    if (blocked) {
       await logUsage(sb, { teacher_id: teacherId, feature: 'roster_photo', status: 'limit_blocked' })
-      return json({ error: `오늘 사진 읽기 한도(${photoLimit}회)를 다 썼어요. 엑셀로 올리거나 내일 다시 해 주세요.`, usage: { today: photoUsed, limit: photoLimit } }, 429)
+      return json({ error: blocked, usage: pointUsage(st) }, 429)
     }
     try {
       ai = await callAi({ ...buildRosterPrompt(ck.images.length), images: ck.images, maxTokens: 4000 }, env)
     } catch (e) {
-      return failAi(sb, e, { teacher_id: teacherId, feature: 'roster_photo', input_chars: 0, latency_ms: Date.now() - t0 }, { today: photoUsed + 1, limit: photoLimit })
+      return failAi(sb, e, { teacher_id: teacherId, feature: 'roster_photo', input_chars: 0, latency_ms: Date.now() - t0 }, pointUsage(st, POINT_COST.roster_photo))
     }
     await noteGemini(sb, { teacher_id: teacherId, feature: 'roster_photo' }, ai)
     const j = parseAiJson(ai.text)
@@ -90,5 +90,5 @@ export async function POST(request) {
   await usageLog({ status: skippedN ? 'unresolved' : 'ok', students_saved: v.add.length, students_unresolved: skippedN })
   if (v.add.length) await markChanged(sb, teacherId, { kind: 'roster', studentIds: ids })
   const message = v.add.length ? withReview(rosterSummary(label, v, mode, rowsRead)) : skippedN ? rosterSummary(label, v, mode, rowsRead) : '읽은 이름이 없어요. 사진을 더 선명하게 찍어 다시 올려 주세요.'
-  return json({ ok: true, message, courseId: course.id, studentIds: ids, saved: v.add.length, skippedDup: v.dup.length, skippedBad: v.bad, unsure: v.unsure, usage: mode === 'photo' ? { today: photoUsed + 1, limit: photoLimit } : null })
+  return json({ ok: true, message, courseId: course.id, studentIds: ids, saved: v.add.length, skippedDup: v.dup.length, skippedBad: v.bad, unsure: v.unsure, usage: mode === 'photo' ? pointUsage(st, POINT_COST.roster_photo) : null })
 }

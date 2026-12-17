@@ -3,6 +3,7 @@
 // 사용 기록 feature 'undo'(한도에 세지 않는다). 이름·원문은 남기지 않는다.
 import { kstDate } from '../../../lib/attendance-assistant.mjs'
 import { cleanAttendanceUndo, planAttendanceUndo, cleanIds, cleanTimeUndo, planTimeUndo, planCourseUndo, planStudentUndo, undoMessage, MAX_UNDO_ITEMS } from '../../../lib/undo-assistant.mjs'
+import { undoProgress } from '../../../lib/progress-assistant.mjs'
 import { json, admin, requireTeacher, logUsage, markChanged } from '../../../lib/assistant-server.mjs'
 
 export const dynamic = 'force-dynamic'
@@ -72,6 +73,36 @@ export async function POST(request) {
       if (error) return fail()
     }
     return done(plan.remove.length, '수업 개설', plan.blocked.map((b) => b.reason), 'course')
+  }
+
+  if (body?.kind === 'progress') {   // 진도 체크 되돌리기: 그 차시를 완료에서 빼고 그때 남긴 기록만 지운다(그 뒤 선생님이 바꾼 건 그대로 둔다)
+    const raw = Array.isArray(body.items) ? body.items.slice(0, 20) : null
+    const str = (v) => typeof v === 'string' && v.length > 0 && v.length < 80
+    if (!raw || !raw.length || !raw.every((i) => str(i?.studentId) && str(i?.categoryId) && str(i?.textbookId) && str(i?.chapterId) && Number.isFinite(i?.at))) return bad()
+    const { data: ss } = await sb.from('ivs_students').select('id, course_id, data').in('id', raw.map((i) => i.studentId))
+    const mine = new Map((ss || []).filter((s) => myCourses.has(s.course_id)).map((s) => [s.id, s.data || {}]))
+    let n = 0
+    for (const u of raw) {
+      const data = mine.get(u.studentId)
+      const next = data && undoProgress(data.robot, u)
+      if (!next) continue
+      const { error } = await sb.from('ivs_students').update({ data: { ...data, robot: next } }).eq('id', u.studentId)
+      if (error) return fail()
+      mine.set(u.studentId, { ...data, robot: next }); n++
+    }
+    return done(n, '진도 체크', n < raw.length ? ['이미 바뀐 차시는 그대로 뒀어요'] : [], 'progress', raw.map((i) => i.studentId))
+  }
+
+  if (body?.kind === 'calendar') {   // 달력 설정 되돌리기: 그 뒤에 달력을 또 고쳤으면(현재 값이 AI 가 쓴 값과 다르면) 건드리지 않는다
+    if (typeof body.id !== 'string' || !body.after || typeof body.after !== 'object' || (body.prev !== null && typeof body.prev !== 'object')) return bad()
+    const { data: row } = await sb.from('ivs_school_calendars').select('id, data').eq('id', body.id).eq('teacher_id', teacherId).maybeSingle()
+    if (!row) return bad()
+    if (JSON.stringify(row.data) !== JSON.stringify(body.after)) return done(0, '달력 설정', ['그 뒤에 달력을 또 고쳐서'], 'calendar')
+    const { error } = body.prev === null
+      ? await sb.from('ivs_school_calendars').delete().eq('id', row.id).eq('teacher_id', teacherId)
+      : await sb.from('ivs_school_calendars').update({ data: body.prev }).eq('id', row.id).eq('teacher_id', teacherId)
+    if (error) return fail()
+    return done(1, '달력 설정', [], 'calendar')
   }
 
   if (body?.kind === 'roster') {
