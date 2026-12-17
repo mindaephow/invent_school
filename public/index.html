@@ -20,6 +20,7 @@
 <script src="chapter-labels.js"></script>
 <script src="assistant-wake.js"></script>
 <script src="course-time.js"></script>
+<script src="ai-badge.js"></script>
 <style>
   :root{
     --bg:#F3F5F9;
@@ -128,7 +129,8 @@
   .teacher-chip b{color:var(--ink); font-weight:600;}
   .teacher-chip button{padding:3px 9px; font-size:12px;}
 
-  .tabs{display:flex; gap:14px; margin-bottom:16px; border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none;}
+  .tabs{display:flex; gap:14px; margin-bottom:16px; border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none; padding-top:8px; padding-right:8px;}
+  .tabs > [data-ai]{margin-right:10px;}
   .tabs::-webkit-scrollbar{display:none;}
   .tabs > *{flex:none; white-space:nowrap;}
   .tab-btn{
@@ -263,14 +265,15 @@
   </section>
 
   <div id="appBody" hidden>
+  <p class="note ai-hint" style="margin:0 0 4px; font-size:13px;"><span class="ai-badge-inline">✨AI</span> 표시가 있는 기능은 AI 비서에게 말로 시킬 수 있어요</p>
   <nav class="tabs">
     <button class="tab-btn active" data-tab="home">홈</button>
-    <button class="tab-btn" data-tab="manage">수업 관리</button>
-    <button class="tab-btn" data-tab="attend">출석부</button>
-    <button class="tab-btn" data-tab="notice">안내</button>
+    <button class="tab-btn" data-tab="manage" data-ai>수업 관리</button>
+    <button class="tab-btn" data-tab="attend" data-ai>출석부</button>
+    <button class="tab-btn" data-tab="notice" data-ai>안내</button>
     <button class="tab-btn" data-tab="assign">과제</button>
     <a class="tab-btn" id="designTabLink" href="design-select.html" style="text-decoration:none; cursor:pointer;">설계&amp;조립도</a>
-    <button class="tab-btn" data-tab="profile">내 소개</button>
+    <button class="tab-btn" data-tab="profile" data-ai>내 소개</button>
     <button class="tab-btn" id="curriculumTabBtn" data-tab="curriculum" hidden>커리큘럼</button>
     <button class="tab-btn" id="textbooksTabBtn" data-tab="textbooks" hidden>교재관리</button>
     <button class="tab-btn" id="partsTabBtn" data-tab="parts" hidden>부품 관리</button>

@@ -10,13 +10,21 @@ try: j = json.loads(sys.stdin.buffer.read().decode("utf-8"))
 except Exception: sys.exit(0)
 ev, tool, sid = j.get("hook_event_name"), j.get("tool_name"), str(j.get("session_id") or "")
 ti = j.get("tool_input") or {}
+# 처음에 한 번만 묻는다(사용자 2026-12-16 "처음에 한번만 물어보라고"): 한 번 확인되면 12시간 동안은 세션·작업 폴더가 바뀌어도 다시 묻지 않는다.
+# 감독이 브라우저에서 조립도 번호를 연 결과("clicked":true — 선생님 로그인이 돼야 열린다)도 확인으로 친다("니가 브라우저에서 확인하면 되는걸").
+def _mark():
+    os.makedirs(os.path.dirname(MARK), exist_ok=True)
+    json.dump({"session_id": sid, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "t": time.time()}, open(MARK, "w", encoding="utf-8"), ensure_ascii=False)
 if ev == "PostToolUse" and tool == "AskUserQuestion":
-    if "로그인 완료" in json.dumps(ti, ensure_ascii=False):
-        os.makedirs(os.path.dirname(MARK), exist_ok=True)
-        json.dump({"session_id": sid, "time": time.strftime("%Y-%m-%d %H:%M:%S")}, open(MARK, "w", encoding="utf-8"), ensure_ascii=False)
+    if "로그인 완료" in json.dumps(j.get("tool_response") or ti, ensure_ascii=False): _mark()
+    sys.exit(0)
+if ev == "PostToolUse" and "Claude_Browser__javascript_tool" in str(tool):
+    if '"clicked":true' in json.dumps(j.get("tool_response") or "", ensure_ascii=False).replace("\\", ""): _mark()
     sys.exit(0)
 if ev == "PreToolUse" and tool == "Agent" and ti.get("subagent_type") == "cubo-worker":
-    try: ok = json.load(open(MARK, encoding="utf-8")).get("session_id") == sid and sid != ""
+    try:
+        m = json.load(open(MARK, encoding="utf-8"))
+        ok = (m.get("session_id") == sid and sid != "") or (time.time() - float(m.get("t") or 0) < 12 * 3600)
     except Exception: ok = False
     if not ok:
         sys.stderr.reconfigure(encoding="utf-8")

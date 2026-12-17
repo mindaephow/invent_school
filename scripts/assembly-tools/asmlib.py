@@ -853,8 +853,9 @@ class Step:
                     hole_center = base + d * myh["len"] / 2 if g["len"] >= myh["len"] else g["pos"] + d * (myh["len"] - g["len"]) / 2
                 if host.n == "리벳":   # 리벳으로 프레임과 프레임을 잇는 곳은 두 프레임이 딱 붙는다(사용자 기본 규칙 2026-10-24): 받는 판의 면이 리벳 가운데(= 먼저 꽂은 쪽 프레임 면)에 닿게 한다 — 돌기 밑동 기준(위)으로 놓으면 1.5mm 뜬다
                     hole_center = np.array(host.p, float) + d * myh["len"] / 2
-                    _th = float(np.array(tmp.conn.get("size") or partlib.get(n)["size"], float)[int(np.argmax(np.abs(np.array([h for h in tmp.conn["holes"] if h["id"] == pid][0]["dir"], float))))])   # 리벳에 끼우는 받는 부품(2026-11-10 G26): 꼬리 = 리벳 돌기 끝 연결점(그대로), 머리 = 받는 부품 자기 구멍 연결점에서 계산한 faceMarks 로 링이 구멍 중심에 오게 한다
-                    if _ffh and abs(float(np.dot(tip - d * 2.5 - hole_center, d))) > 1.5:   # 기본 두께(5) 공식으로 링이 구멍 중심에서 1.5mm 넘게 벗어날 때만 — 이미 맞는 다른 조립도의 안내는 건드리지 않는다
+                if _ffh and against is None and (host.n == "리벳" or s.A.brand == "큐보"):   # faceFromHole: 리벳(2026-11-10 G26)·블록 돌기(2026-12-17 bighand 21)에 끼우는 받는 부품 — 꼬리 = 돌기 끝 연결점(그대로), 머리 = 받는 부품 자기 구멍 연결점에서 계산한 faceMarks 로 링이 구멍 중심에 오게 한다
+                    _th = float(np.array(tmp.conn.get("size") or partlib.get(n)["size"], float)[int(np.argmax(np.abs(np.array([h for h in tmp.conn["holes"] if h["id"] == pid][0]["dir"], float))))])
+                    if abs(float(np.dot(tip - d * 2.5 - hole_center, d))) > 1.5:   # 기본 두께(5) 공식으로 링이 구멍 중심에서 1.5mm 넘게 벗어날 때만 — 이미 맞는 다른 조립도의 안내는 건드리지 않는다
                         _thick = _th
                         _face.append(rnd(hole_center + d * min(_th / 2, float(myh.get("len") or _th) / 2 + 2.5)))
                 if s.A.brand != "큐보" and against is None:   # EQ 브릭은 구멍이 12.8 로 깊다 — 기본 두께 5 로는 링이 구멍에서 벗어난다: 링 = 구멍 중심이 되게 부품 두께로 faceMarks·thick 을 계산한다
@@ -1086,7 +1087,7 @@ def join_marks(part, hosts):
                 if abs(float(np.dot(g["dir"], hp_["dir"]))) < 0.98: continue
                 rel = hp_["pos"] - g["pos"]; a = float(np.dot(rel, g["dir"])); lat = float(np.linalg.norm(rel - g["dir"] * a))
                 tip = g["pos"] + g["dir"] * g["len"] / 2
-                if lat < 1.2 and abs(a) <= g["len"] / 2 + hp_["len"] / 2: out.append(rnd(tip)); break   # 구멍이 돌기(축처럼 긴 것 포함) 구간 안에 있으면 안내점 = 돌기 끝(G21)
+                if lat < 1.2 and abs(a) < g["len"] / 2 + hp_["len"] / 2 - 0.01: out.append(rnd(tip)); break   # 구멍이 돌기(축처럼 긴 것 포함) 구간 안에 있으면 안내점 = 돌기 끝(G21). 돌기 끝이 입구 면에 닿기만 한 경계(=)는 끼움이 아니다
     return out
 
 PITCH = 10.0   # 큐보 구멍 간격(mm) — 옆자리 작업 위치를 벌리는 기본 여유(큐보 공통 상수)

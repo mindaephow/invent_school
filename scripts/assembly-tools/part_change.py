@@ -3,6 +3,7 @@
 #   python part_change.py 서보모터      부품 이름을 직접 준다(여러 개 가능)
 #   python part_change.py [이름] --적용   문제 0건인 조립도를 build.py <조립도> --write 로 저장한다
 #     ✓ 잠긴 번호가 바뀌면(부품 수정 예외, 사용자 지시 2026-12-13): ✓·📷·❄·조립도 파일·design-assemblies.js 블록을 백업 → 바뀌는 번호의 ✓ 만 해제 → 저장. 저장이 실패하면 백업대로 되살린다. 다시 잠그지 않는다.
+#     해제 기준: ✓ 번호 중 화면 위치가 실제로 바뀐 번호(diff_steps = stepfp.geo_diff)만. 번호 지문(stepfp.fp)만 바뀐 번호(앞 번호 poseAt 에 뒤 번호 자리가 든 경우)는 풀지 않는다.
 #     해제는 "옛 부품 값으로 만들면 저장본과 똑같다"(차이가 전부 부품 수정 탓)가 확인될 때만 한다. 확인이 안 되면(저장 안 한 작업이 섞임·옛 값 없음) 풀지도 저장하지도 않는다.
 #   --이전 <DB백업 행.json>   옛 부품 값을 직접 준다(part_change.json 에 옛 값이 없을 때)
 #   --제외 <이름,이름>        확인만 하고 저장하지 않는다
@@ -112,13 +113,16 @@ def diff_steps(old, new):
     return out
 
 
-def judge(old, new, done, evidence, code, overlap, viol):
-    """한 조립도의 판정. done = 사용자 ✓ 번호, viol = {번호: [위반 글]}."""
+def judge(old, new, done, evidence, code, overlap, viol, base=(0, {}), why=""):
+    """한 조립도의 판정. done = 사용자 ✓ 번호, viol = {번호: [위반 글]}. base = 옛 부품 값 빌드의 (겹침 수, 위반) — 거기에도 있던 것은 이번 수정 탓이 아니라 막지 않는다."""
+    b_ov, b_viol, *b_run = base   # b_run = [옛 값 빌드 종료 코드, 실패 이유](있으면)
+    code = 0 if b_run and code == b_run[0] and why == b_run[1] else code   # 옛 값 빌드도 같은 이유로 실패했으면 이번 수정 탓이 아니다
+    viol = {k: [t for t in v if t not in b_viol.get(k, [])] for k, v in viol.items()}
     steps = diff_steps(old, new)
-    locked = sorted(k for k in done if steps and k <= len(old) and (k > len(new) or stepfp.fp(old[k - 1]) != stepfp.fp(new[k - 1])))
+    locked = sorted(k for k in done if k in steps and k <= len(old))  # 화면 위치가 바뀐 번호만(지문만 바뀐 번호는 풀지 않는다)
     stale_ev = sorted(int(k) for k, ev in evidence.items() if int(k) in steps and int(k) <= min(len(old), len(new))
                       and stepfp.same(ev, old[int(k) - 1], old) and not stepfp.same(ev, new[int(k) - 1], new))
-    problems = ([] if code == 0 else ["빌드 실패"]) + (["몸통 겹침 %d" % overlap] if overlap else []) + ["%d번 %s" % (k, "·".join(viol[k])) for k in sorted(viol) if k in steps]
+    problems = ([] if code == 0 else ["빌드 실패"]) + (["몸통 겹침 %d(옛 값 %d)" % (overlap, b_ov)] if overlap > b_ov else []) + ["%d번 %s" % (k, "·".join(viol[k])) for k in sorted(viol) if k in steps and viol[k]]
     return {"steps": steps, "locked": locked, "reapprove": sorted(set(stale_ev) | set(locked)), "problems": problems, "apply": bool(steps) and not problems}
 
 
@@ -181,10 +185,27 @@ def rebuild(copy, name, old):
     new = _json(os.path.join(os.path.dirname(src), name + "_asm.json"), {}).get("steps", [])
     if not diff_steps(old, new): return new, 0, 0, {}, ""
     code, out = _py(copy, "build.py", name)
+    return (new, code) + _checks(out)
+
+
+def _checks(out):
+    """build.py 출력 → (겹침 수, 위반 {번호: [글]}, 실패 이유)."""
     overlap = max([int(x) for x in re.findall(r"몸통 겹침:\s*(\d+)", out)] or [0])
     viol = {}
     for k, t in re.findall(r"^\s+(\d+)번 (\w+) 부품 \d+개 —", out, re.M): viol.setdefault(int(k), []).append(t)
-    return new, code, overlap, viol, "".join(re.findall(r"· 결과: (❌.*)", out)[-1:])
+    return overlap, viol, "".join(re.findall(r"· 결과: (❌.*)", out)[-1:])
+
+
+def base_checks(copy, name, old_vals):
+    """옛 부품 값으로 build.py 를 한 번 더 → (겹침 수, 위반). 새 빌드에 겹침·위반이 있을 때만 부른다. 옛 값이 없으면 (0, {}) = 전부 새 탓으로 본다."""
+    if not old_vals: return 0, {}, 0, ""
+    keep = put_values(copy, old_vals)
+    try:
+        rc, out = _py(copy, "build.py", name); ov, vi, why = _checks(out)
+        return ov, vi, rc, why
+    finally:
+        for f, text in keep.items():
+            with open(os.path.join(copy, f), "w", encoding="utf-8") as h: h.write(text)
 
 
 def aid_of(name):
@@ -330,8 +351,9 @@ def main(argv):
             if new is None:
                 r = {"steps": {}, "locked": [], "reapprove": [], "problems": [why], "apply": False, "failed": True}
             else:
-                r = judge(old, new, done, _json(asmpath.ap(name, "_evidence.json"), {}), rc, overlap, viol)
-                if rc and why: r["problems"][0] = why
+                base = base_checks(copy, name, {p: s["old"][p] for p in targets[name] if p in s["old"]}) if overlap or viol or rc else (0, {})
+                r = judge(old, new, done, _json(asmpath.ap(name, "_evidence.json"), {}), rc, overlap, viol, base, why)
+                if r["problems"] and rc and why and r["problems"][0] == "빌드 실패": r["problems"][0] = why
             r["done"] = done
             if base_why: r["problems"].append(base_why); r["apply"] = False
             r["why"] = gate(r, mixed_steps(copy, name, old, {p: s["old"][p] for p in targets[name] if p in s["old"]})) if r["apply"] else ""

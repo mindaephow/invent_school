@@ -118,6 +118,8 @@ s5.note = "[교재 5] 축에 큰기어를 끼워 작은기어와 맞물리게 �
 R_GG5 = rot_x(-90)   # 큰기어: 구멍축(로컬 y) → Z
 GG5 = mv.on_shaft(s5, "큰기어", AX4, "+z", R=R_GG5, against=PL1, hole="h3", joinOrder=1)   # 큰기어 가운데 구멍 h3 ← 축, 판 앞면에 닿을 때까지(작은기어와 같은 층)
 BU5 = mv.on_shaft(s5, "부시", AX4, "+z", against=GG5, joinOrder=2)   # 좁은 쪽이 큰기어 앞면에 닿음(G5)
+_Rg, _dg = mv.mesh_gear(GR3.R, GR3.p, GG5.R, GG5.p)   # 맞물린 작은기어·큰기어 톱니 엇갈림(5_부품사전 기어 톱니): 작은기어와 꿴 T축을 자기 축(로컬 y)으로 _dg° 돌린다(둘째 벌 복사·8번 거울도 이 자세를 따른다)
+GR3.R = _Rg; TA3.R = TA3.R @ rot_y(_dg)
 A.steps[4].cam = (0.73, 1.27, False, None, None, None); A.steps[4].camSrc = "fit"   # mkfit3d 05_P(리벳 2·축 뿌리·축 앞 끝·T축 머리 5점 평균 2.68px)
 
 # ── 6 ── 교재 34쪽 6 "1~6번까지 2개 만들기" — 4번 축(앞 끝 z 47, 5번 부시 바깥으로 30 나옴)에 중간바퀴 허브 구멍 h1 을 +Z 쪽에서 끼우고, 그 바깥에 빨간 부시 1(좁은 쪽이 바퀴 쪽). 둘 다 따로 떠서 들어온다(링 2·화살표 한 줄 = 부시 → 바퀴 허브 → 축 끝).
@@ -507,7 +509,7 @@ s31.move_made(_G31, _R31, pivot=_pv31, shift=tuple(_sh31), dir=[0, 0, -1], group
 R_BO31 = np.column_stack([[1, 0, 0], [0, 0, -1], [0, 1, 0]]).astype(float)   # 나사(로컬 −y)→+Z, 머리는 바깥(−Z) — 26번과 같은 R
 BO31 = s31.attach("8볼트", R_BO31, {"p1": (SV19, "s1")}, hostPose=True, joinOrder=2)   # 서보혼을 지나 서보 축 나사 구멍으로
 BO31.extra["pegDepth"] = BO31.conn["pegs"][0]["len"]
-mv.slide_end(BO31, "+z", float(SH26.hole("h1")["pos"][2]) - float(SH26.hole("h1")["len"]) / 2, end="-")   # 머리 바깥 끝 = 서보혼 바깥(−Z) 면(규칙 9 — 머리는 면에 딱)
+mv.slide_end(BO31, "+z", float(_SH31.hole("h1")["pos"][2]) - float(_SH31.hole("h1")["len"]) / 2, end="-")   # 머리 바깥 끝 = 서보혼 바깥(−Z) 면(규칙 9 — 머리는 면에 딱)
 mv.auto_hover(A)   # 31번 볼트 띄움: 팔이 뜬 자리의 바깥(G1c) — 앞 번호는 이미 정해져 바뀌지 않는다
 A.steps[30].cam = (2.66, 1.22, False, None, None, None); A.steps[30].camSrc = "fit"   # 31_axes.json(mkfit3d 31_P 7점 1.96px)
 _lf31 = float(A.meta["lift"].get("31", 0)); _a31 = asmlib.floor_lift(A, 31)   # 바닥 아래로 가는 부품이 있으면 화면 올림(G24)

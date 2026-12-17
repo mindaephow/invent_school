@@ -68,11 +68,16 @@ def ponytail():
     for ev, key, ent, label in (   # 범위 관문(작업 중인 조립도만)·끝까지 가 지킴이(B7: ❌ 가 남으면 턴을 못 끝낸다, 목표는 python finish_guard.py on <이름>)
             ("PreToolUse", "scope_guard.py", {"matcher": "Bash", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/scope_guard.py"'}]}, "작업 범위 관문 훅"),
             ("PreToolUse", "login_guard.py", {"matcher": "Agent", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/login_guard.py"'}]}, "로그인 질문 관문 훅(작업자 호출 전)"),
-            ("PostToolUse", "login_guard.py", {"matcher": "AskUserQuestion", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/login_guard.py"'}]}, "로그인 질문 기록 훅"),
+            ("PostToolUse", "login_guard.py", {"matcher": "AskUserQuestion|mcp__Claude_Browser__javascript_tool", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/login_guard.py"'}]}, "로그인 질문 기록 훅"),
             ("Stop", "finish_guard.py", {"hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/finish_guard.py"'}]}, "끝까지 가 지킴이 Stop 훅")):
         lst = cfg["hooks"].setdefault(ev, [])
-        if any(key in h.get("command", "") for e in lst for h in e.get("hooks", [])):
-            say("OK  ", ".claude/settings.json 에 %s 연결됨" % label)
+        old = [e for e in lst if any(key in h.get("command", "") for h in e.get("hooks", []))]
+        if old:
+            if ent.get("matcher") and old[0].get("matcher") != ent["matcher"]:   # 이미 연결된 PC 도 matcher 를 맞춘다(로그인 기록 훅이 브라우저 확인을 못 받아 새 대화마다 로그인을 다시 묻던 원인, 2026-12-17)
+                old[0]["matcher"] = ent["matcher"]; json.dump(cfg, open(sj, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+                say("MADE", ".claude/settings.json %s matcher 갱신(Claude 를 다시 열어야 적용)" % label)
+            else:
+                say("OK  ", ".claude/settings.json 에 %s 연결됨" % label)
         else:
             lst.append(ent)
             json.dump(cfg, open(sj, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
@@ -97,12 +102,14 @@ def ponytail():
     try:
         g = json.load(open(gp, encoding="utf-8")) if os.path.exists(gp) else {}
         gcmd = 'python "%s/global_hook.py" ' % HERE.replace("\\", "/"); gch = 0
-        for ev, kind, matcher, extra in (("PreToolUse", "pre", ".*", {}), ("PostToolUse", "post", "Edit|Write|NotebookEdit|Bash", {}), ("Stop", "stop", None, {"timeout": 300})):
+        for ev, kind, matcher, extra in (("PreToolUse", "pre", ".*", {}), ("PostToolUse", "post", "Edit|Write|NotebookEdit|Bash|AskUserQuestion|mcp__Claude_Browser__javascript_tool", {}), ("Stop", "stop", None, {"timeout": 300})):
             lst = g.setdefault("hooks", {}).setdefault(ev, [])
             hs = [h for e in lst for h in e.get("hooks", []) if "global_hook.py" in h.get("command", "")]
             if hs:
                 for h in hs:
                     if h["command"] != gcmd + kind: h["command"] = gcmd + kind; gch += 1
+                for e in lst:   # matcher 도 맞춘다(임시 폴더에서 연 세션의 로그인 답이 기록되게, 2026-12-17)
+                    if matcher and any("global_hook.py" in h.get("command", "") for h in e.get("hooks", [])) and e.get("matcher") != matcher: e["matcher"] = matcher; gch += 1
             else:
                 ent = {"hooks": [dict({"type": "command", "command": gcmd + kind}, **extra)]}
                 if matcher: ent["matcher"] = matcher

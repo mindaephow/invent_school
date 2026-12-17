@@ -38,7 +38,13 @@ def main():
         ev = json.loads(raw.decode("utf-8"))
     except ValueError:
         return 0
-    if KIND not in HOOKS or inside(ev.get("cwd")) or not touches(ev):
+    if KIND not in HOOKS or inside(ev.get("cwd")):
+        return 0
+    if KIND == "post" and ev.get("tool_name") in ("AskUserQuestion", "mcp__Claude_Browser__javascript_tool"):   # 로그인 답·브라우저 번호 열기 기록(임시 폴더에서 연 세션이 나중에 invent_school 로 옮겨도 다시 묻지 않게, 2026-12-17) — login_guard 는 "로그인 완료"·"clicked":true 일 때만 기록한다
+        if not os.environ.get("GLOBAL_HOOK_DRYRUN"):
+            subprocess.run([sys.executable, os.path.join(HERE, "login_guard.py")], input=raw, capture_output=True, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        return 0
+    if not touches(ev):
         return 0
     # 감독 모드 환경(2026-11-18): 다른 폴더에서 연 세션이 조립도 작업을 시작하면 세션마다 한 번 맞춘다(복사만, 바뀐 것만 — supervisor_env.py)
     try:

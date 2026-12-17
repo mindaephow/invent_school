@@ -1,0 +1,1 @@
+{"global": {"X": [55.0, -7.3], "Y": [20.3, -55.0], "Z": [16.7, 55.0]}, "fit": {"from": "37_P.json", "err_px": 0.19, "points": 8, "theta": -0.56, "phi": 0.55, "cols": "-Z", "rows": "+X", "fov": 40, "cx": 500.0, "cy": 391.5, "roll": 1.5, "mirror_other": {"theta": 2.52, "phi": 0.51, "err_px": 3.61}}, "rotate_to": "Z"}

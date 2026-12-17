@@ -139,6 +139,18 @@ def auto_hover(A, gap=20.0, skip=("리벳",), maxadd=200.0):
             if h >= h0 + maxadd: h, why = h0, why + " · ⚠ 길이 끝까지 막힘 — 거리가 아니라 띄우는 방향(dir)·결합 순서를 의심(그대로 최소 거리)"
             elif h > h0: why += " · 길 비키기 +%.0f" % (h - h0)
             q.extra["hover"] = round(h, 1); out.append((st.index, q.n, round(h, 1), why)); mine.add(id(q))
+    # 순서 쌓기(사용자 2026-12-17 "조립 순서대로 아래부터 쌓이게"): joinOrder 가 더 작은(먼저 끼우는) 부품이 같은 길에 있으면 그 바깥 — 리벳·hover 를 이미 가진 부품도 받는다(올리기만 하고 줄이지 않는다)
+    for st in A.steps:
+        def _eff(x): return float(x.extra.get("hover") or (hovercheck.HOVER_RECV if x.extra.get("recv") else hovercheck.HOVER))
+        qs = [q for q in st.parts if q.extra.get("dir") is not None and not q.extra.get("seated") and not q.extra.get("noGuide") and not q.extra.get("side") and not q.extra.get("carriedByHost") and getattr(q, "_how", "") not in ("place", "Part")]
+        for q in sorted(qs, key=lambda q: q.extra.get("joinOrder", 1)):
+            d = _v(q.extra["dir"]); qb = _box(q); need = 0.0; why = ""
+            for L in qs:
+                if L is q or L.extra.get("joinOrder", 1) >= q.extra.get("joinOrder", 1) or float(np.dot(_v(L.extra["dir"]), d)) < 0.99 or not _foot(_box(L), qb, d): continue
+                n_ = _eff(L) + _len_along(L, d) + hovercheck.MIN_GAP
+                if n_ > need: need, why = n_, L.n
+            if need > _eff(q) + 1e-6:
+                q.extra["hover"] = round(need, 1); out.append((st.index, q.n, round(need, 1), "순서 쌓기: %s 바깥" % why))
     # 복사본(copy_to_slot — extra["copyOf"]="번호:순서")은 원본과 같은 띄움(두 벌은 같은 모양으로 보여야 한다)
     byk0 = {"%d:%d" % (s2.index, i): q for s2 in A.steps for i, q in enumerate(s2.parts)}
     for s2 in A.steps:

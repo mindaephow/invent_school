@@ -63,7 +63,11 @@ def scan(A, k, dims, rows, fast):
         if "브라켓" in o.n or "서보혼" in o.n:
             for c_ in o.conn["holes"]:
                 ax_ = int(np.argmax(np.abs(c_["dir"]))); d_ = np.array([6.0, 6.0, 6.0]); d_[ax_] = 2.5
-                pool.append((o, o.p + o.R @ np.array(c_["pos"], float), o.R, d_))
+                cp_ = np.array(c_["pos"], float)
+                if c_["id"] == "hex":   # hex 는 판 안쪽 홈(4mm)이라 날개는 판 전체 = 같은 부품 h 구멍 높이에 둔다(서보혼 hex +0.5 DB 수정 뒤 31번 볼트 오탐, 2026-12-17)
+                    hr_ = next((h for h in o.conn["holes"] if h["id"].startswith("h") and h["id"] != "hex"), None)
+                    if hr_: cp_[ax_] = hr_["pos"][ax_]
+                pool.append((o, o.p + o.R @ cp_, o.R, d_))
         elif FRAMEISH(o.n) or "기어" in o.n: pool.append((o, o.p, o.R, np.array(dims[o.n], float) / 2.0))   # 기어(두께 8·9)도 볼트가 지나는 판 — 실측 큰기어 9
     for b in [o for o in vs if o.new and o.n in ("8볼트", "12볼트") and o.conn["pegs"]]:
         c = b.conn["pegs"][0]; ld = np.array(c["dir"], float); dw = b.R @ ld; ax = int(np.argmax(np.abs(ld)))

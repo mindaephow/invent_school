@@ -84,4 +84,10 @@ for name, what, spec in CASES:
     d = first_diff(a, b)
     print(("✅ %s %s: 화면 데이터 같음(단계 %d개)" % (name, what, len(a))) if not d else ("❌ %s %s: 다름 — %s" % (name, what, d)))
     bad += bool(d)
+# 순서 쌓기(auto_hover): 뜬 판(joinOrder 1) 위에 꽂는 리벳·볼트는 판 바깥에서 시작한다 — bighand 18번(713프레임 hover 42)
+_g = runpy.run_path(asmpath.resolve("bighand.py"), run_name="probe"); _st = _g["A"].steps[17]
+_pl = max((q for q in _st.parts if q.n == "713프레임"), key=lambda q: 1); _need = float(_pl.extra["hover"]) + 5 + 10
+_low = [(q.n, q.extra.get("hover")) for q in _st.parts if q.n in ("리벳", "8볼트") and float(q.extra.get("hover") or 0) < _need]
+print(("❌ 순서 쌓기(bighand 18번): 판 바깥보다 낮게 시작 %s" % _low) if _low else "✅ 순서 쌓기(bighand 18번): 리벳·8볼트가 뜬 713프레임 바깥에서 시작")
+bad += bool(_low)
 sys.exit(1 if bad else 0)

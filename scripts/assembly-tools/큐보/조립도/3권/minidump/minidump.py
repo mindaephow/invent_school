@@ -362,7 +362,7 @@ s29.note = "[교재 29] 28번에서 만든 빨간 막대를 서보모터 반대�
 s29.kw["madeNoPart"] = True
 _fr15, _fr17 = s28.parts[0], s28.parts[3]
 _R29 = __import__("linkage").rot((1, 0, 0), np.radians(40)) @ np.array([[0.0, 1, 0], [0, 0, -1], [-1, 0, 0]])   # 긴축 x → (0,sin40,−cos40), 로컬 y → +X
-_sh29 = -merge_shift(s25.parts[1], "p2", Part(_fr17.n, _R29 @ _fr17.R, _R29 @ _fr17.p, s29), "h6")   # 블록 돌기가 17 칸6 에 정확히 들어가는 자리(서보 p2 는 15 칸1 에 4/5 깊이: 서보 쪽 돌기 길이가 블록보다 1mm 짧다)
+_sh29 = -merge_shift(s25.parts[1], "p2", Part(_fr17.n, _R29 @ _fr17.R, _R29 @ _fr17.p, s29), "h6")   # 블록 돌기가 17 칸6 에 정확히 들어가는 자리(서보 p2 는 15 칸1 에 끝까지 들어가고 끝이 17 입구 면에 닿기만 한다 — join_marks 가 닿기만 한 경계는 안내점으로 치지 않는다)
 s29.move_made(Group("28번 묶음", list(s28.parts)), _R29, pivot=(0, 0, 0), shift=_sh29, dir=[1, 0, 0], marks="auto", recv=(_fr15, _fr17))
 s29.cam = (1.80, 0.73, False, None, None, None); s29.camSrc = "fit"
 

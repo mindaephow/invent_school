@@ -1913,7 +1913,7 @@
     $('asmSlider').max = String(last());
     buildStepButtons();
     savedCams = {};
-    ensureStatusBtn(); ensureJointUI(); loadJoints(); posesDB = {}; if (b.poseStore) b.poseStore.load(def.id).then((m) => { posesDB = m || {}; paintStatus(); if (Object.keys(posesDB).length && viewing) render(); }); thumbsDB = {}; if (b.thumbStore) b.thumbStore.load(def.id).then((m) => { thumbsDB = m || {}; pushSlotThumbs(); }); checkVerdicts = {}; if (isAdm() && b.checkStore) b.checkStore.load(def.id).then((m) => { checkVerdicts = m || {}; paintStatus(); }); stepStatus = {}; if (isAdm() && b.statusStore) b.statusStore.load(def.id).then((m) => { stepStatus = m || {}; paintStatus(); });
+    ensureStatusBtn(); ensureJointUI(); loadJoints(); const _ld = def.id;   /* 늦게 온 앞 조립도 응답이 새 조립도 ✓·판정·❄ 를 덮지 않게 */ posesDB = {}; if (b.poseStore) b.poseStore.load(def.id).then((m) => { if (_ld !== def.id) return; posesDB = m || {}; paintStatus(); if (Object.keys(posesDB).length && viewing) render(); }); thumbsDB = {}; if (b.thumbStore) b.thumbStore.load(def.id).then((m) => { thumbsDB = m || {}; pushSlotThumbs(); }); checkVerdicts = {}; if (isAdm() && b.checkStore) b.checkStore.load(def.id).then((m) => { if (_ld !== def.id) return; checkVerdicts = m || {}; paintStatus(); }); stepStatus = {}; if (isAdm() && b.statusStore) b.statusStore.load(def.id).then((m) => { if (_ld !== def.id) return; stepStatus = m || {}; paintStatus(); });
     if (b.camStore) b.camStore.load(def.id).then((m) => { savedCams = m || {}; paintStatus(); if (viewing) render(); }); // 관리자가 저장한 단계별 시점
     if (refsFor !== def.id) loadRefs();
     go(last()); // 처음엔 완성된 모습부터 보여준다

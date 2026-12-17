@@ -876,11 +876,13 @@ def collect(name):
             hide = {int(x) for x in (_st[k - 1].get("hideMade") or {}) if str(x).isdigit()}
             lo = np.array([1e9, 1e9]); hi = np.array([-1e9, -1e9]); mine = []
             for j in range(1, k + 1):
-                if j in hide or _st[j - 1].get("slot", 1) != _st[k - 1].get("slot", 1): continue
+                if j in hide: continue
+                _xs = _st[j - 1].get("slot", 1) != _st[k - 1].get("slot", 1)   # 다른 창고에서 만든 부품은 k 번호 창고로 moveMade 로 불러온 것만 센다(빅핸드 23번)
                 for i, pt in enumerate(A.steps[j - 1].parts):
                     _ha = (pt.extra or {}).get("hideAt")
                     if _ha and (k in [int(x) for x in _ha] if isinstance(_ha, (list, tuple, set)) else int(_ha) <= k): continue   # hideAt 은 숨길 번호 목록(한 개면 그 번호부터)
                     _key = "%d:%d" % (j, i)
+                    if _xs and not any(_st[_q - 1].get("slot", 1) == _st[k - 1].get("slot", 1) and (_st[_q - 1].get("moveMade") or {}).get(_key) for _q in range(1, k + 1)): continue
                     if _key in {str(x) for x in (_st[k - 1].get("hideMade") or {})}: continue   # 부품 키("만든번호:순서")로 숨긴 부품은 화면에 안 보인다 — 센 번호만 거르던 것을 화면과 같게(드롭체커 21번)
                     sz = (pt.conn or {}).get("size")
                     if not sz: continue
@@ -888,6 +890,7 @@ def collect(name):
                     mv = [m for m in ((pt.extra or {}).get("moves") or ([pt.extra["move"]] if "move" in (pt.extra or {}) else [])) if int(m["at"]) <= k]
                     if mv: m = max(mv, key=lambda q: int(q["at"])); pose = (m["p"], _al.euler_to_R(m["r"]))
                     for _jj in range(k, 0, -1):   # move_made 로 옮긴 부품은 가장 나중(k 이하) 이동 자세로 잰다 — 화면이 그 자리에 그린다(moveMade 는 번호 데이터에만 있어 위 moves 가 못 읽었다)
+                        if _xs and _st[_jj - 1].get("slot", 1) != _st[k - 1].get("slot", 1): continue
                         _mmv = (_st[_jj - 1].get("moveMade") or {}).get(_key)
                         if _mmv and _mmv.get("p") is not None and _mmv.get("r") is not None: pose = (_mmv["p"], _al.euler_to_R(_mmv["r"])); break
                     sd = (pt.extra or {}).get("side")
