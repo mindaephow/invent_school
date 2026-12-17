@@ -69,6 +69,7 @@ def ponytail():
             ("PreToolUse", "scope_guard.py", {"matcher": "Bash", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/scope_guard.py"'}]}, "작업 범위 관문 훅"),
             ("PreToolUse", "login_guard.py", {"matcher": "Agent", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/login_guard.py"'}]}, "로그인 질문 관문 훅(작업자 호출 전)"),
             ("PostToolUse", "login_guard.py", {"matcher": "AskUserQuestion|mcp__Claude_Browser__javascript_tool", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/login_guard.py"'}]}, "로그인 질문 기록 훅"),
+            ("UserPromptSubmit", "login_guard.py", {"hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/login_guard.py"'}]}, "채팅 로그인 확인 기록 훅"),
             ("Stop", "finish_guard.py", {"hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/finish_guard.py"'}]}, "끝까지 가 지킴이 Stop 훅")):
         lst = cfg["hooks"].setdefault(ev, [])
         old = [e for e in lst if any(key in h.get("command", "") for h in e.get("hooks", []))]
@@ -184,6 +185,28 @@ say("OK  " if os.path.exists(rules) else "FAIL", "큐보/규칙/큐보 부품결
 
 # 7. 포니테일 스킬·사다리 훅
 ponytail()
+
+# 8. 속도 점검(사용자 2026-12-17 "새 PC 에서 작업하면 환경을 먼저 최적화") — 알려 주기만 한다: 프로그램을 끄거나 설정을 바꾸지 않고 FAIL 도 아니다.
+def speed():
+    import buildlog; say("OK  ", "PC 사양: " + buildlog.spec())
+    free = shutil.disk_usage(os.environ.get("SystemDrive", "C:") + os.sep).free / 2**30
+    if free < 15: say("WARN", "C 여유 %.1fGB → 15GB 이상 비우기" % free)
+    ps = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8; $n=[Environment]::ProcessorCount; "
+          "$c=Get-CimInstance Win32_PerfFormattedData_Counters_ProcessorInformation -Filter \"Name='_Total'\"; "
+          "$o=Get-CimInstance Win32_OperatingSystem; "
+          "$t=Get-CimInstance Win32_PerfFormattedData_PerfProc_Process | Where-Object { $_.Name -ne '_Total' -and $_.Name -ne 'Idle' } | "
+          "Group-Object { $_.Name -replace '#\\d+$','' } | ForEach-Object { @{n=$_.Name; p=[int](($_.Group|Measure-Object PercentProcessorTime -Sum).Sum/$n)} } | "
+          "Where-Object { $_.p -ge 10 }; "
+          "@{perf=[int]$c.PercentProcessorPerformance; load=[int]$c.PercentProcessorUtility; ram=[math]::Round($o.FreePhysicalMemory/1MB,1); top=@($t)} | ConvertTo-Json -Depth 3 -Compress")
+    try:
+        d = json.loads(subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=300).stdout.decode("utf-8-sig"))
+    except Exception as e:
+        say("WARN", "속도 측정 실패(%s) — PC 가 매우 바쁠 수 있다" % type(e).__name__); return
+    low = d["perf"] < 80 and d["load"] >= 50
+    say("WARN" if low else "OK  ", "CPU 클럭 %d%% · 사용률 %d%%" % (d["perf"], d["load"]) + (" → 바쁜데 느리게 돈다: 통풍구·충전기·제조사 저소음 모드·윈도우 전원 모드 확인" if low else ""))
+    if d["ram"] < 2: say("WARN", "남은 메모리 %.1fGB → 안 쓰는 프로그램 닫기" % d["ram"])
+    if d["top"]: say("WARN", "CPU 를 많이 쓰는 프로그램(측정 순간): " + ", ".join("%s %d%%" % (t["n"], t["p"]) for t in sorted(d["top"], key=lambda t: -t["p"])) + " → 안 쓰면 닫기")
+speed()
 
 print()
 print("모두 준비됨 — 다음은 CLAUDE.md '세션을 시작할 때' 와 큐보/규칙/큐보 부품결합규칙.md 를 읽고 시작" if ok else

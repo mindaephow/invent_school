@@ -117,6 +117,7 @@ export async function updateInfo(budgetMs = 20000) {
         const { files } = JSON.parse(await (await load(`docs/${key}/manifest.json`)).text())
         let text = ''
         for (const file of files) {
+          if (/제출\s?서류|이력서|지원서|자기소개/.test(file.name)) continue // 강사가 내는 서식이라 학교 정보가 아니다
           try {
             text += `\n${await textOf(Buffer.from(await (await load(file.path)).arrayBuffer()), file.name)}`
           } catch {

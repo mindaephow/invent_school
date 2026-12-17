@@ -1,5 +1,4 @@
 // 한 학교의 지난 공고·과목·강사료. 저장해 둔 공고(archive)를 읽는다.
-import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import { readReviews, saveReview, nicknameOf, saveNickname } from './reviews'
 import Unlock from './Unlock'
@@ -9,7 +8,8 @@ import Plans from './Plans'
 import Region from './Region'
 import { studentsOf, mapOf } from './students'
 import { zoneOf } from './zone'
-import { createClient } from '@supabase/supabase-js'
+import { allowed } from '../allowed'
+import SchoolTitle from './SchoolTitle'
 import { readArchive } from '../archive'
 import { savedFiles, readInfo, readPrograms, docKey, pastFiles } from '../docs'
 import { schoolKey, isRecruit, isUsefulNotice } from '../schoolKey'
@@ -41,22 +41,6 @@ async function classesOf(name, region) {
     return { address: school.ORG_RDNMA, years }
   } catch {
     return null
-  }
-}
-
-// 승인된 선생님·본사 관리자인지 서버에서 확인한다(app/api/admin 의 requireTeacher 와 같은 조건).
-async function allowed() {
-  const token = cookies().get('ivs_jobs')?.value
-  if (!token) return false
-  try {
-    const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false }, global: { fetch: (url, init) => fetch(url, { ...init, cache: 'no-store' }) } })
-    const { data } = await sb.auth.getUser(token)
-    if (!data?.user) return false
-    if (data.user.app_metadata?.role === 'admin') return data.user
-    const { data: teacher } = await sb.from('ivs_teachers').select('approved').eq('id', data.user.id).maybeSingle()
-    return teacher?.approved ? data.user : false
-  } catch {
-    return false
   }
 }
 
@@ -127,6 +111,8 @@ export default async function SchoolPage({ searchParams }) {
     const year = p.title.match(/(20\d\d)\s*학년도/)?.[1] || (p.posted || '').slice(0, 4)
     const y = byYear.get(year) || { lessons: new Map(), docs: [], urls: new Set() }
     byYear.set(year, y)
+    // 같은 글이 게시판에 두 번 올라온 것(제목·날짜가 같다)은 한 번만 보여 준다.
+    if ((y.notices || []).some((n) => n.title === p.title && n.posted === p.posted)) continue
     y.urls.add(p.links[0].url)
     ;(y.notices ||= []).push({ title: p.title, posted: p.posted, url: p.links[0].url })
   }
@@ -139,7 +125,7 @@ export default async function SchoolPage({ searchParams }) {
       year,
       lessons: [...y.lessons.values()],
       notices: await Promise.all((y.notices || []).sort((a, b) => (a.posted || '').localeCompare(b.posted || ''))
-        .map(async (n) => ({ ...n, lessons: info[docKey(n.url)]?.timetable || [], openClasses: (info[docKey(n.url)]?.openClasses || []).map((c) => ({ ...c, subject: c.subject.replace(/\0/g, ' ').replace(/\s+/g, ' ').trim() })), files: (await savedFiles(n.url).catch(() => null)) || [] }))),
+        .map(async (n) => ({ ...n, lessons: info[docKey(n.url)]?.timetable || [], tableNote: info[docKey(n.url)]?.tableNote || null, openClasses: (info[docKey(n.url)]?.openClasses || []).map((c) => ({ ...c, subject: c.subject.replace(/\0/g, ' ').replace(/\s+/g, ' ').trim() })), files: (await savedFiles(n.url).catch(() => null)) || [] }))),
       files: [...new Map(saved.map((f) => [f.name, f])).values()],
       extra: [
         ['반 정원', seats.length ? `${seats.length > 1 ? `${seats[0]}~${seats.at(-1)}` : seats[0]}명` : null],
@@ -171,7 +157,7 @@ export default async function SchoolPage({ searchParams }) {
     <><style dangerouslySetInnerHTML={{ __html: css + jobsCss }} /><SiteHeader homeOnly /><div className="wrap">
       <main className="jobs">
         <p className="sub" style={{ marginBottom: 8 }}><a href="/jobs">← 공고 목록</a></p>
-        <h1>{name}</h1>
+        <SchoolTitle name={name} />
         <p className="sub">
           {classes?.address}
           {home && <> · <a href={home} target="_blank" rel="noopener noreferrer">학교 홈페이지 ↗</a></>}
