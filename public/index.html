@@ -376,6 +376,7 @@
       <p class="note" id="prepMsg" style="margin-top:8px;"></p>
     </div>
     <div class="card" id="absentPrep" hidden></div>
+    <style>#absentPrep.abs-modal{position:fixed; z-index:70; left:50%; top:6vh; transform:translateX(-50%); width:min(680px,94vw); max-height:88vh; overflow:auto; box-shadow:0 0 0 100vmax rgba(15,23,42,.45);}</style>
     <div class="card">
       <h3 style="font-size:15px;">학교 안내</h3>
       <p class="note">학교를 고르고 안내를 등록하면 그 학교 QR 첫 화면에 보여요. 기본 숙지는 항상, 잠깐 전달은 정한 날짜까지만 보여요.</p>
@@ -2938,7 +2939,7 @@
     return AI_NAV.find((n) => n.re.test(text)) || null;
   }
   const AI_QR_RE = /((QR|큐알|접속\s*링크).{0,15}(안내|보내|준비|문자))|((안내|보내|준비).{0,10}(QR|큐알|접속\s*링크))/i;
-  const AI_ABSENT_RE = /((결석|안\s*왔|못\s*왔|불참).{0,30}(안내|연락|알림|문자))|((안내|공지|알림).{0,8}(준비|만들|작성|써\s*줘))/;
+  const AI_ABSENT_RE = /((결석|안\s*왔|못\s*왔|불참).{0,30}(안내|연락|알림|문자|문의))|((안내|공지|알림).{0,8}(준비|만들|작성|써\s*줘))/;
   // 진도 체크: "청계초 A반 길동이 큐보 1권 토끼(2차시) 완료체크"처럼 차시·완료체크·진도를 말하면 진도 라우트로 보낸다(수업 개설 말은 제외)
   const AI_PROGRESS_RE = /(완료\s*체크|차시|진도)/;
   // 달력 설정: "청계초 1분기 3월 2일부터 5월 29일", "5월 5일 휴강 어린이날"처럼 기간·텀·휴강을 말하면 달력 라우트로 보낸다
@@ -5721,6 +5722,17 @@
   // ---------- 결석생 안내 준비: 출석부에서 고른 수업·날짜의 결석 학생마다 "결석 안내" 문구를 채워 보여 주고, 선생님은 확인 후 발송만 한다 ----------
   // "청계초 A반 승원이 안 왔어, 결석안내 준비해줘" / "청계초 A반 휴강안내 준비해줘" 처럼 말하면: 문구(제목) → 대상(개인·전체·결석생) → 학생을 찾아 문구를 채운 카드를 만든다.
   // 학생 전용 접속 링크 안내: 반 학생마다 (아이디+비밀번호가 담긴) 개별 링크를 문구에 넣어 준비한다. 선생님이 [발송]만 누른다.
+  // 문자 방식 선택(솔라피 키가 서버에 있을 때만 보인다): 선생님이 고르면 이 브라우저에 기억한다. 기본은 내 문자 앱.
+  let smsServer = null;   // { enabled, dayLimit, today } 또는 false
+  async function addSmsModeControl(box){
+    if (smsServer === null) {
+      try { const { data: { session } } = await db.auth.getSession(); const r = await fetch('/api/assistant/sms', { headers: { Authorization: 'Bearer ' + (session ? session.access_token : '') } }); smsServer = r.ok ? await r.json() : false; } catch (e) { smsServer = false; }
+    }
+    if (!smsServer || !smsServer.enabled) return;
+    const cur = localStorage.getItem('smsMode') === 'server' ? 'server' : 'app';
+    box.querySelector('p.note').insertAdjacentHTML('afterend', `<p style="margin:6px 0;"><label style="display:inline-flex; align-items:center; gap:6px; width:auto;">문자 보내는 방법 <select data-sms-mode style="width:auto;"><option value="app" ${cur === 'app' ? 'selected' : ''}>내 문자 앱으로 열기</option><option value="server" ${cur === 'server' ? 'selected' : ''}>서버로 바로 발송 (오늘 ${smsServer.today}/${smsServer.dayLimit}건)</option></select></label></p>`);
+    box.querySelector('[data-sms-mode]').addEventListener('change', (e) => localStorage.setItem('smsMode', e.target.value));
+  }
   async function prepareQr(text){
     const cs = await db.collection('courses').where('teacherId', '==', state.teacherId).get();
     if (!cs.docs.length) return '수업이 없어요. 먼저 수업을 만들어 주세요.';
@@ -5739,9 +5751,8 @@
     const loginOf = Object.fromEntries((accs || []).map((a) => [a.id, a.login_id]));
     const pins = await Promise.all(ss.map(async (st) => { if (!loginOf[st.id]) return null; try { return (await studentAccountsApi({ action: 'reveal', studentId: st.id })).pin || null; } catch (e) { return null; } }));
     const label = [...new Set(pool.map((c) => [c.data().school, c.data().section || c.data().name].filter(Boolean).join(' ')))].join(', ');
-    document.querySelector('.tab-btn[data-tab="notice"]').click();
     const box = document.getElementById('absentPrep');
-    box.hidden = false;
+    document.body.appendChild(box); box.hidden = false; box.classList.add('abs-modal');   // 탭을 옮기지 않고 그 자리에서 창으로 띄운다
     const msg = (name, link) => `${name} 학부모님 안녕하세요. 발명융합과학교실 학생 전용 접속 링크예요.\n1) 아래 링크를 눌러 들어오세요.\n2) 화면의 [📲 바로가기 설치]를 눌러 두면 다음부터 아이콘으로 바로 들어와요.\n3) 안내 받는 방법·긴급 연락처·귀가 방법을 입력해 주세요.\n${link}`;
     let ready = 0;
     const rowsHtml = ss.map((st, i) => {
@@ -5757,8 +5768,8 @@
     box.innerHTML = `<h3 style="font-size:15px;">학생 전용 접속 링크 안내 · ${escapeHtml(label)}</h3>
       <p class="note">${ready}명 준비했어요. 학부모 번호를 확인하고 [발송]만 누르세요. 링크에 그 학생의 비밀번호가 들어 있으니 해당 학부모에게만 보내세요.</p>${rowsHtml}
       <p class="note" style="margin-top:8px;">문자는 선생님 휴대폰의 문자 앱이 열려요(PC에서는 문구 복사). QR 이미지가 필요하면 출석부 이름 옆 [QR]에서 저장해 보내세요.</p>`;
-    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    return `${label} ${ready}명의 접속 링크 안내를 준비했어요. 안내 탭에서 확인하고 [발송]만 누르세요.`;
+    box.insertAdjacentHTML('afterbegin', '<button type="button" class="ghost" data-abs-close style="float:right;">닫기</button>'); box.scrollTop = 0; await addSmsModeControl(box);
+    return `${label} ${ready}명의 접속 링크 안내를 준비했어요. 창에서 확인하고 [발송]만 누르세요.`;
   }
   async function prepareNotice(text){
     const cs = await db.collection('courses').where('teacherId', '==', state.teacherId).get();
@@ -5808,9 +5819,8 @@
     } else {
       return `"${tpl.title}"은 개인 전달 문구예요. 어느 학생인지 말씀해 주세요. 예: "청계초 A반 승원이 ${tpl.title.replace(/\s+/g, '')} 준비해줘"`;
     }
-    document.querySelector('.tab-btn[data-tab="notice"]').click();
     const box = document.getElementById('absentPrep');
-    box.hidden = false;
+    document.body.appendChild(box); box.hidden = false; box.classList.add('abs-modal');   // 탭을 옮기지 않고 그 자리에서 창으로 띄운다
     box.innerHTML = `<h3 style="font-size:15px;">${escapeHtml(tpl.title)} 준비 · ${escapeHtml(label)} ${dayKo(date2)}</h3>
       <p class="note">${rows.length}명의 안내를 준비했어요. 고칠 곳은 고치고 [발송]만 누르세요. 학생마다 정해 둔 방법(문자·카카오톡·푸시)이 체크돼 있어요. 고칠 곳은 고치고 [발송]만 누르세요.</p>
       ${rows.map(({ stu, reason }) => {
@@ -5821,10 +5831,11 @@
         return `<div class="design-row" data-abs="${escapeHtml(stu.id)}" style="display:block;"><div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><b>${escapeHtml(stu.name)}</b>${reason ? `<span class="note">(${escapeHtml(reason)})</span>` : ''}${chip('sms', '문자')}${chip('kakao', '카카오톡')}${chip('push', '푸시')}<input data-abs-phone value="${escapeHtml(phone)}" placeholder="받는 번호" inputmode="tel" style="width:130px;"></div>${(m.via || []).length ? '' : '<p class="note" style="margin:4px 0 0; color:#C6501E;">보내는 방법을 정해 두지 않았어요. 학생 정보의 "안내 받는 방법"에서 정해 두세요.</p>'}<textarea rows="3" maxlength="500" style="width:100%; margin-top:6px;" data-abs-text>${escapeHtml(fillTpl(tpl.text, stu.name, date2))}</textarea><div style="display:flex; gap:8px; align-items:center; margin-top:6px;"><button type="button" class="primary" data-abs-send>발송</button><span class="note" data-abs-state></span></div></div>`;
       }).join('')}
       <p class="note" style="margin-top:8px;">[발송]을 누르면 체크한 방법을 모두 처리해요. 푸시(앱 알림)는 바로 저장돼 학생 화면에 보이고, 카카오톡은 문구를 복사하며, 문자는 선생님 휴대폰의 문자 앱이 열려요(PC에서는 문구 복사).</p>`;
-    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    return `${label} ${rows.length > 3 ? rows.length + '명' : rows.map((r) => r.stu.name).join(', ')} "${tpl.title}"을(를) 준비했어요. 안내 탭에서 확인하고 [발송]만 누르세요.`;
+    box.insertAdjacentHTML('afterbegin', '<button type="button" class="ghost" data-abs-close style="float:right;">닫기</button>'); box.scrollTop = 0; await addSmsModeControl(box);
+    return `${label} ${rows.length > 3 ? rows.length + '명' : rows.map((r) => r.stu.name).join(', ')} "${tpl.title}"을(를) 준비했어요. 창에서 확인하고 [발송]만 누르세요.`;
   }
   document.getElementById('absentPrep').addEventListener('click', async (e) => {
+    if (e.target.closest('[data-abs-close]')) { const b = document.getElementById('absentPrep'); b.hidden = true; b.classList.remove('abs-modal'); return; }
     const btn = e.target.closest('[data-abs-send]'); if (!btn) return;
     const row = btn.closest('[data-abs]'), st = row.querySelector('.note[data-abs-state]');
     const text = row.querySelector('[data-abs-text]').value.trim(), phone = row.querySelector('[data-abs-phone]').value.replace(/[^0-9+]/g, '');
@@ -5836,14 +5847,19 @@
     btn.disabled = true;
     try {
       if (via.includes('push')) { await changeMsgs(row.dataset.abs, (list) => [{ id: 'm' + Date.now(), text, createdAt: Date.now() }, ...list].slice(0, 20)); done.push('푸시 ✅'); }
-      if (via.includes('kakao') || (via.includes('sms') && !mobile)) {
+      const serverSms = via.includes('sms') && localStorage.getItem('smsMode') === 'server' && smsServer && smsServer.enabled;
+      if (serverSms) {
+        const r = await aiPost('/api/assistant/sms', { to: phone, text });
+        done.push(`문자 ✅ 발송됨(오늘 남은 ${r.left}건)`); smsServer.today = smsServer.dayLimit - r.left;
+      }
+      if (via.includes('kakao') || (via.includes('sms') && !mobile && !serverSms)) {
         let ok = false;
         try { await navigator.clipboard.writeText(text); ok = true; } catch (err) { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e2) {} t.remove(); }
         if (via.includes('kakao')) done.push(ok ? '카카오톡: 문구 복사됨(붙여넣어 보내세요)' : '카카오톡: 복사 실패');
         else done.push(ok ? '문자: 문구 복사됨(휴대폰에서 열면 문자 앱이 바로 열려요)' : '문자: 휴대폰에서 열어 주세요');
       }
       st.textContent = done.join(' · ');
-      if (via.includes('sms') && mobile) { st.textContent = (done.concat(['문자 앱을 열었어요. 보내기를 눌러 주세요'])).join(' · '); setTimeout(() => { location.href = `sms:${phone}?&body=${encodeURIComponent(text)}`; }, 400); }
+      if (via.includes('sms') && mobile && !serverSms) { st.textContent = (done.concat(['문자 앱을 열었어요. 보내기를 눌러 주세요'])).join(' · '); setTimeout(() => { location.href = `sms:${phone}?&body=${encodeURIComponent(text)}`; }, 400); }
       else if (via.includes('kakao') && mobile) setTimeout(() => { location.href = 'kakaotalk://launch'; }, 600);
     } catch (err) { st.textContent = '보내지 못했어요: ' + err.message; }
     btn.disabled = false;
