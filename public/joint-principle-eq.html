@@ -116,4 +116,5 @@ function resize(){const W=el.clientWidth,H=el.clientHeight;renderer.setSize(W,H)
 addEventListener('resize',resize);resize();show(0);
 attachViewCube(el,cam,ctl);
 (function loop(){requestAnimationFrame(loop);if((gearSet||spinSet)&&gearSpin){const s2=$('sl2');s2.value=(+s2.value+2)%(+s2.max);apply();}ctl.update();renderer.render(scene,cam);})();
-</script></body></html>
+</script><script src="ai-float.js"></script>
+</body></html>

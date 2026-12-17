@@ -2,7 +2,7 @@
 // POST { text }  헤더: Authorization: Bearer <선생님 access_token>. 그 선생님 수업의 data.startTime·endTime 만 바꾼다(다른 필드·학생·출석 기록 불변, 삭제 없음).
 // 사용 기록 feature 'course_time'(이름·원문 제외). 되돌리기는 undo 라우트 kind 'coursetime'.
 import { planTimeUpdate, timeSummary } from '../../../lib/course-assistant.mjs'
-import { json, admin, requireTeacher, logUsage } from '../../../lib/assistant-server.mjs'
+import { json, admin, requireTeacher, logUsage, markChanged } from '../../../lib/assistant-server.mjs'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30
@@ -30,5 +30,6 @@ export async function POST(request) {
     undoItems.push({ id: u.id, prev: u.prev, after: u.next })
   }
   await logUsage(sb, { teacher_id: teacherId, feature: 'course_time', status: 'ok', input_chars: text.length, students_saved: plan.updates.length })
+  if (plan.updates.length) await markChanged(sb, teacherId, { kind: 'coursetime' })
   return json({ ok: true, saved: plan.updates.length, courseIds: plan.updates.map((u) => u.id), message: timeSummary(plan.updates, plan.notes), undo: { kind: 'coursetime', items: undoItems } })
 }

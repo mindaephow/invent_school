@@ -26,6 +26,11 @@
   }
   function hide() { tip.style.display = 'none'; }
 
+  // 버튼 글자를 textContent 로 바꾸면 안의 배지가 지워지므로, DOM 변경 시 배지를 다시 붙인다.
+  var mo = new MutationObserver(function (recs) {
+    recs.forEach(function (r) { if (!r.target.querySelector(':scope > .ai-badge')) apply(r.target.parentNode); });
+  });
+
   function apply(root) {
     (root || document).querySelectorAll('[data-ai]').forEach(function (el) {
       if (el.querySelector(':scope > .ai-badge')) return;
@@ -44,6 +49,7 @@
         if (tip.style.display === 'block') hide(); else show(b);
       });
       el.appendChild(b);
+      if (!el.__aiObs) { el.__aiObs = 1; mo.observe(el, { childList: true }); }
     });
   }
 

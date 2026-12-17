@@ -1,4 +1,6 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>발명융합과학교실</title>
+<script>if (new URLSearchParams(location.search).has('aiOnly')) document.documentElement.classList.add('ai-only');</script>
 <script>
 // 선생님 바로가기(?school=&subject=)로 열리면 학교·과목별 선생님 앱으로 설치되게 manifest 를 붙인다.
 (function () {
@@ -183,6 +185,7 @@
   .ai-mic{width:36px; height:36px; border-radius:50%; font-size:18px; line-height:1; padding:0; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; background:#2563eb; color:#fff; border:0;}
   .ai-mic .ai-mic-label{display:none;}
   .ai-notice{margin:0 0 8px; padding:10px 14px; border-radius:12px; background:#fef3c7; border:1px solid #f59e0b; font-size:14px; font-weight:600; position:sticky; top:0; z-index:20;}
+  .ai-flash{background:#fef9c3 !important; transition:background .6s;}
   .ai-notice button{font-size:13px; padding:4px 12px; margin-top:6px;}
   @media (max-width:640px), (pointer:coarse){
     .ai-form #aiAttendText{flex:1 1 100%; order:1; min-height:44px; font-size:16px;}
@@ -194,6 +197,23 @@
     .ai-notice button{min-height:48px; width:100%; font-size:16px; margin-top:10px;}
   }
   @media (max-width:480px){ .add-form .row3{grid-template-columns:1fr 1fr;} }
+  /* 출석부 표 → 휴대폰에서는 학생별 카드(1줄 번호·이름, 2줄 출석 버튼, 3줄 진도·대기·메모). 머리줄은 숨기고 위 안내 문구가 ✨AI 역할을 한다. */
+  @media (max-width:640px){
+    #attendTable, #attendTable tbody{display:block;}
+    #attendTable thead{display:none;}
+    #attendTable tr[data-sid]{display:grid; grid-template-columns:2em auto auto 1fr; gap:8px 8px; align-items:center; margin:0 0 10px; padding:10px; border:1px solid var(--border); border-radius:12px; background:var(--surface);}
+    #attendTable tr[data-sid] td{border:0; padding:0; min-width:0;}
+    #attendTable tr[data-sid] td:nth-child(1){grid-column:1; font-size:16px; font-weight:700;}
+    #attendTable tr[data-sid] td:nth-child(2){grid-column:2 / -1; display:flex; flex-wrap:wrap; align-items:center; gap:4px 4px; font-size:18px; font-weight:700;}
+    #attendTable tr[data-sid] td:nth-child(3){grid-column:1 / -1;}
+    #attendTable tr[data-sid] .status-btns{gap:8px;}
+    #attendTable tr[data-sid] .status-btn{flex:1 1 0; min-height:40px; font-size:15px;}
+    #attendTable tr[data-sid] td:nth-child(4){grid-column:1 / 3;}
+    #attendTable tr[data-sid] td:nth-child(5){grid-column:3;}
+    #attendTable tr[data-sid] td:nth-child(6){grid-column:4;}
+    #attendTable tr[data-sid] td:nth-child(6) input, #attendTable tr[data-sid] td:nth-child(3) input{width:100%; box-sizing:border-box; min-height:40px;}
+    #attendTable tr[data-sid] td:nth-child(4) button, #attendTable tr[data-sid] td:nth-child(5) button{min-height:40px;}
+  }
   .check-group{display:flex; flex-wrap:wrap; gap:8px;}
   .check-chip{display:flex; align-items:center; gap:5px; border:1px solid var(--border); border-radius:8px; padding:6px 10px; font-size:13px; cursor:pointer;}
   .check-chip input{width:auto;}
@@ -217,6 +237,7 @@
   .status-btn.present.active{background:var(--present-bg); border-color:var(--present); color:var(--present); font-weight:700;}
   .status-btn.late.active{background:var(--late-bg); border-color:var(--late); color:var(--late); font-weight:700;}
   .status-btn.absent.active{background:var(--absent-bg); border-color:var(--absent); color:var(--absent); font-weight:700;}
+  .status-btn.leave.active{background:#f3e8ff; border-color:#7c3aed; color:#7c3aed; font-weight:700;}
 
   .pill{display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:600;}
   .pill.on{background:var(--present-bg); color:var(--present);}
@@ -237,6 +258,11 @@
   .img-modal-shots{display:flex; gap:18px; flex-wrap:wrap; justify-content:center;}
   .img-modal-shot{width:min(320px,40vw);}
   .img-modal-close{position:absolute; top:10px; right:10px; border:none; background:var(--border); border-radius:999px; width:28px; height:28px; min-width:28px; padding:0; margin:0; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px;}
+  /* ?aiOnly=1 — 다른 화면 안의 AI 비서 창(ai-float.js iframe)용: AI 창만 보인다 */
+  html.ai-only body{background:#fff; padding:0; margin:0;}
+  html.ai-only .topbar{display:none !important;}
+  html.ai-only #appBody > *:not(#aiFloatPanel){display:none !important;}
+  html.ai-only #aiFloatPanel{display:block !important; position:static !important; width:auto !important; max-height:none !important; box-shadow:none !important; border:0 !important; border-radius:0 !important;}
 </style>
 
 <div class="app">
@@ -309,8 +335,9 @@
 
   <section id="tab-manage" hidden>
     <div class="card" style="display:block;">
-      <b style="font-size:15px;"><span class="ai-badge-inline">✨AI</span> AI 비서로 수업 개설하기 (예시)</b>
-      <p class="note" style="margin:6px 0;">출석부 탭의 AI 입력칸에 적거나 🎤 말하기로 "수업개설 해줘"라고 하면, AI 비서가 하나씩 물어봐요. 그만두려면 "취소".</p>
+      <details>
+      <summary style="cursor:pointer; font-size:15px; font-weight:700;"><span class="ai-badge-inline">✨AI</span> AI 비서로 수업 개설 및 추가하기 (예시)</summary>
+      <p class="note" style="margin:8px 0 6px;">화면 오른쪽 아래 <span class="ai-badge-inline">✨AI</span> 비서 버튼을 눌러 적거나 🎤 말하기로 "수업개설 해줘"라고 하면, AI 비서가 하나씩 물어봐요. 그만두려면 "취소".</p>
       <div class="note" style="background:#F5F3FF; border-radius:8px; padding:10px 12px; line-height:1.7; margin:0 0 8px;">
         나: 수업개설 해줘<br>
         AI: 어느 학교 수업인가요? (예: 청계초) → 나: 청계초<br>
@@ -321,7 +348,8 @@
         AI: 수업 시간은요? → 나: A반 2시~3시, B반 3시~4시 (시간 없이 만들려면 "없음")
       </div>
       <p class="note" style="margin:0;">한 번에 말해도 돼요: <b>"수업개설 해줘 청계초 월요일 로봇과학 학기제 A반 B반, A반 2시~3시 B반 3시~4시"</b> · 잘못 만들었으면 "되돌려줘"</p>
-      <button type="button" class="ghost" id="manageAiGo" style="margin-top:8px; font-weight:600;">출석부 AI 입력칸으로 가기</button>
+      <button type="button" class="ghost" id="manageAiGo" style="margin-top:8px; font-weight:600;">✨AI 비서 열고 "수업개설 해줘" 넣기</button>
+      </details>
     </div>
     <div class="card">
       <div class="crumbs" id="crumbs"></div>
@@ -336,6 +364,16 @@
   </section>
 
   <section id="tab-notice" hidden>
+    <div class="card">
+      <h3 style="font-size:15px;">결석생·접속 안내 보내기</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <select id="prepCourse" style="flex:1 1 200px; min-width:0; max-width:100%;"><option value="">수업 선택</option></select>
+        <button type="button" class="primary" id="prepAbsent" data-ai="AI 비서에게 '청계초 A반 결석 안내 준비해줘'라고 해도 돼요">결석생 안내 준비</button>
+        <button type="button" class="ghost" id="prepQr" data-ai="AI 비서에게 '청계초 A반 QR 안내 준비해줘'라고 해도 돼요">접속 링크 안내 준비</button>
+      </div>
+      <p class="note" id="prepMsg" style="margin-top:8px;"></p>
+    </div>
+    <div class="card" id="absentPrep" hidden></div>
     <div class="card">
       <h3 style="font-size:15px;">학교 안내</h3>
       <p class="note">학교를 고르고 안내를 등록하면 그 학교 QR 첫 화면에 보여요. 기본 숙지는 항상, 잠깐 전달은 정한 날짜까지만 보여요.</p>
@@ -355,7 +393,6 @@
         <div id="noticeList" style="margin-top:14px;"></div>
       </div>
     </div>
-    <div class="card" id="absentPrep" hidden></div>
     <div class="card">
       <h3 style="font-size:15px;">미리 만들어 둔 안내 문구</h3>
       <p class="note">자주 보내는 안내를 저장해 두세요. 각 문구의 대상(개인 전달·전체·결석생)을 정해 두면, 비서에게 "청계초 A반 승원이 안 왔어, 결석안내 준비해줘"나 "청계초 A반 휴강안내 준비해줘"라고 할 때 그 문구로 알맞은 학생들에게 준비해 줘요. {이름}·{날짜}는 보낼 때 자동으로 바뀌어요.</p>
@@ -482,22 +519,7 @@
     </div>
     <div class="card">
       <p class="note">수업을 고르면 학생별 출석·진도·대기·메모를 바로 체크할 수 있습니다. 달력에서 날짜를 누르면 그 날짜의 출석부가 보여요.</p>
-      <div id="aiNotice" class="ai-notice" hidden></div>
-      <form id="aiAttendForm" class="ai-form">
-        <input type="text" id="aiAttendText" maxlength="1000" autocomplete="off" placeholder="입력: 민수 결석(감기), 나머지 출석 / 민수 조퇴 3시 반 / 수업개설 해줘 / 명단등록 해줘 / 청계초 월요일 A반 2시~3시 시간 등록">
-        <button type="submit" id="aiAttendBtn" data-ai="적은 말을 AI 비서가 처리해요(출석·조퇴·수업개설·명단·수업시간)">AI 입력</button>
-        <button type="button" id="aiMicBtn" data-ai="말로 하면 AI 비서가 처리해요" class="ai-mic" title="짧게 탭: 시작(말이 끝나면 자동 종료, 다시 탭하면 종료) / 길게 누르기: 누르는 동안만 듣기" aria-label="말하기 버튼">🎤<span class="ai-mic-label"> 말하기</span></button>
-        <button type="button" class="ghost" id="aiRosterBtn" data-ai="명단 사진·엑셀을 AI 가 읽어 학생을 한 번에 등록해요" title="학생 명단 사진 또는 엑셀을 올려 한 번에 등록">명단 올리기(사진/엑셀)</button>
-        <input type="file" id="aiRosterFile" accept="image/*,.xlsx,.xls,.csv" multiple hidden>
-      </form>
-      <div id="aiListening" hidden style="margin:0 0 6px; padding:10px 14px; border-radius:12px; background:#dc2626; color:#fff; font-weight:700; font-size:16px;">🎤 듣는 중… <span id="aiLiveText" style="font-weight:400;"></span></div>
-      <p class="note" style="margin:0 0 6px;">🎤 비서 이름: <b id="aiNameShow"></b> <button type="button" class="ghost" id="aiNameBtn" style="font-size:12px; padding:2px 8px;">이름 정하기</button>
-        <span id="aiNameEdit" hidden><input type="text" id="aiNameInput" maxlength="8" placeholder="1~8자 한글·영문·숫자" style="width:150px;"> <button type="button" class="ghost" id="aiNameSave" style="font-size:12px; padding:2px 8px;">저장</button></span>
-        <button type="button" class="ghost" id="aiUndoBtn" data-ai="AI 비서가 방금 한 작업을 되돌려요" hidden style="font-size:12px; padding:2px 8px; margin-left:6px;">방금 작업 되돌리기</button><br>
-        <span id="aiMicHint" style="font-size:12px;">마이크: 짧게 탭하면 시작(말이 끝나면 자동 종료), 길게 누르면 누르는 동안만 들어요. 이름으로 시작해야 처리해요(예: "비서야, 청계초 A반 민수 결석"). 말소리는 이 브라우저의 음성 인식(크롬은 구글 서버)으로 글자가 되며 우리 서버에는 글자만 가요.</span></p>
-      <p class="note" style="margin:0 0 6px;"><label><input type="checkbox" id="aiNoticeOn" checked> 수업 시작·종료 알림(화면이 켜져 있을 때만 떠요)</label> <label style="margin-left:8px;"><input type="checkbox" id="aiNoticeSound"> 소리</label> <label style="margin-left:8px;"><input type="checkbox" id="aiNoticeVibe"> 진동</label></p>
-      <p class="note" id="aiAttendMsg" hidden style="margin:0 0 10px;"></p>
-      <button type="button" class="ghost" id="aiReviewBtn" hidden style="margin:0 0 10px; font-weight:600;">검토하기</button>
+      <p class="note" style="margin:0 0 6px;">출석 체크는 화면 오른쪽 아래 <span class="ai-badge-inline">✨AI</span> 비서 버튼으로 말이나 글로 할 수 있어요.</p>
       <div class="session-picker">
         <select id="classForAttend"></select>
         <span class="note" id="todayLabel"></span>
@@ -506,7 +528,7 @@
       <div class="table-wrap">
         <table id="attendTable">
           <thead>
-            <tr><th>번호</th><th>이름</th><th>출석</th><th>진도</th><th>대기</th><th>메모</th></tr>
+            <tr><th>번호</th><th>이름</th><th data-ai="AI 비서에게 '민수 결석(감기), 나머지 출석' · '민수 조퇴 3시 반'처럼 말하면 체크돼요">출석</th><th>진도</th><th>대기</th><th>메모</th></tr>
           </thead>
           <tbody id="attendBody"></tbody>
         </table>
@@ -518,8 +540,8 @@
       <h3 style="font-size:15px;">학생 관리</h3>
       <p class="note">위에서 고른 수업에 학생을 추가하거나 엑셀로 한 번에 올리세요.</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
-        <button type="button" class="ghost" id="toggleStudentForm" style="font-weight:600;">+ 학생 추가</button>
-        <button type="button" class="ghost" id="toggleBulkUpload" style="font-weight:600;">+ 엑셀로 일괄등록</button>
+        <button type="button" class="ghost" id="toggleStudentForm" data-ai="AI 비서에게 '명단등록 해줘'라고 하면 사진·엑셀로 한 번에 등록할 수 있어요" style="font-weight:600;">+ 학생 추가</button>
+        <button type="button" class="ghost" id="toggleBulkUpload" data-ai="AI 비서의 명단 올리기로 사진도 읽어 등록할 수 있어요" style="font-weight:600;">+ 엑셀로 일괄등록</button>
         <button type="button" class="ghost" id="toggleCredArea" style="font-weight:600;">반 전체 보기</button>
       </div>
       <form class="add-form" id="studentAddForm" hidden style="margin-top:14px; border-top:none; padding-top:0;"></form>
@@ -777,6 +799,26 @@
       <p class="note err" id="textbookChaptersMsg" hidden></p>
     </div>
   </section>
+  <button type="button" id="aiFloatBtn" aria-expanded="false" style="position:fixed; right:16px; bottom:16px; z-index:9000; border:0; border-radius:999px; padding:12px 18px; font-size:15px; font-weight:700; color:#fff; background:linear-gradient(90deg,#7C3AED,#2563EB); box-shadow:0 6px 18px rgba(37,99,235,.35); cursor:pointer;">✨AI 비서</button>
+  <div id="aiFloatPanel" hidden style="position:fixed; right:16px; bottom:72px; z-index:9000; width:min(460px, calc(100vw - 32px)); max-height:calc(100vh - 100px); overflow:auto; background:#fff; border:1px solid var(--border); border-radius:14px; box-shadow:0 12px 32px rgba(32,42,60,.22); padding:14px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><b style="font-size:15px;">✨AI 비서</b><button type="button" class="ghost" id="aiFloatClose" style="font-size:12px; padding:2px 10px;">닫기</button></div>
+      <div id="aiNotice" class="ai-notice" hidden></div>
+      <form id="aiAttendForm" class="ai-form">
+        <input type="text" id="aiAttendText" maxlength="1000" autocomplete="off" placeholder="입력: 민수 결석(감기), 나머지 출석 / 민수 조퇴 3시 반 / 수업개설 해줘 / 명단등록 해줘 / 청계초 월요일 A반 2시~3시 시간 등록">
+        <button type="submit" id="aiAttendBtn" data-ai="적은 말을 AI 비서가 처리해요(출석·조퇴·수업개설·명단·수업시간)">AI 입력</button>
+        <button type="button" id="aiMicBtn" data-ai="말로 하면 AI 비서가 처리해요" class="ai-mic" title="짧게 탭: 시작(말이 끝나면 자동 종료, 다시 탭하면 종료) / 길게 누르기: 누르는 동안만 듣기" aria-label="말하기 버튼">🎤<span class="ai-mic-label"> 말하기</span></button>
+        <button type="button" class="ghost" id="aiRosterBtn" data-ai="명단 사진·엑셀을 AI 가 읽어 학생을 한 번에 등록해요" title="학생 명단 사진 또는 엑셀을 올려 한 번에 등록">명단 올리기(사진/엑셀)</button>
+        <input type="file" id="aiRosterFile" accept="image/*,.xlsx,.xls,.csv" multiple hidden>
+      </form>
+      <div id="aiListening" hidden style="margin:0 0 6px; padding:10px 14px; border-radius:12px; background:#dc2626; color:#fff; font-weight:700; font-size:16px;">🎤 듣는 중… <span id="aiLiveText" style="font-weight:400;"></span></div>
+      <p class="note" style="margin:0 0 6px;">🎤 비서 이름: <b id="aiNameShow"></b> <button type="button" class="ghost" id="aiNameBtn" style="font-size:12px; padding:2px 8px;">이름 정하기</button>
+        <span id="aiNameEdit" hidden><input type="text" id="aiNameInput" maxlength="8" placeholder="1~8자 한글·영문·숫자" style="width:150px;"> <button type="button" class="ghost" id="aiNameSave" style="font-size:12px; padding:2px 8px;">저장</button></span>
+        <button type="button" class="ghost" id="aiUndoBtn" data-ai="AI 비서가 방금 한 작업을 되돌려요" hidden style="font-size:12px; padding:2px 8px; margin-left:6px;">방금 작업 되돌리기</button><br>
+        <span id="aiMicHint" style="font-size:12px;">마이크: 짧게 탭하면 시작(말이 끝나면 자동 종료), 길게 누르면 누르는 동안만 들어요. 이름으로 시작해야 처리해요(예: "비서야, 청계초 A반 민수 결석"). 말소리는 이 브라우저의 음성 인식(크롬은 구글 서버)으로 글자가 되며 우리 서버에는 글자만 가요.</span></p>
+      <p class="note" style="margin:0 0 6px;"><label><input type="checkbox" id="aiNoticeOn" checked> 수업 시작·종료 알림(화면이 켜져 있을 때만 떠요)</label> <label style="margin-left:8px;"><input type="checkbox" id="aiNoticeSound"> 소리</label> <label style="margin-left:8px;"><input type="checkbox" id="aiNoticeVibe"> 진동</label></p>
+      <p class="note" id="aiAttendMsg" hidden style="margin:0 0 10px;"></p>
+      <button type="button" class="ghost" id="aiReviewBtn" hidden style="margin:0 0 10px; font-weight:600;">검토하기</button>
+  </div>
   </div>
 </div>
 
@@ -956,6 +998,7 @@
   async function applySession(session){
     if (!session) {
       currentUserId = null;
+      unsubscribeAiChange();
       Object.assign(state, { teacherId: null, teacherName: null, accessToken: null, nav: [] });
       appBody.hidden = true;
       authCard.hidden = false;
@@ -979,6 +1022,7 @@
     currentUserId = session.user.id;
     state.teacherId = session.user.id;
     state.teacherName = info.name;
+    subscribeAiChange();
     authCard.hidden = true;
     appBody.hidden = false;
     const isAdmin = !!(session.user.app_metadata && session.user.app_metadata.role === 'admin');
@@ -1777,7 +1821,7 @@
       {k:'day', label:'요일', type:'select', options: DAYS, required:true},
       {k:'term', label:'학기제 또는 분기제', type:'select', options: TERM_SYSTEMS, required:true},
       {k:'section', label:'반 (여러 개 선택 시 반마다 수업이 각각 생성됩니다)', type:'multiselect', options: SECTIONS, required:true},
-      {k:'startTime', label:'시작 시간 (선택, 한국 시간 — 여러 반을 고르면 같은 시간이 들어갑니다)', type:'time'},
+      {k:'startTime', label:'시작 시간 (선택, 한국 시간 — 여러 반을 고르면 아래에서 반마다 따로 바꿀 수 있어요)', type:'time'},
       {k:'endTime', label:'종료 시간 (선택)', type:'time'},
       {k:'place', label:'수업 장소 (선택, 예: 3층 로봇실)', type:'text'},
       {k:'emergencyPhone', label:'선생님 비상연락처 (선택, 학부모 화면에 보여요)', type:'text'}
@@ -2118,10 +2162,13 @@
       for (const alias of FIELD_ALIASES[key]) {
         if (row[alias] !== undefined && row[alias] !== null && String(row[alias]).trim() !== '') { v = String(row[alias]).trim(); break; }
       }
-      out[key] = v;
+      out[key] = key in BULK_MAX ? bulkDigits(v, BULK_MAX[key]) : v;
     });
     return out;
   }
+  // roster-assistant.mjs digits 와 같은 규칙: 글자가 섞여도 첫 숫자만(문자열), 범위 밖이면 빈 값
+  const BULK_MAX = { grade: 6, classLabel: 30, number: 99 };
+  function bulkDigits(v, max){ const m = String(v ?? '').match(/\d+/); return m && +m[0] >= 1 && +m[0] <= max ? String(+m[0]) : ''; }
 
   bulkFileInput.addEventListener('change', () => {
     const file = bulkFileInput.files[0];
@@ -2150,7 +2197,8 @@
         btn.disabled = true;
         btn.textContent = '등록 중...';
         for (const s of bulkParsedRows) {
-          await db.collection('students').add(Object.assign({}, s, { courseId: bulkCourseId, createdAt: Date.now() }));
+          // AI 명단 올리기(roster-assistant.mjs studentData)와 같은 기본값. 이미 값이 있으면 덮지 않는다
+          await db.collection('students').add(Object.assign({ enroll: { mode: 'range', start: '', end: '' }, subjects: [], robot: { categories: {}, doneLog: [] } }, s, { courseId: bulkCourseId, createdAt: Date.now() }));
         }
         btn.textContent = '로그인 계정 만드는 중...';
         await issueAccountsFor(bulkCourseId);
@@ -2181,7 +2229,9 @@
   }
 
   let editingDocId = null;
+  let manageRenderSeq = 0;
   async function renderManage(){
+    const seq = ++manageRenderSeq;
     renderCrumbs();
     editingDocId = null;
     listEl.innerHTML = '<p class="list-empty">불러오는 중...</p>';
@@ -2203,6 +2253,7 @@
     toggleAddFormBtn.textContent = addLabel;
 
     const snap = await db.collection(level.collection).where(level.parentField, '==', parentId).get();
+    if (seq !== manageRenderSeq) return;   // 더 늦게 부른 렌더가 있으면 옛 결과로 덮지 않는다
     if (snap.empty) {
       listEl.innerHTML = `<p class="list-empty">등록된 ${level.label}이(가) 없습니다. 아래 "+ ${level.label} 추가" 버튼으로 추가하세요.</p>`;
     } else {
@@ -2301,12 +2352,28 @@
         } else {
           control = `<input id="f_${f.k}" ${f.required ? 'required' : ''}>`;
         }
-        return `<div><label>${f.label}</label>${control}</div>`;
+        return `<div><label>${f.label}</label>${control}${level.key === 'course' && f.k === 'endTime' ? '<div id="f_sectionTimes"></div>' : ''}</div>`;
       }).join('') +
       `<button type="submit" class="primary" id="formSubmitBtn">추가</button>`;
+    // 반을 2개 이상 고르면 반마다 시작·종료 시간 칸을 보여 준다(이미 넣은 값은 data-sec 로 유지)
+    const drawSectionTimes = () => {
+      const box = document.getElementById('f_sectionTimes');
+      if (!box) return;
+      const secs = editingDocId ? [] : Array.from(document.querySelectorAll('#f_section input:checked')).map(cb => cb.value);
+      if (secs.length < 2) { box.innerHTML = ''; return; }
+      const old = {};
+      box.querySelectorAll('.sec-time').forEach(r => { old[r.dataset.sec] = [r.querySelector('[data-st]').value, r.querySelector('[data-et]').value]; });
+      box.innerHTML = '<p class="note" style="font-size:12px;margin:6px 0 2px;">반마다 시간이 다르면 여기에 넣으세요. 비워 두면 위 시간이 들어가요.</p>' +
+        secs.map(s => `<div class="sec-time" data-sec="${escapeHtml(s)}" style="font-size:12px;display:flex; align-items:center; gap:8px; margin:4px 0;"><b style="min-width:40px;">${escapeHtml(s)}</b> <input type="time" data-st style="width:auto; flex:1; min-width:0;"> ~ <input type="time" data-et style="width:auto; flex:1; min-width:0;"></div>`).join('');
+      box.querySelectorAll('.sec-time').forEach(r => {
+        const v = old[r.dataset.sec];
+        if (v) { r.querySelector('[data-st]').value = v[0]; r.querySelector('[data-et]').value = v[1]; }
+      });
+    };
     formEl.querySelectorAll('.check-chip input').forEach(cb => {
-      cb.addEventListener('change', () => cb.closest('.check-chip').classList.toggle('checked', cb.checked));
+      cb.addEventListener('change', () => { cb.closest('.check-chip').classList.toggle('checked', cb.checked); drawSectionTimes(); });
     });
+    drawSectionTimes();
     wireEnrollStory('f');
     wireRobotProgress('f');
     level.fields.filter(f => f.type === 'toggleText').forEach(f => wireToggleText('f', f));
@@ -2338,7 +2405,16 @@
         }
       });
       if (!ok) return;
-      if (level.key === 'course') {   // 시간은 둘 다 비우거나 둘 다 넣고, 종료가 시작보다 늦어야 한다
+      const secRows = editingId ? [] : Array.from(document.querySelectorAll('#f_sectionTimes .sec-time'));
+      const secTime = {};   // 반별 시간(비우면 위 공통 시간)
+      if (level.key === 'course' && secRows.length) {
+        for (const r of secRows) {
+          const a = r.querySelector('[data-st]').value || baseBody.startTime, b = r.querySelector('[data-et]').value || baseBody.endTime;
+          if (a || b) { const v = CourseTime.validateTimes(a, b); if (!v.ok) { alert(`${r.dataset.sec}: ` + (a && b ? v.error : '시작 시간과 종료 시간을 둘 다 넣어 주세요.')); return; } }
+          secTime[r.dataset.sec] = { startTime: a || '', endTime: b || '' };
+        }
+      }
+      if (level.key === 'course' && !secRows.length) {   // 시간은 둘 다 비우거나 둘 다 넣고, 종료가 시작보다 늦어야 한다
         const a = baseBody.startTime, b = baseBody.endTime;
         if (a || b) { const v = CourseTime.validateTimes(a, b); if (!v.ok) { alert(a && b ? v.error : '시작 시간과 종료 시간을 둘 다 넣어 주세요. (시간 없이 만들려면 둘 다 비워 두세요)'); return; } }
       }
@@ -2346,7 +2422,7 @@
         await db.collection(level.collection).doc(editingId).update(baseBody);
       } else if (multiField) {
         for (const val of multiValues) {
-          await db.collection(level.collection).add(Object.assign({}, baseBody, { [multiField]: val }));
+          await db.collection(level.collection).add(Object.assign({}, baseBody, secTime[val] || {}, { [multiField]: val }));
         }
       } else {
         await db.collection(level.collection).add(baseBody);
@@ -2723,7 +2799,7 @@
   // "명단" 말이 있거나 [명단 올리기]를 누르면 명단등록, 그 밖에는 출석체크. 진행 중인 대화(aiFlow)는 이 브라우저 메모리에만 있다(DB 임시저장 없음).
   //  - 출석체크: /api/assistant/attendance  - 수업개설: /api/assistant/course (draft·asking 을 매번 같이 보냄)  - 명단: /api/assistant/roster
   let aiFlow = null;   // {type:'course', draft, asking} | {type:'roster', ctext, courseId, label, files}
-  const aiMsg = (t) => { const m = document.getElementById('aiAttendMsg'); m.hidden = false; m.textContent = t; };
+  const aiMsg = (t) => { const m = document.getElementById('aiAttendMsg'); m.hidden = false; m.textContent = t; document.getElementById('aiFloatPanel').hidden = false; };
   async function aiPost(url, payload){
     const { data: { session } } = await db.auth.getSession();
     const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (session ? session.access_token : '') }, body: JSON.stringify(payload) });
@@ -2763,7 +2839,12 @@
       aiMsg(r.message); setUndo(null); setReview('', []); refreshAfterAi(); renderAttendTable();
     } catch (err) { aiMsg(err.message); }
   }
-  document.getElementById('manageAiGo').addEventListener('click', () => { document.querySelector('.tab-btn[data-tab="attend"]').click(); const i = document.getElementById('aiAttendText'); i.value = '수업개설 해줘'; i.focus(); });
+  const aiFloatBtn = document.getElementById('aiFloatBtn'), aiFloatPanel = document.getElementById('aiFloatPanel');
+  function setAiFloat(open){ aiFloatPanel.hidden = !open; aiFloatBtn.setAttribute('aria-expanded', String(open)); if (open) document.getElementById('aiAttendText').focus(); }
+  aiFloatBtn.addEventListener('click', () => setAiFloat(aiFloatPanel.hidden));
+  document.getElementById('aiFloatClose').addEventListener('click', () => document.documentElement.classList.contains('ai-only') ? parent.postMessage({ ivsAi: 'close' }, location.origin) : setAiFloat(false));
+  window.openAiFloat = (text) => { setAiFloat(true); if (text) document.getElementById('aiAttendText').value = text; };
+  document.getElementById('manageAiGo').addEventListener('click', () => openAiFloat('수업개설 해줘'));
   // 비서가 화면을 열어 줘요: "수업관리 열어줘" "출석부 보여줘" "안내 열어줘" "조립도 열어줘" …
   const AI_NAV = [
     { re: /수업\s*관리/, name: '수업 관리', tab: 'manage' }, { re: /출석부/, name: '출석부', tab: 'attend' }, { re: /안내/, name: '안내', tab: 'notice' },
@@ -2783,12 +2864,13 @@
     const r = await aiPost('/api/assistant/profile-intro', { text });
     const g = (id) => document.getElementById(id);
     const add = (id, lines) => { const ta = g(id), have = ta.value.split('\n').map((x) => x.trim()).filter(Boolean); ta.value = [...have, ...lines.filter((x) => !have.includes(x))].join('\n'); };
-    if (r.intro) g('profileIntro').value = r.intro;
+    let kept = false;
+    if (r.intro) { const ta = g('profileIntro'), old = ta.value.trim(); if (!old) ta.value = r.intro; else { kept = true; if (!old.includes(r.intro.trim())) ta.value = old + '\n\n' + r.intro; } }
     if (r.regions.length) g('profileRegions').querySelectorAll('input').forEach((c) => { if (r.regions.includes(c.value)) c.checked = true; });
-    if (r.areas) g('profileAreas').value = r.areas;
+    if (r.areas) { const ta = g('profileAreas'), old = ta.value.trim(); if (!old) ta.value = r.areas; else if (!old.includes(r.areas.trim())) ta.value = old + ', ' + r.areas.trim(); }
     if (r.certificates.length) add('profileCerts', r.certificates);
     if (r.schools.length) add('profileSchools', r.schools);
-    aiMsg(r.message + usageTxt(r) + ' 자격증·출강 이력은 사진으로도 올릴 수 있어요(📷 버튼). 지도 수·경력은 등록된 수업·학생으로 자동 계산돼요.');
+    aiMsg(r.message + (kept ? ' 이미 쓰신 소개글은 그대로 두고 뒤에 붙였어요. 고친 뒤 [저장]을 눌러 주세요.' : '') + usageTxt(r) + ' 자격증·출강 이력은 사진으로도 올릴 수 있어요(📷 버튼). 지도 수·경력은 등록된 수업·학생으로 자동 계산돼요.');
   }
   async function runAiText(text){
     const input = document.getElementById('aiAttendText');
@@ -2976,12 +3058,61 @@
     if (!due.length) return;
     try { localStorage.setItem(nKey('fired'), JSON.stringify(fired.filter(k => k.startsWith(CourseTime.kstParts(Date.now()).date)).concat(due.map(n => n.key)))); } catch (e) {}
     noticeBox.innerHTML = due.map(n => `<div>${escapeHtml(n.text)}</div>`).join('') + '<button type="button" id="aiNoticeClose">닫기</button>';
-    noticeBox.hidden = false;
+    noticeBox.hidden = false; document.getElementById('aiFloatPanel').hidden = false;
     document.getElementById('aiNoticeClose').addEventListener('click', () => { noticeBox.hidden = true; });
     if (nGet('sound', false)) noticeBeep();
     if (nGet('vibe', false)) buzz(200);
   }
   setInterval(noticeTick, 30000);
+  // 폰에서 AI 로 바꾼 내용을 새로고침 없이 반영: 실시간 구독(즉시) + 예비 확인(30초·탭 복귀 시, 구독이 살아 있으면 건너뜀). aiOnly 제외
+  let aiChangeSeen = null, aiChannel = null, aiRealtimeOk = false;
+  async function subscribeAiChange(){
+    if (document.documentElement.classList.contains('ai-only') || !db || !state.teacherId) return;
+    // 로그인 토큰을 실시간 연결에도 넣어야 본인 행 변경이 온다(안 넣으면 RLS 에 막혀 알림이 오지 않음). 토큰이 갱신될 때마다(applySession) 다시 넣는다.
+    try { const { data } = await db.client.auth.getSession(); if (data?.session?.access_token) db.client.realtime.setAuth(data.session.access_token); } catch (e) {}
+    if (aiChannel) return;
+    const id = state.teacherId;
+    pollAiChange(true);   // 기준값을 먼저 잡아 둔다(첫 실시간 알림이 기준으로만 쓰이지 않게)
+    aiChannel = db.client.channel('ai-change-' + id)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'ivs_teachers', filter: 'id=eq.' + id }, (p) => applyAiChange(p.new?.data?.aiChange))
+      .subscribe((status) => { aiRealtimeOk = status === 'SUBSCRIBED'; });
+  }
+  function unsubscribeAiChange(){
+    if (aiChannel && db) db.client.removeChannel(aiChannel);
+    aiChannel = null; aiRealtimeOk = false; aiChangeSeen = null;
+  }
+  async function pollAiChange(force){
+    if (document.documentElement.classList.contains('ai-only') || document.visibilityState !== 'visible' || !db || !state.teacherId) return;
+    if (aiRealtimeOk && force !== true) return;   // 실시간이 살아 있으면 예비 확인은 건너뜀
+    try {
+      const { data, error } = await db.client.from('ivs_teachers').select('data->aiChange').eq('id', state.teacherId).maybeSingle();
+      if (error || !data) return;
+      await applyAiChange(data.aiChange);
+    } catch (e) { /* 조용히 무시 */ }
+  }
+  async function applyAiChange(ch){
+    try {
+      ch = ch || { at: 0 };
+      if (aiChangeSeen === null) { aiChangeSeen = ch.at || 0; return; }   // 첫 값은 기준만
+      if (!(ch.at > aiChangeSeen)) return;
+      aiChangeSeen = ch.at;
+      const tab = (document.querySelector('.tab-btn.active') || {}).dataset?.tab;
+      if (tab === 'manage') await renderManage();
+      else if (tab === 'attend') {
+        await renderAttendTable();
+        const ids = new Set(ch.studentIds || []);
+        const rows = [...document.querySelectorAll('#attendBody tr[data-sid]')].filter(r => ids.has(r.dataset.sid));
+        rows.forEach(r => r.classList.add('ai-flash'));
+        setTimeout(() => rows.forEach(r => r.classList.remove('ai-flash')), 3000);
+      }
+      const t = document.createElement('div');
+      t.textContent = '📱 휴대폰에서 바꾼 내용을 반영했어요';
+      t.style.cssText = 'position:fixed; top:12px; left:50%; transform:translateX(-50%); z-index:9999; background:#1f2937; color:#fff; padding:8px 16px; border-radius:20px; font-size:14px;';
+      document.body.appendChild(t); setTimeout(() => t.remove(), 3000);
+    } catch (e) { /* 조용히 무시 */ }
+  }
+  setInterval(pollAiChange, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pollAiChange(true); });
   setTimeout(() => { syncNoticeUi(); noticeTick(); }, 3000);
 
   const isCourseIntentText = (t) => /수업\s*(개설|만들|추가|등록)/.test(t);
@@ -3093,8 +3224,11 @@
     const classTitle = (() => { const o = classForAttend.selectedOptions[0]; return o ? `${o.dataset.school || ''} ${o.dataset.section || ''}`.trim() : ''; })();
     const updateSummary = () => {
       const all = sortedStudents.length;
-      let present = 0, absent = 0;
-      recsByStudent.forEach(r => { if (r.attendance === 'present') present++; else if (r.attendance === 'absent') absent++; });
+      let present = 0, absent = 0, late = 0;
+      recsByStudent.forEach(r => { if (r.attendance === 'present') present++; else if (r.attendance === 'absent') absent++; else if (r.attendance === 'late') late++; });
+      // 조퇴 = 그날 기록 메모에 '조퇴' 글자가 있는 학생(AI 조퇴와 손 조퇴가 같은 메모를 남긴다)
+      const leaveNames = [];
+      sortedStudents.forEach(st => { const m = (recsByStudent.get(st.id) || {}).mission || ''; if (m.includes('조퇴')) { const t = m.match(/(\d{1,2}:\d{2})\s*조퇴/); leaveNames.push(escapeHtml(st.data().name) + (t ? ` <span class="note">(${t[1]})</span>` : '')); } });
       const did = [], notYet = [], otherOnly = [], absentNames = [];
       sortedStudents.forEach(st => {
         const sd = st.data(), r = recsByStudent.get(st.id) || {};
@@ -3120,7 +3254,8 @@
       });
       const chip = (label, n, color) => `<span style="padding:4px 10px; border:1px solid var(--border); border-radius:999px; background:#fff;">${label} <b style="color:${color};">${n}명</b></span>`;
       summaryEl.innerHTML = `<div style="font-weight:700; margin-bottom:8px;">${escapeHtml(classTitle)} 수업 요약 · ${attendDate} ${weekdayOf(attendDate)}요일</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">${chip('전체인원', all, 'inherit')}${chip('출석인원', present, '#15803d')}${chip('결석인원', absent, '#dc2626')}</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">${chip('전체인원', all, 'inherit')}${chip('출석인원', present, '#15803d')}${chip('지각인원', late, '#b45309')}${chip('결석인원', absent, '#dc2626')}${chip('조퇴인원', leaveNames.length, '#7c3aed')}</div>
+        ${leaveNames.length ? `<div style="margin-top:8px; color:#7c3aed;"><b>🏃 조퇴 ${leaveNames.length}명</b> ${leaveNames.join(', ')}</div>` : ''}
         <div style="margin-top:10px;"><b>오늘 한 친구 ${did.length}명</b>${did.length ? `<ul style="margin:4px 0 0; padding-left:18px;">${did.join('')}</ul>` : ' <span class="note">아직 없어요</span>'}</div>
         <div style="margin-top:8px;"><b>안 한 친구 ${notYet.length}명 (진도·메모 없음)</b> ${notYet.length ? notYet.join(', ') : '<span class="note">없어요</span>'}</div>
         ${otherOnly.length ? `<div style="margin-top:8px;"><b>진도는 아직 (메모만 있음) ${otherOnly.length}명</b> ${otherOnly.join(', ')}</div>` : ''}
@@ -3135,7 +3270,7 @@
       const rec = recordByStudent[s.id] || {};
       recsByStudent.set(s.id, rec);
       const tr = document.createElement('tr');
-      aiMark(s.id, tr);
+      aiMark(s.id, tr); tr.dataset.sid = s.id;
       tr.innerHTML = `
         <td class="num">${escapeHtml(d.number || '')}</td>
         <td>${escapeHtml(d.name)}${aiHi.ids.has(s.id) ? ' <b style="font-size:11px; color:#a16207;">방금 등록</b>' : ''} <button type="button" class="ghost" data-student-subjects style="font-size:11px; padding:1px 6px; margin-left:4px;">과목</button> <button type="button" class="ghost" data-student-notify style="font-size:11px; padding:1px 6px;">${escapeHtml(notifyLabel(d))}</button> <button type="button" class="ghost" data-student-care style="font-size:11px; padding:1px 6px;">특이</button>${careBadges(d)} <button type="button" class="ghost" data-student-qr style="font-size:11px; padding:1px 6px;">QR</button></td>
@@ -3144,6 +3279,7 @@
             <button type="button" class="status-btn present ${rec.attendance==='present'?'active':''}" data-status="present">출석</button>
             <button type="button" class="status-btn late ${rec.attendance==='late'?'active':''}" data-status="late">지각</button>
             <button type="button" class="status-btn absent ${rec.attendance==='absent'?'active':''}" data-status="absent">결석</button>
+            <button type="button" class="status-btn leave ${(rec.mission || '').includes('조퇴')?'active':''}" data-leave data-ai="AI 비서에게 '민수 조퇴 3시 반'처럼 말해도 돼요">조퇴</button>
           </div>
           <button type="button" class="ghost" data-absent-open hidden style="margin-top:6px; font-size:12px; padding:2px 8px;"></button>
           <input type="text" data-absent-reason value="${escapeHtml(rec.absentReason || '')}" placeholder="결석 이유 (엔터로 닫기)" maxlength="60" hidden style="margin-top:6px; width:100%; min-width:130px;">
@@ -3200,6 +3336,19 @@
         });
       });
       const missionInput = tr.querySelector('[data-mission]');
+      // 손 조퇴: AI 조퇴와 같은 메모(appendLeaveMemo)를 남긴다. 출석 기록이 없으면 출석으로 만든다.
+      tr.querySelector('[data-leave]').addEventListener('click', async () => {
+        if (rec.attendance === 'absent') { alert('결석으로 기록된 학생은 조퇴를 적을 수 없어요'); return; }
+        const p = CourseTime.kstParts(Date.now());
+        const hhmm = String(Math.floor(p.min / 60)).padStart(2, '0') + ':' + String(p.min % 60).padStart(2, '0');
+        const memo = CourseTime.appendLeaveMemo(rec.mission || '', hhmm, null);
+        if (memo === null) { alert('메모가 너무 길어요. 메모를 줄인 뒤 다시 눌러 주세요'); return; }
+        const patch = { mission: memo };
+        if (rec.attendance !== 'present' && rec.attendance !== 'late') patch.attendance = 'present';
+        Object.assign(rec, patch);
+        await saveRecord(patch);
+        renderAttendTable();
+      });
       let missionTimer = null;
       missionInput.addEventListener('input', () => {
         rec.mission = missionInput.value;
@@ -5336,6 +5485,15 @@
   const noticeSel = document.getElementById('noticeSchool');
   let noticeDocId = null, noticeItems = [];
   const noticeKst = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  // 손으로 시작하는 결석생·접속 링크 안내: AI 비서와 같은 prepareNotice·prepareQr 를 부른다(카드는 #absentPrep 에 그려진다)
+  const prepSel = document.getElementById('prepCourse'), prepMsg = document.getElementById('prepMsg');
+  [['prepAbsent', prepareNotice, '결석 안내'], ['prepQr', prepareQr, 'QR 안내']].forEach(([id, fn, word]) => document.getElementById(id).addEventListener('click', async () => {
+    const o = prepSel.selectedOptions[0];
+    if (!prepSel.value) { prepMsg.textContent = '먼저 수업을 고르세요.'; return; }
+    prepMsg.textContent = '준비 중…';
+    try { prepMsg.textContent = await fn(`${o.dataset.school} ${o.dataset.section} ${word}`.replace(/\s+/g, ' ')); }
+    catch (e) { prepMsg.textContent = '준비하지 못했어요: ' + e.message; }
+  }));
   async function openNoticeTab(){
     if (!db || !state.teacherId) return;
     const snap = await db.collection('courses').where('teacherId', '==', state.teacherId).get();
@@ -5343,6 +5501,9 @@
     const keep = noticeSel.value;
     noticeSel.innerHTML = '<option value="">학교 선택</option>' + schools.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
     if (schools.includes(keep)) noticeSel.value = keep; else if (schools.length === 1) noticeSel.value = schools[0];
+    const prepKeep = prepSel.value;
+    prepSel.innerHTML = '<option value="">수업 선택</option>' + snap.docs.map(c => { const d = c.data(); return `<option value="${escapeHtml(c.id)}" data-school="${escapeHtml(d.school || '')}" data-section="${escapeHtml(d.section || '')}">${escapeHtml(`${d.name || ''} (${[d.school, d.section, d.day ? d.day + '요일' : ''].filter(Boolean).join(' · ')})`)}</option>`; }).join('');
+    prepSel.value = prepKeep;
     loadNotice();
     loadMsgStudents(snap.docs);
     loadTemplates();

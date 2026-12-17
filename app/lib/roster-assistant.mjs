@@ -12,7 +12,7 @@ export function cleanName(v) {
   return NAME_RE.test(s) ? s : null
 }
 const nameKey = (s) => s.replace(/\s+/g, '').toLowerCase()
-const digits = (v, max) => { const s = String(v ?? '').trim(); return /^\d{1,2}$/.test(s) && +s >= 1 && +s <= max ? String(+s) : '' }
+const digits = (v, max) => { const m = String(v ?? '').match(/\d+/); return m && +m[0] >= 1 && +m[0] <= max ? String(+m[0]) : '' }   // "3학년"·"12번" 처럼 글자가 섞여도 첫 숫자만
 const phoneText = (v) => { const t = typeof v === 'string' ? v.trim() : ''; return /^[0-9+\-\s]{7,20}$/.test(t) && (t.match(/\d/g) || []).length >= 7 ? t : '' }   // 전화번호 모양만 인정(글자·짧은 숫자는 버린다)
 const shortText = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '')
 
@@ -24,17 +24,21 @@ export const studentData = (s, courseId, now = Date.now()) => ({
 })
 
 // rows: [{name, grade?, classLabel?, number?, phone?, notes?}] (사진은 AI 결과, 엑셀은 화면의 rowToStudent 결과)
-// existingNames: 그 수업에 이미 있는 이름들. 반환: {add:[...], dup:[이름], bad:개수, unsure:개수, tooMany}
+// existingNames: 그 수업에 이미 있는 이름들(문자열 또는 {name, number}). 이름이 같아도 번호가 둘 다 있고 다르면 동명이인으로 등록한다. 반환: {add:[...], dup:[이름], bad:개수, unsure:개수, tooMany}
 export function validateRoster(rows, existingNames = []) {
   const out = { add: [], dup: [], bad: 0, unsure: 0, tooMany: false }
-  const seen = new Set(existingNames.map((n) => nameKey(String(n || ''))))
+  const seen = new Map()   // 이름키 -> 그 이름의 번호들('' = 번호 없음)
+  const put = (name, no) => { const k = nameKey(name); seen.set(k, [...(seen.get(k) || []), no]) }
+  for (const n of existingNames) { const o = n && typeof n === 'object' ? n : { name: n }; put(String(o.name || ''), digits(o.number, 99)) }
   for (const r of Array.isArray(rows) ? rows : []) {
     if (r && r.unsure === true) { out.unsure++; continue }
     const name = cleanName(r?.name)
     if (!name) { out.bad++; continue }
-    if (seen.has(nameKey(name))) { out.dup.push(name); continue }
-    seen.add(nameKey(name))
-    out.add.push({ name, grade: digits(r.grade, 6), classLabel: digits(r.classLabel ?? r.class, 30), number: digits(r.number ?? r.no, 99), phone: phoneText(r.phone), notes: shortText(r.notes, 200) })
+    const number = digits(r.number ?? r.no, 99)
+    const nos = seen.get(nameKey(name))
+    if (nos && (!number || nos.some((x) => !x || x === number))) { out.dup.push(name); continue }
+    put(name, number)
+    out.add.push({ name, grade: digits(r.grade, 6), classLabel: digits(r.classLabel ?? r.class, 30), number, phone: phoneText(r.phone), notes: shortText(r.notes, 200) })
   }
   if (out.add.length > MAX_ROSTER) { out.tooMany = true; out.add = [] }
   return out

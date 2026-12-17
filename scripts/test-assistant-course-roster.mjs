@@ -36,7 +36,7 @@ await t('한 번에 다 말하면 바로 done', async () => {
   const ai = aiReturns({ school: '청계초', day: '월요일', name: '로봇과학', term: '분기제', sections: ['A반', 'B반'] })
   const r = await courseTurn({ text: '수업개설 해줘 / 청계초 / 매주 월요일 / 로봇과학 / 분기제 / A반 / B반 / 시간 없이 만들기' }, ai)
   assert.equal(r.done, true); assert.equal(r.draft.day, '월')
-  assert.equal(courseSummary(r.draft, planCourses(r.draft, []).create, []), '청계초 월요일 로봇과학 A반·B반 개설했어요.')
+  assert.equal(courseSummary(r.draft, planCourses(r.draft, []).create, []), '청계초 월요일 로봇과학 A반·B반 개설했어요. 장소·비상연락처는 수업 관리 [수정]에서 넣을 수 있어요.')
 })
 await t('학교 누락 → 저장하지 않고 학교를 되묻는다', async () => {
   const ai = aiReturns({ school: null, day: '월', name: '로봇과학', term: '분기제', sections: ['A반'] })
@@ -87,6 +87,16 @@ await t('같은 수업에 같은 이름은 건너뜀(기존·업로드 안 중�
   const v = validateRoster([{ name: '김민수' }, { name: '이지아' }, { name: '이 지아' }, { name: '박하준' }], ['김 민수'])
   assert.deepEqual(v.add.map((s) => s.name), ['이지아', '박하준']); assert.equal(v.dup.length, 2)
   assert.equal(rosterSummary('청계초 A반', { add: photo(24), dup: ['a', 'b'], bad: 0, unsure: 1 }, 'photo'), '청계초 A반 명단 24명 등록했어요(중복 2명 건너뜀, 읽기 불확실 1칸 제외).')
+})
+await t('학년·반·번호에 글자가 섞여도 숫자만, 범위 밖은 빈 값', () => {
+  const f = (o) => validateRoster([{ name: '김민수', ...o }]).add[0]
+  assert.equal(f({ grade: '3학년' }).grade, '3'); assert.equal(f({ grade: '3 학년' }).grade, '3')
+  assert.equal(f({ classLabel: '2반' }).classLabel, '2'); assert.equal(f({ number: '12번' }).number, '12')
+  assert.equal(f({ number: '100번' }).number, ''); assert.equal(f({ grade: '7학년' }).grade, '')
+})
+await t('동명이인: 번호가 둘 다 있고 다르면 등록, 같거나 번호 없으면 건너뜀', () => {
+  const v = validateRoster([{ name: '김민수', number: 2 }, { name: '김민수', number: 3 }, { name: '김민수', number: 3 }, { name: '김민수' }, { name: '이지아', number: 1 }], [{ name: '김민수', number: '1' }, { name: '이지아' }])
+  assert.deepEqual(v.add.map((s) => [s.name, s.number]), [['김민수', '2'], ['김민수', '3']]); assert.equal(v.dup.length, 3)
 })
 await t('저장 모양 = 학생 추가 폼과 같은 필드', () => {
   const d = studentData({ name: '김민수', number: '3', grade: '', classLabel: '' }, 'C1', 5)

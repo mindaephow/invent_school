@@ -6,7 +6,7 @@
 import { callAi, parseAiJson, kstDate } from '../../../lib/attendance-assistant.mjs'
 import { bigCourseNote } from '../../../lib/attendance-assistant.mjs'
 import { courseTurn, planCourses, courseSummary, withReview } from '../../../lib/course-assistant.mjs'
-import { json, admin, requireTeacher, countUsed, logUsage, failAi, aiConfigured, noteGemini } from '../../../lib/assistant-server.mjs'
+import { json, admin, requireTeacher, countUsed, logUsage, failAi, aiConfigured, noteGemini, markChanged } from '../../../lib/assistant-server.mjs'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -74,5 +74,6 @@ export async function POST(request) {
     }
   }
   await log({ students_total: r.draft.sections.length, students_saved: plan.create.length })
+  if (plan.create.length) await markChanged(sb, teacherId, { kind: 'course' })
   return json({ ok: true, done: true, message: plan.create.length ? withReview(courseSummary(r.draft, plan.create, plan.skipped)) + bigCourseNote(plan.create.length) : courseSummary(r.draft, plan.create, plan.skipped), courseIds: ids, created: plan.create.length, skipped: plan.skipped.length, usage })
 }

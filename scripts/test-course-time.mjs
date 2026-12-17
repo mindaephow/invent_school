@@ -62,7 +62,7 @@ await t('순차 질문: 반 다음에 시간을 묻고, 시간이 들어오면 d
   assert.equal(done.done, true)
   const plan = planCourses(done.draft, [])
   assert.deepEqual(plan.create.map((c) => [c.section, c.startTime, c.endTime]), [['A반', '14:00', '15:00'], ['B반', '15:00', '16:00']])
-  assert.equal(courseSummary(done.draft, plan.create, []), '청계초 월요일 로봇과학 A반(14:00~15:00)·B반(15:00~16:00) 개설했어요.')
+  assert.equal(courseSummary(done.draft, plan.create, []), '청계초 월요일 로봇과학 A반(14:00~15:00)·B반(15:00~16:00) 개설했어요. 장소·비상연락처는 수업 관리 [수정]에서 넣을 수 있어요.')
 })
 await t('한 번에 다 말함("A반 2시 반부터 3시 반") → AI 는 시간을 안 읽고 서버가 읽는다, 같은 시간이 각 반에', async () => {
   const ai = async () => ({ school: '청계초', day: '월', name: '로봇과학', term: '분기제', sections: ['A반', 'B반'] })

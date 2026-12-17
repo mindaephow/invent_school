@@ -81,4 +81,5 @@ function resize(){const W=el.clientWidth,H=el.clientHeight;renderer.setSize(W,H)
 addEventListener('resize',resize);resize();
 const hn=parseInt((location.hash||'').replace('#',''),10);build(hn>=1&&hn<=SETS.length?hn-1:0);
 (function loop(){requestAnimationFrame(loop);ctl.update();renderer.render(scene,cam);})();
-</script></body></html>
+</script><script src="ai-float.js"></script>
+</body></html>

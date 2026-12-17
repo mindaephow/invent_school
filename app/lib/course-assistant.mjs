@@ -180,7 +180,7 @@ export function courseSummary(draft, created, skipped) {
   const head = `${draft.school} ${draft.day}요일 ${draft.name}`
   const names = (l) => l.map((c) => c.section + (c.startTime ? `(${CT.fmtRange(c.startTime, c.endTime)})` : '')).join('·')
   if (!created.length) return `${head} ${names(skipped)}은(는) 이미 있어서 새로 만들지 않았어요.`
-  return `${head} ${names(created)} 개설했어요.` + (skipped.length ? ` (이미 있는 ${names(skipped)}은 건너뜀)` : '')
+  return `${head} ${names(created)} 개설했어요.` + (skipped.length ? ` (이미 있는 ${names(skipped)}은 건너뜀)` : '') + ' 장소·비상연락처는 수업 관리 [수정]에서 넣을 수 있어요.'
 }
 
 // ---- 기존 수업의 시간 등록·수정("청계초 월요일 A반 2시 반부터 3시 반 시간 등록") ----

@@ -3,7 +3,7 @@
 // 사용 기록 feature 'undo'(한도에 세지 않는다). 이름·원문은 남기지 않는다.
 import { kstDate } from '../../../lib/attendance-assistant.mjs'
 import { cleanAttendanceUndo, planAttendanceUndo, cleanIds, cleanTimeUndo, planTimeUndo, planCourseUndo, planStudentUndo, undoMessage, MAX_UNDO_ITEMS } from '../../../lib/undo-assistant.mjs'
-import { json, admin, requireTeacher, logUsage } from '../../../lib/assistant-server.mjs'
+import { json, admin, requireTeacher, logUsage, markChanged } from '../../../lib/assistant-server.mjs'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -15,8 +15,9 @@ export async function POST(request) {
   const teacherId = who.teacherId
   let body
   try { body = await request.json() } catch { return json({ error: '잘못된 요청입니다.' }, 400) }
-  const done = async (n, label, reasons) => {
+  const done = async (n, label, reasons, kind, studentIds) => {
     await logUsage(sb, { teacher_id: teacherId, feature: 'undo', status: 'ok', students_saved: n })
+    if (n > 0) await markChanged(sb, teacherId, { kind, studentIds })
     return json({ ok: true, undone: n, message: undoMessage(label, n, reasons) })
   }
   const bad = () => json({ error: '되돌릴 내용이 올바르지 않아요.' }, 400)
@@ -44,7 +45,7 @@ export async function POST(request) {
       const { error } = await sb.from('ivs_records').delete().eq('date', c.date).in('student_id', plan.remove)
       if (error) return fail()
     }
-    return done(plan.restore.length + plan.remove.length, '출석 입력', plan.skipped.map((s) => s.reason))
+    return done(plan.restore.length + plan.remove.length, '출석 입력', plan.skipped.map((s) => s.reason), 'attendance', [...plan.restore.map((r) => r.studentId), ...plan.remove])
   }
 
   if (body?.kind === 'coursetime') {
@@ -56,7 +57,7 @@ export async function POST(request) {
       const { error } = await sb.from('ivs_courses').update({ data: r.data }).eq('id', r.id).eq('teacher_id', teacherId)
       if (error) return fail()
     }
-    return done(plan.restore.length, '수업 시간 변경', plan.skipped.map((s) => s.reason))
+    return done(plan.restore.length, '수업 시간 변경', plan.skipped.map((s) => s.reason), 'coursetime')
   }
 
   if (body?.kind === 'course') {
@@ -70,7 +71,7 @@ export async function POST(request) {
       const { error } = await sb.from('ivs_courses').delete().eq('teacher_id', teacherId).in('id', plan.remove)
       if (error) return fail()
     }
-    return done(plan.remove.length, '수업 개설', plan.blocked.map((b) => b.reason))
+    return done(plan.remove.length, '수업 개설', plan.blocked.map((b) => b.reason), 'course')
   }
 
   if (body?.kind === 'roster') {
@@ -85,7 +86,7 @@ export async function POST(request) {
       const { error } = await sb.from('ivs_students').delete().eq('id', id)
       if (error) return fail()
     }
-    return done(plan.remove.length, '명단 등록(학생)', plan.blocked.map((b) => b.reason))
+    return done(plan.remove.length, '명단 등록(학생)', plan.blocked.map((b) => b.reason), 'roster')
   }
   return bad()
 }

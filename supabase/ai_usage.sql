@@ -48,3 +48,6 @@ select
 from public.ivs_ai_usage
 group by 1, 2, 3;
 grant select on public.ivs_ai_usage_daily to authenticated;
+-- 서버(service_role 키)가 사용량을 기록·집계해야 한다: 이 DB 는 새 표에 service_role 권한을 자동으로 주지 않는다(2026-12-17 42501 오류)
+grant select, insert, update, delete on public.ivs_ai_usage to service_role;
+grant select on public.ivs_ai_usage_daily to service_role;

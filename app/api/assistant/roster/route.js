@@ -9,7 +9,7 @@
 import { callAi, parseAiJson, kstDate } from '../../../lib/attendance-assistant.mjs'
 import { validateRoster, rosterSummary, buildRosterPrompt, checkImages, resolveCourse, pickCourse, studentData, MAX_ROSTER } from '../../../lib/roster-assistant.mjs'
 import { withReview } from '../../../lib/course-assistant.mjs'
-import { json, admin, requireTeacher, countUsed, logUsage, failAi, aiConfigured, noteGemini } from '../../../lib/assistant-server.mjs'
+import { json, admin, requireTeacher, countUsed, logUsage, failAi, aiConfigured, noteGemini, markChanged } from '../../../lib/assistant-server.mjs'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -43,7 +43,7 @@ export async function POST(request) {
   const label = `${course.school || ''} ${course.section || ''}`.trim()
   const { data: ss, error: sErr } = await sb.from('ivs_students').select('data').eq('course_id', course.id)
   if (sErr) return json({ error: '학생을 불러오지 못했어요.' }, 500)
-  const existingNames = (ss || []).map((s) => s.data?.name)
+  const existingNames = (ss || []).map((s) => ({ name: s.data?.name, number: s.data?.number }))
 
   const today = kstDate()
   let rows, mode, rowsRead, ai = null, t0 = Date.now(), photoUsed = 0, photoLimit = 0
@@ -88,6 +88,7 @@ export async function POST(request) {
   }
   const skippedN = v.dup.length + v.bad + v.unsure
   await usageLog({ status: skippedN ? 'unresolved' : 'ok', students_saved: v.add.length, students_unresolved: skippedN })
+  if (v.add.length) await markChanged(sb, teacherId, { kind: 'roster', studentIds: ids })
   const message = v.add.length ? withReview(rosterSummary(label, v, mode, rowsRead)) : skippedN ? rosterSummary(label, v, mode, rowsRead) : '읽은 이름이 없어요. 사진을 더 선명하게 찍어 다시 올려 주세요.'
   return json({ ok: true, message, courseId: course.id, studentIds: ids, saved: v.add.length, skippedDup: v.dup.length, skippedBad: v.bad, unsure: v.unsure, usage: mode === 'photo' ? { today: photoUsed + 1, limit: photoLimit } : null })
 }

@@ -8,7 +8,7 @@
 import CT from '../../../../public/course-time.js'
 import { buildRoster, buildPrompt, parseAiJson, resolveAi, mergeRecord, leaveSkip, summarize, callAi, kstDate, bigChangeNote } from '../../../lib/attendance-assistant.mjs'
 import { attendanceUndoItem } from '../../../lib/undo-assistant.mjs'
-import { json, admin, requireTeacher, countUsed, logUsage, failAi, aiConfigured, noteGemini } from '../../../lib/assistant-server.mjs'
+import { json, admin, requireTeacher, countUsed, logUsage, failAi, aiConfigured, noteGemini, markChanged } from '../../../lib/assistant-server.mjs'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -113,5 +113,6 @@ export async function POST(request) {
     students_total: r.items.length + unresolved.length, students_saved: saved.length, students_unresolved: unresolved.length,
   })
   const usage = { today: used + 1, limit }
+  if (saved.length) await markChanged(sb, teacherId, { kind: 'attendance', studentIds: saved.map((s) => s.studentId) })
   return json({ ok: true, message: (picked && saved.length ? `${CT.courseLabel(picked)}으로 ` : '') + summarize(saved, unresolved, r.date, usage) + (picked && !saved.length ? ` (${CT.courseLabel(picked)} 수업으로 정했어요)` : '') + (auto.note ? ' ' + auto.note : '') + bigChangeNote(saved, roster), undo: saved.length ? { kind: 'attendance', date: r.date, items: undoItems } : null, date: r.date, courseIds: [...new Set(saved.map((s) => s.courseId))], saved: saved.length, unresolved, usage })
 }

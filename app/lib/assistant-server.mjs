@@ -43,3 +43,12 @@ export async function failAi(sb, e, base, limitInfo) {
 export async function noteGemini(sb, base, ai) {
   if (ai?.geminiIssue) await logUsage(sb, { ...base, provider: 'gemini', status: 'error', fallback_used: true, error_message: ai.geminiIssue })
 }
+
+// 폰에서 AI 로 바꾼 뒤 PC 선생님 화면이 새로고침 없이 알아채도록 본인 행 data.aiChange 에 표시를 남긴다(실패해도 본 작업엔 영향 없음)
+export async function markChanged(sb, teacherId, info) {
+  try {
+    const { data, error } = await sb.from('ivs_teachers').select('data').eq('id', teacherId).maybeSingle()
+    if (error || !data) return
+    await sb.from('ivs_teachers').update({ data: { ...(data.data || {}), aiChange: { at: Date.now(), kind: info?.kind, studentIds: (info?.studentIds || []).slice(0, 100) } } }).eq('id', teacherId)
+  } catch { /* 무시 */ }
+}
