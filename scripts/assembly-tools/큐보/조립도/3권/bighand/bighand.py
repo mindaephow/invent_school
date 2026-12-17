@@ -452,6 +452,23 @@ BT28 = s28.attach("12볼트", rot_x(90), {"p1": (BR24, "h3")}, dir=[0, 0, 1], jo
 NT28 = s28.attach("너트", rot_x(90), {"p1": (FR27, "홀면 +y 열4·줄1")}, dir=[0, 0, -1], joinOrder=3, hostPose=True, hover=4 * mv.plate_hover())   # 책 카메라에서 너트가 29프레임 바깥으로 보이게(묶음 띄움 2배보다 더 뒤)
 A.steps[27].cam = (0.36, 1.32, False, None, None, None); A.steps[27].camSrc = "fit"   # mkfit3d 28_P(점 12·평균 2.67px, 브라켓 벽 구멍·바닥 리벳·713 리벳·볼트 3D 점, roll 1.8°)
 
+# ── 29 ── 교재 79쪽 29 (창고 2 새 세트): 터치센서 1개만 눕혀 놓는다(라벨 면 위, 버튼 표시 −Z 끝(책 그림의 먼 끝), 케이블 핀 3개 +Z 끝(가까운 끝) — 2026-12-18 감독 화면 확인). 화살표·링 없음. 30번에서 세워 29프레임 구멍에 돌기 3개를 끼운다.
+s29 = SKEL[28]; s29.kw.pop("noPart", None)
+s29.note = "[교재 29] 터치센서를 준비해요. 케이블이 나오는 끝이 어느 쪽인지 잘 보고 두어요(30번에서 케이블이 아래로 가게 끼워요)."
+TS29 = s29.place("터치센서", np.eye(3), (0.0, float(_foot1("터치센서", np.eye(3))[1]), 0.0))   # 새 창고의 첫 부품(바닥에 닿게)
+TS29.extra["loose"] = True   # 29번은 센서만 놓는 번호라 끼운 곳이 없다(허공 검사 제외, 30번에서 29프레임에 끼운다)
+A.steps[28].cam = (-0.8, 0.8, False, None, None, None); A.steps[28].camSrc = "eye"   # 책: 버튼 표시가 왼쪽 위 먼 쪽, 케이블 소켓이 오른쪽 아래 가까운 쪽(화면 비교, radius 190). mkfit3d 29_S 는 평균 11px 로 미달(그 해 θ 2.33 은 180° 반대)
+
+# ── 30 ── 교재 79쪽 30 (합치기 28 + 29: 창고 2 의 터치센서 → 창고 1): 터치센서를 세워(라벨 +Z, 버튼 위 +Y, 케이블 핀 끝 아래 −Y) 29프레임 앞면(+Z) 칸2·3·4 줄1(h3·h5·h7)에 뒷면 돌기 3개를 −Z 로 끼운다.
+#   책 링: 초록 3 = 세로 29프레임 왼쪽 줄, 위에서 2·3·4번째 구멍(칸1 = 27프레임이 가로로 붙은 맨 위). 화살표 3.
+s30 = SKEL[29]; s30.kw.pop("noPart", None); s30.kw["madeNoPart"] = True
+s30.note = "[교재 30] 터치센서를 케이블이 아래로 가게 세워, 세로 프레임 앞면의 위에서 두 번째·세 번째·네 번째 구멍(왼쪽 줄)에 돌기 셋을 끼워요."
+R30 = rot_x(90)   # 돌기(−y) → −Z, 라벨(+y) → +Z, 버튼 끝(−z) → +Y, 케이블 끝(+z) → −Y
+_t30 = Part(TS29.n, R30 @ TS29.R, TS29.p.copy(), s30, {})
+_sh30 = merge_shift(_t30, "p1", FR25, "h3")
+s30.move_made(Group("터치센서", [TS29]), R30, pivot=tuple(float(v) for v in TS29.p), shift=tuple(float(v) for v in _sh30), dir=[0, 0, 1], hover=2 * mv.plate_hover(), group="30sensor", marks="auto")   # 책은 센서가 판에서 멀리(화살표가 길게) 떨어져 있다 — 띄움 = 판 띄움 규칙값의 2배
+A.steps[29].cam = (-0.44, 1.29, False, None, None, None); A.steps[29].camSrc = "fit"   # mkfit3d 30_F(16점 평균 1.36px, 세로 29프레임 구멍·브라켓·713 리벳, roll 0.3°)
+
 import moves as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 for _r, _f in zip(RV3, FR3): _r.extra["hover"] = _f.extra["hover"]; _r.extra["carriedByHost"] = True; _r.extra["joinOrder"] = 1; _f.extra["joinOrder"] = 1   # 3번: 책이 리벳을 프레임 끝 구멍에 꽂은 채 함께 판 아래에서 올라온다(G1) — 리벳 hover = 프레임 hover
 import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)

@@ -42,6 +42,16 @@ print("[git] 현재:", last)
 _r = subprocess.run([sys.executable, os.path.join(HERE, "setup_new_pc.py"), "--only-ponytail"], capture_output=True, text=True, encoding="utf-8", errors="replace")
 print("[환경] 포니테일:", "OK" if _r.returncode == 0 and "MADE" not in _r.stdout else "\n" + _r.stdout.strip())
 
+# CPU 가 저속에 묶였는지 한 번만 본다(2026-12-18 LG 15N540 0.9GHz 고정). 못 재면 조용히 넘어간다.
+try:
+    import ctypes   # PowerShell 은 느려진 PC 에서 80초 걸려 윈도우 API 로 바로 읽는다
+    _buf = (ctypes.c_ulong * (6 * os.cpu_count()))()   # PROCESSOR_POWER_INFORMATION: 번호, 최대, 현재, 제한, 유휴 2개
+    if ctypes.windll.powrprof.CallNtPowerInformation(11, None, 0, _buf, ctypes.sizeof(_buf)) == 0:
+        _max, _now = _buf[1], max(_buf[2::6])
+        print("[PC] CPU %d/%d MHz" % (_now, _max) if _now > _max / 2 else "🔴 [PC] CPU 저속 %d/%d MHz — 작업 전에 PC 종료 → 어댑터(·배터리) 빼고 전원 버튼 30초 → 다시 켜기" % (_now, _max))
+except Exception:
+    pass
+
 # 다른 PC·아이디가 남긴 "마지막 작업"(handoff.py) — 어느 조립도가 어디까지 됐는지 한눈에
 _rows = []
 _hf = os.path.join(HERE, "인수인계.md")

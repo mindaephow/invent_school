@@ -194,12 +194,14 @@
 "noPart": false
 },
 "29": {
-"parts": {},
-"noPart": true
+"parts": {
+"터치센서": 1
+},
+"noPart": false
 },
 "30": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "31": {
 "parts": {},
