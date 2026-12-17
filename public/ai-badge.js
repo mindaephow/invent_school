@@ -1,4 +1,4 @@
-// AI 비서로 되는 기능 버튼에 붙는 공용 ✨AI 배지 — 버튼에 data-ai 속성만 붙이면 된다.
+// AI 비서로 되는 기능 버튼에 붙는 공용 ✨AI 배지 — 버튼에 data-ai 속성만 붙이면 된다. data-ai 값 = 말풍선 문구(비우면 기본 문구).
 (function () {
   var TIP = 'AI 비서에게 말로 시킬 수 있어요';
   var st = document.createElement('style');
@@ -18,6 +18,7 @@
 
   function show(b) {
     var r = b.getBoundingClientRect();
+    tip.textContent = b.getAttribute('aria-label');
     tip.style.display = 'block';
     var w = tip.offsetWidth;
     tip.style.left = Math.max(4, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - 4)) + 'px';
@@ -32,7 +33,7 @@
       b.className = 'ai-badge';
       b.tabIndex = 0;
       b.setAttribute('role', 'button');
-      b.setAttribute('aria-label', TIP);
+      b.setAttribute('aria-label', el.getAttribute('data-ai') || TIP);
       b.textContent = '✨AI';
       b.addEventListener('mouseenter', function () { show(b); });
       b.addEventListener('focus', function () { show(b); });

@@ -131,6 +131,7 @@
 
   .tabs{display:flex; gap:14px; margin-bottom:16px; border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none; padding-top:8px; padding-right:8px;}
   .tabs > [data-ai]{margin-right:10px;}
+  .ai-form > [data-ai], label[data-ai], #aiUndoBtn{margin-right:8px;}
   .tabs::-webkit-scrollbar{display:none;}
   .tabs > *{flex:none; white-space:nowrap;}
   .tab-btn{
@@ -268,12 +269,12 @@
   <p class="note ai-hint" style="margin:0 0 4px; font-size:13px;"><span class="ai-badge-inline">✨AI</span> 표시가 있는 기능은 AI 비서에게 말로 시킬 수 있어요</p>
   <nav class="tabs">
     <button class="tab-btn active" data-tab="home">홈</button>
-    <button class="tab-btn" data-tab="manage" data-ai>수업 관리</button>
-    <button class="tab-btn" data-tab="attend" data-ai>출석부</button>
-    <button class="tab-btn" data-tab="notice" data-ai>안내</button>
+    <button class="tab-btn" data-tab="manage" data-ai="AI 비서에게 말로: 수업 개설 · 명단 등록(사진/엑셀) · 수업 시간 등록">수업 관리</button>
+    <button class="tab-btn" data-tab="attend" data-ai="AI 비서에게 말로: 출석·결석·조퇴 체크 · 방금 한 작업 되돌리기">출석부</button>
+    <button class="tab-btn" data-tab="notice" data-ai="AI 비서에게 말로: 결석생 안내 문구 준비 · QR 접속 안내 준비">안내</button>
     <button class="tab-btn" data-tab="assign">과제</button>
     <a class="tab-btn" id="designTabLink" href="design-select.html" style="text-decoration:none; cursor:pointer;">설계&amp;조립도</a>
-    <button class="tab-btn" data-tab="profile" data-ai>내 소개</button>
+    <button class="tab-btn" data-tab="profile" data-ai="AI 비서에게 말로 소개글 채우기 · 자격증·출강 이력 사진을 글자로 적기(저장은 직접)">내 소개</button>
     <button class="tab-btn" id="curriculumTabBtn" data-tab="curriculum" hidden>커리큘럼</button>
     <button class="tab-btn" id="textbooksTabBtn" data-tab="textbooks" hidden>교재관리</button>
     <button class="tab-btn" id="partsTabBtn" data-tab="parts" hidden>부품 관리</button>
@@ -307,13 +308,28 @@
   </section>
 
   <section id="tab-manage" hidden>
+    <div class="card" style="display:block;">
+      <b style="font-size:15px;"><span class="ai-badge-inline">✨AI</span> AI 비서로 수업 개설하기 (예시)</b>
+      <p class="note" style="margin:6px 0;">출석부 탭의 AI 입력칸에 적거나 🎤 말하기로 "수업개설 해줘"라고 하면, AI 비서가 하나씩 물어봐요. 그만두려면 "취소".</p>
+      <div class="note" style="background:#F5F3FF; border-radius:8px; padding:10px 12px; line-height:1.7; margin:0 0 8px;">
+        나: 수업개설 해줘<br>
+        AI: 어느 학교 수업인가요? (예: 청계초) → 나: 청계초<br>
+        AI: 무슨 요일 수업인가요? → 나: 월요일<br>
+        AI: 수업 이름이 뭔가요? → 나: 로봇과학<br>
+        AI: 학기제인가요, 분기제인가요? → 나: 학기제<br>
+        AI: 반은 어떻게 되나요? → 나: A반, B반<br>
+        AI: 수업 시간은요? → 나: A반 2시~3시, B반 3시~4시 (시간 없이 만들려면 "없음")
+      </div>
+      <p class="note" style="margin:0;">한 번에 말해도 돼요: <b>"수업개설 해줘 청계초 월요일 로봇과학 학기제 A반 B반, A반 2시~3시 B반 3시~4시"</b> · 잘못 만들었으면 "되돌려줘"</p>
+      <button type="button" class="ghost" id="manageAiGo" style="margin-top:8px; font-weight:600;">출석부 AI 입력칸으로 가기</button>
+    </div>
     <div class="card">
       <div class="crumbs" id="crumbs"></div>
       <div class="list" id="listArea"></div>
     </div>
     <div class="card">
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="ghost" id="toggleAddForm" style="font-weight:600;">+ 추가하기</button>
+        <button type="button" class="ghost" id="toggleAddForm" data-ai="AI 비서에게 '수업개설 해줘'라고 말해도 수업을 만들 수 있어요(위 예시 참고)" style="font-weight:600;">+ 추가하기</button>
       </div>
       <form class="add-form" id="addForm" hidden style="margin-top:14px; border-top:none; padding-top:0;"></form>
     </div>
@@ -400,11 +416,11 @@
       <input id="profileAfterCareer" readonly style="width:100%; background:#F1F5F9;">
       <p class="note" style="margin:2px 0 0;">실제로 수업을 등록한 해의 수예요. 증명 자료를 보낸 것만 본사에서 인증해요.</p>
       <label style="font-size:13px; display:block; margin-top:10px;">보유 자격증 (한 줄에 하나)</label>
-      <label class="ghost" style="display:inline-block; padding:8px 12px; border:1px solid #2D5BFF; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; margin:4px 0;">📷 스캔본·사진·PDF로 자동 입력<input type="file" id="profileCertScan" accept="image/*,application/pdf" multiple hidden></label> <span class="note" id="profileCertScanMsg"></span>
+      <label class="ghost" data-ai="자격증 사진·PDF를 AI 가 읽어 글자로 채워요(저장은 직접)" style="display:inline-block; padding:8px 12px; border:1px solid #2D5BFF; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; margin:4px 0;">📷 스캔본·사진·PDF로 자동 입력<input type="file" id="profileCertScan" accept="image/*,application/pdf" multiple hidden></label> <span class="note" id="profileCertScanMsg"></span>
       <p class="note" style="margin:0 0 4px;">한글(HWP) 파일은 읽을 수 없어요. PDF 로 저장해서 올리거나, 화면·서류를 사진으로 찍어 올려 주세요.</p>
       <textarea id="profileCerts" rows="3" style="width:100%;" placeholder="자격증 사진을 올리면 자동으로 채워져요. 직접 고칠 수 있어요."></textarea>
       <label style="font-size:13px; display:block; margin-top:10px;">출강 이력 (한 줄에 하나: 년도, 학교명, 과목)</label>
-      <label class="ghost" style="display:inline-block; padding:8px 12px; border:1px solid #2D5BFF; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; margin:4px 0;">📷 스캔본·카메라·PDF로 자동 입력<input type="file" id="profileSchoolScan" accept="image/*,application/pdf" multiple hidden></label> <span class="note" id="profileSchoolScanMsg"></span>
+      <label class="ghost" data-ai="출강 증명서 사진·PDF를 AI 가 읽어 글자로 채워요(저장은 직접)" style="display:inline-block; padding:8px 12px; border:1px solid #2D5BFF; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; margin:4px 0;">📷 스캔본·카메라·PDF로 자동 입력<input type="file" id="profileSchoolScan" accept="image/*,application/pdf" multiple hidden></label> <span class="note" id="profileSchoolScanMsg"></span>
       <p class="note" style="margin:0 0 4px;">한글(HWP) 파일은 읽을 수 없어요. PDF 로 저장해서 올리거나, 화면·서류를 사진으로 찍어 올려 주세요.</p>
       <textarea id="profileSchools" rows="4" style="width:100%;" placeholder="출강 증명서 사진을 올리면 자동으로 채워져요. 직접 고칠 수 있어요.&#10;예: 2025, 청계초, 로봇"></textarea>
       <p class="note">같은 해에 같은 학교·과목을 다른 선생님도 적으면 크로스 체크에 이유가 표시돼요. 여러 반을 운영했다면 본인이 증빙해 주세요.</p>
@@ -469,15 +485,15 @@
       <div id="aiNotice" class="ai-notice" hidden></div>
       <form id="aiAttendForm" class="ai-form">
         <input type="text" id="aiAttendText" maxlength="1000" autocomplete="off" placeholder="입력: 민수 결석(감기), 나머지 출석 / 민수 조퇴 3시 반 / 수업개설 해줘 / 명단등록 해줘 / 청계초 월요일 A반 2시~3시 시간 등록">
-        <button type="submit" id="aiAttendBtn">AI 입력</button>
-        <button type="button" id="aiMicBtn" class="ai-mic" title="짧게 탭: 시작(말이 끝나면 자동 종료, 다시 탭하면 종료) / 길게 누르기: 누르는 동안만 듣기" aria-label="말하기 버튼">🎤<span class="ai-mic-label"> 말하기</span></button>
-        <button type="button" class="ghost" id="aiRosterBtn" title="학생 명단 사진 또는 엑셀을 올려 한 번에 등록">명단 올리기(사진/엑셀)</button>
+        <button type="submit" id="aiAttendBtn" data-ai="적은 말을 AI 비서가 처리해요(출석·조퇴·수업개설·명단·수업시간)">AI 입력</button>
+        <button type="button" id="aiMicBtn" data-ai="말로 하면 AI 비서가 처리해요" class="ai-mic" title="짧게 탭: 시작(말이 끝나면 자동 종료, 다시 탭하면 종료) / 길게 누르기: 누르는 동안만 듣기" aria-label="말하기 버튼">🎤<span class="ai-mic-label"> 말하기</span></button>
+        <button type="button" class="ghost" id="aiRosterBtn" data-ai="명단 사진·엑셀을 AI 가 읽어 학생을 한 번에 등록해요" title="학생 명단 사진 또는 엑셀을 올려 한 번에 등록">명단 올리기(사진/엑셀)</button>
         <input type="file" id="aiRosterFile" accept="image/*,.xlsx,.xls,.csv" multiple hidden>
       </form>
       <div id="aiListening" hidden style="margin:0 0 6px; padding:10px 14px; border-radius:12px; background:#dc2626; color:#fff; font-weight:700; font-size:16px;">🎤 듣는 중… <span id="aiLiveText" style="font-weight:400;"></span></div>
       <p class="note" style="margin:0 0 6px;">🎤 비서 이름: <b id="aiNameShow"></b> <button type="button" class="ghost" id="aiNameBtn" style="font-size:12px; padding:2px 8px;">이름 정하기</button>
         <span id="aiNameEdit" hidden><input type="text" id="aiNameInput" maxlength="8" placeholder="1~8자 한글·영문·숫자" style="width:150px;"> <button type="button" class="ghost" id="aiNameSave" style="font-size:12px; padding:2px 8px;">저장</button></span>
-        <button type="button" class="ghost" id="aiUndoBtn" hidden style="font-size:12px; padding:2px 8px; margin-left:6px;">방금 작업 되돌리기</button><br>
+        <button type="button" class="ghost" id="aiUndoBtn" data-ai="AI 비서가 방금 한 작업을 되돌려요" hidden style="font-size:12px; padding:2px 8px; margin-left:6px;">방금 작업 되돌리기</button><br>
         <span id="aiMicHint" style="font-size:12px;">마이크: 짧게 탭하면 시작(말이 끝나면 자동 종료), 길게 누르면 누르는 동안만 들어요. 이름으로 시작해야 처리해요(예: "비서야, 청계초 A반 민수 결석"). 말소리는 이 브라우저의 음성 인식(크롬은 구글 서버)으로 글자가 되며 우리 서버에는 글자만 가요.</span></p>
       <p class="note" style="margin:0 0 6px;"><label><input type="checkbox" id="aiNoticeOn" checked> 수업 시작·종료 알림(화면이 켜져 있을 때만 떠요)</label> <label style="margin-left:8px;"><input type="checkbox" id="aiNoticeSound"> 소리</label> <label style="margin-left:8px;"><input type="checkbox" id="aiNoticeVibe"> 진동</label></p>
       <p class="note" id="aiAttendMsg" hidden style="margin:0 0 10px;"></p>
@@ -2747,6 +2763,7 @@
       aiMsg(r.message); setUndo(null); setReview('', []); refreshAfterAi(); renderAttendTable();
     } catch (err) { aiMsg(err.message); }
   }
+  document.getElementById('manageAiGo').addEventListener('click', () => { document.querySelector('.tab-btn[data-tab="attend"]').click(); const i = document.getElementById('aiAttendText'); i.value = '수업개설 해줘'; i.focus(); });
   // 비서가 화면을 열어 줘요: "수업관리 열어줘" "출석부 보여줘" "안내 열어줘" "조립도 열어줘" …
   const AI_NAV = [
     { re: /수업\s*관리/, name: '수업 관리', tab: 'manage' }, { re: /출석부/, name: '출석부', tab: 'attend' }, { re: /안내/, name: '안내', tab: 'notice' },
