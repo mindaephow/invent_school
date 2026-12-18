@@ -194,28 +194,37 @@
 "noPart": false
 },
 "29": {
-"parts": {},
-"noPart": true
+"parts": {
+"터치센서": 1
+},
+"noPart": false
 },
 "30": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "31": {
-"parts": {},
-"noPart": true
+"parts": {
+"713프레임": 2,
+"리벳": 10,
+"3단블록": 4,
+"2단블록": 2,
+"12볼트": 6,
+"너트": 6
+},
+"noPart": false
 },
 "32": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "33": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "34": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "35": {
 "parts": {},

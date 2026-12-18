@@ -1,0 +1,32 @@
+{
+ "step": 30,
+ "speed": 0.5,
+ "durationMs": 4083,
+ "moverCount": 1,
+ "startFloating": true,
+ "order": [
+  "120:d909c4d9@2473"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 120,
+   "type": "robot:d909c4d9-f062-4023-893b-8513c1d4c9b1",
+   "start": [
+    -40,
+    122,
+    88.587
+   ],
+   "final": [
+    -40,
+    122,
+    4.587
+   ],
+   "travel": 84,
+   "startMs": 2473,
+   "endMs": 3466
+  }
+ ],
+ "savedAt": "2026-12-18 05:55:20",
+ "stepHash": "7f339b2c0520daa5"
+}

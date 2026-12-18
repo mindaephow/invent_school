@@ -34,7 +34,7 @@ import numpy as np
 from asmlib import *
 import moves as mv
 
-A = Asm("cubo-3-bighand", "빅핸드", "교재 74~80쪽 · 빅핸드 (1~35단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+A = Asm("cubo-3-bighand", "빅핸드", "교재 74~80쪽 · 빅핸드 (1~35단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": -0.75, "phi": 0.8},   # 완성 화면 = 책 완성 사진(00.jpg) 시점
         listNote="만드는 중 — 단계가 끝나기 전까지 LIST 개수는 안 맞는 것이 정상", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("bighand_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
@@ -452,10 +452,90 @@ BT28 = s28.attach("12볼트", rot_x(90), {"p1": (BR24, "h3")}, dir=[0, 0, 1], jo
 NT28 = s28.attach("너트", rot_x(90), {"p1": (FR27, "홀면 +y 열4·줄1")}, dir=[0, 0, -1], joinOrder=3, hostPose=True, hover=4 * mv.plate_hover())   # 책 카메라에서 너트가 29프레임 바깥으로 보이게(묶음 띄움 2배보다 더 뒤)
 A.steps[27].cam = (0.36, 1.32, False, None, None, None); A.steps[27].camSrc = "fit"   # mkfit3d 28_P(점 12·평균 2.67px, 브라켓 벽 구멍·바닥 리벳·713 리벳·볼트 3D 점, roll 1.8°)
 
+# ── 29 ── 교재 79쪽 29 (창고 2 새 세트): 터치센서 1개만 눕혀 놓는다(라벨 면 위, 버튼 표시 −Z 끝(책 그림의 먼 끝), 케이블 핀 3개 +Z 끝(가까운 끝) — 2026-12-18 감독 화면 확인). 화살표·링 없음. 30번에서 세워 29프레임 구멍에 돌기 3개를 끼운다.
+s29 = SKEL[28]; s29.kw.pop("noPart", None)
+s29.note = "[교재 29] 터치센서를 준비해요. 케이블이 나오는 끝이 어느 쪽인지 잘 보고 두어요(30번에서 케이블이 아래로 가게 끼워요)."
+TS29 = s29.place("터치센서", np.eye(3), (0.0, float(_foot1("터치센서", np.eye(3))[1]), 0.0))   # 새 창고의 첫 부품(바닥에 닿게)
+TS29.extra["loose"] = True   # 29번은 센서만 놓는 번호라 끼운 곳이 없다(허공 검사 제외, 30번에서 29프레임에 끼운다)
+A.steps[28].cam = (-0.8, 0.8, False, None, None, None); A.steps[28].camSrc = "eye"   # 책: 버튼 표시가 왼쪽 위 먼 쪽, 케이블 소켓이 오른쪽 아래 가까운 쪽(화면 비교, radius 190). mkfit3d 29_S 는 평균 11px 로 미달(그 해 θ 2.33 은 180° 반대)
+
+# ── 30 ── 교재 79쪽 30 (합치기 28 + 29: 창고 2 의 터치센서 → 창고 1): 터치센서를 세워(라벨 +Z, 버튼 위 +Y, 케이블 핀 끝 아래 −Y) 29프레임 앞면(+Z) 칸2·3·4 줄1(h3·h5·h7)에 뒷면 돌기 3개를 −Z 로 끼운다.
+#   책 링: 초록 3 = 세로 29프레임 왼쪽 줄, 위에서 2·3·4번째 구멍(칸1 = 27프레임이 가로로 붙은 맨 위). 화살표 3.
+s30 = SKEL[29]; s30.kw.pop("noPart", None); s30.kw["madeNoPart"] = True
+s30.note = "[교재 30] 터치센서를 케이블이 아래로 가게 세워, 세로 프레임 앞면의 위에서 두 번째·세 번째·네 번째 구멍(왼쪽 줄)에 돌기 셋을 끼워요."
+R30 = rot_x(90)   # 돌기(−y) → −Z, 라벨(+y) → +Z, 버튼 끝(−z) → +Y, 케이블 끝(+z) → −Y
+_t30 = Part(TS29.n, R30 @ TS29.R, TS29.p.copy(), s30, {})
+_sh30 = merge_shift(_t30, "p1", FR25, "h3")
+s30.move_made(Group("터치센서", [TS29]), R30, pivot=tuple(float(v) for v in TS29.p), shift=tuple(float(v) for v in _sh30), dir=[0, 0, 1], hover=2 * mv.plate_hover(), group="30sensor", marks="auto")   # 책은 센서가 판에서 멀리(화살표가 길게) 떨어져 있다 — 띄움 = 판 띄움 규칙값의 2배
+A.steps[29].cam = (-0.44, 1.29, False, None, None, None); A.steps[29].camSrc = "fit"   # mkfit3d 30_F(16점 평균 1.36px, 세로 29프레임 구멍·브라켓·713 리벳, roll 0.3°)
+
+# ── 31 ── 교재 79쪽 31 (창고 2 새 조립, 2개 만들기): 검은 713프레임(13×7)을 눕히고 리벳 5 를 먼저 꽂은 뒤(칸2·줄5·7, 칸7·줄7, 칸12·줄5·7), 3단블록 둘(긴 쪽 Z, 양 끝 구멍이 리벳, 가운데 구멍이 12볼트)과 2단블록 하나(앞 구멍 리벳·뒤 구멍 12볼트)를 위에서 얹고, 12볼트 3 을 위에서 넣어 판 아래 너트 3 으로 조인다.
+#   책 링(holesearch 31_P 0.46px·axes_fit 0.42px): 리벳 초록 = 칸2·줄5·7, 칸7·줄7, 칸12·줄5·7. 노랑 = 칸2·7·12 × 줄6.
+s31 = SKEL[30]; s31.kw.pop("noPart", None)
+s31.note = "[교재 31] 검은 713프레임을 눕히고 리벳 다섯 개를 꽂은 뒤, 3단블록 두 개는 양 끝에, 2단블록 한 개는 가운데에 얹어요. 블록마다 12볼트를 위에서 넣어 판 아래에서 너트로 조여요. (같은 것을 2개 만들어요.)"
+PL31 = s31.place("713프레임", np.eye(3), (0.0, float(_foot1("713프레임", np.eye(3))[1]), 0.0))   # 새 창고의 첫 부품(바닥에 닿게)
+RV31 = mv.rivets(s31, PL31, [(2, 5), (2, 7), (7, 7), (12, 5), (12, 7)])
+R_BL31 = rot_y(90)   # 블록 긴 쪽(로컬 x) → Z: h1 → +Z(줄7)
+BL31A = mv.plate_on_rivets(s31, "3단블록", R_BL31, [RV31[1], RV31[0]], ["h1", "h3"], faceFromHole=True)
+BL31M = mv.plate_on_rivets(s31, "2단블록", R_BL31, [RV31[2]], ["h1"], faceFromHole=True)
+BL31B = mv.plate_on_rivets(s31, "3단블록", R_BL31, [RV31[4], RV31[3]], ["h1", "h3"], faceFromHole=True)
+BT31, NT31 = [], []
+for _bl, _c in ((BL31A, 2), (BL31M, 7), (BL31B, 12)):
+    _b = s31.attach("12볼트", np.eye(3), {"p1": (_bl, "h2")}, dir=[0, 1, 0], joinOrder=3); _b.extra["pegDepth"] = _b.conn["pegs"][0]["len"]
+    _n = s31.attach("너트", np.eye(3), {"p1": (PL31, "홀면 -y 열%d·줄6" % _c)}, dir=[0, -1, 0], joinOrder=3)
+    BT31.append(_b); NT31.append(_n)
+A.steps[30].cam = (0.59, 0.79, False, None, None, None); A.steps[30].camSrc = "fit"   # axes_fit 31_P(13×7, 91점 0.42px, roll 0.2°)
+_cp31 = s31.copy_to_slot(Group("31번 첫 벌", list(s31.parts)), 3, "31번 둘째 벌(창고 3)", 33, shift=(0.0, 0.0, 80.0))   # 번호표 ※ 2개 만들기 — 둘째 벌은 복사해 33번까지 창고 3 에 보관
+
+# ── 32 ── 교재 79쪽 32 (합치기 30 + 31: 창고 2 의 31번 첫 벌 → 창고 1): 판+블록을 세워(713 긴 쪽 X 그대로, 판 짧은 쪽이 위아래, 블록 안쪽 +Z, 리벳 끝·너트가 바깥 −Z) 블록 끝 돌기(p2, 아래) 3개를 18번 215프레임(−Z 쪽) 바깥 줄 구멍에 끼운다.
+#   책 링 3 = 215 바깥 줄 끝에서 두 번째부터 5칸 간격(x +50·0·−50 = h14·h9·h4). 블록 A(x −50)→h4, 2단 M(0)→h9, B(+50)→h14. 책 33·34 의 면 방향(너트가 바깥, 블록이 안)과 같다.
+s32 = SKEL[31]; s32.kw.pop("noPart", None); s32.kw["madeNoPart"] = True
+s32.note = "[교재 32] 31번에서 만든 판을 세워(블록이 안쪽, 너트가 바깥) 30번 묶음 바닥 프레임의 바깥 줄 구멍 세 곳에 블록 아래 돌기를 끼워요."
+_g32 = Group("31번 첫 벌(32)", [q for q in s31.parts if "copyOf" not in q.extra]); _pv32 = _g32.center()
+R32 = rot_x(90)   # 판 윗면(+y, 블록 쪽) → +Z(안쪽), 판 짧은 쪽 +Z → −Y(블록 끝 돌기 p2 가 아래)
+_t32 = Part(BL31A.n, R32 @ BL31A.R, R32 @ (BL31A.p - _pv32) + _pv32, s32, {})
+_sh32 = merge_shift(_t32, "p2", FA18, "h4")
+s32.move_made(_g32, R32, pivot=tuple(float(v) for v in _pv32), shift=tuple(float(v) for v in _sh32), dir=[0, 1, 0], hover=1.5 * mv.plate_hover(), group="32wall", marks="auto")   # 책 화살표 길이(카메라 풀이 띄움 약 63) = 판 띄움 규칙값의 1.5배
+A.steps[31].cam = (2.84, 0.66, False, None, None, None); A.steps[31].camSrc = "fit"   # mkfit3d 32_P(215 링 구멍·리벳·너트 14점 평균 2.10px, roll 0.7°)
+
+# ── 33 ── 교재 80쪽 33 (합치기 31 + 32): 창고 3 의 둘째 벌을 창고 1 로 불러와 첫 벌의 반대편(215 +Z 프레임 FB18 바깥 줄)에 거울 자세(블록 안쪽 −Z, 리벳·너트 면 바깥 +Z)로, 블록 아래 끝 돌기 p2 셋을 끼운다.
+#   책 링 3 = FB18 바깥 줄 h19·h24·h29(x −50·0·+50, 32번 FA18 h4·h9·h14 의 반대편). 블록 A(세로축 180° 로 x +50)→h29, 2단→h24, B→h19. 화살표 3.
+s33 = SKEL[32]; s33.kw.pop("noPart", None); s33.kw["madeNoPart"] = True
+s33.note = "[교재 33] 31번에서 만든 두 번째 판을 반대쪽에 세워(블록이 안쪽으로 마주보게, 너트가 바깥) 바닥 프레임의 바깥 줄 구멍 세 곳에 블록 아래 돌기를 끼워요."
+_g33 = Group("31번 둘째 벌(33)", list(_cp31.parts)); _pv33 = _g33.center()
+for _q in _g33.parts: _q.extra.pop("noGuide", None)   # 복사본은 안내 화살표가 없게 만들어지지만 33번 책에는 옮겨 오는 화살표 3개가 있다(방향·안내점은 floor_lift 뒤에 원본에서 옮겨 적는다)
+R33 = rot_y(180) @ rot_x(90)   # 판 윗면(+y, 블록 쪽) → −Z(안쪽), 판 짧은 쪽 +Z → −Y(블록 끝 돌기 p2 가 아래)
+_b33 = next(q for q in _g33.parts if q.extra["copyOf"] == "31:%d" % s31.parts.index(BL31A))
+_t33 = Part(_b33.n, R33 @ _b33.R, R33 @ (_b33.p - _pv33) + _pv33, s33, {})
+_sh33 = merge_shift(_t33, "p2", FB18, "h29")
+s33.move_made(_g33, R33, pivot=tuple(float(v) for v in _pv33), shift=tuple(float(v) for v in _sh33), dir=[0, 1, 0], hover=1.5 * mv.plate_hover(), group="33wall", marks="auto")   # 띄움은 32번과 같다(거울 장면)
+A.steps[32].cam = (0.45, 0.62, False, None, None, None); A.steps[32].camSrc = "fit"   # mkfit3d 33_F(FB18 링 3·떠 있는 둘째 벌 리벳·너트 11점 평균 2.10px, roll 1.2°)
+
+# ── 34 ── 교재 80쪽 34: 1번에서 쓴 메인보드(새 부품 아님 — LIST 1개)를 가져와 앞 벽(33번 713 판) 바깥면(+Z) 가운데 열(x 0) 구멍 2곳(y 50·30)에 뒷면 돌기 p1·p2 를 끼운다. 노란 버튼·핀 단자 면이 +Z(바깥), 핀 단자가 위, 노란 버튼 줄이 아래.
+#   책 링 2 = 713 판 칸7·줄3(h33, p1, 위)·줄5(h59, p2, 아래), 화살표 2. 방향 근거: 35번·완성 사진의 메인보드가 같은 자세(핀 단자 위, 큰 버튼 왼쪽 아래).
+s34 = SKEL[33]; s34.kw.pop("noPart", None); s34.kw["madeNoPart"] = True
+s34.note = "[교재 34] 메인보드를 노란 버튼이 아래, 핀 단자가 위로 오게 세워 앞쪽 판 바깥면의 가운데 구멍 두 곳에 뒷면 돌기를 끼워요."
+_wall33 = next(q for q in _g33.parts if q.extra["copyOf"] == "31:%d" % s31.parts.index(PL31))
+R34 = rot_x(90)   # 뒷면 돌기(−y) → −Z, 버튼 면(+y) → +Z, 핀 단자 끝(−z) → +Y, 버튼 줄(+z) → −Y
+_t34 = Part(MB1.n, R34, MB1.p.copy(), s34, {})   # MB1 은 23번 창고 이동에 함께 돌려져 있어(화면에는 숨김) 목표 자세 R34 를 그대로 주고, 회전량은 지금 자세에서 거꾸로 계산한다
+_sh34 = merge_shift(_t34, "p1", _wall33, "h33")
+s34.move_made(Group("메인보드", [MB1]), R34 @ MB1.R.T, pivot=tuple(float(v) for v in MB1.p), shift=tuple(float(v) for v in _sh34), dir=[0, 0, 1], hover=2 * mv.plate_hover(), group="34board", marks="auto")   # 책은 보드가 판에서 멀리(화살표가 길게) 떨어져 있다
+A.steps[33].cam = (0.51, 1.34, False, None, None, None); A.steps[33].camSrc = "fit"   # mkfit3d 34_W(앞 벽 리벳·너트·윗모서리 7점 평균 1.59px, roll 1.2°)
+
+# ── 35 ── 교재 80쪽 35: 새 부품·화살표 없음. 케이블 연결(서보모터 OUT 3, 터치센서 INPUT A). 케이블은 3D 모델이 없어 그리지 않고 설명 글과 책 시점만 둔다.
+s35 = SKEL[34]; s35.kw["madeNoPart"] = True   # 새 부품·이동이 없는 번호라 noPart 는 둔다(05_조립.md)
+s35.note = "[교재 35] 서보모터 케이블은 메인보드 OUT 3 에, 터치센서 케이블은 INPUT A 에 연결해요. (케이블은 모델이 없어 그리지 않아요)"
+A.steps[34].cam = (0.42, 1.21, False, None, None, None); A.steps[34].camSrc = "fit"   # mkfit3d 35_W(앞 벽 리벳·너트·구멍·윗모서리 8점 평균 0.98px, roll -3.6°)
+
 import moves as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 for _r, _f in zip(RV3, FR3): _r.extra["hover"] = _f.extra["hover"]; _r.extra["carriedByHost"] = True; _r.extra["joinOrder"] = 1; _f.extra["joinOrder"] = 1   # 3번: 책이 리벳을 프레임 끝 구멍에 꽂은 채 함께 판 아래에서 올라온다(G1) — 리벳 hover = 프레임 hover
 import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.meta["lift"][str(len(A.steps) + 1)] = A.meta["lift"].get(str(len(A.steps)), 0.0)   # 완성 화면 lift(큐보는 asmlib 가 안 만든다 — 3번 판 아래 프레임이 완성 제자리 검사(바닥 아래)에 걸려 지금 둔다, 감독.md 완성 마무리 2)
+for _q in _g33.parts:   # 복사본은 noGuide(화살표 없음)로 만들어지지만 33번 책에는 화살표 3개가 있다 — noGuide 를 빼고, 31번(숨김) 점검용 방향·안내점은 원본 부품 것을 복사 거리만큼 옮겨 그대로 쓴다
+    _o = s31.parts[int(_q.extra["copyOf"].split(":")[1])]
+    _d = (_q._base[0] if _q._base else _q.p) - (_o._base[0] if _o._base else _o.p)
+    for _f, _v in _o.extra.items():
+        if _f not in ("hideAt", "store", "slot", "copyOf", "noGuide"): _q.extra[_f] = [rnd(np.array(_m, float) + _d) for _m in _v] if _f.endswith("Marks") or _f == "marks" else _v
 import stepchecks; stepchecks.apply(A, "bighand")
 # 03 부품 정리(1차): 번호별 새로 쓰는 부품(책 그림에서 읽음). 프레임 이름은 구멍 수로 추정, 합이 LIST 와 다른 부품(리벳 51/53, 4번 새 리벳 2 반영)은 진행기록.md 메모.
 _NONE = "없음(합치는 단계)"
@@ -476,17 +556,17 @@ for _i, _u in USED.items():
 #   창고 1 = 몸체(1~4 서보·판·팔 → 7·9·11·13 에서 작은 세트를 받음, 14~17 손, 23 에서 바닥판 합침, 24 → 28·30·32 합침),
 #   창고 2 = 작은 세트(5~6, 8, 10, 12, 18~20 바닥판, 25~27 브래킷 세트, 29 터치센서, 31 판+블록(2벌)), 창고 3 = 21(20 에 합칠 블록).
 #   합치기(앞 = 작은 번호 창고): 7(1~4+6) 9(+8) 11(+10) 13(+12) 22(20+21→창고 2) 23(17+22→창고 1) 28(24+27→창고 1) 30(28+29→창고 1; 책 그림에서 터치센서를
-#   28번 묶음의 세워진 판에 끼움, 글 없음) 32(30+31→창고 1) 33(31+32→31 의 창고 2).
+#   28번 묶음의 세워진 판에 끼움, 글 없음) 32(30+31→창고 1) 33(31+32: 창고 3 의 둘째 벌 → 창고 1).
 #   2개 만들기: 31번 둘째 벌은 31번에서 copy_to_slot(→창고 3, until=33) — 부품이 아직 없어 번호 작업 때 적는다(그림에는 한 벌씩만 보임).
 _R = lambda a, b: list(range(a, b + 1))
 _SLOT = {n: 1 for n in _R(1, 35)}
-_SLOT.update({n: 2 for n in (5, 6, 8, 10, 12, 18, 19, 20, 22, 25, 26, 27, 29, 31, 33, 34, 35)}); _SLOT[21] = 3
+_SLOT.update({n: 2 for n in (5, 6, 8, 10, 12, 18, 19, 20, 22, 25, 26, 27, 29, 31)}); _SLOT[21] = 3
 _HIST = {5: "창고 2에서 새로 조립", 7: "창고 2의 6번을 창고 1로 불러와 몸체(1~4번)에 조립", 8: "창고 2에서 새로 조립", 9: "창고 2의 8번(2개)을 창고 1로 불러와 조립",
          10: "창고 2에서 새로 조립", 11: "창고 2의 10번을 창고 1로 불러와 조립", 12: "창고 2에서 새로 조립", 13: "창고 2의 12번을 창고 1로 불러와 조립",
          18: "창고 2에서 새로 조립", 21: "창고 3에서 새로 조립", 22: "창고 3의 21번을 창고 2로 불러와 20번과 합침(20 + 21)",
          23: "창고 2의 22번을 창고 1로 불러와 17번과 합침(17 + 22)", 25: "창고 2에서 새로 조립", 28: "창고 2의 27번을 창고 1로 불러와 24번과 합침(24 + 27)",
          29: "창고 2에서 새로 조립", 30: "창고 2의 29번(터치센서)을 창고 1로 불러와 28번 묶음에 조립", 31: "창고 2에서 새로 조립(31번 2개 만들기)",
-         32: "창고 2의 31번을 창고 1로 불러와 30번과 합침(30 + 31, 둘째 벌은 창고 3으로 복사)", 33: "창고 1의 32번을 창고 2로 불러오고 창고 3의 둘째 벌 31번과 합침(31 + 32)"}
+         32: "창고 2의 31번을 창고 1로 불러와 30번과 합침(30 + 31, 둘째 벌은 창고 3으로 복사)", 33: "창고 3의 둘째 벌 31번을 창고 1로 불러와 32번 묶음에 조립(31 + 32)"}
 _SEE = {n: _R(1, n - 1) for n in _R(1, 35)}   # 그 번호 책 그림에 보이는 앞 번호 부품 — 기본은 이어지는 몸체 전부, 아래는 새 세트·합치기로 다른 것
 _SEE.update({5: [], 6: [5], 8: [], 10: [], 12: [], 18: [], 19: [18], 20: [18, 19], 21: [], 22: _R(18, 21), 25: [], 26: [25], 27: [25, 26], 29: [], 31: []})
 for _k, _s in enumerate(A.steps, 1):
@@ -498,10 +578,11 @@ for _k, _s in enumerate(A.steps, 1):
     if _show: _s.kw["showMade"] = _show
 # 1번 메인보드는 2번부터 숨긴다(책 2번에는 없다, 34번에서 새로 올린다 — 34번 작업 때). "1:부품순서" = 그 부품만(서보모터는 2번에서 쓰므로 "1" 통째로 숨기지 않는다)
 _MB1_IDX = A.steps[0].parts.index(MB1)
-for _k in range(2, 36):
+for _k in range(2, 34):   # 34번부터 다시 보인다
     _hm = A.steps[_k - 1].kw.get("hideMade") or {}
     if "1" not in _hm: _hm = {**_hm, "1:%d" % _MB1_IDX: "1번 메인보드(책 2번~35번에 없음, 34번 작업 때 새로 올린다)"}
     A.steps[_k - 1].kw["hideMade"] = _hm
+A.meta["finalSlot"] = 0                           # 완성 화면은 전체를 본다
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
