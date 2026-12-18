@@ -925,10 +925,13 @@ def hand_placed(A):
     for st in A.steps:
         hide = st.kw.get("hideMade") or {}
         if st.kw.get("guideOnly"): continue   # 결합 없는 안내 그림 번호(예: battlebike 7 서보모터 영점 잡기 — 구멍 없는 부품을 나란히 보여 줌, 사용자 2026-12-09): 좌표 직접 줌 예외
+        anchor_t = None
         for i, q in enumerate(st.parts):
             how = getattr(q, "_how", "Part")
             if how not in ("place", "Part", "recv p="): continue
-            if i == 0 and all(hidden(o, st.index, hide) for o in A.parts if o.step.index < st.index): continue   # 앵커
+            if i == 0 and all(hidden(o, st.index, hide) for o in A.parts if o.step.index < st.index):
+                anchor_t = q.n; continue   # 앵커
+            if how == "place" and anchor_t is not None and q.n == anchor_t: continue   # 같은 번호에 같은 묶음 2벌이 함께 그려진 책(오토투석기 16번): 앵커와 같은 부품의 둘째 벌 첫 부품도 앵커
             out.append((st.index, i, q, how))
     return out
 

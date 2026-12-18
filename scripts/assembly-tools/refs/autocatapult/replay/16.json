@@ -1,0 +1,62 @@
+{
+ "step": 16,
+ "speed": 0.5,
+ "durationMs": 12657,
+ "moverCount": 6,
+ "startFloating": true,
+ "order": [
+  "1:큰기어@3685",
+  "5:큰기어@5313",
+  "2:데코바퀴@6558",
+  "6:데코바퀴@8086",
+  "3:부시@9303",
+  "7:부시@10817"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 1,
+   "type": "gear",
+   "travel": 50.5,
+   "startMs": 3685,
+   "endMs": 5007
+  },
+  {
+   "idx": 5,
+   "type": "gear",
+   "travel": 50.5,
+   "startMs": 5313,
+   "endMs": 6251
+  },
+  {
+   "idx": 2,
+   "type": "wheel",
+   "travel": 69.5,
+   "startMs": 6558,
+   "endMs": 7475
+  },
+  {
+   "idx": 6,
+   "type": "wheel",
+   "travel": 69.5,
+   "startMs": 8086,
+   "endMs": 9002
+  },
+  {
+   "idx": 3,
+   "type": "bush",
+   "travel": 95.5,
+   "startMs": 9303,
+   "endMs": 10513
+  },
+  {
+   "idx": 7,
+   "type": "bush",
+   "travel": 95.5,
+   "startMs": 10817,
+   "endMs": 11733
+  }
+ ],
+ "savedAt": "2026-12-18 15:02:55",
+ "stepHash": "01134c7943b6598a"
+}

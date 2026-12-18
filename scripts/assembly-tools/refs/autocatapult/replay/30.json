@@ -1,0 +1,31 @@
+{
+ "step": 30,
+ "speed": 0.5,
+ "durationMs": 4118,
+ "moverCount": 50,
+ "startFloating": true,
+ "finalSeated": true,
+ "kinds": {
+  "8d7f297e": 2,
+  "af9d6d08": 18,
+  "792143c3": 4,
+  "2477d9f4": 9,
+  "487a7ba1": 8,
+  "14e9efb4": 1,
+  "9149e7e4": 2,
+  "56bced65": 1,
+  "33c9ad6e": 1,
+  "1a582647": 1,
+  "3ba0c214": 1,
+  "fad8071a": 1,
+  "68eacee4": 1
+ },
+ "travelMin": 30,
+ "travelMax": 30,
+ "firstStartMs": 2263,
+ "lastEndMs": 3166,
+ "lastLeft": 0,
+ "note": "요약본: 윗묶음 50부품이 모두 30mm 떠서 시작해 한꺼번에 내려와 끝까지 박힘(원본 movers 50개·frames 는 저장 용량상 생략)",
+ "savedAt": "2026-12-18 21:10:19",
+ "stepHash": "f1c98894fc57fe4b"
+}

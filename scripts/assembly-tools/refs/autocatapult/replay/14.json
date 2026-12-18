@@ -1,0 +1,54 @@
+{
+ "step": 14,
+ "speed": 0.5,
+ "durationMs": 9692,
+ "moverCount": 5,
+ "startFloating": true,
+ "order": [
+  "43:리벳@2259",
+  "44:리벳@3797",
+  "45:35프레임@5040",
+  "46:볼트@6596",
+  "47:너트@8139"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 43,
+   "type": "rivet",
+   "travel": 22,
+   "startMs": 2259,
+   "endMs": 3173
+  },
+  {
+   "idx": 44,
+   "type": "rivet",
+   "travel": 22,
+   "startMs": 3797,
+   "endMs": 4723
+  },
+  {
+   "idx": 45,
+   "type": "plate",
+   "travel": 42,
+   "startMs": 5040,
+   "endMs": 6291
+  },
+  {
+   "idx": 46,
+   "type": "bolt",
+   "travel": 61.8,
+   "startMs": 6596,
+   "endMs": 7529
+  },
+  {
+   "idx": 47,
+   "type": "nut",
+   "travel": 24,
+   "startMs": 8139,
+   "endMs": 8757
+  }
+ ],
+ "savedAt": "2026-12-18 14:23:04",
+ "stepHash": "f86e808b7c9e043f"
+}

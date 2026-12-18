@@ -1,0 +1,94 @@
+{
+ "step": 6,
+ "speed": 0.5,
+ "durationMs": 5394,
+ "moverCount": 2,
+ "startFloating": true,
+ "order": [
+  "11:433d17fb@2444",
+  "12:b0a436b3@3865"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 11,
+   "type": "robot:433d17fb-2495-4a96-b0d7-bda3294046fb",
+   "start": [
+    -93,
+    38,
+    -60
+   ],
+   "final": [
+    -39,
+    38,
+    -60
+   ],
+   "travel": 54,
+   "startMs": 2444,
+   "endMs": 3264
+  },
+  {
+   "idx": 12,
+   "type": "robot:b0a436b3-2ef5-4da6-b33d-a39d67d8f2c1",
+   "start": [
+    -141.75,
+    38,
+    -60
+   ],
+   "final": [
+    -45.75,
+    38,
+    -60
+   ],
+   "travel": 96,
+   "startMs": 3865,
+   "endMs": 4781
+  }
+ ],
+ "frames": [
+  {
+   "t": 0,
+   "left": [
+    54,
+    96
+   ]
+  },
+  {
+   "t": 2444,
+   "left": [
+    30.9,
+    96
+   ]
+  },
+  {
+   "t": 3264,
+   "left": [
+    0.2,
+    96
+   ]
+  },
+  {
+   "t": 3865,
+   "left": [
+    0,
+    51.7
+   ]
+  },
+  {
+   "t": 4781,
+   "left": [
+    0,
+    0
+   ]
+  },
+  {
+   "t": 5394,
+   "left": [
+    0,
+    0
+   ]
+  }
+ ],
+ "savedAt": "2026-12-18 11:44:43",
+ "stepHash": "73131c85bad75bc4"
+}

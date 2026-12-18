@@ -1,0 +1,13 @@
+{
+ "step": 23,
+ "speed": 0.5,
+ "durationMs": 6754,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "17프레임 25mm 내려와 블록 위돌기 4개에 얹힘(블록 2는 제자리)"
+ ],
+ "savedAt": "2026-12-18 18:00:37",
+ "stepHash": "a82018ac7edbca7f"
+}

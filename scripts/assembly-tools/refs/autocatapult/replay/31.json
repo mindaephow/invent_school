@@ -1,0 +1,78 @@
+{
+ "step": 31,
+ "speed": 0.5,
+ "durationMs": 13963,
+ "moverCount": 8,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "1:af9d6d08@2447",
+  "6:af9d6d08@3839",
+  "2:9149e7e4@5081",
+  "7:9149e7e4@6613",
+  "3:b805c9a6@8130",
+  "4:487a7ba1@9364",
+  "8:b805c9a6@10896",
+  "9:487a7ba1@12113"
+ ],
+ "movers": [
+  {
+   "idx": 1,
+   "type": "리벳",
+   "travel": 22,
+   "startMs": 2447,
+   "endMs": 3531
+  },
+  {
+   "idx": 6,
+   "type": "리벳",
+   "travel": 22,
+   "startMs": 3839,
+   "endMs": 4764
+  },
+  {
+   "idx": 2,
+   "type": "블록",
+   "travel": 42,
+   "startMs": 5081,
+   "endMs": 5997
+  },
+  {
+   "idx": 7,
+   "type": "블록",
+   "travel": 42,
+   "startMs": 6613,
+   "endMs": 7526
+  },
+  {
+   "idx": 3,
+   "type": "12볼트",
+   "travel": 33.8,
+   "startMs": 8130,
+   "endMs": 9056
+  },
+  {
+   "idx": 4,
+   "type": "너트",
+   "travel": 62,
+   "startMs": 9364,
+   "endMs": 10281
+  },
+  {
+   "idx": 8,
+   "type": "12볼트",
+   "travel": 33.8,
+   "startMs": 10896,
+   "endMs": 11813
+  },
+  {
+   "idx": 9,
+   "type": "너트",
+   "travel": 62,
+   "startMs": 12113,
+   "endMs": 13347
+  }
+ ],
+ "savedAt": "2026-12-18 21:34:27",
+ "stepHash": "0ff58b6290921dba"
+}

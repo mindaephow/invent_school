@@ -1,0 +1,15 @@
+{
+ "step": 22,
+ "speed": 0.5,
+ "durationMs": 15356,
+ "moverCount": 24,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "리벳4(17~20)",
+  "탑묶음16(0~15 동시)",
+  "8볼트(21,23)·너트(22,24) 번갈아"
+ ],
+ "savedAt": "2026-12-18 17:48:58",
+ "stepHash": "30b2f1d226953674"
+}

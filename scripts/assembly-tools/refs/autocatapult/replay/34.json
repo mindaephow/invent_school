@@ -1,0 +1,16 @@
+{
+ "step": 34,
+ "speed": 0.5,
+ "durationMs": 13217,
+ "moverCount": 19,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "돌리기: 33번 본체 부품 14개 0.6~1.9초(42~81mm 이동)",
+  "리벳 4개 차례로 5.9~11.1초(각 22mm 앞에서 판 구멍으로)",
+  "37프레임 11.4~12.6초(42mm 앞에서 리벳 4개에 끼움)"
+ ],
+ "note": "감독이 replay_snippet 결과에서 요약 저장(movers·frames 생략)",
+ "savedAt": "2026-12-18 22:32:06",
+ "stepHash": "290d41b9ce617b52"
+}
