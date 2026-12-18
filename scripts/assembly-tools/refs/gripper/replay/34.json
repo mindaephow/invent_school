@@ -1,0 +1,122 @@
+{
+ "step": 34,
+ "speed": 0.5,
+ "durationMs": 4051,
+ "moverCount": 6,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "41:ec97c6a3@2512",
+  "42:8eb0a771@2512",
+  "43:8eb0a771@2512",
+  "44:ec97c6a3@2512",
+  "45:8eb0a771@2512",
+  "46:8eb0a771@2512"
+ ],
+ "movers": [
+  {
+   "idx": 41,
+   "type": "robot:ec97c6a3-f0d1-41e8-92e1-c0ba0ea882fc",
+   "start": [
+    -39.289,
+    29.295,
+    100
+   ],
+   "final": [
+    -39.289,
+    71.295,
+    100
+   ],
+   "travel": 42,
+   "startMs": 2512,
+   "endMs": 3443
+  },
+  {
+   "idx": 42,
+   "type": "robot:8eb0a771-cdf6-481d-b8c5-e8a393d1d823",
+   "start": [
+    -31.789,
+    29.295,
+    120
+   ],
+   "final": [
+    -31.789,
+    71.295,
+    120
+   ],
+   "travel": 42,
+   "startMs": 2512,
+   "endMs": 3443
+  },
+  {
+   "idx": 43,
+   "type": "robot:8eb0a771-cdf6-481d-b8c5-e8a393d1d823",
+   "start": [
+    -31.789,
+    29.295,
+    80
+   ],
+   "final": [
+    -31.789,
+    71.295,
+    80
+   ],
+   "travel": 42,
+   "startMs": 2512,
+   "endMs": 3443
+  },
+  {
+   "idx": 44,
+   "type": "robot:ec97c6a3-f0d1-41e8-92e1-c0ba0ea882fc",
+   "start": [
+    35.711,
+    29.295,
+    100
+   ],
+   "final": [
+    35.711,
+    71.295,
+    100
+   ],
+   "travel": 42,
+   "startMs": 2512,
+   "endMs": 3443
+  },
+  {
+   "idx": 45,
+   "type": "robot:8eb0a771-cdf6-481d-b8c5-e8a393d1d823",
+   "start": [
+    28.211,
+    29.295,
+    80
+   ],
+   "final": [
+    28.211,
+    71.295,
+    80
+   ],
+   "travel": 42,
+   "startMs": 2512,
+   "endMs": 3443
+  },
+  {
+   "idx": 46,
+   "type": "robot:8eb0a771-cdf6-481d-b8c5-e8a393d1d823",
+   "start": [
+    28.211,
+    29.295,
+    120
+   ],
+   "final": [
+    28.211,
+    71.295,
+    120
+   ],
+   "travel": 42,
+   "startMs": 2512,
+   "endMs": 3443
+  }
+ ],
+ "savedAt": "2026-12-18 19:32:11",
+ "stepHash": "cc90b508f87f8d7f"
+}

@@ -1289,31 +1289,38 @@
         const b2 = bridge(), d0 = def; if (!b2 || !b2.statusStore || !d0) return;
         if (!armed) { lb.textContent = icon + ' 한 번 더 누르면 ' + verb; armed = setTimeout(() => { armed = 0; lb.textContent = icon + ' ' + label; }, 4000); return; }
         clearTimeout(armed); armed = 0; lb.disabled = true;
-        const end = last(), skip = []; let n = 0;
+        const end = last(), skip = [], back = step; let n = 0;
+        if (status) stop();
         try {
           for (let i = 1; i <= end && def === d0; i++) {
             if (status && ((d0.violations && d0.violations[i]) || []).length) { skip.push(i); continue; }
             if (!status && stepStatus[i] !== 'done') continue;
             lb.textContent = icon + ' ' + verb + ' 중 ' + i + '/' + end;
             await b2.statusStore.set(d0.id, i, status); if (def === d0) { if (status) stepStatus[i] = status; else delete stepStatus[i]; } n++;
+            // 전체 완료도 번호별 완료처럼 위치를 저장한다(사용자 지시 2026-12-18): 저장해 둔 📷 가 없는 번호만 열어, 자동 중심 맞춤(1초)이 끝난 뒤 저장
+            if (status && !savedCams[i] && def === d0) { go(i); await new Promise((r) => setTimeout(r, 1800)); if (step === i && def === d0) { if (b2.fitCenter) b2.fitCenter(true); await saveView(i); } }
           }
           notice(n + '개 번호를 ' + (status ? '완료로 잠갔어요.' : '완료 해제했어요.') + (skip.length ? ' 규칙 위반이 있어 안 잠근 번호: ' + skip.join(', ') : ''));
         } catch (e) { notice('전체 ' + verb + ' 중에 실패했어요(' + n + '개까지 저장): ' + e.message); }
+        if (status && def === d0) go(back);
         lb.disabled = false; lb.textContent = icon + ' ' + label; paintStatus(); paintDone();
       });
     });
+    // 지금 보이는 시점(중심·거리·각도)을 그 번호의 확정 위치로 저장 — 번호를 열면 바로 그 자리로(1초 뒤 자동 중심 맞춤으로 튀지 않게, 사용자 지시 2026-11-22). 번호별 완료와 전체 완료가 같이 쓴다.
+    async function saveView(mine) {
+      const b2 = bridge(); if (!(b2 && b2.camStore && b2.camState && window.__ivsIsAdmin && window.__ivsIsAdmin())) return;
+      const c = b2.camState(), r3 = (v) => Math.round(v * 1000) / 1000, r1 = (v) => Math.round(v * 10) / 10;
+      const cam = { theta: r3(c.theta), phi: r3(c.phi), radius: r1(c.radius), target: c.target.map(r1) };
+      try { await b2.camStore.save(def.id, mine, cam); savedCams[mine] = cam; paintStatus(); if (baseCam && baseCam.step === mine) baseCam = { step: mine, th: cam.theta, ph: cam.phi, target: cam.target, radius: cam.radius, src: 'admin' }; }
+      catch (e2) { b2.status(mine + '단계 확정 위치 저장 실패: ' + e2.message, 'error'); }
+    }
     sb.addEventListener('click', async () => {
       const b2 = bridge(); if (!b2 || !b2.statusStore || !def) return;
       const cur = stepStatus[step], next = !cur ? 'edit' : cur === 'edit' ? 'done' : null, mine = step;
       { const vio = ((def.violations && def.violations[mine]) || []);
        if (next === 'done' && vio.length) { notice(mine + '단계에 규칙 위반이 ' + vio.length + '건 있어서 완료로 잠글 수 없어요. 화면의 빨간 표시를 먼저 고쳐 주세요.'); return; } }   // 규칙 위반이 있으면 완료(잠금)로 못 넘어간다(사용자 지시 2026-11-08)
       try { await b2.statusStore.set(def.id, mine, next); if (next) stepStatus[mine] = next; else delete stepStatus[mine]; paintStatus(); paintDone();
-        if (next === 'done' && b2.camStore && b2.camState && window.__ivsIsAdmin && window.__ivsIsAdmin()) { // 완료로 잠글 때 지금 보이는 시점(중심·거리·각도)을 확정 위치로 저장 — 이 번호를 열면 바로 그 자리로(1초 뒤 자동 중심 맞춤으로 튀지 않게, 사용자 지시 2026-11-22)
-          const c = b2.camState(), r3 = (v) => Math.round(v * 1000) / 1000, r1 = (v) => Math.round(v * 10) / 10;
-          const cam = { theta: r3(c.theta), phi: r3(c.phi), radius: r1(c.radius), target: c.target.map(r1) };
-          try { await b2.camStore.save(def.id, mine, cam); savedCams[mine] = cam; paintStatus(); if (baseCam && baseCam.step === mine) baseCam = { step: mine, th: cam.theta, ph: cam.phi, target: cam.target, radius: cam.radius, src: 'admin' }; }
-          catch (e2) { b2.status(mine + '단계 확정 위치 저장 실패: ' + e2.message, 'error'); }
-        } }
+        if (next === 'done') await saveView(mine); }
       catch (e) { b2.status('상태 저장 실패: ' + e.message + ' (supabase/assembly_status.sql 을 실행했는지 확인)', 'error'); notice('상태 저장에 실패했습니다: ' + e.message); }
     });
   }

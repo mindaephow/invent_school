@@ -1,0 +1,15 @@
+{
+ "step": 38,
+ "speed": 0.5,
+ "durationMs": 5410,
+ "moverCount": 58,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "travel": 42
+  }
+ ],
+ "savedAt": "2026-12-18 22:24:18",
+ "stepHash": "2a338f14d841ab71"
+}

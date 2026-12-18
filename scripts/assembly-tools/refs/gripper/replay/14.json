@@ -1,79 +1,15 @@
 {
  "step": 14,
  "speed": 0.5,
- "durationMs": 4059,
+ "durationMs": 4057,
  "moverCount": 22,
  "startFloating": true,
- "order": [
-  "17..45(둘째 몸체 22개 묶음)@2229"
- ],
  "finalSeated": true,
  "movers": [
   {
-   "idx": 17,
-   "type": "robot:7ebf4def",
-   "start": [
-    0,
-    104,
-    -75
-   ],
-   "final": [
-    0,
-    62,
-    -75
-   ],
-   "travel": 42,
-   "startMs": 2229,
-   "endMs": 3452
-  },
-  {
-   "idx": 38,
-   "type": "robot:473baf78",
-   "start": [
-    60,
-    94,
-    -82
-   ],
-   "final": [
-    60,
-    52,
-    -82
-   ],
-   "travel": 42,
-   "startMs": 2229,
-   "endMs": 3452
+   "travel": 42
   }
  ],
- "frames": [
-  {
-   "t": 0,
-   "left": [
-    42,
-    42
-   ]
-  },
-  {
-   "t": 2843,
-   "left": [
-    5.2,
-    5.2
-   ]
-  },
-  {
-   "t": 3758,
-   "left": [
-    0,
-    0
-   ]
-  },
-  {
-   "t": 4058,
-   "left": [
-    0,
-    0
-   ]
-  }
- ],
- "savedAt": "2026-12-18 09:40:23",
- "stepHash": "e0fc5bb29beff0b3"
+ "savedAt": "2026-12-18 22:24:18",
+ "stepHash": "d8e5c4d06b56ef88"
 }
