@@ -9,7 +9,7 @@ window.__ivsReplayCheck = async function (N, speed = 0.5) {
   const br = window.__ivsAssemblyBridge, $ = (id) => document.getElementById(id);
   if (!br || !br.serialize) return { error: '조립 화면이 아님(__ivsAssemblyBridge 없음)' };
   if ($('asmStop') && !$('asmStop').disabled) { $('asmStop').click(); await sleep(200); }
-  const b = [...document.querySelectorAll('button')].find((x) => new RegExp('^' + N + '(\\s|$)').test(x.textContent.trim()) && x.textContent.trim().length < 6);
+  const b = [...document.querySelectorAll('button')].find((x) => new RegExp('^' + N + '(?!\\d)').test(x.textContent.trim()) && x.textContent.trim().length < 8);
   if (!b) return { error: '번호 ' + N + ' 버튼 없음(차시를 먼저 연다)' };
   b.click(); await sleep(2500);
   const sp = $('asmSpeed'), oldSpeed = sp && sp.value;

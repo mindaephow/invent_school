@@ -2866,6 +2866,9 @@
   window.__ivsRenderRuleBar = () => renderRuleBar();
   // 칩에 마우스를 올리면 무슨 검사인지 보여 주는 설명(사용자 지시 2026-11-09). [이름, 하는 일, 걸리면 화면에서]
   const RULE_DESC = {
+    miss_cable: ['케이블', '메인보드를 쓰는 조립도에 케이블 표시(듀폰 잭·짧은 3선)가 있는지 봐요.', '없으면 빨간 칩 — cubo_finish.wires·ties·plugs 로 넣어요.'],
+    miss_band: ['고무줄', '고무밴드가 나오는 조립도에 고무줄이 그려져 있는지 봐요.', '없으면 빨간 칩 — rubberband.loop 로 넣어요.'],
+    miss_finish: ['완성 화면', '메인보드를 쓰는 조립도의 완성 화면에 모드·리모컨 표시가 있는지 봐요.', '없으면 빨간 칩 — cubo_finish.finish 로 넣어요.'],
     writelock: ['빌드 쓰기 잠김', '빌드가 조립도 파일을 쓰려는데 다른 프로세스(주로 Claude 앱의 git 조회)가 파일을 잡아 막힌 일을 기록(scripts/assembly-tools/.open_retry.log)에서 읽어요.', '빨간 칩이면 잡은 프로세스·스냅샷 차이가 기록에 있어요 — Claude 가 그 기록으로 원인을 고친 뒤 기록을 비우면 초록으로 돌아와요.'],
     ponytail: ['포니테일 사다리', '파일을 고치기 전에 "필요한가·이미 있는 곳·재사용"을 찾아 기록했는지 보는 규칙이에요. 기록은 90분 동안 유효하고, 없으면 고치기 전에 막혀요.', '남은 시간이 칩에 나와요. 기록이 없으면 빨갛게 바뀌어요.'],
     overlap: ['겹침', '부품 부피가 서로 교집합이 되는 물리적 침범(몸통·프레임이 서로 뚫고 들어간 것, 돌기가 구멍 없는 곳을 뚫은 것)을 찾아요. 어떻게 잇는지가 규칙과 다른 것은 겹침이 아니라 결합 규칙 칩이 맡아요.', '걸린 부품이 주황색으로 칠해지고 위반 상자(✕)에 떠요.'],
@@ -2910,7 +2913,9 @@
       const off = ruleOff.has(c.id), n = lastViolRaw.filter(v => c.types.includes(v.type)).length + (c.id === 'floor' && floorBad && !lastViolRaw.some(v => v.type === 'floor') ? 1 : 0);
       return { bad: !off && n > 0, html: '<button type="button" data-rule="' + c.id + '" class="' + (off ? 'off' : (n ? 'bad' : '')) + '" data-tip="' + c.id + '" data-on="' + (off ? 0 : 1) + '">' + (off ? '○ ' : '<span style="color:' + (BRAND_RULE_CHIPS[ruleBrand()] === EQ_RULE_CHIPS ? '#eab308' : '#16a34a') + '">●</span> ') + c.name + (off ? ' 꺼짐' : (c.auto ? ' 자동' : ' ' + n)) + '</button>' };
     });
-    const sts = [st.pt].concat(own ? [] : [st.ac, st.wl], [st.pc]).map(h => ({ bad: h.indexOf('class="bad"') >= 0, html: h }));
+    const miss = (!own && window.__ivsAsmMissing && window.__ivsAsmMissing()) || {};
+    const mc = [['cable', '케이블'], ['band', '고무줄'], ['finish', '완성 화면']].filter(([k]) => miss[k] != null).map(([k, nm]) => '<button type="button" class="' + (miss[k] ? '' : 'bad') + '" data-status="1" data-tip="miss_' + k + '">' + (miss[k] ? '<span style="color:#16a34a">●</span> ' + nm : '● ' + nm + ' 없음') + '</button>');
+    const sts = [st.pt].concat(mc, own ? [] : [st.ac, st.wl], [st.pc]).map(h => ({ bad: h.indexOf('class="bad"') >= 0, html: h }));
     const all = sts.slice(0, 1).concat(chips, sts.slice(1));   // 펼친 순서: 포니테일 · 규칙 칩 · 상시검사 · 빌드 쓰기 · 부품 바뀜
     const fold = '<button type="button" data-fold="1" title="' + (ruleFold ? '규칙 칩 펼치기' : '규칙 칩 접기') + '">' + (ruleFold ? '▲' : '▼') + '</button>';
     if (!ruleFold) { bar.innerHTML = fold + all.map(x => x.html).join(''); return; }
@@ -7515,8 +7520,8 @@
       if (!list || !list.length) return;
       const g = new THREE.Group();
       list.forEach(b_ => {
-        const cv = new THREE.CatmullRomCurve3((b_.pts || []).map(v => new THREE.Vector3(v[0], v[1], v[2])), !!b_.closed, 'catmullrom', 0.5);
-        const m = new THREE.Mesh(new THREE.TubeGeometry(cv, 64, b_.r || 0.8, 8, !!b_.closed), new THREE.MeshStandardMaterial({ color: b_.color || 0xfacc15, roughness: 0.6 }));
+        const cv = new THREE.CatmullRomCurve3((b_.pts || []).map(v => new THREE.Vector3(v[0], v[1], v[2])), !!b_.closed, 'centripetal');
+        const m = new THREE.Mesh(new THREE.TubeGeometry(cv, Math.max(64, Math.ceil(cv.getLength() / 1.5)), b_.r || 0.8, 8, !!b_.closed), new THREE.MeshStandardMaterial({ color: b_.color || 0xfacc15, roughness: 0.6 }));
         if (b_.follow) { m.userData.follow = b_.follow; bandFollow(m); }
         g.add(m);
       });

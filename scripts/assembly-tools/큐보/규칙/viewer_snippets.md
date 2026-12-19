@@ -13,7 +13,7 @@ const vol=sel.find(s=>[...s.options].some(o=>o.textContent==='2권')); vol.value
 await new Promise(r=>setTimeout(r,1500));
 const les=sel.find(s=>[...s.options].some(o=>o.textContent==='3차시')); les.value='3'; les.dispatchEvent(new Event('change',{bubbles:true}));
 await new Promise(r=>setTimeout(r,3500));
-const N=26; const b=[...document.querySelectorAll('button')].find(x=>new RegExp('^'+N+'(\\s|$)').test(x.textContent.trim())&&x.textContent.trim().length<6); b&&b.click();   // 번호 버튼 글자는 "26 ✓" 또는 "26 🛠" 처럼 뒤에 표시가 붙는다
+const N=26; const b=[...document.querySelectorAll('button')].find(x=>new RegExp('^'+N+'(?!\\d)').test(x.textContent.trim())&&x.textContent.trim().length<8); b&&b.click();   // 번호 버튼 글자는 "26 ✓" 또는 "26 🛠" 처럼 뒤에 표시가 붙는다
 await new Promise(r=>setTimeout(r,3500));
 document.querySelector('canvas').scrollIntoView({block:'center'});   // 화면이 좁아(창 높이 ~560) 3D 가 아래에 있다 — 스크롤해야 보인다
 JSON.stringify({clicked:!!b, cam:window.__ivsAssemblyBridge.camState()})

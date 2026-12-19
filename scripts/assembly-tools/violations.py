@@ -208,6 +208,8 @@ def _body_obb(q, dims):
 _s2 = 2 ** -0.5
 _BENT_LEGS = {"2열브라켓": [   # ㄴ자: 밑판(y −12.5~−7.5) + 세로 벽(z −15~−10). 꽉 찬 상자면 벽에 옆에서 끼우는 프레임이 빈 곳을 지나며 오탐(빅핸드 26번, 2026-12-17)
     (np.array([0.0, -10.0, 0.0]), np.array([10.0, 2.5, 15.0]), np.eye(3)), (np.array([0.0, 0.0, -12.5]), np.array([10.0, 12.5, 2.5]), np.eye(3))],
+    "1열브라켓": [   # ㄱ자: 날개 두 장(y −15~−10, z −15~−10) — 꽉 찬 상자면 날개에 끼우는 부시가 오탐(autocatapult 38번)
+    (np.array([0.0, -12.5, 0.0]), np.array([5.0, 2.5, 15.0]), np.eye(3)), (np.array([0.0, 0.0, -12.5]), np.array([5.0, 15.0, 2.5]), np.eye(3))],
     "135도 프레임": [
     (np.array([11.64, 0.0, 11.64]), np.array([30.0, 2.5, 5.0]), np.eye(3)),                                                              # 곧은 팔: x −18.4~41.6, z 6.6~16.6
     (np.array([-25.7, 0.0, -0.7]), np.array([17.5, 2.5, 5.0]), np.array([[_s2, 0, -_s2], [0, 1, 0], [_s2, 0, _s2]], float))]}          # 45° 짧은 팔(길이 35, 길이 방향 = (1,0,1)/√2)
@@ -640,7 +642,10 @@ def shaft_gaps(A, k, lo=0.3, hi=5.0, lat=1.5):
             a1, b1, o1 = next((x for x in stack if x[1] > -ln / 2 + ht), stack[0])   # 머리 쪽에서 처음 만나는 부품
             if ("기어" in o1.n or "프레임" in o1.n) and fresh(s, o1):
                 off = a1 - (-ln / 2 + (0 if o1.n == "큰기어" else ht))   # 머리 안쪽 면 → 처음 만나는 면까지. 큰기어는 홀 테두리가 있어 머리가 테두리 안으로 들어가 바깥 면과 같아지므로(K0) 머리 바깥 끝 → 기어 면
-                if lo < off < hi: out.append(([key(s), key(o1)], "%s 머리가 %s 면에서 %.1fmm 떠 있음 — 끝까지 끼운다(attach 가 머리 자리를 계산)" % (s.n, o1.n, off)))
+                on_wall = any("브라켓" in q.n and any(abs(abs(float((pose[id(q)][1] @ np.array(h["dir"], float)) @ d)) - 1) < 0.02
+                    and float(np.linalg.norm((w := pose[id(q)][0] + pose[id(q)][1] @ np.array(h["pos"], float) - c) - float(w @ d) * d)) <= lat
+                    and -ln / 2 < float(w @ d) < a1 for h in q.conn.get("holes", [])) for q in allp)   # 머리와 면 사이에 브라켓 날개가 있으면 머리는 날개에 닿는다
+                if lo < off < hi and not on_wall: out.append(([key(s), key(o1)], "%s 머리가 %s 면에서 %.1fmm 떠 있음 — 끝까지 끼운다(attach 가 머리 자리를 계산)" % (s.n, o1.n, off)))
     return out
 
 def _prestate(A, k):
@@ -941,6 +946,7 @@ def collect(name):
         _how = {"place": "place(좌표)", "Part": "Part(...) 직접 생성", "recv p=": "recv 에 p="}
         for k, i, q, how in asmlib.hand_placed(A):
             if (q.extra or {}).get("copyOf"): continue
+            if (q.extra or {}).get("finalOnly") and (q.extra or {}).get("loose"): continue   # 완성 화면에서 로봇 옆에 따로 놓는 물건(리모컨)은 결합이 없다(2026-12-19)
             add(k, "hand", ["%d:%d" % (k, i)], "%s 자리를 좌표로 직접 줌(%s) — 결합(attach·recv·place_next·place_rest)에서 계산해 놓는다" % (q.n, _how[how]), soft=True)
         for k in range(1, len(A.steps) + 1):
             try: sg = shaft_gaps(A, k)

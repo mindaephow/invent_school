@@ -35,6 +35,13 @@ def _end_summary():   # 끝 요약(D14·B3-4): 출력이 길어 중간을 걸러
     if g.get("_bl"): L.append("번호별 점검 막힌 항목 %d개: %s%s" % (len(g["_bl"]), " / ".join(str(x_)[:70] for x_ in g["_bl"][:3]), " …" if len(g["_bl"]) > 3 else ""))
     if g.get("_art_miss"): L.append("필수 산출물이 빠진 번호 %d개: %s" % (len(g["_art_miss"]), dict(sorted(g["_art_miss"].items()))))
     if g.get("_badn"): L.append("규칙 점검 ❌ 번호 %d개: %s" % (len(g["_badn"]), g["_badn"][:30]))
+    try:   # 메인보드를 쓰는 큐보 조립도는 완성 화면(cubo_finish.finish)이 있어야 한다(사용자 2026-12-19) — 알림만
+        import asmpath
+        src_ = open(asmpath.resolve(g["name"] + ".py"), encoding="utf-8").read()
+        if "메인보드" in src_ and "cubo_finish.finish(" not in src_: L.append("⚠ 완성 화면에 모드·리모컨 표시 없음 → cubo_finish.finish(…) (5_부품사전 '메인보드 연결·모드·작동방법 표시')")
+        if "메인보드" in src_ and not ("cubo_finish" in src_ and ".wires(" in src_): L.append("⚠ 케이블 표시 없음(교재에 케이블 연결이 있으면) → cubo_finish.wires·ties·plugs + cable3.port_mark")
+        if ("고무밴드" in src_ or "고무줄" in src_) and "rubberband" not in src_: L.append("⚠ 고무줄을 도구 없이 그림(또는 안 그림) → rubberband.loop")
+    except Exception: pass
     if g.get("_n_"): L.append("규칙 위반 표시 %d번 (%s) — python violations.py %s" % (g["_n_"], ", ".join(g.get("_ts_") or []), g.get("name", "")))
     print(); print("══ 끝 요약 — 위 출력을 걸러 읽었어도 이 블록은 전부 읽는다 ══")
     for x_ in L: print("  · " + x_)

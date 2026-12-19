@@ -478,7 +478,7 @@
   // 고무줄(step.bands)은 만든 번호부터 뒤 번호에도 이어서 그린다. bandsHideAt: 몸이 창고에 들어가 안 보이는 번호, bandsEnd: 줄을 푸는 번호.
   function bandsAt(n) {
     for (let k = Math.min(n, def.steps.length); k >= 1; k--) {
-      const st = def.steps[k - 1] || {};
+      const st = (n > def.steps.length && def.finalBands) ? { bands: def.finalBands } : (def.steps[k - 1] || {});   // finalBands = 완성 화면 전용 줄(팔을 눕힌 완성 모습 등)
       if (st.bands) {
         if ((st.bandsHideAt || []).indexOf(n) >= 0) return [];
         const xf = window.IVS_MATES.xformAt(def, n);   // 부품처럼 줄도 xform(전체 이동·회전)을 같이 받는다 — 안 그러면 31번처럼 부품만 올라가고 줄이 제자리에 남는다
@@ -1386,6 +1386,9 @@
       li.appendChild(b);
       ol.appendChild(li);
     });
+    // "완성"에도 다른 번호처럼 교재 그림 🖼(표 ivs_assembly_refs step 99 — 완성 그림·작동방법)가 뜨게 칸 하나를 둔다
+    const endLi = document.createElement('li'), endB = document.createElement('button');
+    endB.type = 'button'; endB.dataset.step = String(last()); endB.className = 'ghost'; endB.textContent = '완성'; endLi.appendChild(endB); ol.appendChild(endLi);
   }
   // 교재 참고 그림(관리자 전용, 표 ivs_assembly_refs): "조립 순서" 제목 오른쪽 "🖼 완성 사진"(교재 맨 앞 완성품 사진 = 앞·뒤·정면 기준)과, 그림이 있는 단계마다 목록 오른쪽 "🖼".
   // 단계 그림은 교재 쪽에서 잘라 낸 것(필요하면 돌리거나 확대해 칸을 센 그림도)이다. 그림 자체는 단계를 눌러 열 때만 받는다.
@@ -1428,12 +1431,13 @@
     document.addEventListener('keydown', onKey);
     x.addEventListener('click', closeIt); ov.addEventListener('click', (e) => { if (e.target === ov && !moved) closeIt(); });
   }
-  async function showRefs(steps, title) {
+  async function showRefs(steps, title, only) {
     const b = bridge(); if (!b || !b.refStore || !def) return;
     const KIND = { '①': '① 교재 원본', '②': '② 1차 격자(원본 위, 원근 그대로)', '③': '③ 책 그림 작업 1', '④': '④ 책 그림 작업 2' };
     const draw = (rows) => {
+      if (only) rows = rows.filter(only);
       rows.sort((a, c) => (a.step - c.step) || ((a.idx === 0 ? 0 : 1) - (c.idx === 0 ? 0 : 1)) || (String(a.note) < String(c.note) ? -1 : String(a.note) > String(c.note) ? 1 : 0)); // 책 원본(idx 0)이 맨 위, 그다음 설명 앞 ①②③④ 순서(사용자 2026-11-02)
-      refModal(title, rows.map((r) => ({ img: r.img, note: String(r.note || '').replace(/^[①②③④]\s*/, ''), label: r.step === 0 ? '교재 맨 앞 완성품 사진' : r.step === 99 ? '교재 마지막 쪽 "완성" 그림' : (r.idx === 0 ? '① 교재 원본' : KIND[String(r.note || '').charAt(0)] || (r.idx ? '그림 ' + (r.idx + 1) : '교재 그림')) })));
+      refModal(title, rows.map((r) => ({ img: r.img, note: String(r.note || '').replace(/^[①②③④]\s*/, ''), label: r.step === 0 ? '교재 맨 앞 완성품 사진' : r.step === 99 ? (r.idx ? '교재 작동방법' : '교재 마지막 쪽 "완성" 그림') : (r.idx === 0 ? '① 교재 원본' : KIND[String(r.note || '').charAt(0)] || (r.idx ? '그림 ' + (r.idx + 1) : '교재 그림')) })));
     };
     // 저장본이 있으면 서버를 기다리지 않고 바로 보여 주고, 버전 확인은 뒤에서 해 바뀐 것이 있을 때만 다시 그린다(사용자 2026-11-02 "수정한 것만 다시 불러오면 되는 거잖아")
     let shown = null;
@@ -1454,9 +1458,9 @@
     const mk = (txt, title, fn, cls) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'ghost ' + cls; bt.textContent = txt; bt.title = title; bt.style.cssText = 'flex:none;padding:2px 8px;font-size:12px;font-weight:600;border-radius:999px;'; bt.addEventListener('click', (e) => { e.stopPropagation(); fn(); }); return bt; };
     if (head && (refsMeta[0] || refsMeta[99])) head.appendChild(mk('🖼 완성 사진', '교재 맨 앞 완성품 사진과 마지막 "완성" 그림 보기(관리자 전용) — 앞·뒤·정면은 여기서 확인', () => showRefs([0, 99], '교재 완성품 사진'), 'asm-ref-head'));
     if (ol) ol.querySelectorAll('li').forEach((li, i) => {
-      const n = i + 1; if (!refsMeta[n]) return;
+      const n = i + 1 === last() ? 99 : i + 1; if (!refsMeta[n]) return;
       li.style.cssText = 'display:flex;align-items:flex-start;gap:4px;'; const bb = li.querySelector('button'); if (bb) bb.style.flex = '1 1 auto';
-      li.appendChild(mk('🖼' + (refsMeta[n].length > 1 ? refsMeta[n].length : ''), n + '단계 교재 그림 보기(관리자 전용)', () => showRefs([n], n + '단계 교재 그림'), 'asm-ref-btn'));
+      li.appendChild(mk('🖼' + (n !== 99 && refsMeta[n].length > 1 ? refsMeta[n].length : ''), (n === 99 ? '완성' : n + '단계') + ' 교재 그림 보기(관리자 전용)', () => showRefs([n], n === 99 ? '작동방법' : n + '단계 교재 그림', n === 99 ? (r) => r.idx > 0 : null), 'asm-ref-btn'));
     });
   }
   function loadRefs() { // 조립도가 정해지면 어느 단계에 그림이 있는지만 받아 온다(그림은 누를 때 받는다)
@@ -1522,7 +1526,7 @@
   // ───── 책 표시(step.bookMark = { type:'flip', label:'14 뒤집기' }) — 이 칸이 있는 번호에만 배지(왼쪽 위)·애니메이션이 나온다(없는 조립도는 그대로). type: flip·rotate(구현됨, rotate 는 돌아가는 부품을 분홍으로 표시하고 돌면서 들어온다)·twice·caution(배지 글자만).
   // 애니메이션(flip): 그 번호 moveMade 묶음을 앞 번호 자세에서 시작해 묶음 중심 기준으로 회전 보간(slerp)해 이번 번호 자세로 뒤집는다. 새 부품은 숨기고 화살표·고무줄도 끝날 때까지 숨긴다. 끝나면 다시 그려 정확한 자세로 맞춘다.
   let bmLast = 0, bmForce = false, bmSkip = false, bmRun = 0;
-  const bookMarkOf = (n) => { const s = n >= 1 && n < last() ? def.steps[n - 1] : null; return s && s.bookMark && s.bookMark.type ? s.bookMark : null; };
+  const bookMarkOf = (n) => { const s = n >= 1 && n < last() ? def.steps[n - 1] : (def && n === last() && def.finalMark ? { bookMark: def.finalMark } : null); return s && s.bookMark && s.bookMark.type ? s.bookMark : null; };   // finalMark = 완성 화면의 분홍 글(+ img 그림)
   const qm = (a, c) => [a[3] * c[0] + a[0] * c[3] + a[1] * c[2] - a[2] * c[1], a[3] * c[1] - a[0] * c[2] + a[1] * c[3] + a[2] * c[0], a[3] * c[2] + a[0] * c[1] - a[1] * c[0] + a[2] * c[3], a[3] * c[3] - a[0] * c[0] - a[1] * c[1] - a[2] * c[2]];
   const qv = (q, v) => { const t = qm(qm(q, [v[0], v[1], v[2], 0]), [-q[0], -q[1], -q[2], q[3]]); return [t[0], t[1], t[2]]; };
   // rotate(돌리기)·flip(뒤집기) 번호: 앞 번호 자세 대비 회전이 실제로 바뀐 부품의 목록 번호(제자리에 있는 부품은 moveMade 에 있어도 뺀다) — 분홍 표시·돌리는 묶음이 같은 기준을 쓴다. render 가 bmPrepare 로 자세를 바꾸기 전에 불러야 한다.
@@ -1602,6 +1606,8 @@
     const icon = bm.type === 'caution' ? '<span style="font-size:22px">⚠️</span>' : '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 23 C3 11 13 4 23 8" fill="none" stroke="#ec4899" stroke-width="3.2" stroke-linecap="round"/><path d="M18 2.5 L26.5 8.5 L17.5 13 Z" fill="#ec4899"/></svg>';
     el.innerHTML = icon + '<span></span>' + ((bm.type === 'flip' || bm.type === 'rotate') ? '<button type="button" id="asmBookMarkReplay" style="margin-left:4px; padding:3px 9px; font-size:12px; font-weight:700; border-radius:999px; border:1px solid #ec4899; background:#fff; color:#be185d; cursor:pointer;">▶ 다시 보기</button>' : '');
     el.querySelector('span').textContent = bm.label || '';
+    if (bm.modes) { const bar = document.createElement('div'); bar.title = '모드 ' + bm.modes.join('+') + '번'; bar.style.cssText = 'display:flex;gap:6px;padding:6px 8px;border-radius:8px;background:#5b5f66;'; [1, 2, 3, 4].forEach((n) => { const c = document.createElement('i'); c.style.cssText = 'width:16px;height:9px;background:' + (bm.modes.includes(n) ? '#29a9e0' : '#8a8d91') + ';'; bar.appendChild(c); }); el.appendChild(bar); }   // 메인보드 모드칸 모습
+    if (bm.img) { el.style.flexWrap = 'wrap'; el.style.maxWidth = '300px'; const im = document.createElement('img'); im.src = bm.img; im.alt = '리모컨 조작'; im.style.cssText = 'display:block;width:100%;max-width:300px;border-radius:8px;'; el.appendChild(im); }
     const rb = $('asmBookMarkReplay'); if (rb) rb.onclick = () => { bmForce = true; render(); };
   }
 
@@ -2128,6 +2134,14 @@
 
   // 차시 카드에서 카테고리·권·차시를 바꿀 때마다 design.html이 알려준다 — 맞는 조립 데이터가 있을 때만 버튼을 보여준다.
   window.__ivsAsmBrand = () => (catAny && catAny.name) || '';
+  // 하단 칩(사용자 2026-12-19): 메인보드 조립도의 케이블·완성 화면, 고무줄이 나오는 조립도의 고무줄이 빠졌는지. 해당 없으면 null(칩 안 보임)
+  window.__ivsAsmMissing = () => {
+    if (!def || !def.steps) return null;
+    const steps = def.steps, bands = steps.flatMap((s) => s.bands || []).concat(def.finalBands || []);
+    const board = steps.some((s) => (s.parts || []).some((p) => String(p.n || '').startsWith('메인보드')));
+    const rubber = /고무밴드|고무줄/.test(String(def.listNote || '') + steps.map((s) => s.note || '').join(' '));
+    return { cable: board ? bands.some((b) => b.r === 0.9) : null, band: rubber ? bands.some((b) => b.color === 0xfacc15) : null, finish: board ? !!def.finalMark : null };
+  };
   window.__ivsAssembly = {
     onLessonChange(cat, volume, chapterTitle, session) {
       const box = $('assemblyBox');

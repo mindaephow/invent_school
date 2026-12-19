@@ -321,10 +321,20 @@ async function listParts(sb, light = false, stripSpecFiles = false, ids = null) 
   if (light || stripSpecFiles) {
     const base = 'id, created_at, name:data->>name, icon:data->>icon, subject:data->>subject, category:data->>category, volumes:data->volumes, color:data->>color, size:data->>size, thumb_key:data->>thumbKey, print_file:data->print->>file, print_skin_file:data->printSkin->>file'
     const extra = ', image_svg:data->>image_svg, image_svg_diagonal:data->>image_svg_diagonal, primary_image:data->>primary_image, snapshot:data->snapshot, snapshots:data->snapshots, thumbnail3d:data->thumbnail3d, spec_type:data->spec->shapes->0->>type'
-    let q = sb.from('ivs_part_catalog').select(light ? base : base + extra).order('created_at', { ascending: true })
-    if (Array.isArray(ids)) q = q.in('id', ids)
-    const { data, error } = await q
-    if (error) throw new Error(error.message)
+    // 전부 한 번에 읽으면 큰 data(3D 원본)를 푸느라 DB 제한 시간을 넘긴다(2026-12-19) — id 만 먼저 받고 25개씩 나눠 읽는다.
+    let want = ids
+    if (!Array.isArray(want)) {
+      const all = await sb.from('ivs_part_catalog').select('id').order('created_at', { ascending: true })
+      if (all.error) throw new Error(all.error.message)
+      want = (all.data || []).map((r) => r.id)
+    }
+    const data = []
+    for (let i = 0; i < want.length; i += 25) {
+      const part = await sb.from('ivs_part_catalog').select(light ? base : base + extra).in('id', want.slice(i, i + 25)).order('created_at', { ascending: true })
+      if (part.error) throw new Error(part.error.message)
+      data.push(...(part.data || []))
+    }
+    data.sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0))
     return (data || []).map((r) => {
       const out = { id: r.id, name: r.name || '', icon: r.icon || '', subject: r.subject || '', category: r.category || '', volumes: Array.isArray(r.volumes) ? r.volumes : [], color: r.color || '', size: r.size || '', thumbKey: r.thumb_key || '', printFile: r.print_file || '', printSkinFile: r.print_skin_file || '', createdAt: r.created_at }
       if (light) return out
