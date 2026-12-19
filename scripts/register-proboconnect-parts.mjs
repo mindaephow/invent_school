@@ -5,7 +5,7 @@ import { lineColorFor } from '../app/lib/robotron-line-color.js'
 const env = Object.fromEntries(fs.readFileSync('.env.local', 'utf8').split(/\r?\n/).filter((l) => l.includes('=') && !l.startsWith('#')).map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim().replace(/^["']|["']$/g, '')]))
 const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' }
 const url = `${env.SUPABASE_URL}/rest/v1/ivs_part_catalog`
-const B = '프로보커넥트_블럭/', P = '프로보커넥트_핀/'
+const B = 'scripts/프로보커넥트원본STL/블럭/', P = 'scripts/프로보커넥트원본STL/핀/'
 const one = process.argv[2] ? [[process.argv[2], process.argv[3], process.argv[4], process.argv[5] || "#ffffff"]] : null   // 한 부품만: node scripts/register-proboconnect-parts.mjs <행 id> <STL> <크기>
 const parts = one || [
   ['514b68fe-09fe-4a14-8f44-d5be87af0ca9', B + '1X3블럭.stl', '30×10×5mm'], ['2f8ba1e3-0cd0-45a4-b9a9-b169f87e64b6', B + '1X5블럭.stl', '50×10×5mm'],

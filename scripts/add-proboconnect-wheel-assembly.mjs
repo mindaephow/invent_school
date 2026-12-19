@@ -11,9 +11,9 @@ const rest = `${env.SUPABASE_URL}/rest/v1/ivs_part_catalog`
 const CAT = 'ebef9f3b-69b0-4a4f-9039-bfc81c6e678b' // 프로보 커넥트
 const NAME = '바퀴', SIZE = '지름 53 × 높이 25mm (휠블럭 + 타이어)'
 const imp = (file, fileName, color, paint, at = { x: 0, y: 0, z: 0 }) => ({ x: at.x, y: at.y, z: at.z, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color, ...(paint ? { paint: true } : {}), fileName, brightness: 100, fileDataUrl: 'data:application/octet-stream;base64,' + fs.readFileSync(file).toString('base64') })
-const shapes = [imp('프로보커넥트_블럭/휠블럭.stl', '바퀴_휠블럭.stl', '#ffffff', false), imp('프로보커넥트_블럭/타이어.stl', '바퀴_타이어.stl', '#555555', true),
+const shapes = [imp('scripts/프로보커넥트원본STL/블럭/휠블럭.stl', '바퀴_휠블럭.stl', '#ffffff', false), imp('scripts/프로보커넥트원본STL/블럭/타이어.stl', '바퀴_타이어.stl', '#555555', true),
   // 타이어 바깥 홈 가장자리 선(색칠 조각은 뷰어가 모서리 선을 안 그려 홈이 안 보인다 — 사용자 "옆에 아무것도 안 보인다고"). 위치는 make-proboconnect-tire.mjs 가 적어 둔 값.
-  imp('프로보커넥트_블럭/타이어_선.stl', '바퀴_타이어선.stl', lineColorFor('#555555'), true, JSON.parse(fs.readFileSync('프로보커넥트_블럭/타이어_선.json', 'utf8')))]
+  imp('scripts/프로보커넥트원본STL/블럭/타이어_선.stl', '바퀴_타이어선.stl', lineColorFor('#555555'), true, JSON.parse(fs.readFileSync('scripts/프로보커넥트원본STL/블럭/타이어_선.json', 'utf8')))]
 const exist = await (await fetch(`${rest}?select=id,data&data->>category=eq.${CAT}&data->>name=eq.${encodeURIComponent(NAME)}`, { headers: H })).json()
 if (!Array.isArray(exist)) { console.log('조회 실패', JSON.stringify(exist).slice(0, 200)); process.exit(1) }
 if (exist.length > 1) { console.log(`"${NAME}" 행이 ${exist.length}개 → 멈춤`); process.exit(1) }

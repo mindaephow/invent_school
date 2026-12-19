@@ -1963,8 +1963,11 @@ h4{margin:4px 0}
     }
     const known = new Set(rec.parts.map(p => p.id));
     Object.keys(sv).forEach(id => { if (!known.has(id)) need.push(id); });   // 새로 생긴 부품
-    if (need.length > 40) return (await adminApi({ action:'list_parts' }, token)).parts || [];
-    for (const id of need) { const r = await adminApi({ action:'get_part', partId: id }, token); if (r && r.part) out.push(r.part); }
+    // 바뀐 부품이 많아도 전체(26MB)를 다시 받지 않고 바뀐 것만 4개씩 나눠 받는다(사용자 2026-12-19 "엄청 비효율적").
+    for (let i = 0; i < need.length; i += 4) {
+      const rs = await Promise.all(need.slice(i, i + 4).map((id) => adminApi({ action:'get_part', partId: id }, token)));
+      rs.forEach((r) => { if (r && r.part) out.push(r.part); });
+    }
     return out.sort((x, y) => (x.createdAt < y.createdAt ? -1 : x.createdAt > y.createdAt ? 1 : 0));
   }
   async function initImporter(token){
