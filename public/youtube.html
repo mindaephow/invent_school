@@ -67,8 +67,8 @@ const SUPABASE_URL = 'https://brfeszcyjsaprbakqsjl.supabase.co';   // design.htm
 const SUPABASE_KEY = 'sb_publishable_0Nsga8WVTqBcBS6kcUytrg_UB-1FtnK';
 const MUSE_ACCOUNTS = 3;   // Muse 무료 계정 수(본인·아내·아들). 계정 1개 = 1주에 3분 1편(30초 클립 6개)
 const STATUSES = ['기획', '대본', '생성', '완료'];   // 생성 = Muse 생성 대기·진행
-const KINDS = ['조립방식', '부품 역할', '원리'];   // 주제 분류(사용자 2026-12-21: 원리·조립방식·부품 역할로 추린다 — 부품 역할 편의 부품이 캐릭터가 된다)
-const FIELDS = [['title', '제목'], ['title_en', '영어 제목'], ['textbook', '연결 교재 (예: 큐보 3권 1차시 배틀바이크)'], ['theory', '오늘의 이론 한 문장'], ['plot', '주제·내용 (사건)', 1], ['cast', '출연진 (주연/조연/악당 + 동기, 최대 6명)', 1], ['script_ko', '대본 (한글)', 2], ['script_en', '대본 (영어)', 2], ['quiz', '퀴즈', 1], ['memo', '메모', 1]];
+const KINDS = ['시작', '조립방식', '부품 역할', '원리'];   // 주제 분류(사용자 2026-12-21: 원리·조립방식·부품 역할로 추린다 — 부품 역할 편의 부품이 캐릭터가 된다)
+const FIELDS = [['title', '제목'], ['title_en', '영어 제목'], ['textbook', '연결 교재 (예: 큐보 3권 1차시 배틀바이크)'], ['theory', '오늘의 이론 한 문장'], ['science', '과학 한 줄 (이 편의 과학 · 매 편)', 1], ['edu_act', '교육 한 줄 (아이가 직접 해 보는 활동 + 습관 · 매 편)', 1],['plot', '주제·내용 (사건)', 1], ['fun', '재미 포인트 (아이용 · 무조건 먼저)', 1], ['learn', '배우는 것 (학부모용 · 한 줄)', 1], ['kid_line', '아이용 한 줄 (따라 말하기 + 손동작 · 매 편)', 1], ['recap', '그날의 정리 (방법 · 원리 · 매 편, 푸우쌤·하린쌤이 말함)', 1], ['edu', '교육관 한마디 (선택 · 편마다 돌려가며 · 학부모용)', 1],['cast', '출연진 (주연/조연/악당 + 동기, 최대 6명)', 1], ['script_ko', '대본 (한글)', 2], ['script_en', '대본 (영어)', 2], ['quiz', '퀴즈', 1], ['memo', '메모', 1]];
 
 const CHAR_FIELDS = [['name', '이름 (부품)'], ['name_en', '영어 이름'], ['family', '가족'], ['role', '기능 = 성격', 1], ['weak', '약점 (기능에서 나온다)', 1], ['speech', '말투', 1], ['look', '생김새 · 그림체 메모', 1], ['memo', '메모', 1]];
 let TOKEN = null;   // 선생님 로그인 세션(design.html tdb 와 같은 storageKey). getSession 이 만료된 토큰을 새로 받아 온다
@@ -91,6 +91,15 @@ function renderSummary() {
   document.getElementById('muse').textContent = 'Muse 무료 계정 ' + MUSE_ACCOUNTS + '개 × 1주 3분 1편 = 1주 ' + MUSE_ACCOUNTS + '편(한 달 약 ' + MUSE_ACCOUNTS * 4 + '편) · 대본까지 끝낸 편을 줄 세워 두고 한도가 풀리면 만든다 · 생성 대기 ' + wait + '편 ≈ ' + Math.ceil(wait / MUSE_ACCOUNTS) + '주';
 }
 
+// 대본 예상 시간: 대사 글자 수 ÷ 초당 4~6자(가정) + 대본에 적은 (N~M초) 중 장면별 최댓값의 합
+function estScript(s) {
+  s = s || '';
+  const sc = s.split(/\n(?=\[장면)/).filter((p) => p.startsWith('[장면'));
+  const dl = (s.match(/[가-힣]+(?:\([^)]*\))?: "[^"]*"/g) || []).join('').replace(/[가-힣]+(?:\([^)]*\))?: "|"/g, '').replace(/\s/g, '').length;
+  const sec = sc.reduce((a, p) => { const m = [...p.matchAll(/\((\d+)~(\d+)초\)/g)].map((x) => +x[2]); return a + (m.length ? Math.max(...m) : 0); }, 0);
+  return '예상: 장면 ' + sc.length + '개 · 시간 표시 합계 ' + sec + '초(' + (sec / 60).toFixed(1) + '분) · 대사 ' + dl + '자 ≈ 읽으면 ' + Math.round(dl / 6) + '~' + Math.round(dl / 4) + '초 (초당 4~6자 가정)';
+}
+
 function renderEpisodes() {
   const box = document.getElementById('eps');
   if (!episodes.length) { box.innerHTML = '<div class="card note">아직 편이 없어요.</div>'; renderSummary(); return; }
@@ -99,7 +108,7 @@ function renderEpisodes() {
     return '<div class="card ep"><details><summary><span class="pill st-' + st + '">' + st + '</span> ' + e.no + '편 · ' + esc(d.title || '(제목 없음)') + (d.textbook ? ' <span class="note">— ' + esc(d.textbook) + '</span>' : '') + '</summary>' +
       '<div class="row2"><div><label>분류</label><select data-i="' + i + '" data-k="kind">' + ['', ...KINDS].map((k) => '<option' + (k === (d.kind || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div><div></div></div>' +
       '<div class="row2"><div><label>편 번호</label><input data-i="' + i + '" data-k="no" type="number" value="' + e.no + '"></div><div><label>상태</label><select data-i="' + i + '" data-k="status">' + STATUSES.map((s) => '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div></div>' +
-      FIELDS.map(([k, label, big]) => '<label>' + label + '</label>' + (big ? '<textarea class="' + (big === 2 ? 'big' : '') + '" data-i="' + i + '" data-k="' + k + '">' + esc(d[k]) + '</textarea>' : '<input data-i="' + i + '" data-k="' + k + '" value="' + esc(d[k]) + '">')).join('') +
+      FIELDS.map(([k, label, big]) => '<label>' + label + '</label>' + (big ? '<textarea class="' + (big === 2 ? 'big' : '') + '" data-i="' + i + '" data-k="' + k + '">' + esc(d[k]) + '</textarea>' + (k === 'script_ko' ? '<p class="note" id="est' + i + '">' + estScript(d[k]) + '</p>' : '') : '<input data-i="' + i + '" data-k="' + k + '" value="' + esc(d[k]) + '">')).join('') +
       '<p style="margin-top:12px"><button type="button" data-save="' + i + '">저장</button> <span class="note" id="msg' + i + '"></span></p></details></div>';
   };
   box.innerHTML = [...KINDS, ''].map((k) => { const list = episodes.map((e, i) => [e, i]).filter(([e]) => (e.data.kind || '') === k); return list.length ? '<h3 style="font-size:15px;margin:16px 0 8px">' + (k || '분류 없음') + ' <span class="note">(' + list.length + '편)</span></h3>' + list.map(([e, i]) => card(e, i)).join('') : ''; }).join('');
@@ -109,6 +118,7 @@ function renderEpisodes() {
 document.addEventListener('input', (ev) => {
   const el = ev.target, i = el.dataset.i; if (i == null) return;
   if (el.dataset.k === 'no') episodes[i].no = Number(el.value); else episodes[i].data[el.dataset.k] = el.value;
+  if (el.dataset.k === 'script_ko') { const n = document.getElementById('est' + i); if (n) n.textContent = estScript(el.value); }
 });
 document.addEventListener('click', async (ev) => {
   const i = ev.target.dataset.save; if (i == null) return;
