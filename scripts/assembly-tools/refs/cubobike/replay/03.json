@@ -1,0 +1,11 @@
+{
+ "step": 3,
+ "speed": 0.5,
+ "moverCount": 2,
+ "durationMs": 5518,
+ "startFloating": true,
+ "finalSeated": true,
+ "note": "ivsReplayCheck 결과를 옮겨 적음(frames 생략)",
+ "savedAt": "2026-12-20 16:47:58",
+ "stepHash": "315135d9069a0214"
+}
