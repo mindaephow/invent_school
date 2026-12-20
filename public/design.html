@@ -1115,10 +1115,40 @@
       sessionSel.innerHTML = '';
       const labels = sessionLabels(currentCategory().id, Number(volSel.value), count);
       for (let i = 0; i < count; i++) { const o = document.createElement('option'); o.value = i; o.textContent = labels[i] + '차시' + (ASM_VIEW ? (t => t ? ' · ' + t : '')(((findTextbookChapter(currentCategory().id, volSel.value, i) || {}).title || '').trim()) : ''); sessionSel.appendChild(o); }
+      if (ASM_VIEW && window.__ivsIsAdmin && window.__ivsIsAdmin() && window.__ivsAsmIsDone) {   // 관리자만: 완료로 잠긴 조립도의 차시 앞에 '완 '(사용자 2026-12-21)
+        const cat = currentCategory(), vol = Number(volSel.value);
+        [...sessionSel.options].forEach((o) => { const title = (((findTextbookChapter(cat.id, volSel.value, Number(o.value)) || {}).title) || '').trim();
+          const d = (window.IVS_ASSEMBLIES || []).find((a) => a.category === cat.name && Number(a.volume) === vol && a.chapter === title);
+          if (d) window.__ivsAsmIsDone(d).then((ok) => { if (ok && !o.textContent.startsWith('완 ')) { o.textContent = '완 ' + o.textContent; } }); });   // '완' 뱃지는 아래 커스텀 목록(openAsmSessionList)에서만 초록으로 그린다
+      }
       if ([...sessionSel.options].some((o) => o.value === cur)) sessionSel.value = cur;
       const saved = savedPick();   // 새로고침해도 보던 차시 그대로(사용자 지시 2026-12-03)
       if (saved && saved.cat === currentCategory().id && saved.vol === volSel.value && [...sessionSel.options].some((o) => o.value === saved.ses)) sessionSel.value = saved.ses;
     }
+    // 조립도 보기: 네이티브 option 은 글자 일부만 꾸밀 수 없어 직접 만든 목록을 띄운다('완'만 초록 뱃지, 사용자 2026-12-21)
+    if (ASM_VIEW) sessionSel.addEventListener('mousedown', (e) => {
+      e.preventDefault(); sessionSel.focus();
+      const old = document.getElementById('asmSessionList');
+      if (old) { old.remove(); return; }
+      const r = sessionSel.getBoundingClientRect(), box = document.createElement('div');
+      box.id = 'asmSessionList';
+      box.style.cssText = 'position:fixed;z-index:9999;background:#fff;border:1px solid #9ca3af;border-radius:6px;max-height:60vh;overflow-y:auto;box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:' + getComputedStyle(sessionSel).fontSize + ';left:' + r.left + 'px;top:' + r.bottom + 'px;min-width:' + r.width + 'px;';
+      const close = () => { box.remove(); document.removeEventListener('mousedown', outside, true); document.removeEventListener('keydown', esc, true); };
+      const outside = (ev) => { if (!box.contains(ev.target) && ev.target !== sessionSel) close(); };
+      const esc = (ev) => { if (ev.key === 'Escape') close(); };
+      [...sessionSel.options].forEach((o) => {
+        const row = document.createElement('div'), done = o.textContent.startsWith('완 ');
+        row.style.cssText = 'padding:5px 10px;cursor:pointer;white-space:nowrap;' + (o.value === sessionSel.value ? 'background:#e0e7ff;font-weight:700;' : '');
+        if (done) { const b = document.createElement('span'); b.textContent = '완'; b.style.cssText = 'display:inline-block;margin-right:6px;font-size:11px;font-weight:700;color:#fff;background:#16a34a;border-radius:999px;padding:1px 7px;'; row.append(b, o.textContent.slice(2)); }
+        else row.textContent = o.textContent;
+        row.onmouseenter = () => { if (o.value !== sessionSel.value) row.style.background = '#f3f4f6'; };
+        row.onmouseleave = () => { if (o.value !== sessionSel.value) row.style.background = ''; };
+        row.onclick = () => { sessionSel.value = o.value; sessionSel.dispatchEvent(new Event('change')); close(); };
+        box.appendChild(row);
+      });
+      document.body.appendChild(box);
+      document.addEventListener('mousedown', outside, true); document.addEventListener('keydown', esc, true);
+    });
     function savedPick(){ if (SUBJECT !== 'goldberg') return null; try { return JSON.parse(localStorage.getItem('ivs-lesson-pick:' + SUBJECT + (ASM_VIEW ? ':asm' : ''))); } catch (e) { return null; } }
     function savePick(){ if (SUBJECT !== 'goldberg') return; try { localStorage.setItem('ivs-lesson-pick:' + SUBJECT + (ASM_VIEW ? ':asm' : ''), JSON.stringify({ cat: currentCategory().id, vol: volSel.value, ses: sessionSel.value })); } catch (e) { /* 저장 못 해도 화면은 동작 */ } }
     let lessonAsmN = 0, lessonAsmApplied = false;

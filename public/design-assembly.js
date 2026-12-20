@@ -26,8 +26,12 @@
   function total() { return def ? def.steps.length : 0; }
   function last() { return total() + 1; } // "완성" 단계 번호
   // 제목 오른쪽 '완료' 표시 — 이 조립도의 모든 번호(1~끝)가 ✓ 완료(DB ivs_assembly_status)일 때만 켠다(사용자 지시 2026-11-08). ✓ 가 있는 번호는 빌드가 못 고치게 막는다(build.py).  
-  function paintDone() { const el = document.querySelector('.lesson-done'); if (!el) return; el.hidden = true; const d0 = def, b0 = bridge(); if (!d0 || !b0 || !b0.statusStore) return;
-    b0.statusStore.load(d0.id).then((m) => { if (def !== d0) return; const n = total(); let ok = n > 0; for (let i = 1; i <= n; i++) if (!m || m[i] !== 'done' || ((d0.violations && d0.violations[i]) || []).length) { ok = false; break; } el.hidden = !ok; }); }   // 위반이 있는 번호가 하나라도 있으면 완료 뱃지를 안 단다
+  // 완료 판정 한 곳: 1~총번호가 전부 ✓ 이고 위반이 없을 때만 true(paintDone·차시 드롭다운 '완' 표시가 같이 쓴다). 브리지가 없으면 false.
+  function isDone(d) { const b = bridge(); if (!d || !b || !b.statusStore) return Promise.resolve(false);
+    return b.statusStore.load(d.id).then((m) => { const n = (d.steps || []).length; if (!(n > 0)) return false; for (let i = 1; i <= n; i++) if (!m || m[i] !== 'done' || ((d.violations && d.violations[i]) || []).length) return false; return true; }, () => false); }   // 위반이 있는 번호가 하나라도 있으면 완료가 아니다
+  window.__ivsAsmIsDone = isDone;
+  function paintDone() { const el = document.querySelector('.lesson-done'); if (!el) return; el.hidden = true; const d0 = def; if (!d0) return;
+    isDone(d0).then((ok) => { if (def !== d0) return; el.hidden = !ok; }); }
   window.__ivsAsmPaintDone = paintDone;
   const add = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
   // 회전 행렬 ↔ 오일러각(도, ZYX) — def.xform(몸체를 세우는 것처럼 어느 단계부터 전체를 통째로 돌리고 옮기는 변환)에 쓴다
