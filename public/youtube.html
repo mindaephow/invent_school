@@ -1,0 +1,205 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>발명교실 유튜브 — 발명융합과학교실</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+  :root{--bg:#F3F5F9;--surface:#fff;--border:#E1E5EE;--ink:#1E2433;--ink-soft:#5B6478;--accent:#3452C7;--accent-soft:#E3E8FB;--shadow:0 8px 24px rgba(30,36,51,.08);}
+  *{box-sizing:border-box;}
+  body{background:var(--bg);color:var(--ink);margin:0;padding:18px 16px 40px;font-family:'Pretendard Variable',Pretendard,-apple-system,'Malgun Gothic',system-ui,sans-serif;word-break:keep-all;}
+  .app{max-width:980px;margin:0 auto;}
+  a.back{display:inline-block;font-size:13px;color:var(--ink-soft);text-decoration:none;margin-bottom:12px;}
+  h1{margin:0 0 4px;font-size:22px;} h2{font-size:17px;margin:26px 0 10px;}
+  .note{color:var(--ink-soft);font-size:14px;margin:0 0 6px;}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:10px;}
+  .sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+  .pill{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--accent-soft);color:var(--accent);}
+  .st-기획{background:#FEF3C7;color:#92400E;} .st-대본{background:#E0E7FF;color:#3730A3;} .st-생성{background:#FCE7F3;color:#9D174D;} .st-완료{background:#16a34a;color:#fff;}
+  details{border-top:1px solid var(--border);padding:6px 0;} details:first-child{border-top:0;}
+  summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0;}
+  table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0;}
+  th,td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:left;} th{color:var(--ink-soft);font-weight:600;}
+  .ep summary{display:flex;gap:8px;align-items:center;}
+  .ep label{display:block;font-size:12px;color:var(--ink-soft);margin:10px 0 3px;font-weight:600;}
+  .ep input,.ep textarea,.ep select{width:100%;font:inherit;font-size:14px;border:1px solid var(--border);border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);}
+  .ep textarea{min-height:64px;resize:vertical;} .ep textarea.big{min-height:180px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;} @media(max-width:640px){.row2{grid-template-columns:1fr;}}
+  button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:var(--accent);color:#fff;cursor:pointer;}
+  button.ghost{background:var(--accent-soft);color:var(--accent);}
+  .tabs{display:flex;gap:6px;margin:18px 0 4px;border-bottom:1px solid var(--border);}
+  .tabs button{background:none;color:var(--ink-soft);border-radius:10px 10px 0 0;padding:9px 16px;}
+  .tabs button.on{background:var(--surface);color:var(--accent);border:1px solid var(--border);border-bottom-color:var(--surface);margin-bottom:-1px;}
+  .warn{background:#FEF3C7;color:#92400E;border-radius:10px;padding:10px 12px;font-size:13px;}
+</style>
+<div class="app">
+  <a class="back" href="design-select.html">← 설계 종류로</a>
+  <div id="denied" class="card" hidden>관리자만 볼 수 있어요.</div>
+  <div id="main" hidden>
+    <h1>📺 발명교실 유튜브</h1>
+    <p class="note">주제·내용·출연진·대본은 Claude 가 쓰고, 영상 생성은 Muse 가 합니다.</p>
+    <div class="sum" id="sum"></div>
+    <p class="note" id="muse"></p>
+    <div id="dbWarn" class="warn" hidden>편 저장소(DB 표 ivs_youtube_episodes)가 아직 없어요 — Supabase SQL 에디터에서 <b>supabase/youtube_episodes.sql</b> 을 한 번 실행하면 편을 저장할 수 있어요.</div>
+
+    <div class="tabs"><button type="button" data-tab="tabPlan">기획서</button><button type="button" data-tab="tabEps" class="on">편 목록</button><button type="button" data-tab="tabUnits">단원표</button><button type="button" data-tab="tabChars">캐릭터</button></div>
+    <section id="tabPlan" hidden>
+      <h2>기획서 <button type="button" id="planSave">저장</button> <span class="note" id="planMsg"></span></h2>
+      <p class="note">세계관·형식·규칙·제작 순서·진행 기록. 규칙은 덮어쓰고, 진행 기록은 지우지 않고 아래에 더한다.</p>
+      <div class="card ep"><textarea id="planText" style="min-height:70vh;font-size:14px;line-height:1.6"></textarea></div>
+    </section>
+    <section id="tabEps">
+      <h2>편 목록 <button class="ghost" id="addEp" type="button">＋ 새 편</button></h2>
+      <div id="eps"></div>
+    </section>
+    <section id="tabUnits" hidden>
+      <h2>단원표 (교재 기준)</h2>
+      <p class="note">영상 주제는 교재 차시 주제에서 가져온다. 편에 연결 교재를 적으면 여기 "영상" 칸에 나온다.</p>
+      <div class="card" id="units">불러오는 중…</div>
+    </section>
+    <section id="tabChars" hidden>
+      <h2>캐릭터 <button class="ghost" id="addChar" type="button">＋ 새 캐릭터</button></h2>
+      <p class="note">부품이 캐릭터, 기능이 성격이다. 기어·센서·바퀴·케이블은 가족으로 묶는다. 한 편 출연은 최대 6명.</p>
+      <div id="chars"></div>
+    </section>
+  </div>
+</div>
+<script src="/vendor/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://brfeszcyjsaprbakqsjl.supabase.co';   // design.html 과 같은 값
+const SUPABASE_KEY = 'sb_publishable_0Nsga8WVTqBcBS6kcUytrg_UB-1FtnK';
+const MUSE_ACCOUNTS = 3;   // Muse 무료 계정 수(본인·아내·아들). 계정 1개 = 1주에 3분 1편(30초 클립 6개)
+const STATUSES = ['기획', '대본', '생성', '완료'];   // 생성 = Muse 생성 대기·진행
+const KINDS = ['조립방식', '부품 역할', '원리'];   // 주제 분류(사용자 2026-12-21: 원리·조립방식·부품 역할로 추린다 — 부품 역할 편의 부품이 캐릭터가 된다)
+const FIELDS = [['title', '제목'], ['title_en', '영어 제목'], ['textbook', '연결 교재 (예: 큐보 3권 1차시 배틀바이크)'], ['theory', '오늘의 이론 한 문장'], ['plot', '주제·내용 (사건)', 1], ['cast', '출연진 (주연/조연/악당 + 동기, 최대 6명)', 1], ['script_ko', '대본 (한글)', 2], ['script_en', '대본 (영어)', 2], ['quiz', '퀴즈', 1], ['memo', '메모', 1]];
+
+const CHAR_FIELDS = [['name', '이름 (부품)'], ['name_en', '영어 이름'], ['family', '가족'], ['role', '기능 = 성격', 1], ['weak', '약점 (기능에서 나온다)', 1], ['speech', '말투', 1], ['look', '생김새 · 그림체 메모', 1], ['memo', '메모', 1]];
+let TOKEN = null;   // 선생님 로그인 세션(design.html tdb 와 같은 storageKey). getSession 이 만료된 토큰을 새로 받아 온다
+async function adminToken() {
+  try {
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: sessionStorage, storageKey: 'ivs-teacher-auth', persistSession: true, autoRefreshToken: true } });
+    const { data } = await sb.auth.getSession(); const s = data && data.session;
+    if (s && s.user && s.user.app_metadata && s.user.app_metadata.role === 'admin') return s.access_token;
+  } catch (e) { /* 로그인 정보를 못 읽으면 관리자 아님 */ }
+  return null;
+}
+const api = (path, opt = {}) => fetch(SUPABASE_URL + '/rest/v1/' + path, Object.assign({}, opt, { headers: Object.assign({ apikey: SUPABASE_KEY, Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json', Prefer: 'return=representation' }, opt.headers || {}) }));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let episodes = [], chars = [], plan = null, dbReady = true;   // shortcut: 캐릭터도 같은 표에 data.rowType='character' 로 둔다(no = 0), 늘어나면 표를 나눈다
+
+function renderSummary() {
+  const n = (s) => episodes.filter((e) => (e.data.status || '기획') === s).length;
+  document.getElementById('sum').innerHTML = '<span class="pill">전체 ' + episodes.length + '편</span>' + STATUSES.map((s) => '<span class="pill st-' + s + '">' + s + ' ' + n(s) + '</span>').join('');
+  const wait = n('대본');
+  document.getElementById('muse').textContent = 'Muse 무료 계정 ' + MUSE_ACCOUNTS + '개 × 1주 3분 1편 = 1주 ' + MUSE_ACCOUNTS + '편(한 달 약 ' + MUSE_ACCOUNTS * 4 + '편) · 대본까지 끝낸 편을 줄 세워 두고 한도가 풀리면 만든다 · 생성 대기 ' + wait + '편 ≈ ' + Math.ceil(wait / MUSE_ACCOUNTS) + '주';
+}
+
+function renderEpisodes() {
+  const box = document.getElementById('eps');
+  if (!episodes.length) { box.innerHTML = '<div class="card note">아직 편이 없어요.</div>'; renderSummary(); return; }
+  const card = (e, i) => {
+    const d = e.data, st = d.status || '기획';
+    return '<div class="card ep"><details><summary><span class="pill st-' + st + '">' + st + '</span> ' + e.no + '편 · ' + esc(d.title || '(제목 없음)') + (d.textbook ? ' <span class="note">— ' + esc(d.textbook) + '</span>' : '') + '</summary>' +
+      '<div class="row2"><div><label>분류</label><select data-i="' + i + '" data-k="kind">' + ['', ...KINDS].map((k) => '<option' + (k === (d.kind || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div><div></div></div>' +
+      '<div class="row2"><div><label>편 번호</label><input data-i="' + i + '" data-k="no" type="number" value="' + e.no + '"></div><div><label>상태</label><select data-i="' + i + '" data-k="status">' + STATUSES.map((s) => '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div></div>' +
+      FIELDS.map(([k, label, big]) => '<label>' + label + '</label>' + (big ? '<textarea class="' + (big === 2 ? 'big' : '') + '" data-i="' + i + '" data-k="' + k + '">' + esc(d[k]) + '</textarea>' : '<input data-i="' + i + '" data-k="' + k + '" value="' + esc(d[k]) + '">')).join('') +
+      '<p style="margin-top:12px"><button type="button" data-save="' + i + '">저장</button> <span class="note" id="msg' + i + '"></span></p></details></div>';
+  };
+  box.innerHTML = [...KINDS, ''].map((k) => { const list = episodes.map((e, i) => [e, i]).filter(([e]) => (e.data.kind || '') === k); return list.length ? '<h3 style="font-size:15px;margin:16px 0 8px">' + (k || '분류 없음') + ' <span class="note">(' + list.length + '편)</span></h3>' + list.map(([e, i]) => card(e, i)).join('') : ''; }).join('');
+  renderSummary();
+}
+
+document.addEventListener('input', (ev) => {
+  const el = ev.target, i = el.dataset.i; if (i == null) return;
+  if (el.dataset.k === 'no') episodes[i].no = Number(el.value); else episodes[i].data[el.dataset.k] = el.value;
+});
+document.addEventListener('click', async (ev) => {
+  const i = ev.target.dataset.save; if (i == null) return;
+  const e = episodes[i], msg = document.getElementById('msg' + i);
+  if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
+  msg.textContent = '저장 중…';
+  const body = JSON.stringify({ no: e.no, data: e.data, updated_at: new Date().toISOString() });
+  const r = e.id ? await api('ivs_youtube_episodes?id=eq.' + e.id, { method: 'PATCH', body }) : await api('ivs_youtube_episodes', { method: 'POST', body });
+  if (!r.ok) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
+  const row = (await r.json())[0]; if (row) e.id = row.id;
+  msg.textContent = '저장했어요.'; renderSummary(); renderUnits();
+});
+document.getElementById('addEp').addEventListener('click', () => {
+  episodes.push({ id: null, no: episodes.reduce((m, e) => Math.max(m, e.no || 0), 0) + 1, data: { status: '기획' } });
+  renderEpisodes();
+  const last = document.querySelectorAll('#eps details'); if (last.length) last[last.length - 1].open = true;
+});
+
+function renderChars() {
+  const box = document.getElementById('chars');
+  const FAM = ['선생님(담임)', '선생님', '동네형', '두뇌', '에너지', '모터 가족', '움직임', '센서 가족', '톱니 가족', '바퀴 가족', '케이블 가족', '프레임 가족', '리벳 가족', '볼트 가족', '공구 가족', '전자부품', '명령', '악당'];   // 가족 순서(푸우쌤 먼저, 없는 가족은 뒤)
+  const rank = (c) => { const k = FAM.indexOf(c.data.family || ''); return k < 0 ? 99 : k; };
+  const order = chars.map((c, i) => [c, i]).sort((x, y) => rank(x[0]) - rank(y[0]));
+  box.innerHTML = chars.length ? order.map(([c, i]) => '<div class="card ep"><details><summary>' + esc(c.data.name || '(이름 없음)') + (c.data.name_en ? ' <span class="note">' + esc(c.data.name_en) + '</span>' : '') + (c.data.family ? ' <span class="note">— ' + esc(c.data.family) + '</span>' : '') + '</summary>' +
+    CHAR_FIELDS.map(([k, label, big]) => '<label>' + label + '</label>' + (big ? '<textarea data-ci="' + i + '" data-k="' + k + '">' + esc(c.data[k]) + '</textarea>' : '<input data-ci="' + i + '" data-k="' + k + '" value="' + esc(c.data[k]) + '">')).join('') +
+    '<p style="margin-top:12px"><button type="button" data-csave="' + i + '">저장</button> <span class="note" id="cmsg' + i + '"></span></p></details></div>').join('') : '<div class="card note">아직 캐릭터가 없어요.</div>';
+}
+document.addEventListener('input', (ev) => { const i = ev.target.dataset.ci; if (i != null) chars[i].data[ev.target.dataset.k] = ev.target.value; });
+document.addEventListener('click', async (ev) => {
+  const i = ev.target.dataset.csave; if (i == null) return;
+  const c = chars[i], msg = document.getElementById('cmsg' + i);
+  if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
+  msg.textContent = '저장 중…';
+  const body = JSON.stringify({ no: 0, data: c.data, updated_at: new Date().toISOString() });
+  const r = c.id ? await api('ivs_youtube_episodes?id=eq.' + c.id, { method: 'PATCH', body }) : await api('ivs_youtube_episodes', { method: 'POST', body });
+  if (!r.ok) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
+  const row = (await r.json())[0]; if (row) c.id = row.id;
+  msg.textContent = '저장했어요.';
+});
+document.getElementById('addChar').addEventListener('click', () => { chars.push({ id: null, data: { rowType: 'character' } }); renderChars(); const d = document.querySelectorAll('#chars details'); if (d.length) d[d.length - 1].open = true; });
+document.querySelector('.tabs').addEventListener('click', (ev) => { const t = ev.target.dataset.tab; if (!t) return;
+  document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  ['tabPlan', 'tabEps', 'tabUnits', 'tabChars'].forEach((id) => { document.getElementById(id).hidden = id !== t; }); });
+
+document.getElementById('planSave').addEventListener('click', async () => {
+  const msg = document.getElementById('planMsg'); if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
+  msg.textContent = '저장 중…';
+  const body = JSON.stringify({ no: 0, data: { rowType: 'plan', text: document.getElementById('planText').value }, updated_at: new Date().toISOString() });
+  const r = plan && plan.id ? await api('ivs_youtube_episodes?id=eq.' + plan.id, { method: 'PATCH', body }) : await api('ivs_youtube_episodes', { method: 'POST', body });
+  if (!r.ok) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
+  const row = (await r.json())[0]; if (row) plan = { id: row.id, data: row.data };
+  msg.textContent = '저장했어요.';
+});
+
+let textbooks = [], cats = {};
+// 조립방식 묶음 — 교재관리(index.html asmGroups)와 같은 목록. 목록에 없는 종류는 '기타'
+const ASM_GROUPS = [['블록', ['EQ로봇 키즈', 'EQ로봇 베이직', 'EQ로봇교실', '스카이 로보', '휴나', 'MRT']],
+  ['리벳', ['큐보', '로보타미주니어', '에이스랩', '프로보 커넥트', '프로보 익사이팅']],
+  ['볼트너트', ['메타', '프로보 테크닉', 'X로보', '로보로보']]];
+function renderUnits() {
+  const byCat = {};
+  textbooks.forEach((t) => { (byCat[cats[t.category] || '기타'] = byCat[cats[t.category] || '기타'] || []).push(t); });
+  const epFor = (txt) => episodes.filter((e) => e.data.textbook && e.data.textbook.replace(/\s/g, '').includes(txt.replace(/\s/g, '')));
+  const catHtml = (cat) => {
+    const vols = byCat[cat].sort((a, b) => a.volume - b.volume);
+    const nCh = vols.reduce((s, t) => s + t.chapters.length, 0);
+    return '<details style="margin-left:12px"><summary>' + esc(cat) + ' <span class="note">(' + vols.length + '권 · ' + nCh + '차시)</span></summary>' + vols.map((t) =>
+      '<details style="margin-left:12px"><summary>' + t.volume + '권</summary><table><tr><th>차시</th><th>작품명(차시 주제)</th><th>영상</th></tr>' +
+      t.chapters.map((c, n) => { const eps = epFor(t.volume + '권' + n + '차시'); return '<tr><td>' + n + '차시</td><td>' + esc(c.title) + '</td><td>' + eps.map((e) => '<span class="pill st-' + (e.data.status || '기획') + '">' + e.no + '편 ' + (e.data.status || '기획') + '</span>').join(' ') + '</td></tr>'; }).join('') +
+      '</table></details>').join('') + '</details>';
+  };
+  const groups = ASM_GROUPS.map(([g, names]) => [g, names.filter((n) => byCat[n])]);
+  const rest = Object.keys(byCat).filter((c) => !groups.some(([, ns]) => ns.includes(c))).sort();
+  if (rest.length) groups.push(['기타', rest]);
+  document.getElementById('units').innerHTML = groups.filter(([, ns]) => ns.length).map(([g, ns]) => {
+    const vols = ns.reduce((s, c) => s + byCat[c].length, 0), nCh = ns.reduce((s, c) => s + byCat[c].reduce((x, t) => x + t.chapters.length, 0), 0);
+    return '<details open><summary>' + g + ' <span class="note">(' + ns.length + '종 · ' + vols + '권 · ' + nCh + '차시)</span></summary>' + ns.map(catHtml).join('') + '</details>';
+  }).join('') || '교재가 없어요.';
+}
+
+(async function () {
+  TOKEN = await adminToken();
+  if (!TOKEN) { document.getElementById('denied').hidden = false; return; }
+  document.getElementById('main').hidden = false;
+  const r = await api('ivs_youtube_episodes?select=id,no,data&order=no');
+  if (r.ok) { const rows = (await r.json()).map((e) => ({ id: e.id, no: e.no, data: e.data || {} })); episodes = rows.filter((e) => !e.data.rowType); chars = rows.filter((e) => e.data.rowType === 'character'); plan = rows.find((e) => e.data.rowType === 'plan') || null; document.getElementById('planText').value = plan ? plan.data.text || '' : ''; }
+  else { dbReady = false; document.getElementById('dbWarn').hidden = false; }
+  renderEpisodes(); renderChars();
+  const [c, t] = await Promise.all([api('ivs_robot_categories?select=id,data').then((x) => x.ok ? x.json() : []), api('ivs_textbooks?select=id,data').then((x) => x.ok ? x.json() : [])]);
+  c.forEach((x) => { cats[x.id] = x.data && x.data.name; });
+  textbooks = t.filter((x) => x.data && x.data.subject === 'robot').map((x) => ({ category: x.data.category, volume: Number(x.data.volume), chapters: Array.isArray(x.data.chapters) ? x.data.chapters : [] }));
+  renderUnits();
+})();
+</script>

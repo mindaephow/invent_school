@@ -1,0 +1,95 @@
+1
+00:00:00,800 --> 00:00:05,455
+Part Friend: It's vacation! Let's build a real robot at our neighborhood playground!
+
+2
+00:00:05,455 --> 00:00:12,405
+Teacher Puoo: Hello, everyone. I'm your homeroom teacher, Teacher Puoo. Today we'll learn how robot parts work together.
+
+3
+00:00:12,405 --> 00:00:15,945
+Part Friend: The mainboard, motors, gears, and wheels are all here!
+
+4
+00:00:15,945 --> 00:00:22,240
+Teacher Puoo: But a robot doesn't move just because its parts are gathered. Each part's job must be connected.
+
+5
+00:00:30,800 --> 00:00:35,410
+Part Friend: We attached everything, so why won't it move? The wheels are still!
+
+6
+00:00:35,410 --> 00:00:39,263
+Glitch Villain: Hee hee! If just one cable comes loose, the robot stops!
+
+7
+00:00:39,263 --> 00:00:46,007
+Teacher Puoo: Don't panic. When it won't move, check the power, the connections, and the command, in that order.
+
+8
+00:00:46,007 --> 00:00:50,480
+Part Friend: Oh! A cable is unplugged! The glitch villain must have hidden it.
+
+9
+00:01:00,799 --> 00:01:07,234
+Teacher Puoo: The mainboard is the robot's brain. It judges information from the sensors and commands the motors.
+
+10
+00:01:07,234 --> 00:01:11,915
+Part Friend: The battery gives energy, and the cable carries electricity and signals.
+
+11
+00:01:11,915 --> 00:01:17,895
+Teacher Puoo: A brain alone or power alone is not enough. Energy and commands must reach the right places.
+
+12
+00:01:17,895 --> 00:01:21,080
+Part Friend: I plugged the cable back in. Now the light is on!
+
+13
+00:01:30,799 --> 00:01:37,384
+Teacher Puoo: A DC motor keeps spinning round and round to turn the wheels. A servo motor moves to an exact angle.
+
+14
+00:01:37,384 --> 00:01:42,783
+Part Friend: The gear family passes force and changes speed. Big and small gears turn together.
+
+15
+00:01:42,783 --> 00:01:48,181
+Teacher Puoo: The axle delivers the motor's power to the wheels, so the robot can drive forward.
+
+16
+00:01:48,181 --> 00:01:53,119
+Part Friend: It's not just about being fast. Sharing the force in the right way matters!
+
+17
+00:02:00,799 --> 00:02:06,785
+Teacher Puoo: The frame is a flat plate with many holes. It holds the body so every part can stay in place.
+
+18
+00:02:06,785 --> 00:02:11,162
+Part Friend: Rivets fasten parts quickly, and bolts and nuts tighten them firmly.
+
+19
+00:02:11,162 --> 00:02:17,663
+Teacher Puoo: The infrared sensor detects obstacles ahead, and the touch sensor tells us when something touches it.
+
+20
+00:02:17,663 --> 00:02:22,039
+Part Friend: Now everyone is cooperating in the right place. Reassembly complete!
+
+21
+00:02:30,800 --> 00:02:37,842
+Part Friend: It's moving! At the obstacle, the sensor sees it, the mainboard decides, and the robot changes direction!
+
+22
+00:02:37,842 --> 00:02:43,074
+Teacher Puoo: That's right. A robot moves not by one part alone, but by everyone's teamwork.
+
+23
+00:02:43,074 --> 00:02:45,556
+Teacher Puoo: Quiz time! What is the robot's brain?
+
+24
+00:02:45,556 --> 00:02:50,520
+Part Friend: The mainboard! Let's learn about robots with Teacher Puoo again next time!
