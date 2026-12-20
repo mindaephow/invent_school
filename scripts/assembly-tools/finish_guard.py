@@ -11,7 +11,11 @@ sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8
 HERE = os.path.dirname(os.path.abspath(__file__)); G = os.path.join(HERE, ".finish_goal"); S = os.path.join(HERE, ".finish_goal_state.json")
 OFF = os.path.join(HERE, ".finish_off"); ACTIVE = os.path.join(HERE, ".active_assembly"); UNTIL = os.path.join(HERE, ".finish_until")   # 사용자가 시킨 끝 번호("N번까지")
 def bad_count(name):
-    p = subprocess.run([sys.executable, os.path.join(HERE, "rulecheck.py"), name], capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    import brands
+    k = brands.brand_of(name)   # 브랜드마다 전용 점검(rulecheck_<키>.py)이 있다 — 큐보만 rulecheck.py, EQ 는 rulecheck_eq.py (사용자 지시 2026-12-19 "모두 각각 전용버전")
+    rc = "rulecheck_eq.py" if name[:3] in ("eqk", "eqc") else ("rulecheck_%s.py" % k if k else "rulecheck.py")
+    if not os.path.exists(os.path.join(HERE, rc)): return 0   # 전용 점검이 아직 없는 브랜드는 큐보 점검으로 막지 않는다
+    p = subprocess.run([sys.executable, os.path.join(HERE, rc), name], capture_output=True, text=True, encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
     m = re.search(r"합계: ❌ (\d+)번", p.stdout)
     return int(m.group(1)) if m else None
 _STOP = re.compile(r"멈춰|멈추세요|멈춥|멈춤|중단|그만|스톱|잠깐|기다려|\bstop\b|\bwait\b", re.I)

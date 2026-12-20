@@ -75,6 +75,40 @@ def nohole_bad(A, tol=1.5, minlen=10.0):
                         out.append((k, i, "%s 가 들어가는 %s 에 그 자리 구멍이 없음 — 막대 중심선에서 가장 가까운 모터 구멍이 %s(≤%.1f)" % (s.n, o.n, "없음" if best is None else "%.1fmm" % best, tol)))
     return out
 
+def sky_bolt_bad(A, lat=2.0):
+    """스카이 로보 전용(볼트 짝): 그 번호에 새로 놓인 볼트(짧은·긴)마다 끝 쪽에 짝이 있어야 한다 — 볼트 몸통 구간에 너트가 꿰어 있거나(축에서 옆 거리 ≤lat),
+    볼트 끝이 블록 안으로 들어가고 그 블록에 볼트와 나란한 나사 구멍이 있어야 한다. 짝이 없으면 [(번호, 부품순서, 설명)] (스카이 규칙: 볼트는 너트나 블록 나사 구멍에 고정, 부품규격.md)."""
+    import stepchecks
+    out = []
+    for k in range(1, len(A.steps) + 1):
+        news = [(i, q) for i, q in enumerate(A.steps[k - 1].parts) if "볼트" in q.n and q.conn and not _hidden_at(q, k)]
+        if not news: continue
+        allp = [q for j in range(1, k + 1) for q in A.steps[j - 1].parts if q.conn and not _hidden_at(q, k)]
+        try: pose = {id(q): stepchecks.pose_at(A, q, k) for q in allp}
+        except Exception: continue
+        for i, b in news:
+            if id(b) not in pose: continue
+            g = b.conn["pegs"][0]; ln = float(g.get("len") or 0); p, R = pose[id(b)]
+            c = p + R @ np.array(g["pos"], float); d = R @ np.array(g["dir"], float); d = d / np.linalg.norm(d); tip = c + d * ln
+            ok = False
+            for o in allp:
+                if o is b or id(o) not in pose: continue
+                op, oR = pose[id(o)]
+                if o.n == "너트":
+                    w = op - c; al = float(np.dot(w, d))
+                    if 2.0 <= al <= ln + 2.0 and float(np.linalg.norm(w - al * d)) <= lat: ok = True; break
+                elif "블록" in o.n and o.conn.get("size"):
+                    half = np.array(o.conn["size"], float) / 2 + 0.3
+                    if not np.all(np.abs(oR.T @ (tip - op)) <= half): continue   # 볼트 끝이 블록 안에 있어야
+                    for h in o.conn.get("holes", []):
+                        hp = op + oR @ np.array(h["pos"], float); hd = oR @ np.array(h["dir"], float); hd = hd / (np.linalg.norm(hd) or 1.0)
+                        if abs(abs(float(np.dot(hd, d))) - 1) > 0.02: continue
+                        w = hp - c; al = float(np.dot(w, d))
+                        if float(np.linalg.norm(w - al * d)) <= lat: ok = True; break
+                    if ok: break
+            if not ok: out.append((k, i, "%s 의 끝에 짝이 없음 — 볼트 몸통에 너트가 꿰어 있거나 끝이 블록 나사 구멍에 들어가야 함(스카이는 볼트를 너트·블록 나사 구멍으로 고정)" % b.n))
+    return out
+
 _SHAFTY = ("DC모터", "서보모터", "T축", "축", "부시")
 
 def _hidden_at(q, k):
@@ -104,7 +138,7 @@ def occupied_holes(A, k, lat=1.5, ov=0.5):
     seen = set()
     _PPOS = np.array([p_[2] for p_ in pegs], float).reshape(-1, 3); _PD = np.array([p_[3] for p_ in pegs], float).reshape(-1, 3)
     for h in allp:
-        if not (h.n.endswith("프레임") or h.n.endswith("판")): continue   # 프레임·EQ 판 구멍만(블록 구멍은 양쪽에서 돌기가 들어가는 것이 정상)
+        if not re.search(r"프레임(\([^)]*\))?$|판$", h.n): continue   # 스카이는 색이 이름 뒤에 붙는다("1열 3구 프레임(파랑)", "굴절 프레임(파랑)")   # 프레임·EQ 판 구멍만(블록 구멍은 양쪽에서 돌기가 들어가는 것이 정상)
         for hc in h.conn.get("holes", []):
             hp, hd = wr(h, hc); hd = hd / (np.linalg.norm(hd) or 1.0); hl = float(hc.get("len") or 0) or 5.0   # hl = 구멍 깊이 전체 — 구멍 pos 는 가운데라 겹침 범위는 ±hl/2 (±hl 로 읽으면 쌓인 15프레임 두 장을 한 구멍으로 봄, dropchecker 9번 2026-11-27)
             ins = []
@@ -1017,11 +1051,16 @@ def collect(name):
     except Exception as e_:
         print("violations: 돌기 맞댐 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 덜 들어감(사용자 지시 2026-12-10): 큐보 조립도에서 돌기가 받는 구멍에 끝까지 안 들어간 결합을 올린다(겹침 0 이라 못 잡던 battlebike 20번)
-        if getattr(A, "brand", "큐보") == "큐보":
+        if getattr(A, "brand", "큐보") in ("큐보", "스카이 로보"):   # 스카이: 블록 돌기 3.5·볼트 8/12 가 프레임 구멍(4.1)·블록 나사 구멍(4.2)에 끝까지 들어갔는지(스카이로보/부품규격.md)
             for k in range(1, len(A.steps) + 1):
                 for keys, msg in shallow_bad(A, k): add(k, "shallow", keys, msg)
     except Exception as e_:
         print("violations: 덜 들어감 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    try:   # 볼트 짝(스카이 전용): 볼트 끝에 너트 또는 블록 나사 구멍이 있는가
+        if getattr(A, "brand", "큐보") == "스카이 로보":
+            for k, i, msg in sky_bolt_bad(A): add(k, "sbolt", ["%d:%d" % (k, i)], msg)
+    except Exception as e_:
+        print("violations: 볼트 짝 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 분리(사용자 지시 2026-11-10): 결합된 부품이 합치기 이동에서 따로 남거나 떨어지면 ⛓ 로 올린다
         for k, keys, msg in split_bad(A) + move_hover_bad(A) + group_broken(A): add(k, "split", keys, msg)
     except Exception as e_:

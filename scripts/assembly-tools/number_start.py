@@ -84,9 +84,10 @@ def _session_check():
     db = None
     if keys:
         try:
-            import userdone; _m = re.search(r'''Asm\(["']([^"']+)["']''', open(os.path.join(here, name + ".py"), encoding="utf-8").read())
+            import userdone; _m = re.search(r'''Asm\(["']([^"']+)["']''', open(os.path.join(here, name + ".py"), encoding="utf-8").read()) if os.path.exists(os.path.join(here, name + ".py")) else None
+            _m = _m or re.search(r'id: "([^"]+)"', open(asmpath.ap(name, "_entry.js"), encoding="utf-8").read())
             db = sorted(userdone.user_done(_m.group(1)) or ())
-        except (SystemExit, Exception): db = None
+        except (SystemExit, Exception) : db = None
     print("═══ 세션 시작 체크 (번호 작업 전에 읽는다) ═══")
     # 화면 하단 규칙 바(칩)가 보여 주는 상시 감시를 먼저 점검한다(사용자 지시 2026-11-09): 훅 연결·설치 표시·이 세션에서 실제로 도는지
     try:
@@ -301,6 +302,9 @@ print("읽기 표 %d번 칸: %s" % (k, made)); print("스크립트에 stepchecks
 slot = st.get("slot"); pslot = asm[k - 2].get("slot") if k > 1 else None
 print("창고: " + ("아직 정하지 않음 — 04 로 먼저 정한다" if slot is None else "이번 %s / 앞 번호 %s" % (slot, pslot) + ("  → 창고가 바뀌므로 history 글이 필요하다(04)" if k > 1 and slot != pslot else "")))
 mid = re.search(r'''Asm\(["']([^"']+)["']''', open(script, encoding="utf-8").read()) if os.path.exists(script) else None
+if not mid:   # 스카이·EQ 처럼 start() 로 시작하는 조립도는 항목 파일(_entry.js)의 id
+    try: mid = re.search(r'id: "([^"]+)"', open(asmpath.ap(name, "_entry.js"), encoding="utf-8").read())
+    except Exception: mid = None
 try:
     import userdone; done = userdone.user_done(mid.group(1)) if mid else None
 except SystemExit as e: done = None; print("(사용자 ✓ 목록을 읽지 못함 — 이 번호가 ✓ 인지 화면에서 먼저 본다)")

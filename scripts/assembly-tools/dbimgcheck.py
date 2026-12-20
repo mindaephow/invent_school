@@ -25,8 +25,10 @@ def main():
     name = sys.argv[1]; only = {int(v) for v in sys.argv[2:]}
     idx = json.load(open(os.path.join(HERE, "refs", name, "index.json"), encoding="utf-8"))
     import re   # 조립도 id 는 <이름>.py 의 Asm("cubo-3-hammerbattle", ...) 첫 인자
-    m = re.search(r'''Asm\(\s*["']([^"']+)["']''', open(os.path.join(HERE, name + ".py"), encoding="utf-8").read())
+    m = re.search(r'''Asm\(\s*["']([^"']+)["']''', open(asmpath.ap(name, ".py"), encoding="utf-8").read())
     aid = m.group(1) if m else None
+    if not aid:   # 스카이·EQ 처럼 start() 로 시작하는 조립도는 항목 파일(_entry.js)의 id 를 쓴다
+        m = re.search(r'id: "([^"]+)"', open(asmpath.ap(name, "_entry.js"), encoding="utf-8").read()); aid = m.group(1) if m else None
     if not aid: sys.exit("❌ %s.py 에서 Asm(\"조립도id\", ...) 를 찾지 못했다" % name)
     db = {(r["step"], r["idx"]): r["note"] for r in db_rows(aid)}
     loc = {(e["step"], e["idx"]): e for e in idx if not only or e["step"] in only}

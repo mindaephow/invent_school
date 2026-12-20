@@ -7,7 +7,8 @@ import json, re, os, urllib.request
 _DIR = {"+x": [1, 0, 0], "-x": [-1, 0, 0], "+y": [0, 1, 0], "-y": [0, -1, 0], "+z": [0, 0, 1], "-z": [0, 0, -1]}
 
 # 큐보가 아닌 브랜드(상세내역 대신 연결점 data.connectors 를 쓰는 곳): 브랜드 이름 → ivs_robot_categories id
-EQ_BRANDS = {"EQ로봇 키즈": "119a2f68-0948-40ba-a14d-92fe30bd858d", "EQ로봇교실": "3fadbf9d-61d4-4096-8505-959770364929"}
+EQ_BRANDS = {"EQ로봇 키즈": "119a2f68-0948-40ba-a14d-92fe30bd858d", "EQ로봇교실": "3fadbf9d-61d4-4096-8505-959770364929",
+            "스카이 로보": "d44bbf99-1fe0-4a99-b8a9-ffcefd8039ff"}   # 이름은 EQ_BRANDS 지만 큐보와 이름이 겹치는 브랜드 부품 전부(스카이 로보 2026-12-19)
 
 def _db(query):
     env = {}
@@ -33,9 +34,10 @@ def load_connectors(brand):
 
 def load_details():
     """DB 상세내역을 읽는다 → {부품이름: detail}. 같은 이름이 여러 행이면 상세내역이 있는 행을 쓴다. 읽지 못하면 {}."""
-    rows = _db("select=name:data->>name,detail:data->detail&data->>subject=eq.robot&limit=1000")
+    rows = _db("select=name:data->>name,detail:data->detail,cat:data->>category&data->>subject=eq.robot&limit=1000")
     out = {}
     for r in rows:
+        if r.get("cat") == EQ_BRANDS["스카이 로보"]: continue   # 스카이 행은 브랜드 파일(conn_brand_<브랜드>.json)로만 — 같은 이름 큐보 부품을 덮으면 큐보 조립도가 바뀐다
         if r.get("detail") and r["name"] not in out: out[r["name"]] = r["detail"]
     return out
 
@@ -50,16 +52,31 @@ def from_detail(d):
 _CACHE = {}
 _BRAND = {}   # 지금 조립도의 브랜드 부품(이름이 같아도 이것이 앞선다)
 
+_BRAND_ON = None   # 지금 쓰는 비큐보 브랜드(없으면 큐보)
+def brand_file(b):
+    """브랜드 부품 파일 이름 — 브랜드마다 따로(conn_brand_<브랜드>.json, 크기·돌기·구멍)."""
+    return "conn_brand_%s.json" % b.replace(" ", "_")
+
+def read_brands(d):
+    """d 폴더의 브랜드별 파일을 {브랜드: {부품: ...}} 로 모은다(없는 브랜드는 빈 {})."""
+    out = {}
+    for b in EQ_BRANDS:
+        try: out[b] = json.load(open(os.path.join(d, brand_file(b)), encoding="utf-8"))
+        except (OSError, ValueError): out[b] = {}
+    return out
+
 def use_brand(brand):
-    """조립도의 브랜드가 큐보가 아니면 그 브랜드 부품을 conn_brand.json 에서 읽어 이름이 겹쳐도 먼저 쓴다."""
-    _BRAND.clear()
+    """조립도의 브랜드가 큐보가 아니면 그 브랜드 부품을 브랜드 파일에서 읽어 이름이 겹쳐도 먼저 쓴다."""
+    global _BRAND_ON
+    _BRAND.clear(); _BRAND_ON = brand if brand in EQ_BRANDS else None
     if brand in EQ_BRANDS:
         here = os.path.dirname(os.path.abspath(__file__))
-        _BRAND.update(json.load(open(os.path.join(here, "conn_brand.json"), encoding="utf-8"))[brand])
+        _BRAND.update(json.load(open(os.path.join(here, brand_file(brand)), encoding="utf-8")))
 
 def get(name):
     """부품 하나의 {size, pegs, holes} — build_all() 이 만든 conn.json·dims.json 에서 읽는다(원본은 DB 상세내역)."""
     if name in _BRAND: return _BRAND[name]
+    if _BRAND_ON: raise KeyError("%s: %s 브랜드 부품 파일(%s)에 없다 — 큐보 부품으로 대신하지 않는다. 부품 DB 에 등록하고 python partlib.py --force" % (name, _BRAND_ON, brand_file(_BRAND_ON)))
     if not _CACHE:
         here = os.path.dirname(os.path.abspath(__file__))
         conn = json.load(open(os.path.join(here, "conn.json"), encoding="utf-8")); dims = json.load(open(os.path.join(here, "dims.json"), encoding="utf-8"))
@@ -86,7 +103,7 @@ def build_heads(details=None):
         if isinstance(hb.get("대가리 두께_mm"), (int, float)): out[n] = {"두께": hb["대가리 두께_mm"], "지름": hb.get("대가리 지름_mm")}
     return out
 
-_VERS = "parts_versions.json"; _OUTS = ("heads.json", "conn.json", "dims.json", "conn_brand.json")
+_VERS = "parts_versions.json"; _OUTS = ("heads.json", "conn.json", "dims.json") + tuple("conn_brand_%s.json" % b.replace(" ", "_") for b in EQ_BRANDS)
 
 def row_versions():
     """생성 대상 행(상세내역 부품 + EQ 브랜드 연결점 행)의 버전 {id: ctid#xmin} (설계 화면 fetchRowVersions 와 같은 방식). 읽지 못하면 None."""
@@ -116,10 +133,7 @@ if __name__ == "__main__":
     if not conn: raise SystemExit("상세내역을 읽지 못해 conn.json 을 만들지 않았다")
     brands = {b: load_connectors(b) for b in EQ_BRANDS}
     if not all(brands.values()): raise SystemExit("브랜드 부품 연결점을 읽지 못해 conn.json 을 만들지 않았다")
-    for parts in brands.values():   # 이름이 겹치지 않는 부품은 conn.json·dims.json 만 읽는 도구도 보게 한다(겹치는 이름은 상세내역 쪽이 남는다)
-        for n, c in parts.items():
-            if n not in conn: conn[n] = {"pegs": c["pegs"], "holes": c["holes"]}; dims[n] = c["size"]
-    json.dump(brands, open("conn_brand.json", "w", encoding="utf-8"), ensure_ascii=False)
+    for b_, parts in brands.items(): json.dump(parts, open(brand_file(b_), "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(conn, open("conn.json", "w", encoding="utf-8"), ensure_ascii=False)
     json.dump(dims, open("dims.json", "w", encoding="utf-8"), ensure_ascii=False)
     if ver: json.dump(ver, open(vp, "w", encoding="utf-8"))

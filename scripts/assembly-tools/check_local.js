@@ -8,9 +8,9 @@ eval(fs.readFileSync(path.join(pub,'design-collision.js'),'utf8'));
 const conn=JSON.parse(fs.readFileSync('conn.json','utf8')), dims=JSON.parse(fs.readFileSync('dims.json','utf8'));
 const asm=JSON.parse(fs.readFileSync(process.argv[2],'utf8')), steps=asm.steps;
 const ORIGMOVE=new Set();steps.forEach((s,k)=>(s.parts||[]).forEach((pt,i)=>{if(pt.move||pt.moves)ORIGMOVE.add((k+1)+':'+i);}));   // moveMade 합치기 전, 부품 자체에 적힌 move(visAt 가 씀)
-// 큐보가 아닌 브랜드는 같은 이름 부품(큰기어·DC모터 …)의 크기·연결점이 다르다 → 조립도 옆 _entry.js 의 category 로 conn_brand.json 을 덮어쓴다(partlib.use_brand 와 같게, 2026-12-05 EQ 큰기어를 큐보 46mm 로 재던 오탐)
+// 큐보가 아닌 브랜드는 같은 이름 부품(큰기어·DC모터 …)의 크기·연결점이 다르다 → 조립도 옆 _entry.js 의 category 로 브랜드 파일(conn_brand_<브랜드>.json)을 덮어쓴다(partlib.use_brand 와 같게, 2026-12-05 EQ 큰기어를 큐보 46mm 로 재던 오탐)
 {const ef=process.argv[2].replace(/_asm\.json$/,'_entry.js'), cat=fs.existsSync(ef)&&(fs.readFileSync(ef,'utf8').match(/category:\s*'([^']+)'/)||[])[1];
- const bp=path.join(__dirname,'conn_brand.json'), own=cat&&fs.existsSync(bp)&&JSON.parse(fs.readFileSync(bp,'utf8'))[cat];
+ const bp=cat&&path.join(__dirname,'conn_brand_'+cat.replace(/ /g,'_')+'.json'), own=cat&&fs.existsSync(bp)&&JSON.parse(fs.readFileSync(bp,'utf8'));
  for(const [n,v] of Object.entries(own||{})){conn[n]={pegs:v.pegs,holes:v.holes};dims[n]=v.size;}}
 // moveMade(✓ 한 앞 번호 부품을 나중 번호가 옮김 — asmlib Step.move_made): public/design-assemblies.js 끝의 합치기 코드와 같이 part.move 로 합친다
 window.IVS_moveAt=function(pt,step){const ms=pt.moves;if(!ms)return(pt.move&&pt.move.at<=step)?pt.move:null;let best=null;for(const m of ms)if(m.at<=step&&(!best||m.at>=best.at))best=m;return best;};window.IVS_moveIs=function(pt,step){const ms=pt.moves||(pt.move?[pt.move]:[]);return ms.some(m=>m&&m.at===step);};

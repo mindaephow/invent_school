@@ -36,13 +36,17 @@ def save_state(s):
     with open(STATE, "w", encoding="utf-8") as f: json.dump(s, f, ensure_ascii=False, indent=0, sort_keys=True)
 
 
-FILES = ("conn.json", "dims.json", "heads.json", "conn_brand.json")
+FILES = ("conn.json", "dims.json", "heads.json")   # 브랜드 부품은 partlib.read_brands 가 브랜드별 파일에서 읽는다
 
 
 def values(d):
     """d 폴더의 partlib 산출물 → {부품 이름: [연결점, 크기, 머리, 브랜드 연결점]}."""
-    conn, dims, heads, brand = (_json(os.path.join(d, f), {}) for f in FILES)
-    return {n: [conn[n], dims.get(n), heads.get(n), {b: p[n] for b, p in brand.items() if n in p}] for n in conn}
+    import partlib
+    conn, dims, heads = (_json(os.path.join(d, f), {}) for f in FILES); brand = partlib.read_brands(d)
+    for b, parts in brand.items():   # 큐보 파일에는 큐보 부품만 있다 — EQ 부품의 변화도 계속 지켜보려고 지문 계산에서만 이름이 안 겹치는 브랜드 부품을 더한다(스카이는 큐보와 이름이 겹쳐 제외)
+        for n, c in ({} if b == "스카이 로보" else parts).items():
+            if n not in conn: conn[n] = {"pegs": c["pegs"], "holes": c["holes"]}; dims[n] = c["size"]
+    return {n: [conn[n], dims.get(n), heads.get(n), {b: p[n] for b, p in brand.items() if n in p and b != '스카이 로보'}] for n in conn}
 
 
 def _hash(v):
@@ -56,14 +60,16 @@ def fingerprints(d):
 
 def put_values(d, vals):
     """d(복사본) 폴더의 부품 파일에서 vals 의 부품만 그 값으로 바꾼다 → 원래 파일 내용."""
-    keep = {f: open(os.path.join(d, f), encoding="utf-8").read() for f in FILES if os.path.exists(os.path.join(d, f))}
-    conn, dims, heads, brand = (json.loads(keep.get(f, "{}")) for f in FILES)
+    import partlib
+    BF = [partlib.brand_file(b) for b in partlib.EQ_BRANDS]
+    keep = {f: open(os.path.join(d, f), encoding="utf-8").read() for f in FILES + tuple(BF) if os.path.exists(os.path.join(d, f))}
+    conn, dims, heads = (json.loads(keep.get(f, "{}")) for f in FILES); brand = {b: json.loads(keep.get(partlib.brand_file(b), "{}")) for b in partlib.EQ_BRANDS}
     for n, (c, sz, head, br) in vals.items():
         conn[n], dims[n] = c, sz
         heads.pop(n, None)
         if head is not None: heads[n] = head
         for b, p in br.items(): brand.setdefault(b, {})[n] = p
-    for f, data in zip(FILES, (conn, dims, heads, brand)):
+    for f, data in list(zip(FILES, (conn, dims, heads))) + [(partlib.brand_file(b), brand[b]) for b in partlib.EQ_BRANDS]:
         with open(os.path.join(d, f), "w", encoding="utf-8") as h: json.dump(data, h, ensure_ascii=False)
     return keep
 

@@ -1826,7 +1826,7 @@
   function syncAllPartsBtn() {
     const box = $('assemblyBox'), btn = $('asmAllParts');
     if (!box || !btn) return;
-    const nm = catAny && catAny.name, cubo = nm === '큐보', colo = nm === '콜로지칼', eq = /^EQ로봇/.test(nm || ''), ace = nm === '에이스랩'; // 에이스랩 0차시도 부품 전체 리스트 버튼만(사용자 지시 2026-12-08)
+    const nm = catAny && catAny.name, cubo = nm === '큐보', colo = nm === '콜로지칼', eq = /^EQ로봇/.test(nm || ''), ace = nm === '에이스랩' || nm === '스카이 로보'; // 에이스랩·스카이 로보 0차시도 부품 전체 리스트 버튼만(사용자 지시 2026-12-08·12-19)
     const zero = !!((cubo || colo || eq || ace) && lessonSession === 0); // 큐보·콜로지칼 0차시(준비, 부품 알아보기)에서만, 학생도 본다(콜로지칼 2026-12-02: 부품 전체 리스트·결합원리만)
     btn.hidden = !zero;
     if (zero) btn.textContent = '🧩 ' + nm + ' 부품 전체 리스트';
@@ -1868,8 +1868,12 @@
     if (!b || !b.listParts || !catAny) return null;
     const all = b.listParts(catAny.id).filter((it) => it.size); // 3D 모델이 없는 부품(고무밴드·3P 케이블·리모컨 등 임시 상자 모양)은 목록에서 뺀다(사용자 지시 2026-10-03)
     const ORD = catAny.name === '에이스랩' ? ACE_PARTS_ORDER : ALL_PARTS_ORDER;
-    const rank = (n) => { const i = ORD.indexOf(n); return i < 0 ? 999 : i; };
-    all.sort((x, y) => rank(x.name) - rank(y.name) || String(x.name).localeCompare(String(y.name), 'ko'));
+    // 스카이 로보 분류(사용자 지시 2026-12-19 "부품정리하고 분류"): 프레임(열 수·구 수순) → 꺾인 프레임 → 서포트 → 블록 → 축·보스·볼트·너트 → 바퀴·기어 → 모터 → 센서 → 보드·전원 → 기타 → 공구
+    const SKY_CAT = [/^\d+열 \d+구/, /^베이스|^45도|굴절 프레임|둥근 프레임|^ㄱ|^ㄷ|서보 혼 프레임|브라켓/, /서포트|스페이서/, /블록$/, /축$|보스|볼트|너트/, /바퀴|기어|캐터필러|크랭크|타이어|휠|허브/, /모터$/, /센서|LED/, /메인보드|커넥트 보드|건전지|리모컨/, /스패너|드라이버/];
+    const sky = catAny.name === '스카이 로보';
+    const rank = sky ? (n) => { const i = SKY_CAT.findIndex((r) => r.test(n)); return i < 0 ? SKY_CAT.length - 1 : i; } : (n) => { const i = ORD.indexOf(n); return i < 0 ? 999 : i; };
+    const colr = (n) => { const i = ['(파랑)', '(회색)', '(흰색)', '(검정)'].findIndex((c) => String(n).includes(c)); return i < 0 ? 4 : i; }; // 스카이 프레임은 색깔별로(사용자 지시 2026-12-19), 색 안에서 열·구 숫자순
+    all.sort((x, y) => rank(x.name) - rank(y.name) || (sky ? colr(x.name) - colr(y.name) : 0) || String(x.name).localeCompare(String(y.name), 'ko', { numeric: true }));
     // 3D 공간(가로세로 ±750mm) 안에, 모든 부품을 바닥(y=0)에 붙여 놓는다. 크기는 실제 모델 크기(없으면 등록 크기)를 쓰고, 프레임부터 정해 둔 순서대로 줄을 채운다.
     const HALF = 450, GAP = 20;
     let x = -HALF, z = -HALF, rowD = 0, maxX = -HALF;

@@ -940,6 +940,8 @@ _HEADS = None
 def head_thickness(name):
     """대가리(머리) 두께 mm — 부품 상세내역(대가리_몸통."대가리 두께_mm")에서 partlib.py 가 만든 heads.json. 없으면 None(숫자를 지어내지 않는다)."""
     global _HEADS
+    import partlib as _pl
+    if _pl._BRAND_ON: h = (_pl._BRAND.get(name) or {}).get("head"); return float(h["두께"]) if h else None   # 비큐보 브랜드는 큐보 머리값(heads.json)을 쓰지 않는다 — 브랜드 파일의 head 만
     if _HEADS is None:
         import os as _o
         _p = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "heads.json")

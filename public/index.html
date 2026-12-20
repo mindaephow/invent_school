@@ -3938,11 +3938,11 @@
   function sensorSummaryHtml(g){
     const volSet = new Set(); g.byVolume.forEach((_, v) => volSet.add(v));
     const volumes = Array.from(volSet).sort((a, b) => a - b);
-    const isRemote = (p) => /리모컨|리모콘/.test(p.name), isSensor = (p) => /센서/.test(p.name); // 리모컨수신센서도 센서 목록에 든다(사용자 2026-10-27 "수신센서를 센서목록에 적어야지")
+    const isRemote = (p) => /리모컨|리모콘/.test(p.name), isSensor = (p) => /센서|^LED/.test(p.name); // 리모컨수신센서도 센서 목록에 든다(사용자 2026-10-27 "수신센서를 센서목록에 적어야지")
     const line = (v, test) => {
       // 그 권에서 "추가되는" 것만: 앞 권들에 이미 있던 개수는 빼고 더 늘어난 만큼만 적는다(사용자 2026-10-27 "2권에 스위치 센서 4개가 추가 되는게 아니자나?")
-      const added = (e) => { let prev = 0; volumes.forEach((vv) => { if (vv >= v) return; const o = (g.byVolume.get(vv) || []).find((x) => x.part.id === e.part.id); if (o) prev = Math.max(prev, o.qty || 0); }); return (e.qty || 0) - prev; };
-      const items = (g.byVolume.get(v) || []).filter((e) => test(e.part) && added(e) > 0).map((e) => `${escapeHtml(e.part.name)}${added(e) > 1 ? ' ×' + added(e) : ''}`);
+      const added = (e) => { if (g.label === '스카이 로보') return e.qty || 0; /* 스카이는 권마다 키트가 따로라 그 권 부품리스트의 개수를 그대로 적는다(사용자 2026-12-19 "몇권에서 모터를 몇개 주는지") */ let prev = 0; volumes.forEach((vv) => { if (vv >= v) return; const o = (g.byVolume.get(vv) || []).find((x) => x.part.id === e.part.id); if (o) prev = Math.max(prev, o.qty || 0); }); return (e.qty || 0) - prev; };
+      const items = (g.byVolume.get(v) || []).filter((e) => test(e.part) && added(e) > 0).map((e) => `${escapeHtml(e.part.name)}${added(e) > 1 || (g.label === '스카이 로보' && added(e) > 0) ? ' ×' + added(e) : ''}`);
       return items.length ? `<div style="display:flex; gap:8px; padding:3px 0; font-size:13px;"><b style="flex:none; min-width:42px;">${v}권</b><span>${items.join(', ')}</span></div>` : '';
     };
     const remoteVols = volumes.filter((v) => (g.byVolume.get(v) || []).some((e) => isRemote(e.part)));
