@@ -1,0 +1,38 @@
+{
+ "step": 9,
+ "speed": 0.5,
+ "durationMs": 9809,
+ "moverCount": 15,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "35 리벳@2461",
+  "36 리벳@3681",
+  "24~34 판묶음@5219",
+  "37 너트@6761",
+  "38 12볼트@7977"
+ ],
+ "movers": [
+  {
+   "idx": 35,
+   "travel": 22,
+   "startMs": 2461,
+   "endMs": 3378
+  },
+  {
+   "idx": 24,
+   "travel": 42,
+   "startMs": 5219,
+   "endMs": 6145
+  },
+  {
+   "idx": 38,
+   "travel": 75.8,
+   "startMs": 7977,
+   "endMs": 8895
+  }
+ ],
+ "frames": [],
+ "savedAt": "2026-12-20 18:42:34",
+ "stepHash": "6d251053d56788d9"
+}

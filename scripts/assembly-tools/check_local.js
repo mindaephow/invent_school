@@ -139,11 +139,12 @@ if (process.argv[3]) {
       { const hm = (st.hideMade || {}); if (Object.prototype.hasOwnProperty.call(hm, String(k + 1)) || Object.prototype.hasOwnProperty.call(hm, `${k + 1}:${i}`)) return;
         if (s2.slot != null && st.slot != null && s2.slot !== st.slot && !steps.slice(0, step).some((sx) => sx.moveMade && sx.moveMade[`${k + 1}:${i}`])) return;   // 다른 창고 부품(합쳐져 옮겨진 것은 제외)
         const ha = pt.hideAt; if (ha != null && (Array.isArray(ha) ? ha.map(Number).includes(step) : Number(ha) <= step)) return; }
-      prior.push({ pt, ...placedAt(pt, step - 1), k: k + 1, i });
+      { const pa = pt.poseAt && pt.poseAt[step]; prior.push({ pt, ...(pa ? { p: pa.p, r: pa.r } : placedAt(pt, step - 1)), k: k + 1, i }); }   // poseAt 번호는 화면이 그리는 자세로 잰다(cubobike 5번: 1~5번 전체를 뒤집어 그린 번호를 저장 원자세로 재서 오탐)
     }));
     arriving.forEach(({ pt, mode, k, i }) => {
       const boxes = C.coreBoxes(pt.n, dims[pt.n] || [0, 0, 0]); if (!boxes) return;
       const me = mode === 'move' ? window.IVS_moveAt(pt, step) : null; const fin = mode === 'move' ? { p: me.p || pt.p.map((v, j) => v + me.by[j]), r: me.r || pt.r || [0, 0, 0] } : { p: pt.p, r: pt.r || [0, 0, 0] };
+      { const pa = mode === 'own' && pt.poseAt && pt.poseAt[step]; if (pa) { fin.p = pa.p; fin.r = pa.r; } }
       const dir = mode === 'move' ? me.dir : (mode === 'settle' ? (pt.settleDir || pt.dir) : pt.dir);
       if (!dir) return;
       const hov = mode === 'move' ? (me.hover || 22) : (pt.hover || (pt.recv ? 20 : 22));

@@ -1,0 +1,29 @@
+{
+ "step": 10,
+ "speed": 0.5,
+ "durationMs": 8335,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "41 135프레임@5236",
+  "42 135프레임@6487"
+ ],
+ "movers": [
+  {
+   "idx": 41,
+   "travel": 65,
+   "startMs": 5236,
+   "endMs": 6187
+  },
+  {
+   "idx": 42,
+   "travel": 65,
+   "startMs": 6487,
+   "endMs": 7702
+  }
+ ],
+ "frames": [],
+ "savedAt": "2026-12-20 18:42:35",
+ "stepHash": "cd88bd9908e5e8fd"
+}

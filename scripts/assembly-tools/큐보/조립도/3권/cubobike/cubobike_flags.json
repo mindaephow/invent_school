@@ -10,5 +10,12 @@
    "이유": "아직 작성 전(부품 없음)",
    "해결": "앞 번호부터 끝낸다 — 번호는 순서대로"
   }
+ ],
+ "5": [
+  {
+   "과정": "규칙 점검",
+   "이유": "rulecheck 를 실행하지 못함: [Errno 22] Invalid argument",
+   "해결": "python rulecheck.py cubobike 를 돌려 오류를 본다"
+  }
  ]
 }
