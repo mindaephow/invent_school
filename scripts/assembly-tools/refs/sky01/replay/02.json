@@ -1,0 +1,21 @@
+{
+ "step": 2,
+ "speed": 0.5,
+ "durationMs": 13768,
+ "moverCount": 8,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "1:ddce9dce@2408",
+  "2:ddce9dce@3620",
+  "3:34883f37@5168",
+  "6:34883f37@6703",
+  "4:979714ce@7931",
+  "7:979714ce@9483",
+  "5:79de3a8a@10702",
+  "8:79de3a8a@12236"
+ ],
+ "note": "javascript_tool 결과에서 frames·movers 좌표는 생략",
+ "savedAt": "2026-12-20 16:09:25",
+ "stepHash": "b7246a101734b232"
+}

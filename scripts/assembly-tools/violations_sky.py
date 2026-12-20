@@ -513,6 +513,21 @@ def split_bad(A):
             out.append((k, keys, "%s(%d번)와 %s(%d번)는 %d번 화면에서 꽂혀 있었는데 %d번 화면에서 떨어져 그려진다 — 분리됨" % (a.n, a.step.index, b.n, b.step.index, k - 1, k)))
     return out
 
+def made_move_bad(A):
+    """앞 번호 모델을 옮기는 번호(move_made) — ① 같은 창고에서 만든 부품(=한 모델)은 group·dir·hover 가 같아야 한 덩어리로 온다 ② 두 모델을 합치면 이 번호 창고의 받는 모델은 제자리(hover≤1)
+    (사용자 지적 2026-12-20 안경 3번: 2번 모델이 세 덩어리로 갈라지고 1번 모델까지 떴다. split_bad·move_hover_bad·group_broken 은 extra["move"] 만 봐서 move_made 를 못 봤다)."""
+    out = []
+    for k, st in enumerate(A.steps, 1):
+        models = {}
+        for key, e in (st.kw.get("moveMade") or {}).items():
+            src = A.steps[int(key.split(":")[0]) - 1].kw.get("slot", 1)
+            models.setdefault(src, []).append((key, (str(e.get("moveGroup")), str([round(float(v), 2) for v in (e.get("dir") or [])]), float(e.get("hover") or 22))))
+        for src, ms in sorted(models.items()):
+            keys = [m[0] for m in ms]
+            if len({m[1] for m in ms}) > 1: out.append((k, keys, "%d번: 창고 %s 모델이 갈라져 따로 옴 — move_made 의 group·dir·hover 를 하나로" % (k, src)))
+            if len(models) > 1 and src == st.kw.get("slot", 1) and max(m[1][2] for m in ms) > 1: out.append((k, keys, "%d번: 받는 모델(창고 %s)이 떠서 다시 옴 — hover=0.01, noGuide=True" % (k, src)))
+    return out
+
 def move_hover_bad(A):
     """앞 번호(k−1)에서 결합돼 있던 부품들이 이동(move)하는 k번에 서로 다른 거리·방향으로 떠서 오면 결합이 풀려 보인다 — [(번호, 부품 키 목록, 설명)]
     (사용자 지적 2026-11-14 배틀로봇 15번: 오른쪽 옆판 3단블록만 noGuide 라 move 에 hover 가 없으면 자기 hover 40 으로 떠 판·프레임에서 떨어졌다).
@@ -1063,7 +1078,7 @@ def collect(name):
     except Exception as e_:
         print("violations_sky: 볼트 짝 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 분리(사용자 지시 2026-11-10): 결합된 부품이 합치기 이동에서 따로 남거나 떨어지면 ⛓ 로 올린다
-        for k, keys, msg in split_bad(A) + move_hover_bad(A) + group_broken(A): add(k, "split", keys, msg)
+        for k, keys, msg in split_bad(A) + move_hover_bad(A) + group_broken(A) + made_move_bad(A): add(k, "split", keys, msg)
     except Exception as e_:
         print("violations_sky: 분리 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     return out

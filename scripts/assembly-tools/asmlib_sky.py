@@ -1096,7 +1096,7 @@ def join_marks(part, hosts):
                 if lat < 1.2 and abs(a) < g["len"] / 2 + hp_["len"] / 2 - 0.01: out.append(rnd(tip)); break   # 구멍이 돌기(축처럼 긴 것 포함) 구간 안에 있으면 안내점 = 돌기 끝(G21). 돌기 끝이 입구 면에 닿기만 한 경계(=)는 끼움이 아니다
     return out
 
-PITCH = 10.0   # 큐보 구멍 간격(mm) — 옆자리 작업 위치를 벌리는 기본 여유(큐보 공통 상수)
+PITCH = 13.0   # 스카이 로보 구멍 간격(mm) — 옆자리 작업 위치를 벌리는 기본 여유
 
 def _corners(q):
     size = np.array(q.conn.get("size") or partlib.get(q.n)["size"], float)

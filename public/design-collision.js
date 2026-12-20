@@ -135,6 +135,8 @@
       if (foot > 0.1) for (const sgn of [-1, 1]) boxes.push({ c: [sgn * R * Math.sin(phiEnd), 0, zh + foot / 2], h: [W, sy / 2, foot / 2] });
       return boxes;
     }
+    // 스카이 로보 ㄱ 프레임(39×3.5×39): 팔 너비 13 — h1~h3 줄(z=−13, x 방향 팔)과 h3~h5 줄(x=13, z 방향 팔)만 몸통, 안쪽 빈 곳은 비운다
+    if (n === 'ㄱ 프레임') return [{ c: [0, 0, -13], h: [sx / 2, sy / 2, 6.5] }, { c: [13, 0, 6.5], h: [6.5, sy / 2, 13] }];
     if (/프레임/.test(n)) return [{ c: [0, 0, 0], h: [sx / 2, sy / 2, sz / 2] }];
     const block = n.match(/(\d+)단블록/);
     // N단블록: 몸통은 길이 10mm×N, 두께 10mm — 앞뒤 면의 돌기(양쪽 5mm)와 양 끝 돌기(5mm)는 제외

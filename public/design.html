@@ -3529,7 +3529,13 @@
       let best = -2;
       allFaces.forEach(f => { const d = new THREE.Vector3(f.normal[0], f.normal[1], f.normal[2]).applyQuaternion(qq).dot(toCam); if (d > best) { best = d; chosen = f; } });
     }
-    if (chosen && chosen.rows > 1) { legend.innerHTML = `<span style="color:#2563eb">파랑 열 1~${chosen.cols}</span> · <span style="color:#ea580c">주황 줄 1~${chosen.rows}</span>`; legend.hidden = false; }
+    const skyAll = !!(chosen && chosen.rows > 1 && chosen.items.length !== chosen.cols * chosen.rows && ['스카이 로보', '큐보'].includes(window.__ivsAsmBrand && window.__ivsAsmBrand())); // 스카이·큐보: 휜 프레임처럼 구멍이 격자가 아니면 줄1·열1만 붙이지 않고 구멍 전부에 순서 번호
+    if (chosen && ['스카이 로보', '큐보'].includes(window.__ivsAsmBrand && window.__ivsAsmBrand())) { // 스카이·큐보: 번호가 붙은 면(자동으로 카메라 쪽 면 포함)을 목록에서 강조
+      document.querySelectorAll('#asmFaceInfo [data-face]').forEach(r => { const on = r.dataset.face === chosen.key; r.style.background = on ? '#dbeafe' : ''; r.textContent = r.textContent.replace(' 🔢', '') + (on ? ' 🔢' : ''); });
+    }
+    const skyOne = skyAll && /둥근|반원 ?프레임|135도 ?프레임/.test(cached.name || ''); // 둥근 프레임은 1줄 6열(휘어서 줄이 여러 개로 계산될 뿐)
+    if (skyOne && chosen) { legend.innerHTML = `<span style="color:#2563eb">파랑 열 1~${chosen.items.length}</span> · <span style="color:#ea580c">주황 줄 1</span>`; legend.hidden = false; }
+    if (chosen && chosen.rows > 1 && !skyOne) { legend.innerHTML = `<span style="color:#2563eb">파랑 열 1~${chosen.cols}</span> · <span style="color:#ea580c">주황 줄 1~${chosen.rows}</span>`; legend.hidden = false; }
     [chosen].filter(Boolean).forEach(f => {
       const grid = f.rows > 1;
       const colI = AXI[f.colAxis];
@@ -3544,6 +3550,8 @@
         const lp = it.pos.slice();
         // 홀면: 부품 겉면 바로 바깥, 돌기면: 돌기 끝 바깥
         lp[AXI[f.axis]] = f.kind === '홀' ? f.sign * (half[f.axis] + 0.6) : it.pos[AXI[f.axis]] + f.sign * ((it.len || 0) / 2 + 1);
+        if (skyOne) { const n = [...f.items].sort((p, q) => p.col - q.col).indexOf(it) + 1; add(lp, String(n), null, 6.5); if (n === 1) { const lq = lp.slice(); lq[colI] -= 10; add(lq, '1', 'rgba(234,88,12,0.95)', 6.5); } return; }
+        if (skyAll) { add(lp, String(it.col), null, 6.5); if (it.col === 1) { const lq = lp.slice(); lq[colI] -= 10; add(lq, String(it.row), 'rgba(234,88,12,0.95)', 6.5); } return; } // 스카이·큐보: 구멍마다 파랑 열 번호, 주황 줄은 큐보처럼 열1 한 줄만
         if (!grid) { add(lp, it.label, null, 6.5); return; }
         // 격자 면: 번호를 다 붙이지 않고 ① 줄1 의 가로(열) 번호 전부(파랑) ② 열1 의 세로(줄) 번호만(주황, 부품 바깥쪽)
         if (it.row === 1) add(lp, String(it.col), null, 6.5);
@@ -3602,6 +3610,8 @@
     });
     box.innerHTML = lines.join('') + '<div style="font-size:11px; color:#6b7280; margin-top:2px;">면을 누르면 그 면의 번호가 보여요 </div>';
     box.hidden = !lines.length;
+    const skyNum = showPartNumbers && !!lines.length && !!(['스카이 로보', '큐보'].includes(window.__ivsAsmBrand && window.__ivsAsmBrand())); // 스카이·큐보: 홀번호보기 화면에서도 면 목록을 보여 준다(공용 CSS 는 숨김)
+    box.style.setProperty('display', skyNum ? 'block' : '', skyNum ? 'important' : '');
     updatePartNumberTags(); // 카메라·자세가 바뀌면 번호도 맞는 면으로 다시 붙인다
     updatePartFaceTags();
   }

@@ -1,0 +1,18 @@
+{
+ "step": 3,
+ "speed": 0.5,
+ "durationMs": 11075,
+ "moverCount": 13,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "3~11(2번 모델 한 덩어리)@3708",
+  "14:424c7bf1@5245",
+  "15:424c7bf1@6475",
+  "12:979714ce@7993",
+  "13:979714ce@9542"
+ ],
+ "note": "javascript_tool 결과에서 frames·movers 좌표는 생략",
+ "savedAt": "2026-12-20 16:09:25",
+ "stepHash": "87aa85c902206a6c"
+}
