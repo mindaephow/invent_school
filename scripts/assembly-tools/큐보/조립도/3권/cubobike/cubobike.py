@@ -80,6 +80,32 @@ for _k, _m in {7: ("flip", "6 뒤집기"), 25: ("rotate", "24 돌리기"), 40: (
 
 import moves as mv, partlib
 
+# ── 1 ── 교재 104쪽 1 (3권 다른 조립도 1번과 같은 장면) 서보모터를 메인보드 OUTPUT 3 단자에 연결해 영점 조절하는 안내 그림 — 새로 결합하는 부품 없음, 메인보드·서보모터를 나란히 보여 준다
+#   책 1번 그림에는 초록 링·화살표가 없다. 메인보드(윗면 위, OUTPUT 3 단자가 먼 쪽, 노란 버튼 줄이 가까운 쪽)는 서보 왼쪽, 서보는 눕혀 출력축·MS-800 글자 면이 위(+y), 케이블 쪽이 책 위쪽(−Z). 케이블은 3D 부품이 없어 줄(bands)로 그린다: 서보 선은 서보에서 바로 나와 메인보드 OUTPUT 3 에만 잭이 꽂힌 모습(잭 + 잭에서 짧게 나오는 검정·흰·흰, 긴 중간 선 없음). 2번부터 숨긴다(서보는 3번, 메인보드는 54번에서 부품 수를 센다).
+s1 = SKEL[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 서보모터를 메인보드 OUTPUT 3 단자에 연결하고 전원을 켜서 영점을 맞춰요. 영점 조절이 끝나면 메인보드와 분리한 다음 2번부터 조립해요. (메인보드 옆에 서보모터를 나란히 보여 줘요. 서보모터 선 잭은 메인보드 OUTPUT 3 단자에 꽂혀 있어요.)"
+def _foot1(n, R): return np.abs(np.array(R, float)) @ (np.array(partlib.get(n)["size"], float) / 2)   # 부품 상자 반치수(세계 축) — 바닥에 닿게·옆에 나란히 놓는 계산(손 좌표 아님)
+R_SV1 = np.diag([-1.0, 1.0, -1.0])   # 책 1번(위에서 내려다본 시점): 서보가 눕혀져 출력축·글자 면이 위(+y), 케이블(모델 +z)이 책 위쪽(−Z)
+SV1 = s1.place("서보모터", R_SV1, (0, float(_foot1("서보모터", R_SV1)[1]), 0))   # 앞 부품이 없는 첫 부품 — 바닥에 닿게(상자 반치수 계산)
+s1.kw["guideOnly"] = True   # 결합 없는 안내 그림(구멍 없는 두 부품을 나란히) — hand_placed 가 ✋ 로 안 잡는 예외
+SV1.extra["loose"] = True   # 아직 아무것에도 끼우지 않은 첫 부품(3번에서 판에 끼운다) — 허공 검사 제외
+_fm1 = _foot1("메인보드", np.eye(3)); _fs1 = _foot1("서보모터", R_SV1)
+MB1 = s1.place("메인보드", np.eye(3), (-float(_fm1[0] + _fs1[0]) - 40.0, float(_fm1[1]), 0))   # 서보 왼쪽에 상자 폭 + 간격 40. 윗면 위·OUTPUT 3 단자 −Z(먼 쪽)·노란 버튼 줄 +Z(가까운 쪽)
+MB1.extra["loose"] = True
+# 3P 케이블(5_부품사전 "3P 케이블"): 메인보드 OUTPUT 3 에만 꽂힌 잭 + 짧은 3선(검정·흰·흰). 핀 줄은 메인보드 로컬 z 방향(검정 = 맨 위 줄 = −Z 바깥). 모범 = 3권 완성 조립도의 `_cables`(줄 방향만 x→z).
+def _cable1():
+    OR = 0xf59e0b; import cable3 as _c3
+    # OUTPUT 3 핀 = 메인보드 부품 DB 도형(금색 핀 wheel): 열 x −13(OUTPUT 1~4 = x −17·−15·−13·−11), 줄 z −26(검정, 맨 위)·−23.5·−21, 핀 가운데 y 37.1 → 로컬 16.0(윗면 20.35 아래 단자 홈)
+    base = np.array(MB1.p, float) + np.array([-13.0, 37.1 - 21.1 + 1.0, -23.5])   # 잭 아래면 = 핀 가운데 위 1mm(꽂힌 모습)
+    rows = ((-2.5, 0x111111), (0.0, 0xffffff), (2.5, 0xffffff))
+    r_ = lambda v: [round(float(c), 2) for c in v]
+    out = [{"pts": [r_(base + [0, 0, dz]), r_(base + [0, 7, dz])], "closed": False, "r": 1.1, "color": 0x111111} for dz, _c in rows]   # 꽂힌 듀폰 암 잭(윗면에서 짧게)
+    out += [{"pts": [r_(base + [x, y, dz]) for x, y in ((0, 7), (0, 15), (3, 21), (10, 24))], "closed": False, "r": 0.9, "color": c} for dz, c in rows]   # 잭에서 짧게 나오는 3선
+    return out + _c3.port_mark(MB1.p, MB1.R, "3", OR)
+s1.kw["bands"] = _cable1()
+s1.kw["bookMark"] = {"type": "caution", "label": "메인보드 OUT3에 서보모터를 연결한 다음 전원켜기 · 영점 조절이 끝나면 메인보드와 분리한 다음 조립 진행"}
+A.steps[0].cam = (0.06, 0.21, False, [[-118.0, 20.0, 0.0], [14.0, 20.0, 0.0]], None, None); A.steps[0].camSrc = "eye"   # 책에서 읽은 눈 카메라(⚠ 카메라: 판·구멍 줄이 없어 axes_fit 불가) — 책 1번은 거의 위에서 내려다본 시점. focus 두 점 = 메인보드 왼쪽 끝·서보 오른쪽 끝
+
 # ── 2 ── 교재 104쪽 2: 37프레임(가로 긴 방향 = X, 왼쪽 −X, 가까운 쪽 +Z, 줄1 = z−10). 초록 링 = 칸1·칸3 × 줄1·줄3 리벳 4, 칸7 × 줄1·줄3 = 오른쪽 3단블록 돌기 / 노랑 링 = 칸2 × 줄1·줄3 = 12볼트 2 + 아래 너트 2.
 s2 = SKEL[1]; s2.kw.pop("noPart", None)
 s2.note = "[교재 2] 37프레임에 리벳 4개를 꽂고 3단블록 3개 중 2개를 가로로 얹고 12볼트와 너트로 조인 뒤, 남은 하나를 오른쪽 끝에 클립 돌기가 위로 오게 세워요."
@@ -236,6 +262,88 @@ R16B = s16.place_next("3단블록", R_B16, "h2", R16A, "h2", (0, 0, -60.0))
 FR16A = s16.recv("115프레임", np.eye(3), {"h1": (L16A, "p5"), "h3": (L16A, "p3"), "h8": (M16A, "p3"), "h9": (M16A, "p4"), "h13": (R16A, "p5"), "h15": (R16A, "p3")}, faceFromHole=True, joinOrder=2)
 FR16B = s16.recv("115프레임", np.eye(3), {"h1": (L16B, "p5"), "h3": (L16B, "p3"), "h8": (M16B, "p3"), "h9": (M16B, "p4"), "h13": (R16B, "p5"), "h15": (R16B, "p3")}, faceFromHole=True, joinOrder=2)
 for _f16 in (FR16A, FR16B): _f16.extra["skipMates"] = ["3단블록.p4"]   # 교재 16 은 3단블록 바깥 돌기 둘에만 링·화살표(가운데 돌기도 같이 꽂히지만 안 그린다, airplane 17번 방식)
+# ── 17 ── 교재 107쪽 17: 16번 두 프레임 중 블록 3개 달린 한쪽(앞, 뒤 프레임 묶음은 17~19번에서 숨김)에 검은 29프레임이 가로로 걸쳐 T자로 얹힌다.
+#   프레임 h7 에 새 리벳 1(책은 꽂은 모양, 화면은 결합 전) → 판 끝 칸 구멍이 받는다(초록 링 1) / 노랑 링 1 = 8볼트가 판 끝 칸의 다른 구멍 → 프레임 h6 → 아래 너트. 판 긴 쪽은 +Z(보는 쪽), 끝 칸 둘이 프레임 h6(−X)·h7(+X) 위.
+s17 = SKEL[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 블록 세 군데로 이어진 흰 115프레임에 리벳을 꽂고, 검은 29프레임 끝을 프레임 위에 가로로 얹은 뒤 8볼트를 판에서 프레임으로 넣어 아래에서 너트로 조여요."
+s17.kw["hideMade"].update({"16:%d" % _i: "16번 뒤 프레임 묶음(20·21번에서 쓴다)" for _i in (3, 4, 5, 7)})   # M16B·L16B·R16B·FR16B — 한쪽 프레임만 보인다
+RV17 = mv.rivets(s17, FR16A, ["h7"])   # 프레임 칸7(h7) — 책은 꽂은 모양이지만 리벳은 항상 결합 전(G1)
+PL17 = mv.plate_on_rivets(s17, "29프레임", rot_y(90), RV17, ["h18"], faceFromHole=True)   # 판 끝 칸(h17 −X·h18 +X) 중 h18 이 리벳을 받는다, 판은 +Z 로 뻗는다
+BOLT17 = s17.attach("8볼트", np.eye(3), {"p1": (PL17, "h17")}, dir=[0, 1, 0], joinOrder=3)   # 판 h17 위에서 → 프레임 h6
+_wb17 = BOLT17.peg("p1"); BOLT17.extra["pegDepth"] = round(float(np.array(BOLT17.extra["dir"], float) @ (np.array(BOLT17.extra["marks"][0], float) - _wb17["pos"])) + _wb17["len"] / 2, 3)   # 판과 프레임 두 장을 꿰는 볼트
+NUT17 = s17.attach("너트", np.eye(3), {"p1": (FR16A, "h6")}, dir=[0, -1, 0], joinOrder=3)   # 프레임 h6 아래
+def _hub_sink(w, depth=2.5):
+    """중간바퀴 w 의 프레임 쪽 면은 허브(y −11)보다 테(y −16)가 5mm 더 나와 오목하다 — 부시 바깥 끝이 그 오목 안으로 depth(mm)만큼 들어가 두 바퀴가 맞닿는다(책 22번, 중간바퀴 폭 32 → 판 사이 바퀴 중심 간격 ≥ 32). 끼우는 방향(dir)의 반대(프레임 쪽)로 바퀴와 구멍 안내 끝(faceMarks)을 같이 옮긴다."""
+    u = -np.array(w.extra["dir"], float); u = u / np.linalg.norm(u)
+    w.p = np.array(w.p, float) + u * depth
+    if w.extra.get("faceMarks"): w.extra["faceMarks"] = [[round(float(c), 3) for c in np.array(m, float) + u * depth] for m in w.extra["faceMarks"]]
+
+# ── 18 ── 교재 107쪽 18: 17번 결과 그대로. 프레임 왼끝 3단블록(L16A)의 맨 왼쪽 구멍 h1(블록 앞뒤=Z 로 뚫린 구멍)에 T축이 뒤(−Z)에서 들어가 십자 끝(+Z)이 나오고, 앞(+Z)에서 빨간 부시가 T축 끝에 끼워진다(초록 링 2). 책 글: T축이 잘 돌도록 부시를 느슨하게.
+s18 = SKEL[17]; s18.kw.pop("noPart", None)
+s18.kw["hideMade"] = dict(s17.kw["hideMade"])   # 17번과 같이 뒤 프레임 묶음은 숨긴다
+s18.note = "[교재 18] 프레임 왼끝 블록 구멍에 T축을 뒤쪽에서 끼우고 앞쪽에서 빨간 부시를 T축에 끼워요. 부시는 느슨하게(T축이 잘 돌아가도록)."
+TS18 = s18.attach("T축", mv.bush_R("-z"), {"p1": (L16A, "h1")}, dir=[0, 0, -1], joinOrder=1, horizontal=True); _wTS18 = TS18.peg("p1"); TS18.extra["pegDepth"] = round(float(np.array(TS18.extra["dir"], float) @ (np.array(TS18.extra["marks"][0], float) - _wTS18["pos"])) + _wTS18["len"] / 2, 3)   # 안내 화살표 꼬리 = 떠 있는 T축 끝(돌기 길이만큼 구멍 속으로 들어가는 깊이)   # 머리(−y)는 뒤(−Z), 십자 끝(+y)은 앞(+Z)
+BU18 = mv.on_shaft(s18, "부시", TS18, "+z", against=L16A, joinOrder=2)
+# ── 19 ── 교재 107쪽 19: 18번 결과 그대로. T축 십자 끝(+Z, 부시 밖으로 나온 끝)에 중간바퀴 하나가 허브 쪽(−Z, 프레임 쪽 면)에서 끼워진다(초록 링 1 = 바퀴 가운데 허브 구멍). 책 글: 손으로 바퀴를 돌렸을 때 잘 돌아가야 함.
+s19 = SKEL[18]; s19.kw.pop("noPart", None)
+s19.kw["hideMade"] = dict(s17.kw["hideMade"])   # 17·18번과 같이 뒤 프레임 묶음은 숨긴다(hideMade 는 번호로 상속되지 않는다)
+s19.note = "[교재 19] T축 끝에 중간바퀴를 끼워요. 손으로 바퀴를 돌렸을 때 잘 돌아가야 해요."
+WH19 = mv.on_shaft(s19, "중간바퀴", TS18, "+z", R=orient("중간바퀴", {"홀면 -y": "-Z"}), against=BU18, joinOrder=1)   # 허브(구멍 면)가 프레임 쪽(−Z)
+_hub_sink(WH19)   # 부시 끝이 바퀴 오목에 2.5mm 들어간다 — 22번 두 바퀴 맞닿음
+# ── 20 ── 교재 107쪽 20: 16번의 다른 쪽(뒤) 115프레임 묶음만 보이고(17~19번 부품과 앞 프레임 묶음은 숨김) 18번의 거울: 프레임 왼끝 3단블록(L16B)의 맨 왼쪽 구멍 h1 에 T축이 앞(+Z)에서 들어가 십자 끝이 뒤(−Z)로 나오고, 뒤(−Z)에서 빨간 부시가 T축 끝에 끼워진다(초록 링 2). 책 글: T축이 잘 돌도록 부시를 느슨하게.
+s20 = SKEL[19]; s20.kw.pop("noPart", None)
+s20.kw["hideMade"].update({"16:%d" % _i: "16번 앞 프레임 묶음(17~19번에서 쓴 쪽)" for _i in (0, 1, 2, 6)})   # M16A·L16A·R16A·FR16A — 뒤 프레임 묶음만 보인다
+s20.note = "[교재 20] 뒤쪽 프레임 왼끝 블록 구멍에 T축을 앞쪽에서 끼우고 뒤쪽에서 빨간 부시를 T축에 끼워요. 부시는 느슨하게(T축이 잘 돌아가도록)."
+TS20 = s20.attach("T축", mv.bush_R("+z"), {"p1": (L16B, "h1")}, dir=[0, 0, 1], joinOrder=1, horizontal=True); _wTS20 = TS20.peg("p1"); TS20.extra["pegDepth"] = round(float(np.array(TS20.extra["dir"], float) @ (np.array(TS20.extra["marks"][0], float) - _wTS20["pos"])) + _wTS20["len"] / 2, 3)   # 안내 화살표 꼬리 = 떠 있는 T축 끝(돌기 길이만큼 구멍 속으로 들어가는 깊이)   # 머리(−y)는 앞(+Z), 십자 끝(+y)은 뒤(−Z) — 18번의 거울
+BU20 = mv.on_shaft(s20, "부시", TS20, "-z", against=L16B, joinOrder=2)
+# ── 21 ── 교재 108쪽 21: 20번 결과 그대로(앞 프레임 묶음·17~19번 부품은 숨김). 뒤 프레임 왼끝 T축(TS20) 십자 끝(−Z, 부시 BU20 밖으로 나온 끝)에 중간바퀴 하나가 허브 쪽(+Z, 프레임 쪽 면)에서 끼워진다(초록 링 1 = 바퀴 가운데 허브 구멍). 19번의 거울. 책 글: 손으로 바퀴를 돌렸을 때 잘 돌아가야 함.
+s21 = SKEL[20]; s21.kw.pop("noPart", None)
+s21.kw["hideMade"] = dict(s20.kw["hideMade"])   # 20번과 같이 앞 프레임 묶음·17~19번 부품은 숨긴다(hideMade 는 번호로 상속되지 않는다)
+s21.note = "[교재 21] T축 끝에 중간바퀴를 끼워요. 손으로 바퀴를 돌렸을 때 잘 돌아가야 해요."
+WH21 = mv.on_shaft(s21, "중간바퀴", TS20, "-z", R=orient("중간바퀴", {"홀면 -y": "+Z"}), against=BU20, joinOrder=1)   # 허브(구멍 면)가 프레임 쪽(+Z) — 19번의 거울
+_hub_sink(WH21)
+# ── 22 ── 교재 108쪽 22: 19 + 21 합치기. 17번 검은 29프레임(앞 프레임 묶음, 17~19번)이 +Z 로 뻗은 반대 끝 칸 두 구멍(h2 = +X 초록 링, h1 = −X 노랑 링)이 뒤 프레임 묶음(20·21번) 위로 내려온다: 새 리벳 1 이 뒤 프레임 h7 에 꽂혀 판 h2 를 받고, 8볼트가 판 h1 → 뒤 프레임 h6 → 아래 너트. 두 바퀴는 두 프레임 사이에서 나란히 겹쳐 보인다.
+#   뒤 프레임은 제자리(−Z 60) 그대로 두고 앞 묶음이 판 길이(80mm)만큼 −Z 로 옮겨 내려온다(15번 방식, 상대 자리는 같다).
+s22 = SKEL[21]; s22.kw.pop("noPart", None)
+s22.note = "[교재 22] 19번 앞 바퀴 묶음의 검은 판 반대쪽 끝을 21번 뒤 바퀴 프레임 위로 내려요: 새 리벳이 판 구멍을 받고 8볼트를 판에서 프레임으로 넣어 아래에서 너트로 조여요."
+RV22 = mv.rivets(s22, FR16B, ["h7"])   # 뒤 프레임 칸7 — 책은 꽂은 모양이지만 리벳은 항상 결합 전(G1)
+_G17 = A.group("17~19번 앞 프레임 묶음", [s16.parts[_i] for _i in (0, 1, 2, 6)] + list(s17.parts) + list(s18.parts) + list(s19.parts))
+_sh22 = recv_shift(PL17, "h2", RV22[0], "p2"); _sh22[1] = 0.0   # 판 끝 칸 h2(+X)가 새 리벳 위 돌기 p2 를 받는 자리 — 두 프레임은 같은 높이라 판이 앞 리벳 위에 앉은 높이(17번 faceFromHole)는 그대로(수평 이동만)
+s22.move_made(_G17, np.eye(3), pivot=PL17.p.copy(), shift=tuple(_sh22), dir=[0, 1, 0], hover=mv.plate_hover(), group="mm22plate", marks="auto", recv=[PL17])
+BOLT22 = s22.attach("8볼트", np.eye(3), {"p1": (PL17, "h1")}, dir=[0, 1, 0], joinOrder=3)   # 판 h1 위에서 → 뒤 프레임 h6
+_wb22 = BOLT22.peg("p1"); BOLT22.extra["pegDepth"] = round(float(np.array(BOLT22.extra["dir"], float) @ (np.array(BOLT22.extra["marks"][0], float) - _wb22["pos"])) + _wb22["len"] / 2, 3)   # 판과 프레임 두 장을 꿰는 볼트(17번과 같다)
+NUT22 = s22.attach("너트", np.eye(3), {"p1": (FR16B, "h6")}, dir=[0, -1, 0], joinOrder=3)   # 뒤 프레임 h6 아래
+# ── 23 ── 교재 108쪽 23: 22번 결과 그대로(숨김 없음). 가까운 쪽 프레임(FR16B, 바퀴 21번 쪽·블록 3개 달린 쪽) 아래에서 새 흰 115프레임이 올라와 블록 아래 돌기 6개를 받는다(초록 링 6): 프레임 구멍 h1·h3 ← 왼쪽 3단블록(L16B) 아래 바깥 돌기 2 / h8·h9 ← 2단블록(M16B) 아래 돌기 2 / h13·h15 ← 오른쪽 3단블록(R16B) 아래 바깥 돌기 2. 새 프레임은 구멍 면이 위(+Y)가 되게 뒤집힌다(16번 프레임의 X축 180°).
+s23 = SKEL[22]; s23.kw.pop("noPart", None)
+s23.note = "[교재 23] 앞쪽(가까운 쪽) 프레임 밑의 블록 세 군데 아래에서 흰 115프레임을 올려요: 구멍 1·3 / 8·9 / 13·15 번이 블록 아래 돌기에 끼워져요."
+FR23 = s23.recv("115프레임", rot_x(180), {"h1": (L16B, "p8"), "h3": (L16B, "p7"), "h8": (M16B, "p6"), "h9": (M16B, "p5"), "h13": (R16B, "p8"), "h15": (R16B, "p7")}, faceFromHole=True, joinOrder=2)
+FR23.extra["skipMates"] = ["3단블록.p6"]   # 교재 23 도 3단블록 바깥 돌기 둘에만 링(가운데 돌기도 같이 꽂히지만 안 그린다, 16번과 같다)
+# ── 24 ── 교재 108쪽 24: 23번 결과 그대로(숨김 없음). 가까운 쪽 프레임(FR16B) 블록의 앞쪽(+Z) 구멍 4곳에 리벳 4개(주황 (4))를 꽂고, 그 앞(+Z)에 빨간 프레임 둘이 서서 리벳을 받는다(초록 링 4):
+#   긴 17프레임(구멍 7) h1·h7 ← 왼쪽 3단블록(L16B) 가운데 구멍 h2 리벳 · 2단블록(M16B) 왼쪽 구멍 h1 리벳(간격 60) / 짧은 15프레임(구멍 5) h1·h5 ← 2단블록 오른쪽 구멍 h2 리벳 · 오른쪽 3단블록(R16B) 왼쪽 구멍 h1 리벳(간격 40). 블록 구멍 id 는 간격 60·40 으로 정함.
+s24 = SKEL[23]; s24.kw.pop("noPart", None)
+s24.note = "[교재 24] 앞쪽 프레임 밑 블록 구멍 네 곳에 리벳을 꽂고, 빨간 17프레임과 15프레임을 리벳 두 개씩 걸쳐 끼워요."
+R24 = rot_x(90)   # 블록 구멍 면(+Z 쪽)에서 리벳·프레임이 앞(+Z)으로 나온다
+RV24 = [s24.attach("리벳", R24, {"돌기면 -y 1": (_b, _h)}, rivet=True) for _b, _h in ((L16B, "h2"), (M16B, "h1"), (M16B, "h2"), (R16B, "h1"))]
+for _r in RV24: _r.extra["joinOrder"] = 1
+FRL24 = mv.plate_on_rivets(s24, "17프레임", R24, [RV24[0], RV24[1]], ["h1", "h7"], faceFromHole=True)
+FRS24 = mv.plate_on_rivets(s24, "15프레임", R24, [RV24[2], RV24[3]], ["h1", "h5"], faceFromHole=True)
+# ── 25 ── 교재 108쪽 25: "24 돌리기" — 24번 결과 전체를 세로축(Y)으로 180° 돌려 바퀴가 오른쪽으로 오고, 17번 판이 얹힌 쪽 프레임(FR16A, 바퀴 19번 쪽)이 가까워진다. 빨간 프레임 둘은 뒤로 간다.
+#   새 흰 115프레임이 가까운 프레임(FR16A) 블록 아래 돌기 6개를 아래에서 받는다(초록 링 6 = 23번과 같은 칸): 구멍 h1·h3 ← L16A 아래 바깥 돌기 2 / h8·h9 ← M16A 아래 돌기 2 / h13·h15 ← R16A 아래 바깥 돌기 2.
+s25 = SKEL[24]; s25.kw.pop("noPart", None)
+s25.note = "[교재 25] 24번 조립을 돌려 놓고, 앞쪽(가까운 쪽) 프레임 밑의 블록 세 군데 아래에서 흰 115프레임을 올려요: 구멍 1·3 / 8·9 / 13·15 번이 블록 아래 돌기에 끼워져요."
+_G25 = A.group("24번까지 만든 조립 전체(돌리기)", [_q for _s in (s16, s17, s18, s19, s20, s21, s22, s23, s24) for _q in _s.parts])
+s25.move_made(_G25, np.diag([-1.0, 1.0, -1.0]), dir=[0, 1, 0], hover=0.01, group="25번 조립 돌리기", noGuide=True)   # 세로축 180° — 가운데 기준
+FR25 = s25.recv("115프레임", np.diag([-1.0, -1.0, 1.0]), {"h1": (L16A, "p8"), "h3": (L16A, "p7"), "h8": (M16A, "p6"), "h9": (M16A, "p5"), "h13": (R16A, "p8"), "h15": (R16A, "p7")}, faceFromHole=True, joinOrder=2, hostPose=True)
+FR25.extra["skipMates"] = ["3단블록.p6"]   # 23번과 같이 3단블록 바깥 돌기 둘에만 링
+A.steps[24].cam = (0.05, 0.65, False, None, None, None); A.steps[24].camSrc = "eye"   # ⚠ 격자 없음 — 책 25번은 24번과 같은 쪽(+Z, 위)에서 본 구도라 눈 카메라
+A.steps[23].cam = (0.05, 0.65, False, None, None, None); A.steps[23].camSrc = "eye"   # ⚠ 격자 없음 — 책 24번은 23번과 같은 구도라 눈 카메라
+A.steps[22].cam = (0.05, 0.65, False, None, None, None); A.steps[22].camSrc = "eye"   # ⚠ 격자 없음 — 책 23번은 22번과 같은 구도(+Z 쪽 위에서, 프레임 가로)라 눈 카메라
+A.steps[21].cam = (0.05, 0.65, False, None, None, None); A.steps[21].camSrc = "eye"   # ⚠ 격자 없음 — 책 22번은 위에서 본 구도(프레임 가로, 판 세로, 아래쪽 +Z 에서)라 눈 카메라
+A.steps[20].cam = (0.82, 0.82, False, None, None, None); A.steps[20].camSrc = "eye"   # ⚠ 격자 없음(바퀴 허브 하나) — 책 21번은 20번과 같은 쪽(+Z)에서 본 구도(눈 카메라)
+A.steps[19].cam = (0.82, 0.82, False, None, None, None); A.steps[19].camSrc = "eye"   # ⚠ 격자 없음(블록 구멍 한 줄) — 책 20번은 18번과 같은 쪽(+Z)에서 본 구도(눈 카메라)
+A.steps[17].cam = (0.82, 0.82, False, None, None, None); A.steps[17].camSrc = "eye"
+A.steps[18].cam = (0.45, 0.85, False, None, None, None); A.steps[18].camSrc = "eye"   # ⚠ 격자 없음 — 책 19번은 바퀴 면이 거의 정면으로 보이는 구도(프레임 오른쪽·판 왼쪽 아래, 눈 카메라)
+A.steps[16].cam = (0.82, 0.82, False, None, None, None); A.steps[16].camSrc = "fit"
 A.steps[15].cam = (0.62, 0.78, False, None, None, None); A.steps[15].camSrc = "eye"   # ⚠ composefit 평균 3.33px(기준 미달) — 책 16번 구도를 눈 카메라로
 A.steps[13].cam = (1.13, 0.72, False, None, None, None); A.steps[13].camSrc = "fit"
 A.steps[14].cam = (1.13, 0.72, False, None, None, None); A.steps[14].camSrc = "eye"   # 책 15번도 13·14번과 같은 +X 쪽에서 본 구도(⚠ 격자 없음 — 눈 카메라)

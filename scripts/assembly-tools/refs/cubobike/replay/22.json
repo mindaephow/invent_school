@@ -1,0 +1,115 @@
+{
+ "step": 22,
+ "speed": 0.5,
+ "durationMs": 8288,
+ "moverCount": 14,
+ "startFloating": true,
+ "order": [
+  "앞 묶음 11개 동시 하강@2478",
+  "리벳@3694",
+  "8볼트@5220",
+  "너트@6461"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 0,
+   "type": "robot:front-group",
+   "start": [
+    0,
+    80,
+    -140
+   ],
+   "final": [
+    0,
+    38,
+    -140
+   ],
+   "travel": 42,
+   "startMs": 2478,
+   "endMs": 3386
+  },
+  {
+   "idx": 18,
+   "type": "robot:rivet",
+   "start": [
+    -15,
+    70,
+    -60
+   ],
+   "final": [
+    -15,
+    48,
+    -60
+   ],
+   "travel": 22,
+   "startMs": 3694,
+   "endMs": 4610
+  },
+  {
+   "idx": 19,
+   "type": "robot:bolt",
+   "start": [
+    -25,
+    119.9,
+    -60
+   ],
+   "final": [
+    -25,
+    48.1,
+    -60
+   ],
+   "travel": 71.8,
+   "startMs": 5220,
+   "endMs": 6149
+  },
+  {
+   "idx": 20,
+   "type": "robot:nut",
+   "start": [
+    -25,
+    21,
+    -60
+   ],
+   "final": [
+    -25,
+    45,
+    -60
+   ],
+   "travel": 24,
+   "startMs": 6461,
+   "endMs": 7377
+  }
+ ],
+ "frames": [
+  {
+   "t": 0,
+   "left": [
+    42,
+    22,
+    71.8,
+    24
+   ]
+  },
+  {
+   "t": 3386,
+   "left": [
+    0,
+    22,
+    71.8,
+    24
+   ]
+  },
+  {
+   "t": 8288,
+   "left": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "savedAt": "2026-12-21 01:47:28",
+ "stepHash": "6459fe63483cfa14"
+}

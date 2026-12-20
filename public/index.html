@@ -4476,9 +4476,19 @@
     if (textbookSubjectTab === 'robot') {
       const catKeys = robotCategories.filter((c) => c.subject === 'robot').map((c) => c.id);
       items.forEach((t) => { if (t.category && !catKeys.includes(t.category)) catKeys.push(t.category); });
-      if (!textbookCategoryTab || !catKeys.includes(textbookCategoryTab)) textbookCategoryTab = catKeys[0] || null;
+      // 조립방식별 묶음(사용자 2026-12-21): 이름으로 묶고, 목록에 없는 카테고리는 '기타'
+      const asmGroups = [['블록', ['EQ로봇 키즈', 'EQ로봇 베이직', 'EQ로봇교실', '스카이 로보', '휴나', 'MRT']],
+        ['리벳', ['큐보', '로보타미주니어', '에이스랩', '프로보 커넥트', '프로보 익사이팅']],
+        ['볼트너트', ['메타', '프로보 테크닉', 'X로보', '로보로보']]];
+      const keyOf = (n) => catKeys.find((k) => categoryLabel(k) === n);
+      const grouped = asmGroups.map(([g, names]) => [g, names.map(keyOf).filter(Boolean)]);
+      const rest = catKeys.filter((k) => !grouped.some(([, ks]) => ks.includes(k)));
+      if (rest.length) grouped.push(['기타', rest]);
+      const orderedKeys = grouped.flatMap(([, ks]) => ks);
+      if (!textbookCategoryTab || !catKeys.includes(textbookCategoryTab)) textbookCategoryTab = orderedKeys[0] || null;
       catTabsEl.hidden = catKeys.length === 0;
-      catTabsEl.innerHTML = catKeys.map((k) => `<button type="button" class="${k === textbookCategoryTab ? 'current' : ''}" data-category-tab="${escapeHtml(k)}">${escapeHtml(categoryLabel(k) || '기타')}</button>`).join('');
+      catTabsEl.style.display = 'block';
+      catTabsEl.innerHTML = grouped.filter(([, ks]) => ks.length).map(([g, ks]) => `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px;"><b style="font-size:12px; color:var(--ink-soft); min-width:56px;">${g}</b>${ks.map((k) => `<button type="button" class="${k === textbookCategoryTab ? 'current' : ''}" data-category-tab="${escapeHtml(k)}">${escapeHtml(categoryLabel(k) || '기타')}</button>`).join('')}</div>`).join('');
       items = items.filter((t) => t.category === textbookCategoryTab);
     } else {
       catTabsEl.hidden = true; catTabsEl.innerHTML = ''; textbookCategoryTab = null;

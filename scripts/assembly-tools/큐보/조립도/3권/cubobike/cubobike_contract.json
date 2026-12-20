@@ -1,7 +1,10 @@
 {
 "1": {
-"parts": {},
-"noPart": true
+"parts": {
+"서보모터": 1,
+"메인보드": 1
+},
+"noPart": false
 },
 "2": {
 "parts": {
@@ -117,40 +120,67 @@
 "noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 1,
+"29프레임": 1,
+"8볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"T축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 1
+},
+"noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"T축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "21": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 1
+},
+"noPart": false
 },
 "22": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 1,
+"8볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "23": {
-"parts": {},
-"noPart": true
+"parts": {
+"115프레임": 1
+},
+"noPart": false
 },
 "24": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 4,
+"17프레임": 1,
+"15프레임": 1
+},
+"noPart": false
 },
 "25": {
-"parts": {},
-"noPart": true
+"parts": {
+"115프레임": 1
+},
+"noPart": false
 },
 "26": {
 "parts": {},
