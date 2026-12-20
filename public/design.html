@@ -1114,7 +1114,7 @@
       const count = sessionCountFor(currentCategory().id, Number(volSel.value));
       sessionSel.innerHTML = '';
       const labels = sessionLabels(currentCategory().id, Number(volSel.value), count);
-      for (let i = 0; i < count; i++) { const o = document.createElement('option'); o.value = i; o.textContent = labels[i] + '차시'; sessionSel.appendChild(o); }
+      for (let i = 0; i < count; i++) { const o = document.createElement('option'); o.value = i; o.textContent = labels[i] + '차시' + (ASM_VIEW ? (t => t ? ' · ' + t : '')(((findTextbookChapter(currentCategory().id, volSel.value, i) || {}).title || '').trim()) : ''); sessionSel.appendChild(o); }
       if ([...sessionSel.options].some((o) => o.value === cur)) sessionSel.value = cur;
       const saved = savedPick();   // 새로고침해도 보던 차시 그대로(사용자 지시 2026-12-03)
       if (saved && saved.cat === currentCategory().id && saved.vol === volSel.value && [...sessionSel.options].some((o) => o.value === saved.ses)) sessionSel.value = saved.ses;
