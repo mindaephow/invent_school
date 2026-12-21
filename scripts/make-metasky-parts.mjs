@@ -51,8 +51,15 @@ function skyFrame(cols, rows, color) {
   if (rows > 1) holes.push(...grid(cols - 1, rows - 1, SK.pitch, SK.holeR))
   if (cols >= 5 || rows > 1) { const bj = rows === 5 ? 2 : 0, bi = (cols - 1) / 2, h = holes.find(([x, y]) => Math.abs(x - line(cols, SK.pitch, bi)) < 0.01 && Math.abs(y - line(rows, SK.pitch, bj)) < 0.01); if (h) h[2] = SK.bigR }   // 책 4쪽 부품리스트: 큰 구멍 하나 — 1열은 가운데, 2·3열은 아랫줄 가운데, 5열은 한가운데(축·볼트 통과용)
   const outline = R(cols * SK.pitch, rows * SK.pitch, 0, 0, 1.3)
-  const rims = holes.map(([x, y]) => E(hexCS(SK.pitch * 0.74, x, y).subtract(C(SK.holeR, x, y)), SK.t))
-  return P(U(plate(outline, holes, SK.t - 0.6, 0.3), rims), color, { holes: holeInfo(holes, SK.t) })
+  // 무늬(책 부품 그림, 사용자 2026-12-22): 가장자리 테두리 + 구멍마다 육각 테두리 + 바깥 줄 구멍의 둥근 턱 + 이웃 구멍 사이 비스듬한 살. 바탕판은 앞뒤 0.8 씩 낮다
+  const AF = 8.6, W = 0.8, main = (x, y) => Math.abs(((x - line(cols, SK.pitch, 0)) / SK.pitch) % 1) < 0.01 && Math.abs(((y - line(rows, SK.pitch, 0)) / SK.pitch) % 1) < 0.01
+  const hexes = CS(holes.map(([x, y]) => hexCS(AF, x, y))), inner = CS(holes.map(([x, y]) => hexCS(AF - 2 * W, x, y)))
+  const ribs = holes.flatMap(([x, y], i) => holes.slice(i + 1).filter(([u, v]) => Math.hypot(u - x, v - y) < SK.pitch * 0.75).map(([u, v]) => CrossSection.hull([C(W / 2, x, y, 4), C(W / 2, u, v, 4)])))
+  if (rows === 1) ribs.push(...holes.flatMap(([x, y]) => [-1, 1].flatMap((a) => [-1, 1].map((b) => CrossSection.hull([C(W / 2, x, y, 4), C(W / 2, x + a * SK.pitch / 2, y + b * SK.pitch / 2, 4)])))))
+  const frameEdge = outline.subtract(R(cols * SK.pitch - 2 * W, rows * SK.pitch - 2 * W, 0, 0, 1))
+  const collars = CS(holes.filter(([x, y, r]) => main(x, y) && r === SK.holeR).map(([x, y, r]) => C(r + 1.25, x, y, 12).subtract(C(r + 0.6, x, y, 12))))
+  const net = CS([frameEdge, hexes.subtract(inner), CS(ribs).subtract(inner).intersect(outline), collars]).subtract(CS(holes.map(([x, y, r]) => C(r + 0.02, x, y)))).simplify(0.01)
+  return P(U(plate(outline, holes, SK.t - 1.6, 0.8), E(net, SK.t)), color, { holes: holeInfo(holes, SK.t) })
 }
 function bentSky(color) { // 책 4·10쪽 작은 상자 그림: 가로 6구 + 대각 3구. 꺾이는 점은 6번째 구멍에서 d(9.2mm) 뒤, 7번째 구멍은 꺾이는 점에서 다시 d. 바깥 모서리는 각지고 대각 끝은 팔에 수직으로 잘림(둥근 끝 아님)
   const a = [[-30, 0], [-20, 0], [-10, 0], [0, 0], [10, 0], [20, 0]], k = Math.SQRT1_2, d = 10 * k, c = 20 + d
@@ -152,6 +159,14 @@ const skyBlock = (n) => {
   const s = 1, r = skyBrick(n), to = (v) => [v[0] * s, -v[2] * s, v[1] * s]
   // 칸마다 떼어 낼 수 있게 칸 경계에 세로 홈(책 부품리스트·사진: 앞뒤 면 칸 경계선). 폭 1, 깊이 0.8 — 책에 치수가 없어 눈대중
   for (let i = 0; i < n - 1; i++) for (const d of [1, -1]) r.solid = r.solid.subtract(wasm.Manifold.cube([1, 13, 1.6], true).translate([(i - (n - 2) / 2) * 13, 0, d * 6.5]))
+  // 홈 둘(사용자 2026-12-22 책 11번): ① 앞뒤 면 양 끝의 ㄷ자 홈(오목한 면에 ㄷ자 살) ② 윗면·아랫면 가장자리 칸 경계의 반원 홈. 치수는 눈대중
+  for (const d of [1, -1]) for (const e of [1, -1]) {
+    const bar = (w, h, x, y) => wasm.Manifold.cube([w, h, 3], true).translate([e * x, y, d * 5])
+    const x0 = n * 13 / 2 - 4.6
+    r.solid = wasm.Manifold.union([r.solid, bar(0.9, 6.1, x0, 0), bar(3.8, 0.9, x0 + 1.9, 2.6), bar(3.8, 0.9, x0 + 1.9, -2.6)])
+  }
+  for (let i = 0; i < n - 1; i++) for (const y of [1, -1]) for (const z of [1, -1]) r.solid = r.solid.subtract(wasm.Manifold.cylinder(3, 1.8, 1.8, 16, true).rotate([90, 0, 0]).translate([(i - (n - 2) / 2) * 13, y * 6.5, z * 6.5]))
+  for (const x of [1, -1]) for (const z of [1, -1]) r.solid = r.solid.subtract(wasm.Manifold.cylinder(3, 1.8, 1.8, 16, true).rotate([0, 90, 0]).translate([x * n * 13 / 2, 0, z * 6.5]))   // 끝면 양옆 가장자리 가운데 반원 홈(사용자 2026-12-22)
   return { tris: tris(r.solid.scale([s, s, s])), color: '갈회색', paints: [],
     holes: r.holes.map((h) => ({ pos: to(h.pos), dir: [h.dir[0], -h.dir[2], h.dir[1]], len: h.len * s, r: h.r * s })),
     pegs: r.pegs.map((q, i) => ({ id: 'p' + (i + 1), r: q.r * s, len: q.len * s, pos: q.pos.map((v) => v * s), dir: q.dir })) }
@@ -303,9 +318,13 @@ function make(cat, name) {
       '1열 3구 서보 프레임': () => skyShape(CS([R(22, 10, -9, 0, 1), CrossSection.hull([C(3, 2, 0), C(4, 15, 0)])]), [[-15, 0, 2.6], [-5, 0, 2.6], [15, 0, 1.2]]),
       '1열 3구 서보 링크 프레임': () => skyShape(R(45, 10, 0, 0, 3), [[5, 0, 2.6], [15, 0, 1.2]], CrossSection.hull([C(SK.holeR / K, -17, 0), C(SK.holeR / K, -7, 0)])),
       '1열 6구 서보 프레임': () => skyShape(R(60, 10, 0, 0, 4), [...L(5).map(([x, y, r]) => [x - 5, y, r]), [25, 0, 1.2]]),
-      '1열 1구 프레임 커넥터': () => { // ㄱ자: 프레임 1칸 두 장(규격 구멍)
-        const arm = () => E(R(13, 13, 6.5, 0, 1.3), SK.t).subtract(stdCut([[6.5, 0]]))
-        return skyC(P(U(arm(), arm().rotate([0, -90, 0]).translate([SK.t, 0, 0])), '노랑', { join: true }), { holes: [hz(6.5, 0, SK.t / 2, SK.t, SK.holeR), hz(SK.t / 2, 0, 6.5, SK.t, SK.holeR, [1, 0, 0])] }) },   // 옆벽은 윗판 끝(x 0~t)에 붙는 ㄱ자(바깥 13×13×13, 책 sky02horse 3번). 이전엔 벽이 윗판 가운데(x 3~6.5)에 있어 T자였음
+      '1열 1구 프레임 커넥터': () => { // ㄱ자 양팔 같은 길이 19×19(폭 13): 구멍은 바깥 모서리에서 12.5. 옆 다리 안쪽은 구멍에서 9.5(3열 프레임 가장자리 밖 3mm), 아래 끝은 판 3 + 1열 프레임 13 아래와 맞는다(사용자 2026-12-22 책 sky02robot 12·13번)
+        const top = E(R(19, 13, 9.5, 0, 1.3), SK.t).subtract(stdCut([[12.5, 0]]))
+        const wall = top.rotate([0, -90, 0]).translate([SK.t, 0, 0])
+        const chamfer = Manifold.cube([5.66, 20, 5.66], true).rotate([0, 45, 0])   // 책: 바깥 모서리 큰 모따기 4mm
+        const ledge = box(3, 13, 3, 4.5, 0, SK.t)   // 안쪽 모서리 턱 3×3: 판 가장자리(구멍에서 6.5)와 옆 다리 사이를 채우고 1열 프레임 윗면에 얹힌다(사용자 2026-12-22)
+        const nutTop = E(hexCS(6.6, 12.5, 0), 1.5), nutSide = E(hexCS(6.6, -12.5, 0), 1.5).rotate([0, 90, 0])   // 육각 너트 홈(대변 6.6, 깊이 1.5) — 윗면·옆 바깥면(사용자 2026-12-22)
+        return skyC(P(U(top, wall, ledge).subtract(U(chamfer, nutTop, nutSide)), '노랑', { join: true }), { holes: [hz(12.5, 0, SK.t / 2, SK.t, SK.holeR), hz(SK.t / 2, 0, 12.5, SK.t, SK.holeR, [1, 0, 0])] }) },
       '모터 브라켓': () => skyC(bracket(2, 2, 1, 1.2, '은색', 90, 1.7, SK.pitch), { holes: bracketHoles(2, 2, 1, 1.2, 90, SK.pitch) }),   // 책4 p.5: 두 팔 모두 구멍 2개(이전 3+2 는 틀림). 모터 쪽 팔 구멍은 M3 용 작은 구멍이나 크기·간격은 못 재서 같은 구멍으로 둠
       '서보모터 브라켓': () => skyC(P(U(plate(R(20, 40, 0, 0, 1.5), [[0, -SK.pitch * 1.5, SK.holeR], [0, SK.pitch * 1.5, SK.holeR]], 1.2).subtract(box(8, 18, 6, 0, 0, -2)), box(1.2, 40, 10, 10, 0, 0)), '은색'), { holes: [-1, 1].map((s) => hz(0, s * SK.pitch * 1.5, 0.6, 1.2, SK.holeR)) }),
       'ㄱ 스틸 프레임': () => skyC(bracket(5, 3, 1, 1.2, '은색', 90, 2.2, SK.pitch), { holes: bracketHoles(5, 3, 1, 1.2, 90, SK.pitch) }),

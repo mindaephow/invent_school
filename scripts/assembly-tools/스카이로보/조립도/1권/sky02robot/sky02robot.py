@@ -7,6 +7,7 @@ _d = _o.path.dirname(_o.path.abspath(__file__))
 while not _o.path.exists(_o.path.join(_d, 'asmlib.py')) and _o.path.dirname(_d) != _d: _d = _o.path.dirname(_d)
 _s.path.insert(0, _d)
 from skylib import *
+from asmlib import join_marks
 
 A = start("sky02robot", "로봇", "스카이 로보 1권 2차시 로봇 (1~24단계)", {"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0}, __name__ == "__main__")
 A.meta["lesson"] = "말, 로봇"; A.meta["work"] = "로봇"   # 한 교재 차시(2차시 말, 로봇)에 완성작품 둘 — 조립 보기에서 작품 버튼으로 고른다
@@ -128,8 +129,46 @@ s9.kw["cam"] = {"theta": 0.45, "phi": 1.1, "rings": [[round(float(r[0]) + 2.5, 1
 if __name__ == "__main__":
     for _f, _a, _b, _d in ((H_L, "h5", U_L, "p1"), (H_R, "h1", T_R, "p5"), (H_R, "h5", U_R, "p1")):
         print("9번 맞물림 어긋남", _a, _d, np.round(_f.hole(_a)["pos"] - _b.peg(_d)["pos"], 2))
-SKEL = [A.step("[교재 %d] (작성 전) 교재 %d쪽 — 번호만 등록한 뼈대. 번호 작업 때 채운다. (%s)" % (_n, _PAGE[_n], _TXT[_n]), noPart=True) for _n in range(10, 25)]
-for _k in range(10, 25): A.steps[_k - 1].cam = (-0.79, 0.95, False, None, None, None); A.steps[_k - 1].camSrc = "guess"
+# ── 10 ── 5X9(긴 변 세로)를 몸통 앞(+Z)에서: 아래에서 셋째 줄 가운데 3열(h30·h21·h12) = 8번 모델 3단 블록의 앞을 보는 돌기 p1·p2·p3. 판의 긴 축(로컬 x)=+Y, 두께(로컬 y)=+Z
+s10 = A.step("[교재 10] 5열 9구 프레임(검정, 5X9)을 긴 쪽이 위아래가 되게 몸통 앞에 대고, 아래에서 셋째 줄 가운데 세 구멍을 3단 블록 앞 돌기 3개에 끼웁니다(몸통 아래 판).")
+P59 = s10.recv("5열 9구 프레임(검정)", _R((0, 1, 0), (0, 0, 1)), {"h30": (M, "p1"), "h21": (M, "p2"), "h12": (M, "p3")}, hostPose=True, faceFromHole=True)
+# ── 11 ── 창고 3(따로): 1X9 둘(세워서, 구멍 축 = X, 길이 = 앞뒤 Z) 사이에 3단 블록 둘(돌기 위)을 양 끝 구멍(h1 앞·h9 뒤)에 가로로 대고, 볼트 4개를 바깥에서 블록 끝 나사 구멍으로
+_B9 = "1열 9구 프레임(파랑)"
+_BL_ = lambda: partlib.get("짧은 볼트")["pegs"][0]["len"]
+s11 = A.step("[교재 11] 1열 9구 프레임(파랑) 둘 사이 양 끝에 3단 블록을 돌기가 위로 가게 대고, 짧은 볼트 4개를 바깥에서 끝 구멍으로 끼웁니다(따로 만드는 11번 모델).")
+_far_z = 52.0   # 앵커 블록 자리(1X9 양 끝 구멍 h1↔h9 간격의 절반, 원점 중심)
+Bn = s11.place("3단 블록", np.eye(3), (0, _sz("3단 블록")[1] / 2, _far_z))
+G_L = s11.place_rest(_B9, _R5, "h1", Bn, "h3", (-1, 0, 0), dir=(-1, 0, 0), joinOrder=1)
+G_R = s11.place_rest(_B9, _R5, "h1", Bn, "h2", (1, 0, 0), dir=(1, 0, 0), joinOrder=1)
+Bf = s11.place_rest("3단 블록", np.eye(3), "h3", G_L, "h9", (1, 0, 0))   # 블록 둘은 처음부터 제자리(움직이지 않음) — 1X9 가 양옆(±X)에서 온다(사용자 지적 "블럭 양쪽에서 프레임이 와야지")
+Bt11 = [s11.attach("짧은 볼트", Rz(90 if _side < 0 else -90), {"p1": (_f, _h)}, joinOrder=2, pegDepth=_BL_()) for _f, _side in ((G_L, -1), (G_R, 1)) for _h in ("h1", "h9")]
+# ── 12 ── 창고 4(따로): 3X9(길이 앞뒤, 큰 구멍 h5 = +X 쪽 가운데 줄) 바깥 두 열의 가운데 한 칸 뒤 줄(h6 = +X, h24 = −X, 책 작은 상자 분홍 점) 위에 커넥터, 볼트는 아래에서, 너트는 위에서
+_P39, _CN = "3열 9구 프레임(검정)", "1열 1구 프레임 커넥터"
+s12 = A.step("[교재 12] 3열 9구 프레임(검정, 3X9)의 바깥 두 열에 1열 1구 프레임 커넥터(노랑)를 하나씩 올리고, 아래에서 짧은 볼트를 끼워 위에서 너트로 조입니다(따로 만드는 12번 모델).")
+_t = partlib.get(_CN)["holes"][0]["len"]
+P39 = s12.place(_P39, Ry(90), (0, _sz(_P39)[1] / 2 + _sz(_CN)[1] - _sz(_P39)[1] - _t, 0))   # 커넥터 옆벽이 판 아래로 내려온 만큼 판을 띄운다(벽 끝 = 바닥)
+Cn12, Bt12, Nt12 = [], [], []
+for _hole, _R in (("h6", Rz(180)), ("h24", Rx(180))):   # 커넥터 윗판이 위, 옆벽이 판 바깥(±X)에서 아래로
+    _hp = P39.hole(_hole)
+    _c = s12.place_next(_CN, _R, "h1", P39, _hole, offset=(0, (_hp["len"] + _t) / 2, 0), joinOrder=1)
+    _b = s12.attach("짧은 볼트", Rx(180), {"p1": (P39, _hole)}, joinOrder=2, pegDepth=_BL_())
+    _g = _b.peg("p1")
+    _c.extra.update({"recv": True, "dir": [0.0, 1.0, 0.0], "thick": _t, "marks": [rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)], "faceMarks": [rnd(_c.hole("h1")["pos"] + np.array((0, _t / 2, 0)))]})   # 링 = 커넥터 구멍 가운데
+    _n = s12.place_rest("너트", np.eye(3), "h1", _c, "h1", (0, 1, 0), recv=True, via=(_b, "p1"), dir=(0, 1, 0), joinOrder=3)
+    _n.p = _n.p - np.array((0, 1.5, 0))   # 커넥터 윗면 육각 너트 홈 깊이 1.5(make-metasky-parts.mjs)
+    Cn12.append(_c); Bt12.append(_b); Nt12.append(_n)
+# ── 13 ── 12번 모델(3X9)을 11번 모델 위에 얹는다(11번은 제자리, 12번이 위에서): 판 밑면 = 3단 블록 윗돌기 뿌리, 양 끝 구멍 3개씩이 블록 돌기 3개에 끼워진다
+s13 = A.step("[교재 13] 12번 모델을 11번 모델 위에 얹어, 3열 9구 프레임 양 끝 구멍 3개씩을 두 3단 블록 윗돌기에 끼웁니다.")
+s13.kw["madeNoPart"] = True
+_tp = [q for b in (Bn, Bf) for q in (b.peg(c["id"]) for c in b.conn["pegs"]) if q["dir"][1] > 0.9]   # 블록 둘의 위를 보는 돌기 6
+_dy = float(_tp[0]["pos"][1] - _tp[0]["len"] / 2 - (P39.p[1] - _sz(_P39)[1] / 2))
+s13.move_made(A.group("눈판", [P39, *Cn12, *Bt12, *Nt12]), np.eye(3), pivot=P39.p.copy(), shift=(0, _dy, 0), dir=(0, 1, 0), hover=30, recv=[P39], group="눈판")
+_mk = join_marks(P39, [Bn, Bf])   # 빨간 원 6 = 옮긴 뒤의 구멍 ↔ 블록 돌기 끝(결합에서 계산)
+s13.kw["moveMade"]["%d:%d" % (P39.step.index, P39.step.parts.index(P39))]["marks"] = _mk
+if __name__ == "__main__":
+    print("13번 결합 안내점", len(_mk), _mk, "들어올린 mm", round(_dy, 2))
+SKEL = [A.step("[교재 %d] (작성 전) 교재 %d쪽 — 번호만 등록한 뼈대. 번호 작업 때 채운다. (%s)" % (_n, _PAGE[_n], _TXT[_n]), noPart=True) for _n in range(14, 25)]
+for _k in range(14, 25): A.steps[_k - 1].cam = (-0.79, 0.95, False, None, None, None); A.steps[_k - 1].camSrc = "guess"
 
 # ── 창고(04): 1~7번 = 창고 1(두 다리를 한 화면에서), 8번 = 창고 2(엉덩이 따로), 9·10번 = 창고 1(다리+엉덩이+가슴판), 11번 = 창고 3(직사각 틀 따로), 12번 = 창고 4(눈판 따로),
 #   13번 = 창고 3(11+12 합침), 14번 = 창고 1(몸통에 13번 모델 합침), 15~24번 = 창고 1.
@@ -158,8 +197,9 @@ USED = {1: "3열 7구 프레임(검정) 2, 2단 블록 2", 2: "굴절 프레임(
         11: "1열 9구 프레임(파랑) 2, 3단 블록 2, 짧은 볼트 4", 12: "3열 9구 프레임(검정) 1, 1열 1구 프레임 커넥터 2, 짧은 볼트 2, 너트 2", 13: "없음(합치는 단계)", 14: "없음(합치는 단계)",
         15: "ㄱ 프레임 1", 16: "5단 블록 2", 17: "5열 9구 프레임(검정) 1", 18: "2열 7구 프레임(흰색) 2, 짧은 볼트 2", 19: "4단 블록 1", 20: "2열 9구 프레임(흰색) 1",
         21: "3단 블록 1", 22: "1열 13구 프레임(파랑) 2", 23: "4단 블록 1", 24: "2열 9구 프레임(흰색) 1"}   # 8번 볼트 2개·3번 분홍 점 수는 추정(그림에 볼트 하나만 또렷)
-CAMS = {1: (0.4, 0.57), 2: (0.56, 1.07), 5: (round(float(_th5), 3), 1.07), 6: (round(float(_th5), 3), 1.07), 7: (round(float(_th5), 3), 1.07), 8: (0.6, 0.85), 9: (0.45, 1.1)}   # 1·4번 = axes_fit(3X7 격자), 2·3번은 4번과 같은 구도, 5번은 책 그림에서 읽음(두 다리 거울 구도)
+CAMS = {1: (0.4, 0.57), 2: (0.56, 1.07), 5: (round(float(_th5), 3), 1.07), 6: (round(float(_th5), 3), 1.07), 7: (round(float(_th5), 3), 1.07), 8: (0.6, 0.85), 9: (0.45, 1.1), 10: (0.35, 1.26), 11: (0.54, 0.8), 12: (0.62, 0.81), 13: (0.54, 0.8)}   # 1·4번 = axes_fit(3X7 격자), 10번 = axes_fit(5X9 격자), 11번 = mkfit3d(블록 윗돌기 6 + 볼트 머리 2), 12번 = axes_fit(3X9 격자), 2·3번은 4번과 같은 구도, 5번은 책 그림에서 읽음(두 다리 거울 구도)
 import moves as mv; mv.auto_hover(A)
-finish(A, "sky02robot", USED, CAMS, fit=(1, 4), eye=(2, 3, 5, 6, 7, 8, 9))
+floor_lift(A, 12)   # 12번: 판 아래에서 올라오는 볼트가 바닥 아래로 내려가는 만큼 화면 전체를 올린다(계산)
+finish(A, "sky02robot", USED, CAMS, fit=(1, 4, 10, 11, 12), eye=(2, 3, 5, 6, 7, 8, 9, 13))
 if __name__ == "__main__":
     print('경고', A.warn)
