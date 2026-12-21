@@ -90,7 +90,8 @@ def sky_bolt_bad(A, lat=2.0):
         for i, b in news:
             if id(b) not in pose: continue
             g = b.conn["pegs"][0]; ln = float(g.get("len") or 0); p, R = pose[id(b)]
-            c = p + R @ np.array(g["pos"], float); d = R @ np.array(g["dir"], float); d = d / np.linalg.norm(d); tip = c + d * ln
+            c = p + R @ np.array(g["pos"], float); d = R @ np.array(g["dir"], float); d = d / np.linalg.norm(d)
+            c = c - d * ln / 2; tip = c + d * ln   # 돌기 pos 는 몸통 가운데(부품 DB·guidecheck_sky 와 같다) — 시작점은 가운데에서 len/2 뒤(2026-12-22, 안경 2번 오탐)
             ok = False
             for o in allp:
                 if o is b or id(o) not in pose: continue

@@ -34,6 +34,8 @@ for _L, _R in ((L1, RL), (L2, RR)):
     _F = s2.place_rest("1열 3구 프레임(파랑)", R_cols(-_R[:, 0], (0, 1, 0)), "h1", _L, "h1", (0, -1, 0), dir=(0, -1, 0), joinOrder=2)   # 결합 전: ㄱ 아래로 떨어져 있다가 올라와 붙는다
     _bt = s2.attach("긴 볼트", np.eye(3), {"p1": (_L, "h1")}, joinOrder=3, pegDepth=partlib.get("긴 볼트")["pegs"][0]["len"])   # 볼트 몸통 전체(12)가 구멍에 든다 — 화살표 꼬리는 뜬 볼트 끝
     _nt = s2.place_rest("너트", np.eye(3), "h1", _F, "h1", (0, -1, 0), recv=True, via=(_bt, "p1"), dir=(0, -1, 0), joinOrder=4)
+    _bg = _bt.peg("p1"); _tip = np.array(_bg["pos"], float) + np.array(_bg["dir"], float) * _bg["len"] / 2   # 볼트 끝(책 화살표가 닿는 곳) — 너트 몸통 밖으로 더 나와 있다
+    _nt.extra["thick"] = round(2 * float(np.dot(_tip - np.array(_nt.hole("h1")["pos"], float), (0, -1, 0))), 3)   # 링 = 화살표 끝 − 방향×두께/2 가 너트 구멍 중심에 오게 두께를 계산한다(손값 아님, 3번 thick=_nut_len 과 같은 방식)
     F3.append(_F); _hw2 += [_bt, _nt]
 F3a, F3b = F3
 
@@ -83,6 +85,9 @@ _bt3 = [s3.attach("긴 볼트", Rbolt, {"p1": (_arc, _ah)}, hostPose=True, joinO
 _nut_len = next(h["len"] for h in partlib.get("4단 블록")["holes"] if h["id"] == "h5")
 B4 = s3.place_rest("4단 블록", Rb, "h5", F3a, _lf, (0, 0, -1), hostPose=True, recv=True, via=(_bt3[0], "p1"), dir=(0, 0, -1), joinOrder=2, thick=_nut_len)   # 끝면 나사 구멍이 파랑 뒷면에 닿는다. thick = 끝 나사 구멍 깊이(초록 링이 그 구멍에 오게)
 Bg = s3.place_rest("4단 블록", Rb, "h5", F3b, _rf, (0, 0, -1), hostPose=True, recv=True, via=(_bt3[1], "p1"), dir=(0, 0, -1), joinOrder=2, thick=_nut_len)
+for _bk, _bb in ((B4, _bt3[0]), (Bg, _bt3[1])):   # 링 = 화살표 끝(볼트 끝) − 방향×두께/2 가 블록 끝 나사 구멍 중심에 오게 두께를 계산한다(2번 너트와 같은 방식)
+    _g3 = _bb.peg("p1"); _t3 = np.array(_g3["pos"], float) + np.array(_g3["dir"], float) * _g3["len"] / 2
+    _bk.extra["thick"] = round(2 * float(np.dot(_t3 - np.array(_bk.hole("h5")["pos"], float), np.array(_bk.extra["dir"], float))), 3)
 # ── 4 ── 책 4번: 굴절 프레임의 긴 팔 끝 2칸(작은 상자의 분홍 구멍)을 블록 바깥 옆면의 뒤쪽 돌기 2개에 끼운다 — 뒤로 뻗고 끝이 아래로 꺾인다(안경다리).
 s4 = A.step("[교재 4] 4단 블록 바깥 옆면의 뒤쪽 돌기 2개에 굴절 프레임의 끝 구멍 2개를 끼웁니다 — 안경 완성.")
 s4.kw["slot"] = 1
