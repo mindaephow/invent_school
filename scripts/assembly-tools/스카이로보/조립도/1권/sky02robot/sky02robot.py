@@ -124,7 +124,7 @@ _sh8 = T_L.peg("p5")["pos"] - (_RX9 @ (H_L.hole("h1")["pos"] - _c8) + _c8)
 s9.move_made(A.group("엉덩이", _hip), _RX9, pivot=_c8, shift=_sh8, dir=(0, 1, 0), hover=0.01, group="그룹 2", noGuide=True)   # 8번 모델은 제자리, 다리가 좌우에서 모인다
 s9.move_made(A.group("왼다리9", [PL, BL, FL, BtL, K_L, T_L, C_L, V_L, U_L]), np.eye(3), pivot=PL.p.copy(), dir=(-1, 0, 0), hover=30, marks="auto", group="왼다리")
 _R9 = [f.hole(h)["pos"] for f in (H_L, H_R) for h in ("h1", "h5")]   # 책 빨간 원 4 = 1X5 양 끝 구멍
-s9.kw["cam"] = {"theta": 0.45, "phi": 1.1, "rings": [[round(float(v), 1) for v in r] for r in _R9]}   # finish 가 카메라의 rings 칸을 버려서 직접 적는다
+s9.kw["cam"] = {"theta": 0.45, "phi": 1.1, "rings": [[round(float(r[0]) + 2.5, 1), round(float(r[1]), 1), round(float(r[2]), 1), 1, 0, 0] for r in _R9]}   # 뒤 3칸 = 구멍 축(원을 세운다). 화면이 축 방향으로 2.5 뒤에 그리므로 그만큼 더한다   # finish 가 카메라의 rings 칸을 버려서 직접 적는다
 if __name__ == "__main__":
     for _f, _a, _b, _d in ((H_L, "h5", U_L, "p1"), (H_R, "h1", T_R, "p5"), (H_R, "h5", U_R, "p1")):
         print("9번 맞물림 어긋남", _a, _d, np.round(_f.hole(_a)["pos"] - _b.peg(_d)["pos"], 2))

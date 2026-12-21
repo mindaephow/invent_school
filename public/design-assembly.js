@@ -1661,7 +1661,7 @@
       const f0 = focus.length ? focus : list.map((d) => d.pos);
       b.frame(f0.concat(stc && stc.tight && !viewActive ? [axPt] : []), stc && stc.tight && !viewActive ? f0.concat([axPt]) : list.map((d) => d.pos));
     }
-    if (stc && Array.isArray(stc.rings)) stc.rings.forEach((m) => guides.push({ from: m, to: m, dir: [0, 1, 0], idx: -1, ringOnly: true })); // cam.rings: 이 단계에 고정으로 칠할 결합 점(예: 받침 흰 판 구멍)
+    if (stc && Array.isArray(stc.rings)) stc.rings.forEach((m) => { const p = m.slice(0, 3); guides.push({ from: p, to: p, dir: m.length > 5 ? m.slice(3, 6) : [0, 1, 0], idx: -1, ringOnly: true }); }); // cam.rings: 이 단계에 고정으로 칠할 결합 점(예: 받침 흰 판 구멍)
     if (b.bookArrow && bmArrowPts) b.bookArrow(bmArrowPts);
     b.guides(bmPlan ? [] : guides);   // 책 표시 애니메이션 중에는 화살표·고무줄을 숨겼다가 끝나면 다시 그린다
     if (b.bands) b.bands(bmPlan ? [] : followBands(bandsAt(step), list));   // 고무줄 같은 규격 없는 줄(노란 곡선) — 만든 번호 이후 계속 보인다
