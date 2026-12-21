@@ -42,7 +42,7 @@
     <p class="note" id="muse"></p>
     <div id="dbWarn" class="warn" hidden>편 저장소(DB 표 ivs_youtube_episodes)가 아직 없어요 — Supabase SQL 에디터에서 <b>supabase/youtube_episodes.sql</b> 을 한 번 실행하면 편을 저장할 수 있어요.</div>
 
-    <div class="tabs"><button type="button" data-tab="tabTodo">해야 할 일</button><button type="button" data-tab="tabPlan">기획서</button><button type="button" data-tab="tabCombo">에피소드 조합</button><button type="button" data-tab="tabEps" class="on">편 목록</button><button type="button" data-tab="tabUnits">단원표</button><button type="button" data-tab="tabChars">캐릭터</button></div>
+    <div class="tabs"><button type="button" data-tab="tabTodo">해야 할 일</button><button type="button" data-tab="tabPlan">기획서</button><button type="button" data-tab="tabCombo">에피소드 조합</button><button type="button" data-tab="tabUnits">단원표</button><button type="button" data-tab="tabEps" class="on">편 목록</button><button type="button" data-tab="tabChars">캐릭터</button></div>
     <section id="tabTodo" hidden>
       <h2>해야 할 일 <button type="button" id="todoSave">저장</button> <span class="note" id="todoMsg"></span></h2>
       <p class="note">체크하면 바로 저장된다. 묶음 아래 칸에 적고 '추가'를 누르면 항목이 늘어난다. 끝낸 것은 지우지 말고 체크만 한다.</p>
@@ -58,8 +58,11 @@
     <section id="tabCombo" hidden>
       <h2>에피소드 조합 <span class="note">과목 · 일상 상황 · 장소 · 출연을 골라 맞추면 새 편 하나가 만들어진다</span></h2>
       <div class="card ep">
+        <div><label>구분 (학교에서 생긴 일? 동네에서 생긴 일?)</label><select id="cbArea"><option></option><option>학교</option><option>동네</option></select></div>
         <div class="row2"><div><label>수업 과목</label><select id="cbSubject"></select></div><div><label>일상 상황</label><select id="cbSit"></select></div></div>
         <div class="row2"><div><label>시간</label><select id="cbTime"></select></div><div><label>계절</label><select id="cbSeason"></select></div></div>
+        <div class="row2"><div><label>월 (고르면 계절이 정해져요)</label><select id="cbMonth"></select></div><div><label>날씨</label><select id="cbWeather"></select></div></div>
+        <div id="cbActBox" hidden><label>운동 (체육 수업일 때)</label><select id="cbAct"></select></div>
         <div class="row2"><div><label>장소</label><select id="cbPlace"></select></div><div><label>출연 캐릭터 (최대 6명, 눌러서 고르기)</label><div id="cbChars" class="famtabs"></div></div></div>
         <p id="cbLine" class="note" style="font-size:15px;color:var(--ink);margin:12px 0"></p>
         <p><button type="button" class="ghost" id="cbRand">🎲 무작위 조합</button> <button type="button" id="cbMake">이 조합으로 새 편 만들기</button> <span class="note" id="cbMsg"></span></p>
@@ -93,27 +96,97 @@ const SUPABASE_KEY = 'sb_publishable_0Nsga8WVTqBcBS6kcUytrg_UB-1FtnK';
 const MUSE_ACCOUNTS = 3;   // Muse 무료 계정 수(본인·아내·아들). 계정 1개 = 1주에 3분 1편(30초 클립 6개)
 const STATUSES = ['기획', '대본', '생성', '완료'];   // 생성 = Muse 생성 대기·진행
 const SUBJECTS = ['과학', '수학', '국어', '사회', '영어', '미술', '음악', '체육', '실과(기술)', '도덕', '창의체험'];   // 수업 과목(세계관: 다양한 과목 수업에서 로봇·블록을 활용 — PD 제안)
-const SITUATIONS = ['수업 시간', '쉬는 시간', '점심시간', '등하교', '개학식', '졸업식', '학교 행사·대회', '동네 놀이', '소풍', '체험학습', '방학', '여행'];   // 일상 상황
-const PLACES = ['학교 교문·복도', '푸우쌤 교실', '과학실', '음악실', '미술실', '체육관·운동장', '급식실', '도서관', '강당(개학식·졸업식)', '컴퓨터실', '부품 동네 놀이터', '각 가족의 집', '대회장', '소풍·체험학습 장소', '방학 중 동네']; // 고정 장소(PD 제안)
+const PLACES = ['학교 교문·복도', '푸우쌤 교실', '과학실', '음악실', '미술실', '체육관·운동장', '급식실', '도서관', '강당(개학식·졸업식)', '컴퓨터실', '부품 동네 놀이터', '각 가족의 집', '대회장', '소풍·체험학습 장소', '방학 중 동네', '동네 공원', '문구점', '분식집', '시장', '버스정류장', '동네 도서관', '개울·산책길', '아파트 앞마당', '마트', '편의점', 'PC방', '전철 안', '버스 안', '학원', '서점', '캠핑장', '수영장', '물놀이장(계곡·바닷가)', '스케이트장', '눈썰매장', '악당 아지트', '보건실']; // 고정 장소(PD 제안, 동네 장소 8곳은 2026-12-21 사용자 지시로 추가). 악당 아지트는 조합 규칙에 넣지 않는다 — 악당이 나오는 편에서 잠깐만 쓰는 곳이라 편 카드에서 고른다
+const TOWN_PLACES = ['부품 동네 놀이터', '각 가족의 집', '소풍·체험학습 장소', '방학 중 동네', '동네 공원', '문구점', '분식집', '시장', '버스정류장', '동네 도서관', '개울·산책길', '아파트 앞마당', '마트', '편의점', 'PC방', '전철 안', '버스 안', '학원', '서점', '캠핑장', '수영장', '물놀이장(계곡·바닷가)', '스케이트장', '눈썰매장', '악당 아지트'];   // 나머지 장소는 전부 학교
+const MONTHS = ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'], SEASON_OF = { '3월': '봄', '4월': '봄', '5월': '봄', '6월': '여름', '7월': '여름', '8월': '여름', '9월': '가을', '10월': '가을', '11월': '가을', '12월': '겨울', '1월': '겨울', '2월': '겨울' };   // 월을 고르면 계절이 정해진다
+const WEATHER = { 봄: ['맑음', '흐림', '비', '바람', '황사·미세먼지'], 여름: ['맑음', '흐림', '비', '장마', '더위', '태풍'], 가을: ['맑음', '흐림', '비', '바람', '태풍', '안개'], 겨울: ['맑음', '흐림', '눈', '추위', '미세먼지'] };   // 계절마다 실제로 있는 날씨(PD 제안)
+const weatherFor = (seasons) => [...new Set(seasons.flatMap((s) => WEATHER[s]))];
+const areaPlaces = (R, area) => { const f = R.place.filter(inArea(area)); return f.length ? f : R.place; };   // 학교 일정이 밖에서 열리면(소풍 등) 규칙 장소를 그대로 쓴다
+const TOWN_TIMES = ['아침 등교 전', '방과후', '저녁', '주말', '하루 종일'];   // 동네에서 생긴 일에는 교시·점심시간이 없다
+const timesFor = (R, area) => { const t = R ? R.time : TIMES; if (area !== '동네') return t; const f = t.filter((x) => TOWN_TIMES.includes(x)); return f.length ? f : t; };
+const COMMUTE = ['버스 안', '전철 안'];   // 등하교는 학교 일정이지만 버스·전철은 동네 장소 — 학교·동네 어느 쪽에서도 보인다
+const inArea = (area) => (p) => !area || COMMUTE.includes(p) || (area === '동네') === TOWN_PLACES.includes(p);
+const placeOpts = (arr, sel) => '<option></option>' + [['학교', arr.filter((p) => !TOWN_PLACES.includes(p))], ['동네', arr.filter((p) => TOWN_PLACES.includes(p))]].filter(([, l]) => l.length).map(([g, l]) => '<optgroup label="' + g + '">' + l.map((k) => '<option' + (k === sel ? ' selected' : '') + '>' + esc(k) + '</option>').join('') + '</optgroup>').join('');
 const TIMES = ['아침 등교 전', '1교시', '2교시', '3교시', '4교시', '점심시간', '5교시', '6교시', '방과후', '저녁', '주말', '하루 종일'];   // 시간(PD 제안)
 const SEASONS = ['봄', '여름', '가을', '겨울'];   // 계절
 // 조합 규칙(PD 제안): 상황마다 말이 되는 계절·시간·장소만 고를 수 있다. 장소가 정해지면 과목도 좁힌다.
+const SIT_RULES = (() => {
 const ALLSEA = SEASONS, PERIODS = ['1교시', '2교시', '3교시', '4교시', '5교시', '6교시'];
-const SIT_RULES = {
-  '수업 시간': { season: ALLSEA, time: PERIODS, place: ['푸우쌤 교실', '과학실', '음악실', '미술실', '컴퓨터실', '체육관·운동장', '도서관'], needSubject: true },
-  '쉬는 시간': { season: ALLSEA, time: ['1교시', '2교시', '3교시', '4교시', '5교시'], place: ['학교 교문·복도', '푸우쌤 교실', '체육관·운동장'] },
-  '점심시간': { season: ALLSEA, time: ['점심시간'], place: ['급식실', '체육관·운동장', '도서관', '푸우쌤 교실'] },
-  '등하교': { season: ALLSEA, time: ['아침 등교 전', '방과후'], place: ['학교 교문·복도', '부품 동네 놀이터'] },
-  '개학식': { season: ['봄', '가을'], time: ['아침 등교 전', '1교시'], place: ['강당(개학식·졸업식)'] },
-  '졸업식': { season: ['겨울'], time: ['2교시', '3교시'], place: ['강당(개학식·졸업식)'] },
-  '학교 행사·대회': { season: ['봄', '가을'], time: ['3교시', '4교시', '5교시', '6교시'], place: ['체육관·운동장', '대회장', '강당(개학식·졸업식)'] },
-  '동네 놀이': { season: ALLSEA, time: ['방과후', '주말'], place: ['부품 동네 놀이터', '각 가족의 집'] },
-  '소풍': { season: ['봄', '가을'], time: ['하루 종일'], place: ['소풍·체험학습 장소'], needSubject: true },
-  '체험학습': { season: ['봄', '가을'], time: ['하루 종일'], place: ['소풍·체험학습 장소'], needSubject: true },
-  '방학': { season: ['여름', '겨울'], time: ['하루 종일', '주말'], place: ['방학 중 동네', '각 가족의 집', '부품 동네 놀이터'] },
-  '여행': { season: ALLSEA, time: ['하루 종일', '주말'], place: ['소풍·체험학습 장소', '방학 중 동네'] },
+const P14 = ['1교시', '2교시', '3교시', '4교시'], P15 = [...P14, '5교시'], P26 = ['2교시', '3교시', '4교시', '5교시', '6교시'], P36 = ['3교시', '4교시', '5교시', '6교시'];
+const GATE = '학교 교문·복도', CLS = '푸우쌤 교실', SCI = '과학실', MUS = '음악실', ART = '미술실', COM = '컴퓨터실', GYM = '체육관·운동장', CAF = '급식실', LIB = '도서관', HALL = '강당(개학식·졸업식)', ARENA = '대회장', PLAY = '부품 동네 놀이터', HOME = '각 가족의 집', TRIP = '소풍·체험학습 장소', VAC = '방학 중 동네';
+const TOWNX = ['동네 공원', '문구점', '분식집', '시장', '버스정류장', '동네 도서관', '개울·산책길', '아파트 앞마당', '마트', '편의점', 'PC방', '전철 안', '버스 안', '학원', '서점'];
+const NURSE = '보건실';   // 새 장소 — PLACES 에 추가해야 한다
+return {
+  '수업 시간': { season: ALLSEA, time: PERIODS, place: [CLS, SCI, MUS, ART, COM, GYM, LIB], needSubject: true },
+  '모둠 활동·발표': { season: ALLSEA, time: PERIODS, place: [CLS, SCI, COM, LIB], needSubject: true },
+  '시험·받아쓰기': { season: ALLSEA, time: P14, place: [CLS], needSubject: true },
+  '숙제 검사': { season: ALLSEA, time: ['아침 등교 전', '1교시'], place: [CLS] },
+  '쉬는 시간': { season: ALLSEA, time: ['1교시', '2교시', '3교시', '4교시', '5교시'], place: [GATE, CLS, GYM] },
+  '점심시간': { season: ALLSEA, time: ['점심시간'], place: [CAF, GYM, LIB, CLS] },
+  '급식 당번': { season: ALLSEA, time: ['4교시', '점심시간'], place: [CAF, CLS] },
+  '청소시간': { season: ALLSEA, time: ['점심시간', '방과후'], place: [CLS, GATE, GYM] },
+  '조회·종례': { season: ALLSEA, time: ['아침 등교 전', '6교시', '방과후'], place: [CLS, GATE] },
+  '등하교': { season: ALLSEA, time: ['아침 등교 전', '방과후'], place: [GATE, PLAY, '버스 안', '전철 안'] },
+  '지각·늦잠': { season: ALLSEA, time: ['아침 등교 전'], place: [GATE, HOME, PLAY] },
+  '동아리·창의체험활동': { season: ALLSEA, time: ['5교시', '6교시'], place: [CLS, SCI, COM, ART, MUS, GYM] },
+  '학급회의': { season: ALLSEA, time: ['4교시', '5교시', '6교시'], place: [CLS] },
+  '학급 생일 축하': { season: ALLSEA, time: ['점심시간', '5교시', '6교시'], place: [CLS] },
+  '안전교육·생활 약속': { season: ALLSEA, time: P15, place: [CLS, HALL, GATE] },
+  '소방·대피 훈련': { season: ['봄', '가을'], time: ['2교시', '3교시', '4교시', '5교시'], place: [GYM, GATE, CLS] },
+  '보건실(아플 때)': { season: ALLSEA, time: [...PERIODS, '점심시간'], place: [NURSE] },
+  '건강검진·신체검사': { season: ['봄'], time: ['2교시', '3교시', '4교시'], place: [NURSE, HALL, CLS] },
+  '분실물 찾기': { season: ALLSEA, time: ['아침 등교 전', '점심시간', '방과후'], place: [GATE, CLS] },
+  '도서관 대출': { season: ALLSEA, time: ['4교시', '점심시간', '방과후'], place: [LIB] },
+  '독서의 날': { season: ['봄', '가을'], time: [...P14, '점심시간'], place: [LIB, CLS] },
+  '방과후학교': { season: ALLSEA, time: ['방과후'], place: [COM, SCI, ART, MUS, GYM, LIB, CLS] },
+  '돌봄교실': { season: ALLSEA, time: ['방과후'], place: [CLS, LIB, GYM] },
+  '반장 선거': { season: ['봄', '가을'], time: ['2교시', '3교시', '4교시', '5교시'], place: [CLS, HALL] },
+  '전학생·새 짝꿍': { season: ['봄', '가을'], time: ['아침 등교 전', '1교시', '2교시'], place: [CLS, GATE] },
+  '공개수업': { season: ['봄', '가을'], time: P14, place: [CLS, SCI, MUS, ART, COM], needSubject: true },
+  '학부모 상담': { season: ['봄', '가을'], time: ['방과후'], place: [CLS] },
+  '입학식': { season: ['봄'], time: ['아침 등교 전', '1교시', '2교시'], place: [HALL, GATE] },
+  '시업식': { season: ['봄'], time: ['아침 등교 전', '1교시'], place: [HALL, CLS, GATE] },
+  '학급 환경 꾸미기·대청소': { season: ['봄'], time: ['5교시', '6교시', '방과후'], place: [CLS, GATE] },
+  '개학식': { season: ['여름', '겨울'], time: ['아침 등교 전', '1교시'], place: [HALL, CLS, GATE] },
+  '방학식': { season: ['여름', '겨울'], time: ['2교시', '3교시', '4교시'], place: [HALL, CLS] },
+  '종업식': { season: ['겨울'], time: ['2교시', '3교시', '4교시'], place: [HALL, CLS] },
+  '졸업식': { months: ['2월'], season: ['겨울'], time: ['2교시', '3교시'], place: [HALL] },
+  '학교 행사·대회': { season: ['봄', '가을'], time: P36, place: [GYM, ARENA, HALL, SCI] },
+  '과학의 달 행사': { season: ['봄'], time: P26, place: [SCI, GYM, HALL, COM] },
+  '발명의 날': { season: ['봄'], time: P26, place: [SCI, HALL, GYM, CLS, ARENA] },
+  '운동회': { season: ['봄', '가을'], time: ['2교시', '3교시', '4교시', '점심시간', '5교시', '하루 종일'], place: [GYM, ARENA] },
+  '학예회': { season: ['봄', '가을'], time: P36, place: [HALL, MUS, CLS] },
+  '체험의 날': { season: ['봄', '가을'], time: P36, place: [GYM, HALL, CLS, SCI, ART] },
+  '알뜰시장·나눔 장터': { season: ['봄', '가을'], time: ['4교시', '5교시', '6교시'], place: [GYM, HALL] },
+  '식목일': { season: ['봄'], time: ['2교시', '3교시', '4교시'], place: [GYM, CLS] },
+  '스승의 날': { season: ['봄'], time: P14, place: [CLS] },
+  '어버이날': { season: ['봄'], time: ['저녁'], place: [HOME] },
+  '어린이날': { season: ['봄'], time: ['하루 종일'], place: [PLAY, HOME, TRIP] },
+  '환경의 날': { season: ['여름'], time: P14, place: [CLS, GYM] },
+  '한글날': { season: ['가을'], time: P14, place: [CLS, LIB, HALL] },
+  '크리스마스·연말 파티': { season: ['겨울'], time: ['4교시', '5교시', '6교시'], place: [CLS, HALL] },
+  '명절(추석·설날)': { season: ['가을', '겨울'], time: ['하루 종일', '주말'], place: [HOME, PLAY] },
+  '김장·김치 만들기': { season: ['가을', '겨울'], time: ['하루 종일', '주말'], place: [HOME, TRIP] },
+  '소풍': { season: ['봄', '가을'], time: ['하루 종일'], place: [TRIP], needSubject: true },
+  '체험학습': { season: ['봄', '가을'], time: ['하루 종일'], place: [TRIP], needSubject: true },
+  '수학여행·수련회': { season: ['봄', '가을'], time: ['하루 종일'], place: [TRIP] },
+  '개교기념일·재량휴업일': { season: ALLSEA, time: ['하루 종일'], place: [PLAY, HOME, TRIP] },
+  '집 일상': { season: ALLSEA, time: ['아침 등교 전', '저녁'], place: [HOME] },
+  '생일 파티': { season: ALLSEA, time: ['방과후', '주말'], place: [HOME, PLAY] },
+  '동네 놀이': { season: ALLSEA, time: ['방과후', '주말'], place: [PLAY, HOME, ...TOWNX] },
+  '방학': { months: ['7월', '8월', '12월', '1월', '2월'], season: ['여름', '겨울'], time: ['하루 종일', '주말'], place: [VAC, HOME, PLAY, '동네 공원', '개울·산책길', '동네 도서관', '마트', '편의점', 'PC방', '학원', '서점', '버스 안', '전철 안', '캠핑장', '수영장', '물놀이장(계곡·바닷가)', '스케이트장', '눈썰매장'] },
+  '방학 캠프·특강': { season: ['여름', '겨울'], time: ['하루 종일'], place: [SCI, COM, TRIP, VAC] },
+  '여행': { season: ALLSEA, time: ['하루 종일', '주말'], place: [TRIP, '버스 안', '전철 안', '캠핑장', '수영장'] },
+  '심부름·장보기': { season: ALLSEA, time: ['방과후', '주말'], place: ['마트', '시장', '편의점', '문구점', '분식집', '서점'] },
+  '캠핑': { season: ['봄', '여름', '가을'], time: ['하루 종일', '주말'], place: ['캠핑장', '버스 안'] },
+  '물놀이': { season: ['여름'], time: ['하루 종일', '주말'], place: ['수영장', '물놀이장(계곡·바닷가)', '버스 안'] },
+  '스케이트·눈썰매': { season: ['겨울'], time: ['하루 종일', '주말', '방과후'], place: ['스케이트장', '눈썰매장', '버스 안'] },
 };
+})();
+const SITUATIONS = Object.keys(SIT_RULES);   // 상황 목록은 규칙에서 만든다
+const TOWN_SITS = ['어버이날', '어린이날', '명절(추석·설날)', '김장·김치 만들기', '개교기념일·재량휴업일', '집 일상', '생일 파티', '동네 놀이', '방학', '여행', '캠핑', '물놀이', '스케이트·눈썰매', '심부름·장보기'], SCHOOL_SITS = SITUATIONS.filter((s) => !TOWN_SITS.includes(s));   // 구분: 학교 일정 / 동네에서 생긴 일
 const PLACE_SUBJ = { '과학실': ['과학'], '음악실': ['음악'], '미술실': ['미술'], '컴퓨터실': ['실과(기술)', '창의체험'], '체육관·운동장': ['체육'], '도서관': ['국어', '사회', '영어'] };
+const ACTS = ['달리기·계주', '줄넘기', '피구', '축구', '농구', '배드민턴', '줄다리기', '체조·매트', '장애물 달리기'];   // 체육 수업의 운동(PD 제안, 계절·장소 제한 없음 — 체육관·운동장에서 사계절 가능)
 const KINDS = ['시작', '조립방식', '부품 역할', '원리'];   // 주제 분류(사용자 2026-12-21: 원리·조립방식·부품 역할로 추린다 — 부품 역할 편의 부품이 캐릭터가 된다)
 const FIELDS = [['title', '제목'], ['title_en', '영어 제목'], ['textbook', '연결 교재 (예: 큐보 3권 1차시 배틀바이크)'], ['theory', '오늘의 이론 한 문장'], ['science', '과학 한 줄 (이 편의 과학 · 매 편)', 1], ['edu_act', '교육 한 줄 (아이가 직접 해 보는 활동 + 습관 · 매 편)', 1],['plot', '주제·내용 (사건)', 1], ['fun', '재미 포인트 (아이용 · 무조건 먼저)', 1], ['learn', '배우는 것 (학부모용 · 한 줄)', 1], ['kid_line', '아이용 한 줄 (따라 말하기 + 손동작 · 매 편)', 1], ['recap', '그날의 정리 (방법 · 원리 · 매 편, 푸우쌤·하린쌤이 말함)', 1], ['edu', '교육관 한마디 (선택 · 편마다 돌려가며 · 학부모용)', 1],['cast', '출연진 (주연/조연/악당 + 동기, 최대 6명)', 1], ['script_ko', '대본 (한글)', 2], ['script_en', '대본 (영어)', 2], ['storyboard', '스토리보드 (컷표 · 대본 고정 뒤, PD 승인)', 2], ['quiz', '퀴즈', 1], ['memo', '메모', 1]];
 
@@ -172,8 +245,11 @@ function renderEpisodes() {
     const d = e.data, st = d.status || '기획';
     return '<div class="card ep"><details><summary><span class="pill st-' + st + '">' + st + '</span> ' + e.no + '편 · ' + esc(d.title || '(제목 없음)') + (d.textbook ? ' <span class="note">— ' + esc(d.textbook) + '</span>' : '') + '</summary>' +
       '<div class="row2"><div><label>분류</label><select data-i="' + i + '" data-k="kind">' + ['', ...KINDS].map((k) => '<option' + (k === (d.kind || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div><div><label>수업 과목 (이 편은 어느 과목 수업?)</label><select data-i="' + i + '" data-k="subject">' + ['', ...SUBJECTS].map((k) => '<option' + (k === (d.subject || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div></div>' +
+      (d.subject === '체육' ? '<div><label>운동 (체육 수업)</label><select data-i="' + i + '" data-k="activity">' + ['', ...ACTS].map((k) => '<option' + (k === (d.activity || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div>' : '') +
+      '<div><label>월</label><select data-i="' + i + '" data-k="month">' + ['', ...MONTHS].map((k) => '<option' + (k === (d.month || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div>' +
+      '<div><label>날씨</label><select data-i="' + i + '" data-k="weather">' + ['', ...weatherFor(SEASONS)].map((k) => '<option' + (k === (d.weather || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div>' +
       '<div class="row2"><div><label>시간</label><select data-i="' + i + '" data-k="time">' + ['', ...TIMES].map((k) => '<option' + (k === (d.time || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div><div><label>계절</label><select data-i="' + i + '" data-k="season">' + ['', ...SEASONS].map((k) => '<option' + (k === (d.season || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div></div>' +
-      '<div class="row2"><div><label>일상 상황 (언제 벌어지는 일?)</label><select data-i="' + i + '" data-k="situation">' + ['', ...SITUATIONS].map((k) => '<option' + (k === (d.situation || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div><div><label>장소 (한 편 = 장면마다 한 곳)</label><select data-i="' + i + '" data-k="place">' + ['', ...PLACES].map((k) => '<option' + (k === (d.place || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div></div>' +
+      '<div class="row2"><div><label>일상 상황 (언제 벌어지는 일?)</label><select data-i="' + i + '" data-k="situation">' + ['', ...SITUATIONS].map((k) => '<option' + (k === (d.situation || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div><div><label>장소 (한 편 = 장면마다 한 곳)</label><select data-i="' + i + '" data-k="place">' + placeOpts(PLACES, d.place || '') + '</select></div></div>' +
       '<div class="row2"><div><label>편 번호</label><input data-i="' + i + '" data-k="no" type="number" value="' + e.no + '"></div><div><label>상태</label><select data-i="' + i + '" data-k="status">' + STATUSES.map((s) => '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div></div>' +
       FIELDS.map(([k, label, big]) => '<label>' + label + '</label>' + (big ? '<textarea class="' + (big === 2 ? 'big' : '') + '" data-i="' + i + '" data-k="' + k + '">' + esc(d[k]) + '</textarea>' + (k === 'script_ko' ? '<p class="note" id="est' + i + '">' + estScript(d[k]) + '</p>' : '') : '<input data-i="' + i + '" data-k="' + k + '" value="' + esc(d[k]) + '">')).join('') +
       '<label>스토리보드 그림 (대표 컷 12장 · 장면마다 첫 컷 + 핵심 컷, 캐릭터 시트가 확정된 뒤 그린다)</label><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">' +
@@ -202,30 +278,38 @@ document.addEventListener('click', async (ev) => {
 });
 // 에피소드 조합: 과목 × 일상 상황 × 장소 × 출연 → 새 편(기획 상태)
 const cbPick = new Set();   // 고른 출연 캐릭터 이름
-function cbFill(id, arr) { const el = document.getElementById(id), old = el.value; el.innerHTML = ['', ...arr].map((k) => '<option>' + esc(k) + '</option>').join(''); el.value = old; }   // 다시 그려도 고른 값은 남긴다
+function cbFill(id, arr) { const el = document.getElementById(id), old = el.value; el.innerHTML = id === 'cbPlace' ? placeOpts(arr) : ['', ...arr].map((k) => '<option>' + esc(k) + '</option>').join(''); el.value = old; }   // 다시 그려도 고른 값은 남긴다
 function cbRender() {
+  const area = document.getElementById('cbArea').value;
+  cbFill('cbSit', area === '학교' ? SCHOOL_SITS : area === '동네' ? TOWN_SITS : SITUATIONS);
   const sit = document.getElementById('cbSit').value, R = SIT_RULES[sit] || null;
-  cbFill('cbSit', SITUATIONS);
-  cbFill('cbSeason', R ? R.season : SEASONS); cbFill('cbTime', R ? R.time : TIMES); cbFill('cbPlace', R ? R.place : PLACES);
+  cbFill('cbSeason', R ? R.season : SEASONS); cbFill('cbTime', timesFor(R, area)); cbFill('cbPlace', (R ? areaPlaces(R, area) : PLACES.filter(inArea(area))));
+  { const ss = document.getElementById('cbSeason').value; cbFill('cbMonth', ((R && R.months) || MONTHS).filter((m) => (ss ? SEASON_OF[m] === ss : (R ? R.season : SEASONS).includes(SEASON_OF[m])))); cbFill('cbWeather', weatherFor(ss ? [ss] : (R ? R.season : SEASONS))); }
   const pl = document.getElementById('cbPlace').value; cbFill('cbSubject', (pl && PLACE_SUBJ[pl]) || SUBJECTS);
-  document.getElementById('cbChars').innerHTML = chars.map((c) => c.data.name || '').filter(Boolean).map((n) => '<button type="button" class="ghost' + (cbPick.has(n) ? ' on' : '') + '" data-n="' + esc(n) + '">' + esc(n) + '</button>').join('') || '<span class="note">캐릭터 탭에서 먼저 캐릭터를 만든다</span>';
+  { const sb = document.getElementById('cbSubject'); const town = area === '동네' || (!area && TOWN_SITS.includes(sit)); sb.parentElement.hidden = town; if (town) sb.value = ''; }   // 수업 과목은 학교에만 있다
+  const pe = document.getElementById('cbSubject').value === '체육'; document.getElementById('cbActBox').hidden = !pe; cbFill('cbAct', ACTS); if (!pe) document.getElementById('cbAct').value = '';
+  document.getElementById('cbChars').innerHTML = chars.filter((c) => c.data.family !== '악당').map((c) => c.data.name || '').filter(Boolean).map((n) => '<button type="button" class="ghost' + (cbPick.has(n) ? ' on' : '') + '" data-n="' + esc(n) + '">' + esc(n) + '</button>').join('') || '<span class="note">캐릭터 탭에서 먼저 캐릭터를 만든다</span>';
   cbLine();
 }
-function cbVals() { const v = (id) => document.getElementById(id).value; return { subject: v('cbSubject'), situation: v('cbSit'), place: v('cbPlace'), time: v('cbTime'), season: v('cbSeason'), cast: [...cbPick] }; }
-function cbWarn(x) { const R = SIT_RULES[x.situation], w = []; if (R && R.needSubject && !x.subject) w.push('이 상황은 수업 과목이 필요해요'); if (!R) w.push('일상 상황을 골라 주세요'); return w; }
-function cbLine() { const x = cbVals(); document.getElementById('cbLine').textContent = [(x.season || '(계절)') + ' ' + (x.time || '(시간)') + ',', x.situation || '(상황)', '· ' + (x.subject || '(과목)') + ' 수업에서 로봇·블록을 쓴다', '· 장소 ' + (x.place || '(장소)'), '· 출연 ' + (x.cast.length ? x.cast.join(', ') : '(캐릭터)')].join(' ') + (cbWarn(x).length ? '  ⚠ ' + cbWarn(x).join(', ') : ''); }
-document.getElementById('tabCombo').addEventListener('change', (ev) => { if (['cbSit', 'cbPlace'].includes(ev.target.id)) cbRender(); else cbLine(); });
+function cbVals() { const v = (id) => document.getElementById(id).value; return { month: v('cbMonth'), weather: v('cbWeather'), act: v('cbAct'), subject: v('cbSubject'), situation: v('cbSit'), place: v('cbPlace'), time: v('cbTime'), season: v('cbSeason'), cast: [...cbPick] }; }
+function cbWarn(x) { const R = SIT_RULES[x.situation], w = []; if (R && R.needSubject && !x.subject) w.push('이 상황은 수업 과목이 필요해요'); if (!R) w.push('일상 상황을 골라 주세요'); const miss = [['season', '계절'], ['time', '시간'], ['place', '장소']].filter(([k]) => !x[k]).map((a) => a[1]); if (!x.cast.length) miss.push('출연'); if (R && miss.length) w.push(miss.join('·') + '을(를) 골라 주세요'); return w; }
+function cbLine() { const x = cbVals(); document.getElementById('cbLine').textContent = [(x.month ? x.month + '(' + x.season + ')' : (x.season || '(계절)')) + ' ' + (x.time || '(시간)') + ',', x.situation || '(상황)', x.subject ? '· ' + x.subject + (x.act ? '(' + x.act + ')' : '') + ' 수업에서 로봇·블록을 쓴다' : '· 로봇·블록을 쓴다', ...(x.weather ? ['· 날씨 ' + x.weather] : []), '· 장소 ' + (x.place || '(장소)'), '· 출연 ' + (x.cast.length ? x.cast.join(', ') : '(캐릭터)')].join(' ') + (cbWarn(x).length ? '  ⚠ ' + cbWarn(x).join(', ') : ''); }
+document.getElementById('tabCombo').addEventListener('change', (ev) => { if (ev.target.id === 'cbMonth' && ev.target.value) document.getElementById('cbSeason').value = SEASON_OF[ev.target.value];
+  if (['cbArea', 'cbSit', 'cbPlace', 'cbSubject', 'cbMonth', 'cbSeason'].includes(ev.target.id)) cbRender(); else cbLine(); });
 document.getElementById('cbChars').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; const n = b.dataset.n; if (cbPick.has(n)) cbPick.delete(n); else if (cbPick.size < 6) cbPick.add(n); else document.getElementById('cbMsg').textContent = '출연은 최대 6명이에요.'; cbRender(); });
 document.getElementById('cbRand').addEventListener('click', () => {
   const pick = (a) => a[Math.floor(Math.random() * a.length)], el = (id) => document.getElementById(id);
-  const sit = pick(SITUATIONS), R = SIT_RULES[sit]; el('cbSit').value = sit; cbRender();   // 규칙 안의 값만 고른다
-  el('cbSeason').value = pick(R.season); el('cbTime').value = pick(R.time); el('cbPlace').value = pick(R.place); cbRender();
-  const subs = PLACE_SUBJ[el('cbPlace').value] || SUBJECTS; el('cbSubject').value = (R.needSubject || sit === '수업 시간' || Math.random() < 0.5) ? pick(subs) : '';
-  const names = chars.map((c) => c.data.name).filter(Boolean); cbPick.clear(); while (cbPick.size < Math.min(3, names.length)) cbPick.add(pick(names)); cbRender();
+  const sit = pick(SITUATIONS), R = SIT_RULES[sit], area = SCHOOL_SITS.includes(sit) ? '학교' : '동네'; el('cbArea').value = area; cbRender(); el('cbSit').value = sit; cbRender();   // 규칙 안의 값만 고른다
+  el('cbSeason').value = pick(R.season); el('cbTime').value = pick(timesFor(R, area)); el('cbPlace').value = pick(areaPlaces(R, area)); cbRender();
+  el('cbMonth').value = pick([...el('cbMonth').options].map((o) => o.value).filter(Boolean)); cbRender();
+  el('cbWeather').value = Math.random() < 0.7 ? pick([...el('cbWeather').options].map((o) => o.value).filter(Boolean)) : '';
+  const subs = PLACE_SUBJ[el('cbPlace').value] || SUBJECTS; el('cbSubject').value = (area === '학교' && (R.needSubject || sit === '수업 시간' || Math.random() < 0.5)) ? pick(subs) : '';
+  cbRender(); if (el('cbSubject').value === '체육') el('cbAct').value = pick(ACTS);
+  const names = chars.filter((c) => c.data.family !== '악당').map((c) => c.data.name).filter(Boolean); cbPick.clear(); while (cbPick.size < Math.min(3, names.length)) cbPick.add(pick(names)); cbRender();
 });
 document.getElementById('cbMake').addEventListener('click', () => {
   const x = cbVals(); const w = cbWarn(x); if (w.length) { document.getElementById('cbMsg').textContent = w.join(', ') + '.'; return; }
-  episodes.push({ id: null, no: episodes.reduce((m, e) => Math.max(m, e.no || 0), 0) + 1, data: { status: '기획', subject: x.subject, situation: x.situation, place: x.place, time: x.time, season: x.season, cast: x.cast.join(', '), plot: [x.season, x.time].filter(Boolean).join(' ') + ' ' + x.situation + ' · ' + x.subject + ' 수업 · ' + (x.place || '') + ' — 출연: ' + x.cast.join(', ') } });
+  episodes.push({ id: null, no: episodes.reduce((m, e) => Math.max(m, e.no || 0), 0) + 1, data: { status: '기획', subject: x.subject, activity: x.act, month: x.month, weather: x.weather, situation: x.situation, place: x.place, time: x.time, season: x.season, cast: x.cast.join(', '), plot: [x.month || x.season, x.weather, x.time].filter(Boolean).join(' ') + ' ' + x.situation + (x.subject ? ' · ' + x.subject + (x.act ? '(' + x.act + ')' : '') + ' 수업' : '') + ' · ' + (x.place || '') + ' — 출연: ' + x.cast.join(', ') } });
   renderEpisodes(); document.getElementById('cbMsg').textContent = '새 편을 만들었어요 — 편 목록 맨 아래에서 저장하세요.';
   document.querySelector('[data-tab=tabEps]').click(); const last = document.querySelectorAll('#eps details'); if (last.length) { last[last.length - 1].open = true; last[last.length - 1].scrollIntoView({ block: 'center' }); }
 });
