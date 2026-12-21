@@ -1118,7 +1118,7 @@
       if (ASM_VIEW && window.__ivsIsAdmin && window.__ivsIsAdmin() && window.__ivsAsmIsDone) {   // 관리자만: 완료로 잠긴 조립도의 차시 앞에 '완 '(사용자 2026-12-21)
         const cat = currentCategory(), vol = Number(volSel.value);
         [...sessionSel.options].forEach((o) => { const title = (((findTextbookChapter(cat.id, volSel.value, Number(o.value)) || {}).title) || '').trim();
-          const d = (window.IVS_ASSEMBLIES || []).find((a) => a.category === cat.name && Number(a.volume) === vol && a.chapter === title);
+          const d = (window.IVS_ASSEMBLIES || []).find((a) => a.category === cat.name && Number(a.volume) === vol && (a.lesson || a.chapter) === title);
           if (d) window.__ivsAsmIsDone(d).then((ok) => { if (ok && !o.textContent.startsWith('완 ')) { o.textContent = '완 ' + o.textContent; } }); });   // '완' 뱃지는 아래 커스텀 목록(openAsmSessionList)에서만 초록으로 그린다
       }
       if ([...sessionSel.options].some((o) => o.value === cur)) sessionSel.value = cur;
@@ -2939,6 +2939,27 @@
     partchange: ['부품 바뀜', '부품의 돌기·구멍·크기가 바뀐 뒤 저장해 둔 조립 좌표가 옛 것인 조립도 수예요(scripts/assembly-tools/part_change.py 가 적어요). 이름은 칩에 마우스를 올리면 아래에 나와요.', '빨간 칩이면 python part_change.py 로 번호별 차이를 보고, 문제 0건이고 ✓ 잠금이 없는 것만 --적용 으로 저장해요.'],
     autocheck: ['상시검사', '조립도 파일(.py·_read.json)을 고치면 build.py(겹침·안내점)와 rulecheck.py를 자동으로 돌려 문제만 알려 줘요. 지금 작업 중인 조립도 하나에서만 돌아요.', '조립도를 고칠 때마다 돌아요. 고친 적이 없으면 "감시 중", 훅이 연결 안 돼 있으면 빨간 "훅 없음"이에요.']
   };
+  // 스카이 로보 전용 칩 설명(사용자 2026-12-21 "전용칩으로"). 검사 코드는 violations_sky.py(스카이 사본). 여기 없는 칩은 공용 설명을 쓴다.
+  const SKY_DESC = {
+    overlap: ['겹침', '스카이 블록·프레임·기어 몸통이 서로 뚫고 들어간 것을 찾아요(끼우러 오는 길 포함). 기어는 상자 모양으로 재서 모서리는 잘못 걸릴 수 있어요.', '걸린 부품이 색으로 칠해지고 위반 상자(✕)에 떠요.'],
+    gear: ['기어 톱니', '큰기어(32이)·중간기어(20이)·작은기어(10이)끼리 톱니가 엇갈리지 않고 겹친 것을 찾아요.', '걸린 두 기어가 주황색(⚙)으로 칠해져요. 한쪽을 자기 축으로 반 피치 돌려요.'],
+    prejoin: ['결합 전', '이번 번호의 새 부품이 처음부터 끼워진 채 나오는 것을 찾아요(끼우러 오는 방향이 없는 것).', '걸린 부품이 빨간색(⇣)으로 칠해져요.'],
+    stacked: ['얹기', '돌기·볼트·홈 결합 없이 다른 부품 위에 얹어만 둔 블록·프레임을 찾아요.', '걸린 부품이 빨간색(≡)으로 칠해져요.'],
+    pegtouch: ['돌기 맞댐', '블록 돌기끼리 마주 보고 닿기만 하고 받는 구멍에 못 들어간 곳을 찾아요.', '걸린 부품이 주황색(⊥)으로 칠해져요.'],
+    shallow: ['덜 들어감', '블록 돌기가 프레임·블록 구멍에 2mm 넘게 덜 들어간 결합을 찾아요.', '걸린 부품이 빨간색(⇥)으로 칠해져요. 부품을 구멍 쪽으로 붙여요.'],
+    sbolt: ['볼트 짝', '볼트(짧은·긴) 끝에 너트가 꿰어 있거나 블록 나사 구멍에 들어가 있는지 찾아요.', '짝 없이 떠 있는 볼트가 붉게 칠해져요.'],
+    link: ['연결점', '안내점이 스카이 부품의 구멍·돌기에 안 맞거나 떠 있는 것, 부품 자리를 결합이 아니라 좌표로 직접 준 것을 찾아요.', '걸린 부품이 칠해지고 떠 있는 점이 빨갛게 커져요.'],
+    store: ['창고', '다른 창고에 있는 부품이 이 번호 화면에 보이는 것을 찾아요(말·로봇의 머리·몸통 따로 만들기).', '보이면 안 되는 부품이 붉게 칠해져요.'],
+    cam: ['카메라 방향', '책 그림으로 맞춘 격자가 있는데 카메라가 짐작값인 번호를 찾아요.', '위반 상자(◉)에 떠요.'],
+    fake: ['가짜 안내점', '받는 부품에 안내점이 없어 부품 가운데에서 허공 화살표가 나가는 것을 찾아요.', '걸린 부품이 칠해져요.'],
+    occupied: ['막힌홀', '이미 볼트·돌기가 든 구멍에 또 결합하는 것을 찾아요.', '걸린 부품이 붉게(⛔) 칠해져요.'],
+    split: ['분리', '먼저 결합한 묶음이 옮겨 붙을 때 일부가 따로 남는 것을 찾아요.', '걸린 부품이 청록색(⛓)으로 칠해져요.'],
+    floor: ['바닥 아래', '보이는 부품이 바닥보다 0.5mm 넘게 내려간 것을 찾아요(꺾인 프레임은 상자로 재면 틀려서 빼요).', '바닥면이 빨갛게 칠해져요.'],
+    center: ['중심 위치', '번호를 끝낸 모습의 중심이 화면 가운데에서 100mm 넘게 벗어난 것을 찾아요.', '걸린 번호의 새 부품이 청록색(⊕)으로 칠해져요.'],
+    mismatch: ['도구-화면', '검사 도구가 본 부품 자세와 화면이 놓은 자세가 5mm·15° 넘게 다른 곳을 찾아요. 이러면 다른 칩 숫자를 믿을 수 없어요.', '어긋난 부품이 회색(≠)으로 칠해져요.'],
+    partchange: ['스카이 로보 부품 바뀜', '스카이 로보 부품의 돌기·구멍·크기가 바뀐 뒤 옛 좌표로 남은 스카이 조립도 수예요.', '빨간 칩이면 그 조립도를 build_sky.py <이름> --write 로 다시 저장해요.'],
+  };
+  const chipDesc = (id) => (ruleBrand() === '스카이 로보' && SKY_DESC[id]) || RULE_DESC[id];
   let ruleOff = new Set(); try { ruleOff = new Set(JSON.parse(localStorage.getItem('ivs-rule-off') || '[]')); } catch (e) { /* */ }
   let lastViolRaw = [], floorBad = false;
   let ruleFold = true; try { ruleFold = localStorage.getItem('ivs-rule-fold') !== '0'; } catch (e) { /* */ }   // 규칙 칩 바 접기(기본 접힘, 사용자 지시): 접어도 위반 칩은 한 줄로 보인다
@@ -2968,12 +2989,14 @@
     const pt = ruleStatus.ponytail, ac = ruleStatus.autocheck, now = Date.now();
     const left = pt ? Math.round((pt.ttlMin * 60000 - (now - pt.ts)) / 60000) : -1;
     const chip = (cls, txt, tip) => '<button type="button" class="' + cls + '" data-status="1" data-tip="' + tip + '">' + txt + '</button>';
-    const pc = ruleStatus.partchange;
-    if (pc && pc.n > 0) RULE_DESC.partchange[2] = '옛 좌표 조립도: ' + pc.names.join(', ') + ' — python part_change.py 로 번호별 차이를 봐요.';
+    // 부품 바뀜은 브랜드 전용 칩(사용자 2026-12-21): 큐보 = partchange, 그 밖은 partchange_brands[브랜드](part_change.py brand_note) — 감시가 없는 브랜드는 '확인 전'
+    const brand = ruleBrand() || '큐보', pc = brand === '큐보' ? ruleStatus.partchange : (ruleStatus.partchange_brands || {})[brand];
+    const pcName = brand + ' 부품 바뀜';
+    const pcDesc = chipDesc('partchange'); if (pc && pc.n > 0 && pcDesc) pcDesc[2] = '옛 좌표 조립도: ' + pc.names.join(', ');
     return { pt: chip(left > 0 ? '' : 'bad', (left > 0 ? '<span style="color:#16a34a">●</span> 포니테일 ' + left + '분' : '○ 포니테일 기록 없음'), 'ponytail'),
       ac: chip(ac ? (ac.ok ? '' : 'bad') : (ruleStatus.autocheckHook ? '' : 'bad'), ac ? (ac.ok ? '<span style="color:#16a34a">●</span> 상시검사 이상 없음' : '● 상시검사 ' + String(ac.msg).slice(0, 24)) : (ruleStatus.autocheckHook ? '<span style="color:#16a34a">●</span> 상시검사 감시 중' : '○ 상시검사 훅 없음'), 'autocheck'),
       wl: (() => { const w = ruleStatus.writelock; return w && w.n > 0 ? chip('bad', '● 빌드 쓰기 잠김 ' + w.n + '건' + (w.fail ? '(실패 ' + w.fail + ')' : ''), 'writelock') : chip('', '<span style="color:#16a34a">●</span> 빌드 쓰기 정상', 'writelock'); })(),
-      pc: !pc ? chip('', '○ 부품 바뀜 확인 전', 'partchange') : (pc.n > 0 ? chip('bad', '● 부품 바뀜: 옛 좌표 조립도 ' + pc.n + '개', 'partchange') : chip('', '<span style="color:#16a34a">●</span> 부품 바뀜: 옛 좌표 조립도 0개', 'partchange')) };
+      pc: !pc ? chip('', '○ ' + pcName + ' 확인 전', 'partchange') : (pc.n > 0 ? chip('bad', '● ' + pcName + ': 옛 좌표 조립도 ' + pc.n + '개', 'partchange') : chip('', '<span style="color:#16a34a">●</span> ' + pcName + ': 옛 좌표 조립도 0개', 'partchange')) };
   }
   async function pollRuleStatus() {
     try { const r = await fetch('/_rule_status.json', { cache: 'no-store' }); ruleStatus = r.ok ? await r.json() : {}; } catch (e) { ruleStatus = {}; }
@@ -2995,7 +3018,7 @@
     tip.style.cssText = 'position:fixed;z-index:90;max-width:300px;background:#fff;color:#222;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font:12.5px/1.5 sans-serif;pointer-events:none;display:none';
     document.body.appendChild(tip);
     bar.addEventListener('mouseover', (e) => {
-      const b = e.target.closest && e.target.closest('button[data-tip]'); const d = b && RULE_DESC[b.dataset.tip]; if (!d) return;
+      const b = e.target.closest && e.target.closest('button[data-tip]'); const d = b && chipDesc(b.dataset.tip); if (!d) return;
       const st = b.dataset.on === '1' ? '<span style="color:#16a34a">● 켜져 있어요 — 누르면 꺼요</span>' : b.dataset.on === '0' ? '<span style="color:#6b7280">○ 꺼져 있어요 — 누르면 켜요</span>' : '';
       tip.innerHTML = '<b style="font-size:13.5px">' + d[0] + '</b>' + (st ? '<div style="margin:2px 0 4px">' + st + '</div>' : '') + '<div>' + d[1] + '</div><div style="margin-top:4px;color:#475569">▸ ' + d[2] + '</div>';
       tip.style.display = 'block';

@@ -1,6 +1,6 @@
 # 스카이 로보 전용 사본 — violations.py 에서 갈라냈다(2026-12-20, 사용자 지시: 큐보에서 바꾼 규칙이 스카이에 저절로 적용되면 안 된다). 큐보 쪽 수정을 가져오려면 차이를 보고 손으로 옮긴다.
 # 규칙 위반을 번호별로 모아 화면이 종류마다 다른 색·기호로 칠하게 한다(사용자 지시 2026-11-08). 읽기만 한다.
-#   python violations_sky.py <이름>      번호별 위반 목록을 보여 준다(build.py 는 collect() 로 def.violations_sky 를 만든다)
+#   python violations_sky.py <이름>      번호별 위반 목록을 보여 준다(build.py 는 collect() 로 def.violations 를 만든다)
 # 종류: floor ▼ 바닥 아래(asmlib_sky.floor_check) · mark ⌖ 안내점이 부품 자기 연결점에 안 맞음(guidecheck: recv 누락·링이 자기 구멍 아님·화살표 끝/꼬리가 구멍·돌기 끝에서 뜸) · link ◎ 그 밖의 안내 문제(안내점·방향 없음 등)
 #       store ▣ 다른 창고에 있는 부품이 이 번호 화면에 보임(hidecheck.stray_loc) · overlap ✕ 겹침(부피 교집합만) · bond ⧉ 결합 규칙(K1 규칙1·4·5~7·16) · gap ↔ 틈 · orient ↻ 방향(cubo_joint_check 가 메시지와 함께 부품 키 LAST 를 내준다).
 # 항목: {"type", "keys": ["만든번호:부품순서"…], "msg"} — 키는 화면 부품 키와 같다(moveMade 키와 같은 모양).
@@ -513,6 +513,16 @@ def split_bad(A):
             out.append((k, keys, "%s(%d번)와 %s(%d번)는 %d번 화면에서 꽂혀 있었는데 %d번 화면에서 떨어져 그려진다 — 분리됨" % (a.n, a.step.index, b.n, b.step.index, k - 1, k)))
     return out
 
+def _joined(A, k, keys):
+    """keys("번호:순서") 를 k번 화면에서 돌기↔구멍으로 실제 붙어 있는 묶음으로 나눈다"""
+    part = {x: A.steps[int(x.split(":")[0]) - 1].parts[int(x.split(":")[1])] for x in keys}
+    pairs, _ = _mate_pairs(A, k, drawn=True)
+    groups = [[x] for x in keys]
+    for pr in pairs:
+        hit = [g for g in groups if any(id(part[x]) in pr for x in g)]
+        if len(hit) == 2: groups.remove(hit[1]); hit[0] += hit[1]
+    return groups
+
 def made_move_bad(A):
     """앞 번호 모델을 옮기는 번호(move_made) — ① 같은 창고에서 만든 부품(=한 모델)은 group·dir·hover 가 같아야 한 덩어리로 온다 ② 두 모델을 합치면 이 번호 창고의 받는 모델은 제자리(hover≤1)
     (사용자 지적 2026-12-20 안경 3번: 2번 모델이 세 덩어리로 갈라지고 1번 모델까지 떴다. split_bad·move_hover_bad·group_broken 은 extra["move"] 만 봐서 move_made 를 못 봤다)."""
@@ -523,9 +533,12 @@ def made_move_bad(A):
             src = A.steps[int(key.split(":")[0]) - 1].kw.get("slot", 1)
             models.setdefault(src, []).append((key, (str(e.get("moveGroup")), str([round(float(v), 2) for v in (e.get("dir") or [])]), float(e.get("hover") or 22))))
         for src, ms in sorted(models.items()):
+            groups = _joined(A, k - 1, [m[0] for m in ms])   # 창고가 같아도 돌기·구멍으로 안 붙은 것(로봇 두 다리)은 따로 움직여도 된다(사용자 2026-12-22 "이런 규칙이 어디 있어")
+            sig = dict(ms)
+            for keys in groups:
+                if len({sig[x] for x in keys}) > 1: out.append((k, keys, "%d번: 창고 %s 에서 붙어 있던 모델이 갈라져 따로 옴 — move_made 의 group·dir·hover 를 하나로" % (k, src)))
             keys = [m[0] for m in ms]
-            if len({m[1] for m in ms}) > 1: out.append((k, keys, "%d번: 창고 %s 모델이 갈라져 따로 옴 — move_made 의 group·dir·hover 를 하나로" % (k, src)))
-            if len(models) > 1 and src == st.kw.get("slot", 1) and max(m[1][2] for m in ms) > 1: out.append((k, keys, "%d번: 받는 모델(창고 %s)이 떠서 다시 옴 — hover=0.01, noGuide=True" % (k, src)))
+            if len(models) > 1 and len(groups) == 1 and src == st.kw.get("slot", 1) and max(m[1][2] for m in ms) > 1: out.append((k, keys, "%d번: 받는 모델(창고 %s)이 떠서 다시 옴 — hover=0.01, noGuide=True" % (k, src)))
     return out
 
 def move_hover_bad(A):
@@ -974,6 +987,9 @@ def collect(name):
                     if _ax.get("theta") is not None and len(_cm) >= 2 and abs(float(_cm[0]) - float(_ax["theta"])) < 0.015 and abs(float(_cm[1]) - float(_ax["phi"])) < 0.015: continue
                     if _ax.get("theta") is not None and len(_cm) >= 2 and abs(float(_cm[0]) - float(_ax["theta"])) < 0.015 and abs(float(_cm[1]) - (3.14159265 - float(_ax["phi"]))) < 0.015 and float(_cm[1]) <= 1.5708: continue   # 구멍이 한 평면이면 맞춘 해가 거울 둘(phi, π−phi)이다 — 바닥 아래(phi>π/2) 해는 쓰지 않으니 위쪽 거울 해도 맞춘 값으로 인정한다(kidknight 9번, 사용자 "바닥에서 보여주는 경우는 없다")
                 except Exception: pass
+            try: _uc = json.load(open(str(asmpath.resolve(name + "_rules.json")), encoding="utf-8")).get("userCam") or []   # 사용자가 각도를 직접 정한 번호는 맞춘 값과 달라도 위반이 아니다
+            except Exception: _uc = []
+            if k in _uc: continue
             if _cs != "fit" and _g.glob(os.path.join(HERE, "refs", name, "fits", "%02d_*.json" % k)):
                 add(k, "cam", [], "책 그림으로 맞춘 격자(fits)가 있는데 카메라가 짐작값이다 — axes_fit 결과 theta·phi 를 쓴다")
     except Exception as e_:
@@ -1084,15 +1100,15 @@ def collect(name):
     return out
 
 def write_entry(name, vd=None):
-    """모은 위반을 항목 파일(<이름>_entry.js)의 def.violations_sky 로 쓴다(번호 지문에 안 들어간다). 바뀐 것이 없으면 쓰지 않는다. -> (위반 번호 수, 종류들, 바뀜 여부)"""
+    """모은 위반을 항목 파일(<이름>_entry.js)의 def.violations 로 쓴다(화면이 읽는 이름 — violations_sky 로 쓰면 칩이 늘 0, 2026-12-21)(번호 지문에 안 들어간다). 바뀐 것이 없으면 쓰지 않는다. -> (위반 번호 수, 종류들, 바뀜 여부)"""
     import json
     vd = collect(name) if vd is None else vd; ef = os.path.join(os.path.dirname(asmpath.resolve(name + "_entry.js")), name + "_entry.js") if False else asmpath.resolve(name + "_entry.js")
     old = open(ef, encoding="utf-8").read()
-    new = re.sub(r"      violations_sky: .*\n", "", old)
+    new = re.sub(r"      violations(?:_sky)?: .*\n", "", old)
     if name in LAST_TOOLPOSE: new = re.sub(r"      toolPose: .*\n", "", new).replace("      steps: [", "      toolPose: %s,\n      steps: [" % json.dumps(LAST_TOOLPOSE[name], separators=(",", ":")), 1)   # 도구가 본 화면 자세(화면이 대조한다) — 번호 지문에는 안 들어간다
     new = re.sub(r"      toolPre: .*\n", "", new)
     if LAST_TOOLPRE.get(name): new = new.replace("      steps: [", "      toolPre: %s,\n      steps: [" % json.dumps(LAST_TOOLPRE[name], separators=(",", ":")), 1)   # 결합 전 떠 있는 자리(moveMade 번호) — 화면이 대조한다
-    if vd: new = new.replace("      steps: [", "      violations_sky: %s,\n      steps: [" % json.dumps(vd, ensure_ascii=False), 1)
+    if vd: new = new.replace("      steps: [", "      violations: %s,\n      steps: [" % json.dumps(vd, ensure_ascii=False), 1)
     if new != old: open(ef, "w", encoding="utf-8").write(new)
     return len(vd), sorted({v["type"] for l_ in vd.values() for v in l_}), new != old
 

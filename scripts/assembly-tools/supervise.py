@@ -62,6 +62,10 @@ def brief(name, n, a):
         lines.append("- 끝나면 %s 정의의 '최종 보고' 형식으로, 막힘 기록은 빠짐없이." % brands.worker(_bk))
     else:
         lines.append("- 끝나면 %s 정의의 '최종 보고' 형식으로, 막힘 기록은 빠짐없이." % ("eq-worker" if _eq else "cubo-worker"))
+    try:   # 큐보에서 바뀐 것(cubo_changes.py)을 지시문에도 넣는다
+        import cubo_changes; _cr = cubo_changes.report(name)
+        if _cr: lines.append(_cr)
+    except Exception as e_: lines.append("⚠ 큐보 변경 확인 실패: %s" % e_)
     print("\n".join(lines))
 
 def add(name, n, a):

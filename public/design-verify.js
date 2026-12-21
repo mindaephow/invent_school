@@ -172,7 +172,7 @@
     segEnds.forEach((sg) => {
       let lo = 1e9, loPart = '', hi = -1e9
       all.filter((a) => a.step <= sg.end).forEach((a) => {
-        const d = dims[a.n]; if (!d || /도 프레임$/.test(a.n)) return // 꺾인 프레임은 상자 근사가 실제보다 커서 바닥 검사에서 뺀다
+        const d = dims[a.n]; if (!d || /도 프레임$|^굴절 프레임/.test(a.n)) return // 꺾인 프레임은 상자 근사가 실제보다 커서 바닥 검사에서 뺀다
         let po = poseAt(a.ref, sg.end)
         if (sg.flip && !a.ref.noflip) po = flipPose(po, sg.end)
         const xf = M().xformAt(def, sg.end)
