@@ -27,6 +27,9 @@
   .tabs{display:flex;gap:6px;margin:18px 0 4px;border-bottom:1px solid var(--border);}
   .tabs button{background:none;color:var(--ink-soft);border-radius:10px 10px 0 0;padding:9px 16px;}
   .tabs button.on{background:var(--surface);color:var(--accent);border:1px solid var(--border);border-bottom-color:var(--surface);margin-bottom:-1px;}
+  #chars{display:block;} #chars>.card{margin:0;padding:8px 12px;} #chars>.card:has(details[open]){grid-column:1/-1;} #chars summary{flex-wrap:wrap;gap:2px 6px;}
+  .famtabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;} .famtabs button{padding:5px 11px;font-size:13px;} .famtabs button.on{background:var(--accent);color:#fff;}
+  .famtabs.names{border-top:1px solid var(--border);padding-top:8px;} .famtabs.names button{background:#fff;border:1px solid var(--border);} .famtabs.names button.on{background:var(--accent);color:#fff;}
   .warn{background:#FEF3C7;color:#92400E;border-radius:10px;padding:10px 12px;font-size:13px;}
 </style>
 <div class="app">
@@ -39,7 +42,7 @@
     <p class="note" id="muse"></p>
     <div id="dbWarn" class="warn" hidden>편 저장소(DB 표 ivs_youtube_episodes)가 아직 없어요 — Supabase SQL 에디터에서 <b>supabase/youtube_episodes.sql</b> 을 한 번 실행하면 편을 저장할 수 있어요.</div>
 
-    <div class="tabs"><button type="button" data-tab="tabTodo">해야 할 일</button><button type="button" data-tab="tabPlan">기획서</button><button type="button" data-tab="tabEps" class="on">편 목록</button><button type="button" data-tab="tabUnits">단원표</button><button type="button" data-tab="tabChars">캐릭터</button></div>
+    <div class="tabs"><button type="button" data-tab="tabTodo">해야 할 일</button><button type="button" data-tab="tabPlan">기획서</button><button type="button" data-tab="tabCombo">에피소드 조합</button><button type="button" data-tab="tabEps" class="on">편 목록</button><button type="button" data-tab="tabUnits">단원표</button><button type="button" data-tab="tabChars">캐릭터</button></div>
     <section id="tabTodo" hidden>
       <h2>해야 할 일 <button type="button" id="todoSave">저장</button> <span class="note" id="todoMsg"></span></h2>
       <p class="note">체크하면 바로 저장된다. 묶음 아래 칸에 적고 '추가'를 누르면 항목이 늘어난다. 끝낸 것은 지우지 말고 체크만 한다.</p>
@@ -51,6 +54,16 @@
       <h2>기획서 <button type="button" id="planSave">저장</button> <span class="note" id="planMsg"></span></h2>
       <p class="note">세계관·형식·규칙·제작 순서·진행 기록. 규칙은 덮어쓰고, 진행 기록은 지우지 않고 아래에 더한다.</p>
       <div class="card ep"><textarea id="planText" style="min-height:70vh;font-size:14px;line-height:1.6"></textarea></div>
+    </section>
+    <section id="tabCombo" hidden>
+      <h2>에피소드 조합 <span class="note">과목 · 일상 상황 · 장소 · 출연을 골라 맞추면 새 편 하나가 만들어진다</span></h2>
+      <div class="card ep">
+        <div class="row2"><div><label>수업 과목</label><select id="cbSubject"></select></div><div><label>일상 상황</label><select id="cbSit"></select></div></div>
+        <div class="row2"><div><label>시간</label><select id="cbTime"></select></div><div><label>계절</label><select id="cbSeason"></select></div></div>
+        <div class="row2"><div><label>장소</label><select id="cbPlace"></select></div><div><label>출연 캐릭터 (최대 6명, 눌러서 고르기)</label><div id="cbChars" class="famtabs"></div></div></div>
+        <p id="cbLine" class="note" style="font-size:15px;color:var(--ink);margin:12px 0"></p>
+        <p><button type="button" class="ghost" id="cbRand">🎲 무작위 조합</button> <button type="button" id="cbMake">이 조합으로 새 편 만들기</button> <span class="note" id="cbMsg"></span></p>
+      </div>
     </section>
     <section id="tabEps">
       <h2>편 목록 <button class="ghost" id="addEp" type="button">＋ 새 편</button></h2>
@@ -64,10 +77,12 @@
     <section id="tabChars" hidden>
       <h2>캐릭터 <button class="ghost" id="addChar" type="button">＋ 새 캐릭터</button></h2>
       <p class="note">부품이 캐릭터, 기능이 성격이다. 기어·센서·바퀴·케이블은 가족으로 묶는다. 한 편 출연은 최대 6명.</p>
-      <div class="card"><b>참고자료 · 캐릭터 시트 (그림 기준)</b> <span class="note">— 테스트 때 만든 그림이라 참고용으로만 둔다. 확정 그림이 정해지면 바꾼다. 영상 생성 때 참고 그림으로 붙인다. 아래 캐릭터 카드의 '그림 파일'에 주소를 적으면 그 캐릭터 그림이 보인다. 새 그림은 public/youtube/ 에 넣는다.</span>
+      <div class="card"><details><summary>참고자료 · 캐릭터 시트 (그림 기준) — 눌러서 펼치기</summary><b>참고자료 · 캐릭터 시트 (그림 기준)</b> <span class="note">— 테스트 때 만든 그림이라 참고용으로만 둔다. 확정 그림이 정해지면 바꾼다. 영상 생성 때 참고 그림으로 붙인다. 아래 캐릭터 카드의 '그림 파일'에 주소를 적으면 그 캐릭터 그림이 보인다. 새 그림은 public/youtube/ 에 넣는다.</span>
         <p><a href="/youtube/character-sheet.webp" target="_blank"><img src="/youtube/character-sheet.webp" alt="캐릭터 시트" style="max-width:100%;max-height:420px;border:1px solid #ddd;border-radius:8px"></a></p>
-        <p><a href="/youtube/puoo-teacher.png" target="_blank"><img src="/youtube/puoo-teacher.png" alt="푸우쌤" style="height:160px;border:1px solid #ddd;border-radius:8px"></a> <a href="/youtube/puoo-presenter.png" target="_blank"><img src="/youtube/puoo-presenter.png" alt="푸우쌤 발표" style="height:160px;border:1px solid #ddd;border-radius:8px"></a></p></div>
-      <div id="chars"></div>
+        <p><a href="/youtube/puoo-teacher.png" target="_blank"><img src="/youtube/puoo-teacher.png" alt="푸우쌤" style="height:160px;border:1px solid #ddd;border-radius:8px"></a> <a href="/youtube/puoo-presenter.png" target="_blank"><img src="/youtube/puoo-presenter.png" alt="푸우쌤 발표" style="height:160px;border:1px solid #ddd;border-radius:8px"></a></p></details></div>
+      <div id="charFam" class="famtabs"></div>
+      <div id="charNames" class="famtabs names"></div>
+      <p><input id="charQ" placeholder="캐릭터 이름·가족 찾기" style="width:100%;max-width:320px;font:inherit;padding:7px 9px;border:1px solid var(--border);border-radius:8px"></p><div id="chars"></div>
     </section>
   </div>
 </div>
@@ -77,6 +92,28 @@ const SUPABASE_URL = 'https://brfeszcyjsaprbakqsjl.supabase.co';   // design.htm
 const SUPABASE_KEY = 'sb_publishable_0Nsga8WVTqBcBS6kcUytrg_UB-1FtnK';
 const MUSE_ACCOUNTS = 3;   // Muse 무료 계정 수(본인·아내·아들). 계정 1개 = 1주에 3분 1편(30초 클립 6개)
 const STATUSES = ['기획', '대본', '생성', '완료'];   // 생성 = Muse 생성 대기·진행
+const SUBJECTS = ['과학', '수학', '국어', '사회', '영어', '미술', '음악', '체육', '실과(기술)', '도덕', '창의체험'];   // 수업 과목(세계관: 다양한 과목 수업에서 로봇·블록을 활용 — PD 제안)
+const SITUATIONS = ['수업 시간', '쉬는 시간', '점심시간', '등하교', '개학식', '졸업식', '학교 행사·대회', '동네 놀이', '소풍', '체험학습', '방학', '여행'];   // 일상 상황
+const PLACES = ['학교 교문·복도', '푸우쌤 교실', '과학실', '음악실', '미술실', '체육관·운동장', '급식실', '도서관', '강당(개학식·졸업식)', '컴퓨터실', '부품 동네 놀이터', '각 가족의 집', '대회장', '소풍·체험학습 장소', '방학 중 동네']; // 고정 장소(PD 제안)
+const TIMES = ['아침 등교 전', '1교시', '2교시', '3교시', '4교시', '점심시간', '5교시', '6교시', '방과후', '저녁', '주말', '하루 종일'];   // 시간(PD 제안)
+const SEASONS = ['봄', '여름', '가을', '겨울'];   // 계절
+// 조합 규칙(PD 제안): 상황마다 말이 되는 계절·시간·장소만 고를 수 있다. 장소가 정해지면 과목도 좁힌다.
+const ALLSEA = SEASONS, PERIODS = ['1교시', '2교시', '3교시', '4교시', '5교시', '6교시'];
+const SIT_RULES = {
+  '수업 시간': { season: ALLSEA, time: PERIODS, place: ['푸우쌤 교실', '과학실', '음악실', '미술실', '컴퓨터실', '체육관·운동장', '도서관'], needSubject: true },
+  '쉬는 시간': { season: ALLSEA, time: ['1교시', '2교시', '3교시', '4교시', '5교시'], place: ['학교 교문·복도', '푸우쌤 교실', '체육관·운동장'] },
+  '점심시간': { season: ALLSEA, time: ['점심시간'], place: ['급식실', '체육관·운동장', '도서관', '푸우쌤 교실'] },
+  '등하교': { season: ALLSEA, time: ['아침 등교 전', '방과후'], place: ['학교 교문·복도', '부품 동네 놀이터'] },
+  '개학식': { season: ['봄', '가을'], time: ['아침 등교 전', '1교시'], place: ['강당(개학식·졸업식)'] },
+  '졸업식': { season: ['겨울'], time: ['2교시', '3교시'], place: ['강당(개학식·졸업식)'] },
+  '학교 행사·대회': { season: ['봄', '가을'], time: ['3교시', '4교시', '5교시', '6교시'], place: ['체육관·운동장', '대회장', '강당(개학식·졸업식)'] },
+  '동네 놀이': { season: ALLSEA, time: ['방과후', '주말'], place: ['부품 동네 놀이터', '각 가족의 집'] },
+  '소풍': { season: ['봄', '가을'], time: ['하루 종일'], place: ['소풍·체험학습 장소'], needSubject: true },
+  '체험학습': { season: ['봄', '가을'], time: ['하루 종일'], place: ['소풍·체험학습 장소'], needSubject: true },
+  '방학': { season: ['여름', '겨울'], time: ['하루 종일', '주말'], place: ['방학 중 동네', '각 가족의 집', '부품 동네 놀이터'] },
+  '여행': { season: ALLSEA, time: ['하루 종일', '주말'], place: ['소풍·체험학습 장소', '방학 중 동네'] },
+};
+const PLACE_SUBJ = { '과학실': ['과학'], '음악실': ['음악'], '미술실': ['미술'], '컴퓨터실': ['실과(기술)', '창의체험'], '체육관·운동장': ['체육'], '도서관': ['국어', '사회', '영어'] };
 const KINDS = ['시작', '조립방식', '부품 역할', '원리'];   // 주제 분류(사용자 2026-12-21: 원리·조립방식·부품 역할로 추린다 — 부품 역할 편의 부품이 캐릭터가 된다)
 const FIELDS = [['title', '제목'], ['title_en', '영어 제목'], ['textbook', '연결 교재 (예: 큐보 3권 1차시 배틀바이크)'], ['theory', '오늘의 이론 한 문장'], ['science', '과학 한 줄 (이 편의 과학 · 매 편)', 1], ['edu_act', '교육 한 줄 (아이가 직접 해 보는 활동 + 습관 · 매 편)', 1],['plot', '주제·내용 (사건)', 1], ['fun', '재미 포인트 (아이용 · 무조건 먼저)', 1], ['learn', '배우는 것 (학부모용 · 한 줄)', 1], ['kid_line', '아이용 한 줄 (따라 말하기 + 손동작 · 매 편)', 1], ['recap', '그날의 정리 (방법 · 원리 · 매 편, 푸우쌤·하린쌤이 말함)', 1], ['edu', '교육관 한마디 (선택 · 편마다 돌려가며 · 학부모용)', 1],['cast', '출연진 (주연/조연/악당 + 동기, 최대 6명)', 1], ['script_ko', '대본 (한글)', 2], ['script_en', '대본 (영어)', 2], ['storyboard', '스토리보드 (컷표 · 대본 고정 뒤, PD 승인)', 2], ['quiz', '퀴즈', 1], ['memo', '메모', 1]];
 
@@ -134,7 +171,9 @@ function renderEpisodes() {
   const card = (e, i) => {
     const d = e.data, st = d.status || '기획';
     return '<div class="card ep"><details><summary><span class="pill st-' + st + '">' + st + '</span> ' + e.no + '편 · ' + esc(d.title || '(제목 없음)') + (d.textbook ? ' <span class="note">— ' + esc(d.textbook) + '</span>' : '') + '</summary>' +
-      '<div class="row2"><div><label>분류</label><select data-i="' + i + '" data-k="kind">' + ['', ...KINDS].map((k) => '<option' + (k === (d.kind || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div><div></div></div>' +
+      '<div class="row2"><div><label>분류</label><select data-i="' + i + '" data-k="kind">' + ['', ...KINDS].map((k) => '<option' + (k === (d.kind || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div><div><label>수업 과목 (이 편은 어느 과목 수업?)</label><select data-i="' + i + '" data-k="subject">' + ['', ...SUBJECTS].map((k) => '<option' + (k === (d.subject || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div></div>' +
+      '<div class="row2"><div><label>시간</label><select data-i="' + i + '" data-k="time">' + ['', ...TIMES].map((k) => '<option' + (k === (d.time || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div><div><label>계절</label><select data-i="' + i + '" data-k="season">' + ['', ...SEASONS].map((k) => '<option' + (k === (d.season || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div></div>' +
+      '<div class="row2"><div><label>일상 상황 (언제 벌어지는 일?)</label><select data-i="' + i + '" data-k="situation">' + ['', ...SITUATIONS].map((k) => '<option' + (k === (d.situation || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div><div><label>장소 (한 편 = 장면마다 한 곳)</label><select data-i="' + i + '" data-k="place">' + ['', ...PLACES].map((k) => '<option' + (k === (d.place || '') ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div></div>' +
       '<div class="row2"><div><label>편 번호</label><input data-i="' + i + '" data-k="no" type="number" value="' + e.no + '"></div><div><label>상태</label><select data-i="' + i + '" data-k="status">' + STATUSES.map((s) => '<option' + (s === st ? ' selected' : '') + '>' + s + '</option>').join('') + '</select></div></div>' +
       FIELDS.map(([k, label, big]) => '<label>' + label + '</label>' + (big ? '<textarea class="' + (big === 2 ? 'big' : '') + '" data-i="' + i + '" data-k="' + k + '">' + esc(d[k]) + '</textarea>' + (k === 'script_ko' ? '<p class="note" id="est' + i + '">' + estScript(d[k]) + '</p>' : '') : '<input data-i="' + i + '" data-k="' + k + '" value="' + esc(d[k]) + '">')).join('') +
       '<label>스토리보드 그림 (대표 컷 12장 · 장면마다 첫 컷 + 핵심 컷, 캐릭터 시트가 확정된 뒤 그린다)</label><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">' +
@@ -161,6 +200,35 @@ document.addEventListener('click', async (ev) => {
   const row = (await r.json())[0]; if (row) e.id = row.id;
   msg.textContent = '저장했어요.'; renderSummary(); renderUnits();
 });
+// 에피소드 조합: 과목 × 일상 상황 × 장소 × 출연 → 새 편(기획 상태)
+const cbPick = new Set();   // 고른 출연 캐릭터 이름
+function cbFill(id, arr) { const el = document.getElementById(id), old = el.value; el.innerHTML = ['', ...arr].map((k) => '<option>' + esc(k) + '</option>').join(''); el.value = old; }   // 다시 그려도 고른 값은 남긴다
+function cbRender() {
+  const sit = document.getElementById('cbSit').value, R = SIT_RULES[sit] || null;
+  cbFill('cbSit', SITUATIONS);
+  cbFill('cbSeason', R ? R.season : SEASONS); cbFill('cbTime', R ? R.time : TIMES); cbFill('cbPlace', R ? R.place : PLACES);
+  const pl = document.getElementById('cbPlace').value; cbFill('cbSubject', (pl && PLACE_SUBJ[pl]) || SUBJECTS);
+  document.getElementById('cbChars').innerHTML = chars.map((c) => c.data.name || '').filter(Boolean).map((n) => '<button type="button" class="ghost' + (cbPick.has(n) ? ' on' : '') + '" data-n="' + esc(n) + '">' + esc(n) + '</button>').join('') || '<span class="note">캐릭터 탭에서 먼저 캐릭터를 만든다</span>';
+  cbLine();
+}
+function cbVals() { const v = (id) => document.getElementById(id).value; return { subject: v('cbSubject'), situation: v('cbSit'), place: v('cbPlace'), time: v('cbTime'), season: v('cbSeason'), cast: [...cbPick] }; }
+function cbWarn(x) { const R = SIT_RULES[x.situation], w = []; if (R && R.needSubject && !x.subject) w.push('이 상황은 수업 과목이 필요해요'); if (!R) w.push('일상 상황을 골라 주세요'); return w; }
+function cbLine() { const x = cbVals(); document.getElementById('cbLine').textContent = [(x.season || '(계절)') + ' ' + (x.time || '(시간)') + ',', x.situation || '(상황)', '· ' + (x.subject || '(과목)') + ' 수업에서 로봇·블록을 쓴다', '· 장소 ' + (x.place || '(장소)'), '· 출연 ' + (x.cast.length ? x.cast.join(', ') : '(캐릭터)')].join(' ') + (cbWarn(x).length ? '  ⚠ ' + cbWarn(x).join(', ') : ''); }
+document.getElementById('tabCombo').addEventListener('change', (ev) => { if (['cbSit', 'cbPlace'].includes(ev.target.id)) cbRender(); else cbLine(); });
+document.getElementById('cbChars').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; const n = b.dataset.n; if (cbPick.has(n)) cbPick.delete(n); else if (cbPick.size < 6) cbPick.add(n); else document.getElementById('cbMsg').textContent = '출연은 최대 6명이에요.'; cbRender(); });
+document.getElementById('cbRand').addEventListener('click', () => {
+  const pick = (a) => a[Math.floor(Math.random() * a.length)], el = (id) => document.getElementById(id);
+  const sit = pick(SITUATIONS), R = SIT_RULES[sit]; el('cbSit').value = sit; cbRender();   // 규칙 안의 값만 고른다
+  el('cbSeason').value = pick(R.season); el('cbTime').value = pick(R.time); el('cbPlace').value = pick(R.place); cbRender();
+  const subs = PLACE_SUBJ[el('cbPlace').value] || SUBJECTS; el('cbSubject').value = (R.needSubject || sit === '수업 시간' || Math.random() < 0.5) ? pick(subs) : '';
+  const names = chars.map((c) => c.data.name).filter(Boolean); cbPick.clear(); while (cbPick.size < Math.min(3, names.length)) cbPick.add(pick(names)); cbRender();
+});
+document.getElementById('cbMake').addEventListener('click', () => {
+  const x = cbVals(); const w = cbWarn(x); if (w.length) { document.getElementById('cbMsg').textContent = w.join(', ') + '.'; return; }
+  episodes.push({ id: null, no: episodes.reduce((m, e) => Math.max(m, e.no || 0), 0) + 1, data: { status: '기획', subject: x.subject, situation: x.situation, place: x.place, time: x.time, season: x.season, cast: x.cast.join(', '), plot: [x.season, x.time].filter(Boolean).join(' ') + ' ' + x.situation + ' · ' + x.subject + ' 수업 · ' + (x.place || '') + ' — 출연: ' + x.cast.join(', ') } });
+  renderEpisodes(); document.getElementById('cbMsg').textContent = '새 편을 만들었어요 — 편 목록 맨 아래에서 저장하세요.';
+  document.querySelector('[data-tab=tabEps]').click(); const last = document.querySelectorAll('#eps details'); if (last.length) { last[last.length - 1].open = true; last[last.length - 1].scrollIntoView({ block: 'center' }); }
+});
 document.getElementById('addEp').addEventListener('click', () => {
   episodes.push({ id: null, no: episodes.reduce((m, e) => Math.max(m, e.no || 0), 0) + 1, data: { status: '기획' } });
   renderEpisodes();
@@ -181,13 +249,13 @@ function renderChars() {
   const FAM = ['선생님(담임)', '선생님', '동네형', '두뇌', '에너지', '모터 가족', '움직임', '센서 가족', '톱니 가족', '바퀴 가족', '케이블 가족', '프레임 가족', '리벳 가족', '볼트 가족', '공구 가족', '전자부품', '명령', '악당'];   // 가족 순서(푸우쌤 먼저, 없는 가족은 뒤)
   const rank = (c) => { const k = FAM.indexOf(c.data.family || ''); return k < 0 ? 99 : k; };
   const order = chars.map((c, i) => [c, i]).sort((x, y) => rank(x[0]) - rank(y[0]));
-  box.innerHTML = chars.length ? order.map(([c, i]) => '<div class="card ep"><details><summary>' + esc(c.data.name || '(이름 없음)') + (c.data.name_en ? ' <span class="note">' + esc(c.data.name_en) + '</span>' : '') + (c.data.family ? ' <span class="note">— ' + esc(c.data.family) + '</span>' : '') + '</summary>' +
-    (c.data.img ? '<p><img src="' + esc(c.data.img) + '" alt="" style="height:140px;border:1px solid #ddd;border-radius:8px"></p>' : '<p class="note">캐릭터 시트 그림 없음 — 아래에서 올리세요.</p>') +
+  box.innerHTML = chars.length ? order.map(([c, i]) => '<div class="card ep" data-fam="' + esc(c.data.family || '(가족 없음)') + '"><details><summary>' + esc(c.data.name || '(이름 없음)') + (c.data.name_en ? ' <span class="note">' + esc(c.data.name_en) + '</span>' : '') + (c.data.family ? ' <span class="note">— ' + esc(c.data.family) + '</span>' : '') + '</summary>' +
+    (c.data.img ? '<details><summary>캐릭터 그림 (눌러서 펼치기)</summary><p><img src="' + esc(c.data.img) + '" alt="" style="height:140px;border:1px solid #ddd;border-radius:8px"></p></details>' : '<p class="note">캐릭터 시트 그림 없음 — 아래에서 올리세요.</p>') +
     '<p><label style="display:inline">캐릭터 시트 그림 올리기 (앞·뒤·좌·우 한 장)</label> <input type="file" accept="image/*" data-cfile="' + i + '"> <span class="note" id="cfm' + i + '"></span></p>' +
     CHAR_FIELDS.map(([k, label, big]) => '<label>' + label + '</label>' + (big ? '<textarea data-ci="' + i + '" data-k="' + k + '">' + esc(c.data[k]) + '</textarea>' : '<input data-ci="' + i + '" data-k="' + k + '" value="' + esc(c.data[k]) + '">')).join('') +
     '<label>그림 프롬프트 <span class="note">(위 칸 내용으로 자동 작성. 고치면 저장할 때 그대로 남는다)</span></label><textarea id="cprompt' + i + '" data-ci="' + i + '" data-k="prompt" style="min-height:170px">' + esc(charPrompt(c.data)) + '</textarea>' +
     '<p><button type="button" data-ccopy="' + i + '">프롬프트 복사</button> <span class="note" id="ccm' + i + '"></span></p>' +
-    '<p style="margin-top:12px"><button type="button" data-csave="' + i + '">저장</button> <span class="note" id="cmsg' + i + '"></span></p></details></div>').join('') : '<div class="card note">아직 캐릭터가 없어요.</div>';
+    '<p style="margin-top:12px"><button type="button" data-csave="' + i + '">저장</button> <span class="note" id="cmsg' + i + '"></span></p></details></div>').join('') : '<div class="card note">아직 캐릭터가 없어요.</div>'; renderCharTabs();
 }
 document.addEventListener('input', (ev) => { const i = ev.target.dataset.ci; if (i != null) chars[i].data[ev.target.dataset.k] = ev.target.value; });
 document.addEventListener('change', async (ev) => {
@@ -224,10 +292,28 @@ document.addEventListener('click', async (ev) => {
   const row = (await r.json())[0]; if (row) c.id = row.id;
   msg.textContent = '저장했어요.';
 });
+let charFam = '', charSel = null;   // 가족 탭: '' = 전체 / 캐릭터 탭: 고른 카드 순서(null = 첫 번째)
+function filterChars() {
+  const q = document.getElementById('charQ').value.trim().toLowerCase();
+  const cards = [...document.querySelectorAll('#chars>.card')].filter((d) => !d.classList.contains('note') && !((charFam && d.dataset.fam !== charFam) || (q && !d.querySelector('summary').textContent.toLowerCase().includes(q))));
+  const key = (d) => d.querySelector('[data-csave]').dataset.csave; let sel = cards.find((d) => key(d) === charSel) || cards[0] || null; charSel = sel ? key(sel) : null;
+  document.querySelectorAll('#chars>.card').forEach((d) => { d.hidden = d !== sel; if (d === sel) d.querySelector(':scope>details').open = true; });
+  const bar = document.getElementById('charNames');
+  bar.innerHTML = cards.map((d, k) => '<button type="button" class="ghost' + (d === sel ? ' on' : '') + '" data-k="' + k + '">' + esc(d.querySelector('summary').firstChild.textContent.trim()) + '</button>').join('') || '<span class="note">해당 캐릭터 없음</span>';
+  bar.onclick = (ev) => { const b = ev.target.closest('button'); if (!b) return; charSel = key(cards[+b.dataset.k]); filterChars(); };
+}
+function renderCharTabs() {
+  const cnt = {}; document.querySelectorAll('#chars>.card').forEach((d) => { cnt[d.dataset.fam] = (cnt[d.dataset.fam] || 0) + 1; });
+  const bar = document.getElementById('charFam'); if (charFam && !cnt[charFam]) charFam = '';
+  bar.innerHTML = [['', '전체', Object.values(cnt).reduce((a, b) => a + b, 0)]].concat(Object.keys(cnt).map((k) => [k, k, cnt[k]])).map(([k, t, n]) => '<button type="button" class="ghost' + (k === charFam ? ' on' : '') + '" data-fam="' + esc(k) + '">' + esc(t) + ' ' + n + '</button>').join('');
+  filterChars();
+}
+document.getElementById('charFam').addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b) return; charFam = b.dataset.fam; renderCharTabs(); });
+document.getElementById('charQ').addEventListener('input', filterChars);
 document.getElementById('addChar').addEventListener('click', () => { chars.push({ id: null, data: { rowType: 'character' } }); renderChars(); const d = document.querySelectorAll('#chars details'); if (d.length) d[d.length - 1].open = true; });
 document.querySelector('.tabs').addEventListener('click', (ev) => { const t = ev.target.dataset.tab; if (!t) return;
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-  ['tabPlan', 'tabEps', 'tabUnits', 'tabChars', 'tabTodo'].forEach((id) => { document.getElementById(id).hidden = id !== t; }); });
+  ['tabPlan', 'tabCombo', 'tabEps', 'tabUnits', 'tabChars', 'tabTodo'].forEach((id) => { document.getElementById(id).hidden = id !== t; }); });
 
 document.getElementById('planSave').addEventListener('click', async () => {
   const msg = document.getElementById('planMsg'); if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
@@ -307,7 +393,7 @@ function renderUnits() {
   const r = await api('ivs_youtube_episodes?select=id,no,data&order=no');
   if (r.ok) { const rows = (await r.json()).map((e) => ({ id: e.id, no: e.no, data: e.data || {} })); episodes = rows.filter((e) => !e.data.rowType); chars = rows.filter((e) => e.data.rowType === 'character'); plan = rows.find((e) => e.data.rowType === 'plan') || null; todo = rows.find((e) => e.data.rowType === 'todo') || null; document.getElementById('todoText').value = todo ? todo.data.text || '' : ''; renderTodo(); document.getElementById('planText').value = plan ? plan.data.text || '' : ''; }
   else { dbReady = false; document.getElementById('dbWarn').hidden = false; }
-  renderEpisodes(); renderChars();
+  renderEpisodes(); renderChars(); cbRender();
   const [c, t] = await Promise.all([api('ivs_robot_categories?select=id,data').then((x) => x.ok ? x.json() : []), api('ivs_textbooks?select=id,data').then((x) => x.ok ? x.json() : [])]);
   c.forEach((x) => { cats[x.id] = x.data && x.data.name; });
   textbooks = t.filter((x) => x.data && x.data.subject === 'robot').map((x) => ({ category: x.data.category, volume: Number(x.data.volume), chapters: Array.isArray(x.data.chapters) ? x.data.chapters : [] }));
