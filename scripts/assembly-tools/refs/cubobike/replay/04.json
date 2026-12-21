@@ -1,11 +1,67 @@
 {
  "step": 4,
  "speed": 0.5,
+ "durationMs": 7005,
  "moverCount": 3,
- "durationMs": 6795,
  "startFloating": true,
+ "order": [
+  "14:af9d6d08@2411",
+  "15:af9d6d08@3626",
+  "16:25659ab3@5174"
+ ],
  "finalSeated": true,
- "note": "ivsReplayCheck 결과를 옮겨 적음(frames 생략)",
- "savedAt": "2026-12-20 16:47:58",
- "stepHash": "00b7c0d72800584d"
+ "movers": [
+  {
+   "idx": 14,
+   "type": "robot:af9d6d08-",
+   "start": [
+    -30,
+    149,
+    -10
+   ],
+   "final": [
+    -30,
+    127,
+    -10
+   ],
+   "travel": 22,
+   "startMs": 2411,
+   "endMs": 3323
+  },
+  {
+   "idx": 16,
+   "type": "robot:25659ab3-",
+   "start": [
+    0,
+    171.5,
+    0
+   ],
+   "final": [
+    0,
+    129.5,
+    0
+   ],
+   "travel": 42,
+   "startMs": 5174,
+   "endMs": 6085
+  }
+ ],
+ "frames": [
+  {
+   "t": 0,
+   "left": [
+    22,
+    42
+   ]
+  },
+  {
+   "t": 7005,
+   "left": [
+    0,
+    0
+   ]
+  }
+ ],
+ "savedAt": "2026-12-21 13:02:41",
+ "stepHash": "5da7818aa47ff892"
 }
