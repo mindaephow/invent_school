@@ -1,6 +1,6 @@
 import json, sys
 sys.stdout.reconfigure(encoding="utf-8")
-ns = {}
+ns = {"__file__": __file__}
 import pathlib
 exec(open(pathlib.Path(__file__).with_name("ep00_스토리보드_만들기.py"), encoding="utf-8").read(), ns)
 SC, LINES, SCENE_LINES = ns["SC"], ns["LINES"], ns["SCENE_LINES"]
