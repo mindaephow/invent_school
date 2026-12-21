@@ -133,7 +133,7 @@ def floor_check(A, tol=FLOOR_TOL, keys=False):
     out = []
     def low(pt, p, R, off=(0, 0, 0), lift=0.0, stp=None):   # stp: 그 자세가 화면에 나오는 단계(xform 은 단계 기준으로 걸린다 — 부품이 놓인 단계가 아니라)
         size = (pt.conn or {}).get("size")
-        if not size: return None
+        if not size or pt.n.startswith("굴절 프레임"): return None   # 꺾인 프레임은 상자 근사가 실제보다 커서 바닥 검사에서 뺀다(design-verify.js 와 같은 규칙)
         p, R, off = np.array(p, float), np.array(R, float), np.array(off, float)
         xf = xform_at(A.meta, stp if stp is not None else pt.step.index)
         if xf:   # xform(16번부터 전체를 세워 놓는 변환, 목록이면 그 단계에 맞는 항목)이 걸린 단계는 변환한 서 있는 세계 좌표로 잰다

@@ -13,5 +13,8 @@
  "chips_verify": true,
  "ring_cells": true,
  "both_holelines": true,
- "rulecheck": true
+ "rulecheck": true,
+ "userCam": [
+  2
+ ]
 }

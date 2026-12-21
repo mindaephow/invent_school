@@ -29,7 +29,7 @@ def _json(path, default):
 
 def load_state():
     s = _json(STATE, {})
-    return {"fp": s.get("fp", {}), "stale": s.get("stale", {}), "old": s.get("old", {})}
+    return {"fp": s.get("fp", {}), "stale": s.get("stale", {}), "old": s.get("old", {}), "brands": s.get("brands", {})}
 
 
 def save_state(s):
@@ -141,11 +141,37 @@ def gate(r, mixed):
 
 
 def publish(stale):
-    rule_status.put("partchange", {"n": len(stale), "names": sorted(stale)[:20]})
+    cubo = sorted(n for n in stale if not n.startswith(tuple(p for v in BRAND_PRE.values() for p in v)))   # 큐보 칩은 큐보 조립도만(브랜드는 전용 칩)
+    rule_status.put("partchange", {"n": len(cubo), "names": cubo})
+
+
+# 브랜드 전용 '부품 바뀜' 칩(사용자 2026-12-21 "전용칩으로"): 큐보와 이름이 겹치는 브랜드 부품은 큐보 지문에 안 들어가므로 브랜드마다 지문·옛 좌표 목록을 따로 둔다
+BRAND_PRE = {"EQ로봇 키즈": ("eqk", "eqc"), "EQ로봇교실": ("eqk", "eqc"), "스카이 로보": ("sky",)}
+
+
+def publish_brands(brands):
+    rule_status.put("partchange_brands", {b: {"n": len(e["stale"]), "names": sorted(e["stale"])} for b, e in brands.items()})
+
+
+def brand_note():
+    import partlib
+    s = load_state()
+    for b, parts in partlib.read_brands(TOOLS).items():
+        if not parts: continue
+        cur = {n: _hash(p) for n, p in parts.items()}
+        e = s["brands"].get(b) or {"fp": cur, "stale": {}}   # 처음 보는 브랜드는 지금 값이 기준
+        ch = changed(e["fp"], cur)
+        if ch:
+            print("⚠ %s 부품 모양이 바뀜: %s" % (b, ", ".join(ch)))
+            for name, hit in users(ch).items():
+                if name.startswith(BRAND_PRE[b]): e["stale"][name] = sorted(set(e["stale"].get(name, [])) | set(hit))
+        e["fp"] = cur; s["brands"][b] = e
+    save_state(s); publish_brands(s["brands"])
 
 
 def note(before=None):
     """partlib.py 가 부품 파일을 새로 받은 뒤 부른다 — 바뀐 부품이 있으면 알리고 화면 칩을 켠다(지문은 적지 않는다). before = 받기 전 values()."""
+    brand_note()
     s = load_state()
     ch = changed(s["fp"], fingerprints(TOOLS))
     used = {p for v in s["stale"].values() for p in v.get("parts", [])}
@@ -166,6 +192,7 @@ def saved(name):
     """build.py --write 가 저장에 성공하면 부른다."""
     s = load_state()
     if s["stale"].pop(name, None) is not None: save_state(s); publish(s["stale"])
+    if any([e["stale"].pop(name, None) is not None for e in s["brands"].values()]): save_state(s); publish_brands(s["brands"])
 
 
 def _py(cwd, *args):

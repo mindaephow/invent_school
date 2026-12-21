@@ -87,6 +87,8 @@
 | 안내 | number_start·supervise brief·MCP get_assembly_guide 가 이름 접두어로 그 브랜드 문서·작업자를 가리키게 |
 지금 모범 = EQ(`scripts/assembly-tools/EQ/`).
 
+**큐보에서 고친 것 받기(사용자 지시 2026-12-21):** 다른 로봇의 `number_start.py`·`supervise.py brief` 가 지난 확인 뒤 큐보 규칙·공용 도구에서 바뀐 부분을 자동으로 보여 준다. 필요한 것은 그 브랜드 사본에 적용해 `브랜드간_수정기록.md` 에 남기고 `python scripts/assembly-tools/cubo_changes.py <조립도> --확인함` 으로 기준을 올린다(`<폴더>/큐보확인.json`, git 에 올린다).
+
 `.claude/skills/cubo-assembly/SKILL.md` 는 설명·입구일 뿐 규칙을 담지 않는다(옛 안내서 `cubo-assembly-guide.js` 는 2026-11-06 삭제 — MCP `get_assembly_guide` 는 규칙 파일·부품 DB 위치만 알려 준다). 어긋나면 `큐보 부품결합규칙.md` 가 우선이다(`.claude/` 는 ignore 라 없으면 `git show HEAD:.claude/skills/cubo-assembly/SKILL.md`).
 
 ## 세션을 시작할 때 (새 PC·새 세션)

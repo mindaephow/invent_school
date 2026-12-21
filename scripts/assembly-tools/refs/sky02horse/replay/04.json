@@ -1,0 +1,17 @@
+{
+ "step": 4,
+ "speed": 2,
+ "durationMs": 1839,
+ "moverCount": 4,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "5:238b1062@614",
+  "6:9a24c6a1@614",
+  "7:bcca8b7c@614",
+  "8:bf4e71fb@921"
+ ],
+ "note": "frames 생략(감독이 화면에서 읽은 요약)",
+ "savedAt": "2026-12-21 12:27:09",
+ "stepHash": "e851692655dd1642"
+}

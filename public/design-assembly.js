@@ -2155,7 +2155,18 @@
       const box = $('assemblyBox');
       if (!box) return;
       const title = String(chapterTitle || '').trim();
-      const found = (window.IVS_ASSEMBLIES || []).find((a) => a.category === cat.name && Number(a.volume) === Number(volume) && a.chapter === title) || null;
+      // 한 차시에 완성작품이 둘 이상이면(스카이 2차시 "말, 로봇") 조립도의 lesson 이 교재 차시 이름이고 work 가 작품 이름이다 — 번호 줄 위 작품 버튼으로 고른다
+      const matches = (window.IVS_ASSEMBLIES || []).filter((a) => a.category === cat.name && Number(a.volume) === Number(volume) && (a.lesson || a.chapter) === title);
+      const pickKey = cat.name + '|' + volume + '|' + title;
+      const picks = window.__ivsWorkPicks = window.__ivsWorkPicks || {};
+      const found = matches.find((a) => a.id === picks[pickKey]) || matches[0] || null;
+      { const old = $('asmWorkPick'); if (old) old.remove();
+        if (matches.length > 1 && $('asmSteps')) {
+          const bar = document.createElement('div'); bar.id = 'asmWorkPick'; bar.style.cssText = 'display:flex; gap:6px; margin:0 0 8px;';
+          matches.forEach((a) => { const b = document.createElement('button'); b.type = 'button'; b.className = a === found ? '' : 'ghost'; b.textContent = a.work || a.chapter; b.style.cssText = 'flex:1;'; b.dataset.asmWork = a.id;
+            b.addEventListener('click', () => { if (a === found) return; picks[pickKey] = a.id; window.__ivsAssembly.onLessonChange(cat, volume, chapterTitle, session); }); bar.appendChild(b); });
+          $('asmSteps').parentNode.insertBefore(bar, $('asmSteps'));
+        } }
       if (viewing && found !== def) close();
       def = found; paintDone();
       window.__asmListNote = (found && found.listNote) || ''; // 필요 부품 카드가 안 맞을 때 이유로 보여 준다
@@ -2196,7 +2207,7 @@
       const d = (window.IVS_ASSEMBLIES || []).find((x) => x.id === wantAsm);
       if (!d || !window.__ivsFindSession) return null;
       const s0 = document.querySelectorAll('select')[0], o = s0 && [...s0.options].find((x) => x.textContent === d.category);
-      const i = o ? window.__ivsFindSession(o.value, d.volume, d.chapter) : -1;
+      const i = o ? window.__ivsFindSession(o.value, d.volume, d.lesson || d.chapter) : -1;
       return i >= 0 ? [o.value, String(d.volume), String(i)] : null;
     };
     const timer = setInterval(() => {

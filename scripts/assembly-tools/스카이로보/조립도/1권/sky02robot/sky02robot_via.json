@@ -1,0 +1,74 @@
+{
+ "1": [
+  {
+   "step": 2,
+   "image": "02.jpg",
+   "book_only": true,
+   "what": "감독: 2번에서 2단 블록 바깥 끝면에 굴절 프레임이 붙어 이어진다"
+  }
+ ],
+ "2": [
+  {
+   "step": 3,
+   "image": "03.jpg",
+   "book_only": true,
+   "what": "감독: 3번에서 긴 팔 안쪽에 4단 블록이 붙는다"
+  }
+ ],
+ "3": [
+  {
+   "step": 4,
+   "image": "04.jpg",
+   "book_only": true,
+   "what": "감독: 4번에서 4단 블록 위 h1 에 5단 블록이 온다"
+  }
+ ],
+ "4": [
+  {
+   "step": 5,
+   "image": "05.jpg",
+   "book_only": true,
+   "what": "감독: 5번에서 1X3 이 5단 블록과 4단 블록 돌기를 함께 잡는다"
+  }
+ ],
+ "5": [
+  {
+   "step": 6,
+   "image": "06.jpg",
+   "book_only": true,
+   "what": "감독: 6번에서 1열 7구 프레임 2개를 세운다"
+  }
+ ],
+ "6": [
+  {
+   "step": 7,
+   "image": "07.jpg",
+   "book_only": true,
+   "what": "감독: 7번에서 1X7 위쪽 구멍에 2단 블록이 붙는다"
+  }
+ ],
+ "7": [
+  {
+   "step": 8,
+   "image": "08.jpg",
+   "book_only": true,
+   "what": "감독: 9번에서 2단 블록 아래 돌기에 1X5 위 구멍이 걸린다"
+  }
+ ],
+ "8": [
+  {
+   "step": 9,
+   "image": "09.jpg",
+   "book_only": true,
+   "what": "감독: 9번에서 이 모델이 두 다리 사이에 들어간다"
+  }
+ ],
+ "9": [
+  {
+   "step": 10,
+   "image": "10.jpg",
+   "book_only": true,
+   "what": "감독: 10번에서 5열 9구 프레임이 붙는다"
+  }
+ ]
+}

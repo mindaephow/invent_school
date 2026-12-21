@@ -19,6 +19,10 @@ def _flow():
             t = open(os.path.join(rd, fn), encoding="utf-8").read()
             print("═══ %s ═══" % title); print(t[t.index("<!-- %s -->" % mk) + len("<!-- %s -->" % mk):t.index("<!-- /%s -->" % mk)].strip()); print()
     except Exception as e_: print("⚠ 한화면·상황 색인을 못 읽음(규칙 폴더의 3_번호하나.md·4_막힐때.md 를 직접 연다):", e_)
+try:   # 큐보에서 바뀐 규칙·공용 도구를 맨 위에(cubo_changes.py — 큐보 조립도나 바뀐 것이 없으면 아무것도 안 나온다, 막지 않음)
+    import cubo_changes as _cc; _cr = _cc.report(name)
+    if _cr: print(_cr + chr(10))
+except Exception as _e_: print("⚠ 큐보 변경 확인 실패:", _e_)
 _flow()
 if "--색인" in sys.argv: sys.exit(0)
 try:   # 옛 구멍 번호(hN_M) 자동 변환(사용자 지시 2026-11-15): 부품 DB 번호로 바뀌기 전에 만든 조립도는 스크립트가 KeyError 로 멈춘다 — 차시를 시작하면 백업하고 같은 위치의 새 번호로 바꾼다. 막지 않는다.
