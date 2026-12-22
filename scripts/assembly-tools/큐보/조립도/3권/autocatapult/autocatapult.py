@@ -761,9 +761,9 @@ import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 
 
 # ── 완성(48) ── 팔이 선 기본 모습(교재 "완성" 그림, 41~47번 그대로). 눕힌 자세는 장전 모습이라 완성에 쓰지 않는다(사용자 2026-12-19).
 A.meta["finalBands"] = copy.deepcopy(s47.kw["bands"])
-# 완성 화면(교재 102쪽 "2번+3번+4번 MODE(12번 모드)", 사용자 2026-12-19) — 모드칸·분홍 글·리모컨
-import cubo_finish
-cubo_finish.finish(A, s47, MB26, (2, 3, 4), (-105.0, -8.5, -20.0), 12)
+# 완성 화면: 메인보드 모드칸 2·3·4 만 파랑. 안내판·3D 리모컨은 사용자 지시로 뺐다(2026-12-23, 조종 안내는 화면의 조종방법 버튼이 맡는다)
+import cable3
+for _n in (2, 3, 4): A.meta["finalBands"] += cable3.mode_mark(MB26.p, MB26.R, _n)
 A.meta["finalSlot"] = 0
 A.meta["lift"] = {**(A.meta.get("lift") or {}), "48": (A.meta.get("lift") or {}).get("47", 0.0)}
 import stepchecks; stepchecks.apply(A, "autocatapult")

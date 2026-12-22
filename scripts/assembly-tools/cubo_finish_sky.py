@@ -53,6 +53,19 @@ def motor_mb_ends(mb_p, mb_R, top=7.5):
     return out
 
 
+def power_mb_ends(mb_p, mb_R, top=7.5):
+    """메인보드 가운데 POWER 잭 2개에 꽂힌 빨간 2핀 플러그(건전지케이스 전원 케이블 2개, 책 25·완성 사진) + 짧은 선(빨강+·검정−). 긴 선은 안 그린다.
+    잭 자리 = make-metasky-parts.mjs JP (생성 좌표 x ∓5.6, y -27.2 → 부품 z +27.2)."""
+    out = []
+    W = lambda q: [round(float(v), 2) for v in np.array(mb_p, float) + np.array(mb_R, float) @ np.array(q, float)]
+    line = lambda a, b, r, c: out.append({"pts": [W(a), W(b)], "closed": False, "r": r, "color": c})
+    for x in (-5.6, 5.6):
+        for d, wc in ((-1.27, 0x111214), (1.27, 0xb5232c)):
+            line((x + d, top - 3, 27.2), (x + d, top + 6, 27.2), 1.2, 0xe0182d)
+            line((x + d, top + 6, 27.2), (x + d, top + 16, 27.2), 0.8, wc)
+    return out
+
+
 def case_plug(case_p, case_R, follow=None):
     """건전지케이스 2핀 단자(부품 x +33 끝면 음각, 가운데 y +1.5·z 0, 핀 z ∓1.45 — make-metasky-parts.mjs '건전지케이스')에 꽂힌 빨간 2핀 플러그 + 짧은 선(빨강 +·검정 −, 사용자 2026-12-22).
     긴 선은 그리지 않는다. + 쪽(부품 z +)은 추정. follow = "번호:부품순서" 면 케이스가 날아올 때 같이 움직인다."""

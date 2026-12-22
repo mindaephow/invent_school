@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>스카이 로보 1단계 교재 4~9·41~45쪽</title>
+<style>body{margin:0;background:#e9edf3;display:flex;flex-direction:column;height:100vh;font-family:sans-serif}
+main{flex:1;min-height:0;display:flex;justify-content:center;padding:8px}img{max-width:100%;height:100%;object-fit:contain}
+nav{flex-wrap:wrap;display:flex;gap:8px;justify-content:center;align-items:center;padding:8px}
+button{border:1px solid #cbd2dc;background:#fff;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:600;cursor:pointer}
+button.on{background:#3451C6;border-color:#3451C6;color:#fff}button:disabled{opacity:.35}</style>
+<main><img id="pg" alt=""></main><nav></nav>
+<script>
+const P=(new URLSearchParams(location.search).get('p')||'4,5,6,7,8,9,41,42,43,44,45').split(',').map(Number); let i=0; const nav=document.querySelector('nav');
+function go(n){ i=Math.max(0,Math.min(P.length-1,n)); pg.src='p'+P[i]+'.jpg'; pg.alt='교재 '+P[i]+'쪽';
+  nav.innerHTML='<button data-n="'+(i-1)+'"'+(i?'':' disabled')+'>◀ 이전</button>'+P.map((p,k)=>'<button data-n="'+k+'"'+(k===i?' class="on"':'')+'>'+p+'쪽</button>').join('')+'<button data-n="'+(i+1)+'"'+(i<P.length-1?'':' disabled')+'>다음 ▶</button>'; }
+nav.onclick=e=>{ if(e.target.dataset.n!==undefined) go(+e.target.dataset.n); };
+onkeydown=e=>{ if(e.key==='ArrowRight') go(i+1); if(e.key==='ArrowLeft') go(i-1); };
+go(0);
+</script>

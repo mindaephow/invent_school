@@ -142,7 +142,7 @@ def gate(r, mixed):
 
 def publish(stale):
     cubo = sorted(n for n in stale if not n.startswith(tuple(p for v in BRAND_PRE.values() for p in v)))   # 큐보 칩은 큐보 조립도만(브랜드는 전용 칩)
-    rule_status.put("partchange", {"n": len(cubo), "names": cubo})
+    rule_status.put("partchange", {"n": len(cubo), "names": cubo, "parts": {n: stale[n].get("parts", []) for n in cubo} if isinstance(stale, dict) else {}})
 
 
 # 브랜드 전용 '부품 바뀜' 칩(사용자 2026-12-21 "전용칩으로"): 큐보와 이름이 겹치는 브랜드 부품은 큐보 지문에 안 들어가므로 브랜드마다 지문·옛 좌표 목록을 따로 둔다
@@ -150,7 +150,7 @@ BRAND_PRE = {"EQ로봇 키즈": ("eqk", "eqc"), "EQ로봇교실": ("eqk", "eqc")
 
 
 def publish_brands(brands):
-    rule_status.put("partchange_brands", {b: {"n": len(e["stale"]), "names": sorted(e["stale"])} for b, e in brands.items()})
+    rule_status.put("partchange_brands", {b: {"n": len(e["stale"]), "names": sorted(e["stale"]), "parts": e["stale"]} for b, e in brands.items()})
 
 
 def brand_note():

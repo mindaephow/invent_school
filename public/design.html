@@ -616,6 +616,7 @@
             <button class="ghost asm-topic" data-asm-topic="배터리넣기" type="button" hidden style="width:100%; margin:0 0 8px;">🔋 배터리넣기</button>
             <h3 id="asmOrderHead" style="margin:0 0 4px;">조립 순서</h3>
             <ol id="asmOrderList" style="list-style:none; margin:0 0 8px; padding:0; display:flex; flex-direction:column; gap:2px; font-size:12.5px; line-height:1.35;"></ol>
+            <div id="asmTheory"><div style="display:flex; gap:6px; margin:0 0 6px;"><button id="asmTheoryBtn" class="ghost" type="button" style="flex:1;" title="이 차시의 교재 이론 쪽을 새 탭에서 열어요">📖 이론보기</button><button id="asmVideoBtn" class="ghost" type="button" style="flex:1;">🎥 영상보기</button></div></div>
             <div id="asmSteps" style="display:flex; flex-wrap:wrap; gap:4px; margin:0 0 8px;" aria-label="단계 바로가기"></div>
             <div id="asmBar" hidden style="display:flex; flex-direction:column; gap:6px;">
               <b id="asmLabel" hidden>완성!</b>
@@ -634,6 +635,9 @@
                 <button id="asmPlay" type="button" title="이번 번호부터 끝까지 재생해요">▶ 재생</button>
                 <button id="asmPlayOne" type="button" title="지금 보고 있는 번호만 화살표 → 결합까지 한 번 재생하고 멈춰요">▶ 이 번호만 재생</button>
                 <button id="asmPlayAll" type="button" title="1번부터 마지막 번호까지 처음부터 끝까지 재생해요">▶ 처음부터 전체 재생</button>
+                <button id="asmSpinL" type="button" title="완성 모습을 왼쪽으로 한 바퀴 돌려 보여 줘요. 다시 누르면 멈춰요" hidden>⟲ 왼쪽</button>
+                <button id="asmSpinR" type="button" title="완성 모습을 오른쪽으로 한 바퀴 돌려 보여 줘요. 다시 누르면 멈춰요" hidden>⟳ 오른쪽</button>
+                <button id="asmAd" type="button" title="완성 모습을 자동차 광고처럼 보여 줘요. 다시 누르면 멈춰요" hidden>🎬 광고</button>
               </div>
               <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin:2px 0 4px;">재생 속도
                 <input id="asmSpeed" type="range" min="0.5" max="3" step="0.25" value="1" style="flex:1;" aria-label="재생 속도">
@@ -643,6 +647,10 @@
                 <input id="asmVolume" type="range" min="0" max="100" step="5" value="50" style="flex:1;" aria-label="결합 소리 볼륨">
                 <b id="asmVolumeLabel" style="min-width:34px; text-align:right;">50%</b>
               </label>
+              <div id="asmViewChecks" style="display:flex; flex-direction:column; justify-content:center; gap:6px; font-size:12.5px;">
+                <label style="display:flex; align-items:center; gap:6px;"><input id="asmAxes" type="checkbox"> 격자 끄기</label>
+                <label style="display:flex; align-items:center; gap:6px;"><input id="asmGreen" type="checkbox"> 초록 배경</label>
+              </div>
               <p id="asmNote" hidden></p>
               <button id="asmClose" class="ghost" type="button" style="width:100%;">조립도 닫기</button>
             </div>
@@ -1103,7 +1111,7 @@
     categories.forEach(c => { const o = document.createElement('option'); o.value = c.id; o.textContent = c.name; catSel.appendChild(o); });
     catSel.classList.add('ivs-brand-sel');
     const volSel = document.createElement('select');
-    const sessionSel = document.createElement('select');
+    const sessionSel = document.createElement('select'); sessionSel.dataset.asmSession = '1';
     function currentCategory(){ return categories.find(c => c.id === catSel.value) || categories[0]; }
     function fillVolumes(){
       volSel.innerHTML = '';
@@ -2201,13 +2209,13 @@
       if (pt.index) pg.setIndex(new THREE.BufferAttribute(pt.index.slice(), 1));
       const c0 = [0, 1, 2].map(i => (data.bbox.min[i] + data.bbox.max[i]) / 2);
       pg.translate(-c0[0], -c0[1], -c0[2]);
-      return { g: pg, color: pt.color };
+      return { g: pg, color: pt.color, name: pt.name };
     });
     // 등록된 색 그대로 보이게: 장면 조명(주변광 0.7 + 방향광 0.7)이 색을 실제보다 밝게 만들어서(연한 회색이 거의 흰색이 됨)
     // 그만큼 낮춰서 칠한다 — 팔레트 썸네일(조명 없이 등록된 색 그대로)과 같은 색으로 보인다.
     // 면을 살짝 뒤로 밀어 둔다(polygonOffset) — 모서리 선이 면과 겹쳐 깜빡이지 않게
     const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(data.color).multiplyScalar(partDim()), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
-    paintGeoms.forEach((pt) => mesh.add(new THREE.Mesh(pt.g, new THREE.MeshStandardMaterial({ color: new THREE.Color(pt.color).multiplyScalar(partDim()), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })))); // 색칠 조각도 본체와 같은 밝기 보정
+    paintGeoms.forEach((pt) => mesh.add(Object.assign(new THREE.Mesh(pt.g, new THREE.MeshStandardMaterial({ color: new THREE.Color(pt.color).multiplyScalar(partDim()), polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 })), { name: pt.name || '' }))); // 색칠 조각도 본체와 같은 밝기 보정
     // 부품 테두리: 부품끼리 붙으면 어디까지가 한 부품인지 안 보여서(사용자 지시 2026-10-09) 꺾인 모서리(40° 이상)에 검은 선을 긋는다.
     // 선 모양은 부품 모양마다 한 번만 계산해 같은 종류 부품이 같이 쓴다. 클릭·끌기는 선이 가로채지 않게 막는다.
     let eg = robotEdgeCache.get(data);
@@ -2923,6 +2931,7 @@
   window.__ivsRenderRuleBar = () => renderRuleBar();
   // 칩에 마우스를 올리면 무슨 검사인지 보여 주는 설명(사용자 지시 2026-11-09). [이름, 하는 일, 걸리면 화면에서]
   const RULE_DESC = {
+    miss_prep: ['처음 정리', '조립 시작 때 하는 부품·창고·문구 정리가 됐는지, 모터·센서를 끼우는 번호에 영어 표시가 붙는지 봐요.', '빨간 칩이면 적힌 항목을 채워요(정리는 다시 빌드, 표시는 MARKS 에 부품 이름 추가).'],
     miss_cable: ['케이블', '메인보드를 쓰는 조립도에 케이블 표시(듀폰 잭·짧은 3선)가 있는지 봐요.', '없으면 빨간 칩 — cubo_finish.wires·ties·plugs 로 넣어요.'],
     miss_band: ['고무줄', '고무밴드가 나오는 조립도에 고무줄이 그려져 있는지 봐요.', '없으면 빨간 칩 — rubberband.loop 로 넣어요.'],
     miss_finish: ['완성 화면', '메인보드를 쓰는 조립도의 완성 화면에 모드·리모컨 표시가 있는지 봐요.', '없으면 빨간 칩 — cubo_finish.finish 로 넣어요.'],
@@ -2992,14 +3001,14 @@
       const off = ruleOff.has(c.id), n = lastViolRaw.filter(v => c.types.includes(v.type)).length + (c.id === 'floor' && floorBad && !lastViolRaw.some(v => v.type === 'floor') ? 1 : 0);
       return { bad: !off && n > 0, html: '<button type="button" data-rule="' + c.id + '" class="' + (off ? 'off' : (n ? 'bad' : '')) + '" data-tip="' + c.id + '" data-on="' + (off ? 0 : 1) + '">' + (off ? '○ ' : '<span style="color:' + (BRAND_RULE_CHIPS[ruleBrand()] === EQ_RULE_CHIPS ? '#eab308' : '#16a34a') + '">●</span> ') + c.name + (off ? ' 꺼짐' : (c.auto ? ' 자동' : ' ' + n)) + '</button>' };
     });
-    const miss = (!own && window.__ivsAsmMissing && window.__ivsAsmMissing()) || {};
+    const am = (window.__ivsAsmMissing && window.__ivsAsmMissing()) || {}, miss = own ? { prep: am.prep } : am;   // 처음 정리 칩은 모든 브랜드(사용자 2026-12-23)
     const mc = [['cable', '케이블'], ['band', '고무줄'], ['finish', '완성 화면']].filter(([k]) => miss[k] != null).map(([k, nm]) => '<button type="button" class="' + (miss[k] ? '' : 'bad') + '" data-status="1" data-tip="miss_' + k + '">' + (miss[k] ? '<span style="color:#16a34a">●</span> ' + nm : '● ' + nm + ' 없음') + '</button>');
+    (miss.prep || []).slice().reverse().forEach(([nm, ok]) => mc.unshift('<button type="button" class="' + (ok ? '' : 'bad') + '" data-status="1" data-tip="miss_prep">' + (ok ? '<span style="color:#16a34a">●</span> ' + nm : '● ' + nm + ' 빠짐') + '</button>'));
     const sts = [st.pt].concat(mc, own ? [] : [st.ac, st.wl], [st.pc]).map(h => ({ bad: h.indexOf('class="bad"') >= 0, html: h }));
     const all = sts.slice(0, 1).concat(chips, sts.slice(1));   // 펼친 순서: 포니테일 · 규칙 칩 · 상시검사 · 빌드 쓰기 · 부품 바뀜
     const fold = '<button type="button" data-fold="1" title="' + (ruleFold ? '규칙 칩 펼치기' : '규칙 칩 접기') + '">' + (ruleFold ? '▲' : '▼') + '</button>';
     if (!ruleFold) { bar.innerHTML = fold + all.map(x => x.html).join(''); return; }
-    const bads = all.filter(x => x.bad);   // 접은 줄: 위반(빨간) 칩만, 없으면 초록 "규칙 0" 하나
-    bar.innerHTML = fold + (bads.length ? bads.map(x => x.html).join('') : '<button type="button" data-status="1" style="cursor:default"><span style="color:#16a34a">●</span> 규칙 0</button>');
+    bar.innerHTML = fold + all.filter(x => x.bad).map(x => x.html).join('');   // 접은 줄: 위반(빨간) 칩만, 없으면 펼치기 버튼만(사용자 2026-12-23)
   }
   // Claude 쪽 상시 감시(포니테일 사다리·상시검사)는 public/_rule_status.json 을 읽어 보여 준다 — 켜고 끄는 칩이 아니라 지금 돌고 있는지만 표시
   let ruleStatus = {};
@@ -3010,7 +3019,11 @@
     // 부품 바뀜은 브랜드 전용 칩(사용자 2026-12-21): 큐보 = partchange, 그 밖은 partchange_brands[브랜드](part_change.py brand_note) — 감시가 없는 브랜드는 '확인 전'
     const brand = ruleBrand() || '큐보', pc = brand === '큐보' ? ruleStatus.partchange : (ruleStatus.partchange_brands || {})[brand];
     const pcName = brand + ' 부품 바뀜';
-    const pcDesc = chipDesc('partchange'); if (pc && pc.n > 0 && pcDesc) pcDesc[2] = '옛 좌표 조립도: ' + pc.names.join(', ');
+    const pcDesc = chipDesc('partchange'); if (pc && pc.n > 0 && pcDesc) pcDesc[2] = pc.names.map(n => {   // 작품·번호·부품을 같이(사용자 2026-12-23)
+      const d = (window.IVS_ASSEMBLIES || []).find(a => String(a.id).endsWith('-' + n)), ps = (pc.parts || {})[n] || [];
+      const title = d ? d.category + ' ' + d.volume + '권 ' + d.chapter : n;
+      return title + ' — ' + (ps.map(p => { const no = d ? d.steps.map((s, i) => (s.parts || []).some(x => x.n === p) ? i + 1 : 0).filter(Boolean) : []; return p + (no.length ? ' (' + no.join('·') + '번)' : ''); }).join(', ') || '부품 정보 없음');
+    }).join(' / ');
     return { pt: chip(left > 0 ? '' : 'bad', (left > 0 ? '<span style="color:#16a34a">●</span> 포니테일 ' + left + '분' : '○ 포니테일 기록 없음'), 'ponytail'),
       ac: chip(ac ? (ac.ok ? '' : 'bad') : (ruleStatus.autocheckHook ? '' : 'bad'), ac ? (ac.ok ? '<span style="color:#16a34a">●</span> 상시검사 이상 없음' : '● 상시검사 ' + String(ac.msg).slice(0, 24)) : (ruleStatus.autocheckHook ? '<span style="color:#16a34a">●</span> 상시검사 감시 중' : '○ 상시검사 훅 없음'), 'autocheck'),
       wl: (() => { const w = ruleStatus.writelock; return w && w.n > 0 ? chip('bad', '● 빌드 쓰기 잠김 ' + w.n + '건' + (w.fail ? '(실패 ' + w.fail + ')' : ''), 'writelock') : chip('', '<span style="color:#16a34a">●</span> 빌드 쓰기 정상', 'writelock'); })(),
@@ -7089,6 +7102,7 @@
     refreshGroupChip();
   }
   let assemblyAxesGroup = null; // 조립 보기의 베이스 X·Y·Z 방향선
+  let axesPref = true, axesTemp = true;   // 좌표축 보기 체크박스 / 광고 보기 동안의 임시 숨김
   let assemblyListParts = []; // 조립 보기 목록 번호(i) → 부품
   window.__ivsAssemblyBridge = {
     frameContactCount(){ return frameContactGroup.children.length; }, // 같은 색 프레임 맞닿음 표시 선 개수(확인용)
@@ -7318,9 +7332,12 @@
       return 'ok';
     },
     // 바닥(모눈) 위 X·Z 방향선(원점 (0,0,0)에서 +와 − 양쪽으로)과 위쪽 Y — 위치를 말할 때 "+X쪽", "−Z쪽"처럼 기준으로 쓴다.
+    axesShow(v){ axesTemp = v; if (assemblyAxesGroup) assemblyAxesGroup.visible = axesPref && axesTemp; },   // 광고 보기 동안만 좌표축 숨김
+    axesUser(v){ axesPref = v; if (assemblyAxesGroup) assemblyAxesGroup.visible = axesPref && axesTemp; floorGrid.visible = roomLine.visible = !assemblyAxesGroup || axesPref; },   // 조립 보기에서는 바닥 격자도 같이
     axes(on, at, names){   // names: 조립도별 축 이름 바꿔 보이기(완성 사진 방향 기준) { X:[새 이름, 부호], Z:[...] } — 선 위치는 그대로, 글자·색만 바꾼다
       if (assemblyAxesGroup) { scene.remove(assemblyAxesGroup); assemblyAxesGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); assemblyAxesGroup = null; }
-      if (!on) return;
+      if (!on) { assemblyAxesGroup = null; floorGrid.visible = roomLine.visible = true; return; }
+      floorGrid.visible = roomLine.visible = axesPref;
       const mkGroup = (pos) => {
       const g = new THREE.Group();
       g.position.set(pos[0], pos[1] + 0.3, pos[2]);
@@ -7366,7 +7383,7 @@
       root.add(mkGroup([0, 0, 0]));
       if (at && (Math.abs(at[0]) + Math.abs(at[1]) + Math.abs(at[2]) > 1)) root.add(mkGroup(at));
       scene.add(root);
-      assemblyAxesGroup = root;
+      assemblyAxesGroup = root; root.visible = axesPref && axesTemp;
     },
     // 교재 그림의 초록 안내: { from, to, dir }마다 돌기 끝 점 → 화살표 → 구멍 점을 그린다.
     // 움직이는 부품 쪽 점(돌기 끝 또는 프레임 구멍)은 그 부품에 붙여서 부품을 끌면 함께 따라가고, 화살표는 두 점을 매 프레임 이어 준다.
@@ -7662,7 +7679,9 @@
         (list || []).forEach(j => {
           const p = parts[j.partIndex]; if (!p || !p.mesh) return;
           const col = new THREE.Color(j.selected ? 0xffd400 : (j.motor ? 0xb6ff00 : 0xff2bd6));   // 관절 부품은 분홍, 모터에 직접 연결된 관절(메모 [모터직결])만 형광라임(사용자 지시 2026-10-16), 고른 것만 노랑
-          p.mesh.traverse(ch => {
+          // 축이 모터에 붙어 있는 부품(스카이 DC모터)은 축 조각만 칠한다(사용자 2026-12-22)
+          if (j.axleOnly && !p.mesh.children.some(c => /_축\.stl$/.test(c.name))) return;
+          ((j.motor && p.mesh.children.find(c => /_축\.stl$/.test(c.name))) || p.mesh).traverse(ch => {
             if (!ch.isMesh || !ch.material) return;
             const orig = ch.material, one = (m) => { const c = m.clone(); if (c.color) c.color.copy(col); if (c.emissive) { c.emissive.copy(col); c.emissiveIntensity = j.selected ? 0.6 : 0.35; } if (c.map) c.map = null; return c; };
             const clones = Array.isArray(orig) ? orig.map(one) : [one(orig)];

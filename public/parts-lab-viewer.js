@@ -512,7 +512,7 @@ async function buildPartGeometryData(shapesData) {
     paints: paintList.map((s) => {
       const g = buildShapeGeometry(s); g.applyMatrix4(paintMatrix(s));
       if (!g.attributes.normal) g.computeVertexNormals();
-      return { position: new Float32Array(g.attributes.position.array), normal: new Float32Array(g.attributes.normal.array), index: g.index ? new Uint32Array(g.index.array) : null, color: materialColorForShape(s, 0) };
+      return { position: new Float32Array(g.attributes.position.array), normal: new Float32Array(g.attributes.normal.array), index: g.index ? new Uint32Array(g.index.array) : null, color: materialColorForShape(s, 0), name: s.fileName };
     }),
   };
 }
