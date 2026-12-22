@@ -113,11 +113,21 @@ def port_mark(mb_p, mb_R, port, color=0xff2d75):
     pts = [np.array(mb_p, float) + np.array(mb_R, float) @ np.array([x + dx, 41.6 - 21.25, -16 + dz]) for dx, dz in ((-1.6, -2.0), (1.6, -2.0), (1.6, 2.0), (-1.6, 2.0), (-1.6, -2.0))]
     return [{"pts": [[round(float(v), 2) for v in a], [round(float(v), 2) for v in b]], "closed": False, "r": 0.45, "color": color} for a, b in zip(pts, pts[1:])]
 
-def mode_mark(mb_p, mb_R, n, color=0x29a9e0):
-    """메인보드 모드칸 n(1~4, 왼쪽부터)을 파랗게 덧그리는 줄. 부품은 회색 그대로 두고 그 조립도 bands 에만 더한다."""
-    x = (-18, -6.7, 4.5, 16)[n - 1]
-    a, b = [np.array(mb_p, float) + np.array(mb_R, float) @ np.array([x + dx, 41.6 - 21.25, -3.5]) for dx in (-1.6, 1.6)]
-    return [{"pts": [[round(float(v), 2) for v in a], [round(float(v), 2) for v in b]], "closed": False, "r": 1.45, "color": color}]
+LED_Z = {4: -3.0, 2: 2.8, 1: 8.6}   # 스카이로보 메인보드 LED 줄(부품 좌표 z) — make-metasky-parts.mjs 의 y=[3, -2.8, -8.6]
+LED_X = {"R": -11.0, "G": 11.0}      # 빨강 = 왼쪽, 연두 = 오른쪽
+LED_TOP = 8.05                       # LED 윗면 높이(부품 좌표 y)
+LED_ON = {"R": 0xe0182d, "G": 0x7ed321}
+
+def mode_mark(mb_p, mb_R, leds):
+    """스카이로보 메인보드의 켜지는 LED 를 선명한 색 고리로 덧그리는 줄. leds = 책에 나온 대로 ["R2"] 처럼 색(R 빨강·G 연두)+숫자(4·2·1).
+    부품은 꺼진 색 그대로 두고 그 조립도 finalBands 에만 더한다(큐보 mode_mark 와 같은 방식). mb_p·mb_R = 메인보드 부품의 최종 p·R."""
+    out = []
+    for led in leds:
+        side, x, z = led[0], LED_X[led[0]], LED_Z[int(led[1:])]
+        # 고리 반지름 1.0 + 굵기 1.1 → LED(반지름 2.1)를 덮고 윗면 위로 0.4 만 나온다
+        pts = [np.array(mb_p, float) + np.array(mb_R, float) @ np.array([x + np.cos(a), LED_TOP - 0.7, z + np.sin(a)]) for a in np.arange(8) * np.pi / 4]
+        out.append({"pts": [[round(float(v), 2) for v in q] for q in pts], "closed": True, "r": 1.1, "color": LED_ON[side]})
+    return out
 
 if __name__ == "__main__":
     import asmpath

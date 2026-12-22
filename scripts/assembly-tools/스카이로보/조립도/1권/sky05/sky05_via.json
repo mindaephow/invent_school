@@ -1,0 +1,114 @@
+{
+ "1": [
+  {
+   "step": 2,
+   "image": "02.jpg",
+   "book_only": true,
+   "what": "감독: 책 02.jpg: 2X5·1X5 가 모터 윗돌기를 덮음"
+  }
+ ],
+ "2": [
+  {
+   "step": 3,
+   "image": "03.jpg",
+   "book_only": true,
+   "what": "감독: 책 03.jpg: 4단 블록 2개가 두 프레임 위에 z ±13"
+  }
+ ],
+ "3": [
+  {
+   "step": 4,
+   "image": "04.jpg",
+   "book_only": true,
+   "what": "감독: 책 04.jpg: 2X9 를 블록 끝에 세워 짧은 볼트 2개"
+  }
+ ],
+ "4": [
+  {
+   "step": 5,
+   "image": "05.jpg",
+   "book_only": true,
+   "what": "감독: 책 05.jpg: 창고 2에서 2X7 흰 프레임+ㄱ프레임 시작"
+  }
+ ],
+ "5": [
+  {
+   "step": 6,
+   "image": "06.jpg",
+   "book_only": true,
+   "what": "감독: 책 06.jpg: 커넥터 안쪽 팔에 1X3 파랑을 볼트+너트로"
+  }
+ ],
+ "6": [
+  {
+   "step": 7,
+   "image": "07.jpg",
+   "book_only": true,
+   "what": "감독: 책 07.jpg: 1X3 가운데 구멍 볼트와 2X7 뒤 3단 블록"
+  }
+ ],
+ "7": [
+  {
+   "step": 8,
+   "image": "08.jpg",
+   "book_only": true,
+   "what": "감독: 8번 책에서 7번 모델 둘이 4번 모델 2X9 양옆에 합쳐짐"
+  }
+ ],
+ "8": [
+  {
+   "step": 9,
+   "image": "09.jpg",
+   "book_only": true,
+   "what": "감독: 9번 책에서 다리 위가 안쪽으로 기운 앞모습"
+  }
+ ],
+ "10": [
+  {
+   "step": 11,
+   "image": "11.jpg",
+   "book_only": true,
+   "what": "감독: 11번 책에서 이 앞 2X9 가운데 구멍에 건전지케이스가 붙고 뒤 2X9 볼트가 보임"
+  }
+ ],
+ "9": [
+  {
+   "step": 10,
+   "image": "10.jpg",
+   "book_only": true,
+   "what": "감독: 10번 책에서 앞에 2X9 한 장이 더 끼워짐"
+  }
+ ],
+ "11": [
+  {
+   "step": 12,
+   "image": "12.jpg",
+   "book_only": true,
+   "what": "감독: 12번: 둘째 건전지케이스를 1번 검정 판 위에, 첫 케이스는 2X9 뒤에 그대로"
+  }
+ ],
+ "12": [
+  {
+   "step": 13,
+   "image": "13.jpg",
+   "book_only": true,
+   "what": "감독: 13번: 검정 판 끝에 4단 블록 2개(h9 h45)와 5단 블록(h27 h26), 케이스 그대로"
+  }
+ ],
+ "13": [
+  {
+   "step": 14,
+   "image": "14.jpg",
+   "book_only": true,
+   "what": "감독: 14번: 4단 블록 위에 1X9 두 개가 블록 방향으로 벌어지고 2X5 가 가운데에 올라감"
+  }
+ ],
+ "14": [
+  {
+   "step": 15,
+   "image": "15.jpg",
+   "book_only": true,
+   "what": "감독: 15번: 14번 배치 위에 다음 부품, 2X5 와 1X9 두 개는 그대로"
+  }
+ ]
+}
