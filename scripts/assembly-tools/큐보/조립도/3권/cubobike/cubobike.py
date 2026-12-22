@@ -41,7 +41,7 @@ import numpy as np
 from asmlib import *
 from asmlib import RECESS_FLOOR_Y
 
-A = Asm("cubo-3-cubobike", "큐보바이크", "교재 104~113쪽 · 큐보바이크 (1~55단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+A = Asm("cubo-3-cubobike", "큐보바이크", "교재 104~113쪽 · 큐보바이크 (1~55단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 2.2, "phi": 1.28},
         listNote="만드는 중 — 단계가 끝나기 전까지 LIST 개수는 안 맞는 것이 정상", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("cubobike_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
@@ -688,6 +688,38 @@ A.meta['lift']['56'] = A.meta['lift']['55']   # 완성 화면(마지막+1)은 fl
 
 import stepchecks; stepchecks.apply(A, "cubobike")
 
+# ── 55 ── 교재 113쪽 55: 케이블 연결. 서보모터 선 → 메인보드 OUT3, DC모터 2개 → 메인보드 양옆 L·R MOTOR. 부품 추가 없음. 긴 중간 선은 그리지 않고 양 끝 짧은 선·꽂힌 모습 + 같은 짝 색 띠(5_부품사전 "3P 케이블").
+def _cables55():
+    import cable3 as _c3, cubo_finish as _cf, violations as _vv
+    RED, BLUE, OR = 0xef4444, 0x38a3ff, 0xf59e0b
+    pose = lambda q: tuple(np.array(v, float) for v in _vv._drawn_pose(A, q, 55))
+    live = lambda n: [q for q in A.parts if q.n == n and not _vv._hidden_at(q, 55)]
+    (mp, mR), (sp, sR) = pose(MB54), pose(live("서보모터")[0])
+    W = lambda p, R, v: [round(float(c), 2) for c in p + R @ np.array(v, float)]
+    line = lambda pts, color, r: {"pts": pts, "closed": False, "r": r, "color": color}
+    out = []
+    # 서보 선(검정·흰·흰): 서보 케이블 쪽(로컬 +z) 선 끝에서 짧게, 메인보드 OUTPUT 3 핀(로컬 x −13, z −26·−23.5·−21)에 잭
+    for dx, dz, c in ((-2.5, -26.0, 0x111111), (0.0, -23.5, 0xffffff), (2.5, -21.0, 0xffffff)):
+        out.append(line([W(sp, sR, (dx, -11.5, 36)), W(sp, sR, (dx, -11.5, 42)), W(sp, sR, (dx, -16, 48))], c, 0.9))
+        out.append(line([W(mp, mR, (-13, 17, dz)), W(mp, mR, (-13, 24, dz))], 0x111111, 1.1))
+        out.append(line([W(mp, mR, (-13, 24, dz)), W(mp, mR, (-13, 31, dz)), W(mp, mR, (-13 + dx, 34, dz - 8)), W(mp, mR, (-13 + dx, 34, dz - 14))], c, 0.9))
+    out += _cf.ties([(W(sp, sR, (0, -11.5, 40)), OR), (W(mp, mR, (-13, 27, -23.5)), OR)]) + _c3.port_mark(mp, mR, "3", OR)
+    # DC모터 선(흰 굵은 선): 메인보드 옆면 소켓(빨강 L: 로컬 x −37.25, 파랑 R: +37.25)의 흰 ㄱ자 플러그 ↔ 모터 흰 돌기(로컬 0, −16.5, 26.5). 왼쪽(−Z) = L 빨강, 오른쪽(+Z) = R 파랑
+    for q in live("DC모터"):
+        p, R = pose(q)
+        left = p[2] < 0
+        s, col, z = (-1, RED, 10) if left else (1, BLUE, 9)
+        plug = [W(mp, mR, (s * 37.25, 13.6, z)), W(mp, mR, (s * 42, 13.6, z)), W(mp, mR, (s * 42, 6, z))]
+        tail = [W(mp, mR, (s * 42, 6, z)), W(mp, mR, (s * 44, -2, z)), W(mp, mR, (s * 44, -8, z))]
+        boss = [W(p, R, (0, -16.5, 26.5)), W(p, R, (0, -16.5, 33)), W(p, R, (0, -10, 39))]
+        out += [line(plug, 0xffffff, 2.3), line(tail, 0xffffff, 1.4), line(boss, 0xffffff, 1.4)]
+        out += _cf.ties([(W(mp, mR, (s * 42, 9, z)), col), (W(p, R, (0, -16.5, 30)), col)])
+    return out
+s55 = SKEL[54]; s55.kw["madeNoPart"] = True   # 부품 없는 케이블 연결 번호를 작업했음
+s55.note = "[교재 55] 서보모터 선은 메인보드 OUT3 단자에 꽂아요. DC모터 선은 메인보드 양옆에 꽂아요(왼쪽 모터 → L MOTOR, 오른쪽 모터 → R MOTOR)."
+s55.kw["bands"] = _cables55()
+s55.kw["bookMark"] = {"type": "caution", "label": "※ 서보모터 OUT3에 연결 ※ 메인보드 왼쪽 / 오른쪽에 DC모터 연결"}
+A.steps[54].cam = (-1.38, 0.5, False, None, None, None); A.steps[54].camSrc = "eye"   # ⚠ mkfit3d 55_P 평균 8.5px(기준 미달) — 책 55번 구도를 눈 카메라로
 # ── 03 부품 정리 1차 ── 번호별 사용 부품(책 그림에서 읽음, 46~48번은 2벌을 46번에 "(46~48번 2개 만들기)"로 2배 적음)
 USED = {1: "없음(영점 조절 안내)", 2: "37프레임 1, 3단블록 3, 리벳 4, 12볼트 2, 너트 2", 3: "서보모터 1, 서보고정볼트 1", 4: "37프레임 1, 리벳 2", 5: "서보혼 1, 리벳 1",
     6: "39프레임 1, 8볼트 1", 7: "35프레임 1, 리벳 2", 8: "39프레임 1, 2열브라켓 2, 리벳 4, 8볼트 2, 너트 2", 9: "리벳 2, 12볼트 1, 너트 1", 10: "135도 프레임 2, 2단블록 2",
@@ -703,6 +735,15 @@ for _i, _u in USED.items():
     _pp = A.steps[_i - 1].note.split("\n▣ 사용 부품:")
     _tail = ("\n" + _pp[1].split("\n", 1)[1]) if len(_pp) > 1 and "\n" in _pp[1] else ""
     A.steps[_i - 1].note = _pp[0] + "\n▣ 사용 부품: " + _u + _tail
+
+# ── 완성 마무리(감독.md "마지막 번호 뒤" 2) ──
+A.meta["finalSlot"] = 0
+# 완성 화면: 55번 케이블 그대로 + 메인보드 모드칸 2·4(교재 114쪽 10번 모드). 안내는 화면의 조종방법 버튼
+import copy, cable3, violations as _vv
+A.meta["finalBands"] = copy.deepcopy(s55.kw["bands"])
+_mp, _mR = (np.array(v, float) for v in _vv._drawn_pose(A, MB54, 55))
+for _n in (2, 4): A.meta["finalBands"] += cable3.mode_mark(_mp, _mR, _n)
+A.meta.setdefault("lift", {})["56"] = A.meta.get("lift", {}).get("55", 0.0)
 
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)

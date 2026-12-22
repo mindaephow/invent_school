@@ -1642,7 +1642,10 @@
       'cubo-3-autocatapult': drive(12, [2, 3, 4], { servo: 3, motor: SIDE, extra: '<b>터치센서</b>가 눌리면 투석기가 장전돼요.', moves: fine([['발사', 'R']]), warn: NOSHOOT }),
     };
   }
-  Object.assign(DRIVE, cuboAll());
+  Object.assign(DRIVE, cuboAll(), {
+    // 교재 114쪽: 10번 모드(2번+4번), 서보 OUT 3
+    'cubo-3-cubobike': cubo({ mode: '10번 모드', leds: [2, 4], remote: true, servo: 3, motor: 'DC모터 선은 메인보드 <b>양옆</b>(L·R MOTOR)에, 책과 같게 꽂아요.', text: '전진하면서 <b>F2</b>나 <b>F4</b>를 함께 눌러 조종해 봐요.', moves: [['전진', 'U'], ['후진', 'D'], ['좌회전', 'L'], ['우회전', 'Rt']] }),
+  });
   function openDrive(tab) {
     const end = document.querySelector('#asmSteps button[data-step="' + last() + '"]'); if (end && step !== last()) end.click();
     closeDrive();
@@ -1755,7 +1758,8 @@
     el.style.cssText = 'display:flex; align-items:center; gap:8px; align-self:flex-start; padding:6px 12px 6px 8px; background:#fdf2f8; border:2px solid #ec4899; border-radius:12px; box-shadow:0 2px 8px rgba(236,72,153,.25); font-size:15px; font-weight:800; color:#be185d; pointer-events:auto;';
     const icon = bm.type === 'caution' ? '<span style="font-size:22px">⚠️</span>' : '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 23 C3 11 13 4 23 8" fill="none" stroke="#ec4899" stroke-width="3.2" stroke-linecap="round"/><path d="M18 2.5 L26.5 8.5 L17.5 13 Z" fill="#ec4899"/></svg>';
     el.innerHTML = icon + '<span></span>' + ((bm.type === 'flip' || bm.type === 'rotate') ? '<button type="button" id="asmBookMarkReplay" style="margin-left:4px; padding:3px 9px; font-size:12px; font-weight:700; border-radius:999px; border:1px solid #ec4899; background:#fff; color:#be185d; cursor:pointer;">▶ 다시 보기</button>' : '');
-    el.querySelector('span:empty').textContent = bm.label || '';
+    const lines = (t) => String(t || '').replace(/\s*(?=※)/g, '\n').trim();   // ※ 문구는 하나에 한 줄
+    const lb = el.querySelector('span:empty'); lb.style.whiteSpace = 'pre-line'; lb.textContent = lines(bm.label);
     if (bm.modes) { const bar = document.createElement('div'); bar.title = '모드 ' + bm.modes.join('+') + '번'; bar.style.cssText = 'display:flex;gap:6px;padding:6px 8px;border-radius:8px;background:#5b5f66;'; [1, 2, 3, 4].forEach((n) => { const c = document.createElement('i'); c.style.cssText = 'width:16px;height:9px;background:' + (bm.modes.includes(n) ? '#29a9e0' : '#8a8d91') + ';'; bar.appendChild(c); }); el.appendChild(bar); }   // 메인보드 모드칸 모습
     if (bm.leds) { // 스카이로보 메인보드 모드 표시(책 그림 모양): 왼쪽 빨강 4·2·1, 오른쪽 연두 4·2·1 — 켜지는 것만 선명, 아래는 연결하는 모터 단자
       el.style.flexWrap = 'wrap'; el.style.maxWidth = '300px';
@@ -1768,7 +1772,7 @@
     }
     if (bm.img) { el.style.flexWrap = 'wrap'; el.style.maxWidth = '300px'; const im = document.createElement('img'); im.src = bm.img; im.alt = '리모컨 조작'; im.style.cssText = 'display:block;width:100%;max-width:300px;border-radius:8px;'; el.appendChild(im); }
     const rb = $('asmBookMarkReplay'); if (rb) rb.onclick = () => { bmForce = true; render(); };
-    if (bm.note) { nt = document.createElement('div'); nt.id = 'asmBookNote'; nt.style.cssText = el.style.cssText; nt.innerHTML = '<span style="font-size:22px">⚠️</span><span></span>'; nt.lastChild.textContent = bm.note; el.after(nt); }   // 책 표시 배지와 따로 띄우는 안내 배지(사용자 2026-12-22)
+    if (bm.note) { nt = document.createElement('div'); nt.id = 'asmBookNote'; nt.style.cssText = el.style.cssText; nt.innerHTML = '<span style="font-size:22px">⚠️</span><span></span>'; nt.lastChild.style.whiteSpace = 'pre-line'; nt.lastChild.textContent = lines(bm.note); el.after(nt); }   // 책 표시 배지와 따로 띄우는 안내 배지(사용자 2026-12-22)
   }
 
   // 차시 영상 — 저장 자리는 ivs_assembly_cams 의 9001 번 칸(9000 = 발사 기본값)
@@ -2444,7 +2448,7 @@
     const steps = def.steps, bands = steps.flatMap((s) => s.bands || []).concat(def.finalBands || []);
     const board = steps.some((s) => (s.parts || []).some((p) => String(p.n || '').startsWith('메인보드')));
     const rubber = /고무밴드|고무줄/.test(String(def.listNote || '') + steps.map((s) => s.note || '').join(' '));
-    return { cable: board ? bands.some((b) => b.r === 0.9) : null, band: rubber ? bands.some((b) => b.color === 0xfacc15) : null, finish: board ? !!def.finalMark : null,
+    return { cable: board ? bands.some((b) => b.r === 0.9) : null, band: rubber ? bands.some((b) => b.color === 0xfacc15) : null, finish: board ? !!(def.finalMark || DRIVE[def.id]) : null,
       // 처음 정리: 칩을 항목별로 따로(사용자 2026-12-23). [이름, 됐는지] — 모터·센서는 그 부품이 있는 작품만(null = 칩 없음), 화면 표시(MARKS)가 붙는지로 본다
       prep: (() => {
         const pd = def.prepDone || {}, marked = (re) => { const ns = steps.flatMap((s) => s.parts || []).map((p) => p.n || '').filter((n) => re.test(n)); return ns.length ? ns.every((n) => MARKS.some((m) => m[0] === n)) : null; };

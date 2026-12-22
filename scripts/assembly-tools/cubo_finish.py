@@ -22,6 +22,29 @@ def plugs(pairs):
     return [{"pts": [[a[0] + dx, a[1], a[2]], [b[0] + dx, b[1], b[2]]], "closed": False, "r": 1.3, "color": 0x111111} for a, b in pairs for dx in (2.5, 0.0, -2.5)]
 
 
+def board_cables(board, servo, motors, port="3"):
+    """메인보드 케이블(모범 = 3권 cubobike 55번): 서보 선(검정·흰·흰) → OUTPUT port, DC모터 선(흰 굵은 선) → 옆면 L(빨강)/R(파랑) 소켓, 짝 색 띠.
+    board·servo = (p, R) 화면에 그리는 자세, motors = [((p, R), "L"|"R"), …] — 어느 모터가 L/R 인지는 교재 작동방법 쪽."""
+    mp, mR = board; sp, sR = servo
+    W = lambda p, R, v: [round(float(c), 2) for c in p + R @ np.array(v, float)]
+    line = lambda pts, color, r: {"pts": pts, "closed": False, "r": r, "color": color}
+    px = -18.5 + 3 * "1234".index(port)   # OUTPUT 핀 자리(cable3.port_mark 와 같은 x)
+    pin = -13 if port == "3" else px
+    out = []
+    for dx, dz, c in ((-2.5, -26.0, 0x111111), (0.0, -23.5, 0xffffff), (2.5, -21.0, 0xffffff)):
+        out.append(line([W(sp, sR, (dx, -11.5, 36)), W(sp, sR, (dx, -11.5, 42)), W(sp, sR, (dx, -16, 48))], c, 0.9))
+        out.append(line([W(mp, mR, (pin, 17, dz)), W(mp, mR, (pin, 24, dz))], 0x111111, 1.1))
+        out.append(line([W(mp, mR, (pin, 24, dz)), W(mp, mR, (pin, 31, dz)), W(mp, mR, (pin + dx, 34, dz - 8)), W(mp, mR, (pin + dx, 34, dz - 14))], c, 0.9))
+    out += ties([(W(sp, sR, (0, -11.5, 40)), ORANGE), (W(mp, mR, (pin, 27, -23.5)), ORANGE)]) + cable3.port_mark(mp, mR, port, ORANGE)
+    for (p, R), side in motors:
+        s, col, z = (-1, 0xef4444, 10) if side == "L" else (1, 0x38a3ff, 9)
+        out += [line([W(mp, mR, (s * 37.25, 13.6, z)), W(mp, mR, (s * 42, 13.6, z)), W(mp, mR, (s * 42, 6, z))], 0xffffff, 2.3),
+                line([W(mp, mR, (s * 42, 6, z)), W(mp, mR, (s * 44, -2, z)), W(mp, mR, (s * 44, -8, z))], 0xffffff, 1.4),
+                line([W(p, R, (0, -16.5, 26.5)), W(p, R, (0, -16.5, 33)), W(p, R, (0, -10, 39))], 0xffffff, 1.4)]
+        out += ties([(W(mp, mR, (s * 42, 9, z)), col), (W(p, R, (0, -16.5, 30)), col)])
+    return out
+
+
 def finish(A, step, mb, modes, remote_p, mode_no):
     """modes = 켜지는 칸 번호(책 작동방법 쪽), mode_no = 모드 번호, remote_p = 3D 리모컨 가운데(y = 바닥 + 7.5)."""
     for n in modes:

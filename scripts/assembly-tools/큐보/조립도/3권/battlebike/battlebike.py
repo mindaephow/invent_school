@@ -658,7 +658,8 @@ if _UPTO >= 35:   # 아직 시작하지 않은 번호는 만들지 않는다(선
 #   책 35번: 34번 결과(날개 얹힌 몸 + 프레임 위 메인보드)가 위에서 내려다본 시점으로 있고, 메인보드에서 흰 케이블이 서보모터·DC모터 쪽으로 이어진다(모델 없음). 글: 서보모터 = OUT3 / DC모터 = 방향에 주의(두 DC모터의 빨간 십자 면 방향 — 1번 모터 옆돌기 면, 13번 모터 십자 면 위). 새 부품·결합 없음 — 34번 결과를 그대로 보여 준다.
 #   카메라·격자 35_P(몸 긴 프레임 15×3, 34번과 같은 격자): 기어 위 부시 + 날개 빨간 판 둘 가운데 + 메인보드 윗면 가운데 4점 PnP 화면 fov 45 평균 6.94px·최대 9.80px(⚠ 거친 값, 눈대중) θ −1.17 φ 0.52. 처음에 빨간 판 가운데를 판 끝 모서리로 잘못 읽어 거울 해(φ 2.49)가 나왔다가 판 가운데로 다시 읽어 풀림.
     s35 = SKEL[34]; s35.kw["madeNoPart"] = True   # 새 부품 없이 34번 결과 그대로 보여 주는 케이블 안내 번호(05_조립.md 197줄: noPart 는 지우지 않는다)
-    s35.note = "[교재 35] 메인보드에 케이블을 연결해요: 서보모터는 OUT3 에, DC 모터는 방향에 주의하여 연결해요. 새 부품 없이 34번 결과 그대로예요(케이블 3D 모델 없음)."
+    s35.note = "[교재 35] 서보모터 선은 메인보드 OUT3 단자에 꽂아요. DC모터 선은 방향에 주의해 메인보드 양옆에 꽂아요(날개를 돌리는 블레이드 모터 → L MOTOR, 바퀴 구동 모터 → R MOTOR)."
+    s35.kw["bookMark"] = {"type": "caution", "label": "※ 서보모터 OUT3에 연결 ※ 블레이드 모터 → L MOTOR, 구동 모터 → R MOTOR"}
     A.steps[34].cam = (-1.38, 1.13, False, None, None, None); A.steps[34].camSrc = "fit"   # mkfit3d.py(35_P: 날개 빨간 판 윗면 끝 4 + 큰기어 위 중심 + 축 위 끝 6점을 poseAt "35" 기울임(36.4°) 좌표로 PnP fov 30 평균 2.76px·최대 4.54px, roll 15.5° — 뷰어는 roll 을 못 줘 θ·φ 만)
 
 # ── 04 창고 정리: 번호마다 hideMade = 그 번호 책 그림에 없는 앞 번호 부품(다른 창고에 있는 것). 숨김 키는 만든 번호(부품이 있는 번호만) — 만들지 않은 번호도 같은 표라 빌드 범위와 무관하다.
@@ -694,6 +695,11 @@ import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 
 if _UPTO >= 35:   # 완성(36) 화면 올림 = 35번 기울인 자세(poseAt "35"="36")에서 가장 낮은 점 — floor_lift_all 뒤에 계산(그 전엔 0 이라 바닥 아래)
     _lw36, _ = asmlib._view_low(A, 35); A.meta.setdefault("lift", {})["36"] = float(np.ceil(-_lw36 - 1e-9)) if _lw36 is not None and _lw36 < 0 else 0.0
 A.meta["finalSlot"] = 0   # 완성 화면 = 창고 0 (감독.md 마지막 번호 뒤 2)
+if _UPTO >= 35:   # 케이블(교재 19쪽 35번·20쪽 작동방법): 서보 → OUT3, 블레이드 모터(13번) → L, 구동 모터(1번) → R. 35번 자세 그대로 완성 화면에도
+    import copy as _cp35, cubo_finish as _cf35, violations as _vv35
+    _ps35 = lambda _n: tuple(np.array(_v, float) for _v in _vv35._drawn_pose(A, next(_q for _q in A.parts if _q.name == _n), 35))
+    s35.kw["bands"] = _cf35.board_cables(tuple(np.array(_v, float) for _v in _vv35._drawn_pose(A, MB7, 35)), tuple(np.array(_v, float) for _v in _vv35._drawn_pose(A, SV7, 35)), [(_ps35("DC모터 2번"), "L"), (_ps35("DC모터 1번"), "R")])
+    A.meta["finalBands"] = _cp35.deepcopy(s35.kw["bands"])
 import stepchecks; stepchecks.apply(A, "battlebike")   # 번호별 점검(없으면 --write 거부)
 # ── 부품 체크(03 B, 2026-12-09 책 refs 1~35 를 다시 읽어 적음) — 이 줄 앞까지가 번호별 조립 코드다(_cellcmp.py·_mates_table.py 가 여기서 자른다). 번호별 새로 쓰는 부품. 합계 = LIST(리모컨은 3D 모델 없음).
 USED = {1: "59프레임 1, DC모터 1", 2: "39프레임 2, 3단블록 4", 3: "없음(합치는 단계: 2번 조립 둘을 1번 위에 얹음)", 4: "35프레임 1, 리벳 4",
@@ -705,7 +711,7 @@ USED = {1: "59프레임 1, DC모터 1", 2: "39프레임 2, 3단블록 4", 3: "�
         24: "없음(합치는 단계: 22번을 돌려 23번 바퀴를 끼움)", 25: "315프레임 1, 25프레임 1, 3단블록 2, 2단블록 1", 26: "25프레임 1, 3단블록 2, 2단블록 1",
         27: "15프레임 2", 28: "25프레임 2", 29: "큰기어 1, 리벳 2", 30: "315프레임 1", 31: "축 1, 부시 1",
         32: "없음(합치는 단계: 25~30번 날개를 31번 축 위로 얹음)", 33: "큰기어 1, 부시 2", 34: "없음(합치는 단계: 7번의 메인보드를 몸 위로 옮김)",
-        35: "없음(케이블 연결 안내, 3D 모델 없음. 리모컨 1은 3D 모델 없음)"}
+        35: "없음(케이블 연결. 리모컨 1은 조립하지 않음)"}
 for _i, _u in USED.items():
     _pp = A.steps[_i - 1].note.split("\n▣ 사용 부품:")
     _tail = ("\n" + _pp[1].split("\n", 1)[1]) if len(_pp) > 1 and "\n" in _pp[1] else ""

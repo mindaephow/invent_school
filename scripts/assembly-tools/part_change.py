@@ -2,7 +2,7 @@
 #   python part_change.py               지난번 확인 뒤 바뀐 부품 + 아직 옛 좌표로 남은 조립도를 확인한다(미리보기, 저장 없음)
 #   python part_change.py 서보모터      부품 이름을 직접 준다(여러 개 가능)
 #   python part_change.py [이름] --적용   문제 0건인 조립도를 build.py <조립도> --write 로 저장한다
-#     ✓ 잠긴 번호가 바뀌면(부품 수정 예외, 사용자 지시 2026-12-13): ✓·📷·❄·조립도 파일·design-assemblies.js 블록을 백업 → 바뀌는 번호의 ✓ 만 해제 → 저장. 저장이 실패하면 백업대로 되살린다. 다시 잠그지 않는다.
+#     ✓ 잠긴 번호가 바뀌면(부품 수정 예외, 사용자 지시 2026-12-13): ✓·📷·❄·조립도 파일·design-assemblies.js 블록을 백업 → 바뀌는 번호의 ✓ 만 해제 → 저장. 저장이 실패하면 백업대로 되살린다. 화면·책을 확인한 뒤 --잠그기 <백업.json> 으로 다시 잠근다(사용자 지시 2026-12-23).
 #     해제 기준: ✓ 번호 중 화면 위치가 실제로 바뀐 번호(diff_steps = stepfp.geo_diff)만. 번호 지문(stepfp.fp)만 바뀐 번호(앞 번호 poseAt 에 뒤 번호 자리가 든 경우)는 풀지 않는다.
 #     해제는 "옛 부품 값으로 만들면 저장본과 똑같다"(차이가 전부 부품 수정 탓)가 확인될 때만 한다. 확인이 안 되면(저장 안 한 작업이 섞임·옛 값 없음) 풀지도 저장하지도 않는다.
 #   --이전 <DB백업 행.json>   옛 부품 값을 직접 준다(part_change.json 에 옛 값이 없을 때)
@@ -354,6 +354,8 @@ def _ks(ks):
 
 def main(argv):
     if argv[:1] == ["--되돌리기"]: return restore(argv[1])
+    if argv[:1] == ["--잠그기"]:   # 확인한 뒤 푼 ✓ 를 다시 잠근다(사용자 지시 2026-12-23), 조립도 파일은 그대로
+        done = _json(argv[1], {})["rows"]["ivs_assembly_status"]; rest("POST", "ivs_assembly_status?on_conflict=assembly_id,step", done); return print("🔒 ✓ %d개 다시 잠금" % len(done))
     given = {}; skip = set()
     while "--이전" in argv:
         i = argv.index("--이전"); given.update(old_from_row(argv[i + 1])); argv = argv[:i] + argv[i + 2:]
