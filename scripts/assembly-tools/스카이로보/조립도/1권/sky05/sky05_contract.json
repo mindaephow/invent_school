@@ -44,36 +44,51 @@
 "noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"3단 블록": 2,
+"짧은 볼트": 2
+},
+"noPart": false
 },
 "8": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "9": {
 "parts": {},
 "noPart": true
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"2열 9구 프레임(흰색)": 1
+},
+"noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"건전지케이스": 1
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"건전지케이스": 1
+},
+"noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"4단 블록": 2,
+"5단 블록": 1
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"2열 5구 프레임(흰색)": 1,
+"1열 9구 프레임(파랑)": 2
+},
+"noPart": false
 },
 "15": {
 "parts": {},

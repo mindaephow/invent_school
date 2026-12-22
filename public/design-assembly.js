@@ -1603,13 +1603,14 @@
   }
   function paintBookMark(bm) {
     const host = document.querySelector('.side-cards'); if (!host) return;
-    let el = $('asmBookMark');
+    let el = $('asmBookMark'), nt = $('asmBookNote');
+    if (nt) nt.remove();
     if (!bm) { if (el) el.style.display = 'none'; return; }
     if (!el) { el = document.createElement('div'); el.id = 'asmBookMark'; host.insertBefore(el, host.firstChild); }
     el.style.cssText = 'display:flex; align-items:center; gap:8px; align-self:flex-start; padding:6px 12px 6px 8px; background:#fdf2f8; border:2px solid #ec4899; border-radius:12px; box-shadow:0 2px 8px rgba(236,72,153,.25); font-size:15px; font-weight:800; color:#be185d; pointer-events:auto;';
     const icon = bm.type === 'caution' ? '<span style="font-size:22px">⚠️</span>' : '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 23 C3 11 13 4 23 8" fill="none" stroke="#ec4899" stroke-width="3.2" stroke-linecap="round"/><path d="M18 2.5 L26.5 8.5 L17.5 13 Z" fill="#ec4899"/></svg>';
     el.innerHTML = icon + '<span></span>' + ((bm.type === 'flip' || bm.type === 'rotate') ? '<button type="button" id="asmBookMarkReplay" style="margin-left:4px; padding:3px 9px; font-size:12px; font-weight:700; border-radius:999px; border:1px solid #ec4899; background:#fff; color:#be185d; cursor:pointer;">▶ 다시 보기</button>' : '');
-    el.querySelector('span').textContent = bm.label || '';
+    el.querySelector('span:empty').textContent = bm.label || '';
     if (bm.modes) { const bar = document.createElement('div'); bar.title = '모드 ' + bm.modes.join('+') + '번'; bar.style.cssText = 'display:flex;gap:6px;padding:6px 8px;border-radius:8px;background:#5b5f66;'; [1, 2, 3, 4].forEach((n) => { const c = document.createElement('i'); c.style.cssText = 'width:16px;height:9px;background:' + (bm.modes.includes(n) ? '#29a9e0' : '#8a8d91') + ';'; bar.appendChild(c); }); el.appendChild(bar); }   // 메인보드 모드칸 모습
     if (bm.leds) { // 스카이로보 메인보드 모드 표시(책 그림 모양): 왼쪽 빨강 4·2·1, 오른쪽 연두 4·2·1 — 켜지는 것만 선명, 아래는 연결하는 모터 단자
       el.style.flexWrap = 'wrap'; el.style.maxWidth = '300px';
@@ -1622,6 +1623,7 @@
     }
     if (bm.img) { el.style.flexWrap = 'wrap'; el.style.maxWidth = '300px'; const im = document.createElement('img'); im.src = bm.img; im.alt = '리모컨 조작'; im.style.cssText = 'display:block;width:100%;max-width:300px;border-radius:8px;'; el.appendChild(im); }
     const rb = $('asmBookMarkReplay'); if (rb) rb.onclick = () => { bmForce = true; render(); };
+    if (bm.note) { nt = document.createElement('div'); nt.id = 'asmBookNote'; nt.style.cssText = el.style.cssText; nt.innerHTML = '<span style="font-size:22px">⚠️</span><span></span>'; nt.lastChild.textContent = bm.note; el.after(nt); }   // 책 표시 배지와 따로 띄우는 안내 배지(사용자 2026-12-22)
   }
 
   function render() {
@@ -2223,7 +2225,7 @@
       tries++;
       if (wantAsm && !st.sel) { st.sel = asmSel(); if (!st.sel) { if (tries > 120) clearInterval(timer); return; } }
       const sels = [...document.querySelectorAll('select')].slice(0, 3);
-      const ready = sels.length === 3 && sels[2].options.length > 1 && sels[0].querySelector('option[value="' + st.sel[0] + '"]');
+      const ready = sels.length === 3 && sels[2].options.length > 1 && sels[0].querySelector('option[value="' + st.sel[0] + '"]:not([data-nobook="1"])');   // 교재 없는 로봇은 다시 열지 않는다
       if (ready) {
         clearInterval(timer);
         [0, 1, 2].forEach((k) => { if (sels[k].value !== st.sel[k]) { sels[k].value = st.sel[k]; sels[k].dispatchEvent(new Event('change', { bubbles: true })); } });

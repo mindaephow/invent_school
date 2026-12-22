@@ -1,0 +1,16 @@
+{
+ "step": 7,
+ "speed": 1,
+ "durationMs": 4381,
+ "moverCount": 4,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "14:87452be6@1228",
+  "16:87452be6@2032",
+  "15:9a24c6a1@2849",
+  "17:9a24c6a1@3264"
+ ],
+ "savedAt": "2026-12-22 17:56:20",
+ "stepHash": "afe951bf2fbdb1dc"
+}

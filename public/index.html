@@ -765,12 +765,12 @@
       </form>
     </div>
     <div class="card">
-      <div class="crumbs" id="textbookSubjectTabs">
-        <button type="button" class="current" data-subject-tab="robot">로봇</button>
-        <button type="button" data-subject-tab="goldberg">골드버그</button>
-        <button type="button" data-subject-tab="aviation">항공</button>
-        <button type="button" data-subject-tab="invention">발명</button>
-      </div>
+      <select id="textbookSubjectTabs" aria-label="과목" style="width:auto;">
+        <option value="robot">로봇</option>
+        <option value="goldberg">골드버그</option>
+        <option value="aviation">항공</option>
+        <option value="invention">발명</option>
+      </select>
       <div class="crumbs" id="textbookCategoryTabs" hidden style="margin-top:6px;"></div>
       <div class="list" id="textbookListArea" style="margin-top:8px;"></div>
       <p class="list-empty" id="textbookListEmpty" hidden>등록된 교재가 없어요.</p>
@@ -3878,6 +3878,7 @@
   const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} }
   let partSubjectTab = lsGet('ivs.partSubjectTab') || 'robot';
   let partCategoryTab = lsGet('ivs.partCategoryTab');
+  document.getElementById('partSubjectTabs').value = partSubjectTab;   // 목록을 받기 전에도 저장된 과목을 보여 준다
   document.getElementById('partSubjectTabs').addEventListener('change', (e) => {
     partSubjectTab = e.target.value;
     partCategoryTab = null;
@@ -4039,7 +4040,7 @@
       const catKeys = robotCategories.filter((c) => c.subject === partSubjectTab).map((c) => c.id);
       Array.from(byCategoryKey.keys()).forEach((k) => { if (!catKeys.includes(k)) catKeys.push(k); });
       if (catKeys.length) catKeys.unshift('__all__');
-      if (!partCategoryTab || !catKeys.includes(partCategoryTab)) partCategoryTab = catKeys[1] || catKeys[0] || null;
+      if (catKeys.length && !catKeys.includes(partCategoryTab)) partCategoryTab = catKeys[1] || catKeys[0] || null;
       catTabsEl.hidden = catKeys.length === 0;
       // 교재관리와 같은 조립방식별 줄. '전체'는 맨 윗줄에 따로
       const brandKeys = catKeys.filter((k) => k !== '__all__');
@@ -4061,7 +4062,7 @@
       catTabsEl.hidden = true;
       catTabsEl.innerHTML = '';
       document.getElementById('partVolumeTabs').hidden = true;
-      if (partCategoryTab !== '__all__') partCategoryTab = null;
+      if (robotCategories.length && partCategoryTab !== '__all__') partCategoryTab = null;   // 분류를 받기 전에는 저장된 선택을 지우지 않는다
       if (partCategoryTab !== '__all__') byCategoryKey.forEach((g) => { html += renderGroupHtml(g); });
       document.getElementById('partListEmpty').hidden = parts.length > 0 || partCategoryTab === '__all__';
       if (partCategoryTab === '__all__') html = '<p class="list-empty">위 칸에 부품 이름을 입력하면 이 과목 전체에서 찾아요.</p>';
@@ -4359,6 +4360,7 @@
   let textbookSubjectTab = lsGet('ivs.textbookSubjectTab') || 'robot';   // 과목·로봇 종류 선택은 새로고침해도 유지(부품 탭과 같은 방식)
   let textbookCategoryTab = lsGet('ivs.textbookCategoryTab');
   let selectedTextbookId = lsGet('ivs.textbookSelected');   // 열어 둔 교재도 새로고침해도 유지(목록에 없으면 renderTextbookList 가 풀어 준다)
+  document.getElementById('textbookSubjectTabs').value = textbookSubjectTab;   // 목록을 받기 전에도 저장된 과목을 보여 준다
   let quickAddPartsByName = new Map();
   let quickAddParts = [];
   let quickAddPartsAll = [];
@@ -4450,14 +4452,11 @@
       renderTextbookList();
     } catch (err) { msg.textContent = err.message; msg.hidden = false; }
   });
-  document.getElementById('textbookSubjectTabs').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-subject-tab]');
-    if (!btn) return;
-    textbookSubjectTab = btn.dataset.subjectTab;
+  document.getElementById('textbookSubjectTabs').addEventListener('change', (e) => {
+    textbookSubjectTab = e.target.value;
     textbookCategoryTab = null;
     selectedTextbookId = null;
     lsSet('ivs.textbookSubjectTab', textbookSubjectTab); lsSet('ivs.textbookCategoryTab', null); lsSet('ivs.textbookSelected', null);
-    document.getElementById('textbookSubjectTabs').querySelectorAll('[data-subject-tab]').forEach((b) => b.classList.toggle('current', b === btn));
     renderTextbookList();
     renderChapters();
   });
@@ -4472,9 +4471,7 @@
   });
   // 조립방식별 묶음(사용자 2026-12-21 교재관리, 12-22 부품 관리도 같은 방식): 이름으로 묶고, 목록에 없는 카테고리는 '기타'
   function groupRobotCats(catKeys){
-    const asmGroups = [['블록', ['EQ로봇 키즈', 'EQ로봇 베이직', 'EQ로봇교실', '스카이 로보', '휴나', 'MRT', '천우로봇']],
-      ['리벳', ['큐보', '큐보플러스', '로보타미주니어', '에이스랩', '프로보 커넥트', '프로보 익사이팅', 'RQ', 'OLLO AI']],
-      ['볼트너트', ['메타', '프로보 테크닉', 'X로보', '로보로보']]];
+    const asmGroups = window.IVS_ASM_GROUPS;   // chapter-labels.js
     const keyOf = (n) => catKeys.find((k) => categoryLabel(k) === n);
     const grouped = asmGroups.map(([g, names]) => [g, names.map(keyOf).filter(Boolean)]);
     const rest = catKeys.filter((k) => !grouped.some(([, ks]) => ks.includes(k)));
@@ -4487,7 +4484,7 @@
   }
   function renderTextbookList(){
     const catTabsEl = document.getElementById('textbookCategoryTabs');
-    document.querySelectorAll('#textbookSubjectTabs [data-subject-tab]').forEach((b) => b.classList.toggle('current', b.dataset.subjectTab === textbookSubjectTab));   // 저장된 과목으로 칩 표시
+    document.getElementById('textbookSubjectTabs').value = textbookSubjectTab;   // 저장된 과목 표시
     let items = allTextbooks.filter((t) => t.subject === textbookSubjectTab);
     if (textbookSubjectTab === 'robot') {
       const catKeys = robotCategories.filter((c) => c.subject === 'robot').map((c) => c.id);
@@ -4495,7 +4492,7 @@
       const grouped = groupRobotCats(catKeys);
       const orderedKeys = grouped.flatMap(([, ks]) => ks);
       const hasBooks = (k) => allTextbooks.some((t) => t.subject === 'robot' && t.category === k);   // 교재가 없는 로봇 칩은 비활성(사용자 2026-12-21)
-      if (!textbookCategoryTab || !catKeys.includes(textbookCategoryTab)) textbookCategoryTab = orderedKeys.find(hasBooks) || orderedKeys[0] || null;
+      if (catKeys.length && !catKeys.includes(textbookCategoryTab)) textbookCategoryTab = orderedKeys.find(hasBooks) || orderedKeys[0] || null;
       catTabsEl.hidden = catKeys.length === 0;
       catTabsEl.style.display = 'block';
       catTabsEl.innerHTML = robotCatRowsHtml(grouped, textbookCategoryTab, (k) => hasBooks(k) ? '' : ' disabled style="opacity:.4; cursor:default;"');

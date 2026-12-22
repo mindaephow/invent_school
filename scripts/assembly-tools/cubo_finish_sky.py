@@ -53,6 +53,19 @@ def motor_mb_ends(mb_p, mb_R, top=7.5):
     return out
 
 
+def case_plug(case_p, case_R, follow=None):
+    """건전지케이스 2핀 단자(부품 x +33 끝면 음각, 가운데 y +1.5·z 0, 핀 z ∓1.45 — make-metasky-parts.mjs '건전지케이스')에 꽂힌 빨간 2핀 플러그 + 짧은 선(빨강 +·검정 −, 사용자 2026-12-22).
+    긴 선은 그리지 않는다. + 쪽(부품 z +)은 추정. follow = "번호:부품순서" 면 케이스가 날아올 때 같이 움직인다."""
+    out = []
+    W = lambda q: [round(float(v), 2) for v in np.array(case_p, float) + np.array(case_R, float) @ np.array(q, float)]
+    def line(a, b, r, c): out.append(dict({"pts": [W(a), W(b)], "closed": False, "r": r, "color": c}, **({"follow": follow} if follow else {})))
+    for z, wc in ((1.45, 0xb5232c), (-1.45, 0x111214)):
+        line((29.0, 1.5, z), (38.0, 1.5, z), 2.2, 0xe0182d)
+        line((38.0, 1.5, z), (46.0, 1.5, z * 1.6), 0.8, wc)
+        line((46.0, 1.5, z * 1.6), (50.0, -3.0, z * 2.2), 0.8, wc)
+    return out
+
+
 def plugs(pairs):
     return [{"pts": [[a[0] + dx, a[1], a[2]], [b[0] + dx, b[1], b[2]]], "closed": False, "r": 1.3, "color": 0x111111} for a, b in pairs for dx in (2.5, 0.0, -2.5)]
 
