@@ -1,0 +1,76 @@
+{
+"1": {
+"parts": {
+"DC모터": 1,
+"8볼트": 2,
+"5볼트": 2,
+"22브라켓": 1,
+"39브라켓": 1,
+"너트": 2
+},
+"noPart": false
+},
+"2": {
+"parts": {
+"DC모터": 1,
+"8볼트": 2,
+"5볼트": 2,
+"22브라켓": 1,
+"39브라켓": 1,
+"너트": 2
+},
+"noPart": false
+},
+"3": {
+"parts": {
+"메인프레임": 1,
+"8볼트": 4,
+"135브라켓": 2,
+"너트": 4
+},
+"noPart": false
+},
+"4": {
+"parts": {
+"20서포트": 4,
+"5볼트": 2
+},
+"noPart": false
+},
+"5": {
+"parts": {},
+"noPart": true
+},
+"6": {
+"parts": {},
+"noPart": true
+},
+"7": {
+"parts": {},
+"noPart": true
+},
+"8": {
+"parts": {},
+"noPart": true
+},
+"9": {
+"parts": {},
+"noPart": true
+},
+"10": {
+"parts": {},
+"noPart": true
+},
+"11": {
+"parts": {},
+"noPart": true
+},
+"12": {
+"parts": {},
+"noPart": true
+},
+"13": {
+"parts": {},
+"noPart": true
+}
+}

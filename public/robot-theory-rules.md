@@ -3,6 +3,8 @@
 ## 1. 로봇별로 나눠요
 - 로봇 탭에는 그 로봇 교재에서 나온 장만 보여요. 여러 로봇이 같이 쓰는 장은 넣지 않아요.
 - 다른 로봇의 이름·부품 그림·설명을 섞지 않아요.
+- 이론 원본은 **브랜드별 파일** `public/theory-data/<브랜드>.js` 예요(cubo·eq·sky·meta·probo-connect·probo-exciting·probo-technic). 여러 브랜드가 같이 쓰는 것과 제목 순서표(TOPIC_ORDER)는 common.js 예요. robot-theory.html 은 보여 주는 코드만 있어요(사용자 2026-12-23).
+- 로봇이론 화면은 파일을 전부 모아 보여 주고, 조립도의 이론 창은 common.js 와 그 브랜드 파일만 읽어요. 새 브랜드는 파일을 만들고 robot-theory.html 의 읽는 목록(all)에 한 줄 더해요.
 - 새 이론은 K(로봇, 공통 제목, 항목 제목, [교재 열쇠], 장…) 으로 넣어요.
 
 ## 2. 차시와 번호
