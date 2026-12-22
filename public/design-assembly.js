@@ -1590,11 +1590,11 @@
     const servo = o.servo ? `서보모터 → <b>OUT ${o.servo}</b>` : '', wires = [o.motor, servo].filter(Boolean).join('<br>');
     return { tabs: DRIVE_TABS.filter((x) => o.remote || x[0] !== 'pair'), page: {
       move: () => (o.text ? `<div style="margin-top:8px;">${o.text}</div>` : '') + (o.moves ? '<div style="font-size:12px;color:#555;margin:6px 0;">빨간 동그라미 버튼을 눌러요.</div>' + cMove(o.moves) : '') + warn,
-      pair: () => cHead('메인보드와 연결하기') + pairSteps(cPair) + '<div style="margin-top:6px;font-size:13px;">친구들과 <b>한 명씩 차례로</b> 해요.</div>',
+      pair: () => cHead('메인보드와 연결하기') + pairSteps(o.pair || cPair) + '<div style="margin-top:6px;font-size:13px;">친구들과 <b>한 명씩 차례로</b> 해요.</div>',
       mode: () => cHead(o.mode) + cBoard(o.leds) + pairSteps([...(wires ? [['선', wires]] : []),['1', '<b>POWER</b>를 눌러 전원을 켜요.'], ['2', `<b>MODE</b>를 눌러 <b>${o.leds.join('번 + ')}번</b> 불을 켜요.`], ['3', '<b>START</b>를 눌러요.'], ...(o.extra ? [['4', o.extra]] : [])]) + warn,
       fix: () => cChecks([
         ['전원을 켰나요?', '<b>POWER</b>를 눌러 불이 들어오는지 봐요.'],
-        ['메인보드 건전지 용량은?', cNew + '4개예요(두 칸에 2개씩, 한 칸의 두 개는 + 방향이 반대).<br><b>로봇이 느려지거나 불빛이 흐리면</b> 닳은 거예요.'],
+        ['메인보드 건전지 용량은?', cNew + (o.batt || '4개예요(두 칸에 2개씩, 한 칸의 두 개는 + 방향이 반대).') + '<br><b>로봇이 느려지거나 불빛이 흐리면</b> 닳은 거예요.'],
         ['선을 뺐다가 다시 꽂아 봐요', '<b>뺐다가 다시 꽂는 게 가장 정확해요.</b>' + (wires ? '<br>' + wires : '')],
         ['모드를 골랐나요?', modeSay],
         ...(o.remote ? [['리모컨 건전지 용량은?', cNew + '2개를 함께 바꿔요.'], ['리모컨을 새로 연결해 봐요', '<b>새로 연결하는 게 가장 정확해요.</b><br><b>리모컨 연결방법</b>대로 해요.']] : []),
@@ -1646,13 +1646,36 @@
     // 교재 114쪽: 10번 모드(2번+4번), 서보 OUT 3
     'cubo-3-cubobike': cubo({ mode: '10번 모드', leds: [2, 4], remote: true, servo: 3, motor: 'DC모터 선은 메인보드 <b>양옆</b>(L·R MOTOR)에, 책과 같게 꽂아요.', text: '전진하면서 <b>F2</b>나 <b>F4</b>를 함께 눌러 조종해 봐요.', moves: [['전진', 'U'], ['후진', 'D'], ['좌회전', 'L'], ['우회전', 'Rt']] }),
   });
+  // 메타 연결 그림(교재 1단계 6쪽 리모컨·5쪽 메인보드): 누르는 곳에 빨간 테두리. on = 'num'(숫자+OK) · 'r'(R)
+  const mtRow = (pics) => `<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;">${pics}</div>`;
+  const mtRemote = (on) => { const red = 'fill="none" stroke="#FF2020" stroke-width="3"';
+    return '<svg viewBox="0 0 120 72" width="108" height="65"><path d="M18 6 Q60 0 102 6 Q118 14 118 46 Q116 70 102 68 Q90 56 78 54 L42 54 Q30 56 18 68 Q4 70 2 46 Q2 14 18 6Z" fill="#2B2F36"/>'
+      + [[22, 20], [22, 40], [12, 30], [32, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6" fill="#2196D6"/>`).join('')
+      + ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'OK', '↵', 'A'].map((k, i) => { const x = 49 + (i % 3) * 11, y = 14 + Math.floor(i / 3) * 10; return `<circle cx="${x}" cy="${y}" r="4.6" fill="#D1D5DB"/><text x="${x}" y="${y + 2.2}" font-size="${k === 'OK' ? 4.5 : 6}" font-weight="700" text-anchor="middle">${k}</text>`; }).join('')
+      + [[98, 18], [98, 42], [86, 30], [110, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.5" fill="#F2A52A"/>`).join('')
+      + '<circle cx="98" cy="30" r="7" fill="#FFD400"/><text x="98" y="33.5" font-size="10" font-weight="700" text-anchor="middle">R</text>'
+      + (Array.isArray(on) ? on.map((k) => { const i = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'OK', '↵', 'A'].indexOf(k); return `<circle cx="${49 + (i % 3) * 11}" cy="${14 + Math.floor(i / 3) * 10}" r="5.6" ${red}/>`; }).join('') : on === 'num' ? `<rect x="42" y="7" width="36" height="44" rx="6" ${red}/>` : `<circle cx="98" cy="30" r="10" ${red}/>`) + '</svg>'; };
+  const mtPower = '<svg viewBox="0 0 108 70" width="108" height="70"><rect x="8" y="2" width="92" height="66" rx="6" fill="#2B2F36"/>'
+    + [[18, 'RESET', 6], [50, 'POWER', 10], [74, 'MODE', 6], [90, 'START', 6]].map(([x, t, r]) => `<circle cx="${x}" cy="40" r="${r}" fill="#F2C230"/><text x="${x}" y="61" font-size="6.5" text-anchor="middle" style="fill:#fff">${t}</text>`).join('')
+    + '<circle cx="50" cy="40" r="13.5" fill="none" stroke="#FF2020" stroke-width="3"/></svg>';
+  // ───── 메타 조종 안내: 교재 1단계 6쪽(채널 설정)·16쪽(로봇 작동하기) 그대로. 화면 그림·창은 cubo() 를 같이 쓴다(리모컨이 같은 것).
+  DRIVE['met-1-met01'] = cubo({ mode: '1번 모드', leds: [1], remote: true, moves: CSTD,
+    motor: '왼쪽 DC모터 → 메인보드 <b>왼쪽(L)</b>, 오른쪽 DC모터 → <b>오른쪽(R)</b>, <b>검정색 선이 아래</b>',
+    batt: 'AA 건전지를 + − 방향에 맞춰 넣어요.',
+    // 메타 연결(사용자 2026-12-23): R 을 누른 채 전원을 켠다. 큐보의 RESET 순서와 다르다.
+    pair: [['', '<b>R을 누른 채</b> <b>POWER</b> 켜기' + mtRow(mtRemote('r') + '<b style="font-size:22px;">+</b>' + mtPower)]] });
+  // 메타 '리모컨 설정방법' = 번호 정하기(사용자 2026-12-23). 연결방법과 따로 두고, 아이들이 보게 짧게.
+  DRIVE['met-1-met01'].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']);
+  DRIVE['met-1-met01'].page.set = () => '<div style="margin-top:8px;font-weight:700;">번호 누르고 <b>OK</b></div>'
+    + pairSteps([['', '예) <b>3</b> → <b>OK</b>' + mtRow(mtRemote(['3', 'OK']).replace('width="108" height="65"', 'width="100%"'))], ['', '예) <b>A + 3</b> 함께 → <b>OK</b>' + mtRow(mtRemote(['A', '3', 'OK']).replace('width="108" height="65"', 'width="100%"'))]])
+    + '<div style="margin-top:6px;font-weight:700;color:#C0261C;">두 번 깜빡이고 꺼지면 완료!</div>';
   function openDrive(tab) {
     const end = document.querySelector('#asmSteps button[data-step="' + last() + '"]'); if (end && step !== last()) end.click();
     closeDrive();
     const cv = $('sceneCanvas'), d = DRIVE[def.id]; if (!cv || !d) return; const host = cv.parentElement;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     const o = document.createElement('div'); o.id = 'asmDrive'; o.dataset.asm = def.id;
-    o.style.cssText = 'position:absolute;top:8px;right:8px;max-height:calc(100% - 16px);width:min(300px,70%);overflow:auto;z-index:20;background:#fff;color:#111;border:2px solid #FF6B3D;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;';
+    o.style.cssText = 'position:absolute;top:8px;right:8px;max-height:calc(100% - 16px);width:min(300px,70%);overflow:auto;z-index:60;background:#fff;color:#111;border:2px solid #FF6B3D;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;';
     const head = (s) => `<div style="margin-top:8px;font-weight:700;">${s}</div>`;
     const page = d.page || {
       wrong: () => cWrong('왼쪽 <b>가운데 빨간 불</b>(리모컨 모드)이어야 해요. 아니면 <b>모드 설정방법</b>대로 해요.', '왼쪽 모터선 → <b>L-M</b>, 오른쪽 모터선 → <b>R-M</b>'),
@@ -1670,7 +1693,7 @@
         + head('누르는 순서')
         + pairSteps([['1', '메인보드 <b>전원 스위치</b>를 켜요.'], ['2', '<b>SELECT</b>를 눌러 왼쪽 <b>가운데 빨간 불</b>만 켜요.'], ['3', '<b>ENTER</b>를 눌러요. 리모컨 모드가 돼요.']]),
     };
-    o.innerHTML = '<button type="button" class="ghost" style="float:right;padding:2px 8px;">닫기</button><b style="font-size:17px;">' + DRIVE_TABS.find((x) => x[0] === tab)[1] + '</b>' + page[tab]();
+    o.innerHTML = '<button type="button" class="ghost" style="float:right;padding:2px 8px;">닫기</button><b style="font-size:17px;">' + (d.tabs || DRIVE_TABS).find((x) => x[0] === tab)[1] + '</b>' + page[tab]();
     o.querySelector('button').onclick = closeDrive;
     host.appendChild(o);
   }
@@ -2103,11 +2126,12 @@
     btn.hidden = !zero;
     if (zero) btn.textContent = '🧩 ' + nm + ' 부품 전체 리스트';
     const lesson = !!(lessonCtx && lessonCtx.session > 0); // 차시면 조립도가 없어도 이론보기·영상보기를 둔다(사용자 2026-12-23)
-    if (!viewing) box.hidden = DESIGN_ONLY || (!lessonFound && !zero && !lesson);
+    if (!viewing) box.hidden = DESIGN_ONLY || (!lessonFound && !zero && !lesson && !(nm === '메타' && lessonSession === 0));
     const jb = $('asmJoint');
     if (jb) jb.hidden = !zero || ace; // 결합원리는 큐보용 화면이라 에이스랩에선 숨김
     // 스카이 로보 0차시(1~7단계): 부품리스트·조립법·분해법·매뉴얼 보는 법(로봇이론의 0차시 장, 사용자 2026-12-23)
-    const prep = !!(zero && nm === '스카이 로보' && lessonCtx);
+    const mt = !!(nm === '메타' && lessonSession === 0 && lessonCtx && lessonCtx.volume === 1);   // 메타 1권 0차시(교재 2~8쪽, 사용자 2026-12-23)
+    const prep = !!((zero && nm === '스카이 로보' && lessonCtx) || mt);
     // 주제마다 '알아보기' 버튼과 그 주제의 교재 쪽(관리자만, 지금은 1단계만) — 사용자 2026-12-23
     [['asmPrep', '🔩 부품 알아보기', '부품'], ['asmBookPart', '📘 부품 교재 4·5쪽 (관리자)', '', '4,5'],
      ['asmPrepAsm', '🛠 조립 알아보기', '조립'], ['asmBookAsm', '📘 조립 교재 6~9쪽 (관리자)', '', '6,7,8,9'],
@@ -2118,9 +2142,9 @@
       let b = $(id);
       if (!b) { b = document.createElement('button'); b.id = id; b.type = 'button'; b.className = 'ghost'; b.textContent = label; b.style.cssText = 'width:100%; margin:0 0 8px;';
         b.onclick = () => pages ? showBox('theory/sky1/book.html?p=' + pages, null, 'width:min(96vw,920px);height:calc(100vh - 80px);')
-          : showBox('robot-theory.html?embed&cat=' + encodeURIComponent('스카이 로보') + '&vol=' + lessonCtx.volume + '&no=0&part=' + encodeURIComponent(part), null, 'width:min(96vw,1100px);height:calc(100vh - 80px);');
+          : showBox('robot-theory.html?embed&cat=' + encodeURIComponent(catAny.name) + '&vol=' + lessonCtx.volume + '&no=0&part=' + encodeURIComponent(part), null, 'width:min(96vw,1100px);height:calc(100vh - 80px);');
         btn.parentNode.insertBefore(b, btn); }
-      const on = prep && (!pages || (isAdm() && lessonCtx.volume === 1));
+      const on = prep && (!mt || ['asmPrep', 'asmPrepAsm', 'asmPrepElec', 'asmPrepRemote'].includes(id)) && (!pages || (isAdm() && lessonCtx.volume === 1));
       b.hidden = !on; b.style.display = on ? '' : 'none';
     });
     const pr = $('asmPractice'); if (pr) { pr.hidden = !(zero && colo); pr.style.display = (zero && colo) ? '' : 'none'; } // 콜로지칼 0차시: 연습 1~8(설계도 세트 8개, 사용자 2026-12-02)
@@ -2443,6 +2467,7 @@
   // 차시 카드에서 카테고리·권·차시를 바꿀 때마다 design.html이 알려준다 — 맞는 조립 데이터가 있을 때만 버튼을 보여준다.
   window.__ivsAsmBrand = () => (catAny && catAny.name) || '';
   // 하단 칩(사용자 2026-12-19): 메인보드 조립도의 케이블·완성 화면, 고무줄이 나오는 조립도의 고무줄이 빠졌는지. 해당 없으면 null(칩 안 보임)
+  window.__ivsAsmChecked = () => !!(def && (def.prepDone || def.toolPose || def.toolPre || def.violations));   // 빌드가 검사 결과를 담은 조립도인지(하단 칩이 거짓 초록이 안 되게)
   window.__ivsAsmMissing = () => {
     if (!def || !def.steps) return null;
     const steps = def.steps, bands = steps.flatMap((s) => s.bands || []).concat(def.finalBands || []);
@@ -2452,7 +2477,7 @@
       // 처음 정리: 칩을 항목별로 따로(사용자 2026-12-23). [이름, 됐는지] — 모터·센서는 그 부품이 있는 작품만(null = 칩 없음), 화면 표시(MARKS)가 붙는지로 본다
       prep: (() => {
         const pd = def.prepDone || {}, marked = (re) => { const ns = steps.flatMap((s) => s.parts || []).map((p) => p.n || '').filter((n) => re.test(n)); return ns.length ? ns.every((n) => MARKS.some((m) => m[0] === n)) : null; };
-        return [['부품', !!pd.parts], ['창고', !!pd.slots], ['문구', !!(pd.phrases || []).length], ['모터', marked(/모터/)], ['센서', marked(/센서/)]].filter((x) => x[1] !== null);
+        return [['부품', !!pd.parts], ['창고', !!pd.slots], ['문구', !!(pd.phrases || []).length], ['모터', marked(catAny && catAny.name === '메타' ? /^(DC|서보)모터$/ : /모터/)], ['센서', marked(/센서/)]].filter((x) => x[1] !== null);
       })() };
   };
   window.__ivsAssembly = {

@@ -2924,8 +2924,29 @@
   const BRAND_RULE_CHIPS = { '콜로지칼': ['overlap', 'link', 'fake', 'cam', 'occupied', 'split', 'floor', 'center', 'mismatch'], 'EQ로봇교실': EQ_RULE_CHIPS, 'EQ로봇 키즈': EQ_RULE_CHIPS, 'EQ로봇 베이직': EQ_RULE_CHIPS, '스카이 로보': SKY_RULE_CHIPS };
   const ALL_RULE_CHIPS = RULE_CHIPS.map(c => c.id), BASE_RULE_CHIPS = ['overlap', 'prejoin', 'stacked', 'pegtouch', 'link', 'store', 'cam', 'fake', 'occupied', 'split', 'floor', 'center', 'mismatch'];
   // 모든 브랜드가 전용 칩 목록을 가진다(사용자 지시 2026-12-19 "모두 전용칩방식으로"): 큐보 = 전부, 그 밖은 기본 물리 칩에 그 브랜드 부품(기어·볼트너트)에 맞는 칩만 더한다. 브랜드 검사가 생기면 그 브랜드 줄을 고친다.
-  Object.assign(BRAND_RULE_CHIPS, { '큐보': ALL_RULE_CHIPS, '메타': BASE_RULE_CHIPS.concat(['gear', 'shallow']), '프로보 테크닉': BASE_RULE_CHIPS.concat(['gear', 'shallow']), '프로보 커넥트': BASE_RULE_CHIPS.concat(['gear']), '프로보 익사이팅': BASE_RULE_CHIPS.concat(['gear']),
+  Object.assign(BRAND_RULE_CHIPS, { '큐보': ALL_RULE_CHIPS, '프로보 테크닉': BASE_RULE_CHIPS.concat(['gear', 'shallow']), '프로보 커넥트': BASE_RULE_CHIPS.concat(['gear']), '프로보 익사이팅': BASE_RULE_CHIPS.concat(['gear']),
     '에이스랩': BASE_RULE_CHIPS.concat(['gear']), '로보타미주니어': BASE_RULE_CHIPS.concat(['gear']), 'X로보': BASE_RULE_CHIPS.concat(['gear']) });
+  // 메타 전용(사용자 2026-12-23): 큐보 칩 전부에서 부품이 없는 것만 뺀다 — 서보혼 hex(육각 구멍 없음)·축 위치·모터 구멍(T축·축 없음). 검사 코드는 violations_meta.py
+  const META_RULE_CHIPS = ALL_RULE_CHIPS.filter(id => !['hexuse', 'axle', 'nohole'].includes(id));
+  const META_NOCHECK = ['stacked', 'pegtouch', 'sbolt', 'touchpre', 'joinorder'];   // violations_meta.py 가 메타는 판정하지 않는다 — 초록 0 대신 회색 '검사 없음'. 메타 검사가 생기면 여기서 뺀다
+  const META_DESC = {
+    stacked: ['얹기', '볼트·돌기 결합 없이 얹어만 둔 부품을 보는 칩이에요. 메타용 검사는 아직 없어요.', '회색 = 판정하지 않음.'],
+    pegtouch: ['돌기 맞댐', '돌기끼리 마주 닿고 받는 구멍에 못 들어간 곳을 보는 칩이에요. 메타용 검사는 아직 없어요.', '회색 = 판정하지 않음.'],
+    sbolt: ['볼트 짝', '볼트 끝에 너트가 꿰어 있거나 나사 구멍에 들어갔는지 보는 칩이에요. 메타용 검사는 아직 없어요.', '회색 = 판정하지 않음.'],
+    touchpre: ['결합 전 붙음', '새 부품이 결합 전 모습에서 이미 다른 부품에 붙어 있는지 보는 칩이에요. 메타용 검사는 아직 없어요.', '회색 = 판정하지 않음.'],
+    joinorder: ['끼우는 순서', '볼트·너트가 프레임보다 먼저 끼워지는지 보는 칩이에요. 메타용 검사는 아직 없어요.', '회색 = 판정하지 않음.'],
+    bond: ['결합 규칙', '메타 조립도의 결합 방법이 결합 규칙과 다른 곳을 찾아요. 검사 기준값은 아직 큐보에서 옮겨 온 것이라 틀리거나 놓칠 수 있어요.', '걸린 부품이 보라색(⧉)으로 칠해지고 위반 상자에 떠요.'],
+    gap: ['틈', '볼트로 이은 판이 떠 있거나 겹친 곳을 찾아요. 검사 기준값은 아직 큐보에서 옮겨 온 것이라 틀리거나 놓칠 수 있어요.', '걸린 부품이 보라색(↔)으로 칠해져요.'],
+    protrude: ['돌출', '8볼트 머리·너트가 프레임 면 밖으로 나온 것을 찾아요(다른 길이의 볼트는 아직 안 봐요).', '걸린 부품이 칠해지고 위반 상자(⬍)에 떠요.'],
+    orient: ['방향', '부품 방향이 메타 책과 다른 곳을 찾아요(조립도의 방향 기록 파일 기준).', '걸린 부품이 파란색(↻)으로 칠해져요.'],
+    shallow: ['덜 들어감', '메타 조립도에서 결합된 돌기가 받는 구멍에 2mm 넘게 덜 들어간 것을 찾아요(볼트·너트·모터 돌기는 빼요).', '걸린 부품이 빨간색(⇥)으로 칠해져요. 부품을 구멍 쪽으로 붙여요.'],
+    autocheck: ['메타 상시검사', '메타 조립도를 고치면 build_meta.py·rulecheck_meta.py 를 자동으로 돌리는 감시예요.', '"확인 전"이면 메타 상시검사가 돈 기록이 없어요.'],
+    partchange: ['메타 부품 바뀜', '메타 부품의 돌기·구멍·크기가 바뀐 뒤 옛 좌표로 남은 메타 조립도 수예요.', '"확인 전"이면 아직 감시 기록이 없어요.'],
+    miss_cable: ['케이블', '메인보드를 쓰는 메타 조립도에 케이블 표시(3P 케이블·모터 선)가 있는지 봐요.', '없으면 빨간 칩 — cubo_finish_meta.py 의 wires·ties·plugs 로 넣어요.'],
+    miss_band: ['고무줄', '고무줄이 나오는 메타 조립도에 고무줄이 그려져 있는지 봐요.', '없으면 빨간 칩 — rubberband_meta.loop 로 넣어요.'],
+    miss_finish: ['완성 화면', '메인보드를 쓰는 메타 조립도의 완성 화면에 모드·리모컨 표시가 있는지 봐요.', '없으면 빨간 칩 — cubo_finish_meta.finish 로 넣어요.'],
+  };
+  BRAND_RULE_CHIPS['메타'] = META_RULE_CHIPS;
   const ruleBrand = () => { try { return (window.__ivsAsmBrand && window.__ivsAsmBrand()) || ''; } catch (e) { return ''; } };
   const chipApplies = (c) => { const l = BRAND_RULE_CHIPS[ruleBrand()]; return !l || l.includes(c.id); };
   window.__ivsRenderRuleBar = () => renderRuleBar();
@@ -2986,7 +3007,7 @@
     mismatch: ['도구-화면', '검사 도구가 본 부품 자세와 화면이 놓은 자세가 5mm·15° 넘게 다른 곳을 찾아요. 이러면 다른 칩 숫자를 믿을 수 없어요.', '어긋난 부품이 회색(≠)으로 칠해져요.'],
     partchange: ['스카이 로보 부품 바뀜', '스카이 로보 부품의 돌기·구멍·크기가 바뀐 뒤 옛 좌표로 남은 스카이 조립도 수예요.', '빨간 칩이면 그 조립도를 build_sky.py <이름> --write 로 다시 저장해요.'],
   };
-  const chipDesc = (id) => (ruleBrand() === '스카이 로보' && SKY_DESC[id]) || RULE_DESC[id];
+  const chipDesc = (id) => (ruleBrand() === '스카이 로보' && SKY_DESC[id]) || (ruleBrand() === '메타' && META_DESC[id]) || RULE_DESC[id];
   let ruleOff = new Set(); try { ruleOff = new Set(JSON.parse(localStorage.getItem('ivs-rule-off') || '[]')); } catch (e) { /* */ }
   let lastViolRaw = [], floorBad = false;
   let ruleFold = true; try { ruleFold = localStorage.getItem('ivs-rule-fold') !== '0'; } catch (e) { /* */ }   // 규칙 칩 바 접기(기본 접힘, 사용자 지시): 접어도 위반 칩은 한 줄로 보인다
@@ -2996,15 +3017,18 @@
     const bar = document.getElementById('ruleBar'); if (!bar) return;
     if (!ruleAdmin()) { bar.innerHTML = ''; return; }
     const st = ruleStatusChips();   // 포니테일 사다리는 가장 우선이라 맨 앞(사용자 지시 2026-11-09)
+    const meta = ruleBrand() === '메타', checked = !meta || !!(window.__ivsAsmChecked && window.__ivsAsmChecked());   // 메타: 빌드가 검사 결과를 안 담은 조립도는 0건을 초록으로 보이지 않는다
     const own = !!BRAND_RULE_CHIPS[ruleBrand()] && ruleBrand() !== '큐보';   // 브랜드 전용 칩 목록이 있으면 큐보 조립 도구 상태(상시검사·빌드 쓰기)는 보여 주지 않는다
     const chips = RULE_CHIPS.filter(chipApplies).map(c => {
       const off = ruleOff.has(c.id), n = lastViolRaw.filter(v => c.types.includes(v.type)).length + (c.id === 'floor' && floorBad && !lastViolRaw.some(v => v.type === 'floor') ? 1 : 0);
+      const na = meta && (META_NOCHECK.includes(c.id) ? ' 검사 없음' : (!checked && !n ? ' 확인 전' : ''));
+      if (na) return { bad: false, html: '<button type="button" class="off" data-status="1" data-tip="' + c.id + '">○ ' + c.name + na + '</button>' };
       return { bad: !off && n > 0, html: '<button type="button" data-rule="' + c.id + '" class="' + (off ? 'off' : (n ? 'bad' : '')) + '" data-tip="' + c.id + '" data-on="' + (off ? 0 : 1) + '">' + (off ? '○ ' : '<span style="color:' + (BRAND_RULE_CHIPS[ruleBrand()] === EQ_RULE_CHIPS ? '#eab308' : '#16a34a') + '">●</span> ') + c.name + (off ? ' 꺼짐' : (c.auto ? ' 자동' : ' ' + n)) + '</button>' };
     });
-    const am = (window.__ivsAsmMissing && window.__ivsAsmMissing()) || {}, miss = own ? { prep: am.prep } : am;   // 처음 정리 칩은 모든 브랜드(사용자 2026-12-23)
+    const am = (window.__ivsAsmMissing && window.__ivsAsmMissing()) || {}, miss = own && !meta ? { prep: am.prep } : am;   // 처음 정리 칩은 모든 브랜드(사용자 2026-12-23)
     const mc = [['cable', '케이블'], ['band', '고무줄'], ['finish', '완성 화면']].filter(([k]) => miss[k] != null).map(([k, nm]) => '<button type="button" class="' + (miss[k] ? '' : 'bad') + '" data-status="1" data-tip="miss_' + k + '">' + (miss[k] ? '<span style="color:#16a34a">●</span> ' + nm : '● ' + nm + ' 없음') + '</button>');
     (miss.prep || []).slice().reverse().forEach(([nm, ok]) => mc.unshift('<button type="button" class="' + (ok ? '' : 'bad') + '" data-status="1" data-tip="miss_prep">' + (ok ? '<span style="color:#16a34a">●</span> ' + nm : '● ' + nm + ' 빠짐') + '</button>'));
-    const sts = [st.pt].concat(mc, own ? [] : [st.ac, st.wl], [st.pc]).map(h => ({ bad: h.indexOf('class="bad"') >= 0, html: h }));
+    const sts = [st.pt].concat(mc, own && !meta ? [] : [st.ac, st.wl], [st.pc]).map(h => ({ bad: h.indexOf('class="bad"') >= 0, html: h }));
     const all = sts.slice(0, 1).concat(chips, sts.slice(1));   // 펼친 순서: 포니테일 · 규칙 칩 · 상시검사 · 빌드 쓰기 · 부품 바뀜
     const fold = '<button type="button" data-fold="1" title="' + (ruleFold ? '규칙 칩 펼치기' : '규칙 칩 접기') + '">' + (ruleFold ? '▲' : '▼') + '</button>';
     if (!ruleFold) { bar.innerHTML = fold + all.map(x => x.html).join(''); return; }
@@ -3024,6 +3048,10 @@
       const title = d ? d.category + ' ' + d.volume + '권 ' + d.chapter : n;
       return title + ' — ' + (ps.map(p => { const no = d ? d.steps.map((s, i) => (s.parts || []).some(x => x.n === p) ? i + 1 : 0).filter(Boolean) : []; return p + (no.length ? ' (' + no.join('·') + '번)' : ''); }).join(', ') || '부품 정보 없음');
     }).join(' / ');
+    if (brand === '메타' && !(ac && String(ac.name).startsWith('met'))) return { pt: chip(left > 0 ? '' : 'bad', (left > 0 ? '<span style="color:#16a34a">●</span> 포니테일 ' + left + '분' : '○ 포니테일 기록 없음'), 'ponytail'),
+      ac: chip('off', '○ 메타 상시검사 확인 전', 'autocheck'),   // autocheck 칸은 브랜드 공용 — 큐보 조립도 결과를 메타 것으로 보이지 않는다
+      wl: (() => { const w = ruleStatus.writelock; return !w ? chip('off', '○ 빌드 쓰기 확인 전', 'writelock') : (w.n > 0 ? chip('bad', '● 빌드 쓰기 잠김 ' + w.n + '건', 'writelock') : chip('', '<span style="color:#16a34a">●</span> 빌드 쓰기 정상', 'writelock')); })(),
+      pc: !pc ? chip('', '○ ' + pcName + ' 확인 전', 'partchange') : (pc.n > 0 ? chip('bad', '● ' + pcName + ': 옛 좌표 조립도 ' + pc.n + '개', 'partchange') : chip('', '<span style="color:#16a34a">●</span> ' + pcName + ': 옛 좌표 조립도 0개', 'partchange')) };
     return { pt: chip(left > 0 ? '' : 'bad', (left > 0 ? '<span style="color:#16a34a">●</span> 포니테일 ' + left + '분' : '○ 포니테일 기록 없음'), 'ponytail'),
       ac: chip(ac ? (ac.ok ? '' : 'bad') : (ruleStatus.autocheckHook ? '' : 'bad'), ac ? (ac.ok ? '<span style="color:#16a34a">●</span> 상시검사 이상 없음' : '● 상시검사 ' + String(ac.msg).slice(0, 24)) : (ruleStatus.autocheckHook ? '<span style="color:#16a34a">●</span> 상시검사 감시 중' : '○ 상시검사 훅 없음'), 'autocheck'),
       wl: (() => { const w = ruleStatus.writelock; return w && w.n > 0 ? chip('bad', '● 빌드 쓰기 잠김 ' + w.n + '건' + (w.fail ? '(실패 ' + w.fail + ')' : ''), 'writelock') : chip('', '<span style="color:#16a34a">●</span> 빌드 쓰기 정상', 'writelock'); })(),
