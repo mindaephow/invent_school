@@ -1,0 +1,11 @@
+{
+ "step": 54,
+ "speed": 0.5,
+ "durationMs": 8371,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": "53 뒤집기 뒤 메인보드 1개 73mm 하강",
+ "savedAt": "2026-12-23 02:27:54",
+ "stepHash": "4f7128ae6c6337f5"
+}

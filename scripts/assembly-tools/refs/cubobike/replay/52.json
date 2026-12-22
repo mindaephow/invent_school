@@ -1,0 +1,11 @@
+{
+ "step": 52,
+ "speed": 0.5,
+ "durationMs": 15339,
+ "moverCount": 9,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": "리벳4→215프레임→8볼트·너트 2벌",
+ "savedAt": "2026-12-23 00:17:58",
+ "stepHash": "18a057e69514e66f"
+}

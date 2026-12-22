@@ -314,5 +314,53 @@
    "이유": "점검 칩 — 점검 뒤 번호 내용이 바뀜(낡음) — python verify_step.py cubobike 2 를 다시 돌린다",
    "해결": "python rulecheck.py cubobike 2 로 해결 방법을 보고 먼저 끝낸다(05_조립.md)"
   }
+ ],
+ "51": [
+  {
+   "과정": "규칙 점검 2번",
+   "이유": "증거 — 비교 뒤 내용이 바뀜 — 다시 비교한다",
+   "해결": "python rulecheck.py cubobike 2 로 해결 방법을 보고 먼저 끝낸다(화면에서 책과 나란히 비교한 뒤 python record_check.py <이름> <번호> <캡처.png> \"<비교 결과>\" 로 증거를 남긴다(내용이 바뀌었으면 다시).)"
+  },
+  {
+   "과정": "규칙 점검 2번",
+   "이유": "점검 칩 — 점검 뒤 번호 내용이 바뀜(낡음) — python verify_step.py cubobike 2 를 다시 돌린다",
+   "해결": "python rulecheck.py cubobike 2 로 해결 방법을 보고 먼저 끝낸다(05_조립.md)"
+  }
+ ],
+ "53": [
+  {
+   "과정": "규칙 점검 2번",
+   "이유": "증거 — 비교 뒤 내용이 바뀜 — 다시 비교한다",
+   "해결": "python rulecheck.py cubobike 2 로 해결 방법을 보고 먼저 끝낸다(화면에서 책과 나란히 비교한 뒤 python record_check.py <이름> <번호> <캡처.png> \"<비교 결과>\" 로 증거를 남긴다(내용이 바뀌었으면 다시).)"
+  },
+  {
+   "과정": "규칙 점검 2번",
+   "이유": "점검 칩 — 점검 뒤 번호 내용이 바뀜(낡음) — python verify_step.py cubobike 2 를 다시 돌린다",
+   "해결": "python rulecheck.py cubobike 2 로 해결 방법을 보고 먼저 끝낸다(05_조립.md)"
+  }
+ ],
+ "54": [
+  {
+   "과정": "규칙 점검 2번",
+   "이유": "증거 — 비교 뒤 내용이 바뀜 — 다시 비교한다",
+   "해결": "python rulecheck.py cubobike 2 로 해결 방법을 보고 먼저 끝낸다(화면에서 책과 나란히 비교한 뒤 python record_check.py <이름> <번호> <캡처.png> \"<비교 결과>\" 로 증거를 남긴다(내용이 바뀌었으면 다시).)"
+  },
+  {
+   "과정": "규칙 점검 2번",
+   "이유": "점검 칩 — 점검 뒤 번호 내용이 바뀜(낡음) — python verify_step.py cubobike 2 를 다시 돌린다",
+   "해결": "python rulecheck.py cubobike 2 로 해결 방법을 보고 먼저 끝낸다(05_조립.md)"
+  }
+ ],
+ "55": [
+  {
+   "과정": "규칙 점검 2번",
+   "이유": "증거 — 비교 뒤 내용이 바뀜 — 다시 비교한다",
+   "해결": "python rulecheck.py cubobike 2 로 해결 방법을 보고 먼저 끝낸다(화면에서 책과 나란히 비교한 뒤 python record_check.py <이름> <번호> <캡처.png> \"<비교 결과>\" 로 증거를 남긴다(내용이 바뀌었으면 다시).)"
+  },
+  {
+   "과정": "규칙 점검 2번",
+   "이유": "점검 칩 — 점검 뒤 번호 내용이 바뀜(낡음) — python verify_step.py cubobike 2 를 다시 돌린다",
+   "해결": "python rulecheck.py cubobike 2 로 해결 방법을 보고 먼저 끝낸다(05_조립.md)"
+  }
  ]
 }

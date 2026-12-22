@@ -592,6 +592,42 @@ _MO50 = _C48.parts[0]
 _tmp50 = copy.copy(_MO50); _tmp50.R = rot_x(180) @ _MO50.R
 _sh50 = merge_shift(_tmp50, "p4", PL44[1], "h23"); _tmp50.p = _MO50.p + _sh50   # 안내점 = 옮긴 뒤 돌기가 들어가는 39프레임 구멍만(묶음 안 모터 구멍은 깊이 값이 없어 auto 가 멈춘다)
 s50.move_made(Group("둘째 모터 묶음(창고 4)", list(_C48.parts)), rot_x(180), pivot=_MO50.p.copy(), shift=tuple(_sh50), dir=[0, 1, 0], hover=mv.plate_hover(), group="mm50motor", marks={id(_MO50): join_marks(_tmp50, [PL44[1]])})
+# ── 51 ── 교재 113쪽 51: 새 창고 2(원점). 검은 37프레임 2장(눕힘, 긴 쪽 X) 좌우(Z) 거울쌍. 각 판 바깥 가장자리 열 줄1·4·7 에 리벳(초록 링 6), 그 위에 빨간 17프레임이 내려온다(결합 전). 책 51_L/R 격자 링: L 1칸·R 3칸 × 1·4·7줄.
+#   두 판 간격은 52번 215프레임이 안쪽 열(col2/col14)을 받는 구멍 연결점에서 계산한다.
+s51 = SKEL[50]; s51.kw.pop("noPart", None)
+s51.note = "[교재 51] 새 작업대에서 검은 37프레임 2장의 바깥쪽 가장자리 구멍(1·4·7번째)에 리벳을 3개씩 꽂고, 빨간 17프레임을 얹어요."
+def _hx(n, h): return next(c for c in partlib.get(n)["holes"] if c["id"] == h)["pos"]
+_dz51 = float(_hx("215프레임", "h14")[0] - _hx("215프레임", "h2")[0]) / 2 + abs(float(_hx("37프레임", "h3")[2]))   # 215 col2↔col14 반 + 판 안쪽 열 거리
+_y51 = float(partlib.get("37프레임")["size"][1]) / 2
+PL51 = [s51.place("37프레임", np.eye(3), (0.0, _y51, _z)) for _z in (-_dz51, _dz51)]   # −Z 판, +Z 판(새 창고 첫 부품 두 벌 — A4)
+RV51 = [mv.rivets(s51, PL51[0], ["h1", "h10", "h19"]), mv.rivets(s51, PL51[1], ["h3", "h12", "h21"])]   # 바깥 열 줄1·4·7
+RF51 = [mv.plate_on_rivets(s51, "17프레임", np.eye(3), _rv, ["h1", "h4", "h7"], faceFromHole=True) for _rv in RV51]
+# ── 52 ── 교재 113쪽 52: 검은 215프레임(긴 쪽 Z)이 두 판의 +X 끝 2줄에 내려온다. 새 리벳 4 = 각 판 안쪽 열 줄1·2(+X 끝) ↔ 215 col2/col14, 8볼트 2 = 215 맨 끝 열(col1/col15) +X 줄 → 판 가운데 열 → 아래 너트. 전부 결합 전(책 52_U/P 격자 링).
+s52 = SKEL[51]; s52.kw.pop("noPart", None)
+s52.note = "[교재 52] 두 판 안쪽 끝 구멍에 리벳을 2개씩 꽂고, 검은 215프레임을 얹은 뒤 양 끝에 8볼트를 넣고 아래에서 너트로 조여요."
+_rv52r = mv.rivets(s52, PL51[1], ["h19", "h16"])   # +Z 판 안쪽 열(row1) col7·col6
+_rv52l = mv.rivets(s52, PL51[0], ["h21", "h18"])   # −Z 판 안쪽 열(row3) col7·col6
+BR52 = mv.plate_on_rivets(s52, "215프레임", rot_y(90), _rv52r + _rv52l, ["h17", "h2", "h29", "h14"], faceFromHole=True)
+for _ph, _bh in ((PL51[1], "h16"), (PL51[0], "h30")):
+    _bt = s52.attach("8볼트", np.eye(3), {"p1": (BR52, _bh)}, dir=[0, 1, 0], joinOrder=3); _bt.extra["pegDepth"] = _bt.conn["pegs"][0]["len"]
+    s52.attach("너트", np.eye(3), {"p1": (_ph, "h20")}, dir=[0, -1, 0], joinOrder=3)
+# ── 53 ── 교재 113쪽 53(50+52): 51~52번 판 묶음을 두 모터 윗돌기(모터당 2개, 링 4)에 위에서 얹는다(결합 전).
+#   37프레임 가운데 열, 215 가 붙은 +X 끝에서 4번째(h11)·6번째(h5) 줄. 215 는 앞바퀴(+X) 쪽, 돌리지 않고 평행이동만.
+s53 = SKEL[52]; s53.kw.pop("noPart", None)
+s53.note = "[교재 53] 52번에서 만든 판 묶음을 두 모터 윗돌기에 얹어요: 검은 37프레임 가운데 줄의 4번째·6번째 구멍이 모터 돌기를 받아요. 215프레임은 앞바퀴 쪽이에요."
+_sh53 = [-merge_shift(MO46, "p3", PL51[0], "h11"), -merge_shift(_MO50, "p5", PL51[1], "h11")]
+assert np.allclose(*_sh53, atol=0.5) and np.allclose(_sh53[0], -merge_shift(MO46, "p4", PL51[0], "h5"), atol=0.5), _sh53
+s53.move_made(A.group("51~52번 판 묶음(창고 2)", [_q for _s in (s51, s52) for _q in _s.parts]), np.eye(3), pivot=BR52.p.copy(), shift=tuple(_sh53[0]), dir=[0, 1, 0], hover=mv.plate_hover(), group="mm53plates", marks="auto", recv=PL51)
+# ── 54 ── 교재 113쪽 54: "53 뒤집기"(앞뒤 축 X 둘레 180° — 앞바퀴는 그대로 +X) 뒤 39번의 검은 39프레임(PL39)이 다시 위. 메인보드 1개가 위에서(결합 전): 링 2 = 가운데 줄 h11·h13(리벳 칸2 바로 뒤 칸3·칸5, 2칸 간격). 노란 버튼 쪽(로컬 +z) = 뒤(−X).
+s54 = SKEL[53]; s54.kw.pop("noPart", None)
+s54.note = "[교재 54] 53번까지 만든 것을 뒤집고, 검은 39프레임의 가운데 줄 구멍에 메인보드를 얹어요. 노란 버튼이 뒤쪽이에요."
+_G54 = A.group("53번까지(뒤집기)", [_q for _q in A.parts if not _vi._hidden_at(_q, 54)])
+s54.move_made(_G54, rot_x(180), pivot=PL39.p.copy(), dir=[0, 1, 0], hover=0.01, group="mm54flip", noGuide=True)
+MB54 = s54.attach("메인보드", rot_y(-90), {"p1": (PL39, "h8"), "p2": (PL39, "h14")}, hostPose=True)   # rot_y(-90): 로컬 +z(노란 버튼) → −X(뒤), 단자(−z) → +X. p1(로컬 z−10) = 앞 구멍 h8(col3), p2 = 뒤 h14(col5)
+A.steps[53].cam = (3.13, 0.75, False, None, None, None); A.steps[53].camSrc = "fit"   # mkfit3d 54_P 리벳 2·링 2·큰기어·15프레임 끝 2, 평균 1.32px
+A.steps[52].cam = (-2.48, 0.49, False, None, None, None); A.steps[52].camSrc = "fit"   # mkfit3d 53_P 볼트·리벳 머리 8 + 링 구멍 4, 평균 1.37px
+A.steps[50].cam = (-1.28, 0.56, False, None, None, None); A.steps[50].camSrc = "fit"   # axes_fit 51_L 21점 0.36px
+A.steps[51].cam = (-1.56, 0.75, False, None, None, None); A.steps[51].camSrc = "fit"   # axes_fit 52_U 30점 0.20px
 A.steps[48].cam = (-2.80, 0.61, False, None, None, None); A.steps[48].camSrc = "fit"   # mkfit3d 49_P 39프레임 구멍 12점 평균 1.00px
 A.steps[49].cam = (-0.31, 0.60, False, None, None, None); A.steps[49].camSrc = "fit"   # mkfit3d 50_P 39프레임 구멍 12점 평균 1.46px
 A.steps[40].cam = (-0.79, 0.85, False, None, None, None); A.steps[40].camSrc = "eye"   # ⚠ 격자 없음(판 없는 번호) — 책 41번: 줄이 왼쪽 위→오른쪽 아래(+Z), 오른쪽 줄이 뒤 위(+X)

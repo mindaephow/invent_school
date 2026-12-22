@@ -345,20 +345,31 @@
 "noPart": false
 },
 "51": {
-"parts": {},
-"noPart": true
+"parts": {
+"37프레임": 2,
+"리벳": 6,
+"17프레임": 2
+},
+"noPart": false
 },
 "52": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 4,
+"215프레임": 1,
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "53": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "54": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인보드": 1
+},
+"noPart": false
 },
 "55": {
 "parts": {},
