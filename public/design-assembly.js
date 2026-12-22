@@ -1581,7 +1581,9 @@
     ['조립을 확인해요', '책의 조립 순서, <b>모터 방향</b>과 비교해요.'],
   ]);
   const cNew = '용량을 재 보는 것도 좋지만,<br><b>새 건전지로 바꿔 보는 게 가장 정확해요.</b><br>';
-  const cPair = [['1', '리모컨 <b>숫자 버튼</b>으로 번호를 고르고 <b>OK</b>를 눌러요. 그 번호 불이 두 번 깜빡여요.'], ['2', '메인보드 <b>전원</b>을 켜요.'], ['3', '리모컨을 메인보드로 향하고 <b>R</b>을 계속 눌러요.'], ['4', 'R을 누른 채 메인보드 <b>RESET</b>을 눌렀다 떼요.'], ['5', '2초쯤 뒤 메인보드 불이 <b>깜빡</b>이면 R을 떼요. 연결 완료!']];
+  // 메타와 같은 방식(R 누른 채 전원 켜기), 메인보드 그림만 큐보(사용자 2026-12-23). 창을 열 때 부르므로 아래의 mtRemote 를 쓸 수 있다.
+  const cPair = () => [['', '<b>R을 누른 채</b> <b>POWER</b> 켜기' + mtRow(mtRemote('r') + '<b style="font-size:22px;">+</b>'
+    + cBoard([]).replace('width="150" height="92"', 'width="108" height="66"').replace('</svg>', '<circle cx="30" cy="57" r="17" fill="none" stroke="#FF2020" stroke-width="4"/></svg>'))]];
   const CSTD = [['전진', 'U'], ['후진', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['좌회전 미세조종', 'F4'], ['우회전 미세조종', 'F2']];
   // o: { servo 서보모터 출력 번호, motor 연결 글, leds 모드 불, mode 모드 이름, remote 리모컨 사용, moves [[동작, 버튼]], text 움직이는 방법 글, warn, extra }
   function cubo(o) {
@@ -1590,7 +1592,7 @@
     const servo = o.servo ? `서보모터 → <b>OUT ${o.servo}</b>` : '', wires = [o.motor, servo].filter(Boolean).join('<br>');
     return { tabs: DRIVE_TABS.filter((x) => o.remote || x[0] !== 'pair'), page: {
       move: () => (o.text ? `<div style="margin-top:8px;">${o.text}</div>` : '') + (o.moves ? '<div style="font-size:12px;color:#555;margin:6px 0;">빨간 동그라미 버튼을 눌러요.</div>' + cMove(o.moves) : '') + warn,
-      pair: () => cHead('메인보드와 연결하기') + pairSteps(o.pair || cPair) + '<div style="margin-top:6px;font-size:13px;">친구들과 <b>한 명씩 차례로</b> 해요.</div>',
+      pair: () => cHead('메인보드와 연결하기') + pairSteps(o.pair || cPair()) + '<div style="margin-top:6px;font-size:13px;">친구들과 <b>한 명씩 차례로</b> 해요.</div>',
       mode: () => cHead(o.mode) + cBoard(o.leds) + pairSteps([...(wires ? [['선', wires]] : []),['1', '<b>POWER</b>를 눌러 전원을 켜요.'], ['2', `<b>MODE</b>를 눌러 <b>${o.leds.join('번 + ')}번</b> 불을 켜요.`], ['3', '<b>START</b>를 눌러요.'], ...(o.extra ? [['4', o.extra]] : [])]) + warn,
       fix: () => cChecks([
         ['전원을 켰나요?', '<b>POWER</b>를 눌러 불이 들어오는지 봐요.'],
@@ -1662,13 +1664,14 @@
   DRIVE['met-1-met01'] = cubo({ mode: '1번 모드', leds: [1], remote: true, moves: CSTD,
     motor: '왼쪽 DC모터 → 메인보드 <b>왼쪽(L)</b>, 오른쪽 DC모터 → <b>오른쪽(R)</b>, <b>검정색 선이 아래</b>',
     batt: 'AA 건전지를 + − 방향에 맞춰 넣어요.',
-    // 메타 연결(사용자 2026-12-23): R 을 누른 채 전원을 켠다. 큐보의 RESET 순서와 다르다.
+    // 메타 연결(사용자 2026-12-23): R 을 누른 채 전원을 켠다. 큐보도 같고 메인보드 그림만 다르다.
     pair: [['', '<b>R을 누른 채</b> <b>POWER</b> 켜기' + mtRow(mtRemote('r') + '<b style="font-size:22px;">+</b>' + mtPower)]] });
   // 메타 '리모컨 설정방법' = 번호 정하기(사용자 2026-12-23). 연결방법과 따로 두고, 아이들이 보게 짧게.
-  DRIVE['met-1-met01'].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']);
-  DRIVE['met-1-met01'].page.set = () => '<div style="margin-top:8px;font-weight:700;">번호 누르고 <b>OK</b></div>'
+  // 큐보도 리모컨이 같아 같은 창을 쓴다(사용자 2026-12-23). 연결 방식도 같다(cPair).
+  const setPage = () => '<div style="margin-top:8px;font-weight:700;">번호 누르고 <b>OK</b></div>'
     + pairSteps([['', '예) <b>3</b> → <b>OK</b>' + mtRow(mtRemote(['3', 'OK']).replace('width="108" height="65"', 'width="100%"'))], ['', '예) <b>A + 3</b> 함께 → <b>OK</b>' + mtRow(mtRemote(['A', '3', 'OK']).replace('width="108" height="65"', 'width="100%"'))]])
     + '<div style="margin-top:6px;font-weight:700;color:#C0261C;">두 번 깜빡이고 꺼지면 완료!</div>';
+  Object.keys(DRIVE).filter((k) => /^(cubo|met)-/.test(k) && DRIVE[k].tabs.some((t) => t[0] === 'pair')).forEach((k) => { DRIVE[k].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']); DRIVE[k].page.set = setPage; });
   function openDrive(tab) {
     const end = document.querySelector('#asmSteps button[data-step="' + last() + '"]'); if (end && step !== last()) end.click();
     closeDrive();
