@@ -1,0 +1,18 @@
+{
+ "step": 47,
+ "speed": 0.5,
+ "durationMs": 5532,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "gear@2461",
+  "axle@3697"
+ ],
+ "travel": [
+  29,
+  85
+ ],
+ "savedAt": "2026-12-22 21:31:35",
+ "stepHash": "bd73af26c2fd7261"
+}

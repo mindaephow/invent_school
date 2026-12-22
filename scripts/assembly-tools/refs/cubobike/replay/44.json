@@ -1,0 +1,14 @@
+{
+ "step": 44,
+ "speed": 0.7,
+ "durationMs": 3655,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "39frame 42mm 1527-2137 x1",
+  "39frame 42mm 2439-3045 x1"
+ ],
+ "savedAt": "2026-12-22 20:40:35",
+ "stepHash": "39bd0128dc30b62a"
+}

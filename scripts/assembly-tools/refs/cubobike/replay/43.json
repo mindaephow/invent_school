@@ -1,0 +1,13 @@
+{
+ "step": 43,
+ "speed": 0.7,
+ "durationMs": 3986,
+ "moverCount": 8,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "bumper 42mm 1521-2457 x8"
+ ],
+ "savedAt": "2026-12-22 20:40:34",
+ "stepHash": "df71622c766d940c"
+}

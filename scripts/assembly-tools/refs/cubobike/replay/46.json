@@ -1,0 +1,13 @@
+{
+ "step": 46,
+ "speed": 0.7,
+ "durationMs": 2766,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "37frame 25mm 1534-2137 x1"
+ ],
+ "savedAt": "2026-12-22 20:40:35",
+ "stepHash": "b3c594e402eb5e12"
+}

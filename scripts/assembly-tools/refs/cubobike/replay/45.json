@@ -1,0 +1,13 @@
+{
+ "step": 45,
+ "speed": 0.7,
+ "durationMs": 2924,
+ "moverCount": 11,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "deck 42mm 1704-2310 x11"
+ ],
+ "savedAt": "2026-12-22 20:40:35",
+ "stepHash": "7b466c27d64b7725"
+}
