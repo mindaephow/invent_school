@@ -54,6 +54,7 @@ def _run_calc(name, only=None):
     A = next(v for v in g.values() if hasattr(v, "steps") and hasattr(v, "parts") and hasattr(v, "meta"))
     import stepchecks
     bad, skipped, n = [], [], 0
+    mates = A.meta.get("guideMode") == "mates"   # mates 는 화면이 marks+두께 링을 버리고 DB 연결점으로 그린다(design-assembly.js guidesOut) → 그 공식의 링 위치 검사는 화면에 없는 것을 잰다
     _orig = {id(q_): (np.array(q_.p, float), np.array(q_.R, float)) for q_ in A.parts}   # 번호마다 처음 자세에서 시작한다 — 앞 번호의 옆자리 자세가 남아 합치는 번호를 틀리게 재던 오탐을 막는다(토끼 15번, 2026-11-08)
     for k in range(1, len(A.steps) + 1):
         for q_ in A.parts: q_.p, q_.R = _orig[id(q_)][0].copy(), _orig[id(q_)][1].copy()
@@ -73,7 +74,7 @@ def _run_calc(name, only=None):
                 if e_.get("recv"): ring = m + u * hv - u * float(q.extra.get("thick") or 5) / 2   # 뷰어: 받는 쪽 링 = 화살표 끝 − 방향×두께/2
                 else: ring = m                                                                  # 뷰어: 돌기 쪽 링은 고정된 구멍 입구(m)
                 own = min(float(np.linalg.norm(np.array(q.world("hole", c)["pos"]) + u * hv - ring)) for c in q.conn["holes"]) if e_.get("recv") else 0.0
-                if e_.get("recv") and own > 1.5: bad.append((k, "%s(옮김) 링 %s 가 자기 구멍 중심에서 %.1fmm 떨어짐(≤1.5)" % (q.n, np.round(ring, 1).tolist(), own)))
+                if e_.get("recv") and own > 1.5 and not mates: bad.append((k, "%s(옮김) 링 %s 가 자기 구멍 중심에서 %.1fmm 떨어짐(≤1.5)" % (q.n, np.round(ring, 1).tolist(), own)))
                 if not e_.get("recv") and receives_by_hole(q, m, u, hv) and not tail_on_own_peg(q, m, u, hv, float(q.extra.get("pegDepth") or DEPTH)): bad.append((k, "%s(옮김) 구멍으로 받는 부품(안내점이 자기 구멍 중심)인데 recv 표시가 없어 링이 고정된 돌기 끝 %s 에 찍힌다(G23a)" % (q.n, np.round(m, 1).tolist())))
         for q in A.parts:   # 안내점 자리(⑥): marks·settleMarks 가 받는 구멍 축(끼우는 쪽) 또는 고정된 돌기 끝(받는 쪽, recv)에서 1.5mm 안인지
             e2 = q.extra; sets = []
@@ -156,7 +157,7 @@ def _run_calc(name, only=None):
                         h = q.world("hole", hc); r = to - (np.array(h["pos"]) + u * hv); al = float(r @ unit(h["dir"]))
                         if np.linalg.norm(r - unit(h["dir"]) * al) <= 1.5 and abs(al) <= _hlen(q, hc, h) / 2 + 3: ok = True
                     _ring = to - u * float(ex.get("thick") or 5) / 2; _own = min(float(np.linalg.norm(_ring - (np.array(q.world("hole", hc2)["pos"]) + u * hv))) for hc2 in q.conn["holes"])   # 링 = 화살표 끝 − 방향×두께/2 가 자기 구멍 중심에 1.5mm 안이어야 한다(옮김 점검과 같은 기준, 허용 5.6mm 는 토끼 14번 부시의 4.3mm 어긋남을 놓쳤다)
-                    if ok and _own > 1.5: bad.append((k, "%s 링 %s 가 자기 구멍 중심에서 %.1fmm 떨어짐(≤1.5, %s)" % (q.n, np.round(_ring, 1).tolist(), _own, kind))); ok = True
+                    if ok and _own > 1.5 and not mates: bad.append((k, "%s 링 %s 가 자기 구멍 중심에서 %.1fmm 떨어짐(≤1.5, %s)" % (q.n, np.round(_ring, 1).tolist(), _own, kind))); ok = True
                     if not ok: bad.append((k, "%s 화살표 끝 %s 가 떠 있는 자기 구멍 축 위에 없음(%s)" % (q.n, np.round(to, 1).tolist(), kind)))
     return bad, n, skipped
 

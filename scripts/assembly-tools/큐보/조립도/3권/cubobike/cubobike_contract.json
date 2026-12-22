@@ -243,68 +243,106 @@
 "noPart": false
 },
 "35": {
-"parts": {},
-"noPart": true
+"parts": {
+"135도 프레임": 1
+},
+"noPart": false
 },
 "36": {
-"parts": {},
-"noPart": true
+"parts": {
+"59프레임": 1,
+"리벳": 2,
+"3단블록": 1,
+"12볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "37": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2
+},
+"noPart": false
 },
 "38": {
-"parts": {},
-"noPart": true
+"parts": {
+"135도 프레임": 2
+},
+"noPart": false
 },
 "39": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"39프레임": 1
+},
+"noPart": false
 },
 "40": {
-"parts": {},
-"noPart": true
+"parts": {
+"2단블록": 4
+},
+"noPart": false
 },
 "41": {
-"parts": {},
-"noPart": true
+"parts": {
+"2단블록": 6
+},
+"noPart": false
 },
 "42": {
-"parts": {},
-"noPart": true
+"parts": {
+"15프레임": 2
+},
+"noPart": false
 },
 "43": {
-"parts": {},
-"noPart": true
+"parts": {
+"515프레임": 1
+},
+"noPart": false
 },
 "44": {
-"parts": {},
-"noPart": true
+"parts": {
+"39프레임": 2
+},
+"noPart": false
 },
 "45": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "46": {
-"parts": {},
-"noPart": true
+"parts": {
+"DC모터": 1,
+"37프레임": 1
+},
+"noPart": false
 },
 "47": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"큰기어": 1
+},
+"noPart": false
 },
 "48": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 2,
+"부시": 2,
+"DC모터": 1,
+"37프레임": 1,
+"축": 1,
+"큰기어": 1
+},
+"noPart": false
 },
 "49": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "50": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "51": {
 "parts": {},

@@ -26,7 +26,7 @@ def stray_prev(steps):
                 if mv and str(steps[mv[-1] - 1].get("slot", 1)) == sl: continue
                 return True
             return False
-        vis = [j for j in range(1, k) if str(steps[j - 1].get("slot", 1)) != sl and steps[j - 1].get("parts") and str(j) not in hide and _still_there(j)]
+        vis = [j for j in range(1, k) if str(steps[j - 1].get("slot", 1)) != sl and steps[j - 1].get("parts") and str(j) not in hide and _still_there(j) and not merged_in(steps, j, k)]
         if vis: bad.append((k, vis))
     return bad
 
