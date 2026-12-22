@@ -206,6 +206,7 @@ from cubo_finish_sky import motor_mb_ends, power_mb_ends
 _mbw = motor_mb_ends(Mb.p, Mb.R) + power_mb_ends(Mb.p, Mb.R)
 s25.kw["bands"] = s1.kw["bands"] + case_plug(Case.p, Case.R) + case_plug(Case2.p, Case2.R) + _mbw
 A.meta["finalBands"].extend(_mbw)
+import cable3_sky; A.meta["finalBands"].extend(cable3_sky.mode_mark(Mb.p, Mb.R, ["R2"]))   # 완성: 리모컨 모드 불 = 왼쪽 가운데 빨강(사용자 2026-12-23)
 SKEL = [s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11, s12, s13, s14, s15, s16, s17, s18, s19, s20, s21, s22, s23, s24, s25]
 
 # ── 창고(04): 5~7번 = 창고 2(다리 한 쌍 7번 모델을 따로), 8번에서 창고 1 에 합침, 나머지 창고 1

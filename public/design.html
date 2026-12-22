@@ -2931,6 +2931,7 @@
   window.__ivsRenderRuleBar = () => renderRuleBar();
   // 칩에 마우스를 올리면 무슨 검사인지 보여 주는 설명(사용자 지시 2026-11-09). [이름, 하는 일, 걸리면 화면에서]
   const RULE_DESC = {
+    miss_prep: ['처음 정리', '조립 시작 때 하는 부품·창고·문구 정리가 됐는지, 모터·센서를 끼우는 번호에 영어 표시가 붙는지 봐요.', '빨간 칩이면 적힌 항목을 채워요(정리는 다시 빌드, 표시는 MARKS 에 부품 이름 추가).'],
     miss_cable: ['케이블', '메인보드를 쓰는 조립도에 케이블 표시(듀폰 잭·짧은 3선)가 있는지 봐요.', '없으면 빨간 칩 — cubo_finish.wires·ties·plugs 로 넣어요.'],
     miss_band: ['고무줄', '고무밴드가 나오는 조립도에 고무줄이 그려져 있는지 봐요.', '없으면 빨간 칩 — rubberband.loop 로 넣어요.'],
     miss_finish: ['완성 화면', '메인보드를 쓰는 조립도의 완성 화면에 모드·리모컨 표시가 있는지 봐요.', '없으면 빨간 칩 — cubo_finish.finish 로 넣어요.'],
@@ -3000,14 +3001,14 @@
       const off = ruleOff.has(c.id), n = lastViolRaw.filter(v => c.types.includes(v.type)).length + (c.id === 'floor' && floorBad && !lastViolRaw.some(v => v.type === 'floor') ? 1 : 0);
       return { bad: !off && n > 0, html: '<button type="button" data-rule="' + c.id + '" class="' + (off ? 'off' : (n ? 'bad' : '')) + '" data-tip="' + c.id + '" data-on="' + (off ? 0 : 1) + '">' + (off ? '○ ' : '<span style="color:' + (BRAND_RULE_CHIPS[ruleBrand()] === EQ_RULE_CHIPS ? '#eab308' : '#16a34a') + '">●</span> ') + c.name + (off ? ' 꺼짐' : (c.auto ? ' 자동' : ' ' + n)) + '</button>' };
     });
-    const miss = (!own && window.__ivsAsmMissing && window.__ivsAsmMissing()) || {};
+    const am = (window.__ivsAsmMissing && window.__ivsAsmMissing()) || {}, miss = own ? { prep: am.prep } : am;   // 처음 정리 칩은 모든 브랜드(사용자 2026-12-23)
     const mc = [['cable', '케이블'], ['band', '고무줄'], ['finish', '완성 화면']].filter(([k]) => miss[k] != null).map(([k, nm]) => '<button type="button" class="' + (miss[k] ? '' : 'bad') + '" data-status="1" data-tip="miss_' + k + '">' + (miss[k] ? '<span style="color:#16a34a">●</span> ' + nm : '● ' + nm + ' 없음') + '</button>');
+    (miss.prep || []).slice().reverse().forEach(([nm, ok]) => mc.unshift('<button type="button" class="' + (ok ? '' : 'bad') + '" data-status="1" data-tip="miss_prep">' + (ok ? '<span style="color:#16a34a">●</span> ' + nm : '● ' + nm + ' 빠짐') + '</button>'));
     const sts = [st.pt].concat(mc, own ? [] : [st.ac, st.wl], [st.pc]).map(h => ({ bad: h.indexOf('class="bad"') >= 0, html: h }));
     const all = sts.slice(0, 1).concat(chips, sts.slice(1));   // 펼친 순서: 포니테일 · 규칙 칩 · 상시검사 · 빌드 쓰기 · 부품 바뀜
     const fold = '<button type="button" data-fold="1" title="' + (ruleFold ? '규칙 칩 펼치기' : '규칙 칩 접기') + '">' + (ruleFold ? '▲' : '▼') + '</button>';
     if (!ruleFold) { bar.innerHTML = fold + all.map(x => x.html).join(''); return; }
-    const bads = all.filter(x => x.bad);   // 접은 줄: 위반(빨간) 칩만, 없으면 초록 "규칙 0" 하나
-    bar.innerHTML = fold + (bads.length ? bads.map(x => x.html).join('') : '<button type="button" data-status="1" style="cursor:default"><span style="color:#16a34a">●</span> 규칙 0</button>');
+    bar.innerHTML = fold + all.filter(x => x.bad).map(x => x.html).join('');   // 접은 줄: 위반(빨간) 칩만, 없으면 펼치기 버튼만(사용자 2026-12-23)
   }
   // Claude 쪽 상시 감시(포니테일 사다리·상시검사)는 public/_rule_status.json 을 읽어 보여 준다 — 켜고 끄는 칩이 아니라 지금 돌고 있는지만 표시
   let ruleStatus = {};
@@ -3018,7 +3019,11 @@
     // 부품 바뀜은 브랜드 전용 칩(사용자 2026-12-21): 큐보 = partchange, 그 밖은 partchange_brands[브랜드](part_change.py brand_note) — 감시가 없는 브랜드는 '확인 전'
     const brand = ruleBrand() || '큐보', pc = brand === '큐보' ? ruleStatus.partchange : (ruleStatus.partchange_brands || {})[brand];
     const pcName = brand + ' 부품 바뀜';
-    const pcDesc = chipDesc('partchange'); if (pc && pc.n > 0 && pcDesc) pcDesc[2] = '옛 좌표 조립도: ' + pc.names.join(', ');
+    const pcDesc = chipDesc('partchange'); if (pc && pc.n > 0 && pcDesc) pcDesc[2] = pc.names.map(n => {   // 작품·번호·부품을 같이(사용자 2026-12-23)
+      const d = (window.IVS_ASSEMBLIES || []).find(a => String(a.id).endsWith('-' + n)), ps = (pc.parts || {})[n] || [];
+      const title = d ? d.category + ' ' + d.volume + '권 ' + d.chapter : n;
+      return title + ' — ' + (ps.map(p => { const no = d ? d.steps.map((s, i) => (s.parts || []).some(x => x.n === p) ? i + 1 : 0).filter(Boolean) : []; return p + (no.length ? ' (' + no.join('·') + '번)' : ''); }).join(', ') || '부품 정보 없음');
+    }).join(' / ');
     return { pt: chip(left > 0 ? '' : 'bad', (left > 0 ? '<span style="color:#16a34a">●</span> 포니테일 ' + left + '분' : '○ 포니테일 기록 없음'), 'ponytail'),
       ac: chip(ac ? (ac.ok ? '' : 'bad') : (ruleStatus.autocheckHook ? '' : 'bad'), ac ? (ac.ok ? '<span style="color:#16a34a">●</span> 상시검사 이상 없음' : '● 상시검사 ' + String(ac.msg).slice(0, 24)) : (ruleStatus.autocheckHook ? '<span style="color:#16a34a">●</span> 상시검사 감시 중' : '○ 상시검사 훅 없음'), 'autocheck'),
       wl: (() => { const w = ruleStatus.writelock; return w && w.n > 0 ? chip('bad', '● 빌드 쓰기 잠김 ' + w.n + '건' + (w.fail ? '(실패 ' + w.fail + ')' : ''), 'writelock') : chip('', '<span style="color:#16a34a">●</span> 빌드 쓰기 정상', 'writelock'); })(),
