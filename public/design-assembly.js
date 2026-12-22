@@ -1611,6 +1611,15 @@
     el.innerHTML = icon + '<span></span>' + ((bm.type === 'flip' || bm.type === 'rotate') ? '<button type="button" id="asmBookMarkReplay" style="margin-left:4px; padding:3px 9px; font-size:12px; font-weight:700; border-radius:999px; border:1px solid #ec4899; background:#fff; color:#be185d; cursor:pointer;">▶ 다시 보기</button>' : '');
     el.querySelector('span').textContent = bm.label || '';
     if (bm.modes) { const bar = document.createElement('div'); bar.title = '모드 ' + bm.modes.join('+') + '번'; bar.style.cssText = 'display:flex;gap:6px;padding:6px 8px;border-radius:8px;background:#5b5f66;'; [1, 2, 3, 4].forEach((n) => { const c = document.createElement('i'); c.style.cssText = 'width:16px;height:9px;background:' + (bm.modes.includes(n) ? '#29a9e0' : '#8a8d91') + ';'; bar.appendChild(c); }); el.appendChild(bar); }   // 메인보드 모드칸 모습
+    if (bm.leds) { // 스카이로보 메인보드 모드 표시(책 그림 모양): 왼쪽 빨강 4·2·1, 오른쪽 연두 4·2·1 — 켜지는 것만 선명, 아래는 연결하는 모터 단자
+      el.style.flexWrap = 'wrap'; el.style.maxWidth = '300px';
+      const dot = (c) => { const on = bm.leds.includes(c); return '<i data-led="' + c + '"' + (on ? ' data-on="1"' : '') + ' style="display:inline-block;width:14px;height:14px;border-radius:50%;background:' + (c[0] === 'R' ? (on ? '#ff1f2d' : '#6b3436') : (on ? '#7ed321' : '#4a5e36')) + (on ? ';box-shadow:0 0 6px 2px ' + (c[0] === 'R' ? '#ff6b73' : '#b6f26b') : '') + ';"></i>'; };
+      const panel = document.createElement('div'); panel.title = '켜지는 LED: ' + bm.leds.map((c) => (c[0] === 'R' ? '빨강 ' : '연두 ') + c.slice(1)).join(', ');
+      panel.style.cssText = 'display:grid;grid-template-columns:14px 10px 40px 10px 14px;gap:5px 6px;align-items:center;justify-items:center;padding:8px 10px;border-radius:8px;background:#1c1d20;color:#dcdee3;font-size:11px;';
+      panel.innerHTML = [4, 2, 1].map((n) => dot('R' + n) + '<span>' + n + '</span><span></span><span>' + n + '</span>' + dot('G' + n)).join('');
+      el.appendChild(panel);
+      (bm.ports || []).forEach((t) => { const c = document.createElement('span'); c.textContent = t; c.style.cssText = 'padding:2px 8px;border:2px solid #e0182d;border-radius:6px;background:#fff;color:#111;font-size:13px;'; el.appendChild(c); });
+    }
     if (bm.img) { el.style.flexWrap = 'wrap'; el.style.maxWidth = '300px'; const im = document.createElement('img'); im.src = bm.img; im.alt = '리모컨 조작'; im.style.cssText = 'display:block;width:100%;max-width:300px;border-radius:8px;'; el.appendChild(im); }
     const rb = $('asmBookMarkReplay'); if (rb) rb.onclick = () => { bmForce = true; render(); };
   }

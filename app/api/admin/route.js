@@ -636,7 +636,16 @@ export async function POST(request) {
     if (body?.action === 'list_parts') return json({ parts: await listParts(sb, body.light === true, body.stripSpecFiles === true, Array.isArray(body.ids) ? body.ids.filter((x) => typeof x === 'string').slice(0, 500) : null) })
     // 부품별 행 버전(ctid) — 행을 고칠 때마다 바뀐다. 큰 3D 원본(data)을 읽지 않아 디스크 입출력이 거의 없다. 접속할 때 이 컴퓨터에 저장해 둔 것과 비교해 바뀐 부품만 받는 데 쓴다(사용자 2026-10-30).
     // 행 버전 = ctid + '#' + xmin — xmin(그 행을 마지막에 고친 거래 번호)을 더해 정리(VACUUM) 뒤 같은 위치가 다시 쓰여도 같은 값이 나오지 않게 한다(사용자 2026-10-31).
-    if (body?.action === 'parts_versions') { const { data, error } = await sb.from('ivs_part_catalog').select('id, ctid, xmin'); if (error) throw new Error(error.message); return json({ versions: (data || []).map((r) => ({ id: r.id, ctid: r.ctid + '#' + (r.xmin || '') })) }) }
+    if (body?.action === 'parts_versions') {   // 한 번에 1000행까지만 오므로 나눠 읽는다(부품 1000개를 넘어 40개가 빠졌다, 2026-12-22)
+      const data = []
+      for (let from = 0; ; from += 1000) { let q = sb.from('ivs_part_catalog').select('id, ctid, xmin').order('id')   // category·subject·q: 화면에서 고른 것만
+        if (typeof body.category === 'string') q = q.eq('data->>category', body.category); else if (typeof body.subject === 'string') q = q.eq('data->>subject', body.subject)
+        if (Number.isInteger(body.volume)) q = q.filter('data->volumes', 'cs', JSON.stringify([{ volume: body.volume }]))
+        if (Number.isInteger(body.volume)) for (let v = 1; v < body.volume && v < 20; v++) q = q.not('data->volumes', 'cs', JSON.stringify([{ volume: v }]))   // 그 권에서 새로 나온 것만
+        if (typeof body.q === 'string') q = q.ilike('data->>name', '%' + Array.from(body.q).map((ch) => ch.replace(/[%_\\]/g, '\\$&')).join('%') + '%')
+        const r = await q.range(from, from + 999); if (r.error) throw new Error(r.error.message); data.push(...(r.data || [])); if ((r.data || []).length < 1000) break }
+      return json({ versions: data.map((r) => ({ id: r.id, ctid: r.ctid + '#' + (r.xmin || '') })) })
+    }
 
     if (body?.action === 'get_part') {
       const partId = body.partId

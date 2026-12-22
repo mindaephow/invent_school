@@ -681,17 +681,13 @@
       </form>
     </div>
     <div class="card">
-      <input type="search" id="partSearchInput" placeholder="부품 이름으로 찾기 (예: 듀얼핀) — 모든 과목·브랜드·권에서 찾아요" autocomplete="off" style="width:100%; box-sizing:border-box; margin-bottom:8px;">
-      <div class="crumbs" id="partSubjectTabs">
-        <button type="button" class="current" data-subject-tab="robot">로봇</button>
-        <button type="button" data-subject-tab="goldberg">골드버그</button>
-        <button type="button" data-subject-tab="aviation">항공</button>
-      </div>
+      <select id="partSubjectTabs" title="과목" style="display:block; margin-bottom:8px;"><option value="robot">로봇</option><option value="goldberg">골드버그</option><option value="aviation">항공</option></select>
+      <div class="crumbs" style="display:flex; gap:8px; align-items:center; flex-wrap:nowrap; margin-bottom:8px;"><button type="button" id="partAllBtn" style="flex:none;" title="고른 과목 전체에서 이름으로 찾기">전체</button><button type="button" id="partRobotBtn" style="flex:none;" title="고른 브랜드 안에서 찾기">브랜드별</button><input type="search" id="partSearchInput" placeholder="부품 이름으로 찾기 (예: 듀얼핀) — 고른 과목 전체 또는 브랜드 안에서 찾아요" autocomplete="off" style="flex:1; min-width:0; box-sizing:border-box; margin:0;"></div>
       <div class="crumbs" id="partCategoryTabs" hidden style="margin-top:6px;"></div>
       <div class="crumbs" id="partVolumeTabs" hidden style="margin-top:6px;"></div>
-      <div style="margin:8px 0; display:flex; align-items:center; flex-wrap:wrap; gap:8px;"><button type="button" class="ghost" id="regenToggleBtn" aria-expanded="false">🖼 썸네일 그리기 ▾</button><button type="button" class="ghost" id="partsRefreshBtn" title="이 컴퓨터에 저장된 목록 대신 DB 에서 새로 받는다(바뀐 부품만 3D 를 다시 받는다)">↻ 새로 받기</button><span class="note" id="partsCacheNote" style="margin:0;"></span></div>
+      <div style="margin:8px 0; display:flex; align-items:center; flex-wrap:wrap; gap:8px;"><button type="button" class="ghost" id="regenToggleBtn" aria-expanded="false">🖼 썸네일 그리기 ▾</button><button type="button" class="ghost" id="partsRefreshBtn" title="DB 와 비교해 바뀐 부품만 받는다">↻ 새로 받기</button><span class="note" id="partsCacheNote" style="margin:0;"></span></div>
       <div id="regenPanel" hidden style="display:none; align-items:center; flex-wrap:wrap; gap:8px; margin:8px 0;">
-        <select id="regenBrandSelect" title="썸네일 그리기 대상 브랜드"><option value="">전체 브랜드</option></select>
+        <select hidden id="regenBrandSelect" title="썸네일 그리기 대상 브랜드"><option value="">전체 브랜드</option></select>
         <button type="button" class="ghost" id="regenChangedThumbsBtn">🔍 바뀐 것만 그리기</button>
         <button type="button" class="ghost" id="regenPickThumbsBtn">✅ 골라서 그리기</button>
         <button type="button" class="ghost" id="regenMissingThumbsBtn">🖼 안 그려진 것만 그리기</button>
@@ -3850,7 +3846,7 @@
   // ===== 부품 자료는 이 컴퓨터(IndexedDB)에 한 번 받아 두고 쓴다(사용자 2026-10-30 "PC에 다 불러와서 저장해두는 방식… 3D자료를 한번 받아두고 업데이트된 것만 받아오게") =====
   // 예전엔 부품 관리 탭을 열어 둔 동안 20초마다·창을 다시 볼 때마다 목록 전체(수십 MB)를 DB 에서 다시 받고, 3D 모양(STL)도 탭을 열 때마다 비워서 매번 새로 받았다 →
   // Supabase 디스크 입출력 예산(Disk IO Budget)이 바닥나 DB 가 30~50초씩 걸리고 라이브 구글 로그인까지 막혔다. 이제:
-  //   · 목록: 저장본이 있으면 DB 를 부르지 않는다. 처음 한 번, 그리고 "↻ 새로 받기"를 누를 때만 받는다(받은 뒤 바뀐 부품만 골라 3D 저장본을 지운다).
+  //   · 목록: 저장본이 있으면 DB 를 부르지 않는다. 처음 한 번만 전체를 받고, "↻ 새로 받기"는 바뀐 부품만 받는다(받은 뒤 바뀐 부품만 골라 3D 저장본을 지운다).
   //   · 3D 모양: 부품마다 'part-model:<id>' 로 저장하고, 그 부품이 바뀌었을 때(지문 partFp 가 달라졌을 때)만 다시 받는다.
   const partFp = (p) => { if (!window.IVS_CACHE) return String(Math.random()); const slim = JSON.stringify(p.spec || null, (k, v) => (k === 'fileDataUrl' || k === 'partial') ? undefined : v); return window.IVS_CACHE.hash(slim + '|' + (p.thumbKey || '') + '|' + (p.size || '') + '|' + window.IVS_CACHE.hash(p.thumbnail3d || '')) }
   let partsVers = {}   // 부품 id → 서버 행 버전(ctid, 행을 고칠 때마다 바뀐다). 접속할 때 한 번 서버 것과 비교해 달라진 부품만 받는다.
@@ -3882,31 +3878,38 @@
   const lsSet = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v) } catch (e) {} }
   let partSubjectTab = lsGet('ivs.partSubjectTab') || 'robot';
   let partCategoryTab = lsGet('ivs.partCategoryTab');
-  document.getElementById('partSubjectTabs').addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-subject-tab]');
-    if (!btn) return;
-    partSubjectTab = btn.dataset.subjectTab;
+  document.getElementById('partSubjectTabs').addEventListener('change', (e) => {
+    partSubjectTab = e.target.value;
     partCategoryTab = null;
     lsSet('ivs.partSubjectTab', partSubjectTab); lsSet('ivs.partCategoryTab', null);
-    document.getElementById('partSubjectTabs').querySelectorAll('[data-subject-tab]').forEach((b) => b.classList.toggle('current', b === btn));
     renderParts(allParts);
     renderCategories();
+    openPartsTab();
+  });
+  document.getElementById('partAllBtn').addEventListener('click', () => {
+    partCategoryTab = '__all__'; renderParts(allParts); openPartsTab();
+  });
+  document.getElementById('partRobotBtn').addEventListener('click', () => {
+    partCategoryTab = lsGet('ivs.partCategoryTab'); renderParts(allParts); openPartsTab();
   });
   document.getElementById('partCategoryTabs').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-category-tab]');
     if (!btn) return;
     partCategoryTab = btn.dataset.categoryTab;
-    partVolumeTab = null;   // 브랜드를 바꾸면 권은 '전체'로
-    lsSet('ivs.partCategoryTab', partCategoryTab);
+    partVolumeTab = 1;   // 브랜드를 바꾸면 1권부터
+    if (partCategoryTab !== '__all__') lsSet('ivs.partCategoryTab', partCategoryTab);   // '전체'는 찾을 때만 — 다음에 열면 고르던 로봇
     renderParts(allParts);
+    openPartsTab();
   });
   // 권 선택(사용자 2026-12-19 "큐보 모든 것인지 큐보 1권인지 선택해야지"): null = 전체, 숫자 = 그 권(그 권 섹션 + 1~그 권 누적)만 보인다.
-  let partVolumeTab = null;
+  let partVolumeTab = lsGet('ivs.partVolumeTab') === 'all' ? null : Number(lsGet('ivs.partVolumeTab')) || 1;   // 처음은 1권 — 고른 권의 부품만 받는다(사용자 2026-12-22)
   document.getElementById('partVolumeTabs').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-volume-tab]');
     if (!btn) return;
     partVolumeTab = btn.dataset.volumeTab === '' ? null : Number(btn.dataset.volumeTab);
+    lsSet('ivs.partVolumeTab', partVolumeTab == null ? 'all' : String(partVolumeTab));
     renderParts(allParts);
+    openPartsTab();
   });
   function renderGroupHtml(g, onlyVol){
     let html = '';
@@ -3922,7 +3925,7 @@
     });
     const cumulative = new Map(); // partId -> { part, qty }
     volumes.forEach((v, i) => {
-      const atVolume = g.byVolume.get(v); // [{ part, qty }]
+      const atVolume = g.byVolume.get(v).filter((e) => onlyVol == null || firstVolumeByPartId.get(e.part.id) === v); // [{ part, qty }] — 권을 고르면 그 권에서 새로 나온 것만
       const newCount = atVolume.filter((e) => firstVolumeByPartId.get(e.part.id) === v).length;
       if (showVol(v)) html += partSectionHtml(g.label + v + '권-부품리스트', atVolume.map((e) => partRowHtml(e.part, e.qty, true, firstVolumeByPartId.get(e.part.id) === v)), newCount);
       atVolume.forEach((e) => {
@@ -3930,7 +3933,7 @@
         if (!prev) cumulative.set(e.part.id, { part: e.part, qty: e.qty || 0 });
         else prev.qty += (e.qty || 0);
       });
-      if (i > 0 && showVol(v)) html += partSectionHtml(`${g.label} 1~${v}권 누적`, sortPartsForPicker(Array.from(cumulative.values()).map((c) => c.part)).map((p) => cumulative.get(p.id)).map((c) => partRowHtml(c.part, c.qty, false)));
+      if (i > 0 && onlyVol == null) html += partSectionHtml(`${g.label} 1~${v}권 누적`, sortPartsForPicker(Array.from(cumulative.values()).map((c) => c.part)).map((p) => cumulative.get(p.id)).map((c) => partRowHtml(c.part, c.qty, false)));
     });
     return html;
   }
@@ -3959,10 +3962,11 @@
       + `<div style="${box}"><div style="${head}">리모컨<span style="font-weight:400;">${remoteVols.length ? '있음 · ' + remoteVols[0] + '권부터 리모컨을 사용' : '없음'}</span></div>${remoteRows}</div>`;
   }
   // 부품 이름 검색(사용자 2026-10-30 "부품별로도 찾을수있게"): 권별 목록이 접혀 있어 이름으로 못 찾던 것을, 과목·브랜드 탭과 상관없이 전체에서 이름으로 찾는다.
-  let partSearchText = '';
+  let partSearchText = '', partSearchTimer = 0;
   document.getElementById('partSearchInput').addEventListener('input', (e) => {
     partSearchText = e.target.value;
     renderParts(allParts);
+    clearTimeout(partSearchTimer); partSearchTimer = setTimeout(openPartsTab, 600);
   });
   // 브랜드 버튼(사용자 2026-10-30 "모터 찾을 때 커넥트·프로보 구분"): 이름으로 찾은 결과에서 브랜드(없으면 과목)별 개수를 버튼으로 보여 주고, 누른 브랜드만 남긴다(여러 개 선택 가능).
   const partSearchBrands = new Set();
@@ -3975,6 +3979,10 @@
     if (partSearchBrands.has(k)) partSearchBrands.delete(k); else partSearchBrands.add(k);
     renderParts(allParts);
   });
+  function markPartSearchMode(){
+    document.getElementById('partAllBtn').classList.toggle('current', partCategoryTab === '__all__');
+    document.getElementById('partRobotBtn').classList.toggle('current', partCategoryTab !== '__all__');
+  }
   function partSearchHtml(parts){
     const q = normPartName(partSearchText);
     const nameHits = sortPartsForPicker(parts.filter((p) => normPartName(p.name).includes(q)));
@@ -3991,21 +3999,22 @@
     }).join('');
   }
   function renderParts(parts){
+    markPartSearchMode();
     allParts = parts;
+    parts = parts.filter((p) => !p.light);
     fillRegenBrandOptions();
     if (normPartName(partSearchText)) {
-      document.getElementById('partSubjectTabs').style.display = 'none';
-      document.getElementById('partCategoryTabs').style.display = 'none';
+      document.querySelectorAll('#partCategoryTabs [data-category-tab]').forEach((b) => b.classList.toggle('current', b.dataset.categoryTab === partCategoryTab));
+      markPartSearchMode();
       document.getElementById('partVolumeTabs').style.display = 'none';
       document.getElementById('partListEmpty').hidden = true;
-      document.getElementById('partListArea').innerHTML = partSearchHtml(parts);
+      document.getElementById('partListArea').innerHTML = partSearchHtml(parts.filter(inPartBrand));
       renderPart3DThumbnails();
       return;
     }
-    document.getElementById('partSubjectTabs').style.display = '';
     document.getElementById('partCategoryTabs').style.display = '';
     document.getElementById('partVolumeTabs').style.display = '';
-    document.querySelectorAll('#partSubjectTabs [data-subject-tab]').forEach((b) => b.classList.toggle('current', b.dataset.subjectTab === partSubjectTab));
+    document.getElementById('partSubjectTabs').value = partSubjectTab;
     parts = sortPartsForPicker(parts.filter((p) => p.subject === partSubjectTab)); // 부품 고르기와 같은 정렬 규칙
     const catTabsEl = document.getElementById('partCategoryTabs');
     const byCategoryKey = new Map();
@@ -4029,25 +4038,33 @@
       // 등록된 카테고리(브랜드)는 부품이 아직 하나도 없어도 전부 탭으로 보여준다
       const catKeys = robotCategories.filter((c) => c.subject === partSubjectTab).map((c) => c.id);
       Array.from(byCategoryKey.keys()).forEach((k) => { if (!catKeys.includes(k)) catKeys.push(k); });
-      if (!partCategoryTab || !catKeys.includes(partCategoryTab)) partCategoryTab = catKeys[0] || null;
+      if (catKeys.length) catKeys.unshift('__all__');
+      if (!partCategoryTab || !catKeys.includes(partCategoryTab)) partCategoryTab = catKeys[1] || catKeys[0] || null;
       catTabsEl.hidden = catKeys.length === 0;
-      catTabsEl.innerHTML = catKeys.map((k) => `<button type="button" class="${k === partCategoryTab ? 'current' : ''}" data-category-tab="${escapeHtml(k)}">${escapeHtml(categoryLabel(k) || (byCategoryKey.get(k) && byCategoryKey.get(k).label) || '기타')}</button>`).join('');
+      // 교재관리와 같은 조립방식별 줄. '전체'는 맨 윗줄에 따로
+      const brandKeys = catKeys.filter((k) => k !== '__all__');
+      catTabsEl.style.display = 'block';
+      markPartSearchMode();
+      catTabsEl.innerHTML = (partSubjectTab === 'robot' ? robotCatRowsHtml(groupRobotCats(brandKeys), partCategoryTab) : brandKeys.map((k) => `<button type="button" class="${k === partCategoryTab ? 'current' : ''}" data-category-tab="${escapeHtml(k)}">${escapeHtml(categoryLabel(k) || (byCategoryKey.get(k) && byCategoryKey.get(k).label) || '기타')}</button>`).join(' '));
       const g = partCategoryTab ? byCategoryKey.get(partCategoryTab) : null;
       // 권 선택 줄: 전체 + 이 브랜드에 부품이 있는 권들
       const volTabsEl = document.getElementById('partVolumeTabs');
-      const gVols = g ? Array.from(g.byVolume.keys()).sort((a, b) => a - b) : [];
-      if (partVolumeTab != null && !gVols.includes(partVolumeTab)) partVolumeTab = null;
+      // 권 버튼은 받은 부품이 아니라 브랜드에 등록된 권 수로 만든다(안 받은 권도 눌러야 하므로)
+      const volCount = (robotCategories.find((c) => c.id === partCategoryTab) || {}).volumes || 0;
+      const gVols = Array.from(new Set(Array.from({ length: volCount }, (_, i) => i + 1).concat(g ? Array.from(g.byVolume.keys()) : []))).sort((a, b) => a - b);
       volTabsEl.hidden = gVols.length === 0;
       volTabsEl.innerHTML = gVols.length ? `<button type="button" class="${partVolumeTab == null ? 'current' : ''}" data-volume-tab="">전체</button>` + gVols.map((v) => `<button type="button" class="${v === partVolumeTab ? 'current' : ''}" data-volume-tab="${v}">${v}권</button>`).join('') : '';
       html = g ? (partSubjectTab === 'robot' && partVolumeTab == null ? sensorSummaryHtml(g) : '') + renderGroupHtml(g, partVolumeTab) : '';
-      document.getElementById('partListEmpty').hidden = !!g;
+      document.getElementById('partListEmpty').hidden = !!g || partCategoryTab === '__all__';
+      if (partCategoryTab === '__all__') html = '<p class="list-empty">위 칸에 부품 이름을 입력하면 이 과목 전체에서 찾아요.</p>';
     } else {
       catTabsEl.hidden = true;
       catTabsEl.innerHTML = '';
       document.getElementById('partVolumeTabs').hidden = true;
-      partCategoryTab = null;
-      byCategoryKey.forEach((g) => { html += renderGroupHtml(g); });
-      document.getElementById('partListEmpty').hidden = parts.length > 0;
+      if (partCategoryTab !== '__all__') partCategoryTab = null;
+      if (partCategoryTab !== '__all__') byCategoryKey.forEach((g) => { html += renderGroupHtml(g); });
+      document.getElementById('partListEmpty').hidden = parts.length > 0 || partCategoryTab === '__all__';
+      if (partCategoryTab === '__all__') html = '<p class="list-empty">위 칸에 부품 이름을 입력하면 이 과목 전체에서 찾아요.</p>';
     }
     document.getElementById('partListArea').innerHTML = html;
     syncRegenBrand();
@@ -4129,7 +4146,7 @@
   }
   // 썸네일 그리기 대상 브랜드 선택(사용자 2026-10-30 "브랜드 선택"): 바뀐 것·골라서·안 그려진 것·전체 모두 고른 브랜드 안에서만 한다("전체 브랜드"면 예전처럼 전부).
   const regenBrandSel = document.getElementById('regenBrandSelect');
-  const regenCandidates = () => allParts.filter((p) => p.spec && Array.isArray(p.spec.shapes) && p.spec.shapes.length && (!regenBrandSel.value || partBrandKey(p) === regenBrandSel.value));
+  const regenCandidates = () => { const scope = partScope(); return allParts.filter((p) => !p.light && scope.has(p) && p.spec && Array.isArray(p.spec.shapes) && p.spec.shapes.length); };   // 지금 보고 있는 브랜드·권만
   function fillRegenBrandOptions(){
     const keep = regenBrandSel.value, seen = new Map();
     allParts.forEach((p) => { if (p.spec && Array.isArray(p.spec.shapes) && p.spec.shapes.length && !seen.has(partBrandKey(p))) seen.set(partBrandKey(p), [PART_SUBJECT_LABEL[p.subject] || p.subject, partBrandLabel(p)].filter((v, i, a) => a.indexOf(v) === i).join(' · ')); });
@@ -4213,18 +4230,22 @@
   document.getElementById('regenPickThumbsBtn').addEventListener('click', togglePickBox);
   // 교재관리 탭용 — 이름·과목만 받아서(SVG/스냅샷 제외) 빠르게 allParts만 채운다. 부품 탭은 열 때마다
   // loadParts로 전체를 다시 받으니 여기서 가벼운 목록으로 덮어써도 문제없다.
-  async function loadPartsLite(){   // 이미 받아 둔 목록(부품 관리 저장본)이 있으면 그것을 그대로 쓴다 — 탭을 열 때마다 DB 에서 다시 받지 않는다(사용자 2026-10-31)
-    if (allParts.length) return
-    try { const c = window.IVS_CACHE ? await window.IVS_CACHE.get('ivs-parts-tab-cache-v1') : null; if (c && Array.isArray(c.parts) && c.parts.length) { allParts = c.parts; return } } catch (e) { /* 저장본이 없으면 아래로 */ }
-    try { allParts = (await adminApi({ action: 'list_parts', light: true })).parts || []; }
-    catch (err) { allParts = []; }
+  let partNamesLoaded = false
+  async function loadPartsLite(){   // 교재관리: 전 부품의 이름이 필요하다 — 받아 둔 것은 그대로 쓰고 없는 것만 이름 목록으로 채운다
+    if (partNamesLoaded) return
+    try { if (!allParts.length) { const c = window.IVS_CACHE ? await window.IVS_CACHE.get('ivs-parts-tab-cache-v1') : null; if (c && Array.isArray(c.parts)) { allParts = c.parts; partsVers = c.vers || {} } } } catch (e) { /* 저장본이 없으면 아래로 */ }
+    try {
+      const have = new Set(allParts.map((p) => p.id))
+      allParts = allParts.concat(((await adminApi({ action: 'list_parts', light: true })).parts || []).filter((p) => !have.has(p.id)).map((p) => Object.assign(p, { light: true })))
+      partNamesLoaded = true
+    } catch (err) { /* 다음에 탭을 열 때 다시 */ }
   }
   // 부품 관리 탭 열기(사용자 2026-10-30 "접속했을 때 한 번만 비교해서 업데이트된 것만 받아오게", "변화없는 것은 받지 않고 내부에서 돌리게"):
   //   1) 이 컴퓨터(PC·태블릿)에 저장해 둔 목록을 먼저 보여 준다. 2) 접속(페이지를 연 뒤 처음 이 탭을 열 때) 한 번만 서버의 부품별 행 버전(ctid, 큰 STL 은 읽지 않는 가벼운 조회)을
   //   저장해 둔 것과 비교해, 바뀌었거나 새로 생긴 부품만 목록 정보를 받고 없어진 부품은 지운다(바뀐 부품의 3D 저장본도 지운다). 3) 그 뒤에는 DB 를 부르지 않는다.
   //   저장본이 아예 없을 때(처음)와 "↻ 새로 받기"(force)만 전체를 받는다.
   const PARTS_CACHE_KEY = 'ivs-parts-tab-cache-v1';
-  let partsTabOpenedOnce = false, partsSyncedOnce = false, partsSavedAt = 0;
+  let partsTabOpenedOnce = false, partsSavedAt = 0;
   function showPartsNote(extra){
     const el = document.getElementById('partsCacheNote'); if (!el) return
     const t = partsSavedAt ? new Date(partsSavedAt) : null
@@ -4232,82 +4253,63 @@
   }
   function savePartsCache(){   // 목록(3D 원본 파일은 뺀 가벼운 형태)과 부품별 행 버전을 IndexedDB 에 저장
     partsSavedAt = Date.now()
-    const slim = allParts.map((p) => (p.spec && Array.isArray(p.spec.shapes) && p.spec.shapes.some((s) => s.fileDataUrl)) ? Object.assign({}, p, { spec: Object.assign({}, p.spec, { shapes: p.spec.shapes.map((s) => { const { fileDataUrl, ...rest } = s; return rest }) }) }) : p)
+    const slim = allParts.filter((p) => !p.light).map((p) => (p.spec && Array.isArray(p.spec.shapes) && p.spec.shapes.some((s) => s.fileDataUrl)) ? Object.assign({}, p, { spec: Object.assign({}, p.spec, { shapes: p.spec.shapes.map((s) => { const { fileDataUrl, ...rest } = s; return rest }) }) }) : p)
     const rec = { categories: robotCategories, parts: slim, vers: partsVers, savedAt: partsSavedAt }
     if (window.IVS_CACHE) window.IVS_CACHE.set(PARTS_CACHE_KEY, rec)
     else { try { localStorage.setItem(PARTS_CACHE_KEY, JSON.stringify(rec)) } catch (e) { /* 용량 초과 등은 무시 */ } }
     showPartsNote()
   }
   async function fetchVersions(){ const o = {}; ((await adminApi({ action: 'parts_versions' })).versions || []).forEach((r) => { o[r.id] = r.ctid }); return o }
-  // 부품 목록을 25개씩 나눠 3줄로 받는다 — 한 번에 전부 받으면 18초가 걸리고 DB 시간 초과로 실패하기도 했다(사용자 2026-12-19). 시간 초과는 두 번까지 다시 시도한다.
-  async function fetchPartsChunked(ids){
+  // 부품 목록을 25개씩 나눠 3줄로 받는다. 묶음이 실패하면(DB 시간 초과) 반으로 쪼개 다시 받고, 끝내 안 되는 부품만 건너뛴다 — 받은 것은 버리지 않는다(사용자 2026-12-22 "필요한 것만 받으면 되는 것을").
+  async function fetchPartsChunked(ids, onChunk){
     const chunks = []; for (let i = 0; i < ids.length; i += 25) chunks.push(ids.slice(i, i + 25))
-    const out = []; let next = 0
+    let fails = 0
     async function lane(){
-      while (next < chunks.length) {
-        const ch = chunks[next++]
-        for (let t = 0; ; t++) {
-          try { out.push(...((await adminApi({ action: 'list_parts', stripSpecFiles: true, ids: ch })).parts || [])); break }
-          catch (e) { if (t >= 2) throw e }
-        }
+      while (chunks.length && fails < 12) {   // 연달아 12번 실패하면 DB 가 안 되는 것 — 멈춘다
+        const ch = chunks.shift()
+        try { const got = (await adminApi({ action: 'list_parts', stripSpecFiles: true, ids: ch })).parts || []; fails = 0; await onChunk(got) }
+        catch (e) { fails++; if (ch.length > 1) { const mid = Math.ceil(ch.length / 2); chunks.push(ch.slice(0, mid), ch.slice(mid)) } }
       }
     }
     await Promise.all([lane(), lane(), lane()])
-    return out
   }
-  async function syncParts(){   // 저장해 둔 것과 서버를 한 번 비교해 달라진 부품만 받는다
-    const [sv, cats] = await Promise.all([fetchVersions(), adminApi({ action: 'list_robot_categories' })])
-    const changed = Object.keys(sv).filter((id) => !verEq(partsVers[id], sv[id])), removed = Object.keys(partsVers).filter((id) => !(id in sv))
-    const catList = cats.categories || [], catsChanged = JSON.stringify(catList) !== JSON.stringify(robotCategories)
-    let fresh = []
-    if (changed.length) fresh = await fetchPartsChunked(changed)
-    for (const id of [...changed, ...removed]) { partFullCache.delete(id); if (window.IVS_CACHE) await window.IVS_CACHE.del('part-model:' + id) }
-    partsVers = sv; robotCategories = catList
-    if (changed.length || removed.length || catsChanged) {
-      const byId = new Map(allParts.map((p) => [p.id, p])); fresh.forEach((p) => byId.set(p.id, p)); removed.forEach((id) => byId.delete(id))
-      allParts = Array.from(byId.values()).sort((x, y) => (x.createdAt < y.createdAt ? -1 : x.createdAt > y.createdAt ? 1 : 0))
-      renderCategories(); renderParts(allParts)
-    }
-    savePartsCache()
-    return { changed: changed.length, removed: removed.length }
+  // 받는 범위 = 지금 고른 것만(사용자 2026-12-22 "선택한 것만 받으라고"): 검색 중이면 이름이 맞는 부품, 아니면 고른 브랜드(브랜드가 없는 과목은 그 과목).
+  function partScope(){
+    const q = normPartName(partSearchText)
+    if (partCategoryTab === '__all__') return q ? { q, has: (p) => p.subject === partSubjectTab && normPartName(p.name).includes(q), filter: { q, subject: partSubjectTab } } : { key: '__all__', none: true, has: () => false }   // 전체는 이름으로 찾을 때만 받는다
+    const cats = robotCategories.filter((c) => c.subject === partSubjectTab).map((c) => c.id)
+    if (cats.length && !cats.includes(partCategoryTab)) partCategoryTab = cats[0]
+    const cat = cats.length ? partCategoryTab : null
+    if (q) return { q, has: (p) => inPartBrand(p) && normPartName(p.name).includes(q), filter: Object.assign({ q }, cat ? { category: cat } : { subject: partSubjectTab }) }   // 찾기도 고른 로봇 안에서만
+    const vol = cat && partVolumeTab != null && (robotCategories.find((c) => c.id === cat) || {}).volumes ? partVolumeTab : null
+    if (vol != null) return { key: cat + ':' + vol, has: (p) => p.category === cat && (p.volumes || []).length > 0 && Math.min(...p.volumes.map((v) => v.volume)) === vol, filter: { category: cat, volume: vol } }
+    return cat ? { key: cat, has: (p) => p.category === cat, filter: { category: cat } } : { key: '__subject__' + partSubjectTab, has: (p) => p.subject === partSubjectTab, filter: { subject: partSubjectTab } }
   }
-  async function loadAllParts(){   // 저장본이 없을 때(처음)·"↻ 새로 받기": 전체를 받는다
-    const [cats, sv] = await Promise.all([adminApi({ action: 'list_robot_categories' }), fetchVersions()])
-    const partList = (await fetchPartsChunked(Object.keys(sv))).sort((x, y) => (x.createdAt < y.createdAt ? -1 : x.createdAt > y.createdAt ? 1 : 0))
-    for (const p of allParts) { if (window.IVS_CACHE && !verEq(partsVers[p.id], sv[p.id])) await window.IVS_CACHE.del('part-model:' + p.id) }
-    partFullCache.clear()
-    robotCategories = cats.categories || []; allParts = partList; partsVers = sv
-    renderCategories(); renderParts(allParts)
-    savePartsCache()
+  const inPartBrand = (p) => p.subject === partSubjectTab && (partCategoryTab === '__all__' || !partCategoryTab || p.category === partCategoryTab)
+  const syncedScopes = new Set()
+  async function syncParts(){   // 고른 범위만 서버와 비교해 없거나 달라진 부품을 받는다
+    robotCategories = (await adminApi({ action: 'list_robot_categories' })).categories || []
+    const scope = partScope(); renderCategories(); renderParts(allParts)
+    if (scope.none) return { changed: 0, removed: 0, missing: 0 }
+    const sv = {}; ((await adminApi(Object.assign({ action: 'parts_versions' }, scope.filter))).versions || []).forEach((r) => { sv[r.id] = r.ctid })
+    const changed = Object.keys(sv).filter((id) => !verEq(partsVers[id], sv[id]))
+    const byId = new Map(allParts.map((p) => [p.id, p]))
+    const removed = scope.q ? [] : allParts.filter((p) => !p.light && scope.has(p) && !(p.id in sv)).map((p) => p.id)
+    for (const id of removed) { byId.delete(id); delete partsVers[id]; partFullCache.delete(id); if (window.IVS_CACHE) await window.IVS_CACHE.del('part-model:' + id) }
+    const show = () => { allParts = Array.from(byId.values()).sort((x, y) => (x.createdAt < y.createdAt ? -1 : x.createdAt > y.createdAt ? 1 : 0)); renderParts(allParts); savePartsCache() }
+    let got = 0, chunkNo = 0
+    if (changed.length) await fetchPartsChunked(changed, async (parts) => {
+      for (const p of parts) { byId.set(p.id, p); partsVers[p.id] = sv[p.id]; partFullCache.delete(p.id); if (window.IVS_CACHE) await window.IVS_CACHE.del('part-model:' + p.id) }
+      got += parts.length
+      if (++chunkNo % 4 === 1) show()
+      showPartsNote(`받는 중 ${got}/${changed.length}개`)
+    })
+    if (changed.length || removed.length) show(); else savePartsCache()
+    if (scope.key && got === changed.length) syncedScopes.add(scope.key)
+    return { changed: got, removed: removed.length, missing: changed.length - got }
   }
-  // 접속(처음 설치 포함)할 때 3D 모양이 있는데 이 컴퓨터에 저장본이 없는 부품을 뒤에서 하나씩 받아 둔다(사용자 2026-10-31 "접속을 하거나 처음 설치를 할 때 다 받아서 속도를 올리고,
-  //   지속적으로 받아서 쓸데없는 낭비를 하지 않게"). 바뀐 부품은 syncParts/loadAllParts 가 저장본을 지워 두므로 다음 접속 때 그 부품만 다시 받는다. 하나씩·잠깐 쉬면서 받아 DB 부담을 줄이고, 연달아 실패하면 멈춘다.
-  let prefetchingModels = false
-  async function prefetchModels(){
-    if (prefetchingModels || !window.IVS_CACHE) return
-    prefetchingModels = true
-    try {
-      const have = new Set((await window.IVS_CACHE.keys()) || [])
-      const todo = allParts.filter((p) => p.spec && Array.isArray(p.spec.shapes) && p.spec.shapes.length && !have.has('part-model:' + p.id))
-      let done = 0, fails = 0
-      let idx = 0, stopped = false
-      async function lane(){   // 4줄로 동시에 받는다(예전: 1개씩 300ms 쉬며 받아 600개에 몇 분)
-        while (idx < todo.length && !stopped) {
-          const p = todo[idx++]
-          showPartsNote(`3D 저장 중 ${done}/${todo.length}`)
-          try { await getFullPart(p); partFullCache.delete(p.id); done++; fails = 0 }
-          catch (e) { if (++fails >= 4) { stopped = true; return } }
-          await new Promise((r) => setTimeout(r, 50))
-        }
-      }
-      await Promise.all([lane(), lane(), lane(), lane()])
-      if (stopped) { showPartsNote(`3D 저장 중단(${done}/${todo.length}) — 다음 접속 때 이어 받음`); return }
-      if (todo.length) showPartsNote(`3D ${done}개 저장함`)   // 받을 게 없으면 앞의 안내(바뀐 것 없음·확인 실패 등)를 지우지 않는다
-    } finally { prefetchingModels = false }
-  }
-  async function openPartsTab(force){
-    try { await openPartsTabInner(force) } finally { prefetchModels() }
-  }
+  // 3D 원본은 미리 받지 않는다 — 그 부품을 열 때만 받아 저장한다(getFullPart, 사용자 2026-12-22 "필요한 것만").
+  async function openPartsTab(force){ await openPartsTabInner(force) }
   async function openPartsTabInner(force){
     const listEl = document.getElementById('partListArea');
     if (!partsTabOpenedOnce) {
@@ -4323,12 +4325,11 @@
       } catch (e) { /* 저장본이 없거나 깨졌으면 그냥 새로 받는다 */ }
     }
     try {
-      if (force || !allParts.length) { partsSyncedOnce = true; showPartsNote('받는 중…'); await loadAllParts(); showPartsNote(); return }
-      if (partsSyncedOnce) return   // 접속 후 한 번 비교했으면 DB 를 다시 부르지 않는다
-      partsSyncedOnce = true
-      showPartsNote('바뀐 부품 확인 중…')
+      const scope = partScope()
+      if (!force && scope.key && syncedScopes.has(scope.key)) return   // 접속 후 이미 확인한 브랜드는 다시 묻지 않는다
+      showPartsNote('확인 중…')
       const r = await syncParts()
-      showPartsNote(r.changed || r.removed ? `바뀐 부품 ${r.changed}개 받음${r.removed ? ', 없어진 부품 ' + r.removed + '개 지움' : ''}` : '바뀐 것 없음')
+      showPartsNote(r.missing ? `${r.missing}개를 못 받음 — "↻ 새로 받기"를 누르면 그것만 다시 받음` : r.changed || r.removed ? `부품 ${r.changed}개 받음${r.removed ? ', 없어진 부품 ' + r.removed + '개 지움' : ''}` : '바뀐 것 없음')
     } catch (err) {
       if (!listEl.innerHTML) { document.getElementById('partListEmpty').hidden = false; document.getElementById('partListEmpty').textContent = err.message; }
       else showPartsNote('확인 실패 — 저장본을 씁니다(' + err.message + ')')
@@ -4469,6 +4470,21 @@
     renderTextbookList();
     renderChapters();
   });
+  // 조립방식별 묶음(사용자 2026-12-21 교재관리, 12-22 부품 관리도 같은 방식): 이름으로 묶고, 목록에 없는 카테고리는 '기타'
+  function groupRobotCats(catKeys){
+    const asmGroups = [['블록', ['EQ로봇 키즈', 'EQ로봇 베이직', 'EQ로봇교실', '스카이 로보', '휴나', 'MRT', '천우로봇']],
+      ['리벳', ['큐보', '큐보플러스', '로보타미주니어', '에이스랩', '프로보 커넥트', '프로보 익사이팅', 'RQ', 'OLLO AI']],
+      ['볼트너트', ['메타', '프로보 테크닉', 'X로보', '로보로보']]];
+    const keyOf = (n) => catKeys.find((k) => categoryLabel(k) === n);
+    const grouped = asmGroups.map(([g, names]) => [g, names.map(keyOf).filter(Boolean)]);
+    const rest = catKeys.filter((k) => !grouped.some(([, ks]) => ks.includes(k)));
+    if (rest.length) grouped.push(['기타', rest]);
+    return grouped;
+  }
+  function robotCatRowsHtml(grouped, current, attrs, labelOf){
+    const label = labelOf || ((k) => ({ '스카이 로보': '스카이로보' }[categoryLabel(k)] || categoryLabel(k) || '기타'));
+    return grouped.filter(([, ks]) => ks.length).map(([g, ks]) => `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px;"><b style="font-size:12px; color:var(--ink-soft); min-width:56px;">${g}</b>${ks.map((k) => `<button type="button" class="${k === current ? 'current' : ''}" data-category-tab="${escapeHtml(k)}"${attrs ? attrs(k) : ''}>${escapeHtml(label(k))}</button>`).join('')}</div>`).join('');
+  }
   function renderTextbookList(){
     const catTabsEl = document.getElementById('textbookCategoryTabs');
     document.querySelectorAll('#textbookSubjectTabs [data-subject-tab]').forEach((b) => b.classList.toggle('current', b.dataset.subjectTab === textbookSubjectTab));   // 저장된 과목으로 칩 표시
@@ -4476,20 +4492,13 @@
     if (textbookSubjectTab === 'robot') {
       const catKeys = robotCategories.filter((c) => c.subject === 'robot').map((c) => c.id);
       items.forEach((t) => { if (t.category && !catKeys.includes(t.category)) catKeys.push(t.category); });
-      // 조립방식별 묶음(사용자 2026-12-21): 이름으로 묶고, 목록에 없는 카테고리는 '기타'
-      const asmGroups = [['블록', ['EQ로봇 키즈', 'EQ로봇 베이직', 'EQ로봇교실', '스카이 로보', '휴나', 'MRT', '천우로봇']],
-        ['리벳', ['큐보', '큐보플러스', '로보타미주니어', '에이스랩', '프로보 커넥트', '프로보 익사이팅', 'RQ', 'OLLO AI']],
-        ['볼트너트', ['메타', '프로보 테크닉', 'X로보', '로보로보']]];
-      const keyOf = (n) => catKeys.find((k) => categoryLabel(k) === n);
-      const grouped = asmGroups.map(([g, names]) => [g, names.map(keyOf).filter(Boolean)]);
-      const rest = catKeys.filter((k) => !grouped.some(([, ks]) => ks.includes(k)));
-      if (rest.length) grouped.push(['기타', rest]);
+      const grouped = groupRobotCats(catKeys);
       const orderedKeys = grouped.flatMap(([, ks]) => ks);
       const hasBooks = (k) => allTextbooks.some((t) => t.subject === 'robot' && t.category === k);   // 교재가 없는 로봇 칩은 비활성(사용자 2026-12-21)
       if (!textbookCategoryTab || !catKeys.includes(textbookCategoryTab)) textbookCategoryTab = orderedKeys.find(hasBooks) || orderedKeys[0] || null;
       catTabsEl.hidden = catKeys.length === 0;
       catTabsEl.style.display = 'block';
-      catTabsEl.innerHTML = grouped.filter(([, ks]) => ks.length).map(([g, ks]) => `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px;"><b style="font-size:12px; color:var(--ink-soft); min-width:56px;">${g}</b>${ks.map((k) => `<button type="button" class="${k === textbookCategoryTab ? 'current' : ''}" data-category-tab="${escapeHtml(k)}"${hasBooks(k) ? '' : ' disabled style="opacity:.4; cursor:default;"'}>${escapeHtml({ '스카이 로보': '스카이로보(J로보)' }[categoryLabel(k)] || categoryLabel(k) || '기타')}</button>`).join('')}</div>`).join('');
+      catTabsEl.innerHTML = robotCatRowsHtml(grouped, textbookCategoryTab, (k) => hasBooks(k) ? '' : ' disabled style="opacity:.4; cursor:default;"');
       items = items.filter((t) => t.category === textbookCategoryTab);
     } else {
       catTabsEl.hidden = true; catTabsEl.innerHTML = ''; textbookCategoryTab = null;

@@ -1,0 +1,50 @@
+{
+ "1": [
+  {
+   "step": 2,
+   "image": "02.jpg",
+   "book_only": true,
+   "what": "감독: 책 02.jpg: 2X5·1X5 가 모터 윗돌기를 덮음"
+  }
+ ],
+ "2": [
+  {
+   "step": 3,
+   "image": "03.jpg",
+   "book_only": true,
+   "what": "감독: 책 03.jpg: 4단 블록 2개가 두 프레임 위에 z ±13"
+  }
+ ],
+ "3": [
+  {
+   "step": 4,
+   "image": "04.jpg",
+   "book_only": true,
+   "what": "감독: 책 04.jpg: 2X9 를 블록 끝에 세워 짧은 볼트 2개"
+  }
+ ],
+ "4": [
+  {
+   "step": 5,
+   "image": "05.jpg",
+   "book_only": true,
+   "what": "감독: 책 05.jpg: 창고 2에서 2X7 흰 프레임+ㄱ프레임 시작"
+  }
+ ],
+ "5": [
+  {
+   "step": 6,
+   "image": "06.jpg",
+   "book_only": true,
+   "what": "감독: 책 06.jpg: 커넥터 안쪽 팔에 1X3 파랑을 볼트+너트로"
+  }
+ ],
+ "6": [
+  {
+   "step": 7,
+   "image": "07.jpg",
+   "book_only": true,
+   "what": "감독: 책 07.jpg: 1X3 가운데 구멍 볼트와 2X7 뒤 3단 블록"
+  }
+ ]
+}

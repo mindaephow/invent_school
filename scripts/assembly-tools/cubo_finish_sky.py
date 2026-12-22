@@ -2,13 +2,12 @@
 # 분류 ② 결합 방식 의존 — 미적용(큐보 값·큐보 결합 방식 그대로라 스카이 판정으로 믿지 말 것): 큐보 케이블·리모컨 모양 — 스카이 부품에 맞춘 것 아님.
 """스카이 로보 케이블 표시·완성 화면 도구(사용자 2026-12-19, 모범 = 3권 autocatapult). 조립도 스크립트는 좌표만 주고 모양은 여기서 만든다.
 wires(길들) 짧은 3선(검정·흰·흰) · ties(점, 색) 짝 색 띠 · plugs(시작, 끝) 듀폰 잭 — step.kw["bands"] 에 더한다. 단자 표시는 cable3.port_mark.
-finish(A, 마지막 step, 메인보드, 모드 번호들, 리모컨 자리) 완성 화면: 모드칸 파랑 + "모드 N번"·리모컨 그림 + 3D 리모컨. 먼저 A.meta["finalBands"] 를 채워 둔다."""
-import base64, os
+finish(A, 메인보드, ["R2"]) 완성 화면: 켜지는 LED + "리모컨 모드"·L-M·R-M 그림."""
 import numpy as np
 import cable3_sky as cable3
 
 GREEN, ORANGE = 0x22c55e, 0xf59e0b
-_HERE = os.path.dirname(os.path.abspath(__file__))
+MZ = 28.0   # 메인보드 모터 단자 가운데의 부품 좌표 z (DB 모양의 J2 금색 핀에서 잼, 2026-12-22)
 
 
 def wires(paths):
@@ -20,14 +19,49 @@ def ties(items):
     return [{"pts": [[x - 4.0, y, z], [x + 4.0, y, z]], "closed": False, "r": 1.7, "color": c} for (x, y, z), c in items]
 
 
+def motor_leads(items):
+    """DC모터에서 나온 선을 세운 2X9 아래 틈으로 빼서 중간에서 끊고, 좌우 색 띠를 두른다(사용자 2026-12-22, 책 로켓카 3·4번). items = [(모터, "L"|"R"), …] (모터 = .p .R).
+    부품 안의 선 토막 끝(부품 좌표, make-metasky-parts.mjs skyDcMotor)에서 이어 그린다 — 선 모양이 바뀌면 같이 고친다.
+    왼쪽 모터는 위아래 뒤집혀 있어 부품 모양 하나로는 두 쪽 다 아래로 못 보내므로 조립도 bands 로 그린다. 내려가는 높이 = 모터 가운데 − 6(판 윗면 + 4)."""
+    out = []
+    F = lambda q: [round(float(v), 2) for v in q]
+    for m, side in items:
+        p, R = np.array(m.p, float), np.array(m.R, float)
+        y, ends = p[1] - 6.0, [p + R @ np.array([19.25, h, 11.0]) for h in (1.0, -1.0)]
+        z = float(ends[0][2]); zo = z + (-4.0 if side == "L" else 4.0)
+        for e, dz, color in ((ends[0], 1.2, 0xb5232c), (ends[1], -1.2, 0x111214)):
+            path = [e, (e[0] - 0.4, y, z + dz), (e[0] - 7.0, y, z + dz), (e[0] - 15.0, y, zo + dz)]
+            out += [{"pts": [F(a), F(b)], "closed": False, "r": 0.8, "color": color} for a, b in zip(path, path[1:])]
+        c, v = np.array([ends[0][0] - 9.5, y, z + (zo - z) * 2.5 / 8]), np.array([-8.0, 0.0, zo - z]); v = v / np.linalg.norm(v)
+        out.append({"pts": [F(c - 2 * v), F(c + 2 * v)], "closed": False, "r": 2.4, "color": {"L": 0xe0182d, "R": 0x2563eb}[side]})
+    return out
+
+
+def motor_mb_ends(mb_p, mb_R, top=7.5):
+    """메인보드 L-MOTOR·R-MOTOR 단자 쪽 모터 케이블 끝: 꽂힌 2핀 플러그 + 짧은 선(검정 −x·빨강 +x, 책 26번) + 좌우 색 띠 + 단자 테두리(큐보 케이블 규칙).
+    mb_p·mb_R = 메인보드 부품의 p·R, top = 메인보드 부품 좌표의 윗면 높이(y). 단자 자리 = make-metasky-parts.mjs J2 (x ∓21.3, y −28, 홈 6×4)."""
+    out = []
+    W = lambda q: [round(float(v), 2) for v in np.array(mb_p, float) + np.array(mb_R, float) @ np.array(q, float)]
+    line = lambda a, b, r, c: out.append({"pts": [W(a), W(b)], "closed": False, "r": r, "color": c})
+    for x, color in ((-21.3, 0xe0182d), (21.3, 0x2563eb)):
+        for d, wc in ((-1.27, 0x111214), (1.27, 0xb5232c)):
+            line((x + d, top - 3, MZ), (x + d, top + 6, MZ), 1.2, 0x161616)
+            line((x + d, top + 6, MZ), (x + d, top + 16, MZ), 0.8, wc)
+        line((x, top + 9, MZ), (x, top + 13, MZ), 2.5, color)
+        c = [(x - 3.6, top + 0.2, MZ - 2.6), (x + 3.6, top + 0.2, MZ - 2.6), (x + 3.6, top + 0.2, MZ + 2.6), (x - 3.6, top + 0.2, MZ + 2.6)]
+        for a, b in zip(c, c[1:] + c[:1]): line(a, b, 0.45, color)
+    return out
+
+
 def plugs(pairs):
     return [{"pts": [[a[0] + dx, a[1], a[2]], [b[0] + dx, b[1], b[2]]], "closed": False, "r": 1.3, "color": 0x111111} for a, b in pairs for dx in (2.5, 0.0, -2.5)]
 
 
-def finish(A, step, mb, modes, remote_p, mode_no):
-    """modes = 켜지는 칸 번호(책 작동방법 쪽), mode_no = 모드 번호, remote_p = 3D 리모컨 가운데(y = 바닥 + 7.5)."""
-    for n in modes:
-        A.meta["finalBands"] += cable3.mode_mark(mb.p, mb.R, n)
-    step.place("리모컨", np.array([[0.0, 0, -1], [0, 1, 0], [1, 0, 0]]), np.array(remote_p, float), finalOnly=True, loose=True)
-    img = base64.b64encode(open(os.path.join(_HERE, "cubo_remote.svg"), "rb").read()).decode()
-    A.meta["finalMark"] = {"type": "caution", "label": "모드 %d번" % mode_no, "modes": list(modes), "img": "data:image/svg+xml;base64," + img}
+def finish(A, mb, leds, label="리모컨 모드", ports=("L-M", "R-M"), step=None, remote_p=None):
+    """완성 화면(책 완성 쪽의 모드 그림): 켜지는 LED 덧그리기 + 글(label)·LED 칸 그림·모터 단자(ports). 값은 전부 책에 나온 대로 준다.
+    leds = ["R2"] 처럼 색+숫자. 3D 리모컨은 책에 있을 때만 step·remote_p(가운데, y = 바닥 + 7.5)를 준다.
+    finalBands 가 있으면 완성 화면은 그것만 그리므로 케이블 줄은 먼저 A.meta["finalBands"] 에 채워 둔다."""
+    A.meta.setdefault("finalBands", []).extend(cable3.mode_mark(mb.p, mb.R, leds))
+    if remote_p is not None:
+        step.place("리모컨", np.array([[0.0, 0, -1], [0, 1, 0], [1, 0, 0]]), np.array(remote_p, float), finalOnly=True, loose=True)
+    A.meta["finalMark"] = {"type": "caution", "label": label, "leds": list(leds), "ports": list(ports)}
