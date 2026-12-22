@@ -31,7 +31,11 @@
     return b.statusStore.load(d.id).then((m) => { const n = (d.steps || []).length; if (!(n > 0)) return false; for (let i = 1; i <= n; i++) if (!m || m[i] !== 'done' || ((d.violations && d.violations[i]) || []).length) return false; return true; }, () => false); }   // 위반이 있는 번호가 하나라도 있으면 완료가 아니다
   window.__ivsAsmIsDone = isDone;
   function paintDone() { const el = document.querySelector('.lesson-done'); if (!el) return; el.hidden = true; const d0 = def; if (!d0) return;
-    isDone(d0).then((ok) => { if (def !== d0) return; el.hidden = !ok; }); }
+    isDone(d0).then((ok) => { if (def !== d0) return; el.hidden = !ok;
+      // 차시 목록의 '완' 도 바로 바꾼다(잠금·해제 직후, 사용자 2026-12-22)
+      const s = document.querySelector('select[data-asm-session]'), o = s && s.selectedOptions[0], name = d0.lesson || d0.chapter;
+      if (o && name && o.textContent.includes(name) && window.__ivsIsAdmin && window.__ivsIsAdmin()) o.textContent = (ok ? '완 ' : '') + o.textContent.replace(/^완 /, '');
+    }); }
   window.__ivsAsmPaintDone = paintDone;
   const add = (p, d, k) => [p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k];
   // 회전 행렬 ↔ 오일러각(도, ZYX) — def.xform(몸체를 세우는 것처럼 어느 단계부터 전체를 통째로 돌리고 옮기는 변환)에 쓴다
@@ -1034,6 +1038,8 @@
     jointsDB.joints.forEach((j) => { const row = jointSel === j.joint_id && jointDraft ? jointDraft : j; if (step < Number(j.step)) return;
       const pi = lastLabels.indexOf(row.part_a); if (pi >= 0) list.push({ id: j.joint_id, partIndex: pi, kind: row.kind, driver: !!row.is_driver, motor: !!row.is_driver && String(row.note || '').includes('[모터직결]'), selected: jointSel === j.joint_id }); });   // 관절이 가리키는 부품(part_a)을 칠한다
     if (jointDraft && jointSel === '__new') { const pi = lastLabels.indexOf(jointDraft.part_a); if (pi >= 0) list.push({ id: '__new', partIndex: pi, kind: jointDraft.kind, driver: !!jointDraft.is_driver, motor: !!jointDraft.is_driver && String(jointDraft.note || '').includes('[모터직결]'), selected: true }); }
+    // 스카이: 축이 붙은 모터는 관절 등록과 상관없이 쓰는 번호마다 축 조각을 칠한다(사용자 2026-12-22)
+    if (String(def.id).startsWith('sky-')) lastLabels.forEach((nm, i) => { if (/모터/.test(nm) && !list.some((l) => l.partIndex === i)) list.push({ id: 'axle:' + i, partIndex: i, kind: 'axis', driver: true, motor: true, axleOnly: true }); });
     b.jointLayer.set(list, null);   // 선택은 일반 부품 선택 + 아래 __ivsOnPartClick 이 한다(관절 부품도 일반 부품처럼 선택되고, 관절 정보가 같이 열린다)
   }
   function loadJoints() {
@@ -1349,8 +1355,9 @@
   let phraseOpen = false;
   function paintPrepBadge() {
     const sb = $('asmSteps'); if (!sb || !sb.parentNode) return;
+    paintVideoBtn();
     let pb = $('asmPrepBadge');
-    if (!pb) { pb = document.createElement('div'); pb.id = 'asmPrepBadge'; pb.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px;font-size:12px;font-weight:700;'; sb.parentNode.insertBefore(pb, sb); }
+    if (!pb) { pb = document.createElement('div'); pb.id = 'asmPrepBadge'; pb.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px;font-size:12px;font-weight:700;'; sb.parentNode.insertBefore(pb, $('asmTheory') || sb); }
     pb.innerHTML = '';
     const pd = def && def.prepDone; pb.hidden = !(pd && isAdm());
     let pt = $('asmPhraseTable'); if (pt) pt.remove();
@@ -1372,7 +1379,7 @@
     pt = document.createElement('div'); pt.id = 'asmPhraseTable'; pt.style.cssText = 'margin:0 0 6px;max-height:260px;overflow:auto;border:1px solid #d1d5db;border-radius:8px;background:#fff;';
     const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;'), td = 'padding:2px 5px;border-bottom:1px solid #e5e7eb;vertical-align:top;';
     pt.innerHTML = '<table style="border-collapse:collapse;font-size:11px;font-weight:400;width:100%"><tr style="background:#f3f4f6;position:sticky;top:0">' + ['번호', '원문', '위치', '뜻', '확인'].map((h) => '<th style="' + td + 'text-align:left">' + h + '</th>').join('') + '</tr>' + ph.map((r) => '<tr' + (String(r[0]) === String(step) ? ' style="background:#fdf2f8"' : '') + '>' + r.map((x) => '<td style="' + td + '">' + esc(x) + '</td>').join('') + '</tr>').join('') + '</table>';
-    pb.parentNode.insertBefore(pt, sb);
+    pb.parentNode.insertBefore(pt, $('asmTheory') || sb);
   }
   // 왼쪽 카드의 "조립 순서" 목록 — 조립 보기를 열기 전에도 항상 보이고, 누르면 그 단계로 간다.
   function buildOrderList() {
@@ -1626,7 +1633,65 @@
     if (bm.note) { nt = document.createElement('div'); nt.id = 'asmBookNote'; nt.style.cssText = el.style.cssText; nt.innerHTML = '<span style="font-size:22px">⚠️</span><span></span>'; nt.lastChild.textContent = bm.note; el.after(nt); }   // 책 표시 배지와 따로 띄우는 안내 배지(사용자 2026-12-22)
   }
 
+  // 차시 영상 — 저장 자리는 ivs_assembly_cams 의 9001 번 칸(9000 = 발사 기본값)
+  const ytId = (u) => { const m = String(u || '').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/); return m ? m[1] : ''; };
+  async function askVideoLink(id, now) {
+    const u = await new Promise((done) => {   // window.prompt 는 앱 안 브라우저에서 안 열려서 화면 안 입력칸을 쓴다
+      const w = document.createElement('div'); w.id = 'asmLinkBox';
+      w.style.cssText = 'position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;';
+      w.innerHTML = '<form style="background:#fff;border-radius:12px;padding:18px;width:min(92vw,460px);display:flex;flex-direction:column;gap:10px;"><b>유튜브 영상 링크를 붙여 넣어 주세요.</b><input type="url" style="padding:8px;border:1px solid #cbd5e1;border-radius:8px;"><div style="display:flex;gap:8px;justify-content:flex-end;"><button type="button" class="ghost">취소</button><button type="submit" class="ghost">저장</button></div></form>';
+      const inp = w.querySelector('input'), end = (v) => { w.remove(); done(v); };
+      inp.value = now || '';
+      w.querySelector('form').onsubmit = (e) => { e.preventDefault(); end(inp.value); };
+      w.querySelector('button[type=button]').onclick = () => end(null);
+      document.body.appendChild(w); inp.focus();
+    });
+    if (u === null) return '';
+    if (!ytId(u)) { bridge().status('유튜브 영상 링크가 아니에요.', 'warn'); return ''; }
+    try { await bridge().camStore.save(id, 9001, { youtube: u.trim() }); } catch (e) { bridge().status('저장에 실패했어요: ' + e.message, 'warn'); return ''; }
+    return u.trim();
+  }
+  // 영상보기는 항상 보인다. 링크가 없으면 눌렀을 때 '준비중'(사용자 2026-12-23)
+  function paintVideoBtn() { const c = $('asmVideoBtn'); if (c) c.hidden = false; }
+  async function openVideo() {
+    if (!lessonCtx || !bridge().camStore) return;
+    // 조립도가 없는 차시의 영상 링크는 차시 열쇠로 저장한다
+    const id = def ? def.id : 'video:' + lessonCtx.cat + ':' + lessonCtx.volume + ':' + lessonCtx.session, m = await bridge().camStore.load(id), url = (m && m[9001] && m[9001].youtube) || '';
+    if (ytId(url)) return showVideo(id, url);
+    showBox('data:text/html;charset=utf-8,' + encodeURIComponent('<body style="margin:0;height:100vh;display:flex;align-items:center;justify-content:center;font:700 32px sans-serif;color:#334155">🎬 영상 준비중이에요</body>'),
+      isAdm() ? ['링크 넣기', async () => { const u = await askVideoLink(id, ''); if (u) showVideo(id, u); }] : null, 'width:min(92vw,560px);height:240px;');
+  }
+  function showVideo(id, url) {
+    showBox('https://www.youtube.com/embed/' + ytId(url) + '?autoplay=1&rel=0', isAdm() ? ['링크 바꾸기', async () => { const u = await askVideoLink(id, url); if (u) showVideo(id, u); }] : null);
+  }
+  // 화면 위 창(16:9) — 영상과 이론 슬라이드가 같이 쓴다
+  function showBox(src, extra, size) {
+    const old = $('asmVideoBox'); if (old) old.remove();
+    const box = document.createElement('div'); box.id = 'asmVideoBox';
+    box.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;';
+    const f = document.createElement('iframe');
+    f.src = src; f.onload = () => f.focus();
+    f.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture'; f.allowFullscreen = true;
+    f.style.cssText = (size || 'width:min(92vw,960px);aspect-ratio:16/9;') + 'border:0;border-radius:10px;background:' + (size ? '#f4f6fb' : '#000') + ';';
+    const bar = document.createElement('div'); bar.style.cssText = 'display:flex;gap:8px;';
+    const mk = (t, fnc) => { const c = document.createElement('button'); c.type = 'button'; c.className = 'ghost'; c.textContent = t; c.style.background = '#fff'; c.onclick = fnc; bar.appendChild(c); };
+    if (extra) mk(extra[0], extra[1]);
+    mk('닫기', () => box.remove());
+    box.addEventListener('click', (e) => { if (e.target === box) box.remove(); });
+    box.append(f, bar); document.body.appendChild(box);
+  }
+
+  // 바닥 격자·좌표축 끄기 / 초록 배경은 완성에서만 보이고 완성에서만 적용된다(사용자 2026-12-22). 고른 값은 남아 다시 완성에 오면 적용.
+  function viewChecks() {
+    const fin = step >= last(), box = $('asmViewChecks'), ax = $('asmAxes'), gr = $('asmGreen'), cv = $('sceneCanvas'), b = bridge();
+    if (box) box.style.display = fin ? 'flex' : 'none';
+    if (b && b.axesUser) b.axesUser(!(fin && ax && ax.checked));
+    if (cv) cv.style.background = fin && gr && gr.checked ? '#00ff00' : '';
+  }
+
   function render() {
+    viewChecks();
+    ['asmSpinL', 'asmSpinR', 'asmAd'].forEach((id) => { if ($(id)) $(id).hidden = step < last(); });   // 돌리기·광고 버튼은 완성에서만
     saveLast();
     const b = bridge();
     const { list, guides, missing, stored, storedThumb, storedSlot, storedSlots, storedThumbBy, storedTypes, targets, orders, pre, viewEff } = buildList(step);
@@ -1741,9 +1806,58 @@
   function stop() {
     clearInterval(timer); clearTimeout(timer); timer = null; timerDir = 0;
     paused = false; heldNext = null; paintPause();
+    if (adOn) { adOn = false; const ab = bridge(); if (ab && ab.axesShow) ab.axesShow(true); }
     document.body.classList.remove('asm-playing');
     playAll = false;
     const br = bridge(); if (br && br.guideDots) br.guideDots(true); // 멈추면 초록 점이 다시 보인다
+  }
+  // 완성 전시(사용자 2026-12-22): 왼쪽·오른쪽을 골라 한 바퀴만 돌고 멈춘다. 같은 버튼을 다시 누르면 멈춘다.
+  function spin(side) {   // side: 1 = 왼쪽, -1 = 오른쪽
+    const mine = side * 2, was = timerDir === mine, b = bridge();
+    stop();
+    if (was || step < last() || !b || !b.camState) return;
+    if (b.fitCenter) b.fitCenter(true);   // 전체가 화면에 들어오게
+    timerDir = mine; paintPause(); document.body.classList.add('asm-playing');
+    let th = b.camState().theta; const end = th + side * 2 * Math.PI;
+    const tick = () => {
+      if (timerDir !== mine) return;
+      th += side * 2 * Math.PI * 30 / (12000 / speed);   // 1× = 12초에 한 바퀴
+      if (side * (end - th) <= 0) { b.turn(end); stop(); return; }
+      b.turn(th); later(tick, 30);
+    };
+    tick();
+  }
+  // 완성 광고(사용자 2026-12-22 "자동차 광고하듯 보여주는 버튼"): 낮게 훑기 → 가까이 → 위에서 → 뒤로 돌아 → 전체 모습 (글자 없음 — 사용자 2026-12-22)
+  let adOn = false;
+  function ad() {
+    const was = timerDir === 3, b = bridge();
+    stop();
+    if (was || step < last() || !b || !b.camState) return;
+    if (b.fitCenter) b.fitCenter(true);
+    const home = b.camState(), t = home.theta, r = home.radius, PI = Math.PI;
+    // [초, 시작(각도·높이·거리배수), 끝]  높이 phi: 작을수록 위에서 본다
+    const shots = [
+      [3.5, [t - 1.4, 1.45, 0.5], [t - 0.3, 1.38, 0.58]],
+      [3, [t + 0.7, 1.15, 0.62], [t + 1.6, 1.25, 0.42]],
+      [3, [t + 1.6, 0.2, 1.05], [t + 2.4, 0.65, 0.75]],
+      [4, [t + PI, 1.42, 0.55], [t + 2 * PI - 0.7, 1.2, 0.85]],
+      [4.5, [t + 2 * PI - 0.7, home.phi, 0.75], [t + 2 * PI, home.phi, 1]],
+    ];
+    adOn = true;
+    if (b.axesShow) b.axesShow(false);
+    timerDir = 3; paintPause(); document.body.classList.add('asm-playing');
+    let i = -1, f = 0;
+    const tick = () => {
+      if (timerDir !== 3) return;
+      if (i < 0 || f >= 1) {
+        if (++i >= shots.length) { b.camera(home); b.turn(home.theta); stop(); return; }
+        f = 0;
+      }
+      const [sec, a, z] = shots[i], e = f * f * (3 - 2 * f), mix = (k) => a[k] + (z[k] - a[k]) * e;
+      b.camera({ target: home.target, theta: mix(0), phi: mix(1), radius: r * mix(2) }); b.turn(mix(0));
+      f += 0.03 * speed / sec; later(tick, 30);
+    };
+    tick();
   }
   function go(target) {
     viewSlot = null;
@@ -1845,9 +1959,27 @@
     const zero = !!((cubo || colo || eq || ace) && lessonSession === 0); // 큐보·콜로지칼 0차시(준비, 부품 알아보기)에서만, 학생도 본다(콜로지칼 2026-12-02: 부품 전체 리스트·결합원리만)
     btn.hidden = !zero;
     if (zero) btn.textContent = '🧩 ' + nm + ' 부품 전체 리스트';
-    if (!viewing) box.hidden = DESIGN_ONLY || (!lessonFound && !zero);
+    const lesson = !!(lessonCtx && lessonCtx.session > 0); // 차시면 조립도가 없어도 이론보기·영상보기를 둔다(사용자 2026-12-23)
+    if (!viewing) box.hidden = DESIGN_ONLY || (!lessonFound && !zero && !lesson);
     const jb = $('asmJoint');
     if (jb) jb.hidden = !zero || ace; // 결합원리는 큐보용 화면이라 에이스랩에선 숨김
+    // 스카이 로보 0차시(1~7단계): 부품리스트·조립법·분해법·매뉴얼 보는 법(로봇이론의 0차시 장, 사용자 2026-12-23)
+    const prep = !!(zero && nm === '스카이 로보' && lessonCtx);
+    // 주제마다 '알아보기' 버튼과 그 주제의 교재 쪽(관리자만, 지금은 1단계만) — 사용자 2026-12-23
+    [['asmPrep', '🔩 부품 알아보기', '부품'], ['asmBookPart', '📘 부품 교재 4·5쪽 (관리자)', '', '4,5'],
+     ['asmPrepAsm', '🛠 조립 알아보기', '조립'], ['asmBookAsm', '📘 조립 교재 6~9쪽 (관리자)', '', '6,7,8,9'],
+     ['asmPrepElec', '🎛 전자부품', '전자'], ['asmBookElec', '📘 전자 교재 41·45쪽 (관리자)', '', '41,45'],
+     ['asmPrepMode', '🚦 모드 설정', '모드'], ['asmBookMode', '📘 모드 교재 42·45쪽 (관리자)', '', '42,45'],
+     ['asmPrepNum', '🔢 번호 설정', '번호'], ['asmPrepGroup', '👥 그룹(단계) 설정', '그룹'],
+     ['asmPrepRemote', '📡 리모컨 설정', '리모컨'], ['asmBookRemote', '📘 리모컨 교재 43·44쪽 (관리자)', '', '43,44']].forEach(([id, label, part, pages]) => {
+      let b = $(id);
+      if (!b) { b = document.createElement('button'); b.id = id; b.type = 'button'; b.className = 'ghost'; b.textContent = label; b.style.cssText = 'width:100%; margin:0 0 8px;';
+        b.onclick = () => pages ? showBox('theory/sky1/book.html?p=' + pages, null, 'width:min(96vw,920px);height:calc(100vh - 80px);')
+          : showBox('robot-theory.html?embed&cat=' + encodeURIComponent('스카이 로보') + '&vol=' + lessonCtx.volume + '&no=0&part=' + encodeURIComponent(part), null, 'width:min(96vw,1100px);height:calc(100vh - 80px);');
+        btn.parentNode.insertBefore(b, btn); }
+      const on = prep && (!pages || (isAdm() && lessonCtx.volume === 1));
+      b.hidden = !on; b.style.display = on ? '' : 'none';
+    });
     const pr = $('asmPractice'); if (pr) { pr.hidden = !(zero && colo); pr.style.display = (zero && colo) ? '' : 'none'; } // 콜로지칼 0차시: 연습 1~8(설계도 세트 8개, 사용자 2026-12-02)
     document.querySelectorAll('.asm-topic').forEach((b) => { b.hidden = !(zero && cubo); }); // 리모컨 번호코딩·메인보드 코딩·서보모터 코딩·조립방법 버튼도 0차시에서만(내용은 나중에 lesson-topic.html 에 채운다)
     const rb = $('asmRulesBox'); // 📖 큐보 조립 방식도 0차시에서만(사용자 지시 2026-10-20)
@@ -2016,6 +2148,14 @@
     const sp = $('asmSpeed'), spl = $('asmSpeedLabel');
     if (sp) { sp.value = String(speed); spl.textContent = speed + '×'; sp.addEventListener('input', () => { speed = Number(sp.value) || 1; spl.textContent = speed + '×'; try { localStorage.setItem('ivs-asm-speed', String(speed)); } catch (e) { /* 저장 못 해도 계속 */ } }); }
     // 결합 소리 볼륨(0~100%): 저장해 두고, 손을 뗄 때 한 번 들려준다
+    const axc = $('asmAxes');   // 체크하면 3D 좌표축·바닥 격자를 끈다(기본은 보임)(사용자 2026-12-22) — 고른 값은 이 컴퓨터에 저장
+    if (axc) {
+      try { axc.checked = localStorage.getItem('ivs_asm_axes_off') === '1'; } catch (e) {}
+      axc.addEventListener('change', () => { try { localStorage.setItem('ivs_asm_axes_off', axc.checked ? '1' : '0'); } catch (e) {} viewChecks(); });
+    }
+    const grn = $('asmGreen');   // 초록 배경(영상 합성용, 사용자 2026-12-22) — 저장하지 않고 조립도를 닫으면 풀린다
+    if (grn) grn.addEventListener('change', viewChecks);
+    if ($('asmClose')) $('asmClose').addEventListener('click', () => { if (grn) grn.checked = false; const cv = $('sceneCanvas'), b = bridge(); if (cv) cv.style.background = ''; if (b && b.axesUser) b.axesUser(true); });
     const vol = $('asmVolume'), vl = $('asmVolumeLabel');
     if (vol) {
       let v = 50;
@@ -2033,16 +2173,19 @@
       playAll = true;
     });
     $('asmReverse').addEventListener('click', () => play(-1));
+    if ($('asmSpinL')) { $('asmSpinL').addEventListener('click', () => spin(1)); $('asmSpinR').addEventListener('click', () => spin(-1)); }
+    if ($('asmAd')) $('asmAd').addEventListener('click', ad);
     if ($('asmPause')) { $('asmPause').addEventListener('click', togglePause); $('asmStop').addEventListener('click', stop); }
     // 왼쪽 번호 아래에도 같은 재생 버튼(사용자 2026-12-05 "양쪽에 다 있어야") — 누르면 원본을 대신 누르고, 글자·꺼짐 상태는 원본을 따라간다
-    ['asmReverse', 'asmPlay', 'asmPlayOne', 'asmPlayAll', 'asmPause', 'asmStop'].forEach((id) => {
+    ['asmReverse', 'asmPlay', 'asmPlayOne', 'asmPlayAll', 'asmPause', 'asmStop', 'asmSpinL', 'asmSpinR', 'asmAd'].forEach((id) => {
       const src = $(id), box = $('asmPlayBtnsLeft');
       if (!src || !box) return;
       const c = Object.assign(document.createElement('button'), { type: 'button', className: 'ghost', title: src.title });
-      const sync = () => { c.textContent = src.textContent; c.disabled = src.disabled; };
+      const sync = () => { c.textContent = src.textContent; c.disabled = src.disabled; c.hidden = src.hidden; };
       c.addEventListener('click', () => src.click());
       new MutationObserver(sync).observe(src, { attributes: true, childList: true, characterData: true, subtree: true });
       sync(); box.appendChild(c);
+      if (id === 'asmAd' && $('asmAxes')) box.appendChild($('asmViewChecks'));   // 좌표축 체크박스는 광고 보기 오른쪽(사용자 2026-12-22)
     });
     $('asmSlider').addEventListener('input', (e) => { stop(); go(Number(e.target.value)); });
     $('asmCombine').addEventListener('click', () => {
@@ -2141,6 +2284,9 @@
       const b = e.target.closest('button[data-step]');
       if (b) { stop(); go(Number(b.dataset.step)); }
     });
+    // 이론보기 = 로봇이론(robot-theory.html)의 그 차시 항목을 모달로 연다(값 = 로봇이론의 교재 열쇠). 영상보기 = 차시에 연결한 유튜브 재생, 관리자는 링크 입력·바꾸기(사용자 2026-12-22)
+    if ($('asmTheoryBtn')) $('asmTheoryBtn').addEventListener('click', () => { if (lessonCtx) showBox('robot-theory.html?embed&cat=' + encodeURIComponent(lessonCtx.cat) + '&vol=' + lessonCtx.volume + '&no=' + lessonCtx.session, ['다음: 🎥 영상보기', openVideo], 'width:min(96vw,1100px);height:calc(100vh - 80px);'); });
+    if ($('asmVideoBtn')) $('asmVideoBtn').addEventListener('click', openVideo);
     $('asmSteps').addEventListener('click', async (e) => {
       const b = e.target.closest('button[data-step]');
       if (!b) return;
@@ -2191,6 +2337,7 @@
       paintTopCtx();
       syncAllPartsBtn();
       ['asmOrderHead', 'asmOrderList', 'asmSteps'].forEach((id) => { if ($(id)) $(id).style.display = found ? '' : 'none'; });
+      if ($('asmTheory')) $('asmTheory').style.display = found || (lessonCtx && lessonCtx.session > 0) ? '' : 'none';
       buildOrderList();
       loadRefs(); // 관리자 전용 교재 참고 그림 버튼(🖼) — 로그인 정보가 늦게 오면 조립 보기를 열 때 한 번 더 시도한다
       if (def) buildStepButtons(); // 번호 줄도 조립 보기를 열기 전부터 보인다

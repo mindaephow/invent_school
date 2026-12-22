@@ -19,5 +19,5 @@ export function eqLead(wasm, place) {
   plug = place(plug)
   const kit = makeKit(F.seg)
   addBendLines(kit, toArr(plug))
-  return [['전선_흰', wire(-1.4), '#eeeeee'], ['전선_빨강', wire(0), '#d62828'], ['전선_검정', wire(1.4), '#151515'], ['전선_듀폰3핀암커넥터', plug, PLUG_COLOR], ['전선_커넥터모서리선', kit.result(), lineColorFor(PLUG_COLOR)]]
+  return [['전선_흰', wire(-1.4), '#eee3c0'], ['전선_빨강', wire(0), '#d62828'], ['전선_검정', wire(1.4), '#151515'], ['전선_듀폰3핀암커넥터', plug, PLUG_COLOR], ['전선_커넥터모서리선', kit.result(), lineColorFor(PLUG_COLOR)]]
 }
