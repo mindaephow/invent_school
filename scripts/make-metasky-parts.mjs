@@ -123,6 +123,31 @@ function metaFrame(n, rows) {
   p.pitch = 5
   return p
 }
+// 프로보 테크닉 프레임(사용자 2026-12-23 "메타와 맞춰" — 간격 5·구멍 3·두께 2·폭 5n+3 은 메타와 같고, 색은 아이보리 바탕에 검은 무늬(부품규격.md)).
+// 무늬 = 교재 1권 8쪽 부품리스트(8X12·11·15·3X15)·5권 10쪽(12X16)·6권 10쪽(7X11·15X23). 칸·줄 번호는 1부터. 5·7·9·3X7·3X23 은 같은 무늬로 본 것, 7X11 창 크기는 추정
+function technicFrame(n, rows) {
+  const w = 5 * n + 3, d = 5 * rows + 3, x = (i) => line(n, 5, i - 1), y = (j) => line(rows, 5, j - 1)
+  const span = (c0, c1, r0, r1) => R(x(c1) - x(c0) + 5, y(r1) - y(r0) + 5, (x(c0) + x(c1)) / 2, (y(r0) + y(r1)) / 2)
+  const win = rows === 12 && n === 16 ? [6, 11, 6, 7] : rows === 7 && n === 11 ? [3, 9, 3, 5] : null
+  const holes = grid(n, rows, 5, 1.5).filter(([hx, hy]) => !win || hx < x(win[0]) - 1 || hx > x(win[1]) + 1 || hy < y(win[2]) - 1 || hy > y(win[3]) + 1)
+  let body = R(w, d, 0, 0, 1.5)
+  if (win) body = body.subtract(span(...win))
+  const p = P(plate(body, holes, 2), '#efeadb', { holes: holeInfo(holes, 2) })
+  const mid = (n + 1) / 2, black = [R(w - 0.6, d - 0.6, 0, 0, 1.2).subtract(R(w - 1.8, d - 1.8, 0, 0, 0.8))]
+  if (rows === 1) {
+    black.push(R(4.8, 4.8, x(mid), 0).subtract(R(3.6, 3.6, x(mid), 0)))
+    if (n === 11 || n === 15) black.push(R(0.5, d - 1.2, (x(n === 11 ? 4 : 6) + x(n === 11 ? 5 : 7)) / 2, 0))
+  } else if (rows === 3) black.push(span(1, n, 2, 2), span(mid, mid, 1, 3))
+  else if (rows === 8) black.push(span(6, 7, 1, 8), span(1, 12, 4, 5))
+  else if (rows === 12) black.push(span(4, 5, 1, 12), span(12, 13, 1, 12), span(1, 16, 4, 5), span(1, 16, 8, 9))
+  else if (rows === 15) black.push(span(12, 12, 1, 15), span(1, 23, 8, 8))
+  if (win) black.push(span(...win).offset(0.7).subtract(span(...win)))
+  let face = CS(black)
+  face = face.intersect(body).subtract(CS(holes.map(([hx, hy]) => C(1.5, hx, hy))))
+  p.paints.push(['검은무늬', U(E(face, 0.2, 2), E(face, 0.2, -0.2)), '#1d1e22'])
+  p.pitch = 5
+  return p
+}
 // 메타 메인프레임(교재 1단계 2쪽 부품리스트 그림, 짧은 쪽 78 = 115프레임 길이, 사용자 2026-12-23): 긴 쪽 118 = 구멍 줄 110 + 가장자리 4(책 그림 비율과 323프레임 길이에 맞음, 추정).
 // 구멍 세로줄 13(10 간격 + 가운데) × 가로줄 9, 지름 3(추정). 검은 면, 가운데 금색 띠(번호 없음), 네 칸 금색 선, 위아래 1~12, 양옆 A~H. 뒷면은 좌우 대칭. META 글씨는 넣지 않음
 function metaMain() {
@@ -443,9 +468,99 @@ function cableLoop(color, plugs = true) {
   return p
 }
 
+// ── 프로보 테크닉 1권(교재 8~9쪽 부품리스트). 사용자 2026-12-23 "책을 보고 같은 것만 메타와 동일하게, 다른 것은 규격(구멍 간격 5·지름 3)에 맞춰" — 치수는 그림 비율 추정. 상표 글씨는 넣지 않음
+// 센서·LED 보드(교재 1권 8·85·123쪽): 네 종 같은 크기 18×18×13, 한 변 전체의 귀(두께 2)에 나사 구멍 2개(간격 10), 바닥 평평(사용자 2026-12-23), 귀 반대쪽 옆면에 3핀 케이블 꽂는 자리(사용자 2026-12-23)
+const B_EARS = [[13, -5, 1.5], [13, 5, 1.5]]
+function technicBoard(color, top) {
+  const ear = plate(R(10, 18, 12.5, 0, 1.5), B_EARS, 2)
+  const body = E(R(18, 18, 0, 0, 2), 13).subtract(box(4, 9.6, 4.4, -7.1, 0, 4))
+  const p = P(U(body, ear), color, { holes: holeInfo(B_EARS, 2) })
+  p.paints.push(['단자', box(0.4, 9.6, 4.4, -5.2, 0, 4), '#16171a'], ['케이블핀', U([-2.54, 0, 2.54].map((y) => box(3.6, 0.7, 0.7, -6.9, y, 5.9))), '#d4af37'], ...top)
+  return p
+}
+// LED 보드: 불투명 케이스가 덮여 있어 안 색이 옅게 비쳐 보이는 모양(사용자 2026-12-23) — 윗면은 막혀 있고 옅은 색 면·옆 띠
+const LED_TOP = (c) => [['덮개색', box(13, 13, 0.3, 0, 0, 12.9), c], ['옆색', E(R(18.2, 18.2, 0, 0, 2.1).subtract(R(17.6, 17.6, 0, 0, 1.8)), 3, 8), c], ['발광', box(5, 5, 0.5, -1.5, 0, 13.1), '#ffffff']]
+function technicMotor() { // 메타 DC모터와 같은 몸통·육각 축, 다른 점: 선 없음·귀 구멍 3개(간격 5)·R-120 라벨
+  const p = axleLabel(motor('#c8202c', false, true, 37, 25, 1.5), 'R-120', '#c8202c')
+  p.body = p.body.subtract(U([-25, 25].map((x) => cyl(1.5, 6, 22, x, 0))))
+  p.paints.push(['옆창', box(0.4, 2.4, 12, -18.6, -4, 9), '#c9d6df'])
+  return skyC(p, { holes: [{ ...hz(9, 0, 39.9, 4, 1.1), through: false }, ...[-25, 25].flatMap((x) => [-5, 0, 5].map((y) => hz(x, y, 25.5, 3, 1.5)))], pegs: [hz(9, 0, 39.4, 5, 2.5)] })
+}
+function technicTire() {
+  const w = 9, notch = U(Array.from({ length: 40 }, (_, i) => box(1.4, 1.2, w + 2, 22.2, 0, -1).rotate([0, 0, i * 9])))
+  return P(ring(22, 18, w).subtract(notch), '검정', { holes: [hz(0, 0, w / 2, w, 18)] })
+}
+function technicRim() { // 흰 휠: 가운데 육각(모터 축) + 살 6개 사이 구멍 + 작은 구멍 6(반지름 7)
+  const w = 10, at = [0, 1, 2, 3, 4, 5].map((i) => i * Math.PI / 3)
+  const windows = U(at.map((a) => cyl(3, w + 2, -1, 12.5 * Math.cos(a), 12.5 * Math.sin(a))))
+  const small = at.map((a) => [7 * Math.cos(a + Math.PI / 6), 7 * Math.sin(a + Math.PI / 6), 1])
+  const disc = E(C(18, 0, 0, 48).subtract(CS([META_HEX(), ...small.map(([x, y, r]) => C(r, x, y))])), w)
+  const dish = ring(16, 5.5, 2.1, w - 2)
+  return P(disc.subtract(U(windows, dish)), '#eceeef', { holes: [hz(0, 0, w / 2, w, 2.5)], pegs: [hz(0, 0, w / 2, w, 18)] })
+}
+function technicWheel() { // 타이어 + 흰 휠을 끼운 것(사용자 2026-12-23 "합친 = 바퀴")
+  const tire = technicTire(), rim = technicRim()
+  return P(U(tire.body, rim.body), '검정', { paints: [['휠', rim.body.scale([1.003, 1.003, 1.02]).translate([0, 0, -0.1]), '#eceeef']], holes: rim.holes })
+}
+function technicCpu() { // 교재 1권 43쪽 '프로보 CPU보드의 기능' 배치. 포트는 모두 안으로 판 음각, 버튼·무선부는 윗면과 평평(사용자 2026-12-23 "왜 자꾸 양각"). 구멍 = 좌우 11개씩 간격 5. 상표 글씨는 넣지 않음
+  const holes = [-35, 35].flatMap((x) => Array.from({ length: 11 }, (_, i) => [x, (i - 5) * 5, 1.5])), t = 2, H = 10
+  const p = P(U(plate(R(76, 58, 0, 0, 2), holes, t), E(R(60, 58, 0, 0, 2), H)), '#e4e8ea', { holes: holeInfo(holes, t) })
+  const flat = (cs, z = 0) => E(cs, 0.2, H - 0.05 + z), gold = '#d4af37'
+  const pinsAt = (nx, ny) => grid(nx, ny, 2, 0).map(([a, b]) => [a, b, gold])
+  const ports = [[-23.6, 25, 6.4, 6, 5, pinsAt(2, 1)],   // 전원
+    ...[0.1, 5.4].flatMap((x) => [24, -22].map((y) => [x, y, 3.6, 7, 5, pinsAt(1, 2)])),   // M1·M2 모터
+    ...[16.8, 24.6].flatMap((x) => [22.6, -22].map((y) => [x, y, 6.6, 9, 5, pinsAt(2, 3)]))]   // 입력·출력: 블록마다 3핀 자리 2개 = 6핀(사용자 2026-12-23)
+  const jack = CS([R(8, 10, 20.7, 0), R(4, 2.6, 20.7, 6)])   // 다운로드 = 전화선 잭 구멍(걸쇠 홈 +y)
+  recess(p, H, ports)
+  p.body = p.body.subtract(E(jack, 7.1, H - 7))
+  const keys = [[-22.8, 11.7, 8, 5.7], [-23.5, 0.4, 9, 9], [-22.8, -10.9, 8, 5.7]]   // R(리셋)·전원·S(스타트)
+  const text = (a) => CS(a.map((q) => lettering(...q))).offset(0.01, 'Miter').simplify(0.02)
+  const arcs = CS([3.2, 6, 8.8].map((r) => C(r, 0, 0, 48).subtract(C(r - 1, 0, 0, 48)))).intersect(poly([[0, 0], [12, -9], [12, 9]])).translate([1.5, 0])
+  const allPins = U(ports.flatMap(([x, y, , , h, pins]) => pins.map(([a, b]) => cyl(0.65, h - 0.8, H - h, x + a, y + b))))   // 핀은 한 조각(작은 조각은 뷰어가 키운다). 홈 안, 윗면보다 낮게
+  p.paints.push(...jacks(ports.map((q) => [...q.slice(0, 5), []]), '#16171a').map(([c, m], i) => [i ? '포트바닥' : '포트벽', m.translate([0, 0, H]), c]), ['핀', allPins, gold],
+    ['잭바닥', E(jack, 0.3, H - 7), '#16171a'],
+    ['잭접점', U([-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((dx) => box(0.5, 0.6, 5, 20.7 + dx, -4.7, H - 6.5))), gold],
+    ['잭둘레', flat(R(12, 17, 20.7, 0.6, 0.5).subtract(jack)), '#8d949b'],
+    ['버튼테두리', flat(CS(keys.map(([x, y, w, d]) => R(w, d, x, y, 1.2))).subtract(CS(keys.map(([x, y, w, d]) => R(w - 1.2, d - 1.2, x, y, 0.8))))), '#16171a'],
+    ['버튼글자', flat(text([['R', -22.8, 11.7, 3], ['S', -22.8, -10.9, 3]])), '#16171a'],
+    ['전원표시', flat(C(2.6).subtract(C(1.7)).subtract(R(1.6, 3, 2.2, 0)).translate([-23.5, 0.4])), '#8d949b'],
+    ['무선판', flat(R(31, 22.5, -3.2, 0.5).subtract(CS([R(6, 9.4, -8.4, 0.9, 3), arcs, text([['WIRELESS', 0, 0, 3]]).rotate(-90).translate([-1.5, 0.5])]))), '#f6f7f8'],
+    ['수신포트테두리', flat(R(6, 9.4, -8.4, 0.9, 3).subtract(R(4.6, 8, -8.4, 0.9, 2.3))), '#16171a'],
+    ['무선표시', flat(arcs), '#8d949b'],
+    ['무선글자', flat(text([['WIRELESS', 0, 0, 3]]).rotate(-90).translate([-1.5, 0.5])), '#8d949b'])
+  return p
+}
+function technicBatteryCase() { // 메타 건전지 케이스와 같은 크기·귀 구멍, 윗면 표시만 다름(삼각 화살표·빨간 스위치)
+  const p = metaCase(13, [])
+  p.paints.push(['화살표', E(poly([[14, 22], [22, 22], [18, 16]]), 0.3, 12.95), '#111214'], ['스위치', box(5, 2.5, 4, -12, -36.2, 5), '#c8202c'])
+  return p
+}
+function technicFlangeNut() {
+  const body = U(cyl(2.9, 0.7, 0), E(hexCS(4.3), 1.6, 0.5)).subtract(cyl(1.5, 6, -2))
+  return skyC(P(body, '검정'), { holes: [hz(0, 0, 1.05, 2.1, 1.5)] })
+}
+function technic(name) {
+  let m
+  if ((m = name.match(/^(\d+)X(\d+)프레임$/))) return technicFrame(+m[2], +m[1])
+  if ((m = name.match(/^(\d+)프레임$/))) return technicFrame(+m[1], 1)
+  if ((m = name.match(/^(\d+)mm서포트$/))) return make('meta', m[1] + '서포트')
+  if (name === '5mm볼트') return bolt(5, 1.5, 2.5, '금색', false, 1.2)
+  if (name === '8mm볼트') return bolt(8, 1.5, 2.5, '은색', false, 1.2)
+  return ({
+    'L2X2': () => mL(2, 10, 2, 10), 'L2X6': () => mL(6, 10, 2, 10), 'L탭2X3': () => mL(2, 10, 3, 10),   // 책 그림: 두 날개 구멍 간격이 같다(메타 23브라켓은 3구 쪽이 5 라 다름)
+    '모터혼': () => make('meta', '모터 혼'), '3핀 케이블': () => cable3(), '3핀 연장핀': () => make('cubo', '3P 연장핀'),
+    '플랜지너트': technicFlangeNut, 'DC모터(R-120)': technicMotor, '타이어': technicTire, '휠': technicRim, '바퀴': technicWheel,
+    'CPU보드': technicCpu, '배터리 케이스': technicBatteryCase,
+    '빨강LED센서': () => technicBoard('#dfe7ec', LED_TOP('#eba3a5')), '파랑LED센서': () => technicBoard('#dfe7ec', LED_TOP('#a7c9ea')),
+    '스위치 센서': () => technicBoard('#eef0f1', [['받침', ring(7, 4.6, 0.6, 12.9), '#c9ced3'], ['버튼', cyl(4.6, 3.5, 12.9), '#1b1c1f']]),
+    '적외선센서': () => technicBoard('#222428', [['수광', cyl(3.2, 1.6, 12.9, -3.5, 3), '#0b0b0d'], ['발광', cyl(2.6, 0.6, 12.9, 3.5, -3), '#f1f1ee']]),
+  })[name]?.() || null
+}
+
 // ── 이름 → 모양 ──
 function make(cat, name) {
   let m
+  if (cat === 'technic') return technic(name)
   if (cat === 'meta') {
     if ((m = name.match(/^(\d)(\d{1,2})프레임$/))) return metaFrame(+m[2], +m[1])
     if (name === '메인프레임') return metaMain()
@@ -676,7 +791,7 @@ function build(p) {
 const args = process.argv.slice(2), WRITE = args.includes('--write'), only = args.filter((a) => !a.startsWith('--'))
 const url = process.env.SUPABASE_URL + '/rest/v1/ivs_part_catalog', key = process.env.SUPABASE_SERVICE_ROLE_KEY
 const H = { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }
-const CATS = { meta: '4e7d356c-8952-44b9-ab00-f89a6a2f5203', sky: 'd44bbf99-1fe0-4a99-b8a9-ffcefd8039ff', cubo: '6fa8abd9-7684-47a2-bd7f-2bc9a6e3fbe6' }
+const CATS = { technic: '76a2d78d-681f-4df5-8b80-27882532f6f8', meta: '4e7d356c-8952-44b9-ab00-f89a6a2f5203', sky: 'd44bbf99-1fe0-4a99-b8a9-ffcefd8039ff', cubo: '6fa8abd9-7684-47a2-bd7f-2bc9a6e3fbe6' }
 const CUBO_NEW = ['5볼트', '135도 브라켓', '메타 모터혼', '기어 프레임', '3P 연장핀', 'EVA 스펀지', '리튬인산철 SET']
 const b64 = (t) => 'data:application/octet-stream;base64,' + Buffer.from(trianglesToStl(t)).toString('base64')
 const COLOR_NAME = (c) => (c.startsWith('#') ? null : c === '파란색' ? '파랑' : c)
