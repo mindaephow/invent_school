@@ -988,7 +988,7 @@
       box.appendChild(chip);
     });
   }
-  const MARKS = [['DC모터', 'DC'], ['서보모터', 'servo'], ['IR센서', 'IR'], ['터치센서', 'touch'], ['LED센서', 'LED']];   // 모터·센서 부품 이름 → 번호 칸의 영어 표시. 새 브랜드의 부품은 여기에 더한다
+  const MARKS = [['DC모터', 'DC'], ['서보모터', 'servo'], ['IR센서', 'IR'], ['터치센서', 'touch'], ['LED센서', 'LED'], ['DC모터(R-120)', 'DC'], ['파랑LED센서', 'LED'], ['빨강LED센서', 'LED'], ['적외선센서', 'IR'], ['스위치 센서', 'touch']];   // 모터·센서 부품 이름 → 번호 칸의 영어 표시. 새 브랜드의 부품은 여기에 더한다
   function paintStatus() {
     const adm = isAdm();
     [$('asmSteps'), $('asmStageSteps')].forEach((box) => { if (!box) return;
@@ -1674,6 +1674,16 @@
     pair: [['', '<b>R을 누른 채</b> <b>POWER</b> 켜기' + mtRow(mtRemote('r') + '<b style="font-size:22px;">+</b>' + mtPower)]] });
   // 메타 '리모컨 설정방법' = 번호 정하기(사용자 2026-12-23). 연결방법과 따로 두고, 아이들이 보게 짧게.
   // 큐보도 리모컨이 같아 같은 창을 쓴다(사용자 2026-12-23). 연결 방식도 같다(cPair).
+  // 프로보 테크닉: 보드에 모드 LED 가 없어 켜는 순서와 로봇 동작을 '동작방법' 버튼으로 보인다(사용자 2026-12-24, 교재 1권 15쪽). 그림 = 보드의 R·전원·S 버튼.
+  const ptButtons = '<svg viewBox="0 0 180 66" width="180" height="66"><rect width="180" height="66" rx="8" fill="#e4e8ea"/>'
+    + [[30, 'R', '#16171a', '리셋'], [90, '', '#e0182d', '① 전원'], [150, 'S', '#1d7fe0', '② 시작']].map(([x, t, c, n]) => `<rect x="${x - 17}" y="8" width="34" height="30" rx="7" fill="#fff" stroke="${c}" stroke-width="${c === '#16171a' ? 2 : 4}"/><text x="${x}" y="29" font-size="17" font-weight="700" text-anchor="middle">${t}</text><text x="${x}" y="57" font-size="12" font-weight="700" fill="${c}" text-anchor="middle">${n}</text>`).join('') + '<path d="M84 17 A9 9 0 1 0 96 17 M90 13 L90 23" fill="none" stroke="#16171a" stroke-width="3" stroke-linecap="round"/></svg>';
+  DRIVE['prt-1-prt01'] = { tabs: [['mode', '🚦 동작방법'], ['fix', '🛠 동작을 안해요']], page: { fix: () => '<div style="font-size:12px;color:#555;margin-top:6px;">위에서부터 하나씩 확인해요.</div>'
+    + [['전원 버튼을 눌렀나요?', '전원 버튼을 눌러 로봇을 켜요.'], ['시작 버튼 S를 눌렀나요?', "'도' 소리가 날 때까지 <b>2번</b> 눌러요."], ['건전지는 괜찮나요?', '<b>새 건전지로 바꿔 보는 게 가장 정확해요.</b><br>배터리 케이스의 AA를 + − 방향에 맞춰 넣어요.'], ['선을 뺐다가 다시 꽂아 봐요', '전원선(<b>PW</b>)과 3핀 케이블(<b>B1</b>)을 뺐다가 다시 꽂아요.']]
+      .map(([q, a]) => `<label style="display:flex;gap:8px;padding:6px 0;border-top:1px solid #eee;align-items:flex-start;"><input type="checkbox" style="width:18px;height:18px;flex:none;margin:1px 0 0;"><span><b>${q}</b><br><span style="font-size:13px;color:#444;">${a}</span></span></label>`).join('')
+    + '<div style="margin-top:6px;">그래도 안 되면 <b>선생님</b>께 말해요.</div>',
+    mode: () => '<div style="margin-top:8px;">' + ptButtons + '</div>'
+    + pairSteps([['1', '<b>전원 버튼</b>(빨강)을 눌러 로봇을 켜요.'], ['2', '<b>시작 버튼 S</b>(파랑)를 <b>\'도\' 소리</b>가 날 때까지 <b>2번</b> 눌러요.'], ['▶', '새요가 <b>노래</b>하면서 코(파랑 LED)가 <b>깜박</b>여요.']])
+    + '<div style="margin-top:6px;font-size:13px;color:#555;">껐다가 다시 켜면 마지막 프로그램을 기억해서 S를 1번만 눌러도 돼요.</div>' } };
   const setPage = () => '<div style="margin-top:8px;font-weight:700;">번호 누르고 <b>OK</b></div>'
     + pairSteps([['', '예) <b>3</b> → <b>OK</b>' + mtRow(mtRemote(['3', 'OK']).replace('width="108" height="65"', 'width="100%"'))], ['', '예) <b>A + 3</b> 함께 → <b>OK</b>' + mtRow(mtRemote(['A', '3', 'OK']).replace('width="108" height="65"', 'width="100%"'))]])
     + '<div style="margin-top:6px;font-weight:700;color:#C0261C;">두 번 깜빡이고 꺼지면 완료!</div>';
@@ -2130,17 +2140,26 @@
   function syncAllPartsBtn() {
     const box = $('assemblyBox'), btn = $('asmAllParts');
     if (!box || !btn) return;
-    const nm = catAny && catAny.name, cubo = nm === '큐보', colo = nm === '콜로지칼', eq = /^EQ로봇/.test(nm || ''), ace = nm === '에이스랩' || nm === '스카이 로보'; // 에이스랩·스카이 로보 0차시도 부품 전체 리스트 버튼만(사용자 지시 2026-12-08·12-19)
-    const zero = !!((cubo || colo || eq || ace) && lessonSession === 0); // 큐보·콜로지칼 0차시(준비, 부품 알아보기)에서만, 학생도 본다(콜로지칼 2026-12-02: 부품 전체 리스트·결합원리만)
+    const nm = catAny && catAny.name, pt = nm === '프로보 테크닉', cubo = nm === '큐보', colo = nm === '콜로지칼', eq = /^EQ로봇/.test(nm || ''), ace = nm === '에이스랩' || nm === '스카이 로보'; // 에이스랩·스카이 로보 0차시도 부품 전체 리스트 버튼만(사용자 지시 2026-12-08·12-19)
+    const zero = !!((cubo || colo || eq || ace || pt) && lessonSession === 0); // 큐보·콜로지칼 0차시(준비, 부품 알아보기)에서만, 학생도 본다(콜로지칼 2026-12-02: 부품 전체 리스트·결합원리만)
     btn.hidden = !zero;
     if (zero) btn.textContent = '🧩 ' + nm + ' 부품 전체 리스트';
     const lesson = !!(lessonCtx && lessonCtx.session > 0); // 차시면 조립도가 없어도 이론보기·영상보기를 둔다(사용자 2026-12-23)
     if (!viewing) box.hidden = DESIGN_ONLY || (!lessonFound && !zero && !lesson && !(nm === '메타' && lessonSession === 0));
     const jb = $('asmJoint');
-    if (jb) jb.hidden = !zero || ace; // 결합원리는 큐보용 화면이라 에이스랩에선 숨김
+    if (jb) jb.hidden = !zero || ace || pt; // 결합원리는 큐보용 화면이라 에이스랩에선 숨김
     // 스카이 로보 0차시(1~7단계): 부품리스트·조립법·분해법·매뉴얼 보는 법(로봇이론의 0차시 장, 사용자 2026-12-23)
     const mt = !!(nm === '메타' && lessonSession === 0 && lessonCtx && lessonCtx.volume === 1);   // 메타 1권 0차시(교재 2~8쪽, 사용자 2026-12-23)
     const prep = !!((zero && nm === '스카이 로보' && lessonCtx) || mt);
+    // 프로보 테크닉 1권 0차시(교재 3~7쪽, 사용자 2026-12-24): 부품 리스트는 위 3D '부품 전체 리스트'
+    [['asmPtRobot', '🤖 지능형 로봇이란?', '지능'], ['asmPtKind', '🦾 로봇의 종류', '로봇'], ['asmPtCare', '⚠️ 주의사항', '주의']].reverse().forEach(([id, label, part]) => {
+      let b = $(id);
+      if (!b) { b = document.createElement('button'); b.id = id; b.type = 'button'; b.className = 'ghost'; b.textContent = label; b.style.cssText = 'width:100%; margin:0 0 8px;';
+        b.onclick = () => showBox('robot-theory.html?embed&cat=' + encodeURIComponent(catAny.name) + '&vol=' + lessonCtx.volume + '&no=0&part=' + encodeURIComponent(part), null, 'width:min(96vw,1100px);height:calc(100vh - 80px);');
+        btn.after(b); } // 거꾸로 돌며 끼워 '부품 전체 리스트' 바로 아래에 순서대로 놓는다
+      const on = !!(pt && zero && lessonCtx && lessonCtx.volume === 1);
+      b.hidden = !on; b.style.display = on ? '' : 'none';
+    });
     // 주제마다 '알아보기' 버튼과 그 주제의 교재 쪽(관리자만, 지금은 1단계만) — 사용자 2026-12-23
     [['asmPrep', '🔩 부품 알아보기', '부품'], ['asmBookPart', '📘 부품 교재 4·5쪽 (관리자)', '', '4,5'],
      ['asmPrepAsm', '🛠 조립 알아보기', '조립'], ['asmBookAsm', '📘 조립 교재 6~9쪽 (관리자)', '', '6,7,8,9'],

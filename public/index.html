@@ -772,7 +772,7 @@
         <option value="invention">발명</option>
       </select>
       <div class="crumbs" id="textbookCategoryTabs" hidden style="margin-top:6px;"></div>
-      <div class="list" id="textbookListArea" style="margin-top:8px;"></div>
+      <div class="crumbs" id="textbookListArea" style="margin:10px 0 0; border-top:1px solid var(--line); padding-top:10px;"></div>
       <p class="list-empty" id="textbookListEmpty" hidden>등록된 교재가 없어요.</p>
     </div>
     <div class="card" id="textbookChaptersCard" hidden>
@@ -4562,9 +4562,7 @@
     if (selectedTextbookId && allTextbooks.length && !items.some((t) => t.id === selectedTextbookId)) selectedTextbookId = null;   // 저장된 교재가 이 과목·종류 목록에 없으면 풀기
     const el = document.getElementById('textbookListArea');
     document.getElementById('textbookListEmpty').hidden = items.length > 0;
-    el.innerHTML = items.map((t) => `<div class="design-row" data-textbook-id="${escapeHtml(t.id)}" style="cursor:pointer;${t.id === selectedTextbookId ? ' background:var(--panel);' : ''}">
-      <div class="item-main"><div class="item-title">${escapeHtml(t.name)}</div><div class="item-sub">${t.volume ? t.volume + '권 · ' : ''}차시 ${t.chapters.length}개${(t.files && t.files.length) ? ' · 📎 첨부 ' + t.files.length + '개' : ''}</div></div>
-    </div>`).join('');
+    el.innerHTML = items.map((t) => `<button type="button" data-textbook-id="${escapeHtml(t.id)}"${t.id === selectedTextbookId ? ' class="current"' : ''} title="${t.volume ? t.volume + '권 · ' : ''}차시 ${t.chapters.length}개${(t.files && t.files.length) ? ' · 첨부 ' + t.files.length + '개' : ''}">${escapeHtml(t.name)}</button>`).join('');
     el.querySelectorAll('[data-textbook-id]').forEach((row) => row.addEventListener('click', () => {
       selectedTextbookId = row.dataset.textbookId; lsSet('ivs.textbookSelected', selectedTextbookId);
       renderTextbookList();
