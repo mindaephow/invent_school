@@ -700,6 +700,8 @@ if _UPTO >= 35:   # 케이블(교재 19쪽 35번·20쪽 작동방법): 서보 �
     _ps35 = lambda _n: tuple(np.array(_v, float) for _v in _vv35._drawn_pose(A, next(_q for _q in A.parts if _q.name == _n), 35))
     s35.kw["bands"] = _cf35.board_cables(tuple(np.array(_v, float) for _v in _vv35._drawn_pose(A, MB7, 35)), tuple(np.array(_v, float) for _v in _vv35._drawn_pose(A, SV7, 35)), [(_ps35("DC모터 2번"), "L"), (_ps35("DC모터 1번"), "R")])
     A.meta["finalBands"] = _cp35.deepcopy(s35.kw["bands"])
+    import cable3 as _c35   # 완성 화면 모드 불: 9번 모드 = 1번+3번(교재 20쪽 작동방법)
+    for _n in (1, 3): A.meta["finalBands"] += _c35.mode_mark(*(np.array(_v, float) for _v in _vv35._drawn_pose(A, MB7, 35)), _n)
 import stepchecks; stepchecks.apply(A, "battlebike")   # 번호별 점검(없으면 --write 거부)
 # ── 부품 체크(03 B, 2026-12-09 책 refs 1~35 를 다시 읽어 적음) — 이 줄 앞까지가 번호별 조립 코드다(_cellcmp.py·_mates_table.py 가 여기서 자른다). 번호별 새로 쓰는 부품. 합계 = LIST(리모컨은 3D 모델 없음).
 USED = {1: "59프레임 1, DC모터 1", 2: "39프레임 2, 3단블록 4", 3: "없음(합치는 단계: 2번 조립 둘을 1번 위에 얹음)", 4: "35프레임 1, 리벳 4",

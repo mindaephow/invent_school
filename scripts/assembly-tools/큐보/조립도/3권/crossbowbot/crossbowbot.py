@@ -709,6 +709,9 @@ for _k, _s in enumerate(A.steps, 1):
     _show = [_j for _j in _SEE[_k] if _SLOT[_j] != _SLOT[_k]]
     if _show: _s.kw["showMade"] = _show
 
+# 케이블(교재 69쪽 40번 서보 → OUT3 · 44번 터치센서 → INPUT A · 70쪽 45번 DC모터)과 완성 화면 모드 불(71쪽 12번 모드 = 2·3·4번)
+import cubo_finish as _cfn
+_cfn.connect(A, {40: {"servo": "3"}, 44: {"servo": "3", "sensors": [("터치센서", "A")]}, 45: {"servo": "3", "sensors": [("터치센서", "A")], "motors": True}}, (2, 3, 4))
 A.save_links()                                   # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

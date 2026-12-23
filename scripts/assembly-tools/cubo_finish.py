@@ -45,6 +45,77 @@ def board_cables(board, servo, motors, port="3"):
     return out
 
 
+def sensor_cable(board, sensor, port, color):
+    """센서(터치센서·LED센서) 3P 선: 센서 끝에서 짧게 나온 3선 + 단자(INPUT A~D · OUTPUT 1~4)에 꽂힌 잭. 선이 나오는 끝 = 두 센서 모두 로컬 +z(점 3개 쪽)."""
+    mp, mR = board; p, R = sensor
+    W = lambda o, M, v: [round(float(c), 2) for c in o + M @ np.array(v, float)]
+    line = lambda pts, col, r: {"pts": pts, "closed": False, "r": r, "color": col}
+    px = -18.5 + 3 * "1234".index(port) if port in "1234" else 15.5 + 3 * "ABCD".index(port)
+    out = []
+    for dx, dz, c in ((-2.5, -26.0, 0x111111), (0.0, -23.5, 0xffffff), (2.5, -21.0, 0xffffff)):
+        out.append(line([W(p, R, (dx, 0, 20)), W(p, R, (dx, 0, 26)), W(p, R, (dx, 4, 32))], c, 0.9))
+        out.append(line([W(mp, mR, (px, 17, dz)), W(mp, mR, (px, 24, dz))], 0x111111, 1.1))
+        out.append(line([W(mp, mR, (px, 24, dz)), W(mp, mR, (px, 31, dz)), W(mp, mR, (px + dx, 34, dz - 8)), W(mp, mR, (px + dx, 34, dz - 14))], c, 0.9))
+    return out + ties([(W(p, R, (0, 0, 24)), color),(W(mp, mR, (px, 27, -23.5)), color)]) + cable3.port_mark(mp, mR, port, color)
+
+
+def connect(A, plan, modes):
+    """케이블 연결 번호 → 그 번호까지 꽂은 것. plan = {번호: {"servo": "3", "motors": True, "sensors": [("터치센서", "A"), …]}}.
+    같은 이름 센서가 둘이면 메인보드 로컬 x 작은 것부터 적은 순서대로 단자를 준다. DC모터 L/R = 메인보드 로컬 x 의 −/+ 쪽.
+    가장 뒤 번호의 연결이 완성 화면(+ 모드 불 modes)이 된다. 원래 있던 줄(고무밴드)은 그대로 이어지게 되돌려 놓는다."""
+    import copy, violations as V
+    last = len(A.steps)
+
+    def carried(n):   # 화면 bandsAt 과 같은 계산(원래 줄)
+        for k in range(min(n, last), 0, -1):
+            kw = A.steps[k - 1].kw
+            if kw.get("bands"):
+                return [] if n in (kw.get("bandsHideAt") or []) else copy.deepcopy(kw["bands"])
+            if kw.get("bandsEnd"):
+                return []
+        return []
+
+    def cables(n, spec):
+        k = min(n, last)
+        def pose(q):
+            pa = (q.extra or {}).get("poseAt", {}).get(str(n)) if n > last else None
+            if pa:
+                import asmlib
+                return np.array(pa["p"], float), np.array(asmlib.euler_to_R(pa["r"]), float)
+            return tuple(np.array(v, float) for v in V._drawn_pose(A, q, k))
+        shown = lambda nm, k: [q for q in A.parts if q.n == nm and q.step.index <= k and not V._hidden_at(q, k)]
+        k = next(j for j in range(k, 0, -1) if shown("메인보드", j))   # 마지막 번호가 따로 만드는 조립(발사체)이면 본체가 보이는 앞 번호 = 완성 화면
+        live = lambda nm: shown(nm, k)
+        mb = pose(live("메인보드")[0])
+        lx = lambda q: float((mb[1].T @ (pose(q)[0] - mb[0]))[0])
+        motors = [(pose(q), "L" if lx(q) < 0 else "R") for q in live("DC모터")] if spec.get("motors") else []
+        if motors:
+            print("%d번 DC모터 메인보드 로컬 x:" % n, [round(lx(q), 1) for q in live("DC모터")])
+            assert sorted(s for _, s in motors) == ["L", "R"], "DC모터가 좌우로 안 나뉨"
+        sv = live("서보모터")[0]
+        out = board_cables(mb, pose(sv), motors, spec["servo"])
+        used = {}
+        for i, (nm, port) in enumerate(spec.get("sensors", [])):
+            q = sorted(live(nm), key=lx)[used.get(nm, 0)]
+            used[nm] = used.get(nm, 0) + 1
+            out += sensor_cable(mb, pose(q), port, (GREEN, 0xa855f7)[i % 2])
+        return out, mb
+
+    orig = {n: carried(n) for n in range(1, last + 2)}
+    for n, spec in plan.items():
+        A.steps[n - 1].kw["bands"] = orig[n] + cables(n, spec)[0]
+    for n in plan:
+        if n < last and n + 1 not in plan and not A.steps[n].kw.get("bands"):
+            if orig[n + 1]:
+                A.steps[n].kw["bands"] = orig[n + 1]
+            else:
+                A.steps[n].kw["bandsEnd"] = True
+    out, mb = cables(last + 1, plan[max(plan)])
+    A.meta["finalBands"] = orig[last + 1] + out
+    for m in modes:
+        A.meta["finalBands"] += cable3.mode_mark(mb[0], mb[1], m)
+
+
 def finish(A, step, mb, modes, remote_p, mode_no):
     """modes = 켜지는 칸 번호(책 작동방법 쪽), mode_no = 모드 번호, remote_p = 3D 리모컨 가운데(y = 바닥 + 7.5)."""
     for n in modes:
