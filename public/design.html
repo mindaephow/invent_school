@@ -9489,6 +9489,7 @@
     // 학교 QR 로 온 손님: 아이디 없이 그 학교가 연 과목의 조립도를 본다
     const gs = autoLoginResult === 'skip' ? guestSchool() : '';
     if (gs) { await enterAsGuest(gs); return; }
+    if (sessionStorage.getItem('ivsTeacherPage')) { location.replace('index.html'); return; }   // 선생님 첫 화면에서 온 사람에게는 선생님 로그인
     showLoginStep(autoLoginResult === 'skip' ? undefined : autoLoginResult);
   })();
 })();

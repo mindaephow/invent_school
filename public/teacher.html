@@ -22,6 +22,7 @@ try {
     if (kept && !sessionStorage.getItem('ivs-teacher-auth')) sessionStorage.setItem('ivs-teacher-auth', kept);
   }
 } catch (e) {}
+try { sessionStorage.setItem('ivsTeacherPage', '1'); } catch (e) {}   // 여기서 들어간 설계 화면은 학생 로그인 대신 선생님 로그인을 연다
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.ivsInstallEvent = e; });
 </script>
 <style>
