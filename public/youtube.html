@@ -1,5 +1,5 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>발명교실 유튜브 — 발명융합과학교실</title>
+<title>발명교실 유튜브-로봇 — 발명융합과학교실</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
   :root{--bg:#F3F5F9;--surface:#fff;--border:#E1E5EE;--ink:#1E2433;--ink-soft:#5B6478;--accent:#3452C7;--accent-soft:#E3E8FB;--shadow:0 8px 24px rgba(30,36,51,.08);}
@@ -36,7 +36,7 @@
   <a class="back" href="design-select.html">← 설계 종류로</a>
   <div id="denied" class="card" hidden>관리자만 볼 수 있어요.</div>
   <div id="main" hidden>
-    <h1>📺 발명교실 유튜브</h1>
+    <h1>📺 발명교실 유튜브-로봇</h1>
     <p class="note">주제·내용·출연진·대본은 Claude 가 쓰고, 영상 생성은 Muse 가 합니다.</p>
     <div class="sum" id="sum"></div>
     <p class="note" id="muse"></p>
@@ -190,7 +190,7 @@ const ACTS = ['달리기·계주', '줄넘기', '피구', '축구', '농구', '�
 const KINDS = ['시작', '조립방식', '부품 역할', '원리'];   // 주제 분류(사용자 2026-12-21: 원리·조립방식·부품 역할로 추린다 — 부품 역할 편의 부품이 캐릭터가 된다)
 const FIELDS = [['title', '제목'], ['title_en', '영어 제목'], ['textbook', '연결 교재 (예: 큐보 3권 1차시 배틀바이크)'], ['theory', '오늘의 이론 한 문장'], ['science', '과학 한 줄 (이 편의 과학 · 매 편)', 1], ['edu_act', '교육 한 줄 (아이가 직접 해 보는 활동 + 습관 · 매 편)', 1],['plot', '주제·내용 (사건)', 1], ['fun', '재미 포인트 (아이용 · 무조건 먼저)', 1], ['learn', '배우는 것 (학부모용 · 한 줄)', 1], ['kid_line', '아이용 한 줄 (따라 말하기 + 손동작 · 매 편)', 1], ['recap', '그날의 정리 (방법 · 원리 · 매 편, 푸우쌤·하린쌤이 말함)', 1], ['edu', '교육관 한마디 (선택 · 편마다 돌려가며 · 학부모용)', 1],['cast', '출연진 (주연/조연/악당 + 동기, 최대 6명)', 1], ['script_ko', '대본 (한글)', 2], ['script_en', '대본 (영어)', 2], ['storyboard', '스토리보드 (컷표 · 대본 고정 뒤, PD 승인)', 2], ['quiz', '퀴즈', 1], ['memo', '메모', 1]];
 
-const CHAR_FIELDS = [['name', '이름 (부품)'], ['name_en', '영어 이름'], ['family', '가족'], ['role', '기능 = 성격', 1], ['weak', '약점 (기능에서 나온다)', 1], ['speech', '말투', 1], ['look', '생김새 · 그림체 메모', 1], ['img', '그림 파일 (예: /youtube/puoo-teacher.png)'], ['memo', '메모', 1]];
+const CHAR_FIELDS = [['name', '이름 (부품)'], ['name_en', '영어 이름'], ['family', '가족'], ['role', '기능 = 성격', 1], ['role_en', '기능 = 성격 (영어 · 프롬프트용)', 1], ['weak', '약점 (기능에서 나온다)', 1], ['weak_en', '약점 (영어)', 1], ['speech', '말투', 1], ['speech_en', '말투 (영어)', 1], ['look', '생김새 · 그림체 메모', 1], ['look_en', '생김새 (영어)', 1],['img', '그림 파일 (예: /youtube/puoo-teacher.png)'], ['memo', '메모', 1]];
 let TOKEN = null;   // 선생님 로그인 세션(design.html tdb 와 같은 storageKey). getSession 이 만료된 토큰을 새로 받아 온다
 async function adminToken() {
   try {
@@ -319,9 +319,20 @@ document.getElementById('addEp').addEventListener('click', () => {
   const last = document.querySelectorAll('#eps details'); if (last.length) last[last.length - 1].open = true;
 });
 
-const PROMPT_COMMON = '깔끔한 교육용 만화 캐릭터 설정 그림. 선명한 윤곽선, 부드러운 색칠, 밝고 따뜻한 색, 과학 교재처럼 단정하고 귀여운 그림체. 첨부한 캐릭터 시트와 같은 그림체와 비율을 쓴다. 배경은 단색 연한 크림색, 그림자는 약하게. 한 장에 캐릭터 한 명만. 이름표·말풍선·설명 글자·숫자·로고·워터마크는 넣지 않는다(글자 없음). 손가락은 5개 이하로 단순하게, 얼굴은 같은 모양을 모든 칸에서 유지한다.\n\n배치: 왼쪽 줄에 전신 앞·뒤·왼쪽·오른쪽 4방향을 같은 키·같은 자세(차렷, 팔은 몸에서 조금 떼기)로 한 줄에 나란히(앞모습이 가장 크게). 4방향 모두 눈높이·발 위치가 같고 색·옷·장식·크기 비율이 같아야 하며, 뒷모습에 앞에 없던 새 장식을 만들지 않는다. 오른쪽 위에 얼굴 표정 4칸(웃음, 놀람, 머뭇거림, 해냈다 환호). 오른쪽 아래에 이 캐릭터의 행동 자세 2개.';
-function charPrompt(d) {
+const PROMPT_COMMON = '캐릭터 설정 그림. 그림체: 어린이 교육용 의인화 마스코트 2D 카툰 — 진하고 또렷한 어두운 외곽선, 선명한 색, 부드러운 음영과 옅은 하이라이트, 크고 둥근 반짝이는 눈. 사물 캐릭터는 가는 검은 고무호스 팔다리에 흰 손과 운동화, 로봇 부품은 알아볼 수 있게 정확히 그린다. 첨부한 캐릭터 시트와 같은 그림체와 비율을 쓴다. 배경은 단색 연한 크림색, 그림자는 약하게. 한 장에 캐릭터 한 명만. 이름표·말풍선·설명 글자·숫자·로고·워터마크는 넣지 않는다(글자 없음). 손가락은 5개 이하로 단순하게, 얼굴은 같은 모양을 모든 칸에서 유지한다.\n\n배치: 왼쪽 줄에 전신 앞·뒤·왼쪽·오른쪽 4방향을 같은 키·같은 자세(차렷, 팔은 몸에서 조금 떼기)로 한 줄에 나란히(앞모습이 가장 크게). 4방향 모두 눈높이·발 위치가 같고 색·옷·장식·크기 비율이 같아야 하며, 뒷모습에 앞에 없던 새 장식을 만들지 않는다. 오른쪽 위에 얼굴 표정 4칸(웃음, 놀람, 머뭇거림, 해냈다 환호). 오른쪽 아래에 이 캐릭터의 행동 자세 2개.';
+const PROMPT_COMMON_EN = 'A character model sheet. Art style: 2D anthropomorphic mascot cartoon for children\'s education, bold clean dark outlines, bright saturated colors, soft cel shading with gentle highlights, big round glossy eyes, thin black rubber-hose arms and legs with white hands and sneakers on object characters, accurate recognizable robot part details. Use the same art style and proportions as the attached character sheet. Plain light cream background, faint shadows. Only one character per image. No name tags, speech bubbles, captions, letters, numbers, logos or watermarks (no text at all). Hands are simple with at most 5 fingers, and the face keeps the same design in every panel.\n\nLayout: on the left, a row of four full-body views (front, back, left, right) at the same height and in the same pose (standing straight, arms slightly away from the body), with the front view largest. All four views share the same eye level and foot position and the same colors, clothes, accessories and proportions; do not invent new details on the back view that are not on the front. Top right: four facial expressions (smile, surprise, hesitation, cheering "I did it!"). Bottom right: two action poses of this character.';
+const FAM_EN = { '선생님(담임)': 'Homeroom teacher', '선생님': 'Teacher', '동네형': 'Neighborhood big brother', '두뇌': 'The brain', '에너지': 'Energy', '모터 가족': 'Motor family', '움직임': 'Motion', '센서 가족': 'Sensor family', '톱니 가족': 'Gear family', '바퀴 가족': 'Wheel family', '케이블 가족': 'Cable family', '프레임 가족': 'Frame family', '리벳 가족': 'Rivet family', '볼트 가족': 'Bolt family', '공구 가족': 'Tool family', '전자부품': 'Electronic parts', '명령': 'Command', '악당': 'Villain' };
+function charPrompt(d) {   // 그림 생성에 붙여 넣는 영문판. 영어 칸이 비면 한글을 그대로 넣고 ⚠ 를 붙인다
   if (d.prompt) return d.prompt;
+  const look = (d.look || '').trim(), unset = !look || look.indexOf('미정') >= 0;
+  const en = (k) => (d[k + '_en'] || '').trim() || (d[k] ? '⚠ (no English yet) ' + d[k] : '');
+  return PROMPT_COMMON_EN + '\n\nCharacter: ' + (d.name_en || d.name || '') + (d.family ? ' — ' + (FAM_EN[d.family] || d.family) : '') +
+    '\nAppearance: ' + (unset && !d.look_en ? '⚠ NOT DECIDED YET. Fill in the appearance fields above before copying.' : en('look')) +
+    '\nPersonality and function: ' + en('role') + (d.weak ? '\nWeakness: ' + en('weak') : '') + (d.speech ? '\nWay of speaking (for expressions): ' + en('speech') : '') +
+    '\nTwo action poses: two signature moves that show this character\'s function and personality.';
+}
+function charPromptKo(d) {   // 영문 프롬프트의 한글 해석본(읽기 전용)
+  if (d.prompt_ko) return d.prompt_ko;
   const look = (d.look || '').trim(), unset = !look || look.indexOf('미정') >= 0;
   return PROMPT_COMMON + '\n\n캐릭터: ' + (d.name || '') + (d.name_en ? ' (' + d.name_en + ')' : '') + (d.family ? ' — ' + d.family : '') +
     '\n생김새: ' + (unset ? '⚠ 아직 정해지지 않았다. 위 \'생김새 · 그림체 메모\' 칸을 먼저 채운 뒤 복사하세요.' : look) +
@@ -337,8 +348,9 @@ function renderChars() {
     (c.data.img ? '<details><summary>캐릭터 그림 (눌러서 펼치기)</summary><p><img src="' + esc(c.data.img) + '" alt="" style="height:140px;border:1px solid #ddd;border-radius:8px"></p></details>' : '<p class="note">캐릭터 시트 그림 없음 — 아래에서 올리세요.</p>') +
     '<p><label style="display:inline">캐릭터 시트 그림 올리기 (앞·뒤·좌·우 한 장)</label> <input type="file" accept="image/*" data-cfile="' + i + '"> <span class="note" id="cfm' + i + '"></span></p>' +
     CHAR_FIELDS.map(([k, label, big]) => '<label>' + label + '</label>' + (big ? '<textarea data-ci="' + i + '" data-k="' + k + '">' + esc(c.data[k]) + '</textarea>' : '<input data-ci="' + i + '" data-k="' + k + '" value="' + esc(c.data[k]) + '">')).join('') +
-    '<label>그림 프롬프트 <span class="note">(위 칸 내용으로 자동 작성. 고치면 저장할 때 그대로 남는다)</span></label><textarea id="cprompt' + i + '" data-ci="' + i + '" data-k="prompt" style="min-height:170px">' + esc(charPrompt(c.data)) + '</textarea>' +
-    '<p><button type="button" data-ccopy="' + i + '">프롬프트 복사</button> <span class="note" id="ccm' + i + '"></span></p>' +
+    '<label>그림 프롬프트 (영문) <span class="note">(위 칸 내용으로 자동 작성. 고치면 저장할 때 그대로 남는다)</span></label><textarea id="cprompt' + i + '" data-ci="' + i + '" data-k="prompt" style="min-height:170px">' + esc(charPrompt(c.data)) + '</textarea>' +
+    '<label>한글 해석본 <span class="note">(읽기용 · 복사되지 않음 · 위 한글 칸 기준)</span></label><textarea readonly style="min-height:170px;background:#f6f6f6">' + esc(charPromptKo(c.data)) + '</textarea>' +
+    '<p><button type="button" data-ccopy="' + i + '">영문 프롬프트 복사</button> <span class="note" id="ccm' + i + '"></span></p>' +
     '<p style="margin-top:12px"><button type="button" data-csave="' + i + '">저장</button> <span class="note" id="cmsg' + i + '"></span></p></details></div>').join('') : '<div class="card note">아직 캐릭터가 없어요.</div>'; renderCharTabs();
 }
 document.addEventListener('input', (ev) => { const i = ev.target.dataset.ci; if (i != null) chars[i].data[ev.target.dataset.k] = ev.target.value; });
