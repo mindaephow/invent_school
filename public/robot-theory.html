@@ -122,6 +122,8 @@
 </style>
 <!-- 조립도에서 연 창: 메뉴를 처음부터 숨기고, 차시 화면이 준비될 때까지 '불러오는 중'만 보인다(사용자 2026-12-23) -->
 <style>html.emb{} html.emb .bar, html.emb #kits, html.emb #q, html.emb #tocbtn, html.emb #list, html.emb #ai-float, html.emb .ai-float, html.emb .src{display:none !important} html.emb body{overflow:hidden; min-height:0} html.emb .nav{position:fixed; left:0; right:0; bottom:0; padding:10px 0 12px; user-select:none} html.emb .slide{min-height:0 !important; gap:10px !important}
+/* 프로보 테크닉 조립도 창 = 수업용: 화면에 꽉 차고 글자를 크게(사용자 2026-12-24) */
+html.emb.pt .slide{min-height:calc(100dvh - 130px) !important; font-size:clamp(16px,min(2.6vw,2.8vh),30px)} html.emb.pt .slide figure svg{width:100%; max-height:34vh} html.emb.pt .slide .card .ic{font-size:2.6em}
 html.emb-wait body>*{visibility:hidden} html.emb-wait body::after{content:'불러오는 중…'; position:fixed; inset:0; display:flex; align-items:center; justify-content:center; font-size:48px; font-weight:800}</style>
 <script>if (new URLSearchParams(location.search).has('embed')) { const r = document.documentElement; r.classList.add('emb', 'emb-wait'); addEventListener('load', () => r.classList.remove('emb-wait')); }</script>
 </head>
@@ -144,7 +146,7 @@ html.emb-wait body>*{visibility:hidden} html.emb-wait body::after{content:'불�
 </main>
 <!-- 조립도에서 연 창(embed)은 그 로봇의 그림 파일만 받는다(사용자 2026-12-23). 로봇이론 화면은 전부 -->
 <script>(() => { const q = new URLSearchParams(location.search), cat = q.has('embed') ? (q.get('cat') || '') : '';
-  const sky = ['sky-parts', 'sky-v2', 'sky-v34', 'sky-v567'], want = [...(!cat || cat.includes('스카이') ? sky : []), ...(!cat || cat.includes('메타') ? ['meta-parts'] : [])];
+  const sky = ['sky-parts', 'sky-v2', 'sky-v34', 'sky-v567'], want = [...(!cat || cat.includes('스카이') ? sky : []), ...(!cat || cat.includes('메타') ? ['meta-parts'] : []), ...(!cat || cat.includes('테크닉') ? ['technic-parts'] : [])];
   if (!cat || cat.includes('큐보')) want.push('parts'); else window.PART_PIC = {};   // 큐보 부품 그림
   want.push('books');   // 교재 목록 = 차시를 찾는 데 모두 씀
   want.forEach((n) => document.write('<script src="robot-theory-' + n + '.js"><\/script>')); })();</script>
@@ -791,6 +793,7 @@ const lessonOf = key => {
   const no = n[0] === 'p' ? (LESSON_P[b] || '').split(' ').filter(x => +x <= +n.slice(1)).length : +n;   // 그 쪽이 속한 차시 = 첫 쪽이 그 앞인 차시 수
   const l = no && (BOOK_LIST.find(x => x.name === b)?.lessons || []).find(x => x[0] === no);
   const sky = b.match(/^스카이 로보([1-7])단계$/), first = [10, 11, 15, 12, 14, 15, 10];   // 첫 작품이 시작하는 쪽
+  if (b === '프로보 테크닉1단계' && n[0] === 'p' && +n.slice(1) < 10) return '프로보 테크닉 1단계 0차시 · 준비';   // 교재 3~9쪽, 새요는 10쪽부터(사용자 2026-12-24)
   if (b === '메타1단계' && n[0] === 'p' && +n.slice(1) < 9) return '메타 1단계 0차시 · 준비';   // 교재 2~8쪽은 0차시, 디펜더는 9쪽부터(사용자 2026-12-23)
   if (sky && n[0] === 'p' && +n.slice(1) < first[sky[1] - 1]) return `스카이 로보 ${sky[1]}단계 0차시 · 준비`;   // 교재 4~9쪽(부품·조립·분해·매뉴얼)은 0차시, 안경은 10쪽부터
   return l ? `${b.replace(/^(.*?) ?(\d(?:단계|권).*)$/, '$1 $2')} ${no}차시 · ${l[1]}` : '';
@@ -845,7 +848,9 @@ function go(i) {
   if (!s) { $('slide').innerHTML = `<p class="lead">${query ? `“${esc(query)}” 이(가) 들어간 이론이 없어요.` : (noTheory() ? '<b>이론 없음</b> — 이 교재에는 이론 자료가 없어요.' : '<b>아직 정리 안 함</b> — 이 교재의 이론은 아직 정리하지 않았어요.')}</p>`; $('num').textContent = '0 / 0'; $('prev').disabled = $('next').disabled = true; return view('show'); }
   const t = s.topic;
   const tag = lessonTag(s.of === undefined ? t.src : ALL[s.of].src, tab.kit && !document.body.classList.contains('faq') ? booksOf(tab.kit) : null);
-  $('slide').innerHTML = (faqOnly ? '' : `<div class="part">${tag ? `<b>${tag}</b> · ` : ''}${t.part}</div>`) + `<h1>${t.title}</h1>` + (faqOnly ? groupsOf(t).find(g => g.pages.includes(s.n)).pages.map(n => `<h2>${t.pages[n].sub}</h2>${t.pages[n].body()}`).join('')   // FAQ 는 넘기지 않고, 고른 항목을 한 화면에 모두 보인다
+  const bare = t.kit === '프로보 테크닉' && location.search.includes('embed');   // 조립도 창에는 교재 이름·단계를 적지 않는다(사용자 2026-12-24)
+  document.documentElement.classList.toggle('pt', bare);
+  $('slide').innerHTML = (faqOnly || bare ? '' : `<div class="part">${tag ? `<b>${tag}</b> · ` : ''}${t.part}</div>`) + `<h1>${bare ? t.title.replace(/^프로보 테크닉 \d단계 /, '') : t.title}</h1>` + (faqOnly ? groupsOf(t).find(g => g.pages.includes(s.n)).pages.map(n => `<h2>${t.pages[n].sub}</h2>${t.pages[n].body()}`).join('')   // FAQ 는 넘기지 않고, 고른 항목을 한 화면에 모두 보인다
       : (s.sub ? `<h2>${s.sub} <small>${s.n + 1} / ${t.pages.length}</small></h2>` : '') + s.body())
     + (t.src.length ? `<div class="src adminonly">출처: ${t.src.map(srcText).join(' · ')}${s.extra ? ' · ＋ 이 장에는 교재에 없는 설명을 보충했어요' : ''}</div>` : '');
   $('cnt').textContent = `${at + 1} / ${SLIDES.length}`; $('num').innerHTML = SLIDES.map((_, i) => `<button type="button" data-i="${i}"${i === at ? ' class="on"' : ''}>${i + 1}</button>`).join(''); $('prev').disabled = at === 0; $('next').disabled = at === SLIDES.length - 1;
@@ -978,7 +983,7 @@ if (params.has('cat')) {
     tab = { kit, vol };
     const want = flat(book) + (+params.get('no')) + '차시';
     const here = src => src.some(k => flat(lessonOf(k)).startsWith(want));
-    const part = params.get('part'), kind = p => /^로봇/.test(p.sub) ? '로봇' : /^(조립법|분해법|매뉴얼 보는 법|안전)/.test(p.sub) ? '조립' : /^부품/.test(p.sub) ? '부품' : /번호 설정|번호 읽기/.test(p.sub) ? '번호' : /단계\)? 설정|리모컨 단계/.test(p.sub) ? '그룹' : /리모컨|ID 저장|ID 설정/.test(p.sub) ? '리모컨' : /^모드 설정|DC모터 속도|서보모터 영점|서보 영점/.test(p.sub) ? '모드' : '전자';  // &part=부품|조립|전자|모드|번호|그룹|리모컨: 0차시를 나눠 나눠 연다(사용자 2026-12-23)
+    const part = params.get('part'), kind = p => /^지능형/.test(p.sub) ? '지능' : /^주의사항/.test(p.sub) ? '주의' : /^서비스/.test(p.sub) ? '로봇' : /^로봇/.test(p.sub) ? '로봇' : /^(조립법|분해법|매뉴얼 보는 법|안전)/.test(p.sub) ? '조립' : /^부품/.test(p.sub) ? '부품' : /번호 설정|번호 읽기/.test(p.sub) ? '번호' : /단계\)? 설정|리모컨 단계/.test(p.sub) ? '그룹' : /리모컨|ID 저장|ID 설정/.test(p.sub) ? '리모컨' : /^모드 설정|DC모터 속도|서보모터 영점|서보 영점/.test(p.sub) ? '모드' : '전자';  // &part=부품|조립|전자|모드|번호|그룹|리모컨: 0차시를 나눠 나눠 연다(사용자 2026-12-23)
     ownOnly(kit, [book]).forEach(t => { const pages = t.pages.filter(p => here(p.of === undefined ? t.src : ALL[p.of].src) && (!part || kind(p) === part)); if (pages.length) SHOWN.push({ ...t, pages, src: t.src }); });
     SHOWN.forEach(t => { t.first = SLIDES.length; t.pages.forEach((x, n) => SLIDES.push({ ...x, topic: t, n })); });
   }

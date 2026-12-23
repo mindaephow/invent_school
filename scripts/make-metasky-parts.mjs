@@ -126,10 +126,11 @@ function metaFrame(n, rows) {
 // 프로보 테크닉 프레임(사용자 2026-12-23 "메타와 맞춰" — 간격 5·구멍 3·두께 2·폭 5n+3 은 메타와 같고, 색은 아이보리 바탕에 검은 무늬(부품규격.md)).
 // 무늬 = 교재 1권 8쪽 부품리스트(8X12·11·15·3X15)·5권 10쪽(12X16)·6권 10쪽(7X11·15X23). 칸·줄 번호는 1부터. 5·7·9·3X7·3X23 은 같은 무늬로 본 것, 7X11 창 크기는 추정
 function technicFrame(n, rows) {
-  const w = 5 * n + 3, d = 5 * rows + 3, x = (i) => line(n, 5, i - 1), y = (j) => line(rows, 5, j - 1)
-  const span = (c0, c1, r0, r1) => R(x(c1) - x(c0) + 5, y(r1) - y(r0) + 5, (x(c0) + x(c1)) / 2, (y(r0) + y(r1)) / 2)
+  const s = rows === 8 && n === 12 ? 10 : 5   // 8X12 만 간격 10(사용자 2026-12-23, 책 00·07 확인)
+  const w = s * (n - 1) + 8, d = s * (rows - 1) + 8, x = (i) => line(n, s, i - 1), y = (j) => line(rows, s, j - 1)
+  const span = (c0, c1, r0, r1) => R(x(c1) - x(c0) + s, y(r1) - y(r0) + s, (x(c0) + x(c1)) / 2, (y(r0) + y(r1)) / 2)
   const win = rows === 12 && n === 16 ? [6, 11, 6, 7] : rows === 7 && n === 11 ? [3, 9, 3, 5] : null
-  const holes = grid(n, rows, 5, 1.5).filter(([hx, hy]) => !win || hx < x(win[0]) - 1 || hx > x(win[1]) + 1 || hy < y(win[2]) - 1 || hy > y(win[3]) + 1)
+  const holes = grid(n, rows, s, 1.5).filter(([hx, hy]) => !win || hx < x(win[0]) - 1 || hx > x(win[1]) + 1 || hy < y(win[2]) - 1 || hy > y(win[3]) + 1)
   let body = R(w, d, 0, 0, 1.5)
   if (win) body = body.subtract(span(...win))
   const p = P(plate(body, holes, 2), '#efeadb', { holes: holeInfo(holes, 2) })
@@ -145,7 +146,7 @@ function technicFrame(n, rows) {
   let face = CS(black)
   face = face.intersect(body).subtract(CS(holes.map(([hx, hy]) => C(1.5, hx, hy))))
   p.paints.push(['검은무늬', U(E(face, 0.2, 2), E(face, 0.2, -0.2)), '#1d1e22'])
-  p.pitch = 5
+  p.pitch = s
   return p
 }
 // 메타 메인프레임(교재 1단계 2쪽 부품리스트 그림, 짧은 쪽 78 = 115프레임 길이, 사용자 2026-12-23): 긴 쪽 118 = 구멍 줄 110 + 가장자리 4(책 그림 비율과 323프레임 길이에 맞음, 추정).
@@ -500,7 +501,9 @@ function technicRim() { // 흰 휠: 가운데 육각(모터 축) + 살 6개 사�
 }
 function technicWheel() { // 타이어 + 흰 휠을 끼운 것(사용자 2026-12-23 "합친 = 바퀴")
   const tire = technicTire(), rim = technicRim()
-  return P(U(tire.body, rim.body), '검정', { paints: [['휠', rim.body.scale([1.003, 1.003, 1.02]).translate([0, 0, -0.1]), '#eceeef']], holes: rim.holes })
+  // 뒷면(z=0, 서포트 쪽) 3mm 턱(구멍 지름 3) — 8mm볼트 머리(지름 5)가 여기 걸리고 나머지 5mm 가 서포트에 들어간다. 턱 앞은 머리가 지나가게 지름 5.2
+  const hub = rim.body.add(ring(2.7, 1.5, 3)).subtract(cyl(2.6, 9, 3))
+  return P(U(tire.body, hub), '검정', { paints: [['휠', hub.scale([1.003, 1.003, 1.02]).translate([0, 0, -0.1]), '#eceeef']], holes: [hz(0, 0, 1.5, 3, 1.5)] })
 }
 function technicCpu() { // 교재 1권 43쪽 '프로보 CPU보드의 기능' 배치. 포트는 모두 안으로 판 음각, 버튼·무선부는 윗면과 평평(사용자 2026-12-23 "왜 자꾸 양각"). 구멍 = 좌우 11개씩 간격 5. 상표 글씨는 넣지 않음
   const holes = [-35, 35].flatMap((x) => Array.from({ length: 11 }, (_, i) => [x, (i - 5) * 5, 1.5])), t = 2, H = 10
@@ -524,6 +527,8 @@ function technicCpu() { // 교재 1권 43쪽 '프로보 CPU보드의 기능' 배
     ['버튼테두리', flat(CS(keys.map(([x, y, w, d]) => R(w, d, x, y, 1.2))).subtract(CS(keys.map(([x, y, w, d]) => R(w - 1.2, d - 1.2, x, y, 0.8))))), '#16171a'],
     ['버튼글자', flat(text([['R', -22.8, 11.7, 3], ['S', -22.8, -10.9, 3]])), '#16171a'],
     ['전원표시', flat(C(2.6).subtract(C(1.7)).subtract(R(1.6, 3, 2.2, 0)).translate([-23.5, 0.4])), '#8d949b'],
+    ['포트글자', flat(CS([['A1', 26.4, 13.6], ['A2', 22.8, 13.6], ['A3', 18.6, 13.6], ['A4', 15, 13.6], ['B1', 26.4, -13.2], ['B2', 22.8, -13.2], ['B3', 18.6, -13.2], ['B4', 15, -13.2],
+      ['M1', 5.4, 16.4], ['M1', 0.1, 16.4], ['M2', 5.4, -15.6], ['M2', 0.1, -15.6], ['PW', -23.6, 18]].map(([w, x, y]) => text([[w, 0, 0, 2.6]]).rotate(-90).translate([x, y])))), '#16171a'],
     ['무선판', flat(R(31, 22.5, -3.2, 0.5).subtract(CS([R(6, 9.4, -8.4, 0.9, 3), arcs, text([['WIRELESS', 0, 0, 3]]).rotate(-90).translate([-1.5, 0.5])]))), '#f6f7f8'],
     ['수신포트테두리', flat(R(6, 9.4, -8.4, 0.9, 3).subtract(R(4.6, 8, -8.4, 0.9, 2.3))), '#16171a'],
     ['무선표시', flat(arcs), '#8d949b'],
