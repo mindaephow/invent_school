@@ -351,7 +351,7 @@ async function loadImportedGeometry(file) {
     geometry.computeBoundingBox();
     const size = new THREE.Vector3();
     geometry.boundingBox.getSize(size);
-    if (Math.max(size.x, size.y, size.z) < 5) geometry.scale(1000, 1000, 1000);
+    if (Math.max(size.x, size.y, size.z) < 1) geometry.scale(1000, 1000, 1000);   // 미터 단위 파일만(parts-lab-viewer.js 와 같은 기준)
     geometry.computeBoundingBox();
     const center = new THREE.Vector3();
     geometry.boundingBox.getCenter(center);

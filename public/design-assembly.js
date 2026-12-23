@@ -1569,6 +1569,10 @@
   const cBoard = (leds) => '<svg viewBox="0 0 150 92" width="150" height="92"><rect x="4" y="2" width="142" height="86" rx="9" fill="#2B2F36"/>'
     + [1, 2, 3, 4].map((n) => `<rect x="${14 + (n - 1) * 33}" y="18" width="22" height="11" rx="2" fill="${leds.includes(n) ? '#1EA7FF' : '#9CA3AF'}"/><text x="${25 + (n - 1) * 33}" y="13" font-size="9" text-anchor="middle" style="fill:#fff">${n}</text>`).join('')
     + [['POWER', 30, 12], ['MODE', 84, 8], ['START', 122, 8]].map(([s, x, r]) => `<circle cx="${x}" cy="57" r="${r}" fill="#F2C230"/><text x="${x}" y="80" font-size="9" text-anchor="middle" style="fill:#fff">${s}</text>`).join('') + '</svg>';
+  // 메타 메인보드(교재 1단계 5쪽): 모드칸 4 + RESET·POWER·MODE·START
+  const mtBoard = (leds) => '<svg viewBox="0 0 150 92" width="150" height="92"><rect x="4" y="2" width="142" height="86" rx="9" fill="#2B2F36"/>'
+    + [1, 2, 3, 4].map((n) => `<rect x="${14 + (n - 1) * 33}" y="18" width="22" height="11" rx="2" fill="${leds.includes(n) ? '#1EA7FF' : '#9CA3AF'}"/><text x="${25 + (n - 1) * 33}" y="13" font-size="9" text-anchor="middle" style="fill:#fff">${n}</text>`).join('')
+    + [['RESET', 24, 8], ['POWER', 62, 12], ['MODE', 100, 8], ['START', 128, 8]].map(([s, x, r]) => `<circle cx="${x}" cy="57" r="${r}" fill="#F2C230"/><text x="${x}" y="80" font-size="8" text-anchor="middle" style="fill:#fff">${s}</text>`).join('') + '</svg>';
   const cMove = (rows) => rows.map(([n, k]) => `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #eee;"><span style="flex:1;font-weight:700;">${n}</span>${cRemote(k)}</div>`).join('');
   const cHead = (s) => `<div style="margin-top:8px;font-weight:700;">${s}</div>`;
   const cChecks = (rows) => '<div style="font-size:12px;color:#555;margin-top:6px;">위에서부터 하나씩 확인해요.</div>'
@@ -1595,7 +1599,7 @@
     return { tabs: DRIVE_TABS.filter((x) => o.remote || x[0] !== 'pair'), page: {
       move: () => (o.text ? `<div style="margin-top:8px;">${o.text}</div>` : '') + (o.moves ? '<div style="font-size:12px;color:#555;margin:6px 0;">빨간 동그라미 버튼을 눌러요.</div>' + cMove(o.moves) : '') + warn,
       pair: () => cHead('메인보드와 연결하기') + pairSteps(o.pair || cPair()) + '<div style="margin-top:6px;font-size:13px;">친구들과 <b>한 명씩 차례로</b> 해요.</div>',
-      mode: () => cHead(o.mode) + cBoard(o.leds) + pairSteps([...(wires ? [['선', wires]] : []),['1', '<b>POWER</b>를 눌러 전원을 켜요.'], ['2', `<b>MODE</b>를 눌러 <b>${o.leds.join('번 + ')}번</b> 불을 켜요.`], ['3', '<b>START</b>를 눌러요.'], ...(o.extra ? [['4', o.extra]] : [])]) + warn,
+      mode: () => cHead(o.mode) + (o.board || cBoard)(o.leds) + pairSteps([...(wires ? [['선', wires]] : []),['1', '<b>POWER</b>를 눌러 전원을 켜요.'], ['2', `<b>MODE</b>를 눌러 <b>${o.leds.join('번 + ')}번</b> 불을 켜요.`], ['3', '<b>START</b>를 눌러요.'], ...(o.extra ? [['4', o.extra]] : [])]) + warn,
       fix: () => cChecks([
         ['전원을 켰나요?', '<b>POWER</b>를 눌러 불이 들어오는지 봐요.'],
         ['메인보드 건전지 용량은?', cNew + (o.batt || '4개예요(두 칸에 2개씩, 한 칸의 두 개는 + 방향이 반대).') + '<br><b>로봇이 느려지거나 불빛이 흐리면</b> 닳은 거예요.'],
@@ -1663,7 +1667,7 @@
     + [[18, 'RESET', 6], [50, 'POWER', 10], [74, 'MODE', 6], [90, 'START', 6]].map(([x, t, r]) => `<circle cx="${x}" cy="40" r="${r}" fill="#F2C230"/><text x="${x}" y="61" font-size="6.5" text-anchor="middle" style="fill:#fff">${t}</text>`).join('')
     + '<circle cx="50" cy="40" r="13.5" fill="none" stroke="#FF2020" stroke-width="3"/></svg>';
   // ───── 메타 조종 안내: 교재 1단계 6쪽(채널 설정)·16쪽(로봇 작동하기) 그대로. 화면 그림·창은 cubo() 를 같이 쓴다(리모컨이 같은 것).
-  DRIVE['met-1-met01'] = cubo({ mode: '1번 모드', leds: [1], remote: true, moves: CSTD,
+  DRIVE['met-1-met01'] = cubo({ mode: '1번 모드', leds: [1], board: mtBoard, remote: true, moves: CSTD,
     motor: '왼쪽 DC모터 → 메인보드 <b>왼쪽(L)</b>, 오른쪽 DC모터 → <b>오른쪽(R)</b>, <b>검정색 선이 아래</b>',
     batt: 'AA 건전지를 + − 방향에 맞춰 넣어요.',
     // 메타 연결(사용자 2026-12-23): R 을 누른 채 전원을 켠다. 큐보도 같고 메인보드 그림만 다르다.

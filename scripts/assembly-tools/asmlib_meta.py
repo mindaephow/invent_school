@@ -169,7 +169,7 @@ def floor_check(A, tol=FLOOR_TOL, keys=False):
             for where, p, R, o, *_lfx in checks:
                 y = low(pt, p, R, o, _lfx[0] if _lfx else 0.0, _lfx[1] if len(_lfx) > 1 else None)
                 if y is not None and y < -tol: out.append((st.index, pt.name, round(y, 1), where) + ((("%d:%d" % (pt.step.index, pt.step.parts.index(pt))),) if keys else ()))
-    if getattr(A, "brand", "메타") != "메타" and A.steps:   # EQ 만: 완성 화면(len+1)에서 모든 부품의 최종 자세를 완성 lift 로 잰다(move·poseAt·moveMade 로 옮겨진 부품 포함 — 사용자 지적 2026-12-06 eqcfox 몸통 -59 가 못 잡혔다)
+    if A.steps:   # 메타도(2026-12-23 met01 완성 26mm 가라앉음): 완성 화면(len+1)에서 모든 부품의 최종 자세를 완성 lift 로 잰다(move·poseAt·moveMade 로 옮겨진 부품 포함 — 사용자 지적 2026-12-06 eqcfox 몸통 -59 가 못 잡혔다)
         import stepchecks_meta as stepchecks, violations_meta as violations
         _n = len(A.steps); _lf = float(((A.meta.get("lift") or {}).get(str(_n + 1))) or 0)
         for st in A.steps:
@@ -231,7 +231,7 @@ def floor_lift_all(A):
         amt = max(need, lifts.get(max(js), 0.0) if js else 0.0); lifts[k] = amt
         A.meta["lift"] = {**{kk: vv for kk, vv in (A.meta.get("lift") or {}).items() if kk != str(k)}, **({str(k): amt} if amt else {})}
         if amt: got[k] = amt
-    if getattr(A, "brand", "메타") != "메타" and A.steps:   # EQ 만: 완성 화면(번호 len+1)도 띄운다 — 화면(design-assembly.js)은 완성에서 def.lift[len+1] 을 읽는다
+    if A.steps:   # 메타도(2026-12-23 met01 완성 26mm 가라앉음): 완성 화면(번호 len+1)도 띄운다 — 화면(design-assembly.js)은 완성에서 def.lift[len+1] 을 읽는다
         k = len(A.steps) + 1; low_y, _seen = _view_low(A, k)
         amt = float(np.ceil(-low_y - 1e-9)) if low_y is not None and low_y < 0 else 0.0
         A.meta["lift"] = {**{kk: vv for kk, vv in (A.meta.get("lift") or {}).items() if kk != str(k)}, **({str(k): amt} if amt else {})}
@@ -768,6 +768,8 @@ class Step:
         if hover: part.extra["hover"] = hover
         if n == "T축" and "pegDepth" not in part.extra and _lk and _ht_ok(n):
             part.extra["pegDepth"] = round(float(tmp.peg(_lk[0][0])["len"]) - head_thickness(n), 3)   # 안내 화살표 시작 = 돌기 길이 − 머리 두께(손 pegDepth 금지)
+        if s.A.brand == "메타" and n.endswith("볼트") and _lk and "pegDepth" not in part.extra:
+            part.extra["pegDepth"] = round(float(tmp.peg(_lk[0][0])["len"]), 3)   # 안내 화살표 시작 = 떠 있는 볼트 끝(돌기 길이). 기본 5 를 쓰면 8볼트는 3mm 어긋난다
         return s._add(part, "attach")
     def _seat_nut(s, n, R, p, hosts):
         """너트를 볼트 끝이 아니라 볼트가 지나는 판 묶음의 맨 아래 면에 앉힌다 — 너트 목(돌기)이 판 구멍 안으로 들어가고 머리(넓은 쪽)가 홀 테두리 면에 닿는다. 볼트가 지나는 판이 없으면 그대로 둔다."""

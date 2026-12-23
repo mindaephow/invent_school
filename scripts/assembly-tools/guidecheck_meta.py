@@ -156,7 +156,7 @@ def _run_calc(name, only=None):
                     ok = False
                     for hc in q.conn["holes"]:
                         h = q.world("hole", hc); r = to - (np.array(h["pos"]) + u * hv); al = float(r @ unit(h["dir"]))
-                        if np.linalg.norm(r - unit(h["dir"]) * al) <= 1.5 and abs(al) <= _hlen(q, hc, h) / 2 + 3: ok = True
+                        if np.linalg.norm(r - unit(h["dir"]) * al) <= 1.5 and abs(al) <= _hlen(q, hc, h) / 2 + 3.05: ok = True   # 8볼트 끝 = 너트 가운데에서 꼭 4(판 2+브라켓 1) — 소수 오차
                     _ring = to - u * float(ex.get("thick") or 5) / 2; _own = min(float(np.linalg.norm(_ring - (np.array(q.world("hole", hc2)["pos"]) + u * hv))) for hc2 in q.conn["holes"])   # 링 = 화살표 끝 − 방향×두께/2 가 자기 구멍 중심에 1.5mm 안이어야 한다(옮김 점검과 같은 기준, 허용 5.6mm 는 토끼 14번 부시의 4.3mm 어긋남을 놓쳤다)
                     if ok and _own > 1.5 and not mates: bad.append((k, "%s 링 %s 가 자기 구멍 중심에서 %.1fmm 떨어짐(≤1.5, %s)" % (q.n, np.round(_ring, 1).tolist(), _own, kind))); ok = True
                     if not ok: bad.append((k, "%s 화살표 끝 %s 가 떠 있는 자기 구멍 축 위에 없음(%s)" % (q.n, np.round(to, 1).tolist(), kind)))
