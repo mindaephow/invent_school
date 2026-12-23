@@ -11,7 +11,8 @@
 const q = new URLSearchParams(location.search);
 const school = (q.get('school') || '').trim(), subject = (q.get('subject') || '').trim();
 const mq = new URLSearchParams({ role: 'teacher' }); if (school) mq.set('school', school); if (subject) mq.set('subject', subject);
-if (school && !location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/' + 'teacher' + '/' + encodeURIComponent(school) + '/' + (subject || 'all') + '/' + location.pathname.split('/').pop() + location.search + location.hash);
+if (school && !location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/' + 'teacher' + '/' + Array.from(new TextEncoder().encode(school), (b) => b.toString(16).padStart(2, '0')).join('') + '/' + (subject || 'all') + '/' + location.pathname.split('/').pop() + location.search + location.hash);
+if (['goldberg', 'robot', 'aviation', 'rocket'].includes(subject)) document.querySelector('link[rel="apple-touch-icon"]').href = '/icons/' + subject + '-180.png';
 const link = document.createElement('link'); link.rel = 'manifest'; link.href = '/api/app-manifest?' + mq; document.head.appendChild(link);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.ivsInstallEvent = e; });
 </script>

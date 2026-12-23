@@ -11,7 +11,8 @@ const q = new URLSearchParams(location.search);
 const role = q.get('role') === 'teacher' ? 'teacher' : 'student';
 const school = (q.get('school') || '').trim(), subject = (q.get('subject') || '').trim();
 const mq = new URLSearchParams(); if (school) mq.set('school', school); if (subject) mq.set('subject', subject); if (role === 'teacher') mq.set('role', 'teacher');
-if (school && !location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/' + role + '/' + encodeURIComponent(school) + '/' + (subject || 'all') + '/' + location.pathname.split('/').pop() + location.search + location.hash);
+if (school && !location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/' + role + '/' + Array.from(new TextEncoder().encode(school), (b) => b.toString(16).padStart(2, '0')).join('') + '/' + (subject || 'all') + '/' + location.pathname.split('/').pop() + location.search + location.hash);
+const touch = document.createElement('link'); touch.rel = 'apple-touch-icon'; touch.href = '/icons/' + (['goldberg', 'robot', 'aviation', 'rocket'].includes(subject) ? subject : 'invent') + '-180.png'; document.head.appendChild(touch);
 const link = document.createElement('link'); link.rel = 'manifest'; link.href = '/api/app-manifest?' + mq; document.head.appendChild(link);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.ivsInstallEvent = e; });
 </script>

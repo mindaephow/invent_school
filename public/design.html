@@ -11,7 +11,7 @@
   if (!school) return;
   const add = (tag, attrs) => document.head.appendChild(Object.assign(document.createElement(tag), attrs));
   const subj = (qp.get('subject') || '').trim();   // 학교·과목마다 따로 설치되도록 과목도 manifest 에 넘긴다
-  if (school && !location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/' + 'student' + '/' + encodeURIComponent(school) + '/' + ((qp.get('subject') || '').trim().toLowerCase() || 'all') + '/' + location.pathname.split('/').pop() + location.search + location.hash);
+  if (school && !location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/' + 'student' + '/' + Array.from(new TextEncoder().encode(school), (b) => b.toString(16).padStart(2, '0')).join('') + '/' + ((qp.get('subject') || '').trim().toLowerCase() || 'all') + '/' + location.pathname.split('/').pop() + location.search + location.hash);
   add('link', { rel: 'manifest', href: '/api/app-manifest?school=' + encodeURIComponent(school) + (subj ? '&subject=' + encodeURIComponent(subj) : '') });
   add('meta', { name: 'apple-mobile-web-app-title', content: school });
 })();
@@ -9384,7 +9384,8 @@
     let title = document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if (!title) { title = document.createElement('meta'); title.name = 'apple-mobile-web-app-title'; document.head.appendChild(title); }
     title.content = keys.length && keys.length < 3 ? school + ' ' + keys.map(k => SUBJECT_LABELS[k]).join('·') : school;
-    const kind = keys.length === 1 && (keys[0] === 'robot' || keys[0] === 'goldberg') ? keys[0] : 'invent';
+    const subj = (new URLSearchParams(location.search).get('subject') || '').toLowerCase();   // 과목 바로가기면 그 과목 그림
+    const kind = SUBJECT_LABELS[subj] ? subj : keys.length === 1 ? keys[0] : 'invent';
     document.querySelector('link[rel="apple-touch-icon"]').href = '/icons/' + kind + '-180.png';
   }
   // 학생 개인 화면(주소에 school 없음): 학교를 안 뒤에 학교 QR 때와 같은 이름·아이콘으로 설치되게 하고, 눌렀을 때는 개인 화면(?me=1)이 열리게 한다.
@@ -9392,7 +9393,7 @@
     if (!school) return;
     let m = document.querySelector('link[rel="manifest"]');
     if (!m) { m = document.createElement('link'); m.rel = 'manifest'; document.head.appendChild(m); }
-    if (!location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/me/' + encodeURIComponent(school) + '/all/design.html' + location.search + location.hash);
+    if (!location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/me/' + Array.from(new TextEncoder().encode(school), (b) => b.toString(16).padStart(2, '0')).join('') + '/all/design.html' + location.search + location.hash);
     m.href = '/api/app-manifest?me=1&school=' + encodeURIComponent(school);
     guestAllowedSubjects(school).then((keys) => applyIosLook(school, keys));
   }
