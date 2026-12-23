@@ -32,7 +32,9 @@ export async function GET(request) {
   if (school) params.set('school', school);
   if (SUBJECT_LABELS[subject]) params.set('subject', subject);
   const qs = params.toString() ? '?' + params.toString() : '';
-  const start = me ? '/design.html?me=1' : (teacher ? '/teacher.html' : '/design.html') + qs;   // 선생님용은 선생님 전용 첫 화면(teacher.html)으로 연다
+  // 범위(scope)가 겹치면 이미 깔린 앱이 있을 때 새 학교가 설치되지 않는다 → 학교·과목·역할마다 전용 주소를 범위로 준다
+  const scope = school ? `/app/${me ? 'me' : teacher ? 'teacher' : 'student'}/${encodeURIComponent(school)}/${me || !SUBJECT_LABELS[subject] ? 'all' : subject}/` : '/';
+  const start = scope + (me ? 'design.html?me=1' : (teacher ? 'teacher.html' : 'design.html') + qs);   // 선생님용은 선생님 전용 첫 화면(teacher.html)으로 연다
   let { label, kind } = school ? await appLook(school) : { label: '발명교실', kind: 'invent' };
   if (SUBJECT_LABELS[subject]) {
     label = `${school || '발명교실'} ${SUBJECT_LABELS[subject]}`;
@@ -46,7 +48,7 @@ export async function GET(request) {
     short_name: label,
     lang: 'ko',
     start_url: start,
-    scope: '/',
+    scope,
     display: 'standalone',
     background_color: '#F4F7FB',
     theme_color: '#2D5BFF',

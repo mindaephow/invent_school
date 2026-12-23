@@ -11,6 +11,7 @@
   if (!school) return;
   const add = (tag, attrs) => document.head.appendChild(Object.assign(document.createElement(tag), attrs));
   const subj = (qp.get('subject') || '').trim();   // 학교·과목마다 따로 설치되도록 과목도 manifest 에 넘긴다
+  if (school && !location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/' + 'student' + '/' + encodeURIComponent(school) + '/' + ((qp.get('subject') || '').trim().toLowerCase() || 'all') + '/' + location.pathname.split('/').pop() + location.search + location.hash);
   add('link', { rel: 'manifest', href: '/api/app-manifest?school=' + encodeURIComponent(school) + (subj ? '&subject=' + encodeURIComponent(subj) : '') });
   add('meta', { name: 'apple-mobile-web-app-title', content: school });
 })();
@@ -995,6 +996,7 @@
 </div>
 
 <script src="/vendor/three.min.js"></script>
+<script src="paper-3d.js"></script>
 <script src="/vendor/cannon.min.js"></script>
 <script src="/vendor/supabase.min.js"></script>
 <script src="/vendor/jsQR.js"></script>
@@ -1071,6 +1073,8 @@
     if (!goldberg) { el.textContent = ''; el.style.visibility = 'hidden'; }
     window.__ivsSetTopCtx = function (text) { if (goldberg) return; el.textContent = text || ''; el.style.visibility = text ? 'visible' : 'hidden'; };
   })();
+  if (SUBJECT === 'aviation') document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '#volumePartsPalette, #partsLabSection { display:none !important; }' }));   // 부품 목록·부품 수리실은 로봇용
+  if (SUBJECT === 'aviation') document.getElementById('ruleBar').style.display = 'none';   // 하단 검사 칩은 로봇 조립도용 — 항공에는 없다
   // 세트 정의는 design-sets.js로 분리됨(위치는 mm, 각도는 X·Y·Z °)
   const SETS = window.IVS_SETS;
 
@@ -5697,6 +5701,15 @@
     camera.lookAt(target);
   }
   updateCamera();
+  // 종이 키트(항공)처럼 부품 카탈로그 밖의 모델을 스케치북에 올리는 자리
+  window.__ivsPaperStage = {
+    cam() { return { theta: orbit.theta, phi: orbit.phi, radius: orbit.radius }; },
+    set(c) { Object.assign(orbit, c); updateCamera(); },
+    lines(on) { window.__ivsAssemblyBridge.axes(on, undefined, undefined, 2.8); },   // 로봇 조립 보기와 같은 바닥 방향선(+X 앞·±Z 옆)
+    look(noGrid, green) { window.__ivsAssemblyBridge.axesUser(!noGrid); floorGrid.visible = roomLine.visible = !noGrid; document.getElementById('sceneCanvas').style.background = green ? '#00ff00' : ''; },
+    add(obj){ scene.add(obj); }, remove(obj){ scene.remove(obj); },
+    view(center, size, theta, phi){ target.copy(center); orbit.radius = Math.max(300, size * 1.9 / Math.min(1, camera.aspect)); if (theta !== undefined) { orbit.theta = theta; orbit.phi = phi; } updateCamera(); }
+  };
 
   // --- view cube: click a face to snap the camera to that side ---
   const viewCube = document.getElementById('viewCube');
@@ -6726,9 +6739,294 @@
   // 카테고리와 부품은 서로 기다릴 필요가 없어 동시에 받고, 둘 다 끝난 뒤 한 번 더 화면을 맞춘다.
   async function loadRobotData(){
     if (SUBJECT === 'goldberg' && !ASM_VIEW) return loadGoldbergModels();
+    if (SUBJECT === 'aviation') return loadAviationPlan();
     await Promise.all([loadRobotCategoriesFromDb(), loadRobotPartsFromDb()]);
     refreshRobotPalette();
     if (SUBJECT === 'goldberg') await loadGoldbergModels();   // 골드버그 조립도 화면도 장면의 부품을 부품 관리의 실제 3D 모델로 바꾼다(사용자 지시 2026-12-03 "부품이 왜 3D가 아니야")
+  }
+  // 항공은 교재(권)가 아니라 방과후 연간계획(년도 → 월 → 차시 1~4). 브랜드의 data.plans 를 차시 카드에 보여 준다.
+  async function loadAviationPlan(){
+    const card = document.getElementById('lessonCard');
+    if (!card || !accessToken) return;
+    const rows = await fetch(`${SUPABASE_URL}/rest/v1/ivs_robot_categories?select=data&order=created_at.asc`, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken } }).then((r) => r.ok ? r.json() : []).catch(() => []);
+    const cat = rows.map((r) => r.data || {}).find((d) => d.subject === 'aviation' && d.plans);
+    if (!cat || card.querySelector('.lesson-picker')) return;
+    const picker = document.createElement('div'); picker.className = 'lesson-picker';
+    picker.style.cssText = 'display:flex; gap:6px; margin:8px 0;';
+    const img = document.createElement('img'); img.alt = ''; img.style.cssText = 'display:block; max-width:100%; margin-top:8px; border-radius:8px;';
+    const [y, m, w] = ['year', 'month', 'week'].map(() => picker.appendChild(document.createElement('select')));
+    [y, m, w].forEach((el) => { el.style.flex = '1 0 auto'; }); picker.style.flexWrap = 'wrap';   // 좁은 옆칸에서 글자가 잘리지 않게
+    const fill = (sel, values, label, want) => { sel.replaceChildren(...values.map((v) => new Option(label(v), v))); if (values.includes(want)) sel.value = want; };
+    let saved = {}; try { saved = JSON.parse(localStorage.getItem('ivs-aviation-pick')) || {}; } catch (e) { /* 없으면 26년 3월 1차시 */ }
+    let afterShow = () => {};
+    const show = () => {
+      const [title, content, remark, pic] = ((cat.plans[y.value] || {})[m.value] || {})[w.value] || [];
+      card.querySelector('.lesson-tag').textContent = y.value + '년도';
+      card.querySelector('.lesson-title').textContent = m.value + '월 ' + w.value + '차시' + (w.value === '0' && !title ? ' (준비)' : ' · ' + (title || '등록된 수업이 없어요'));
+      card.querySelector('.lesson-sub').textContent = content || '';
+      card.querySelector('.lesson-concept').textContent = remark || '';
+      img.style.display = pic ? 'block' : 'none'; if (pic) img.src = pic;   // hidden 은 display:block 에 눌린다
+      try { localStorage.setItem('ivs-aviation-pick', JSON.stringify({ y: y.value, m: m.value, w: w.value })); } catch (e) { /* 저장 못 해도 동작 */ }
+      afterShow();
+    };
+    const fillWeeks = () => fill(w, [...new Set(['0', ...Object.keys((cat.plans[y.value] || {})[m.value] || {})])], (v) => v + '차시' + (v === '0' ? ' (준비)' : ''), w.value || saved.w || '1');
+    const fillMonths = () => { fill(m, Object.keys(cat.plans[y.value] || {}).sort((a, b) => (+a + 9) % 12 - (+b + 9) % 12), (v) => v + '월', m.value || saved.m || '3'); fillWeeks(); };
+    fill(y, Object.keys(cat.plans).sort(), (v) => v + '년도', saved.y || '26');
+    fillMonths();
+    y.onchange = () => { fillMonths(); show(); }; m.onchange = () => { fillWeeks(); show(); }; w.onchange = show;
+    card.querySelector('summary').after(picker);
+    // 이론보기·만들기·영상보기: 창 하나를 같이 쓴다. 이론 = 로봇이론 항목(교구=브랜드, 권=월, 차시), 만들기 = cat.makes[작품], 영상 = ivs_assembly_cams 9001(로봇 조립도와 같은 저장 자리)
+    const title = () => (((cat.plans[y.value] || {})[m.value] || {})[w.value] || [''])[0];
+    const open = (html) => {
+      const box = document.createElement('dialog'); box.style.cssText = 'width:min(96vw,1100px); height:calc(100vh - 80px); padding:8px; border:0; border-radius:12px;';
+      box.innerHTML = '<button type="button" class="ghost" data-close style="float:right;">✕ 닫기</button><div style="height:calc(100% - 44px); clear:both;">' + html + '</div>';
+      box.querySelector('[data-close]').onclick = () => box.close(); box.addEventListener('close', () => box.remove());
+      document.body.appendChild(box); box.showModal(); return box;
+    };
+    const none = (t) => `<p style="font:700 32px sans-serif; text-align:center; padding-top:20vh;">${t}</p>`;
+    const frame = (src, extra) => `<iframe src="${src}" style="width:100%; height:100%; border:0;" ${extra || ''}></iframe>`;
+    const theory = () => open(frame('robot-theory.html?embed&cat=' + encodeURIComponent(cat.name) + '&vol=' + m.value + '&no=' + w.value));
+    const pictures = (steps, start) => {
+      // 넘기는 단추는 이론보기와 같은 모양: 번호 1 2 3 … / ◀ 이전 n / N 다음 ▶
+      const box = open('<img alt="" style="display:block; width:100%; height:calc(100% - 132px); object-fit:contain;"><p style="text-align:center; font-weight:700; margin:8px 0;"></p><div data-num style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:6px;"></div><div style="display:flex; gap:12px; justify-content:center; align-items:center;"><button type="button" class="ghost" data-prev>◀ 이전</button><span></span><button type="button" class="ghost" data-next>다음 ▶</button></div>');
+      const prev = box.querySelector('[data-prev]'), next = box.querySelector('[data-next]'), num = box.querySelector('[data-num]'); let i = 0;
+      const go = (n) => { i = Math.max(0, Math.min(steps.length - 1, n)); box.querySelector('img').src = steps[i][1]; box.querySelector('p').textContent = steps[i][0]; box.querySelector('span').textContent = i === 0 ? '부품' : i === steps.length - 1 ? '완성' : i + ' / ' + (steps.length - 2); prev.disabled = !i; next.disabled = i === steps.length - 1; [...num.children].forEach((x, k) => { x.style.background = k === i ? '#3451c6' : ''; x.style.color = k === i ? '#fff' : ''; }); };
+      steps.forEach((_, k) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ghost'; x.textContent = k === 0 ? '부품' : k === steps.length - 1 ? '완성' : k; x.style.cssText = 'min-width:36px; height:32px; padding:0 8px;'; x.onclick = () => go(k); num.appendChild(x); });
+      prev.onclick = () => go(i - 1); next.onclick = () => go(i + 1);
+      go(start || 0);
+    };
+    // 만들기: 3D 모양이 있으면 가운데 스케치북에서 번호대로 조립하고, 없으면 그림 창을 연다
+    let stageOff = null;
+    // 번호 칸은 로봇 조립도와 같은 자리(왼쪽 차시 카드)·같은 모양(3칸): 부품 · 1~10 · 완성
+    // 테이프 보강 번호는 뺀다(사용자 지시 2026-12-24). 저장된 자료는 그대로 두고 화면에서만 빼며 번호 수(n/10)도 맞춘다
+    const stepsOf = () => {
+      const all = (cat.makes || {})[title()];
+      if (!all) return all;
+      const kept = all.filter((x) => !x[0].includes('테이프로 보강')), total = kept.length - 2;
+      return kept.map(([text, pic]) => [text.replace(/\((\d+)\/\d+\)/, `($1/${total})`), pic]);
+    };
+    let stageGo = null, stageAt = () => 0;
+    const make = (start) => {
+      const steps = stepsOf();
+      if (stageGo) return stageGo(typeof start === 'number' ? start : 1);
+      if (!steps) return open(none('🛠 만들기 자료가 아직 없어요'));
+      const three = window.ivsPaper3D && window.__ivsPaperStage && window.ivsPaper3D(title());
+      if (!three) return pictures(steps, 0);
+      const stage = window.__ivsPaperStage, ui = document.createElement('div'), last = steps.length - 1;
+      ui.id = 'paperSteps'; ui.style.cssText = 'margin:0 0 8px;';
+      ui.innerHTML = '<h3 style="margin:0 0 4px;">조립 순서</h3><p style="margin:0 0 6px; font-size:13px; font-weight:700; white-space:pre-line;"></p><div data-num style="display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-bottom:6px;"></div><div style="display:flex; gap:4px; margin-bottom:4px;"><button type="button" class="ghost" data-to="0" style="flex:1;">⏮</button><button type="button" class="ghost" data-by="-1" style="flex:1;">◀</button><button type="button" class="ghost" data-by="1" style="flex:1;">▶</button><button type="button" class="ghost" data-to="99" style="flex:1;">⏭</button></div><div data-play style="display:grid; grid-template-columns:1fr 1fr; gap:4px;"></div><label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin:6px 0 4px;">재생 속도<input type="range" min="0.5" max="3" step="0.25" value="1" style="flex:1;" aria-label="재생 속도"><b style="min-width:34px; text-align:right;">1×</b></label><label style="display:flex; align-items:center; gap:8px; font-size:12.5px; margin:2px 0 4px;">볼륨<input data-vol type="range" min="0" max="100" step="5" style="flex:1;" aria-label="결합 소리 볼륨"><b style="min-width:34px; text-align:right;"></b></label>';
+      img.after(ui);
+      stage.add(three.group);
+      stage.lines(true);
+      const num = ui.querySelector('[data-num]'); let i = 0, first = true, finals = [], viewChecks = () => {};
+      const go = (n) => {
+        i = Math.max(0, Math.min(last, n));
+        const v = three.show(i); stage.view(v.center, v.size, first ? 2.29 : undefined, 0.95); first = false;
+        finals.forEach((x) => { x.hidden = i !== last; });   // 돌리기·광고 버튼은 완성에서만
+        viewChecks();
+        ui.querySelector('p').textContent = steps[i][0] + ((three.moves || {})[i] ? '\n' + three.moves[i].join('\n') : '');
+        [...num.querySelectorAll('[data-k]')].forEach((x, k) => { x.style.background = k === i ? '#3451c6' : ''; x.style.color = k === i ? '#fff' : ''; });
+      };
+      steps.forEach((_, k) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ghost'; x.textContent = k === 0 ? '부품' : k === last ? '완성' : k + ((three.merge || []).includes(k) ? ' 합' : ''); x.onclick = () => go(k); x.dataset.k = k; if (k === 1) x.style.gridColumnStart = '1';   // 번호는 다음 줄부터
+        num.appendChild(x); });
+      // 준비물 버튼 — 부품 옆(사용자 지시 2026-12-24)
+      const tools = document.createElement('button'); tools.type = 'button'; tools.className = 'ghost'; tools.textContent = '준비물';
+      tools.onclick = () => {
+        const item = (name, art) => `<div style="text-align:center;"><svg viewBox="0 0 100 100" width="110" height="110" aria-hidden="true">${art}</svg><div style="font-weight:700; margin-top:6px;">${name}</div></div>`;
+        open('<h3 style="margin:0 0 14px; text-align:center;">준비물</h3><div style="display:flex; gap:24px; justify-content:center; flex-wrap:wrap;">'
+          + item('스카치 테이프', '<path d="M12 78V52a32 32 0 0 1 62-10l18 4v32z" fill="#d93a3a"/><rect x="12" y="78" width="80" height="12" rx="3" fill="#222"/><circle cx="42" cy="52" r="24" fill="#f3f3f3" stroke="#999" stroke-width="3"/><circle cx="42" cy="52" r="9" fill="#d93a3a"/>')
+          + item('가위', '<path d="M30 68 78 10l6 8-44 56zM70 68 22 10l-6 8 44 56z" fill="#9aa4ad"/><circle cx="28" cy="80" r="13" fill="none" stroke="#3451c6" stroke-width="8"/><circle cx="72" cy="80" r="13" fill="none" stroke="#3451c6" stroke-width="8"/><circle cx="50" cy="50" r="4" fill="#333"/>')
+          + item('우드락 본드', '<path d="M44 8h12l6 26H38z" fill="#f5f5f5" stroke="#222" stroke-width="3"/><rect x="34" y="34" width="32" height="10" fill="#e8c23a" stroke="#222" stroke-width="3"/><rect x="28" y="44" width="44" height="48" rx="8" fill="#fff" stroke="#222" stroke-width="3"/><rect x="36" y="56" width="28" height="22" rx="4" fill="#3451c6"/>')
+          + '</div>');
+      };
+      num.firstChild.after(tools);
+      // 재생: 번호를 차례로 보여 준다(한 번호 = 화살표 → 결합 → 잠깐). 다른 단추를 누르면 멈춘다
+      let timer = 0, motion = 0, mode = '';
+      const still = () => { cancelAnimationFrame(motion); mode = ''; window.__ivsAssemblyBridge.axesShow(true); };
+      const halt = () => { still(); clearInterval(timer); timer = 0; three.ctl.paused = false; three.ctl.quiet = false; pause.textContent = '⏸ 잠시 멈춤'; pause.disabled = stop.disabled = true; };
+      const run = (from, to, dir) => {
+        halt(); pause.disabled = stop.disabled = false; go(from); three.ctl.once = true;
+        timer = setInterval(() => { if (three.ctl.clock < three.ctl.end - 600) return; if (i === to) { halt(); return; } go(i + dir); three.ctl.once = true; }, 100);
+      };
+      const play = ui.querySelector('[data-play]');
+      const button = (label, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'ghost'; x.textContent = label; x.onclick = fn; play.appendChild(x); return x; };
+      button('◀ 역재생', () => run(i, 0, -1));
+      button('▶ 재생', () => run(i, last, 1));
+      button('▶ 이 번호만 재생', () => run(i, i, 1));
+      button('▶ 처음부터 전체 재생', () => { run(1, last, 1); three.ctl.quiet = true; });   // 전체 재생은 화살표 없이
+      const pause = button('⏸ 잠시 멈춤', () => { three.ctl.paused = !three.ctl.paused; pause.textContent = three.ctl.paused ? '▶ 이어서' : '⏸ 잠시 멈춤'; });
+      const stop = button('⏹ 중지', () => { halt(); go(i); });
+      pause.disabled = stop.disabled = true;
+      // 완성에서만: 왼쪽·오른쪽 한 바퀴, 광고(로봇 조립도의 완성 버튼과 같은 동작). 다시 누르면 멈춘다
+      const move = (name, seconds, at) => {
+        const was = mode === name; halt(); if (was || i !== last) return;
+        mode = name; stop.disabled = false;
+        if (name === 'ad') window.__ivsAssemblyBridge.axesShow(false);   // 광고 동안은 방향선을 감춘다
+        let prev = performance.now(), t = 0;
+        const tick = (now) => {
+          t += (now - prev) / 1000 * three.ctl.speed; prev = now;
+          stage.set(at(Math.min(t, seconds)));
+          if (t < seconds) motion = requestAnimationFrame(tick); else { still(); stop.disabled = true; }
+        };
+        motion = requestAnimationFrame(tick);
+      };
+      const spin = (side) => { const h = stage.cam(); move('spin' + side, 12, (t) => ({ theta: h.theta + side * 2 * Math.PI * t / 12, phi: h.phi, radius: h.radius })); };
+      const ad = () => {
+        const h = stage.cam(), t0 = h.theta, PI = Math.PI;
+        // [초, 시작(각도·높이·거리배수), 끝] — 낮게 훑기 → 가까이 → 위에서 → 뒤로 돌아 → 전체
+        const shots = [[3.5, [t0 - 1.4, 1.45, 0.5], [t0 - 0.3, 1.38, 0.58]], [3, [t0 + 0.7, 1.15, 0.62], [t0 + 1.6, 1.25, 0.42]], [3, [t0 + 1.6, 0.2, 1.05], [t0 + 2.4, 0.65, 0.75]], [4, [t0 + PI, 1.42, 0.55], [t0 + 2 * PI - 0.7, 1.2, 0.85]], [4.5, [t0 + 2 * PI - 0.7, h.phi, 0.75], [t0 + 2 * PI, h.phi, 1]]];
+        move('ad', shots.reduce((sum, x) => sum + x[0], 0), (t) => {
+          let k = 0; while (k < shots.length - 1 && t > shots[k][0]) t -= shots[k++][0];
+          const [sec, a, b] = shots[k], f = Math.min(1, t / sec), e = f * f * (3 - 2 * f);
+          return { theta: a[0] + (b[0] - a[0]) * e, phi: a[1] + (b[1] - a[1]) * e, radius: h.radius * (a[2] + (b[2] - a[2]) * e) };
+        });
+      };
+      finals = [button('⟲ 왼쪽', () => spin(1)), button('⟳ 오른쪽', () => spin(-1)), button('🎬 광고', ad)];
+      // 격자 끄기·초록 배경(영상 합성용) — 광고 오른쪽, 완성에서만. 격자 끄기는 로봇 조립도와 같은 저장값
+      const checks = document.createElement('div');
+      checks.style.cssText = 'display:flex; flex-direction:column; justify-content:center; gap:6px; font-size:12.5px;';
+      checks.innerHTML = '<label style="display:flex; align-items:center; gap:6px;"><input type="checkbox"> 격자 끄기</label><label style="display:flex; align-items:center; gap:6px;"><input type="checkbox"> 초록 배경</label>';
+      play.appendChild(checks);
+      const [noGrid, green] = checks.querySelectorAll('input');
+      try { noGrid.checked = localStorage.getItem('ivs_asm_axes_off') === '1'; } catch (e) { /* 저장 못 해도 동작 */ }
+      viewChecks = () => { const fin = i === last; checks.style.display = fin ? 'flex' : 'none'; stage.look(fin && noGrid.checked, fin && green.checked); };
+      noGrid.onchange = () => { try { localStorage.setItem('ivs_asm_axes_off', noGrid.checked ? '1' : '0'); } catch (e) { /* 저장 못 해도 동작 */ } viewChecks(); };
+      green.onchange = () => viewChecks();
+      const speed = ui.querySelector('input[type=range]');
+      speed.oninput = () => { three.ctl.speed = Number(speed.value); speed.nextElementSibling.textContent = speed.value + '×'; };
+      // 결합 소리 볼륨 — 로봇 조립도와 같은 저장값
+      const vol = ui.querySelector('[data-vol]');
+      const loud = (v) => { window.__ivsSnapVolume = v / 100; vol.value = v; vol.nextElementSibling.textContent = v + '%'; };
+      let saved = null; try { saved = localStorage.getItem('ivs-asm-volume'); } catch (e) { /* 저장 못 해도 동작 */ }
+      loud(saved === null ? 50 : Number(saved));
+      vol.oninput = () => { loud(Number(vol.value)); try { localStorage.setItem('ivs-asm-volume', vol.value); } catch (e) { /* 계속 */ } };
+      vol.onchange = () => { if (window.__ivsPlaySnap) window.__ivsPlaySnap(); };
+      num.addEventListener('click', halt, true);
+      ui.querySelectorAll('[data-to]').forEach((x) => { x.onclick = () => { halt(); go(Number(x.dataset.to)); }; });
+      ui.querySelectorAll('[data-by]').forEach((x) => { x.onclick = () => { halt(); go(i + Number(x.dataset.by)); }; });
+      stageGo = go; stageAt = () => i;
+      stageOff = () => { halt(); stage.look(false, false); stage.lines(false); three.stop(); stage.remove(three.group); ui.remove(); stageOff = stageGo = null; };
+      go(typeof start === 'number' ? start : 1);
+    };
+    const openMake = () => { const steps = stepsOf(); return steps ? pictures(steps, stageOff ? stageAt() : 0) : open(none('🛠 만들기 자료가 아직 없어요')); };
+    const video = async () => {   // 우리가 만든 영상만 건다. 관리자는 창 아래에서 유튜브 링크를 넣거나 바꾼다
+      const cams = window.__ivsAssemblyBridge && window.__ivsAssemblyBridge.camStore, key = 'video:' + cat.name + ':' + title();
+      const idOf = (u) => (String(u || '').match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/) || [])[1];
+      const saved = cams ? await cams.load(key) : {}, url = (saved[9001] || {}).youtube || '', id = idOf(url);
+      const admin = cams && window.__ivsIsAdmin && window.__ivsIsAdmin();
+      const view = id ? frame('https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0', 'allow="autoplay; fullscreen" allowfullscreen') : none('🎬 영상 준비중이에요');
+      const box = open('<div style="height:' + (admin ? 'calc(100% - 48px)' : '100%') + ';">' + view + '</div>' + (admin ? '<form style="display:flex; gap:6px; margin-top:8px;"><input placeholder="우리 유튜브 영상 링크" style="flex:1; padding:8px;"><button class="primary">링크 저장</button></form>' : ''));
+      if (!admin) return;
+      const form = box.querySelector('form'), input = form.querySelector('input'); input.value = url;
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        if (!idOf(input.value)) { input.value = ''; input.placeholder = '유튜브 주소를 넣어 주세요'; return; }
+        try { await cams.save(key, 9001, { youtube: input.value.trim() }); box.close(); video(); } catch (err) { input.value = ''; input.placeholder = '저장 실패: ' + err.message; }
+      };
+    };
+    const bar = document.createElement('div'); bar.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px; margin:0 0 6px;';
+    [['📖 이론보기', theory], ['🛠 만들기', openMake], ['🎥 영상보기', video]].forEach(([label, run]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost'; b.textContent = label; b.style.flex = '1 0 auto'; b.onclick = run; bar.appendChild(b); });
+    picker.after(bar);
+    // 3D 가 있는 차시를 고르면 로봇 조립도처럼 완성 모습과 번호 칸이 바로 나온다
+    afterShow = () => { if (stageOff) stageOff(); if ((cat.makes || {})[title()] && window.ivsPaper3D && window.ivsPaper3D(title())) make(99); };
+    afterShow();
+    bar.after(img);   // 완성 그림은 번호 칸 위
+    bar.before(card.querySelector('.lesson-sub'));   // 차시 설명 글은 위(년도·월·차시 아래)
+    // 0차시(준비): 우드락본드 바르는 법(사용자 지시 2026-12-24)
+    const bond = document.createElement('button'); bond.type = 'button'; bond.className = 'ghost'; bond.textContent = '🧴 우드락본드 바르는 법'; bond.style.width = '100%';
+    bond.onclick = () => {
+      const board = '<rect x="6" y="66" width="108" height="14" rx="3" fill="#0095ff"/>';
+      const piece = (y) => `<rect x="44" y="${y}" width="14" height="44" rx="2" fill="#00c400"/>`;
+      const step = (n, text, art) => `<div style="width:200px; text-align:center;"><svg viewBox="0 0 120 90" width="180" height="135" aria-hidden="true">${art}</svg><div style="font-weight:700; margin-top:6px; line-height:1.4;">${n} ${text}</div></div>`;
+      open('<h3 style="margin:0 0 14px; text-align:center;">우드락본드 바르는 법</h3><div style="display:flex; gap:18px; justify-content:center; flex-wrap:wrap;">'
+        + step('①', '본드를 짠 뒤 우드락 남은 자투리로 얇게 골고루 펴 발라요', board + '<rect x="8" y="63" width="104" height="4" fill="#fff" stroke="#9aa4ad" stroke-width="1"/><path d="M70 61l26-40 20 8-24 36z" fill="#00c400" stroke="#222" stroke-width="2"/>')
+        + step('②', '맞춰 대고 30초쯤 살짝 눌러요', board + piece(22) + '<path d="M51 4v14m-6-6 6 7 6-7" fill="none" stroke="#e5484d" stroke-width="4"/>')
+        + step('③', '다 마를 때까지 건드리지 않아요', board + piece(22) + '<path d="M80 44l8 8 18-20" fill="none" stroke="#30a46c" stroke-width="6"/>')
+        + '</div>' + '<p style="margin:10px 0 0; text-align:center; font-weight:700; color:#b91c1c;">많이 바르면 늦게 마르고, 비행기가 무거워져서 잘 안 날아요.<br> 우드락 전용 본드를 쓰고, 눈·입에 닿지 않게 해요.</p>');
+    };
+    bar.after(bond);
+    // 보강하는 법: 교재의 테이프 보강 그림 그대로
+    const tape = bond.cloneNode(); tape.textContent = '🩹 동체보강';
+    tape.onclick = () => {
+      const trait = (name, art, bg) => `<div style="width:128px; padding:12px 6px; border-radius:16px; background:${bg}; text-align:center;"><svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true">${art}</svg><div style="font-weight:700; margin-top:6px;">${name}</div></div>`;
+      const board = (x, y, deg) => `<rect x="${x}" y="${y}" width="66" height="30" rx="3" fill="#0095ff" stroke="#14467a" stroke-width="2" transform="rotate(${deg} ${x} ${y + 15})"/>`;
+      const panel = (color, bg, head, art, text) => `<div style="width:300px; border:3px solid ${color}; background:${bg}; border-radius:18px; padding:12px; text-align:center;"><div style="font-weight:800; color:${color}; font-size:18px;">${head}</div><svg viewBox="0 0 160 90" width="260" height="146" aria-hidden="true">${art}</svg><div style="font-weight:700; line-height:1.5;">${text}</div></div>`;
+      const box = open('<div style="height:calc(100% - 56px); overflow:auto;"><div data-page><h3 style="margin:0 0 4px; text-align:center; font-size:24px;">보강하는 법</h3><p style="margin:0 0 12px; text-align:center;">우리 비행기는 <b style="color:#1d4ed8;">우드락</b>으로 만들어요.</p>'
+        + '<div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">'
+        + trait('가벼워요', '<path d="M62 12C34 16 20 36 18 62c26-2 44-20 44-50z" fill="#fff" stroke="#3451c6" stroke-width="3"/><path d="M12 70 50 28" stroke="#3451c6" stroke-width="3" fill="none"/>', '#eaf2ff')
+        + trait('잘 잘려요', '<path d="M24 52 60 12l5 6-33 40zM56 52 20 12l-5 6 33 40z" fill="#8a949e"/><circle cx="22" cy="62" r="10" fill="none" stroke="#e5484d" stroke-width="6"/><circle cx="58" cy="62" r="10" fill="none" stroke="#e5484d" stroke-width="6"/>', '#eef9f0')
+        + trait('잘 부러져요', '<path d="M6 34h30l-6 10 8 8H6z" fill="#0095ff"/><path d="M42 30h32v22H44l8-8-10-6z" fill="#0095ff" transform="rotate(16 58 41)"/><path d="M38 12v10M24 16l6 8M52 16l-6 8" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/>', '#fff1e8')
+        + trait('자국이 남아요', '<rect x="8" y="46" width="64" height="20" rx="3" fill="#0095ff"/><path d="M28 46q12 14 24 0z" fill="#fff1e8"/><path d="M40 8v26m-10-10 10 12 10-12" fill="none" stroke="#e5484d" stroke-width="6"/>', '#f6eefe')
+        + trait('열에 약해요', '<path d="M40 8c6 18 22 22 22 42a22 22 0 0 1-44 0c0-12 8-16 10-26 6 6 8 10 8 14 6-8 6-18 4-30z" fill="#ff7a1a"/><path d="M40 42c8 8 10 12 10 18a10 10 0 0 1-20 0c0-6 4-10 10-18z" fill="#ffd23f"/>', '#fff7d6')
+        + '</div><div style="display:flex; gap:18px; justify-content:center; flex-wrap:wrap; margin-top:16px;">'
+        + panel('#d97706', '#fffaeb', '✈ 날리면?', '<path d="M8 30C50 0 100 8 118 66" fill="none" stroke="#3451c6" stroke-width="3" stroke-dasharray="6 5"/><path d="M112 60l7 12 6-13z" fill="#3451c6"/><path d="M10 80h140" stroke="#8a5a2b" stroke-width="5"/><path d="M122 74l20-16M126 76l26-4M108 74 98 60" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/>', '떨어지거나 부딪힐 때 충격을 받아요.<br>꺾이면 한쪽으로 돌거나 곤두박질쳐요')
+        + panel('#dc2626', '#fff5f5', '✕ 보강하지 않으면', board(14, 38, 0) + board(84, 38, 24) + '<path d="M82 22v54" stroke="#dc2626" stroke-width="3" stroke-dasharray="5 4"/>', '잘린 선이 부러지거나 꺾여요')
+        + panel('#16a34a', '#f2fcf5', '○ 테이프로 보강하면', board(14, 34, 0) + board(80, 34, 0) + '<rect x="56" y="38" width="48" height="22" fill="#fff" fill-opacity=".75" stroke="#94a3b8" stroke-width="1.5"/>', '날개 모양이 그대로라 똑바로 날아요')
+        + '</div></div><div data-page hidden style="height:100%; display:flex; flex-direction:column;" data-two><div style="position:absolute; left:14px; top:44px; width:250px; text-align:center;"><svg viewBox="0 0 250 104" width="250" height="104" role="img" aria-label="테이프를 가로로 이어 붙여요"><rect x="10" y="30" width="230" height="44" rx="6" fill="#00ff00" stroke="#14532d"/><rect x="14" y="41" width="78" height="22" fill="#ffd400" stroke="#7c2d12"/><rect x="87" y="41" width="78" height="22" fill="#ffd400" stroke="#7c2d12"/><rect x="160" y="41" width="78" height="22" fill="#ffd400" stroke="#7c2d12"/><circle cx="125" cy="52" r="44" fill="none" stroke="#16a34a" stroke-width="10"/></svg><div style="font-size:16px; font-weight:800; color:#16a34a;">가로로 길게 이어 붙여요</div></div><div style="position:absolute; right:14px; top:44px; width:250px; text-align:center;"><svg viewBox="0 0 250 104" width="180" height="75" role="img" aria-label="테이프를 세로로 이어 붙이면 안 돼요"><rect x="10" y="30" width="230" height="44" rx="6" fill="#00ff00" stroke="#14532d"/><rect x="26" y="14" width="24" height="76" fill="#ffd400" stroke="#7c2d12" stroke-width="2"/><rect x="80" y="14" width="24" height="76" fill="#ffd400" stroke="#7c2d12" stroke-width="2"/><rect x="146" y="14" width="24" height="76" fill="#ffd400" stroke="#7c2d12" stroke-width="2"/><rect x="200" y="14" width="24" height="76" fill="#ffd400" stroke="#7c2d12" stroke-width="2"/><path d="M108 35 L142 69 M142 35 L108 69" stroke="#dc2626" stroke-width="12" stroke-linecap="round"/></svg><div style="font-size:15px; font-weight:800; color:#dc2626;">세로로 이어 붙이지 않아요</div><div style="text-align:center;"><svg viewBox="0 0 250 104" width="180" height="75" role="img" aria-label="테이프를 떨어뜨려 붙이면 안 돼요"><rect x="10" y="30" width="230" height="44" rx="6" fill="#00ff00" stroke="#14532d"/><rect x="16" y="41" width="46" height="22" fill="#ffd400" stroke="#7c2d12" stroke-width="2"/><rect x="102" y="41" width="46" height="22" fill="#ffd400" stroke="#7c2d12" stroke-width="2"/><rect x="188" y="41" width="46" height="22" fill="#ffd400" stroke="#7c2d12" stroke-width="2"/><path d="M65 35 L99 69 M99 35 L65 69 M151 35 L185 69 M185 35 L151 69" stroke="#dc2626" stroke-width="10" stroke-linecap="round"/></svg><div style="font-size:15px; font-weight:800; color:#dc2626;">떨어뜨려서 보강하지 않습니다.<br>그곳이 부러질 수 있습니다.</div></div></div><div style="text-align:center; font-size:22px; font-weight:700; line-height:1.8; padding-top:8px;">비행기는 보통 동체와 날개, 가드로 나눠져요.<br>그중 <b style="color:#00a000;">동체</b></div><div data-body style="flex:1; min-height:0; cursor:grab;"></div><div style="text-align:center; font-size:24px; font-weight:800; color:#d97706; padding:8px 0;">길쭉하게 생겼어요. 어디가 약할 것 같아요??<br>사람 몸이라고 생각해 보면, 사람은 중심에 뭐가 있죠?<br><span style="color:#1d4ed8;">중심에 뼈를 만들어 주듯 테이프로 보강을 해 줍니다.<br>무게추가 들어가는 곳은 피합니다.<br>동체의 양면을 동일하게 보강합니다.</span><br><span style="display:inline-block; margin-top:8px; font-size:19px; color:#334155;">이 비행기는 날개가 위에 달린 <b>고익기</b>예요.<br><b>중익기</b>처럼 날개가 동체 중심으로 들어가면 그 자리를 막으면 안 돼요.<br>아니면 막은 다음 뚫어 주세요.<br>테이프를 붙였다 떼면 손상이 가니까요.</span></div></div>'
+        + '<div data-page hidden style="height:100%;"><div style="display:flex; flex-direction:column; height:100%; gap:10px;"><div style="flex:1 1 0; min-height:0; overflow:hidden; display:flex; flex-direction:column;"><div style="text-align:center; font-size:21px; font-weight:800; color:#00a000;">수송기 · 고익기 — 날개가 위에 얹혀요</div><div data-body="cargo" style="flex:1 1 0; min-height:0; overflow:hidden; cursor:grab;"></div></div><div style="flex:1 1 0; min-height:0; overflow:hidden; display:flex; flex-direction:column;"><div style="text-align:center; font-size:21px; font-weight:800; color:#8b2fc9;">F-16 · 중익기 — 날개가 동체 가운데를 지나요 (홈은 막지 않아요)</div><div data-body="f16" style="flex:1 1 0; min-height:0; overflow:hidden; cursor:grab;"></div></div></div></div>'
+        + '</div><div style="display:flex; gap:12px; justify-content:center; align-items:center; height:56px;"><button type="button" class="ghost" data-turn="-1" disabled>◀ 이전</button><b data-no style="min-width:56px; text-align:center;">1 / 2</b><button type="button" class="ghost" data-turn="1">다음 ▶</button></div>');
+      // 2쪽: 우리 3D 에서 동체만(사용자 지시 2026-12-24). 끌면 돌아간다
+      const drawBody = (el) => {
+        if (!el || el.firstChild || !window.ivsPaper3D) return;
+        const f16 = el.dataset.body === 'f16', kit = window.ivsPaper3D(f16 ? 'F-16 워크홀스' : '수송기');
+        if (!kit) return;
+        const THREE = window.THREE, scene = new THREE.Scene(), body = kit.group.children[0].children[0], pivot = new THREE.Group(), model = new THREE.Group();
+        model.scale.setScalar(1 / 2.6); model.add(body); pivot.add(model); scene.add(pivot);
+        // 테이프: 중심을 따라 잘라서 이어 붙인 조각(한 가지 색, 끝을 살짝 겹친다)
+        const pieces = [];
+        (el.dataset.body ? [-8.6, 8.6] : []).forEach((z) => (f16 ? [[-322, 80, -17], [230, 104, -10], [322, 92, -10], [198, 104, 38], [103, 104, 38], [8, 104, 38], [-87, 104, 38], [126, 104, -19], [31, 104, -19], [-64, 104, -19], [-159, 104, -19], [-254, 104, -19]] : [[-289, 104], [-194, 104], [-99, 104], [-4, 104], [91, 104], [295, 92], [196, 130, 12, 0.18]]).forEach(([x, long, up = 0, tilt = 0], k) => {   // 끊지 않고 잇되 무게추 홈(x 156~238)은 비켜 간다. 이 비행기는 날개가 위에 얹혀 상관없다
+          const t = new THREE.Mesh(new THREE.PlaneGeometry(long, 28), new THREE.MeshBasicMaterial({ color: 0xffd400, side: THREE.DoubleSide }));
+          t.position.set(x, up + (k % 2 ? 2 : -2), z + Math.sign(z) * (k % 2) * 0.4); t.add(new THREE.LineSegments(new THREE.EdgesGeometry(t.geometry), new THREE.LineBasicMaterial({ color: 0x7c2d12 }))); t.rotation.z = tilt; model.add(t); (pieces[k] = pieces[k] || { x, up, meshes: [] }).meshes.push(t);
+        }));
+        scene.add(new THREE.AmbientLight(0xffffff, 0.75)); const sun = new THREE.DirectionalLight(0xffffff, 0.45); sun.position.set(1, 2, 3); scene.add(sun);
+        scene.updateMatrixWorld(true); pivot.position.y = -new THREE.Box3().setFromObject(body).getCenter(new THREE.Vector3()).y;   // 위아래 가운데 맞춤
+        const wide = el.clientWidth || 800, high = el.clientHeight || 500;
+        const cam = new THREE.PerspectiveCamera(30, wide / high, 1, 5000); cam.position.set(0, 25, Math.max(170 / (wide / high), 55) * (el.dataset.body ? 1.4 : 1.15) / Math.tan(Math.PI / 12)); cam.lookAt(0, 0, 0);
+        const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true }); gl.setPixelRatio(window.devicePixelRatio); gl.setSize(wide, high); el.appendChild(gl.domElement);
+        const render = () => gl.render(scene, cam);
+        pivot.rotation.y = Math.PI + 0.03; render();   // 처음 모습 = 옆에서, 코가 왼쪽
+        let last = null;
+        el.onpointerdown = (e) => { last = e.clientX; el.setPointerCapture(e.pointerId); };
+        el.onpointerup = () => { last = null; };
+        el.onpointermove = (e) => { if (last === null) return; pivot.rotation.y += (e.clientX - last) / 150; last = e.clientX; render(); };
+        let timers = [];
+        const stop = () => { timers.forEach(clearTimeout); timers = []; };
+        if (pieces.length) {   // ▶ 재생: 테이프가 한 조각씩 코에서 꼬리 쪽으로 붙는다(F-16 은 홈 위 줄 먼저)
+          const order = [...pieces].sort((a, b) => (b.up === 38) - (a.up === 38) || b.x - a.x);
+          const play = document.createElement('button'); play.type = 'button'; play.className = 'ghost'; play.textContent = '▶ 재생'; play.dataset.play = '';
+          play.style.cssText = 'position:absolute; right:12px; top:0; width:auto; font-size:17px; font-weight:800;';
+          el.parentNode.style.position = 'relative'; el.parentNode.appendChild(play);
+          play.onclick = () => {
+            stop(); order.forEach((pc) => pc.meshes.forEach((m) => { m.visible = false; })); render();
+            order.forEach((pc, i) => timers.push(setTimeout(() => { pc.meshes.forEach((m) => { m.visible = true; }); render(); }, 500 * (i + 1))));
+          };
+        }
+        box.addEventListener('close', () => { stop(); gl.dispose(); gl.forceContextLoss(); });
+      };
+      const pages = box.querySelectorAll('[data-page]'), turns = box.querySelectorAll('[data-turn]'); let at = 0;   // 넘기기 단추는 만들기 창처럼 맨 아래
+      const turnTo = (n) => {
+        at = n; pages.forEach((pg, k) => { pg.hidden = k !== n; if (pg.matches('[data-two]')) pg.style.display = k === n ? 'flex' : 'none'; });
+        turns[0].disabled = !n; turns[1].disabled = n === pages.length - 1; box.querySelector('[data-no]').textContent = (n + 1) + ' / ' + pages.length;
+        pages[n].querySelectorAll('[data-body]').forEach(drawBody);
+      };
+      turns.forEach((t) => { t.onclick = () => turnTo(at + Number(t.dataset.turn)); });
+      turnTo(0);
+    };
+    bond.after(tape);
+    // 날개보강: 내용은 사용자가 불러 주는 대로 채운다
+    const wing = bond.cloneNode(); wing.textContent = '✈ 날개보강';
+    wing.onclick = () => open('<h3 style="margin:0; text-align:center; font-size:24px;">날개보강</h3>');
+    tape.after(wing);
+    const showBond = () => {
+      bond.style.display = tape.style.display = wing.style.display = w.value === '0' ? '' : 'none';
+      [...bar.children].filter((x) => /이론보기|만들기/.test(x.textContent)).forEach((x) => { x.style.display = w.value === '0' ? 'none' : ''; });   // 0차시엔 이론·만들기 없음
+    };
+    showBond(); w.addEventListener('change', showBond); m.addEventListener('change', showBond); y.addEventListener('change', showBond);
+    card.querySelector('.lesson-mission').hidden = true;
+    document.getElementById('lessonMissionHead').hidden = true;
+    card.querySelector('.lesson-steps-head').style.display = 'none';
+    card.querySelector('.lesson-steps').style.display = 'none';
+    show();
   }
   async function loadRobotCategoriesFromDb(){
     if (!ROBOT_LIKE || !accessToken) return;
@@ -7362,7 +7660,7 @@
     // 바닥(모눈) 위 X·Z 방향선(원점 (0,0,0)에서 +와 − 양쪽으로)과 위쪽 Y — 위치를 말할 때 "+X쪽", "−Z쪽"처럼 기준으로 쓴다.
     axesShow(v){ axesTemp = v; if (assemblyAxesGroup) assemblyAxesGroup.visible = axesPref && axesTemp; },   // 광고 보기 동안만 좌표축 숨김
     axesUser(v){ axesPref = v; if (assemblyAxesGroup) assemblyAxesGroup.visible = axesPref && axesTemp; floorGrid.visible = roomLine.visible = !assemblyAxesGroup || axesPref; },   // 조립 보기에서는 바닥 격자도 같이
-    axes(on, at, names){   // names: 조립도별 축 이름 바꿔 보이기(완성 사진 방향 기준) { X:[새 이름, 부호], Z:[...] } — 선 위치는 그대로, 글자·색만 바꾼다
+    axes(on, at, names, scale){   // names: 조립도별 축 이름 바꿔 보이기(완성 사진 방향 기준) { X:[새 이름, 부호], Z:[...] } — 선 위치는 그대로, 글자·색만 바꾼다
       if (assemblyAxesGroup) { scene.remove(assemblyAxesGroup); assemblyAxesGroup.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); assemblyAxesGroup = null; }
       if (!on) { assemblyAxesGroup = null; floorGrid.visible = roomLine.visible = true; return; }
       floorGrid.visible = roomLine.visible = axesPref;
@@ -7410,6 +7708,7 @@
       const root = new THREE.Group();
       root.add(mkGroup([0, 0, 0]));
       if (at && (Math.abs(at[0]) + Math.abs(at[1]) + Math.abs(at[2]) > 1)) root.add(mkGroup(at));
+      root.scale.setScalar(scale || 1);
       scene.add(root);
       assemblyAxesGroup = root; root.visible = axesPref && axesTemp;
     },
@@ -9093,6 +9392,7 @@
     if (!school) return;
     let m = document.querySelector('link[rel="manifest"]');
     if (!m) { m = document.createElement('link'); m.rel = 'manifest'; document.head.appendChild(m); }
+    if (!location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/me/' + encodeURIComponent(school) + '/all/design.html' + location.search + location.hash);
     m.href = '/api/app-manifest?me=1&school=' + encodeURIComponent(school);
     guestAllowedSubjects(school).then((keys) => applyIosLook(school, keys));
   }

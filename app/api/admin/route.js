@@ -378,7 +378,7 @@ function parseVolumes(body) {
 async function listRobotCategories(sb) {
   const { data, error } = await sb.from('ivs_robot_categories').select('id, data, created_at').order('created_at', { ascending: true })
   if (error) throw new Error(error.message)
-  return (data || []).map((r) => ({ id: r.id, name: r.data?.name || '', volumes: r.data?.volumes || 0, subject: r.data?.subject || 'robot', description: r.data?.description || '', createdAt: r.created_at }))
+  return (data || []).map((r) => ({ id: r.id, name: r.data?.name || '', volumes: r.data?.volumes || 0, subject: r.data?.subject || 'robot', plans: r.data?.plans || null, guides: r.data?.guides || null, files: r.data?.files || null, lessons: r.data?.lessons || null, description: r.data?.description || '', createdAt: r.created_at }))
 }
 
 const TEACHER_ACTIONS = new Set([

@@ -11,6 +11,7 @@
 const q = new URLSearchParams(location.search);
 const school = (q.get('school') || '').trim(), subject = (q.get('subject') || '').trim();
 const mq = new URLSearchParams({ role: 'teacher' }); if (school) mq.set('school', school); if (subject) mq.set('subject', subject);
+if (school && !location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/' + 'teacher' + '/' + encodeURIComponent(school) + '/' + (subject || 'all') + '/' + location.pathname.split('/').pop() + location.search + location.hash);
 const link = document.createElement('link'); link.rel = 'manifest'; link.href = '/api/app-manifest?' + mq; document.head.appendChild(link);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.ivsInstallEvent = e; });
 </script>
@@ -30,7 +31,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); wind
   <a class="b" id="goAttend">📋 출석부 보기</a>
   <a class="b" id="goAssign">📝 과제 보기</a>
   <a class="b" id="goProfile">🙋 내 소개</a>
-  <a class="b" href="/design-select.html">🧩 설계&amp;조립도</a>
+  <a class="b" href="design-select.html">🧩 설계&amp;조립도</a>
   <a class="b" id="goTeacher">🏠 선생님 화면 열기</a>
   <a class="b" id="goStudent" target="_blank" rel="noopener">👀 학생 화면 보기</a>
   <p class="note" style="margin-top:14px">학생 화면 보기: 학생이 QR 로 들어오면 보는 화면을 선생님이 그대로 확인해요.</p>
@@ -43,10 +44,10 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); wind
   document.getElementById('ttl').textContent = [school || '발명교실', sl, '선생님'].filter(Boolean).join(' ');
   const qs = new URLSearchParams(); if (school) qs.set('school', school); if (subject) qs.set('subject', subject);
   const s = qs.toString() ? '?' + qs : '';
-  document.getElementById('goTeacher').href = '/index.html' + s;
-  ['Manage', 'Attend', 'Assign', 'Profile'].forEach((n) => { const u = new URLSearchParams(qs); u.set('tab', n.toLowerCase()); document.getElementById('go' + n).href = '/index.html?' + u; });
+  document.getElementById('goTeacher').href = 'index.html' + s;
+  ['Manage', 'Attend', 'Assign', 'Profile'].forEach((n) => { const u = new URLSearchParams(qs); u.set('tab', n.toLowerCase()); document.getElementById('go' + n).href = 'index.html?' + u; });
   const sv = new URLSearchParams(qs); sv.set('view', '1');
-  document.getElementById('goStudent').href = subject ? '/design.html?' + sv : '/design.html' + s;
+  document.getElementById('goStudent').href = subject ? 'design.html?' + sv : 'design.html' + s;
   document.getElementById('instStudent').href = '/install.html?role=student' + (s ? '&' + qs : '');
   const btn = document.getElementById('inst'), help = document.getElementById('help');
   const say = (t) => { help.textContent = t; help.hidden = false; };
