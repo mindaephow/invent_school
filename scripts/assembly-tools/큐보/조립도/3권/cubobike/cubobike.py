@@ -329,7 +329,7 @@ s24.note = "[교재 24] 앞쪽 프레임 밑 블록 구멍 네 곳에 리벳을 
 R24 = rot_x(90)   # 블록 구멍 면(+Z 쪽)에서 리벳·프레임이 앞(+Z)으로 나온다
 RV24 = [s24.attach("리벳", R24, {"돌기면 -y 1": (_b, _h)}, rivet=True) for _b, _h in ((L16B, "h2"), (M16B, "h1"), (M16B, "h2"), (R16B, "h1"))]
 for _r in RV24: _r.extra["joinOrder"] = 1
-FRL24 = mv.plate_on_rivets(s24, "17프레임", R24, [RV24[0], RV24[1]], ["h1", "h7"], faceFromHole=True)
+FRL24 = mv.plate_on_rivets(s24, "17프레임", R24, [RV24[0], RV24[1]], ["h1", "h7"], faceFromHole=True, hover=mv.plate_hover() * 1.6)   # 책 24·26: 긴 17프레임이 15프레임보다 멀리 떠 있다(같은 거리면 하나로 보인다)
 FRS24 = mv.plate_on_rivets(s24, "15프레임", R24, [RV24[2], RV24[3]], ["h1", "h5"], faceFromHole=True)
 # ── 25 ── 교재 108쪽 25: "24 돌리기" — 24번 결과 전체를 세로축(Y)으로 180° 돌려 바퀴가 오른쪽으로 오고, 17번 판이 얹힌 쪽 프레임(FR16A, 바퀴 19번 쪽)이 가까워진다. 빨간 프레임 둘은 뒤로 간다.
 #   새 흰 115프레임이 가까운 프레임(FR16A) 블록 아래 돌기 6개를 아래에서 받는다(초록 링 6 = 23번과 같은 칸): 구멍 h1·h3 ← L16A 아래 바깥 돌기 2 / h8·h9 ← M16A 아래 돌기 2 / h13·h15 ← R16A 아래 바깥 돌기 2.
@@ -345,7 +345,7 @@ s26 = SKEL[25]; s26.kw.pop("noPart", None)
 s26.note = "[교재 26] 돌려 놓은 조립의 앞쪽 프레임 밑 블록 구멍 네 곳에 리벳을 꽂고, 빨간 15프레임과 17프레임을 리벳 두 개씩 걸쳐 끼워요."
 RV26 = [s26.attach("리벳", R24, {"돌기면 -y 1": (_b, _h)}, rivet=True, hostPose=True) for _b, _h in ((L16A, "h2"), (M16A, "h1"), (M16A, "h2"), (R16A, "h1"))]
 for _r in RV26: _r.extra["joinOrder"] = 1
-FRL26 = mv.plate_on_rivets(s26, "17프레임", R24, [RV26[1], RV26[0]], ["h1", "h7"], faceFromHole=True, hostPose=True)
+FRL26 = mv.plate_on_rivets(s26, "17프레임", R24, [RV26[1], RV26[0]], ["h1", "h7"], faceFromHole=True, hostPose=True, hover=mv.plate_hover() * 1.6)   # 책 24·26: 긴 17프레임이 15프레임보다 멀리 떠 있다(같은 거리면 하나로 보인다)
 FRS26 = mv.plate_on_rivets(s26, "15프레임", R24, [RV26[3], RV26[2]], ["h1", "h5"], faceFromHole=True, hostPose=True)
 # ── 27 ── 교재 109쪽 27: 15 + 26 합치기. 15번 몸(창고 1: 서보·37프레임·아치 135도 프레임·8번 판 묶음)이 26번 뒤 차체(창고 2: 긴 흰 프레임 둘·바퀴·빨간 프레임) 두 긴 프레임 앞쪽 끝 위로 내려온다(초록 링 2 = 8번 판 양끝 2열브라켓 다리 아랫줄 구멍 ↔ 앞쪽 끝 3단블록(R16A·R16B) 가운데 구멍 h2, 구멍 축이 서로 일치). 볼트·너트는 28번.
 #   뒤 차체를 몸 쪽 창고 1 좌표로 옮긴다: 브라켓 다리 구멍 ↔ 블록 구멍 두 쌍의 평균 차이(손 좌표 없음). 뒤 차체는 돌지 않고(앞 = −X, 바퀴 = +X, 위 = +Y), 앞 묶음이 볼트 구멍 축(Z) 둘레로 +90° 돌아 3단블록 옆 돌기가 위(+Y)를 본다(8번 판이 앞쪽 끝 블록 앞 끝에 딱 붙도록 블록 끝 구멍 h3 에 맞춘다).
@@ -367,8 +367,11 @@ _PRE27 = {id(_q): (_q.p.copy(), _q.R.copy()) for _q in _F27.parts}   # 돌기 �
 _Z27 = rot_z(90)   # 책 27번: 앞 묶음은 볼트 구멍 축(Z) 둘레로 +90° 돌아 3단블록 옆 돌기가 위(+Y)를 본다(두 구멍 축이 한 직선이라 축 위 한 점이 돌아도 구멍 짝은 그대로)
 s27.move_made(_F27, _Z27, pivot=BL8.hole("h2")["pos"], dir=[0, -1, 0], hover=0.01, group="mm27front")   # 앞 묶음이 구멍 축 둘레로 눕는다
 s27.move_made(_G26, _R27, pivot=_pv27, shift=tuple(_sh27), dir=[0, -1, 0], hover=mv.plate_hover(), group="mm27body", marks=_mk27, recv=[R16A, R16B])   # 뒤 차체가 앞 묶음 아래에서 올라와 만난다(앞 묶음이 내려오는 것과 같은 상대 움직임)
+_RING27 = [(PL8.hole(_h)["pos"].copy(), PL8.hole(_h)["dir"].copy()) for _h in ("h2", "h26")]   # 책 27번 링 = 8번 판 양끝 가운데 줄 빈 구멍(긴 프레임 앞 끝이 닿는 곳). # 27번 링 자리는 38번 기울이기·40번 뒤집기 전, 지금(27번 자세) 좌표
+s27.kw["bands"] = [{"pts": [rnd(_p), rnd(_p - np.array([0.0, mv.plate_hover(), 0.0]))], "closed": False, "r": 0.5, "color": 0x22c55e} for _p, _d in _RING27]   # 책 27번의 초록 안내선 2개: 8번 판 구멍 → 아래에서 올라올 긴 프레임 앞 끝
 # ── 28 ── 교재 109쪽 28: 27번에서 합친 앞 묶음과 뒤 차체를 12볼트 2개와 너트 2개로 고정한다. 노랑 링 2 = 12볼트가 바깥(앞·뒤 ±Z)에서 8번 판 브라켓 다리 아랫줄 구멍(BL8 h8 / BRK8 h7)을 지나 앞쪽 끝 3단블록 구멍(R16A·R16B h2)으로, 너트는 블록 안쪽(8번 판 쪽)에서 받는다. 구멍 짝은 27번 그대로.
 s28 = SKEL[27]; s28.kw.pop("noPart", None)
+s28.kw["bandsEnd"] = True   # 27번 안내선은 28번부터 지운다
 s28.note = "[교재 28] 합친 앞 묶음과 뒤 차체를 12볼트로 고정해요: 8번 판 브라켓 다리 바깥에서 12볼트를 넣고 앞쪽 끝 3단블록 구멍을 지나 안쪽에서 너트로 조여요(양쪽 하나씩)."
 _RB28 = {1: R24, -1: np.diag([-1.0, 1.0, -1.0]) @ R24}   # +Z 쪽 볼트·너트 / −Z 쪽(세로축 180°)
 BT28, NT28 = [], []
@@ -504,7 +507,6 @@ PL39.extra["skipMates"] = ["3단블록.p4"]   # 책 39: B31 가운데 윗돌기�
 #   링 8: 판 바깥 두 줄(줄1·줄5)의 칸1·칸2, 칸4·칸5 — 줄마다 블록 2개(가운데 30mm, 끝 돌기 끝끼리 맞닿음). 칸·줄은 40_P 격자(1.93px).
 s40 = SKEL[39]; s40.kw.pop("noPart", None)
 s40.note = "[교재 40] 39번까지 만든 것을 뒤집고, 흰 판 양쪽 가장자리 줄에 2단블록을 두 개씩 꽂아요."
-_H27 = [_a.hole(_ah)["pos"].copy() for _a, _ah, _b, _bh in _pairs27]   # 27번 링 자리는 뒤집기 전 좌표로(아래 A.steps[26].cam — 뒤집으면 승인한 27번이 바뀐다)
 _G40 = A.group("39번까지(뒤집기)", [_q for _q in A.parts if not _vi._hidden_at(_q, 40)])
 s40.move_made(_G40, rot_x(180), pivot=PL36.p.copy(), dir=[0, 1, 0], hover=0.01, group="mm40flip", noGuide=True)
 R_B40 = orient("2단블록", {"돌기면 +z": "아래", "돌기면 +x": "-X"})   # 끝 돌기가 판 긴 쪽, p3 → 낮은 칸(+X 쪽)
@@ -641,7 +643,6 @@ A.steps[30].cam = (0.8, 0.8, False, None, None, None); A.steps[30].camSrc = "eye
 A.steps[29].cam = (1.0, 1.0, False, None, None, None); A.steps[29].camSrc = "eye"   # ⚠ 격자 없음 — 책 30번은 뒤(바퀴) 쪽 위에서 흰 판과 큰기어를 내려다본 구도(눈 카메라)
 A.steps[28].cam = (1.0, 0.9, False, None, None, None); A.steps[28].camSrc = "eye"   # ⚠ 격자 없음 — 책 29번은 뒤(바퀴) 쪽 위에서 앞 묶음 위 두 판을 내려다본 구도(눈 카메라)
 A.steps[27].cam = (0.3, 0.75, False, None, None, None); A.steps[27].camSrc = "eye"   # ⚠ 격자 없음 — 책 28번은 +Z 쪽 위에서 바퀴가 오른쪽, 앞 묶음(아치 프레임)이 왼쪽 뒤인 구도(눈 카메라)
-A.steps[26].cam = (1.0, 0.75, False, None, None, [rnd(_p + np.array([0.0, float(floor_lift(A, 27)), 0.0])) for _p in _H27]);   # cam.rings 는 뷰어가 번호 lift 를 얹지 않는다 → 그 번호 lift 를 직접 더한다 A.steps[26].camSrc = "eye"   # ⚠ 격자 없음 — 책 27번은 −X 쪽 위에서 포크 바퀴가 가까이, 앞 묶음이 멀리 보이는 구도(눈 카메라)
 A.steps[25].cam = (0.05, 0.65, False, None, None, None); A.steps[25].camSrc = "eye"   # ⚠ 격자 없음 — 책 26번은 24·25번과 같은 쪽(+Z, 위)에서 본 구도라 눈 카메라
 A.steps[24].cam = (0.05, 0.65, False, None, None, None); A.steps[24].camSrc = "eye"   # ⚠ 격자 없음 — 책 25번은 24번과 같은 쪽(+Z, 위)에서 본 구도라 눈 카메라
 A.steps[23].cam = (0.05, 0.65, False, None, None, None); A.steps[23].camSrc = "eye"   # ⚠ 격자 없음 — 책 24번은 23번과 같은 구도라 눈 카메라
@@ -684,6 +685,7 @@ for q in A.steps[4].parts + A.steps[5].parts:   # 새 부품의 안내점·띄�
     for _k in ("dir", "guideShift"):
         if _k in q.extra: q.extra[_k] = [round(float(x), 3) + 0.0 for x in _F @ np.array(q.extra[_k], float)]
 floor_lift_all(A)   # 3번 서보모터가 판 밑으로 뻗어 바닥 아래가 되는 번호부터 화면 전체를 올린다(G24, 손 숫자 없음)
+A.steps[26].cam = (1.4, 0.75, False, None, None, [rnd(_p + 2.5 * np.sign(_d[0]) * _d + np.array([0.0, float(A.meta["lift"]["27"]), 0.0])) + [1.0, 0.0, 0.0] for _p, _d in _RING27]); A.steps[26].camSrc = "eye"   # ⚠ 격자 없음 — 책 27번은 바퀴가 가까이, 앞 묶음이 멀리 보이는 구도(눈 카메라). cam.rings 는 뷰어가 번호 lift 를 얹지 않아 직접 더한다
 A.meta['lift']['56'] = A.meta['lift']['55']   # 완성 화면(마지막+1)은 floor_lift 가 못 세어(부품이 놓인 번호로 기록) 마지막 번호의 계산값을 그대로 쓴다
 
 import stepchecks; stepchecks.apply(A, "cubobike")

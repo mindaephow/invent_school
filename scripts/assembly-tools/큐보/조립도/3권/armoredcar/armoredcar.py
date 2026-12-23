@@ -420,7 +420,7 @@ CAP30 = mv.on_shaft(s30, "부시", AX29, "+z", against=(WH30, "h1", "recess"), h
 A.steps[29].cam = (-0.69, 1.00, False, None, None, None); A.steps[29].camSrc = "eye"   # 책 30번: 29번 눈 카메라와 같은 구도(+Z 벽 바깥에서, 모터가 왼쪽)
 # ── 31 ── 교재 47쪽 31: 새 부품 없음 — 03 USED "없음(메인보드에 DC모터 연결 안내)". 책은 완성 차를 모터 쪽(−X)에서 위 앞 대각선으로 본 그림 + 흰 케이블 2가닥(각 DC모터 윗면 단자 → 메인보드 옆 포트)만 더 그렸다(글귀 "※ 메인보드 왼쪽 / 오른쪽에 DC모터 연결"). 케이블은 부품 DB 에도 다른 조립도에도 3D 모델이 없다 → 모델 없이 안내만(안내 번호 방식, 05_조립 5-8)
 s31 = SKEL[30]; s31.kw["madeNoPart"] = True   # 새 부품 없는 안내 번호(noPart 는 지우지 않는다)
-s31.note = "[교재 47쪽 31] 30번 조립 그대로 — 메인보드 왼쪽·오른쪽에 DC모터를 케이블로 연결해요(케이블은 3D 모델 없음 — 모양만 확인)."
+s31.note = "[교재 47쪽 31] 30번 조립 그대로 — 메인보드 왼쪽·오른쪽에 DC모터를 케이블로 연결해요."
 A.steps[30].cam = (-1.10, 0.95, False, None, None, None); A.steps[30].camSrc = "eye"   # ⚠ 카메라: 판 격자·화살표가 없어 axes_fit 불가 — 책 31번(모터 쪽 −X 에서 위 앞 대각선, 오른쪽 앞에 30번 빨간 캡 바퀴)과 뷰어 비교로 정한 눈 카메라
 import moves as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 import hovercheck as _hc18
@@ -486,6 +486,9 @@ for _k, _l in _SHOW_SC.items(): A.steps[_k - 1].kw["showMade"] = _l
 for _k18 in (18, 19, 20): A.steps[_k18 - 1].kw["hideMade"].update({"17:%d" % s17.parts.index(_q): "17번 둘째 바퀴(%s)" % ("책 18번 그림에는 바퀴 하나뿐 — 둘째 벌은 복사본이 19번부터" if _k18 == 18 else "둘째 벌 복사본에 바퀴가 이미 들어 있어 17번에서 따로 만든 이 바퀴는 쓰지 않는다") for _q in [SP17b] + list(LK17b)})   # 20번(아직 안 만듦)도 같이 숨겨 hidecheck 의 앞 창고 번호 검사를 맞춘다
 for _k22 in range(22, 32): A.steps[_k22 - 1].kw.setdefault("hideMade", {}).update({"17:%d" % s17.parts.index(_q): "17번 둘째 바퀴(둘째 벌 복사본에 바퀴가 이미 들어 있어 17번에서 따로 만든 이 바퀴는 쓰지 않는다)" for _q in [SP17b] + list(LK17b)})   # 21번과 같은 숨김을 22~31번에도(hidecheck)
 A.steps[17].kw["showMade"] = ["17:%d" % s17.parts.index(_q) for _q in [SP17a] + list(LK17a)]   # 책 18번에 보이는 17번 부품 = 바퀴 하나(a)뿐 — 둘째 바퀴(b)는 위 hideMade 로 숨김
+# 케이블(교재 46쪽 24번 서보 → OUT3 · 47쪽 31번 DC모터 좌우)과 완성 화면 모드 불(49쪽 2번 모드)
+import cubo_finish as _cfn
+_cfn.connect(A, {24: {"servo": "3"}, 31: {"servo": "3", "motors": True}}, (2,))
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

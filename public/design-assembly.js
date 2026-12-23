@@ -534,6 +534,7 @@
         const type = b.resolve(pt.n, catId);
         if (!type) { if (!missing.includes(pt.n)) missing.push(pt.n); return; }
         if (pt.finalOnly && target <= n) return; // finalOnly: 완성 화면에서만 보이는 부품(예: 롤링봇 장전한 작은바퀴)
+        if (hidHere(pt, si + 1, pi) && /안내 장면$/.test(storeOf(pt, si + 1, pi))) return; // '…안내 장면'은 영점 조절 설명용 부품: 창고에도 사용 부품에도 넣지 않는다
         if (viewS !== null) { // 창고 화면 보기: 보관 중이던 묶음 중 이 창고에 있는 것만 보이고, 지금 작업하던 부품은 숨긴다
           if (!hidHere(pt, si + 1, pi)) return;
           const k3 = storeOf(pt, si + 1, pi);
@@ -1564,10 +1565,14 @@
   // ───── 큐보 조종 안내: 교재 '작동방법' 쪽 그대로(작품마다 모드·버튼이 다르다). 채널 설정 = 1권 53쪽, 리모컨 번호 = 숫자 → OK.
   const cRemote = (on) => '<svg viewBox="0 0 104 58" width="104" height="58"><rect width="104" height="58" rx="10" fill="#2B2F36"/>'
     + [['U', 26, 13, '▲', '#2196D6'], ['D', 26, 45, '▼', '#2196D6'], ['L', 10, 29, '◀', '#2196D6'], ['Rt', 42, 29, '▶', '#2196D6'], ['F1', 78, 11, 'F1', '#F2A52A'], ['F3', 78, 47, 'F3', '#F2A52A'], ['F4', 62, 29, 'F4', '#F2A52A'], ['F2', 94, 29, 'F2', '#F2A52A'], ['R', 78, 29, 'R', '#F2A52A']]
-      .map(([k, x, y, s, c]) => `<circle cx="${x}" cy="${y}" r="8" fill="${c}"/><text x="${x}" y="${y + 3}" font-size="8" font-weight="700" text-anchor="middle">${s}</text>` + (on === k ? `<circle cx="${x}" cy="${y}" r="9.5" fill="none" stroke="#FF2020" stroke-width="3"/>` : '')).join('') + '</svg>';
+      .map(([k, x, y, s, c]) => `<circle cx="${x}" cy="${y}" r="8" fill="${c}"/><text x="${x}" y="${y + 3}" font-size="8" font-weight="700" text-anchor="middle">${s}</text>` + ([].concat(on).includes(k) ? `<circle cx="${x}" cy="${y}" r="9.5" fill="none" stroke="#FF2020" stroke-width="3"/>` : '')).join('') + '</svg>';
   const cBoard = (leds) => '<svg viewBox="0 0 150 92" width="150" height="92"><rect x="4" y="2" width="142" height="86" rx="9" fill="#2B2F36"/>'
     + [1, 2, 3, 4].map((n) => `<rect x="${14 + (n - 1) * 33}" y="18" width="22" height="11" rx="2" fill="${leds.includes(n) ? '#1EA7FF' : '#9CA3AF'}"/><text x="${25 + (n - 1) * 33}" y="13" font-size="9" text-anchor="middle" style="fill:#fff">${n}</text>`).join('')
     + [['POWER', 30, 12], ['MODE', 84, 8], ['START', 122, 8]].map(([s, x, r]) => `<circle cx="${x}" cy="57" r="${r}" fill="#F2C230"/><text x="${x}" y="80" font-size="9" text-anchor="middle" style="fill:#fff">${s}</text>`).join('') + '</svg>';
+  // 메타 메인보드(교재 1단계 5쪽): 모드칸 4 + RESET·POWER·MODE·START
+  const mtBoard = (leds) => '<svg viewBox="0 0 150 92" width="150" height="92"><rect x="4" y="2" width="142" height="86" rx="9" fill="#2B2F36"/>'
+    + [1, 2, 3, 4].map((n) => `<rect x="${14 + (n - 1) * 33}" y="18" width="22" height="11" rx="2" fill="${leds.includes(n) ? '#1EA7FF' : '#9CA3AF'}"/><text x="${25 + (n - 1) * 33}" y="13" font-size="9" text-anchor="middle" style="fill:#fff">${n}</text>`).join('')
+    + [['RESET', 24, 8], ['POWER', 62, 12], ['MODE', 100, 8], ['START', 128, 8]].map(([s, x, r]) => `<circle cx="${x}" cy="57" r="${r}" fill="#F2C230"/><text x="${x}" y="80" font-size="8" text-anchor="middle" style="fill:#fff">${s}</text>`).join('') + '</svg>';
   const cMove = (rows) => rows.map(([n, k]) => `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #eee;"><span style="flex:1;font-weight:700;">${n}</span>${cRemote(k)}</div>`).join('');
   const cHead = (s) => `<div style="margin-top:8px;font-weight:700;">${s}</div>`;
   const cChecks = (rows) => '<div style="font-size:12px;color:#555;margin-top:6px;">위에서부터 하나씩 확인해요.</div>'
@@ -1585,6 +1590,7 @@
   const cPair = () => [['', '<b>R을 누른 채</b> <b>POWER</b> 켜기' + mtRow(mtRemote('r') + '<b style="font-size:22px;">+</b>'
     + cBoard([]).replace('width="150" height="92"', 'width="108" height="66"').replace('</svg>', '<circle cx="30" cy="57" r="17" fill="none" stroke="#FF2020" stroke-width="4"/></svg>'))]];
   const CSTD = [['전진', 'U'], ['후진', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['좌회전 미세조종', 'F4'], ['우회전 미세조종', 'F2']];
+  const CBOTH = [['전진 + F4<br><small>함께 눌러요</small>', ['U', 'F4']], ['전진 + F2<br><small>함께 눌러요</small>', ['U', 'F2']]];   // 서보 작품: 두 버튼 동시 누름(사용자 2026-12-23)
   // o: { servo 서보모터 출력 번호, motor 연결 글, leds 모드 불, mode 모드 이름, remote 리모컨 사용, moves [[동작, 버튼]], text 움직이는 방법 글, warn, extra }
   function cubo(o) {
     const warn = o.warn ? `<div style="margin-top:6px;color:#C0261C;font-weight:700;">⚠ ${o.warn}</div>` : '';
@@ -1593,7 +1599,7 @@
     return { tabs: DRIVE_TABS.filter((x) => o.remote || x[0] !== 'pair'), page: {
       move: () => (o.text ? `<div style="margin-top:8px;">${o.text}</div>` : '') + (o.moves ? '<div style="font-size:12px;color:#555;margin:6px 0;">빨간 동그라미 버튼을 눌러요.</div>' + cMove(o.moves) : '') + warn,
       pair: () => cHead('메인보드와 연결하기') + pairSteps(o.pair || cPair()) + '<div style="margin-top:6px;font-size:13px;">친구들과 <b>한 명씩 차례로</b> 해요.</div>',
-      mode: () => cHead(o.mode) + cBoard(o.leds) + pairSteps([...(wires ? [['선', wires]] : []),['1', '<b>POWER</b>를 눌러 전원을 켜요.'], ['2', `<b>MODE</b>를 눌러 <b>${o.leds.join('번 + ')}번</b> 불을 켜요.`], ['3', '<b>START</b>를 눌러요.'], ...(o.extra ? [['4', o.extra]] : [])]) + warn,
+      mode: () => cHead(o.mode) + (o.board || cBoard)(o.leds) + pairSteps([...(wires ? [['선', wires]] : []),['1', '<b>POWER</b>를 눌러 전원을 켜요.'], ['2', `<b>MODE</b>를 눌러 <b>${o.leds.join('번 + ')}번</b> 불을 켜요.`], ['3', '<b>START</b>를 눌러요.'], ...(o.extra ? [['4', o.extra]] : [])]) + warn,
       fix: () => cChecks([
         ['전원을 켰나요?', '<b>POWER</b>를 눌러 불이 들어오는지 봐요.'],
         ['메인보드 건전지 용량은?', cNew + (o.batt || '4개예요(두 칸에 2개씩, 한 칸의 두 개는 + 방향이 반대).') + '<br><b>로봇이 느려지거나 불빛이 흐리면</b> 닳은 거예요.'],
@@ -1634,7 +1640,7 @@
       'cubo-2-trailer': drive(2, [2], { moves: [...CSTD, ['LED 켜기', 'F1'], ['LED 끄기', 'F3']] }),
       'cubo-2-bowling': drive(4, [4], { moves: [['볼링공 1 발사', 'Rt'], ['볼링공 2 발사', 'F1']] }),
       'cubo-3-battlebike': drive(9, [1, 3], { servo: 3, motor: '블레이드 모터 → <b>L MOTOR</b>, 구동 모터 → <b>R MOTOR</b>', moves: [...WAY, ['블레이드 회전', 'F1'], ['블레이드 정지', 'F3']] }),
-      'cubo-3-steercar': drive(10, [2, 4], { servo: 3, motor: SIDE, text: TURN, moves: [...WAY, ['LED 켜기', 'F1'], ['LED 끄기', 'F3']] }),
+      'cubo-3-steercar': drive(10, [2, 4], { servo: 3, motor: SIDE, text: TURN, moves: [...WAY, ...CBOTH, ['LED 켜기', 'F1'], ['LED 끄기', 'F3']] }),
       'cubo-3-hammerbattle': drive(3, [3], { servo: 4, motor: SIDE, moves: fine([['해머 공격', 'R']]) }),
       'cubo-3-armoredcar': drive(2, [2], { servo: 3, motor: SIDE, moves: fine([['발사 1', 'F1'], ['발사 2', 'F3']]) }),
       'cubo-3-minidump': drive(11, [1, 2, 3], { servo: 3, motor: SIDE, moves: fine([['적재함 올리기', 'F1'], ['적재함 내리기', 'F3']]) }),
@@ -1646,7 +1652,7 @@
   }
   Object.assign(DRIVE, cuboAll(), {
     // 교재 114쪽: 10번 모드(2번+4번), 서보 OUT 3
-    'cubo-3-cubobike': cubo({ mode: '10번 모드', leds: [2, 4], remote: true, servo: 3, motor: 'DC모터 선은 메인보드 <b>양옆</b>(L·R MOTOR)에, 책과 같게 꽂아요.', text: '전진하면서 <b>F2</b>나 <b>F4</b>를 함께 눌러 조종해 봐요.', moves: [['전진', 'U'], ['후진', 'D'], ['좌회전', 'L'], ['우회전', 'Rt']] }),
+    'cubo-3-cubobike': cubo({ mode: '10번 모드', leds: [2, 4], remote: true, servo: 3, motor: 'DC모터 선은 메인보드 <b>양옆</b>(L·R MOTOR)에, 책과 같게 꽂아요.', text: '전진하면서 <b>F2</b>나 <b>F4</b>를 함께 눌러 조종해 봐요.', moves: [['전진', 'U'], ['후진', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ...CBOTH] }),
   });
   // 메타 연결 그림(교재 1단계 6쪽 리모컨·5쪽 메인보드): 누르는 곳에 빨간 테두리. on = 'num'(숫자+OK) · 'r'(R)
   const mtRow = (pics) => `<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;">${pics}</div>`;
@@ -1661,7 +1667,7 @@
     + [[18, 'RESET', 6], [50, 'POWER', 10], [74, 'MODE', 6], [90, 'START', 6]].map(([x, t, r]) => `<circle cx="${x}" cy="40" r="${r}" fill="#F2C230"/><text x="${x}" y="61" font-size="6.5" text-anchor="middle" style="fill:#fff">${t}</text>`).join('')
     + '<circle cx="50" cy="40" r="13.5" fill="none" stroke="#FF2020" stroke-width="3"/></svg>';
   // ───── 메타 조종 안내: 교재 1단계 6쪽(채널 설정)·16쪽(로봇 작동하기) 그대로. 화면 그림·창은 cubo() 를 같이 쓴다(리모컨이 같은 것).
-  DRIVE['met-1-met01'] = cubo({ mode: '1번 모드', leds: [1], remote: true, moves: CSTD,
+  DRIVE['met-1-met01'] = cubo({ mode: '1번 모드', leds: [1], board: mtBoard, remote: true, moves: CSTD,
     motor: '왼쪽 DC모터 → 메인보드 <b>왼쪽(L)</b>, 오른쪽 DC모터 → <b>오른쪽(R)</b>, <b>검정색 선이 아래</b>',
     batt: 'AA 건전지를 + − 방향에 맞춰 넣어요.',
     // 메타 연결(사용자 2026-12-23): R 을 누른 채 전원을 켠다. 큐보도 같고 메인보드 그림만 다르다.

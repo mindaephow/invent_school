@@ -590,7 +590,7 @@ A.steps[35].cam = (0.56, 1.13, False, None, None, None); A.steps[35].camSrc = "f
 # ── 37 ── 교재 39쪽 37 (※ DC모터 케이블 연결) — 새 부품 없는 안내 번호: 뒤(+X, 메인보드 면)에서 보면 왼쪽(+Z) 모터의 흰 케이블은 메인보드 왼쪽 DC 단자, 오른쪽(−Z) 모터는 오른쪽 단자. 서보 선은 25번(OUT4).
 s37 = SKEL[36]
 s37.kw["madeNoPart"] = True
-s37.note = "[교재 37] 양쪽 DC모터의 흰 케이블을 메인보드 양옆 DC모터 단자에 꽂아요. 왼쪽 모터는 왼쪽 단자, 오른쪽 모터는 오른쪽 단자예요. (전선은 3D 모델이 없어 그리지 않아요.)"
+s37.note = "[교재 37] 양쪽 DC모터의 흰 케이블을 메인보드 양옆 DC모터 단자에 꽂아요. 왼쪽 모터는 왼쪽 단자, 오른쪽 모터는 오른쪽 단자예요."
 A.steps[36].cam = (1.60, 0.99, False, None, None, None); A.steps[36].camSrc = "fit"   # 37_axes.json(mkfit3d 37_P 713 판 구멍 14 + 흰 판 리벳 머리 4 = 18점 1.09px)
 A.meta["lift"]["37"] = max(float(A.meta["lift"].get("37", 0)), A.meta["lift"]["31"])   # 몸·팔은 31번과 같은 높이(G24)
 A.meta["finalSlot"] = 0   # 완성 화면: 창고 구분 없이 조립 전체
@@ -645,6 +645,9 @@ _SHOW_HB = {13: [11, 12], 18: [17], 21: [19, 20], 22: list(range(9, 22)), 30: [2
 for _k, _n in _HIDE_HB.items(): A.steps[_k - 1].kw["hideMade"] = {str(_m): _HB_WHY for _m in range(1, _n + 1)}
 for _k, _l in _SHOW_HB.items(): A.steps[_k - 1].kw["showMade"] = _l
 
+# 케이블(교재 37쪽 25번 서보 → OUT4 · 39쪽 37번 DC모터 좌우)과 완성 화면 모드 불(40쪽 3번 모드)
+import cubo_finish as _cfn
+_cfn.connect(A, {25: {"servo": "4"}, 37: {"servo": "4", "motors": True}}, (3,))
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

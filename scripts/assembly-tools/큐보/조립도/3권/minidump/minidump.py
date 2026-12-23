@@ -569,6 +569,9 @@ for _k, _s in enumerate(A.steps, 1):
 s20.kw["hideMade"] = {**s20.kw.get("hideMade", {}), **{"19:%d" % s19.parts.index(q): "둘째 바퀴(21번에서 씀)" for q in s19.parts[15:]}}
 
 # ── 부품 체크 ── (_mates_table.py·_cellcmp.py 는 이 줄 앞까지만 실행한다)
+# 케이블(교재 55쪽 23번 서보 → OUT3 · 58쪽 41번 DC모터 좌우)과 완성 화면 모드 불(59쪽 11번 모드 = 1·2·3번)
+import cubo_finish as _cfn
+_cfn.connect(A, {23: {"servo": "3"}, 41: {"servo": "3", "motors": True}}, (1, 2, 3))
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

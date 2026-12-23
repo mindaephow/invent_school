@@ -1,0 +1,1 @@
+{"global": {"X": [55.0, 0.1], "Y": [-1.1, -55.0], "Z": [-3.3, 55.0]}, "fit": {"from": "07_앞판.json", "err_px": 1.46, "points": 45, "theta": 0.06, "phi": 0.61, "cols": "+X", "rows": "+Z", "fov": 20, "cx": 500.0, "cy": 218.0, "roll": 9.5, "mirror_other": {"theta": 2.96, "phi": 0.58, "err_px": 1.99}}, "rotate_to": "X"}

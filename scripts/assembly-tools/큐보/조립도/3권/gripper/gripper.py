@@ -708,7 +708,7 @@ A.steps[38].cam = (-2.97, 0.79, False, None, None, None); A.steps[38].camSrc = "
 # ── 40 ── 교재 90쪽 40 (연결 단계): 새 부품 없이 케이블만 연결한다. 3P 케이블은 3D 모델이 없어 그리지 않는다.
 s40 = SKEL[39]
 s40.kw["madeNoPart"] = True
-s40.note = "[교재 40] 케이블을 연결해요. ※ 서보모터는 OUT3에 연결하고, 양쪽 모터의 흰 케이블은 메인보드 양옆 단자에 꽂아요. (케이블은 3D로 그리지 않아요.)\n▣ 사용 부품: 없음(연결 단계)"
+s40.note = "[교재 40] 케이블을 연결해요. ※ 서보모터는 OUT3에 연결하고, 양쪽 모터의 흰 케이블은 메인보드 양옆 단자에 꽂아요.\n▣ 사용 부품: 없음(연결 단계)"
 A.steps[39].cam = (-2.37, 0.73, False, None, None, None); A.steps[39].camSrc = "fit"   # 40_axes.json (40_P 27점 0.94px, 칸 -X 줄 -Z)
 
 # ── 04 창고 정리 (2026-12-18 책 재대조) ── 슬롯 0 은 쓰지 않는다: 1번 몸체가 그대로 차체가 되고(A3 ③ 합치기는 앞 번호 창고로) 38번 집게 상부도 차체 창고(1)로 합친다.
@@ -774,6 +774,9 @@ A.meta["moveGroupPerStep"] = True   # 옮길 때마다의 묶음 이름을 그 �
 A.meta["lift"] = {**(A.meta.get("lift") or {}), "41": (A.meta.get("lift") or {}).get("40", 0.0)}   # 완성 화면은 40번과 같은 올림
 import stepchecks
 stepchecks.apply(A, "gripper")
+# 케이블(교재 90쪽 40번 서보 → OUT3 · DC모터 양옆)과 완성 화면 모드 불(91쪽 3번 모드)
+import cubo_finish as _cfn
+_cfn.connect(A, {40: {"servo": "3", "motors": True}}, (3,))
 A.save_links()
 A.check_fixes()
 A.report = lambda: [print("경고:", w) for w in A.warn]

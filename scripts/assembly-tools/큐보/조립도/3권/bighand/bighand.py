@@ -524,7 +524,7 @@ A.steps[33].cam = (0.51, 1.34, False, None, None, None); A.steps[33].camSrc = "f
 
 # ── 35 ── 교재 80쪽 35: 새 부품·화살표 없음. 케이블 연결(서보모터 OUT 3, 터치센서 INPUT A). 케이블은 3D 모델이 없어 그리지 않고 설명 글과 책 시점만 둔다.
 s35 = SKEL[34]; s35.kw["madeNoPart"] = True   # 새 부품·이동이 없는 번호라 noPart 는 둔다(05_조립.md)
-s35.note = "[교재 35] 서보모터 케이블은 메인보드 OUT 3 에, 터치센서 케이블은 INPUT A 에 연결해요. (케이블은 모델이 없어 그리지 않아요)"
+s35.note = "[교재 35] 서보모터 케이블은 메인보드 OUT 3 에, 터치센서 케이블은 INPUT A 에 연결해요."
 A.steps[34].cam = (0.42, 1.21, False, None, None, None); A.steps[34].camSrc = "fit"   # mkfit3d 35_W(앞 벽 리벳·너트·구멍·윗모서리 8점 평균 0.98px, roll -3.6°)
 
 import moves as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
@@ -583,6 +583,9 @@ for _k in range(2, 34):   # 34번부터 다시 보인다
     if "1" not in _hm: _hm = {**_hm, "1:%d" % _MB1_IDX: "1번 메인보드(책 2번~35번에 없음, 34번 작업 때 새로 올린다)"}
     A.steps[_k - 1].kw["hideMade"] = _hm
 A.meta["finalSlot"] = 0                           # 완성 화면은 전체를 본다
+# 케이블(교재 80쪽 35번 서보 → OUT3 · 터치센서 → INPUT A)과 완성 화면 모드 불(81쪽 13번 모드 = 1·2·4번)
+import cubo_finish as _cfn
+_cfn.connect(A, {35: {"servo": "3", "sensors": [("터치센서", "A")]}}, (1, 2, 4))
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

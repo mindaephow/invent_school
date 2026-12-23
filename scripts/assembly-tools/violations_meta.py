@@ -265,13 +265,15 @@ _WHEEL_SEGS = {"중간바퀴": [
     (np.array([0.0, 0.0, 31.5]), np.array([25.0, 16.0, 6.5]), np.eye(3)), (np.array([0.0, 0.0, -31.5]), np.array([25.0, 16.0, 6.5]), np.eye(3))]}
 
 for _n, _b in {"DC모터": [((0, -1.5, 0), (18.5, 17, 10)), ((25, 7, 0), (3.5, 1.5, 10)), ((-25, 7, 0), (3.5, 1.5, 10))],   # 메타: 귀 달린 모터·L 브라켓은 판·날개·귀로 쪼갠다(check_local_meta.js META_BOXES 와 같은 값)
-               "22브라켓": [((0, -9.25, 0), (10, 0.75, 5)), ((9.25, 0, 0), (0.75, 10, 5))], "39브라켓": [((0, -1.75, 0), (10, 0.75, 10)), ((9.25, 0, 0), (0.75, 2.5, 10))]}.items():
+               "22브라켓": [((0, -9, 0), (9.5, 0.5, 4.5)), ((9, 0, 0), (0.5, 9.5, 4.5))], "39브라켓": [((0, -4, 0), (9.5, 0.5, 9.5)), ((9, 0, 0), (0.5, 4.5, 9.5))]}.items():
     _BENT_LEGS[_n] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in _b]
 
 _s = 2 ** -0.5
-_BENT_LEGS["135브라켓"] = [(np.array((10.75, -10.39, 0.0)), np.array((9.85, 0.75, 5.0)), np.eye(3)),
-    (np.array((-9.85, 0.37, 0.0)), np.array((15.2, 0.75, 5.0)), np.array([[-_s, -_s, 0], [_s, -_s, 0], [0, 0, 1]]))]
-_BENT_LEGS["8볼트"] = [(np.array((0.0, -1.0, 0.0)), np.array((2.0, 4.0, 2.0)), np.eye(3)), (np.array((0.0, 4.0, 0.0)), np.array((3.6, 1.0, 3.6)), np.eye(3))]   # 메타 8볼트: 몸통 + 머리(기울여 끼운 볼트의 네모 모서리 오탐)
+_BENT_LEGS["135브라켓"] = [(np.array((6.72, -6.57, 0.0)), np.array((9.5, 0.5, 4.5)), np.eye(3)),
+    (np.array((-9.71, 0.57, 0.0)), np.array((8.7, 0.5, 4.5)), np.array([[-_s, -_s, 0], [_s, -_s, 0], [0, 0, 1]]))]
+_BENT_LEGS["8볼트"] = [(np.array((0.0, -0.6, 0.0)), np.array((1.5, 4.0, 1.5)), np.eye(3)), (np.array((0.0, 4.0, 0.0)), np.array((2.5, 0.6, 2.5)), np.eye(3))]   # 메타 8볼트: 몸통 + 머리(기울여 끼운 볼트의 네모 모서리 오탐)
+
+_BENT_LEGS["건전지 케이스"] = [(np.array((0.0, -5.5, 0.0)), np.array((37.5, 1.0, 32.5)), np.eye(3)), (np.array((0.0, 1.0, 0.0)), np.array((32.0, 5.5, 35.5)), np.eye(3))]   # 메타: 구멍 날개 + 몸통(폭 64) — 꽉 찬 상자면 날개 밑 지지대를 몸통이 지나는 것으로 오탐
 
 def _body_segs(q, dims):
     """이동 길 검사용 몸통 상자 목록 [(로컬 중심, 반치수, 로컬 회전)] — 굽은 프레임은 팔마다, 나머지는 _body_obb 한 상자."""
@@ -382,6 +384,11 @@ def tool_pose(A):
                 key = "%d:%d" % (j, i)
                 if last.get(key) != v: last[key] = v; out.setdefault(str(k), {})[key] = v
     fin = len(A.steps) + 1   # 완성 화면에만 따로 준 자세(poseAt[len+1], minidump 적재함) — 화면이 그것을 그리므로 도구도 같은 값을 본다
+    if xform_at(A.meta, fin) != xform_at(A.meta, len(A.steps)):   # 완성 화면만 기울이는 xform(met01) — 도구도 같은 자세를 적는다
+        for j, st in enumerate(A.steps, 1):
+            for i, q in enumerate(st.parts):
+                p, R = screen_pose(A, q, fin)
+                out.setdefault(str(fin), {})["%d:%d" % (j, i)] = [round(float(x), 1) for x in p] + [round(float(x), 1) for x in R_to_euler(R)]
     for n, st in enumerate(A.steps, 1):
         for i, q in enumerate(st.parts):
             pa = ((q.extra or {}).get("poseAt") or {}).get(str(fin))
