@@ -14,6 +14,14 @@ const mq = new URLSearchParams({ role: 'teacher' }); if (school) mq.set('school'
 if (school && !location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/' + 'teacher' + '/' + Array.from(new TextEncoder().encode(school), (b) => b.toString(16).padStart(2, '0')).join('') + '/' + (subject || 'all') + '/' + location.pathname.split('/').pop() + location.search + location.hash);
 if (['goldberg', 'robot', 'aviation', 'rocket'].includes(subject)) document.querySelector('link[rel="apple-touch-icon"]').href = '/icons/' + subject + '-180.png';
 const link = document.createElement('link'); link.rel = 'manifest'; link.href = '/api/app-manifest?' + mq; document.head.appendChild(link);
+// 설치한 선생님용 바로가기: 지난 로그인을 되살린다(저장은 db-shim.js)
+try {
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone || sessionStorage.getItem('ivsTeacherApp')) {
+    sessionStorage.setItem('ivsTeacherApp', '1');
+    const kept = localStorage.getItem('ivsTeacherKeep');
+    if (kept && !sessionStorage.getItem('ivs-teacher-auth')) sessionStorage.setItem('ivs-teacher-auth', kept);
+  }
+} catch (e) {}
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.ivsInstallEvent = e; });
 </script>
 <style>
