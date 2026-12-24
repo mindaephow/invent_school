@@ -14,7 +14,8 @@
 - `src/Moves.jsx` 의 `MOVES`: 걷기 · 달리기 · 제자리달리기 · 점프 · 인사 · 말하기 · 만세 · 놀람 · 당황 · 돌아보기
 - 예: `<Actor id="zoomy" char={ALL.zoomy} x={900} y={905} actions={[...MOVES.걷기(0, 900), ...MOVES.인사(1.5), ...MOVES.점프(3.5)]} />` — 첫 값은 시작 초
 - 전원 움직임 확인 영상: `npx remotion render src/index.jsx cast-move out/cast_move.mp4 --scale=0.5`. 캐릭터를 더하면 자동으로 들어간다
-- 아직 없는 것: 팔꿈치·무릎 굽히기(팔·다리는 통째로 돌고 길이만 조금 바뀐다)
+- 팔꿈치·무릎: `src/limb.js` 가 캐릭터의 원래 팔·다리 그림을 두 마디로 나눠 굽힌다(새 캐릭터도 `tubeArm`·`tubeLeg` 로 그리면 따로 할 일 없음). 몸짓에서 손 자리만 주면 팔꿈치가, `sink`(몸 낮추기)만 주면 무릎이 저절로 굽는다. 발을 뗄 때는 `free: true` + `legs`·`knees` 각도
+- 확정 오프닝(`공통/` 1~4번)은 관절을 넣기 전 그림이다. 다시 뽑으면 걷기·달리기 모습이 달라진다
 
 ## 몸짓 모음 — 로봇 조립·수업·친구 (전원 같은 이름)
 - `src/Acts.jsx` 의 `ACTS`, 부르는 법: `actions={[act(0, ACTS.바닥앉기, 5), act(1, ACTS.볼트조이기, 3)]}` (시작 초, 몸짓, 길이)

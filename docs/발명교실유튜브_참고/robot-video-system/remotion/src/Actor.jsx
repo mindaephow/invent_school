@@ -3,6 +3,7 @@
 // 쓰는 법: <Actor char={zoomy} x={480} y={880} scale={1.7} actions={[walk(0, 1.5, 200), say(2, "안녕!"), wave(4)]} />
 import React from "react";
 import { useCurrentFrame, useVideoConfig, interpolate } from "remotion";
+import { parse, reach as solve, chain, draw, rot } from "./limb.js";
 
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" };
 
@@ -18,10 +19,10 @@ export const jump = (at, dur = 0.9) => ({ type: "jump", at, dur });
 
 // 몸짓(Acts.jsx 의 ACTS): 손을 몸의 한 점으로 보내고 도구를 쥔다. m.f(지난 초, 몸 치수) 가 자세를 돌려준다
 //   hands: [왼손, 오른손] 갈 곳 [x, y](발바닥 가운데 기준, 없으면 null) · legs · lean · tilt · dx · sink(엉덩이를 낮추는 비율 0~1)
-//   legK: 다리 길이 비율(없으면 sink 에 맞춤) · hold: [왼손, 오른손] 도구 · both: 두 손 사이 도구 · fx: 머리 옆 표시 · behind: 팔을 머리 뒤로 · under: 몸 뒤에 까는 물건(의자) · face · glad
+//   발은 바닥에 붙어 있고 무릎이 저절로 굽는다. free: true 면 발을 떼고 legs·knees(무릎 각도)대로 둔다
+//   hold: [왼손, 오른손] 도구 · both: 두 손 사이 도구 · fx: 머리 옆 표시 · behind: 팔을 머리 뒤로 · under: 몸 뒤에 까는 물건(의자) · face · glad
 export const act = (at, m, dur = m.dur) => ({ type: "act", at, dur, m });
-// 팔 그림의 손 위치 = 첫 선의 끝점에서 조금 아래
-const handOf = (html) => { const n = html.match(/ d="([^"]+)"/)[1].match(/-?\d+(\.\d+)?(e-?\d+)?/g).map(Number); return [n.at(-2), n.at(-1) + 24]; };
+const HAND = 24; // 손목에서 손 가운데까지
 
 // 멈춘 자세 값(시트 그릴 때와 동작에서 같이 쓴다)
 export const POSE = {
@@ -64,21 +65,27 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
   let px = x, bob = Math.sin(t * 3.6) * 3, tilt = 0, mouth = "closed", glad = false;
   let view = "front", mood = "smile", lift = 0, lean = 0;
   const leg = [0, 0], arm = [6, 6];
-  let sink = 0, legK, hands = [null, null], handK = [0, 0], hold = [null, null], both = null, fx = null, behind = false, under = null; // 몸짓(act)
+  const elbow = [0, 0], knee = [0, 0]; // 팔꿈치·무릎을 더 굽히는 각도(+ 는 화면에서 시계 방향)
+  let gait = false, free = false, acting = false; // 걷기·달리기·점프 중 / 발을 뗀 몸짓 / 몸짓 중
+  let sink = 0, hands = [null, null], handK = [0, 0], hold = [null, null], both = null, fx = null, behind = false, under = null; // 몸짓(act)
   for (const a of actions) {
     const on = t >= a.at && t < a.at + a.dur;
     if (a.type === "walk") {
       if (t < a.at + a.dur) px = interpolate(t, [a.at, a.at + a.dur], [a.fromX, x], clamp);
       if (on) { // rig.py GAITS["walk"]: 주기 0.56초, 다리 22도, 팔 14도, 들썩임 5
         const ph = Math.sin(((t - a.at) / 0.56) * 2 * Math.PI);
-        leg[0] = -22 * ph; leg[1] = 22 * ph;
+        const go = a.fromX > x ? -1 : 1, sw = Math.cos(((t - a.at) / 0.56) * 2 * Math.PI) * go; // 앞으로 나가는 다리만 무릎을 굽힌다
+        leg[0] = -22 * ph; leg[1] = 22 * ph; gait = true;
+        knee[0] = go * 42 * Math.max(0, sw); knee[1] = go * 42 * Math.max(0, -sw);
         arm[0] = 6 + 16 * Math.max(ph, 0); arm[1] = 6 + 16 * Math.max(-ph, 0);
+        elbow[0] = elbow[1] = -go * 22;
         bob = -5 * Math.abs(ph);
       }
     }
     if (a.type === "wave") { // rig.py wave: 125~150도를 0.25초마다
       const up = during(t, a.at, a.dur, 0.2), i = a.side > 0 ? 1 : 0;
-      arm[i] = arm[i] * (1 - up) + up * (137 + 13 * Math.sin((t - a.at) * 4 * Math.PI));
+      arm[i] = arm[i] * (1 - up) + up * 112; // 윗팔은 들고, 팔꿈치 아래를 흔든다
+      elbow[i] = elbow[i] * (1 - up) - (i ? 1 : -1) * up * (34 + 26 * Math.sin((t - a.at) * 4 * Math.PI));
     }
     if (a.type === "say") { // 음성 파일이 없을 때: 글자 박자에 맞춘 입모양 + 고개 끄덕임 + 손짓 한 번
       if (on) {
@@ -87,7 +94,7 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
         tilt = Math.sin((t - a.at) * 5) * 3;
       }
       const g = during(t, a.at + 0.15, Math.min(a.dur - 0.25, 1.4));
-      arm[0] = Math.max(arm[0], 6 + g * 60);
+      arm[0] = Math.max(arm[0], 6 + g * 12); elbow[0] += g * 84;
     }
     if (a.type === "happy" && on) glad = true;
     if (a.type === "face" && on) mood = a.name;
@@ -96,7 +103,10 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
       if (t < a.at + a.dur) px = interpolate(t, [a.at, a.at + a.dur], [a.fromX, x], clamp);
       if (on) {
         const ph = Math.sin(((t - a.at) / 0.34) * 2 * Math.PI);
-        leg[0] = 42 * ph; leg[1] = -42 * ph; arm[0] = 65 * ph; arm[1] = -65 * ph;
+        const go = a.fromX > x ? -1 : 1, sw = Math.cos(((t - a.at) / 0.34) * 2 * Math.PI) * go;
+        leg[0] = 42 * ph; leg[1] = -42 * ph; arm[0] = arm[1] = 48 * ph; gait = true;
+        knee[0] = go * (14 + 72 * Math.max(0, -sw)); knee[1] = go * (14 + 72 * Math.max(0, sw));
+        elbow[0] = elbow[1] = -go * 78;
         bob = -12 * Math.abs(ph); lean = a.fromX > x ? -10 : 10; mood = "excited";
       }
     }
@@ -107,13 +117,14 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
       p.hold?.forEach((h, i) => { if (h) hold[i] = h; });
       if (p.legs) { leg[0] += (p.legs[0] - leg[0]) * k; leg[1] += (p.legs[1] - leg[1]) * k; }
       if (p.sink !== undefined) sink = p.sink * k;
-      if (p.legK !== undefined) legK = 1 + (p.legK - 1) * k;
+      if (p.knees) { knee[0] += p.knees[0] * k; knee[1] += p.knees[1] * k; }
+      free = free || !!p.free; acting = true;
       lean += (p.lean ?? 0) * k; tilt += (p.tilt ?? 0) * k; px += (p.dx ?? 0) * k; lift += (p.lift ?? 0) * k;
       both = p.both ?? both; fx = p.fx ?? fx; behind = p.behind ?? behind; under = p.under ?? under; mood = p.face ?? mood; glad = p.glad ?? glad; mouth = p.mouth ?? mouth;
     }
     if (a.type === "jump" && on) {
       const h = Math.sin(((t - a.at) / a.dur) * Math.PI);
-      lift = 90 * h; arm[0] = 6 + 106 * h; arm[1] = 6 + 106 * h; leg[0] = 26 * h; leg[1] = -26 * h; mood = "excited";
+      lift = 90 * h; arm[0] = 6 + 106 * h; arm[1] = 6 + 106 * h; leg[0] = 44 * h; leg[1] = -44 * h; knee[0] = -62 * h; knee[1] = 62 * h; gait = true; mood = "excited";
     }
   }
   if (set.legs) { leg[0] = set.legs[0]; leg[1] = set.legs[1]; }
@@ -134,12 +145,16 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
   const body = (html) => painted ? <g filter="url(#volume)"><g filter={`url(#${fid})`} dangerouslySetInnerHTML={{ __html: html }} /></g> : <Svg html={html} />;
   const armPart = (i, atX) => {
     const s = i ? 1 : -1;
-    if (hands[i]) { // 손을 갈 곳으로: 어깨에서 돌리고 조금 늘이거나 줄인다
-      const html = (char.upArms ?? char.arms)[i], [hx, hy] = handOf(html), tx = hands[i][0] - atX, ty = hands[i][1] - d.shoulderY, k = handK[i];
-      const base = -s * arm[i], deg = (v, w) => (Math.atan2(w, v) * 180) / Math.PI;
-      const to = ((deg(tx, ty) - deg(hx, hy) - base + 540) % 360) - 180;
-      const rot = base + to * k, len = 1 + (Math.min(1.45, Math.max(0.7, Math.hypot(tx, ty) / Math.hypot(hx, hy))) - 1) * k;
-      return <g key={i} transform={`translate(${atX},${d.shoulderY}) rotate(${rot}) scale(${len})`}><g transform={`translate(${hx},${hy}) scale(${1 / len}) rotate(${-rot})`}>{hold[i]}</g><Svg html={html} /></g>;
+    const bent = hands[i] || Math.abs(elbow[i]) > 1;
+    if (bent) { // 손을 갈 곳으로 보내면 팔꿈치가 저절로 굽는다
+      const p = parse((char.upArms ?? char.arms)[i], 0), dir = ([e, w], k) => { const v = [w[0] - e[0], w[1] - e[1]], l = Math.hypot(...v); return [w[0] + (v[0] / l) * k, w[1] + (v[1] / l) * k]; };
+      let j = chain(p, -s * arm[i], elbow[i]);
+      if (hands[i]) {
+        const c = dir(j, HAND), k = handK[i], to = [hands[i][0] - atX, hands[i][1] - d.shoulderY];
+        j = solve(p, [c[0] + (to[0] - c[0]) * k, c[1] + (to[1] - c[1]) * k], (e) => (side ? -e[0] : to[1] < 0.7 * s * to[0] ? 3 * e[1] : s * e[0] + 0.35 * e[1]), HAND);
+      }
+      const h = dir(j, HAND);
+      return <g key={i} transform={`translate(${atX},${d.shoulderY})`}>{hold[i] && <g transform={`translate(${h[0]},${h[1]})`}>{hold[i]}</g>}<Svg html={draw(p, j)} /></g>;
     }
     // 허리·주머니 자세의 팔은 들거나 손짓할 때 곧은 팔(upArms)로 바꾼다
     const raised = Math.abs(arm[i] - 6) > 14, straight = raised || side || back || set.straight;
@@ -167,7 +182,19 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
     + (char.keep !== undefined ? `<clipPath id="keep-${id}"><rect x="-500" y="-900" width="1000" height="${900 + char.keep}"/></clipPath>` : "") }} />;
   if (headOnly) return <g>{defs}{headGroup}</g>;
   const legX = side ? 7 : d.legX;
-  const drop = sink * -d.hipY, legLen = (i) => legK ?? (sink ? Math.max(0.35, Math.min(1, (1 - sink) / Math.max(0.2, Math.cos((leg[i] * Math.PI) / 180)))) : 1);
+const drop = sink * -d.hipY;
+  const legPart = (s, i) => {
+    const html = char.legs[side ? 1 : i], at = [s * legX, d.hipY], p = parse(html, -d.hipY);
+    const planted = acting && !gait && !free && (drop > 3 || Math.abs(lean) > 2 || Math.abs(leg[i]) > 3);
+    if (!planted && Math.abs(knee[i]) < 4) return <Svg key={s} html={html} transform={`translate(${at}) rotate(${leg[i]})`} />;
+    let j = chain(p, leg[i], knee[i]);
+    if (planted) { // 발목은 바닥 그대로, 엉덩이가 움직인 만큼 무릎을 굽힌다
+      const spread = -Math.sin((leg[i] * Math.PI) / 180) * Math.hypot(...p.end);
+      const q = rot([at[0] + p.end[0] + spread, p.end[1] - drop + lift], -lean);
+      j = solve(p, [q[0] - at[0], q[1]], (e) => (side ? e[0] : s * e[0] - 0.4 * e[1]), 0, 1.35);
+    }
+    return <Svg key={s} html={draw(p, j, planted ? 1 : 0.35)} transform={`translate(${at})`} />;
+  };
   const moving = hands[0] || hands[1], reach = moving && !behind; // 몸짓 중에는 팔이 얼굴 앞으로 온다
   const mid = moving && [0, 1].map((j) => ((hands[0] ?? hands[1])[j] + (hands[1] ?? hands[0])[j]) / 2);
   return (
@@ -176,7 +203,7 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
       <ellipse cx="0" cy="3" rx={122 - lift * 0.6} ry="14" fill="#000" opacity="0.12" />
       {under}
       <g transform={`translate(0,${drop - lift}) rotate(${lean},0,${d.hipY})`}>
-        {[-1, 1].map((s, i) => <Svg key={s} html={char.legs[side ? 1 : i]} transform={`translate(${s * legX},${d.hipY}) rotate(${leg[i]}) scale(1,${legLen(i)})`} />)}
+        {[-1, 1].map(legPart)}
         <g transform={`translate(0,${bob})`}>
           {side ? armPart(0, -6) : null}
           <g transform={`scale(${depth},1)`}>{sv ? <Svg html={sv.torso ?? ""} /> : body(char.torso ?? "")}{back && char.backTorso ? <Svg html={char.backTorso} /> : null}</g>
