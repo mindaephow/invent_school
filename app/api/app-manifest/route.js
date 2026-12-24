@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 const SUBJECT_LABELS = { goldberg: '골드버그', robot: '로봇', aviation: '항공', rocket: '로켓' }; // design.html 과 같은 이름
 const PUBLIC_KEY = 'sb_publishable_0Nsga8WVTqBcBS6kcUytrg_UB-1FtnK'; // design.html 의 공개 키(school_subjects 는 이 권한으로만 열려 있다)
 
-// 아이콘 아래 이름 "학교명 과목명"(예: 내동초 로봇)과 과목 아이콘. 과목이 셋 이상이거나 못 읽으면 학교 이름만, 아이콘은 한 과목이 로봇·골드버그일 때만 그 그림이고 나머지는 발명.
+// 아이콘 아래 이름 "학교명 과목명"(예: 내동초 로봇)과 과목 아이콘. 과목이 셋 이상이거나 못 읽으면 학교 이름만. 아이콘은 과목 하나면 그 과목 그림(로봇·골드버그·비행기·로켓), 아니면 발명.
 async function appLook(school) {
   let keys = [];
   try {
@@ -16,7 +16,7 @@ async function appLook(school) {
   } catch { /* 못 읽으면 기본값 */ }
   return {
     label: keys.length && keys.length < 3 ? `${school} ${keys.map((k) => SUBJECT_LABELS[k]).join('·')}` : school,
-    kind: keys.length === 1 && (keys[0] === 'robot' || keys[0] === 'goldberg') ? keys[0] : 'invent',
+    kind: keys.length === 1 ? keys[0] : 'invent',
   };
 }
 
@@ -32,11 +32,14 @@ export async function GET(request) {
   if (school) params.set('school', school);
   if (SUBJECT_LABELS[subject]) params.set('subject', subject);
   const qs = params.toString() ? '?' + params.toString() : '';
-  const start = me ? '/design.html?me=1' : (teacher ? '/teacher.html' : '/design.html') + qs;   // 선생님용은 선생님 전용 첫 화면(teacher.html)으로 연다
+  // 경로에는 한글을 넣지 않는다(학교 이름은 16진수) — 한글 경로 바로가기가 눌러도 깜박이기만 했다
+  // 범위(scope)가 겹치면 이미 깔린 앱이 있을 때 새 학교가 설치되지 않는다 → 학교·과목·역할마다 전용 주소를 범위로 준다
+  const scope = school ? `/app/${me ? 'me' : teacher ? 'teacher' : 'student'}/${Buffer.from(school).toString('hex')}/${me || !SUBJECT_LABELS[subject] ? 'all' : subject}/` : '/';
+  const start = scope + (me ? 'design.html?me=1' : (teacher ? 'teacher.html' : 'design.html') + qs);   // 선생님용은 선생님 전용 첫 화면(teacher.html)으로 연다
   let { label, kind } = school ? await appLook(school) : { label: '발명교실', kind: 'invent' };
   if (SUBJECT_LABELS[subject]) {
     label = `${school || '발명교실'} ${SUBJECT_LABELS[subject]}`;
-    kind = subject === 'robot' || subject === 'goldberg' ? subject : 'invent';
+    kind = subject;
   }
   if (teacher) label += ' 선생님';
   const icon = (size) => ['any', 'maskable'].map((purpose) => ({ src: `/icons/${kind}-${size}.png`, sizes: `${size}x${size}`, type: 'image/png', purpose }));
@@ -46,7 +49,7 @@ export async function GET(request) {
     short_name: label,
     lang: 'ko',
     start_url: start,
-    scope: '/',
+    scope,
     display: 'standalone',
     background_color: '#F4F7FB',
     theme_color: '#2D5BFF',

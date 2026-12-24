@@ -110,6 +110,18 @@
       <span class="desc">영상 주제·출연진·대본을 한눈에 봐요.</span>
       <span class="badge">관리자</span>
     </a>
+    <a class="subject-card" id="youtubeAirCard" href="youtube.html?ch=air" hidden>
+      <span class="icon">📺</span>
+      <span class="title">발명교실 유튜브-항공&amp;로켓</span>
+      <span class="desc">영상 주제·출연진·대본을 한눈에 봐요.</span>
+      <span class="badge">관리자</span>
+    </a>
+    <a class="subject-card" id="youtubeGoldCard" href="youtube.html?ch=gold" hidden>
+      <span class="icon">📺</span>
+      <span class="title">발명교실 유튜브-골드버그</span>
+      <span class="desc">영상 주제·출연진·대본을 한눈에 봐요.</span>
+      <span class="badge">관리자</span>
+    </a>
   </div>
 </div>
 
@@ -162,7 +174,7 @@ let guestSchoolQuery = '';
       const k = store.key(i); if (!/auth/i.test(k)) continue;
       const j = JSON.parse(store.getItem(k)); const tok = j && (j.access_token || (j.currentSession && j.currentSession.access_token)); if (!tok) continue;
       const p = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-      if (p.app_metadata && p.app_metadata.role === 'admin') { document.getElementById('youtubeCard').hidden = false; return; }
+      if (p.app_metadata && p.app_metadata.role === 'admin') { ['youtubeCard', 'youtubeAirCard', 'youtubeGoldCard'].forEach((id) => { document.getElementById(id).hidden = false; }); return; }
     }
   } catch (e) { /* 못 읽으면 숨긴 채로 */ }
 })();

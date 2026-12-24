@@ -93,6 +93,14 @@
 <script>
 const SUPABASE_URL = 'https://brfeszcyjsaprbakqsjl.supabase.co';   // design.html 과 같은 값
 const SUPABASE_KEY = 'sb_publishable_0Nsga8WVTqBcBS6kcUytrg_UB-1FtnK';
+// 채널(?ch=): 없으면 로봇, air = 항공&로켓, gold = 골드버그. 편·기획서·할 일·캐릭터는 data.ch 로 나누고, 푸우쌤·하린쌤·승원이는 모든 채널에 항상 나온다.
+const CH = { air: 'air', gold: 'gold' }[new URLSearchParams(location.search).get('ch')] || '';
+const CH_NAME = { air: '항공&로켓', gold: '골드버그' }[CH] || '로봇';
+const CH_SUBJECTS = { air: ['aviation', 'rocket'], gold: ['goldberg'] }[CH] || ['robot'];
+const inCh = (e) => (e.data.ch || '') === CH, isRegular = (e) => /푸우|하린|승원/.test(e.data.name || '');
+const chData = (d) => (CH ? { ...d, ch: CH } : d);
+document.title = document.title.replace('유튜브-로봇', '유튜브-' + CH_NAME);
+document.querySelector('h1').textContent = '📺 발명교실 유튜브-' + CH_NAME;
 const MUSE_ACCOUNTS = 3;   // Muse 무료 계정 수(본인·아내·아들). 계정 1개 = 1주에 3분 1편(30초 클립 6개)
 const STATUSES = ['기획', '대본', '생성', '완료'];   // 생성 = Muse 생성 대기·진행
 const SUBJECTS = ['과학', '수학', '국어', '사회', '영어', '미술', '음악', '체육', '실과(기술)', '도덕', '창의체험'];   // 수업 과목(세계관: 다양한 과목 수업에서 로봇·블록을 활용 — PD 제안)
@@ -270,7 +278,7 @@ document.addEventListener('click', async (ev) => {
   const e = episodes[i], msg = document.getElementById('msg' + i);
   if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
   msg.textContent = '저장 중…';
-  const body = JSON.stringify({ no: e.no, data: e.data, updated_at: new Date().toISOString() });
+  const body = JSON.stringify({ no: e.no, data: chData(e.data), updated_at: new Date().toISOString() });
   const r = e.id ? await api('ivs_youtube_episodes?id=eq.' + e.id, { method: 'PATCH', body }) : await api('ivs_youtube_episodes', { method: 'POST', body });
   if (!r.ok) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
   const row = (await r.json())[0]; if (row) e.id = row.id;
@@ -382,7 +390,7 @@ document.addEventListener('click', async (ev) => {
   const c = chars[i], msg = document.getElementById('cmsg' + i);
   if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
   msg.textContent = '저장 중…';
-  const body = JSON.stringify({ no: 0, data: c.data, updated_at: new Date().toISOString() });
+  const body = JSON.stringify({ no: 0, data: c.id ? c.data : chData(c.data), updated_at: new Date().toISOString() });
   const r = c.id ? await api('ivs_youtube_episodes?id=eq.' + c.id, { method: 'PATCH', body }) : await api('ivs_youtube_episodes', { method: 'POST', body });
   if (!r.ok) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
   const row = (await r.json())[0]; if (row) c.id = row.id;
@@ -414,7 +422,7 @@ document.querySelector('.tabs').addEventListener('click', (ev) => { const t = ev
 document.getElementById('planSave').addEventListener('click', async () => {
   const msg = document.getElementById('planMsg'); if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
   msg.textContent = '저장 중…';
-  const body = JSON.stringify({ no: 0, data: { rowType: 'plan', text: document.getElementById('planText').value }, updated_at: new Date().toISOString() });
+  const body = JSON.stringify({ no: 0, data: chData({ rowType: 'plan', text: document.getElementById('planText').value }), updated_at: new Date().toISOString() });
   const r = plan && plan.id ? await api('ivs_youtube_episodes?id=eq.' + plan.id, { method: 'PATCH', body }) : await api('ivs_youtube_episodes', { method: 'POST', body });
   if (!r.ok) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
   const row = (await r.json())[0]; if (row) plan = { id: row.id, data: row.data };
@@ -449,7 +457,7 @@ document.getElementById('todoList').addEventListener('click', (ev) => {
 document.getElementById('todoList').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.dataset.tadd != null) { ev.preventDefault(); document.querySelector('[data-tadd-btn="' + ev.target.dataset.tadd + '"]').click(); } });
 document.getElementById('todoSave').addEventListener('click', async () => {
   const msg = document.getElementById('todoMsg'); msg.textContent = '저장 중…';
-  const body = JSON.stringify({ no: 0, data: { rowType: 'todo', text: document.getElementById('todoText').value }, updated_at: new Date().toISOString() });
+  const body = JSON.stringify({ no: 0, data: chData({ rowType: 'todo', text: document.getElementById('todoText').value }), updated_at: new Date().toISOString() });
   const r = todo && todo.id ? await api('ivs_youtube_episodes?id=eq.' + todo.id, { method: 'PATCH', body }) : await api('ivs_youtube_episodes', { method: 'POST', body });
   if (!r.ok) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
   const row = (await r.json())[0]; if (row) todo = { id: row.id, data: row.data };
@@ -487,12 +495,12 @@ function renderUnits() {
   if (!TOKEN) { document.getElementById('denied').hidden = false; return; }
   document.getElementById('main').hidden = false;
   const r = await api('ivs_youtube_episodes?select=id,no,data&order=no');
-  if (r.ok) { const rows = (await r.json()).map((e) => ({ id: e.id, no: e.no, data: e.data || {} })); episodes = rows.filter((e) => !e.data.rowType); chars = rows.filter((e) => e.data.rowType === 'character'); plan = rows.find((e) => e.data.rowType === 'plan') || null; todo = rows.find((e) => e.data.rowType === 'todo') || null; document.getElementById('todoText').value = todo ? todo.data.text || '' : ''; renderTodo(); document.getElementById('planText').value = plan ? plan.data.text || '' : ''; }
+  if (r.ok) { const rows = (await r.json()).map((e) => ({ id: e.id, no: e.no, data: e.data || {} })); episodes = rows.filter((e) => !e.data.rowType && inCh(e)); chars = rows.filter((e) => e.data.rowType === 'character' && (inCh(e) || isRegular(e))); plan = rows.find((e) => e.data.rowType === 'plan' && inCh(e)) || null; todo = rows.find((e) => e.data.rowType === 'todo' && inCh(e)) || null; document.getElementById('todoText').value = todo ? todo.data.text || '' : ''; renderTodo(); document.getElementById('planText').value = plan ? plan.data.text || '' : ''; }
   else { dbReady = false; document.getElementById('dbWarn').hidden = false; }
   renderEpisodes(); renderChars(); cbRender();
   const [c, t] = await Promise.all([api('ivs_robot_categories?select=id,data').then((x) => x.ok ? x.json() : []), api('ivs_textbooks?select=id,data').then((x) => x.ok ? x.json() : [])]);
   c.forEach((x) => { cats[x.id] = x.data && x.data.name; });
-  textbooks = t.filter((x) => x.data && x.data.subject === 'robot').map((x) => ({ category: x.data.category, volume: Number(x.data.volume), chapters: Array.isArray(x.data.chapters) ? x.data.chapters : [] }));
+  textbooks = t.filter((x) => x.data && CH_SUBJECTS.includes(x.data.subject)).map((x) => ({ category: x.data.category, volume: Number(x.data.volume), chapters: Array.isArray(x.data.chapters) ? x.data.chapters : [] }));
   renderUnits();
 })();
 </script>

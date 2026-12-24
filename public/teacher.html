@@ -11,7 +11,18 @@
 const q = new URLSearchParams(location.search);
 const school = (q.get('school') || '').trim(), subject = (q.get('subject') || '').trim();
 const mq = new URLSearchParams({ role: 'teacher' }); if (school) mq.set('school', school); if (subject) mq.set('subject', subject);
+if (school && !location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/' + 'teacher' + '/' + Array.from(new TextEncoder().encode(school), (b) => b.toString(16).padStart(2, '0')).join('') + '/' + (subject || 'all') + '/' + location.pathname.split('/').pop() + location.search + location.hash);
+if (['goldberg', 'robot', 'aviation', 'rocket'].includes(subject)) document.querySelector('link[rel="apple-touch-icon"]').href = '/icons/' + subject + '-180.png';
 const link = document.createElement('link'); link.rel = 'manifest'; link.href = '/api/app-manifest?' + mq; document.head.appendChild(link);
+// 설치한 선생님용 바로가기: 지난 로그인을 되살린다(저장은 db-shim.js)
+try {
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone || sessionStorage.getItem('ivsTeacherApp')) {
+    sessionStorage.setItem('ivsTeacherApp', '1');
+    const kept = localStorage.getItem('ivsTeacherKeep');
+    if (kept && !sessionStorage.getItem('ivs-teacher-auth')) sessionStorage.setItem('ivs-teacher-auth', kept);
+  }
+} catch (e) {}
+try { sessionStorage.setItem('ivsTeacherPage', '1'); } catch (e) {}   // 여기서 들어간 설계 화면은 학생 로그인 대신 선생님 로그인을 연다
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.ivsInstallEvent = e; });
 </script>
 <style>
@@ -30,7 +41,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); wind
   <a class="b" id="goAttend">📋 출석부 보기</a>
   <a class="b" id="goAssign">📝 과제 보기</a>
   <a class="b" id="goProfile">🙋 내 소개</a>
-  <a class="b" href="/design-select.html">🧩 설계&amp;조립도</a>
+  <a class="b" href="design-select.html">🧩 설계&amp;조립도</a>
   <a class="b" id="goTeacher">🏠 선생님 화면 열기</a>
   <a class="b" id="goStudent" target="_blank" rel="noopener">👀 학생 화면 보기</a>
   <p class="note" style="margin-top:14px">학생 화면 보기: 학생이 QR 로 들어오면 보는 화면을 선생님이 그대로 확인해요.</p>
@@ -43,10 +54,10 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); wind
   document.getElementById('ttl').textContent = [school || '발명교실', sl, '선생님'].filter(Boolean).join(' ');
   const qs = new URLSearchParams(); if (school) qs.set('school', school); if (subject) qs.set('subject', subject);
   const s = qs.toString() ? '?' + qs : '';
-  document.getElementById('goTeacher').href = '/index.html' + s;
-  ['Manage', 'Attend', 'Assign', 'Profile'].forEach((n) => { const u = new URLSearchParams(qs); u.set('tab', n.toLowerCase()); document.getElementById('go' + n).href = '/index.html?' + u; });
+  document.getElementById('goTeacher').href = 'index.html' + s;
+  ['Manage', 'Attend', 'Assign', 'Profile'].forEach((n) => { const u = new URLSearchParams(qs); u.set('tab', n.toLowerCase()); document.getElementById('go' + n).href = 'index.html?' + u; });
   const sv = new URLSearchParams(qs); sv.set('view', '1');
-  document.getElementById('goStudent').href = subject ? '/design.html?' + sv : '/design.html' + s;
+  document.getElementById('goStudent').href = subject ? 'design.html?' + sv : 'design.html' + s;
   document.getElementById('instStudent').href = '/install.html?role=student' + (s ? '&' + qs : '');
   const btn = document.getElementById('inst'), help = document.getElementById('help');
   const say = (t) => { help.textContent = t; help.hidden = false; };

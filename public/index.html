@@ -913,7 +913,7 @@
   authToggle.addEventListener('click', () => setAuthMode(authMode === 'login' ? 'signup' : 'login'));
   document.getElementById('googleBtn').addEventListener('click', async () => {
     showAuthMsg('');
-    const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: 'select_account' } } });
+    const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname.replace(/^\/app\/[^/]+\/[^/]+\/[^/]+/, ''), queryParams: { prompt: 'select_account' } } });
     if (error) showAuthMsg('Google 로그인을 시작하지 못했어요: ' + error.message);
   });
 
@@ -2296,7 +2296,8 @@
       if (level.key === 'course') {
         docs = docs.slice().sort((a, b) => {
           const ka = `${a.data().day || ''}||${a.data().school || ''}`, kb = `${b.data().day || ''}||${b.data().school || ''}`;
-          return ka < kb ? -1 : ka > kb ? 1 : 0;
+          const at = (x) => (DAYS.indexOf(x.data().day) + 1) || 99;
+          return at(a) - at(b) || (ka < kb ? -1 : ka > kb ? 1 : 0);
         });
       }
       let lastGroupKey = null;
@@ -3882,6 +3883,7 @@
   document.getElementById('partSubjectTabs').addEventListener('change', (e) => {
     partSubjectTab = e.target.value;
     partCategoryTab = null;
+    if (partSubjectTab === 'aviation') partVolumeTab = 3;
     lsSet('ivs.partSubjectTab', partSubjectTab); lsSet('ivs.partCategoryTab', null);
     renderParts(allParts);
     renderCategories();
@@ -3897,7 +3899,7 @@
     const btn = e.target.closest('[data-category-tab]');
     if (!btn) return;
     partCategoryTab = btn.dataset.categoryTab;
-    partVolumeTab = 1;   // 브랜드를 바꾸면 1권부터
+    partVolumeTab = partSubjectTab === 'aviation' ? 3 : 1;   // 브랜드를 바꾸면 1권부터(항공은 3월)
     if (partCategoryTab !== '__all__') lsSet('ivs.partCategoryTab', partCategoryTab);   // '전체'는 찾을 때만 — 다음에 열면 고르던 로봇
     renderParts(allParts);
     openPartsTab();
@@ -3905,6 +3907,10 @@
   // 권 선택(사용자 2026-12-19 "큐보 모든 것인지 큐보 1권인지 선택해야지"): null = 전체, 숫자 = 그 권(그 권 섹션 + 1~그 권 누적)만 보인다.
   let partVolumeTab = lsGet('ivs.partVolumeTab') === 'all' ? null : Number(lsGet('ivs.partVolumeTab')) || 1;   // 처음은 1권 — 고른 권의 부품만 받는다(사용자 2026-12-22)
   document.getElementById('partVolumeTabs').addEventListener('click', (e) => {
+    const yearBtn = e.target.closest('[data-year-tab]');
+    if (yearBtn) { lsSet('ivs.partYearTab', yearBtn.dataset.yearTab); renderParts(allParts); return; }
+    const lessonBtn = e.target.closest('[data-lesson-tab]');
+    if (lessonBtn) { lsSet('ivs.partLessonTab', lessonBtn.dataset.lessonTab); renderParts(allParts); return; }
     const btn = e.target.closest('[data-volume-tab]');
     if (!btn) return;
     partVolumeTab = btn.dataset.volumeTab === '' ? null : Number(btn.dataset.volumeTab);
@@ -3995,7 +4001,7 @@
     const chips = '<div class="crumbs" style="margin:4px 0 2px;">' + Array.from(brands.entries()).map(([k, e]) => `<button type="button" data-part-brand="${escapeHtml(k)}"${chosen.has(k) ? ' class="current"' : ''}>${escapeHtml(e.label)} ${e.n}</button>`).join('') + '</div>';
     return chips + hits.map((p) => {
       const where = [(PART_SUBJECT_LABEL[p.subject] || p.subject), p.category ? categoryLabel(p.category) : ''].filter(Boolean).join(' · ');
-      const vols = Array.isArray(p.volumes) && p.volumes.length ? p.volumes.slice().sort((a, b) => a.volume - b.volume).map((v) => v.volume + '권' + (v.qty != null ? ' ' + v.qty + '개' : '')).join(', ') : '권 미배정';
+      const vols = Array.isArray(p.volumes) && p.volumes.length ? p.volumes.slice().sort((a, b) => a.volume - b.volume).map((v) => v.volume + (p.subject === 'aviation' ? '월' : '권') + (v.qty != null ? ' ' + v.qty + '개' : '')).join(', ') : '권 미배정';
       return `<div style="font-size:12px; font-weight:700; color:var(--ink-soft); margin:10px 0 0;">${escapeHtml(where)} · ${escapeHtml(vols)}</div>` + partRowHtml(p, null, true, false);
     }).join('');
   }
@@ -4052,11 +4058,21 @@
       const volTabsEl = document.getElementById('partVolumeTabs');
       // 권 버튼은 받은 부품이 아니라 브랜드에 등록된 권 수로 만든다(안 받은 권도 눌러야 하므로)
       const volCount = (robotCategories.find((c) => c.id === partCategoryTab) || {}).volumes || 0;
-      const gVols = Array.from(new Set(Array.from({ length: volCount }, (_, i) => i + 1).concat(g ? Array.from(g.byVolume.keys()) : []))).sort((a, b) => a - b);
+      const gVols = Array.from(new Set(Array.from({ length: volCount }, (_, i) => i + 1).concat(g ? Array.from(g.byVolume.keys()) : []))).sort((a, b) => partSubjectTab === 'aviation' ? (a + 9) % 12 - (b + 9) % 12 : a - b);
       volTabsEl.hidden = gVols.length === 0;
-      volTabsEl.innerHTML = gVols.length ? `<button type="button" class="${partVolumeTab == null ? 'current' : ''}" data-volume-tab="">전체</button>` + gVols.map((v) => `<button type="button" class="${v === partVolumeTab ? 'current' : ''}" data-volume-tab="${v}">${v}권</button>`).join('') : '';
+      const quarter = (m) => Math.floor(((m + 9) % 12) / 3);   // 0=1분기(3~5월) … 3=4분기(12~2월)
+      // 항공 연간지도안: category.plans[년도 2자리][월][차시] = [제목, 학습내용, 비고]
+      const cat = robotCategories.find((c) => c.id === partCategoryTab) || {};
+      const plans = partSubjectTab === 'aviation' && cat.plans;
+      const planYears = plans ? Object.keys(plans).sort() : [];
+      const planYear = !plans ? null : plans[lsGet('ivs.partYearTab')] ? lsGet('ivs.partYearTab') : plans['26'] ? '26' : planYears[planYears.length - 1];
+      volTabsEl.innerHTML = gVols.length ? (plans ? planYears.map((y) => `<button type="button" class="${y === planYear ? 'current' : ''}" data-year-tab="${y}">${y}년도</button>`).join('') + '<span style="flex-basis:100%;"></span>' : '') + `<button type="button" class="${partVolumeTab == null ? 'current' : ''}" data-volume-tab="">전체</button>` + (partSubjectTab === 'aviation' ? [3, 6, 9, 12].map((m, i) => `<button type="button" class="${partVolumeTab != null && quarter(partVolumeTab) === i ? 'current' : ''}" data-volume-tab="${m}">${i + 1}분기</button>`).join('') + '<span style="flex-basis:100%;"></span>' : '') + gVols.filter((v) => partSubjectTab !== 'aviation' || (partVolumeTab != null && quarter(v) === quarter(partVolumeTab))).map((v) => `<button type="button" class="${v === partVolumeTab ? 'current' : ''}" data-volume-tab="${v}">${v}${partSubjectTab === 'aviation' ? '월' : '권'}</button>`).join('') : '';
+      const lessons = partSubjectTab === 'aviation' && partVolumeTab != null && (robotCategories.find((c) => c.id === partCategoryTab) || {}).lessons;
+      if (lessons) volTabsEl.innerHTML += '<span style="flex-basis:100%;"></span>' + Array.from({ length: lessons }, (_, i) => i + 1).map((n) => `<button type="button" class="${n === (Number(lsGet('ivs.partLessonTab')) || 1) ? 'current' : ''}" data-lesson-tab="${n}">${n}차시</button>`).join('');
       html = g ? (partSubjectTab === 'robot' && partVolumeTab == null ? sensorSummaryHtml(g) : '') + renderGroupHtml(g, partVolumeTab) : '';
-      document.getElementById('partListEmpty').hidden = !!g || partCategoryTab === '__all__';
+      const plan = plans && partVolumeTab != null && ((plans[planYear][partVolumeTab] || {})[Number(lsGet('ivs.partLessonTab')) || 1] || []);
+      if (plan) html = `<div class="design-row" style="display:block;"><div class="item-title">${escapeHtml(plan[0] || '이 달·차시의 계획이 없어요')}</div><div class="item-sub">${escapeHtml(plan[1] || '')}</div>${plan[2] ? `<div class="item-sub">비고: ${escapeHtml(plan[2])}</div>` : ''}${plan[3] ? `<img src="${escapeHtml(plan[3])}" alt="${escapeHtml(plan[0])}" style="max-width:min(320px,100%); margin-top:8px; border-radius:8px;">` : ''}${(cat.guides || {})[planYear] ? `<div data-guide-box data-url="${escapeHtml(cat.guides[planYear])}" data-m="${partVolumeTab}" data-w="${Number(lsGet('ivs.partLessonTab')) || 1}"></div>` : ''}</div>` + html;
+      document.getElementById('partListEmpty').hidden = !!g || !!plan || partCategoryTab === '__all__';
       if (partCategoryTab === '__all__') html = '<p class="list-empty">위 칸에 부품 이름을 입력하면 이 과목 전체에서 찾아요.</p>';
     } else {
       catTabsEl.hidden = true;
@@ -4068,6 +4084,8 @@
       if (partCategoryTab === '__all__') html = '<p class="list-empty">위 칸에 부품 이름을 입력하면 이 과목 전체에서 찾아요.</p>';
     }
     document.getElementById('partListArea').innerHTML = html;
+    const guideBox = document.querySelector('#partListArea [data-guide-box]');
+    if (guideBox) guideHtml(guideBox.dataset.url, guideBox.dataset.m, guideBox.dataset.w).then((h) => { guideBox.innerHTML = h; });
     syncRegenBrand();
     renderPart3DThumbnails();
   }
@@ -4460,7 +4478,47 @@
     renderTextbookList();
     renderChapters();
   });
+  // 차시별 지도안(항공): category.guides[년도] = JSON 주소, 누를 때 받는다
+  const guideCache = {};
+  async function guideHtml(url, m, w){
+    if (!guideCache[url]) guideCache[url] = fetch(url, { cache: 'no-cache' }).then((r) => r.ok ? r.json() : {});
+    const g = ((await guideCache[url])[m] || {})[w];
+    if (!g) return '<p class="item-sub">이 차시의 지도안이 없어요.</p>';
+    const br = (t) => escapeHtml(t || '').split(' / ').join('<br>');
+    return `<div class="item-title" style="margin-top:8px;">${escapeHtml(g.title)} — 교수·학습 지도안</div>`
+      + Object.entries(g.info).map(([k, v]) => `<div class="item-sub"><b>${escapeHtml(k)}</b> ${br(v)}</div>`).join('')
+      + '<table style="width:100%; font-size:13px; margin-top:6px;"><tr><th>과정</th><th style="text-align:left;">교수·학습활동</th><th>분</th><th>자료·유의점</th></tr>'
+      + g.steps.map((s) => `<tr style="vertical-align:top;"><td style="white-space:nowrap;">${escapeHtml(s[0])}</td><td>${br(s[1])}</td><td>${escapeHtml(s[2])}</td><td>${br(s[3])}</td></tr>`).join('') + '</table>';
+  }
+  // 연간계획표(항공): 브랜드의 category.plans[년도][월][차시] 를 한 해 표로 — 부품 관리와 같은 자료
+  function renderAnnualPlan(){
+    const cat = robotCategories.find((c) => c.subject === textbookSubjectTab && c.plans);
+    if (!cat) return false;
+    const years = Object.keys(cat.plans).sort();
+    const saved = lsGet('ivs.textbookPlanYear');
+    const year = cat.plans[saved] ? saved : cat.plans['26'] ? '26' : years[years.length - 1];
+    const tabs = document.getElementById('textbookCategoryTabs');
+    tabs.hidden = false; tabs.style.display = '';
+    tabs.innerHTML = years.map((y) => `<button type="button" class="${y === year ? 'current' : ''}" data-plan-year="${y}">${y}년도</button>`).join('');
+    const rows = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2].map((m, i) => {
+      const weeks = Object.entries(cat.plans[year][m] || {});
+      return (i % 3 === 0 ? `<tr><th colspan="5" style="text-align:left; padding-top:10px;">${i / 3 + 1}분기</th></tr>` : '') + weeks.map(([w, v], j) => `<tr>${j === 0 ? `<td rowspan="${weeks.length}">${m}월</td>` : ''}<td>${w}차시</td><td>${v[3] ? `<a href="${escapeHtml(v[3])}" target="_blank" rel="noopener"><img src="${escapeHtml(v[3])}" alt="" loading="lazy" style="width:90px; max-height:70px; object-fit:contain;"></a>` : ''}</td><td><b>${escapeHtml(v[0])}</b>${(cat.guides || {})[year] ? `<br><button type="button" class="ghost" data-guide="${m}-${w}" data-url="${escapeHtml(cat.guides[year])}" style="font-size:12px; padding:3px 8px;">지도안</button>` : ''}</td><td>${escapeHtml(v[1])}${v[2] ? '<br>비고: ' + escapeHtml(v[2]) : ''}</td></tr>`).join('');
+    }).join('');
+    document.getElementById('textbookListArea').insertAdjacentHTML('beforeend', `<div class="item-title">${escapeHtml(cat.name)} ${year}년도 연간계획</div><div style="display:flex; flex-wrap:wrap; gap:6px 14px; margin:6px 0; font-size:13px;">${(cat.files || []).filter((f) => f.year === year).map((f) => `<a href="${escapeHtml(f.url)}">📄 ${escapeHtml(f.name)}</a>`).join('')}</div><div style="overflow-x:auto;"><table style="width:100%; font-size:13px;">${rows}</table></div>`);
+    return true;
+  }
+  document.getElementById('textbookListArea').addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-guide]');
+    if (!btn) return;
+    const row = btn.closest('tr');
+    if (row.nextElementSibling && row.nextElementSibling.dataset.guideRow) { row.nextElementSibling.remove(); return; }
+    const [m, w] = btn.dataset.guide.split('-');
+    const html = await guideHtml(btn.dataset.url, m, w);
+    row.insertAdjacentHTML('afterend', `<tr data-guide-row="1"><td colspan="5" style="background:var(--panel);">${html}</td></tr>`);
+  });
   document.getElementById('textbookCategoryTabs').addEventListener('click', (e) => {
+    const planBtn = e.target.closest('[data-plan-year]');
+    if (planBtn) { lsSet('ivs.textbookPlanYear', planBtn.dataset.planYear); renderTextbookList(); return; }
     const btn = e.target.closest('[data-category-tab]');
     if (!btn) return;
     textbookCategoryTab = btn.dataset.categoryTab;
@@ -4510,6 +4568,7 @@
       renderTextbookList();
       renderChapters();
     }));
+    if (textbookSubjectTab !== 'robot' && renderAnnualPlan()) document.getElementById('textbookListEmpty').hidden = true;
   }
   function currentTextbook(){ return allTextbooks.find((t) => t.id === selectedTextbookId) || null; }
   // Supabase Storage에 직접 업로드(관리자 API를 거치지 않음 — PDF/엑셀은 base64로 JSON에 실으면 너무
@@ -5354,7 +5413,7 @@
 
   function categoryRowHtml(c){
     const desc = c.description ? `<div class="item-sub">${escapeHtml(c.description)}</div>` : '';
-    return `<div class="design-row" style="align-items:flex-start;"><div class="item-main"><div class="item-title">${escapeHtml(c.name)}</div><div class="item-sub">${c.volumes}권</div>${desc}</div><div style="display:flex; gap:8px;"><button type="button" class="ghost" data-edit-category="${escapeHtml(c.id)}">수정</button><button type="button" class="ghost" data-delete-category="${escapeHtml(c.id)}">삭제</button></div></div>`;
+    return `<div class="design-row" style="align-items:flex-start;"><div class="item-main"><div class="item-title">${escapeHtml(c.name)}</div><div class="item-sub">${c.subject === 'aviation' ? (c.plans ? Object.keys(c.plans).sort().join('·') + '년도 · ' : '') + '1~' + c.volumes + '월' : c.volumes + '권'}</div>${desc}</div><div style="display:flex; gap:8px;"><button type="button" class="ghost" data-edit-category="${escapeHtml(c.id)}">수정</button><button type="button" class="ghost" data-delete-category="${escapeHtml(c.id)}">삭제</button></div></div>`;
   }
   function renderCategories(){
     const shown = robotCategories.filter((c) => c.subject === partSubjectTab);   // 위 과목 탭에서 고른 과목의 카테고리만

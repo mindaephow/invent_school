@@ -3,9 +3,8 @@
 // Mirrors the Claude Artifact `db` capability's API shape so the app code written against
 // that API doesn't need to change. Access control lives in the database (RLS), not here.
 //
-// Sessions are kept in sessionStorage (cleared when the tab/browser closes) so a shared
-// tablet never stays logged in as the previous person. Teacher and student pages use
-// different storageKeys so one role's login never leaks into the other's.
+// Teacher and student pages use different storageKeys so one role's login never leaks into the other's.
+// 설치한 선생님용 바로가기(teacher.html 이 ivsTeacherApp 표시)에서는 선생님 로그인을 localStorage 에도 남겨 앱을 다시 열어도 유지한다.
 function createSupabaseDb(supabaseUrl, supabaseKey, options) {
   options = options || {};
   let storage;
@@ -30,6 +29,14 @@ function createSupabaseDb(supabaseUrl, supabaseKey, options) {
     if (event === 'SIGNED_OUT' && storage.getItem(options.storageKey || 'ivs-auth')) return;
     return cb(event, session);
   });
+  if (options.storageKey === 'ivs-teacher-auth' && storage.getItem('ivsTeacherApp')) {
+    const keep = (event) => { try {
+      const v = storage.getItem('ivs-teacher-auth');
+      if (v) localStorage.setItem('ivsTeacherKeep', v); else if (event === 'SIGNED_OUT') localStorage.removeItem('ivsTeacherKeep');
+    } catch (e) {} };
+    client.auth.onAuthStateChange(keep);
+    window.addEventListener('pagehide', keep);
+  }
 
   const TABLES = {
     teachers: 'ivs_teachers',

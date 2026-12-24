@@ -469,7 +469,7 @@ const K = (kit, base, title, src, ...pages) => ({ ...T(kit + (base ? ' 특징' :
 const KIT_TOPICS = [];</script>
 <!-- 이론 원본은 브랜드별 파일. 로봇이론 화면은 전부, 조립도에서 연 창(embed)은 그 브랜드만 읽는다(사용자 2026-12-23) -->
 <script>(() => { const q = new URLSearchParams(location.search), flat = (x) => String(x || '').replace(/\s/g, ''), cat = q.has('embed') ? flat(q.get('cat')) : '';
-  const all = [['common', ''], ['cubo', '큐보'], ['eq', 'EQ로봇'], ['sky', '스카이로보'], ['meta', '메타'], ['probo-connect', '프로보 커넥트'], ['probo-exciting', '프로보 익사이팅'], ['probo-technic', '프로보 테크닉']];
+  const all = [['common', ''], ['cubo', '큐보'], ['eq', 'EQ로봇'], ['sky', '스카이로보'], ['skyair', '스카이에어'], ['meta', '메타'], ['probo-connect', '프로보 커넥트'], ['probo-exciting', '프로보 익사이팅'], ['probo-technic', '프로보 테크닉']];
   const mine = all.filter(([, n]) => cat && n && (cat.startsWith(flat(n)) || flat(n).startsWith(cat)));
   all.filter(([f, n]) => !mine.length || !n || mine.some((m) => m[0] === f)).forEach(([f]) => document.write('<script src="theory-data/' + f + '.js"><\/script>')); })();</script>
 <script>
@@ -485,6 +485,7 @@ const KITS = { '큐보': { '1권': '큐보 1권', '2권': '큐보 2권', '3권':
 const vols = (name, n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${i + 1}단계`, `${name}${i + 1}단계`]));   // 교재관리에 등록된 단계. 이론을 아직 반영하지 않았으면 '아직 정리 안 함'으로 보인다
 Object.assign(KITS, { '스카이로보': vols('스카이 로보', 7), '메타': vols('메타', 6), '프로보 커넥트': vols('프로보 커넥트', 6), '프로보 익사이팅': vols('프로보 익사이팅', 4), '프로보 테크닉': vols('프로보 테크닉', 7), '에이스랩': vols('에이스랩', 4), '타미주니어': vols('로보타미주니어', 5), 'OLLO AI': { ...vols('OLLO AI ', 8), '하이레벨': 'OLLO AI 하이레벨' } });
 /* 로봇 선택 드롭다운(이론·FAQ): 교구비교(kit-compare.html)와 같은 이름·순서. 내용이 아직 없는 교구는 비활성 */
+KITS['스카이에어'] = Object.fromEntries([3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2].map((m) => [`${m}월`, `스카이에어${m}월`]));   // 항공: 권 = 월, 차시 = 1~4. 로봇 고르기 목록(FAQ_KITS·WAYS)에는 넣지 않는다
 const FAQ_KITS = ['큐보', '큐보플러스', '타미주니어', '에이스랩', '프로보 커넥트', '프로보 익사이팅', '프로보 말랑코딩', '프로보 테크닉', '메타', '로보로보', 'X로보', 'EQ로봇', '스카이로보'];
 /* 조립방식별 분류: 교구비교(kit-compare.html)의 블록 / 리벳 / 볼트너트 탭과 같다. 교구 이름은 FAQ_KITS 와 같다 */
 const WAYS = { '블록': ['EQ로봇', '스카이로보', 'MRT로봇', '휴나로봇', '천우로봇'], '리벳': ['큐보', '큐보플러스', '타미주니어', '에이스랩', '프로보 커넥트', '프로보 익사이팅', '프로보 말랑코딩', 'RQ', 'OLLO AI'], '볼트너트': ['프로보 테크닉', '메타', '로보로보', 'X로보'] };
@@ -790,6 +791,7 @@ const lessonOf = key => {
   const q = LESSONS.find(x => x.key === key);
   if (q) return q.robot === '-' ? '' : `${q.book} ${q.no} · ${q.robot}`;
   const [b, n] = key.split('#'); if (!n) return '';
+  if (b.startsWith('스카이에어')) return `${b.replace('스카이에어', '스카이에어 ')} ${n}차시`;
   const no = n[0] === 'p' ? (LESSON_P[b] || '').split(' ').filter(x => +x <= +n.slice(1)).length : +n;   // 그 쪽이 속한 차시 = 첫 쪽이 그 앞인 차시 수
   const l = no && (BOOK_LIST.find(x => x.name === b)?.lessons || []).find(x => x[0] === no);
   const sky = b.match(/^스카이 로보([1-7])단계$/), first = [10, 11, 15, 12, 14, 15, 10];   // 첫 작품이 시작하는 쪽
@@ -850,7 +852,7 @@ function go(i) {
   const tag = lessonTag(s.of === undefined ? t.src : ALL[s.of].src, tab.kit && !document.body.classList.contains('faq') ? booksOf(tab.kit) : null);
   const bare = t.kit === '프로보 테크닉' && location.search.includes('embed');   // 조립도 창에는 교재 이름·단계를 적지 않는다(사용자 2026-12-24)
   document.documentElement.classList.toggle('pt', bare);
-  $('slide').innerHTML = (faqOnly || bare ? '' : `<div class="part">${tag ? `<b>${tag}</b> · ` : ''}${t.part}</div>`) + `<h1>${bare ? t.title.replace(/^프로보 테크닉 \d단계 /, '') : t.title}</h1>` + (faqOnly ? groupsOf(t).find(g => g.pages.includes(s.n)).pages.map(n => `<h2>${t.pages[n].sub}</h2>${t.pages[n].body()}`).join('')   // FAQ 는 넘기지 않고, 고른 항목을 한 화면에 모두 보인다
+  $('slide').innerHTML = (faqOnly || bare ? '' : t.kit === '스카이에어' ? `<div class="part"><b>${tag.replace('스카이에어 ', '')}</b></div>` : `<div class="part">${tag ? `<b>${tag}</b> · ` : ''}${t.part}</div>`) + `<h1>${bare ? t.title.replace(/^프로보 테크닉 \d단계 /, '') : t.title}</h1>` + (faqOnly ? groupsOf(t).find(g => g.pages.includes(s.n)).pages.map(n => `<h2>${t.pages[n].sub}</h2>${t.pages[n].body()}`).join('')   // FAQ 는 넘기지 않고, 고른 항목을 한 화면에 모두 보인다
       : (s.sub ? `<h2>${s.sub} <small>${s.n + 1} / ${t.pages.length}</small></h2>` : '') + s.body())
     + (t.src.length ? `<div class="src adminonly">출처: ${t.src.map(srcText).join(' · ')}${s.extra ? ' · ＋ 이 장에는 교재에 없는 설명을 보충했어요' : ''}</div>` : '');
   $('cnt').textContent = `${at + 1} / ${SLIDES.length}`; $('num').innerHTML = SLIDES.map((_, i) => `<button type="button" data-i="${i}"${i === at ? ' class="on"' : ''}>${i + 1}</button>`).join(''); $('prev').disabled = at === 0; $('next').disabled = at === SLIDES.length - 1;

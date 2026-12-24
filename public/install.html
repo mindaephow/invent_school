@@ -11,6 +11,8 @@ const q = new URLSearchParams(location.search);
 const role = q.get('role') === 'teacher' ? 'teacher' : 'student';
 const school = (q.get('school') || '').trim(), subject = (q.get('subject') || '').trim();
 const mq = new URLSearchParams(); if (school) mq.set('school', school); if (subject) mq.set('subject', subject); if (role === 'teacher') mq.set('role', 'teacher');
+if (school && !location.pathname.startsWith('/app/')) history.replaceState(null, '', '/app/' + role + '/' + Array.from(new TextEncoder().encode(school), (b) => b.toString(16).padStart(2, '0')).join('') + '/' + (subject || 'all') + '/' + location.pathname.split('/').pop() + location.search + location.hash);
+const touch = document.createElement('link'); touch.rel = 'apple-touch-icon'; touch.href = '/icons/' + (['goldberg', 'robot', 'aviation', 'rocket'].includes(subject) ? subject : 'invent') + '-180.png'; document.head.appendChild(touch);
 const link = document.createElement('link'); link.rel = 'manifest'; link.href = '/api/app-manifest?' + mq; document.head.appendChild(link);
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.ivsInstallEvent = e; });
 </script>
@@ -42,7 +44,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); wind
     ? '설치하면 홈 화면·앱 목록에 선생님용 아이콘이 생겨요. 누르면 선생님 화면으로 들어가요.'
     : '설치하면 학생이 보는 화면으로 바로 들어가는 아이콘이 생겨요. 선생님이 학생 화면을 확인할 때 쓰세요.';
   const qs = new URLSearchParams(); if (school) qs.set('school', school); if (subject) qs.set('subject', subject);
-  document.getElementById('open').href = (role === 'teacher' ? '/index.html' : '/design.html') + (qs.toString() ? '?' + qs : '');
+  document.getElementById('open').href = (role === 'teacher' ? 'index.html' : 'design.html') + (qs.toString() ? '?' + qs : '');
   ['teacher', 'student'].forEach((r) => {
     const t = document.getElementById(r === 'teacher' ? 'tabT' : 'tabS'), u = new URLSearchParams(location.search); u.set('role', r);
     t.href = '/install.html?' + u; if (r === role) t.classList.add('on');
