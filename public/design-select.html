@@ -51,6 +51,12 @@
   .subject-grid{display:grid; grid-template-columns:repeat(4, 1fr); gap:14px;}
   @media (max-width:900px){ .subject-grid{grid-template-columns:repeat(2, 1fr);} }
   @media (max-width:640px){ .subject-grid{grid-template-columns:1fr;} }
+  /* 4열일 때 유튜브 카드는 자기 종류 바로 아래 */
+  @media (min-width:901px){
+    #youtubeGoldCard{grid-area:2 / 1;}
+    #youtubeCard{grid-area:2 / 2;}
+    #youtubeAirCard{grid-area:2 / 3 / auto / span 2;}
+  }
   .subject-card{
     display:flex; flex-direction:column; align-items:flex-start; gap:8px; text-align:left;
     background:var(--surface); border:1px solid var(--border); border-radius:14px;

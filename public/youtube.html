@@ -18,8 +18,13 @@
   table{border-collapse:collapse;width:100%;font-size:13px;margin:6px 0;}
   th,td{border-bottom:1px solid var(--border);padding:5px 6px;text-align:left;} th{color:var(--ink-soft);font-weight:600;}
   .ep summary{display:flex;gap:8px;align-items:center;}
+  .ep summary::before{content:'▶';font-size:10px;color:var(--ink-soft);flex:none;} .ep details[open]>summary::before{content:'▼';}
   .ep label{display:block;font-size:12px;color:var(--ink-soft);margin:10px 0 3px;font-weight:600;}
   .ep input,.ep textarea,.ep select{width:100%;font:inherit;font-size:14px;border:1px solid var(--border);border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink);}
+  dialog::backdrop{background:rgba(0,0,0,.75);}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 10px;}
+  .thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;} .thumbs>div{width:220px;max-width:100%;}
+  #chars [readonly],#chars input:disabled{background:#f6f6f6;}
   .ep textarea{min-height:64px;resize:vertical;} .ep textarea.big{min-height:180px;}
   .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;} @media(max-width:640px){.row2{grid-template-columns:1fr;}}
   button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:8px 14px;background:var(--accent);color:#fff;cursor:pointer;}
@@ -198,7 +203,7 @@ const ACTS = ['달리기·계주', '줄넘기', '피구', '축구', '농구', '�
 const KINDS = ['시작', '조립방식', '부품 역할', '원리'];   // 주제 분류(사용자 2026-12-21: 원리·조립방식·부품 역할로 추린다 — 부품 역할 편의 부품이 캐릭터가 된다)
 const FIELDS = [['title', '제목'], ['title_en', '영어 제목'], ['textbook', '연결 교재 (예: 큐보 3권 1차시 배틀바이크)'], ['theory', '오늘의 이론 한 문장'], ['science', '과학 한 줄 (이 편의 과학 · 매 편)', 1], ['edu_act', '교육 한 줄 (아이가 직접 해 보는 활동 + 습관 · 매 편)', 1],['plot', '주제·내용 (사건)', 1], ['fun', '재미 포인트 (아이용 · 무조건 먼저)', 1], ['learn', '배우는 것 (학부모용 · 한 줄)', 1], ['kid_line', '아이용 한 줄 (따라 말하기 + 손동작 · 매 편)', 1], ['recap', '그날의 정리 (방법 · 원리 · 매 편, 푸우쌤·하린쌤이 말함)', 1], ['edu', '교육관 한마디 (선택 · 편마다 돌려가며 · 학부모용)', 1],['cast', '출연진 (주연/조연/악당 + 동기, 최대 6명)', 1], ['script_ko', '대본 (한글)', 2], ['script_en', '대본 (영어)', 2], ['storyboard', '스토리보드 (컷표 · 대본 고정 뒤, PD 승인)', 2], ['quiz', '퀴즈', 1], ['memo', '메모', 1]];
 
-const CHAR_FIELDS = [['name', '이름 (부품)'], ['name_en', '영어 이름'], ['family', '가족'], ['role', '기능 = 성격', 1], ['role_en', '기능 = 성격 (영어 · 프롬프트용)', 1], ['weak', '약점 (기능에서 나온다)', 1], ['weak_en', '약점 (영어)', 1], ['speech', '말투', 1], ['speech_en', '말투 (영어)', 1], ['look', '생김새 · 그림체 메모', 1], ['look_en', '생김새 (영어)', 1],['img', '그림 파일 (예: /youtube/puoo-teacher.png)'], ['memo', '메모', 1]];
+const CHAR_FIELDS = [['name', '이름 (부품)'], ['name_en', '영어 이름'], ['family', '가족'], ['role', '기능 = 성격', 1], ['role_en', '기능 = 성격 (영어 · 프롬프트용)', 1], ['weak', '약점 (기능에서 나온다)', 1], ['weak_en', '약점 (영어)', 1], ['speech', '말투', 1], ['speech_en', '말투 (영어)', 1], ['look', '생김새 · 그림체 메모', 1], ['look_en', '생김새 (영어)', 1],['img', '그림 파일 (예: /youtube/puoo-teacher.png)'], ['img2', '둘째 그림 파일 (다른 옷 등, 없으면 비움)'], ['img2d', '2D 그림 파일 (예: /youtube/chars2d/sheets/zoomy.png · 여러 장은 쉼표로)'], ['memo', '메모', 1]];
 let TOKEN = null;   // 선생님 로그인 세션(design.html tdb 와 같은 storageKey). getSession 이 만료된 토큰을 새로 받아 온다
 async function adminToken() {
   try {
@@ -347,36 +352,76 @@ function charPromptKo(d) {   // 영문 프롬프트의 한글 해석본(읽기 �
     '\n성격·기능: ' + (d.role || '') + (d.weak ? '\n약점: ' + d.weak : '') + (d.speech ? '\n말투(표정 참고): ' + d.speech : '') +
     '\n행동 자세 2개: 이 캐릭터의 기능과 성격이 보이는 대표 동작 두 가지.';
 }
+const split2d = (v) => String(v || '').split(',').map((u) => u.trim()).filter(Boolean);
+const charImgs = (d) => [d.img, d.img2, ...split2d(d.img2d)].filter(Boolean);
+function rerenderChar(i) {   // 펼침 상태를 지키며 다시 그리고 저장한다
+  const keep = [...document.querySelectorAll('#chars details')].map((d) => d.open);
+  renderChars(); document.querySelectorAll('#chars details').forEach((d, k) => { d.open = keep[k]; });
+  document.querySelector('[data-csave="' + i + '"]').click();
+}
+document.addEventListener('click', (ev) => {
+  const i = ev.target.dataset.cdel, u = ev.target.dataset.url;
+  if (i == null || !confirm('이 그림을 카드에서 지울까요?')) return;
+  const d = chars[i].data;
+  ['img', 'img2'].forEach((k) => { if (d[k] === u) d[k] = ''; });
+  d.img2d = split2d(d.img2d).filter((x) => x !== u).join(', ');
+  rerenderChar(i);
+});
 function renderChars() {
   const box = document.getElementById('chars');
   const FAM = ['선생님(담임)', '선생님', '동네형', '두뇌', '에너지', '모터 가족', '움직임', '센서 가족', '톱니 가족', '바퀴 가족', '케이블 가족', '프레임 가족', '리벳 가족', '볼트 가족', '공구 가족', '전자부품', '명령', '악당'];   // 가족 순서(푸우쌤 먼저, 없는 가족은 뒤)
   const rank = (c) => { const k = FAM.indexOf(c.data.family || ''); return k < 0 ? 99 : k; };
   const order = chars.map((c, i) => [c, i]).sort((x, y) => rank(x[0]) - rank(y[0]));
-  box.innerHTML = chars.length ? order.map(([c, i]) => '<div class="card ep" data-fam="' + esc(c.data.family || '(가족 없음)') + '"><details><summary>' + esc(c.data.name || '(이름 없음)') + (c.data.name_en ? ' <span class="note">' + esc(c.data.name_en) + '</span>' : '') + (c.data.family ? ' <span class="note">— ' + esc(c.data.family) + '</span>' : '') + '</summary>' +
-    (c.data.img ? '<details><summary>캐릭터 그림 (눌러서 펼치기)</summary><p><img src="' + esc(c.data.img) + '" alt="" style="height:140px;border:1px solid #ddd;border-radius:8px"></p></details>' : '<p class="note">캐릭터 시트 그림 없음 — 아래에서 올리세요.</p>') +
-    '<p><label style="display:inline">캐릭터 시트 그림 올리기 (앞·뒤·좌·우 한 장)</label> <input type="file" accept="image/*" data-cfile="' + i + '"> <span class="note" id="cfm' + i + '"></span></p>' +
-    CHAR_FIELDS.map(([k, label, big]) => '<label>' + label + '</label>' + (big ? '<textarea data-ci="' + i + '" data-k="' + k + '">' + esc(c.data[k]) + '</textarea>' : '<input data-ci="' + i + '" data-k="' + k + '" value="' + esc(c.data[k]) + '">')).join('') +
-    '<label>그림 프롬프트 (영문) <span class="note">(위 칸 내용으로 자동 작성. 고치면 저장할 때 그대로 남는다)</span></label><textarea id="cprompt' + i + '" data-ci="' + i + '" data-k="prompt" style="min-height:170px">' + esc(charPrompt(c.data)) + '</textarea>' +
-    '<label>한글 해석본 <span class="note">(읽기용 · 복사되지 않음 · 위 한글 칸 기준)</span></label><textarea readonly style="min-height:170px;background:#f6f6f6">' + esc(charPromptKo(c.data)) + '</textarea>' +
-    '<p><button type="button" data-ccopy="' + i + '">영문 프롬프트 복사</button> <span class="note" id="ccm' + i + '"></span></p>' +
-    '<p style="margin-top:12px"><button type="button" data-csave="' + i + '">저장</button> <span class="note" id="cmsg' + i + '"></span></p></details></div>').join('') : '<div class="card note">아직 캐릭터가 없어요.</div>'; renderCharTabs();
+  box.innerHTML = chars.length ? order.map(([c, i]) => '<div class="card ep" data-fam="' + esc(c.data.family || '(가족 없음)') + '"><details><summary>' + esc(c.data.name || '(이름 없음)') + (c.data.name_en ? ' <span class="note">' + esc(c.data.name_en) + '</span>' : '') + (c.data.family ? ' <span class="note">— ' + esc(c.data.family) + '</span>' : '') + ' <button type="button" class="ghost" data-cedit style="margin-left:auto;padding:4px 12px">수정</button></summary>' +
+    '<details><summary>캐릭터 그림 (눌러서 펼치기)</summary>' + '<div class="thumbs">' + (charImgs(c.data).map((u) => '<div><a href="' + esc(u) + '" target="_blank"><img src="' + esc(u) + '" alt="캐릭터 시트 (눌러서 원본 보기)" style="display:block;width:100%;border:1px solid #ddd;border-radius:8px;cursor:zoom-in"></a><button type="button" class="ghost" data-cdel="' + i + '" data-url="' + esc(u) + '">이 그림 삭제</button></div>').join('') || '<p class="note">그림 없음 — 아래에서 올리세요.</p>') + '</div><p class="note">그림을 누르면 크게 볼 수 있습니다.</p></details>' +
+    '<div class="cols">' +
+    '<div><label style="display:inline">캐릭터 시트 그림 올리기 (앞·뒤·좌·우 한 장)</label> <input type="file" accept="image/*" data-cfile="' + i + '"> <span class="note" id="cfm' + i + '"></span></div>' +
+    '<div><label style="display:inline">2D 그림 올리기 (여러 번 올리면 뒤에 더해짐)</label> <input type="file" accept="image/*" data-cfile="' + i + '" data-to="img2d"></div>' +
+    '</div><div class="cols">' +
+    CHAR_FIELDS.filter(([k]) => /^img/.test(k)).map(([k, label]) => '<div><label>' + label + '</label><input data-ci="' + i + '" data-k="' + k + '" value="' + esc(c.data[k]) + '"></div>').join('') +
+    '</div><div class="cols">' +
+    CHAR_FIELDS.filter(([k, , big]) => !/^img/.test(k) && !big).map(([k, label]) => '<div><label>' + label + '</label><input data-ci="' + i + '" data-k="' + k + '" value="' + esc(c.data[k]) + '"></div>').join('') +
+    '</div><div class="row2">' +
+    CHAR_FIELDS.filter(([, , big]) => big).map(([k, label]) => '<div><label>' + label + '</label><textarea data-ci="' + i + '" data-k="' + k + '">' + esc(c.data[k]) + '</textarea></div>').join('') +
+    '</div>' +
+    '<div class="row2"><div><label>그림 프롬프트 (영문) <span class="note">(위 칸 내용으로 자동 작성. 고치면 저장할 때 그대로 남는다)</span></label><textarea id="cprompt' + i + '" data-ci="' + i + '" data-k="prompt" style="min-height:170px">' + esc(charPrompt(c.data)) + '</textarea></div>' +
+    '<div><label>한글 해석본 <span class="note">(읽기용 · 복사되지 않음 · 위 한글 칸 기준)</span></label><textarea readonly style="min-height:170px;background:#f6f6f6">' + esc(charPromptKo(c.data)) + '</textarea></div></div>' +
+    '<p><button type="button" data-ccopy="' + i + '">영문 프롬프트 복사</button> <span class="note" id="ccm' + i + '"></span> ' +
+    '<button type="button" data-csave="' + i + '">저장</button> <span class="note" id="cmsg' + i + '"></span></p></details></div>').join('') : '<div class="card note">아직 캐릭터가 없어요.</div>'; renderCharTabs();
+  box.querySelectorAll('[data-csave]').forEach((b) => lockChar(b.closest('.card'), !!chars[b.dataset.csave].id));
 }
+// 저장된 캐릭터는 '수정'을 눌러야 고칠 수 있다(새 캐릭터는 바로 입력)
+function lockChar(card, lock) {
+  card.querySelectorAll('[data-ci]').forEach((e) => { e.readOnly = lock; });
+  card.querySelectorAll('[data-cfile]').forEach((e) => { e.disabled = lock; });
+  card.querySelectorAll('[data-cdel]').forEach((e) => { e.hidden = lock; });
+  card.querySelector('[data-csave]').hidden = lock;
+  card.querySelector('[data-cedit]').hidden = !lock;
+}
+document.addEventListener('click', (ev) => { if (ev.target.dataset.cedit != null) lockChar(ev.target.closest('.card'), false); });
+// 캐릭터 탭 그림은 모달로 크게 본다(아무 곳이나 누르거나 Esc 로 닫기)
+const zoomBox = document.createElement('dialog');
+zoomBox.style.cssText = 'margin:auto;padding:12px;border:0;border-radius:14px;max-width:min(880px,88vw);box-shadow:0 20px 60px rgba(0,0,0,.5);cursor:zoom-out';
+zoomBox.innerHTML = '<img alt="캐릭터 그림 크게 보기" style="display:block;max-width:100%;max-height:70vh;margin:auto"><p style="margin:10px 0 0;text-align:right"><button type="button">✕ 닫기</button></p>';
+document.body.appendChild(zoomBox);
+zoomBox.addEventListener('click', () => zoomBox.close());
+document.addEventListener('click', (ev) => { const a = ev.target.closest('#tabChars a[target="_blank"]'); if (!a || !a.querySelector('img')) return; ev.preventDefault(); zoomBox.querySelector('img').src = a.href; zoomBox.showModal(); });
 document.addEventListener('input', (ev) => { const i = ev.target.dataset.ci; if (i != null) chars[i].data[ev.target.dataset.k] = ev.target.value; });
 document.addEventListener('change', async (ev) => {
   const i = ev.target.dataset && ev.target.dataset.cfile; if (i == null || !ev.target.files[0]) return;
   const msg = document.getElementById('cfm' + i); msg.textContent = '올리는 중…';
+  const to2d = ev.target.dataset.to === 'img2d';
   try {
     const bmp = await createImageBitmap(ev.target.files[0]), s = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
     const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
     cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
-    const blob = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9));
-    const path = 'youtube-chars/' + (chars[i].id || 'new') + '-' + Date.now() + '.jpg';
-    const r = await fetch(SUPABASE_URL + '/storage/v1/object/student-works/' + path, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: blob });
+    const blob = await new Promise((r) => cv.toBlob(r, to2d ? 'image/png' : 'image/jpeg', 0.9));
+    const path = 'youtube-chars/' + (chars[i].id || 'new') + '-' + Date.now() + (to2d ? '.png' : '.jpg');
+    const r = await fetch(SUPABASE_URL + '/storage/v1/object/student-works/' + path, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + TOKEN, 'Content-Type': blob.type, 'x-upsert': 'true' }, body: blob });
     if (!r.ok) { msg.textContent = '올리기 실패 (' + r.status + ')'; return; }
-    chars[i].data.img = SUPABASE_URL + '/storage/v1/object/public/student-works/' + path;
-    const open = document.querySelectorAll('#chars details'); const keep = [...open].map((d) => d.open);
-    renderChars(); document.querySelectorAll('#chars details').forEach((d, k) => { d.open = keep[k]; });
-    const b = document.querySelector('[data-csave="' + i + '"]'); if (b) b.click();
+    const url = SUPABASE_URL + '/storage/v1/object/public/student-works/' + path, d = chars[i].data;
+    if (to2d) d.img2d = [...split2d(d.img2d), url].join(', '); else d.img = url;
+    rerenderChar(i);
   } catch (e) { msg.textContent = '올리기 실패: ' + e.message; }
 });
 document.addEventListener('click', async (ev) => {
@@ -395,6 +440,7 @@ document.addEventListener('click', async (ev) => {
   if (!r.ok) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
   const row = (await r.json())[0]; if (row) c.id = row.id;
   msg.textContent = '저장했어요.';
+  lockChar(document.querySelector('[data-csave="' + i + '"]').closest('.card'), true);
 });
 let charFam = '', charSel = null;   // 가족 탭: '' = 전체 / 캐릭터 탭: 고른 카드 순서(null = 첫 번째)
 function filterChars() {
