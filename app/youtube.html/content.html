@@ -11,7 +11,7 @@
   .note{color:var(--ink-soft);font-size:14px;margin:0 0 6px;}
   .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;margin-bottom:10px;}
   .sum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
-  .pill{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--accent-soft);color:var(--accent);}
+  .pill{display:inline-block;white-space:nowrap;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;background:var(--accent-soft);color:var(--accent);}
   .st-기획{background:#FEF3C7;color:#92400E;} .st-대본{background:#E0E7FF;color:#3730A3;} .st-생성{background:#FCE7F3;color:#9D174D;} .st-완료{background:#16a34a;color:#fff;}
   details{border-top:1px solid var(--border);padding:6px 0;} details:first-child{border-top:0;}
   summary{cursor:pointer;font-weight:700;font-size:14px;padding:4px 0;}
@@ -47,7 +47,7 @@
     <p class="note" id="muse"></p>
     <div id="dbWarn" class="warn" hidden>편 저장소(DB 표 ivs_youtube_episodes)가 아직 없어요 — Supabase SQL 에디터에서 <b>supabase/youtube_episodes.sql</b> 을 한 번 실행하면 편을 저장할 수 있어요.</div>
 
-    <div class="tabs"><button type="button" data-tab="tabTodo">해야 할 일</button><button type="button" data-tab="tabHow">제작 방법</button><button type="button" data-tab="tabPlan">기획서</button><button type="button" data-tab="tabMust">에피소드</button><button type="button" data-tab="tabScript">대본</button><button type="button" data-tab="tabBoard">스토리보드</button><button type="button" data-tab="tabCombo">에피소드 조합</button><button type="button" data-tab="tabUnits">단원표</button><button type="button" data-tab="tabEps" class="on">편 목록</button><button type="button" data-tab="tabChars">캐릭터</button></div>
+    <div class="tabs"><button type="button" data-tab="tabTodo">해야 할 일</button><button type="button" data-tab="tabHow">제작 방법</button><button type="button" data-tab="tabPlan">기획서</button><button type="button" data-tab="tabMust">에피소드</button><button type="button" data-tab="tabCombo">에피소드 조합</button><button type="button" data-tab="tabUnits">단원표</button><button type="button" data-tab="tabEps" class="on">편 목록</button><button type="button" data-tab="tabChars">캐릭터</button></div>
     <section id="tabTodo" hidden>
       <h2>해야 할 일 <button type="button" id="todoSave">저장</button> <span class="note" id="todoMsg"></span></h2>
       <p class="note">체크하면 바로 저장된다. 묶음 아래 칸에 적고 '추가'를 누르면 항목이 늘어난다. 끝낸 것은 지우지 말고 체크만 한다.</p>
@@ -78,6 +78,7 @@
       <div class="card ep"><textarea id="planText" style="min-height:70vh;font-size:14px;line-height:1.6"></textarea></div>
     </section>
     <section id="tabMust" hidden>
+      <div id="mustList">
       <h2>에피소드 <span class="note">「우당탕탕」에서 꼭 해야 할 편. 위에서부터 순서대로 만든다</span></h2>
       <p class="note">2D 한 편 5분, 한 편에 약속 하나. 제목은 가제.</p>
       <div class="card"><b>첫날</b><table><thead><tr><th style="width:44px">편</th><th style="width:36%">제목</th><th>오늘의 약속</th></tr></thead><tbody>
@@ -106,17 +107,15 @@
         <tr><td>17</td><td><b>배틀에서 졌다</b></td><td>놀리지 않고 서로 "잘했어" 말해 주기</td></tr>
         <tr><td>18</td><td><b>느려도 괜찮아</b></td><td>다른 친구의 속도를 무시하지 않기</td></tr>
       </tbody></table></div>
-    </section>
-    <section id="tabScript" hidden>
-      <h2>대본 <span class="note">에피소드 순서대로. ◇ 는 지어 쓴 대사</span></h2>
-      <div class="famtabs" data-mustbar></div>
-      <div class="card ep"><div id="scriptView"></div><textarea id="scriptText" aria-label="대본 고치기" style="min-height:60vh" hidden></textarea>
-        <p><button type="button" class="ghost" id="scriptEdit">수정</button> <button type="button" id="scriptSave" hidden>저장</button> <span class="note" id="scriptMsg"></span></p></div>
-    </section>
-    <section id="tabBoard" hidden>
-      <h2>스토리보드 <span class="note">그림을 누르면 크게 보여요</span></h2>
-      <div class="famtabs" data-mustbar></div>
-      <div class="card" id="boardView"></div>
+      </div>
+      <div id="mustOne" hidden>
+        <p><button type="button" class="ghost" id="mustBack">← 에피소드 목록</button></p>
+        <h2 id="mustTitle"></h2>
+        <div class="famtabs"><button type="button" class="ghost" data-mustview="scriptBox">대본</button><button type="button" class="ghost" data-mustview="boardView">스토리보드</button></div>
+        <div class="card ep" id="scriptBox"><p class="note">◇ 는 지어 쓴 대사</p><div id="scriptView"></div><textarea id="scriptText" aria-label="대본 고치기" style="min-height:60vh" hidden></textarea>
+          <p><button type="button" class="ghost" id="scriptEdit">수정</button> <button type="button" id="scriptSave" hidden>저장</button> <span class="note" id="scriptMsg"></span></p></div>
+        <div class="card" id="boardView" hidden></div>
+      </div>
     </section>
     <section id="tabCombo" hidden>
       <h2>에피소드 조합 <span class="note">과목 · 일상 상황 · 장소 · 출연을 골라 맞추면 새 편 하나가 만들어진다</span></h2>
@@ -472,7 +471,7 @@ zoomBox.style.cssText = 'margin:auto;padding:12px;border:0;border-radius:14px;ma
 zoomBox.innerHTML = '<img alt="캐릭터 그림 크게 보기" style="display:block;max-width:100%;max-height:70vh;margin:auto"><p style="margin:10px 0 0;text-align:right"><button type="button">✕ 닫기</button></p>';
 document.body.appendChild(zoomBox);
 zoomBox.addEventListener('click', () => zoomBox.close());
-document.addEventListener('click', (ev) => { const a = ev.target.closest('#tabChars a[target="_blank"], #tabBoard a[target="_blank"]'); if (!a || !a.querySelector('img')) return; ev.preventDefault(); zoomBox.querySelector('img').src = a.href; zoomBox.showModal(); });
+document.addEventListener('click', (ev) => { const a = ev.target.closest('#tabChars a[target="_blank"], #boardView a[target="_blank"]'); if (!a || !a.querySelector('img')) return; ev.preventDefault(); zoomBox.querySelector('img').src = a.href; zoomBox.showModal(); });
 document.addEventListener('input', (ev) => { const i = ev.target.dataset.ci; if (i != null) chars[i].data[ev.target.dataset.k] = ev.target.value; });
 document.addEventListener('change', async (ev) => {
   const i = ev.target.dataset && ev.target.dataset.cfile; if (i == null || !ev.target.files[0]) return;
@@ -530,7 +529,7 @@ document.getElementById('charQ').addEventListener('input', filterChars);
 document.getElementById('addChar').addEventListener('click', () => { chars.push({ id: null, data: { rowType: 'character' } }); renderChars(); const d = document.querySelectorAll('#chars details'); if (d.length) d[d.length - 1].open = true; });
 document.querySelector('.tabs').addEventListener('click', (ev) => { const t = ev.target.dataset.tab; if (!t) return;
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-  ['tabHow', 'tabPlan', 'tabMust', 'tabScript', 'tabBoard', 'tabCombo', 'tabEps', 'tabUnits', 'tabChars', 'tabTodo'].forEach((id) => { document.getElementById(id).hidden = id !== t; }); });
+  ['tabHow', 'tabPlan', 'tabMust', 'tabCombo', 'tabEps', 'tabUnits', 'tabChars', 'tabTodo'].forEach((id) => { document.getElementById(id).hidden = id !== t; }); });
 
 document.getElementById('planSave').addEventListener('click', async () => {
   const msg = document.getElementById('planMsg'); if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
@@ -542,12 +541,16 @@ document.getElementById('planSave').addEventListener('click', async () => {
   msg.textContent = '저장했어요.';
 });
 
-// 에피소드 18편의 대본·스토리보드: 표 ivs_youtube_episodes 의 rowType 'must' 한 줄 = 한 편 (제목은 에피소드 탭 표에서 읽는다)
-let musts = [], mustNo = 1;
-const mustTitles = [...document.querySelectorAll('#tabMust tbody tr')].map((tr) => [Number(tr.cells[0].textContent), tr.cells[1].textContent]);
+// 에피소드 18편의 대본·스토리보드: 표 ivs_youtube_episodes 의 rowType 'must' 한 줄 = 한 편 (제목은 에피소드 목록 표에서 읽는다). 목록에서 편을 누르면 그 편 화면이 열린다
+let musts = [], mustNo = 0;   // 0 = 목록
+const mustRows = [...document.querySelectorAll('#mustList tbody tr')].map((tr) => ({ ep: Number(tr.cells[0].textContent), title: tr.cells[1].textContent, cell: tr.cells[1] }));
 function renderMust() {
-  const m = musts.find((x) => x.data.ep === mustNo), title = mustNo + '편 「' + mustTitles.find(([n]) => n === mustNo)[1] + '」';
-  document.querySelectorAll('[data-mustbar]').forEach((bar) => { bar.innerHTML = mustTitles.map(([n, t]) => '<button type="button" class="ghost' + (n === mustNo ? ' on' : '') + '" data-must="' + n + '">' + n + '. ' + esc(t) + (musts.some((x) => x.data.ep === n) ? ' ✓' : '') + '</button>').join(''); });
+  mustRows.forEach((o) => { const d = (musts.find((x) => x.data.ep === o.ep) || { data: {} }).data;
+    o.cell.innerHTML = '<button type="button" class="ghost" data-must="' + o.ep + '" style="padding:5px 10px;text-align:left">' + esc(o.title) + ' ›</button>' + (d.script ? ' <span class="pill">대본 ✓</span>' : '') + (d.board && d.board.length ? ' <span class="pill">스토리보드 ✓</span>' : ''); });
+  document.getElementById('mustList').hidden = !!mustNo; document.getElementById('mustOne').hidden = !mustNo;
+  if (!mustNo) return;
+  const m = musts.find((x) => x.data.ep === mustNo), title = mustNo + '편 「' + mustRows.find((o) => o.ep === mustNo).title + '」';
+  document.getElementById('mustTitle').textContent = title;
   const text = m && m.data.script || '';
   document.getElementById('scriptText').value = text; scriptMode(false);
   document.getElementById('scriptView').innerHTML = !text ? '<p class="note">' + esc(title) + ' 대본이 아직 없어요.</p>' : text.split('\n').map((l) => { let k;
@@ -555,13 +558,16 @@ function renderMust() {
     if ((k = l.match(/^- ([^:]{1,8}): (.*)/))) return '<p style="margin:4px 0"><b style="color:var(--accent)">' + esc(k[1]) + '</b> ' + esc(k[2]) + '</p>';
     return l.trim() ? '<p class="note" style="margin:4px 0">' + esc(l) + '</p>' : ''; }).join('');
   const b = m && m.data.board || [];
-  document.getElementById('boardView').innerHTML = b.length ? '<b>' + esc(title) + '</b>' + b.map((u, i) => '<a href="' + esc(u) + '" target="_blank"><img loading="lazy" src="' + esc(u) + '" alt="' + esc(title) + ' 장면 ' + (i + 1) + '" style="display:block;width:100%;margin-top:12px;border:1px solid var(--border);border-radius:8px;cursor:zoom-in"></a>').join('') : '<p class="note">' + esc(title) + ' 스토리보드가 아직 없어요.</p>';
+  document.getElementById('boardView').innerHTML = b.length ? b.map((u, i) => '<a href="' + esc(u) + '" target="_blank"><img loading="lazy" src="' + esc(u) + '" alt="' + esc(title) + ' 장면 ' + (i + 1) + '" style="display:block;width:100%;margin-top:12px;border:1px solid var(--border);border-radius:8px;cursor:zoom-in"></a>').join('') : '<p class="note">' + esc(title) + ' 스토리보드가 아직 없어요.</p>';
 }
 function scriptMode(edit) { ['scriptText', 'scriptSave'].forEach((id) => { document.getElementById(id).hidden = !edit; }); ['scriptView', 'scriptEdit'].forEach((id) => { document.getElementById(id).hidden = edit; }); }
-document.addEventListener('click', (ev) => { const n = ev.target.dataset.must; if (n == null) return;
-  const cur = musts.find((x) => x.data.ep === mustNo);
-  if (!document.getElementById('scriptText').hidden && document.getElementById('scriptText').value !== (cur && cur.data.script || '') && !confirm('저장하지 않은 대본이 있어요. 버리고 옮길까요?')) return;
-  mustNo = Number(n); document.getElementById('scriptMsg').textContent = ''; renderMust(); });
+function mustView(id) { ['scriptBox', 'boardView'].forEach((k) => { document.getElementById(k).hidden = k !== id; }); document.querySelectorAll('[data-mustview]').forEach((b) => b.classList.toggle('on', b.dataset.mustview === id)); }
+document.getElementById('tabMust').addEventListener('click', (ev) => { const d = ev.target.dataset; if (d.mustview) return mustView(d.mustview);
+  if (d.must) { mustNo = Number(d.must); document.getElementById('scriptMsg').textContent = ''; mustView('scriptBox'); renderMust(); document.getElementById('tabMust').scrollIntoView(); } });
+document.getElementById('mustBack').addEventListener('click', () => {
+  const cur = musts.find((x) => x.data.ep === mustNo), ta = document.getElementById('scriptText');
+  if (!ta.hidden && ta.value !== (cur && cur.data.script || '') && !confirm('저장하지 않은 대본이 있어요. 버리고 나갈까요?')) return;
+  mustNo = 0; renderMust(); });
 document.getElementById('scriptEdit').addEventListener('click', () => scriptMode(true));
 document.getElementById('scriptSave').addEventListener('click', async () => {
   const msg = document.getElementById('scriptMsg'); if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }

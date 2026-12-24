@@ -1,4 +1,4 @@
-// 편의 대본·스토리보드 그림을 유튜브 화면(대본·스토리보드 탭)에 등록한다. 이미 있으면 그 줄을 바꾼다
+// 편의 대본·스토리보드 그림을 유튜브 화면(에피소드 탭의 그 편 안)에 등록한다. 이미 있으면 그 줄을 바꾼다
 // 저장소 맨 위에서: node docs/발명교실유튜브_참고/robot-video-system/register_must.mjs <편 번호> <대본.md> <그림 폴더>
 import fs from "fs"; import path from "path"; import { createClient } from "@supabase/supabase-js";
 process.loadEnvFile(".env.local");
