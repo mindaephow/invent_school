@@ -16,6 +16,13 @@ export const turn = (at, view, dur = 99) => ({ type: "turn", at, view, dur }); /
 export const run = (at, dur, fromX) => ({ type: "run", at, dur, fromX });
 export const jump = (at, dur = 0.9) => ({ type: "jump", at, dur });
 
+// 몸짓(Acts.jsx 의 ACTS): 손을 몸의 한 점으로 보내고 도구를 쥔다. m.f(지난 초, 몸 치수) 가 자세를 돌려준다
+//   hands: [왼손, 오른손] 갈 곳 [x, y](발바닥 가운데 기준, 없으면 null) · legs · lean · tilt · dx · sink(엉덩이를 낮추는 비율 0~1)
+//   legK: 다리 길이 비율(없으면 sink 에 맞춤) · hold: [왼손, 오른손] 도구 · both: 두 손 사이 도구 · fx: 머리 옆 표시 · behind: 팔을 머리 뒤로 · under: 몸 뒤에 까는 물건(의자) · face · glad
+export const act = (at, m, dur = m.dur) => ({ type: "act", at, dur, m });
+// 팔 그림의 손 위치 = 첫 선의 끝점에서 조금 아래
+const handOf = (html) => { const n = html.match(/ d="([^"]+)"/)[1].match(/-?\d+(\.\d+)?(e-?\d+)?/g).map(Number); return [n.at(-2), n.at(-1) + 24]; };
+
 // 멈춘 자세 값(시트 그릴 때와 동작에서 같이 쓴다)
 export const POSE = {
   run: { legs: [38, -46], arms: [-55, 70], lean: 10, lift: 14, face: "excited" },
@@ -57,6 +64,7 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
   let px = x, bob = Math.sin(t * 3.6) * 3, tilt = 0, mouth = "closed", glad = false;
   let view = "front", mood = "smile", lift = 0, lean = 0;
   const leg = [0, 0], arm = [6, 6];
+  let sink = 0, legK, hands = [null, null], handK = [0, 0], hold = [null, null], both = null, fx = null, behind = false, under = null; // 몸짓(act)
   for (const a of actions) {
     const on = t >= a.at && t < a.at + a.dur;
     if (a.type === "walk") {
@@ -92,6 +100,17 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
         bob = -12 * Math.abs(ph); lean = a.fromX > x ? -10 : 10; mood = "excited";
       }
     }
+    if (a.type === "act" && on) {
+      const k = Math.min(1, (t - a.at) / 0.2, (a.at + a.dur - t) / 0.2);
+      const p = a.m.f(t - a.at, { sx: d.shoulderX, sy: d.shoulderY, cy: d.shoulderY + 60, fy: d.neckY + d.eyeY, hip: d.hipY }, a.dur);
+      p.hands?.forEach((h, i) => { if (h) { hands[i] = h; handK[i] = k; } });
+      p.hold?.forEach((h, i) => { if (h) hold[i] = h; });
+      if (p.legs) { leg[0] += (p.legs[0] - leg[0]) * k; leg[1] += (p.legs[1] - leg[1]) * k; }
+      if (p.sink !== undefined) sink = p.sink * k;
+      if (p.legK !== undefined) legK = 1 + (p.legK - 1) * k;
+      lean += (p.lean ?? 0) * k; tilt += (p.tilt ?? 0) * k; px += (p.dx ?? 0) * k; lift += (p.lift ?? 0) * k;
+      both = p.both ?? both; fx = p.fx ?? fx; behind = p.behind ?? behind; under = p.under ?? under; mood = p.face ?? mood; glad = p.glad ?? glad; mouth = p.mouth ?? mouth;
+    }
     if (a.type === "jump" && on) {
       const h = Math.sin(((t - a.at) / a.dur) * Math.PI);
       lift = 90 * h; arm[0] = 6 + 106 * h; arm[1] = 6 + 106 * h; leg[0] = 26 * h; leg[1] = -26 * h; mood = "excited";
@@ -115,6 +134,13 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
   const body = (html) => painted ? <g filter="url(#volume)"><g filter={`url(#${fid})`} dangerouslySetInnerHTML={{ __html: html }} /></g> : <Svg html={html} />;
   const armPart = (i, atX) => {
     const s = i ? 1 : -1;
+    if (hands[i]) { // 손을 갈 곳으로: 어깨에서 돌리고 조금 늘이거나 줄인다
+      const html = (char.upArms ?? char.arms)[i], [hx, hy] = handOf(html), tx = hands[i][0] - atX, ty = hands[i][1] - d.shoulderY, k = handK[i];
+      const base = -s * arm[i], deg = (v, w) => (Math.atan2(w, v) * 180) / Math.PI;
+      const to = ((deg(tx, ty) - deg(hx, hy) - base + 540) % 360) - 180;
+      const rot = base + to * k, len = 1 + (Math.min(1.45, Math.max(0.7, Math.hypot(tx, ty) / Math.hypot(hx, hy))) - 1) * k;
+      return <g key={i} transform={`translate(${atX},${d.shoulderY}) rotate(${rot}) scale(${len})`}><g transform={`translate(${hx},${hy}) scale(${1 / len}) rotate(${-rot})`}>{hold[i]}</g><Svg html={html} /></g>;
+    }
     // 허리·주머니 자세의 팔은 들거나 손짓할 때 곧은 팔(upArms)로 바꾼다
     const raised = Math.abs(arm[i] - 6) > 14, straight = raised || side || back || set.straight;
     const posed = char.posed?.[i] && !straight;
@@ -141,19 +167,25 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
     + (char.keep !== undefined ? `<clipPath id="keep-${id}"><rect x="-500" y="-900" width="1000" height="${900 + char.keep}"/></clipPath>` : "") }} />;
   if (headOnly) return <g>{defs}{headGroup}</g>;
   const legX = side ? 7 : d.legX;
+  const drop = sink * -d.hipY, legLen = (i) => legK ?? (sink ? Math.max(0.35, Math.min(1, (1 - sink) / Math.max(0.2, Math.cos((leg[i] * Math.PI) / 180)))) : 1);
+  const moving = hands[0] || hands[1], reach = moving && !behind; // 몸짓 중에는 팔이 얼굴 앞으로 온다
+  const mid = moving && [0, 1].map((j) => ((hands[0] ?? hands[1])[j] + (hands[1] ?? hands[0])[j]) / 2);
   return (
     <g transform={`translate(${px},${y}) scale(${view === "left" ? -scale : scale},${scale})`}>
       {defs}
       <ellipse cx="0" cy="3" rx={122 - lift * 0.6} ry="14" fill="#000" opacity="0.12" />
-      <g transform={`translate(0,${-lift}) rotate(${lean},0,${d.hipY})`}>
-        {[-1, 1].map((s, i) => <Svg key={s} html={char.legs[side ? 1 : i]} transform={`translate(${s * legX},${d.hipY}) rotate(${leg[i]})`} />)}
+      {under}
+      <g transform={`translate(0,${drop - lift}) rotate(${lean},0,${d.hipY})`}>
+        {[-1, 1].map((s, i) => <Svg key={s} html={char.legs[side ? 1 : i]} transform={`translate(${s * legX},${d.hipY}) rotate(${leg[i]}) scale(1,${legLen(i)})`} />)}
         <g transform={`translate(0,${bob})`}>
           {side ? armPart(0, -6) : null}
           <g transform={`scale(${depth},1)`}>{sv ? <Svg html={sv.torso ?? ""} /> : body(char.torso ?? "")}{back && char.backTorso ? <Svg html={char.backTorso} /> : null}</g>
-          {side ? null : [armPart(0, -d.shoulderX), armPart(1, d.shoulderX)]}
+          {side || reach ? null : [behind && both && <g key="b" transform={`translate(${mid[0]},${mid[1]})`}>{both}</g>, armPart(0, -d.shoulderX), armPart(1, d.shoulderX)]}
           <Svg flat html={side || back ? "" : char.yoke ?? ""} />
           {headGroup}
           {side ? armPart(1, 0) : null}
+          {reach && !side ? <>{both && <g transform={`translate(${mid[0]},${mid[1]})`}>{both}</g>}{armPart(0, -d.shoulderX)}{armPart(1, d.shoulderX)}</> : null}
+          {fx && <text x={d.shoulderX + 48} y={d.neckY + d.eyeY - 60} fontSize="64" textAnchor="middle">{fx}</text>}
         </g>
       </g>
     </g>

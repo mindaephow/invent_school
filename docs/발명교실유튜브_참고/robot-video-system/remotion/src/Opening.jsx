@@ -6,11 +6,11 @@ import { Actor, walk, say, wave, happy, face, run, jump } from "./Actor.jsx";
 import { ALL } from "./chars/index.js";
 
 export const OPENING_SEC = 52;
-const INK = "#2b2a33";
+export const INK = "#2b2a33";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" };
 const pop = (f) => spring({ frame: f, fps: FPS, config: { damping: 9 } });
 // 팔다리가 움직이는 코드 캐릭터 한 명. (x, y) = 발바닥 가운데. 자막 윗선이 935 라서 y 는 915 를 넘기지 않는다(발이 가려짐)
-const A = ({ n, x, y = 905, s = 1, actions = [] }) => (
+export const A = ({ n, x, y = 905, s = 1, actions = [] }) => (
   <svg width="1920" height="1080" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
     <Actor id={n} char={ALL[n]} x={x} y={y} scale={s} actions={actions} />
   </svg>
@@ -29,14 +29,14 @@ const LYRICS = [
   [42.4, 44.6, "(다 같이)"],
 ];
 
-const Big = ({ children, x, y, size = 280, color = "#e8543f", rot = 0 }) => (
+export const Big = ({ children, x, y, size = 280, color = "#e8543f", rot = 0 }) => (
   <Box style={{ left: x, top: y, translate: "-50% -50%", rotate: `${rot}deg`, scale: String(pop(useCurrentFrame())),
     fontFamily: "'Malgun Gothic', sans-serif", fontWeight: 900, fontSize: size, color, whiteSpace: "nowrap",
     WebkitTextStroke: "24px white", paintOrder: "stroke fill" }}>{children}</Box>
 );
 
 // 교실 칠판 배경
-const Board = () => (
+export const Board = () => (
   <>
     <Room />
     <Box style={{ left: 100, top: 60, width: 1676, height: 700, background: "#2f6b52", border: "22px solid #8d5a36", borderRadius: 14, outline: `7px solid ${INK}` }} />
@@ -45,7 +45,7 @@ const Board = () => (
 
 // 로고 글자 네 조각이 외침 박자에 맞춰 하나씩 떨어진다. times 는 컷 시작 기준 초
 const CUTX = [0.233, 0.485, 0.753];
-const Chant = ({ times, y = 345, w = 1350 }) => {
+export const Chant = ({ times, y = 345, w = 1350 }) => {
   const f = useCurrentFrame();
   const left = 960 - w / 2;
   const x = [0, ...CUTX.map((c) => left + w * c), 1920];
