@@ -10,7 +10,7 @@ const at = (f, a, b) => interpolate(f, a.map((s) => s * FPS), b, clamp); // 초 
 const pop = (f, delay = 0) => spring({ frame: f - delay, fps: FPS, config: { damping: 9 } });
 
 // 발바닥 가운데(x, y) 기준으로 캐릭터를 세운다. 숨쉬기로 살짝 늘었다 줄었다 한다
-const Char = ({ src, x, y, h, rot = 0, sx = 1, sy = 1, phase = 0, breathe = 0.012 }) => {
+export const Char = ({ src, x, y, h, rot = 0, sx = 1, sy = 1, phase = 0, breathe = 0.012 }) => {
   const f = useCurrentFrame();
   const b = Math.sin(f / 7 + phase) * breathe;
   return (
@@ -21,9 +21,9 @@ const Char = ({ src, x, y, h, rot = 0, sx = 1, sy = 1, phase = 0, breathe = 0.01
   );
 };
 
-const Box = ({ style, children }) => <div style={{ position: "absolute", ...style }}>{children}</div>;
+export const Box = ({ style, children }) => <div style={{ position: "absolute", ...style }}>{children}</div>;
 
-const Room = ({ wall = "#fbe7c2" }) => (
+export const Room = ({ wall = "#fbe7c2" }) => (
   <AbsoluteFill style={{ background: wall }}>
     <Box style={{ left: 0, right: 0, top: 800, bottom: 0, background: "#c9915c", borderTop: `8px solid ${INK}` }} />
     <Box style={{ left: 0, right: 0, top: 900, height: 5, background: "#a9744a" }} />
@@ -31,7 +31,7 @@ const Room = ({ wall = "#fbe7c2" }) => (
   </AbsoluteFill>
 );
 
-const Sfx = ({ text, x, y, size = 90, color = "#e8543f", delay = 0, rot = -8 }) => {
+export const Sfx = ({ text, x, y, size = 90, color = "#e8543f", delay = 0, rot = -8 }) => {
   const f = useCurrentFrame();
   if (f < delay) return null;
   return (
@@ -63,7 +63,7 @@ const Popcorn = ({ x, y, s = 1 }) => (
   </svg>
 );
 
-const Bolt = ({ x, y, s = 1, rot = 0 }) => (
+export const Bolt = ({ x, y, s = 1, rot = 0 }) => (
   <svg width={120 * s} height={220 * s} viewBox="0 0 120 220" style={{ position: "absolute", left: x, top: y, translate: "-50% -50%", rotate: `${rot}deg` }}>
     <rect x="40" y="55" width="40" height="155" rx="8" fill="#c3ccd6" stroke={INK} strokeWidth="6" />
     {[95, 120, 145, 170].map((v) => <path key={v} d={`M40 ${v + 12} L80 ${v}`} stroke={INK} strokeWidth="5" />)}
