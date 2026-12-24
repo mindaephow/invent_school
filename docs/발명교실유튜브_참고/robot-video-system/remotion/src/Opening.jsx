@@ -9,8 +9,8 @@ export const OPENING_SEC = 52;
 const INK = "#2b2a33";
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" };
 const pop = (f) => spring({ frame: f, fps: FPS, config: { damping: 9 } });
-// 팔다리가 움직이는 코드 캐릭터 한 명. (x, y) = 발바닥 가운데
-const A = ({ n, x, y = 960, s = 1, actions = [] }) => (
+// 팔다리가 움직이는 코드 캐릭터 한 명. (x, y) = 발바닥 가운데. 자막 윗선이 935 라서 y 는 915 를 넘기지 않는다(발이 가려짐)
+const A = ({ n, x, y = 905, s = 1, actions = [] }) => (
   <svg width="1920" height="1080" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
     <Actor id={n} char={ALL[n]} x={x} y={y} scale={s} actions={actions} />
   </svg>
@@ -77,7 +77,7 @@ const Door = () => {
       <Box style={{ left: 740, top: 110, width: 460, height: 690, background: "#bfe4f5", border: `10px solid ${INK}`, overflow: "hidden" }}>
         <Box style={{ left: open, top: 0, width: 440, height: 670, background: "#8d5a36", borderRight: `10px solid ${INK}` }} />
       </Box>
-      {f > 1.8 * FPS && <A n="pooh" x={970} y={980} s={1.15} actions={[walk(1.8, 0.8, 1020), wave(2.1, 1.2), say(2.1, "안녕!", 1.1)]} />}
+      {f > 1.8 * FPS && <A n="pooh" x={970} y={905} s={1.15} actions={[walk(1.8, 0.8, 1020), wave(2.1, 1.2), say(2.1, "안녕!", 1.1)]} />}
       <Sfx text="벌컥!" x={1450} y={250} size={180} delay={1.9 * FPS} />
     </AbsoluteFill>
   );
@@ -98,7 +98,8 @@ const Roll = () => {
 
 // 선생님이 "로봇!" → 아이들이 "과학!"
 const Shout = () => {
-  const t = (useCurrentFrame() / FPS) % 2.8;
+  const sec = useCurrentFrame() / FPS;
+  const t = sec < 5.6 ? sec % 2.8 : 2.8;
   const kids = t >= 1.1;
   return (
     <AbsoluteFill>
@@ -116,9 +117,9 @@ const Shout = () => {
 const Speed = () => (
   <AbsoluteFill>
     <Room />
-    <A n="zoomy" x={1650} y={900} actions={[run(0, 1.5, -200)]} />
-    <A n="boardy" x={1100} y={950} actions={[run(0, 2.8, -200)]} />
-    <A n="gear-mid" x={520} y={1000} s={0.85} actions={[walk(0, 2.8, -150), say(0.5, "천천히 가도 돼", 2)]} />
+    <A n="zoomy" x={1650} y={855} actions={[run(0, 1.5, -200)]} />
+    <A n="boardy" x={1100} y={885} actions={[run(0, 2.8, -200)]} />
+    <A n="gear-mid" x={520} y={915} s={0.85} actions={[walk(0, 2.8, -150), say(0.5, "천천히 가도 돼", 2)]} />
     <Sfx text="슝!" x={1500} y={220} delay={20} />
   </AbsoluteFill>
 );
@@ -131,9 +132,9 @@ const Fix = () => {
     <AbsoluteFill>
       <Room wall="#f6d9b0" />
       {[["gear-big", -600, -350, 960], ["gear-mid", 650, -400, 1420], ["gear-small", -450, 100, 520]].map(([n, dx, dy, x]) => (
-        <A key={n} n={n} x={x + dx * k} y={950 + dy * k} actions={k === 0 ? [jump(2.3), happy(2.3), wave(2.4)] : [face(0, "surprise")]} />
+        <A key={n} n={n} x={x + dx * k} y={905 + dy * k} actions={k === 0 ? [jump(2.3), happy(2.3), wave(2.4)] : [face(0, "surprise")]} />
       ))}
-      <Sfx text="와장창!" x={380} y={230} delay={2} />
+      {k > 0 && <Sfx text="와장창!" x={380} y={230} delay={2} />}
       <Sfx text="착!" x={1500} y={300} size={180} color="#2f8f5b" delay={2.2 * FPS} />
     </AbsoluteFill>
   );
@@ -146,11 +147,11 @@ const Repair = () => {
   return (
     <AbsoluteFill>
       <Room wall={fixed ? "#d8f0c8" : "#bcd3e8"} />
-      <A n="zoomy" x={960} y={990} s={1.4} actions={[face(0, "worry", 4.2), happy(4.2), jump(4.3), jump(5.2), walk(0.2, 0.9, 960), wave(4.6, 1.3)]} />
+      <A n="zoomy" x={960} y={905} s={1.4} actions={[face(0, "worry", 4.2), happy(4.2), jump(4.3), jump(5.2), walk(0.2, 0.9, 960), wave(4.6, 1.3)]} />
       {!fixed && f > 2.8 * FPS && (
         <Box style={{ left: 1060 + Math.sin(f / 6) * 90, top: 430 + Math.cos(f / 6) * 90, width: 210, height: 210, borderRadius: 200, border: `24px solid ${INK}`, background: "rgba(255,255,255,0.35)" }} />
       )}
-      <Sfx text="멈칫…" x={420} y={260} color="#3b5f9e" delay={8} />
+      {!fixed && <Sfx text="멈칫…" x={420} y={260} color="#3b5f9e" delay={8} />}
       <Sfx text="찾았다!" x={1500} y={260} size={150} color="#2f8f5b" delay={4.2 * FPS} />
     </AbsoluteFill>
   );
@@ -162,8 +163,8 @@ const Party = ({ logo = false }) => {
   return (
     <AbsoluteFill>
       <Board />
-      {CAST.map(([n, x, s], i) => <A key={n} n={n} x={x} y={1030} s={logo ? s * 0.85 : s} actions={sing(i)} />)}
       {[0, 1, 2, 3, 4, 5].map((i) => <Bolt key={i} s={0.6} x={160 + i * 320} y={((f * (6 + i) + i * 190) % 1300) - 120} rot={f * 8} />)}
+      {CAST.map(([n, x, s], i) => <A key={n} n={n} x={x} y={905} s={logo ? s * 0.85 : s} actions={sing(i)} />)}
     </AbsoluteFill>
   );
 };
