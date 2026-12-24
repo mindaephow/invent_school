@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>씽씽이 2D 애니메이션 테스트</title>
+<style>
+  body{margin:0;background:#fcf5e4}
+  svg{display:block;width:100%;height:auto;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+  .ln{stroke:#1b2a41;stroke-width:6;stroke-linejoin:round;stroke-linecap:round}
+  .st{fill:none;stroke:#1b2a41;stroke-linecap:round;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 960 540" role="img" aria-label="로봇 씽씽이가 걸어 들어와 인사하고 놀라고 걱정하고 달리고 점프하는 애니메이션">
+<defs>
+  <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#e3e9ec"/><stop offset=".55" stop-color="#c5cfd5"/><stop offset="1" stop-color="#aab6be"/>
+  </linearGradient>
+  <!-- origin = wrist, fingers point to +y -->
+  <g id="fist">
+    <path class="ln" fill="#fff" d="M-22,8 C-40,20 -40,52 -22,62 C-10,72 16,70 26,58 C40,48 38,20 22,8 Z"/>
+    <path class="st" stroke-width="4" d="M-16,48 q6,12 16,6 M0,54 q8,10 16,0 M24,22 q-16,6 -14,22"/>
+    <rect class="ln" fill="#fff" x="-22" y="-8" width="44" height="20" rx="9"/>
+  </g>
+  <g id="open">
+    <path class="ln" fill="#fff" d="M-20,8 C-28,18 -30,28 -30,34 L-48,32 C-62,32 -60,50 -46,52 L-28,54
+      L-30,72 C-30,86 -12,86 -11,72 L-8,62 L-6,80 C-5,94 14,94 14,80 L13,62 L18,72 C24,84 40,76 34,62
+      L27,44 C30,30 26,16 20,8 Z"/>
+    <path class="st" stroke-width="3" d="M-9,44 v18 M11,44 v16"/>
+    <rect class="ln" fill="#fff" x="-22" y="-8" width="44" height="20" rx="9"/>
+  </g>
+  <!-- origin = ankle, toe points to -x -->
+  <g id="shoe">
+    <path class="ln" fill="#fff" d="M-22,-4 C-30,14 -74,16 -76,44 C-80,66 -55,68 -24,66 C10,66 30,64 29,42 C30,20 24,4 20,-4 Z"/>
+    <path class="st" stroke-width="4" d="M-73,50 C-50,58 0,54 28,46 M-30,14 q22,12 50,2"/>
+  </g>
+</defs>
+
+<line x1="0" y1="470" x2="960" y2="470" stroke="#c9b991" stroke-width="3"/>
+<ellipse id="shadow" cy="471" rx="100" ry="11" fill="#1b2a41" opacity=".14"/>
+<g id="speed" class="st" stroke-width="4" opacity="0"><path d="M0,0 h70 M20,30 h90 M-5,62 h55"/></g>
+
+<g id="root">
+  <g id="legs"></g>
+  <g id="shoeL"><use href="#shoe"/></g>
+  <g id="shoeR"><use href="#shoe"/></g>
+  <g id="body">
+    <g id="armBack"></g>
+    <!-- axle stub (front view) -->
+    <g id="stub">
+      <rect class="ln" fill="#b9c3ca" x="86" y="274" width="82" height="30" rx="6"/>
+      <rect class="ln" fill="#9aa6af" x="150" y="256" width="24" height="66" rx="6"/>
+      <path d="M94,282 h54" stroke="#eef2f4" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <!-- side face, shown while turned -->
+    <g id="side">
+      <path id="sideFace" class="ln" fill="#98a5ae"/>
+      <g id="hub"><circle class="ln" fill="#c5cfd5" r="28"/><circle class="ln" fill="#e3e9ec" r="12"/></g>
+    </g>
+    <!-- wires and brass terminals -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M244,136 C240,62 322,60 327,154" stroke="#1b2a41" stroke-width="20"/>
+      <path d="M244,136 C240,62 322,60 327,154" stroke="#d9444a" stroke-width="10"/>
+      <path d="M279,156 C280,60 366,62 363,136" stroke="#1b2a41" stroke-width="20"/>
+      <path d="M279,156 C280,60 366,62 363,136" stroke="#3c444d" stroke-width="10"/>
+    </g>
+    <rect class="ln" fill="url(#metal)" x="166" y="142" width="276" height="300" rx="24"/>
+    <path d="M180,192 H428" stroke="#7f8d97" stroke-width="4"/>
+    <ellipse cx="280" cy="157" rx="12" ry="5" fill="#6d7a84"/><ellipse cx="327" cy="154" rx="12" ry="5" fill="#6d7a84"/>
+    <g class="ln" fill="#d6ab4a" stroke-width="4">
+      <path d="M235,132 h18 v18 h-18z M229,148 h30 v15 h-30z M354,132 h18 v18 h-18z M348,148 h30 v15 h-30z"/>
+    </g>
+    <rect class="ln" fill="url(#metal)" x="189" y="193" width="227" height="226" rx="22" stroke-width="4"/>
+    <path d="M205,330 L300,205 H345 L205,385 Z" fill="#fff" opacity=".28"/>
+    <!-- blue corner caps -->
+    <g class="ln" fill="#4d93cf">
+      <path d="M166,200 V166 Q166,142 190,142 H217 V167 H206 Q192,167 192,181 V200 Z"/>
+      <path d="M442,200 V166 Q442,142 418,142 H391 V167 H402 Q416,167 416,181 V200 Z"/>
+      <path d="M166,392 V418 Q166,442 190,442 H217 V417 H206 Q192,417 192,403 V392 Z"/>
+      <path d="M442,392 V418 Q442,442 418,442 H391 V417 H402 Q416,417 416,403 V392 Z"/>
+    </g>
+    <g fill="#aeb9c0" stroke="#1b2a41" stroke-width="3">
+      <circle cx="207" cy="213" r="7"/><circle cx="399" cy="213" r="7"/><circle cx="207" cy="401" r="7"/><circle cx="399" cy="401" r="7"/>
+    </g>
+
+    <g id="face">
+      <path id="browL" class="st" stroke-width="12"/>
+      <path id="browR" class="st" stroke-width="12"/>
+      <g id="eyeL">
+        <ellipse class="ln" fill="#fff" rx="29" ry="34" stroke-width="5"/>
+        <g class="pupil"><circle r="21" fill="#1b2a41"/><circle r="11" fill="#2f4a5e"/><circle cx="7" cy="-9" r="7" fill="#fff"/><circle cx="-7" cy="8" r="3" fill="#fff"/></g>
+      </g>
+      <g id="eyeR">
+        <ellipse class="ln" fill="#fff" rx="29" ry="34" stroke-width="5"/>
+        <g class="pupil"><circle r="21" fill="#1b2a41"/><circle r="11" fill="#2f4a5e"/><circle cx="7" cy="-9" r="7" fill="#fff"/><circle cx="-7" cy="8" r="3" fill="#fff"/></g>
+      </g>
+      <g id="m-smile"><path class="st" stroke-width="7" d="M254,343 Q303,386 353,343 M248,349 l12,-12 M347,337 l12,12"/></g>
+      <g id="m-small"><path class="ln" fill="#7c2330" d="M278,348 Q303,340 328,348 Q303,378 278,348 Z"/></g>
+      <g id="m-wide"><path class="ln" fill="#7c2330" d="M262,340 Q303,350 344,340 Q338,388 303,388 Q268,388 262,340 Z"/><path d="M279,377 Q303,362 327,377 Q303,388 279,377Z" fill="#e8716f"/></g>
+      <g id="m-round"><ellipse class="ln" fill="#7c2330" cx="303" cy="360" rx="16" ry="19"/></g>
+      <g id="m-oh"><ellipse class="ln" fill="#7c2330" cx="303" cy="362" rx="22" ry="31"/><ellipse cx="303" cy="378" rx="13" ry="9" fill="#e8716f"/></g>
+      <g id="m-grim">
+        <path class="ln" fill="#fff" d="M258,372 Q262,340 303,346 Q344,340 348,372 Q325,362 303,366 Q281,362 258,372Z"/>
+        <path class="st" stroke-width="3" d="M262,360 Q303,350 344,360 M280,348 v15 M303,347 v18 M326,348 v15"/>
+      </g>
+      <g id="m-laugh">
+        <path class="ln" fill="#7c2330" d="M248,332 Q303,348 358,332 Q350,398 303,398 Q256,398 248,332Z"/>
+        <path d="M256,338 Q303,352 350,338 L346,350 Q303,364 260,350Z" fill="#fff"/>
+        <path d="M274,385 Q303,358 332,385 Q303,404 274,385Z" fill="#e8716f"/>
+      </g>
+      <path class="st" stroke-width="4" stroke="#8796a0" d="M288,406 q15,6 30,0"/>
+      <path id="sweat" class="ln" fill="#9fd4f2" stroke-width="4" d="M398,235 q22,30 8,42 q-20,8 -22,-12 q2,-12 14,-30z"/>
+    </g>
+    <g id="armFront"></g>
+  </g>
+</g>
+
+<g id="bang" opacity="0" fill="#e05a3c" stroke="#1b2a41" stroke-width="4">
+  <path d="M604,150 l16,-62 l24,6 l-26,60z"/><circle cx="600" cy="178" r="11"/>
+</g>
+<g id="bubble" opacity="0">
+  <path class="ln" fill="#fff" stroke-width="4" d="M624,70 H896 Q920,70 920,94 V136 Q920,160 896,160 H668 L590,196 L634,148 Q600,140 600,122 V94 Q600,70 624,70Z"/>
+  <text id="say" x="760" y="124" font-size="26" font-weight="700" text-anchor="middle" fill="#1b2a41"></text>
+</g>
+</svg>
+
+<script>
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const S = .6, DUR = 15, LINE = '안녕! 나는 씽씽이야.';
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+function limb(parent) {
+  const g = document.createElementNS(NS, 'g');
+  for (const [c, w] of [['#1b2a41', 33], ['#434c56', 22]]) {
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', c);
+    p.setAttribute('stroke-width', w); p.setAttribute('stroke-linecap', 'round');
+    g.appendChild(p);
+  }
+  parent.appendChild(g);
+  return g;
+}
+const setD = (g, d) => { for (const p of g.children) p.setAttribute('d', d); };
+
+const legs = [limb($('legs')), limb($('legs'))];
+const arms = [0, 1].map(() => {
+  const g = document.createElementNS(NS, 'g');
+  const stroke = limb(g);
+  const hand = document.createElementNS(NS, 'g');
+  const use = document.createElementNS(NS, 'use');
+  hand.appendChild(use); g.appendChild(hand);
+  $('armBack').appendChild(g);
+  return { g, stroke, hand, use };
+});
+
+// Pose at time t, in character-sheet coordinates (feet on y=588, centre x=304).
+function pose(t) {
+  const breathe = Math.sin(t * 2.6);
+  const p = {
+    x: 480, jump: 0, face: 0, lean: breathe * .5, dy: breathe * 3, sq: 0,
+    // hands (h) and elbow control points (e)
+    hlx: 122, hly: 414, elx: 74, ely: 362 + breathe * 3, hrx: 486, hry: 414, erx: 534, ery: 362 + breathe * 3,
+    flx: 248, fly: 522, frx: 360, fry: 522,
+    by: 0, tilt: 0, lift: 0,          // brows: height, inner-end drop, arch
+    eye: 1, pupil: 1, px: 0,
+    mouth: 'smile', handL: 'fist', handR: 'fist', sweat: 0
+  };
+  const cycle = (dir, ph, stride, up) => {
+    const s = Math.sin(ph), c = Math.cos(ph);
+    p.face = dir;
+    p.flx = 285 + dir * s * stride; p.fly = 522 - Math.max(0, c) * up;
+    p.frx = 323 - dir * s * stride; p.fry = 522 - Math.max(0, -c) * up;
+    p.dy = -Math.abs(c) * up * .35;
+  };
+  const swing = (ph, amp, y) => {
+    const s = Math.sin(ph) * amp;
+    Object.assign(p, { hlx: 135 + s, hly: y - Math.abs(s) * .3, elx: 90 + s * .3, ely: 395,
+                       hrx: 473 + s, hry: y - Math.abs(s) * .3, erx: 518 + s * .3, ery: 395 });
+  };
+
+  if (t < 3) {                                   // walk in
+    const k = t / 3;
+    p.x = lerp(-170, 480, k < .8 ? k / .9 : .8 / .9 + (1 - .8 / .9) * (1 - ((1 - k) / .2) ** 2));
+    const ph = t * 9;
+    cycle(1, ph, 55, 45); swing(ph, -55, 430);
+    p.lean = 3; p.px = 6;
+  } else if (t < 6) {                            // turn, wave, talk
+    if (t > 3.4) {
+      const w = Math.sin((t - 3.4) * 11);
+      Object.assign(p, { hrx: 505 + w * 38, hry: 232 + Math.abs(w) * 10, erx: 535, ery: 350, handR: 'open' });
+      p.lean = -2 + w * .8; p.lift = 8; p.by = -5;
+    }
+    const i = Math.floor((t - 3.6) / .14);
+    if (i >= 0 && t < 5.6) p.mouth = ['wide','small','smile','small','wide','small','round','wide','smile','round','small','wide','small','wide'][i % 14];
+  } else if (t < 9) {                            // surprised
+    const k = (t - 6) / .45;
+    p.jump = k < 1 ? Math.sin(k * Math.PI) * 55 : 0;
+    Object.assign(p, { hlx: 82, hly: 270, elx: 78, ely: 368, hrx: 526, hry: 270, erx: 530, ery: 368,
+      handL: 'open', handR: 'open', mouth: 'oh', by: -20, lift: 8, eye: 1.13, pupil: .68, lean: -3, sq: k < 1 ? -.05 : 0 });
+  } else if (t < 11) {                           // worried
+    const q = Math.sin(t * 34);
+    Object.assign(p, { hlx: 278 + q * 3, hly: 424, elx: 95, ely: 440, hrx: 330 - q * 3, hry: 424, erx: 513, ery: 440,
+      mouth: 'grim', tilt: -20, by: -4, px: Math.sin(t * 4) * 7, dy: 10 + q * 1.5, lean: q * .7,
+      flx: 265, frx: 343, sweat: 1 });
+  } else if (t < 13) {                           // run right, then back to centre
+    const u = t - 11, dir = u < 1 ? 1 : -1;
+    p.x = u < 1 ? lerp(480, 790, ease(u)) : lerp(790, 480, ease(u - 1));
+    const ph = u * 19;
+    cycle(dir, ph, 95, 90); swing(ph, -100, 375);
+    Object.assign(p, { lean: dir * 11, mouth: 'laugh', tilt: 13, by: 3, px: dir * 7 });
+  } else {                                       // two happy jumps
+    const k = (t - 13) % 1;
+    if (k < .2) p.sq = .13 * Math.sin(k / .2 * Math.PI / 2);
+    else if (k < .8) {
+      const a = (k - .2) / .6, h = 4 * a * (1 - a);
+      p.jump = h * 150; p.sq = -.06 * (1 - h);
+      p.fly = 522 - h * 38; p.frx = 385; p.fry = 522 - h * 38; p.flx = 223;
+    } else p.sq = .13 * Math.sin((1 - k) / .2 * Math.PI / 2);
+    Object.assign(p, { hlx: 92, hly: 220, elx: 75, ely: 352, hrx: 516, hry: 220, erx: 533, ery: 352,
+      handL: 'open', handR: 'open', mouth: 'laugh', by: -10, lift: 8, lean: Math.sin((t - 13) * Math.PI) * 4 });
+  }
+  return p;
+}
+
+// Smoothed values: everything numeric except the exact position on stage.
+let cur = null, last = 0, t0 = null;
+function smooth(p, dt) {
+  if (!cur) return (cur = p);
+  for (const key in p) {
+    if (typeof p[key] !== 'number' || key === 'x' || key === 'jump') { cur[key] = p[key]; continue; }
+    const rate = key === 'face' ? 9 : 17;
+    cur[key] += (p[key] - cur[key]) * (1 - Math.exp(-dt * rate));
+  }
+  return cur;
+}
+
+const move = (el, v) => el.setAttribute('transform', v);
+
+function draw(p, t) {
+  const sx = 1 + p.sq * .6, sy = 1 - p.sq;
+  move($('root'), `translate(${p.x},${470 - p.jump}) scale(${S * sx},${S * sy}) translate(-304,-588)`);
+  move($('body'), `translate(0,${p.dy}) rotate(${p.lean},304,440)`);
+
+  // hips follow the body transform so the legs never come loose
+  const a = p.lean * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+  [[262, p.flx, p.fly, -1], [346, p.frx, p.fry, 1]].forEach(([hx, fx, fy, side], i) => {
+    const dx = hx - 304, dy = 420 - 440;
+    const x = 304 + dx * cos - dy * sin, y = 440 + dx * sin + dy * cos + p.dy;
+    const bend = lerp(side * 8, p.face * 24, Math.abs(p.face)) + (522 - fy) * .4 * p.face;
+    setD(legs[i], `M${x},${y} Q${(x + fx) / 2 + bend},${(y + fy) / 2} ${fx},${fy}`);
+  });
+  // shoe toes: outward when facing the camera, both forward when moving
+  const turned = Math.abs(p.face) > .4;
+  move($('shoeL'), `translate(${p.flx},${p.fly}) scale(${turned && p.face > 0 ? -1 : 1},1) rotate(${(522 - p.fly) * -.25})`);
+  move($('shoeR'), `translate(${p.frx},${p.fry}) scale(${turned && p.face < 0 ? 1 : -1},1) rotate(${(522 - p.fry) * -.25})`);
+
+  [[178, p.elx, p.ely, p.hlx, p.hly, p.handL, 1], [430, p.erx, p.ery, p.hrx, p.hry, p.handR, -1]]
+    .forEach(([x, ex, ey, hx, hy, kind, mirror], i) => {
+      const arm = arms[i];
+      setD(arm.stroke, `M${x},350 Q${ex},${ey} ${hx},${hy}`);
+      const ang = Math.atan2(hy - ey, hx - ex) * 180 / Math.PI - 90;
+      move(arm.hand, `translate(${hx},${hy}) rotate(${ang}) scale(${mirror},1)`);
+      arm.use.setAttribute('href', '#' + kind);
+      // a hand in front of the box needs the whole arm in front, or it looks detached
+      const layer = $(hx > 190 && hx < 418 ? 'armFront' : 'armBack');
+      if (arm.g.parentNode !== layer) layer.appendChild(arm.g);
+    });
+
+  const w = Math.abs(p.face) * 52, left = p.face >= 0;
+  const edge = left ? 180 : 428, out = left ? 166 - w : 442 + w;
+  $('side').style.display = w > 3 ? '' : 'none';
+  $('sideFace').setAttribute('d', `M${edge},143 L${out},164 V420 L${edge},441 Z`);
+  move($('hub'), `translate(${(out + (left ? 166 : 442)) / 2},292) scale(${w / 62},1)`);
+  $('stub').style.display = w > 3 ? 'none' : '';
+  move($('face'), `translate(${p.face * 16},0)`);
+
+  const blink = (t % 2.7) > 2.55 ? Math.max(.08, Math.abs((t % 2.7) - 2.625) / .075) : 1;
+  [['eyeL', 248], ['eyeR', 358]].forEach(([id, x]) => {
+    move($(id), `translate(${x},287) scale(${p.eye},${p.eye * blink})`);
+    move($(id).querySelector('.pupil'), `translate(${p.px},3) scale(${p.pupil})`);
+  });
+  const y = 236 + p.by, k = p.tilt;
+  $('browL').setAttribute('d', `M219,${y - k * .5} Q245,${y - 17 - p.lift} 275,${y - 7 + k * .7}`);
+  $('browR').setAttribute('d', `M389,${y - k * .5} Q361,${y - 17 - p.lift} 331,${y - 7 + k * .7}`);
+  for (const m of ['smile','small','wide','round','oh','grim','laugh']) $('m-' + m).style.display = m === p.mouth ? '' : 'none';
+  $('sweat').style.display = p.sweat > .5 ? '' : 'none';
+
+  const s = $('shadow'), shrink = 1 - clamp(p.jump / 250);
+  s.setAttribute('cx', p.x); s.setAttribute('rx', 100 * shrink);
+
+  const talking = t >= 3.55 && t < 6;
+  $('bubble').setAttribute('opacity', talking ? ease((t - 3.55) / .2) * ease((6 - t) / .2) : 0);
+  $('say').textContent = talking ? LINE.slice(0, Math.ceil(clamp((t - 3.6) / 1.8) * LINE.length)) : '';
+  $('bang').setAttribute('opacity', t > 6.1 && t < 7.6 ? 1 : 0);
+
+  const running = t >= 11 && t < 13, right = t < 12;
+  const moving = running && ((t - 11) % 1) > .12 && ((t - 11) % 1) < .88;
+  $('speed').setAttribute('opacity', moving ? .45 : 0);
+  move($('speed'), `translate(${right ? p.x - 230 : p.x + 130},330)`);
+}
+
+// self-check: every pose value stays finite over the whole loop
+for (let t = 0; t < DUR; t += .05)
+  console.assert(Object.values(pose(t)).every(v => typeof v === 'string' || Number.isFinite(v)), 'bad pose at', t);
+
+function frame(now) {
+  if (t0 === null) t0 = last = now;
+  const t = ((now - t0) / 1000) % DUR, dt = Math.min(.05, (now - last) / 1000);
+  if (t < ((last - t0) / 1000) % DUR) cur = null;   // loop restarted
+  last = now;
+  draw(smooth(pose(t), dt), t);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
