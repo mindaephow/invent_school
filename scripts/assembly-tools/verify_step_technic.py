@@ -88,7 +88,8 @@ for N in steps:
             if c[2] == "eye" and _roll is not None and abs(float(_roll)) > 8: msgs.append("롤 %.1f° — 책 그림이 기울어 뷰어로 같은 그림이 안 나와 책 구도로 고른 눈 카메라 인정(E11, violations_technic.py 와 같은 기준)" % float(_roll))
             elif abs(c[0] - ax["fit"].get("theta", 99)) > 0.011 or abs(c[1] - ax["fit"].get("phi", 99)) > 0.011: st = "fail"; msgs.append("모델 cam(%.2f,%.2f) ≠ axes fit(%.2f,%.2f) — 풀이값이 모델에 안 들어감" % (c[0], c[1], ax["fit"].get("theta"), ax["fit"].get("phi")))
             if c[2] == "guess": st = "fail" if st != "fail" else st; msgs.append("camSrc=guess")
-            for m in (N - 1, N + 1):
+            own = not ax["fit"].get("carried") and abs(c[0] - ax["fit"].get("theta", 99)) <= 0.011 and abs(c[1] - ax["fit"].get("phi", 99)) <= 0.011   # 자기 점으로 푼 값이면 앞뒤와 같아도 복사가 아니다(책이 같은 시점)
+            for m in (() if own else (N - 1, N + 1)):
                 o = cam_of(m)
                 if o and abs(o[0] - c[0]) < 0.005 and abs(o[1] - c[1]) < 0.005: st = "fail"; msgs.append("%d번과 같은 값(복사?)" % m)
         add("카메라", st, ", ".join(msgs))
@@ -97,6 +98,8 @@ for N in steps:
     try: _st += sorted({int(k.split(":")[0]) for k in (asm["steps"][N - 1].get("moveMade") or {})} - {N})   # 합치는·옮기는 번호는 옮겨진 부품의 맞물림도 본다
     except Exception: pass
     out = run("_mates_table_technic.py", name, *[str(v) for v in _st]); lines = [l for l in out.splitlines() if "옆" in l]; bad = []
+    loose = [l.strip() for l in out.splitlines() if "결합 ❌" in l]   # 새 볼트·너트가 축·거리로 결합 안 됨(joincheck_technic.engaged)
+    lone = [b.split(" 중심")[0].strip() for b in out.split(" ● ")[1:] if "✅" not in b.split("═══")[0]]   # 맞물림 줄이 하나도 없는 새 부품
     for l in lines:
         if "⚠" not in l: continue
         m = re.search(r"깊이 (-?[\d.]+)", l)
@@ -104,9 +107,12 @@ for N in steps:
         bad.append(l)
     _st_ = asm["steps"][N - 1]
     if not lines and not _st_.get("parts") and not _st_.get("moveMade") and _st_.get("bands"): add("돌기↔구멍", "ok", "새 부품 없이 선(케이블)만 연결하는 번호라 맞물릴 돌기·구멍이 없음")
+    elif "═══" not in out: add("돌기↔구멍", "fail", "_mates_table_technic.py 가 결과를 못 냄(도구 오류)")
     elif not lines: add("돌기↔구멍", "warn", "맞물림 줄 없음(합치는 번호거나 맞물림 안 찾음) — 눈으로 확인")
     elif bad: add("돌기↔구멍", "fail", "%d줄 ⚠: %s" % (len(bad), bad[0].strip()[:70]))
-    else: add("돌기↔구멍", "ok", "%d줄 전부 ✅" % len(lines))
+    elif loose: add("돌기↔구멍", "fail", "%d건: %s" % (len(loose), loose[0][:70]))
+    elif lone: add("돌기↔구멍", "warn", "맞물림 줄 없는 새 부품: %s" % ", ".join(sorted(set(lone))))
+    else: add("돌기↔구멍", "ok", "%d줄 전부 ✅, 새 볼트·너트 축·거리 결합" % len(lines))
     # 3-1 양쪽 홀라인(사용자 2026-10-19): 결합하는 부품·결합되는 부품 구멍 격자를 모두 그린다 — fits/NN_<라벨>.json 이 2개 이상
     _fl = [x for x in os.listdir(os.path.join(R, "fits")) if re.match(r"%02d_[A-Za-z0-9]+\.json$" % N, x)] if os.path.isdir(os.path.join(R, "fits")) else []
     add("양쪽 홀라인", "ok" if len(_fl) >= 2 else "warn", ("격자 %s" % sorted(_fl)) if len(_fl) >= 2 else "격자 %d개뿐(%s) — 받는 쪽과 끼우는 쪽 둘 다 필요" % (len(_fl), ",".join(_fl)))

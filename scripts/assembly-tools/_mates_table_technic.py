@@ -5,8 +5,11 @@ import asmpath  # 조립도 파일 자리(프로보테크닉/조립도/<권>/<�
 import sys, numpy as np
 sys.stdout.reconfigure(encoding="utf-8")
 name = sys.argv[1]; steps = [int(a) for a in sys.argv[2:]]
-src = open(name + ".py", encoding="utf-8").read(); cut = src.index("# ── 부품 체크")
-g = {"__name__": "x", "__file__": name + ".py"}; exec(compile(src[:cut], name + ".py", "exec"), g); A = g["A"]
+src = open(name + ".py", encoding="utf-8").read()
+if "# ── 부품 체크" in src:
+    g = {"__name__": "x", "__file__": name + ".py"}; exec(compile(src[:src.index("# ── 부품 체크")], name + ".py", "exec"), g); A = g["A"]
+else:   # 표시가 없는 조립도(prt02 등)는 probe 로 돌려 A 를 읽는다(_cellcmp 와 같은 방식 — 예전엔 여기서 죽어 verify_step 이 "맞물림 줄 없음"으로만 보였다)
+    import runpy; A = runpy.run_path(name + ".py", run_name="probe")["A"]
 def hole_world(P):
     return [(h["id"], np.array(P.hole(h["id"])["pos"], float), np.array(P.hole(h["id"])["dir"], float), h.get("len") or 5) for h in P.conn.get("holes", [])]
 def peg_world(P):
@@ -14,6 +17,7 @@ def peg_world(P):
     for h in P.conn.get("pegs", []):
         w = P.world("peg", h); out.append((h["id"], np.array(w["pos"], float), np.array(w["dir"], float), h.get("len") or 5))
     return out
+from joincheck_technic import engaged
 allp = list(A.parts)
 def hidden_at_final(P):
     """P 를 마지막으로 옮긴 번호(moveMade)에서 숨겨 둔 번호의 부품 — 그 번호 화면에 없는 부품이라 같은 좌표에 있어도 결합 후보로 세지 않는다(바이킹 17번: 새 창고 판이 몸통과 같은 좌표계라 우연히 겹침)."""
@@ -47,3 +51,5 @@ for N in steps:
                     if lat < 1.5 and abs(along) < hl / 2 + pl:
                         if best is None or lat < best[0]: best = (lat, Q, pid)
             if best: print("    구멍 %s ← %s 돌기 %s : 옆 %.1fmm ✅" % (hid, best[1].n, best[2], best[0]))
+        if ("볼트" in P.n or "너트" in P.n) and not engaged(P, [Q for Q in allp if Q.step.index not in hid_]):
+            print("    결합 ❌ %s: 축·거리로 맞물린 상대 없음" % P.n)

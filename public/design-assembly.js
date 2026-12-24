@@ -1684,6 +1684,16 @@
     mode: () => '<div style="margin-top:8px;">' + ptButtons + '</div>'
     + pairSteps([['1', '<b>전원 버튼</b>(빨강)을 눌러 로봇을 켜요.'], ['2', '<b>시작 버튼 S</b>(파랑)를 <b>\'도\' 소리</b>가 날 때까지 <b>2번</b> 눌러요.'], ['▶', '새요가 <b>노래</b>하면서 코(파랑 LED)가 <b>깜박</b>여요.']])
     + '<div style="margin-top:6px;font-size:13px;color:#555;">껐다가 다시 켜면 마지막 프로그램을 기억해서 S를 1번만 눌러도 돼요.</div>' } };
+  // 에어크래프트(교재 1권 28쪽): 시작 3번('레'). 모터 M1 = 아래(바퀴), M2 = 위(프로펠러).
+  const ptChecks = (rows) => '<div style="font-size:12px;color:#555;margin-top:6px;">위에서부터 하나씩 확인해요.</div>'
+    + rows.map(([q, a]) => `<label style="display:flex;gap:8px;padding:6px 0;border-top:1px solid #eee;align-items:flex-start;"><input type="checkbox" style="width:18px;height:18px;flex:none;margin:1px 0 0;"><span><b>${q}</b><br><span style="font-size:13px;color:#444;">${a}</span></span></label>`).join('')
+    + '<div style="margin-top:6px;">그래도 안 되면 <b>선생님</b>께 말해요.</div>';
+  DRIVE['prt-1-prt02'] = { tabs: [['mode', '🚦 동작방법'], ['fix', '🛠 동작을 안해요'], ['wrong', '🔄 바른 동작을 안해요']], page: {
+    mode: () => '<div style="margin-top:8px;">' + ptButtons + '</div>'
+    + pairSteps([['1', '<b>전원 버튼</b>(빨강)을 눌러 로봇을 켜요.'], ['2', '<b>시작 버튼 S</b>(파랑)를 <b>\'레\' 소리</b>가 날 때까지 <b>3번</b> 눌러요.'], ['▶', '<b>프로펠러</b>가 돌면서 에어크래프트가 움직여요.']])
+    + '<div style="margin-top:6px;font-size:13px;color:#555;">껐다가 다시 켜면 마지막 프로그램을 기억해서 S를 1번만 눌러도 돼요.</div>',
+    fix: () => ptChecks([["전원 버튼을 눌렀나요?", "전원 버튼을 눌러 로봇을 켜요."], ["시작 버튼 S를 눌렀나요?", "'레' 소리가 날 때까지 <b>3번</b> 눌러요."], ["건전지는 괜찮나요?", "<b>새 건전지로 바꿔 보는 게 가장 정확해요.</b><br>배터리 케이스의 AA를 + − 방향에 맞춰 넣어요."], ["선을 뺐다가 다시 꽂아 봐요", "전원선(<b>PW</b>)과 모터선(<b>M1</b>·<b>M2</b>)을 뺐다가 다시 꽂아요."]]),
+    wrong: () => ptChecks([["시작 버튼 S를 <b>3번</b> 눌렀나요?", "'레' 소리가 나는 프로그램이 맞는지 확인해요. 전원을 껐다 켰으면 1번만 눌러요."], ["모터 케이블을 맞게 꽂았나요?", "아래(바퀴) 모터는 <b>M1</b>, 위(프로펠러) 모터는 <b>M2</b>예요."], ["조립이 책과 같나요?", "모터·바퀴·프로펠러 볼트가 풀리지 않았는지 확인해요."]]) } };
   const setPage = () => '<div style="margin-top:8px;font-weight:700;">번호 누르고 <b>OK</b></div>'
     + pairSteps([['', '예) <b>3</b> → <b>OK</b>' + mtRow(mtRemote(['3', 'OK']).replace('width="108" height="65"', 'width="100%"'))], ['', '예) <b>A + 3</b> 함께 → <b>OK</b>' + mtRow(mtRemote(['A', '3', 'OK']).replace('width="108" height="65"', 'width="100%"'))]])
     + '<div style="margin-top:6px;font-weight:700;color:#C0261C;">두 번 깜빡이고 꺼지면 완료!</div>';

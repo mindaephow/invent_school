@@ -15,6 +15,14 @@ FIELDS = ["면", "링", "부품", "대조", "방향", "부품방향", "판단과
 def load(p, default=None):
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else default
 
+def cam_missing(src, fit):
+    """자기 점으로 푼 fit(err_px 있음)은 eye 보다 정확하니 빠진 것이 아니다. guess·근거 없는 fit 은 계속 잡는다."""
+    return not (src == "eye" or (src == "fit" and fit.get("err_px") is not None and not fit.get("carried")))
+
+def evidence_ok(rows):
+    """rows = rulecheck_technic.check 의 한 번호 항목 [(기호, 항목, 이유)] — 사용자 ✓ 또는 지문이 같은 증거면 ✅증거."""
+    return any(s == "✅" and t == "증거" for s, t, _ in rows)
+
 def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     name = sys.argv[1]; fix = "--fix" in sys.argv
@@ -28,6 +36,7 @@ def main():
     made = [i + 1 for i, s in enumerate(asm) if s.get("parts")]
     if not made: sys.exit("만든 번호가 없다")
     blocking = checks.get("blocking") or []
+    import rulecheck_technic; rc = rulecheck_technic.check(name, only=made)[0]
     rows = []; fixable = {"img": [], "note": False}
     for n in made:
         s = asm[n - 1]; miss = []; warn = []
@@ -41,7 +50,7 @@ def main():
             if "추정" in txt: warn.append("읽기 표에 '추정' 표시")
         for x in blocking:
             if x.startswith("%d번:" % n): miss.append("점검 미충족 — " + x.split(":", 1)[1].strip())
-        ax = load(os.path.join(D, "%02d_axes.json" % n))
+        fit = {}; ax = load(os.path.join(D, "%02d_axes.json" % n))
         if not ax: miss.append("축 파일(_axes.json) 없음")
         else:
             fit = ax.get("fit") or {}
@@ -53,8 +62,8 @@ def main():
         for k in (0, 1, 2):
             if k not in idxs or not os.path.exists(os.path.join(D, ("%02d.jpg" % n) if k == 0 else ("%02d_%d.jpg" % (n, k)))):
                 miss.append("그림 idx%d 없음" % k); fixable["img"].append(n) if k else None
-        if not os.path.exists(os.path.join(D, "cmp", "%02d.png" % n)): miss.append("책↔화면 비교 증거(record_check) 없음")
-        if s.get("camSrc") != "eye": miss.append("카메라 출처가 eye 가 아님(%s)" % s.get("camSrc"))
+        if not evidence_ok(rc.get(n, [])): miss.append("책↔화면 비교 증거(record_check) 없음")
+        if cam_missing(s.get("camSrc"), fit): miss.append("카메라 출처가 eye·fit 근거가 아님(%s)" % s.get("camSrc"))
         if s.get("review"): warn.append("확인 필요(마무리 안 됨) 표시")
         rows.append((n, miss, warn))
     if fix:

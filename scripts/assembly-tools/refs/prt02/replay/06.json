@@ -1,0 +1,15 @@
+{
+ "step": 6,
+ "speed": 0.5,
+ "durationMs": 6999,
+ "moverCount": 3,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "rim@2426/30mm",
+  "tire@3633/30mm",
+  "bolt@5159/50mm"
+ ],
+ "savedAt": "2026-12-24 07:43:41",
+ "stepHash": "9e21ab342568262a"
+}

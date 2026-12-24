@@ -32,7 +32,12 @@ const fin=(pt,k,i)=>{ const me=MM[k+':'+i]; if(me&&me.p) return {p:me.p,r:me.r||
 // 프로보 테크닉 L 브라켓·DC모터(귀 달린 몸통)는 외곽 상자가 빈 곳까지 감싼다 — 판·날개·귀로 쪼갠다(부품 로컬 [중심, 반치수], scripts/make-metasky-parts.mjs 모양, 2026-12-23)
 // 135브라켓 45° 날개 상자는 꺾이는 쪽 끝을 1.6mm 짧게 — 실제 철판의 둥근 꺾임(각진 상자는 39브라켓 날개 끝과 0.4mm 겹쳐 보인다)
 const META_BOXES={'11프레임':[[[0,0,0],[29,1,2.5]],[[0,0,0],[27.5,1,4]]],'L탭2X3':[[[0,-14,0],[9.5,0.5,4.5]],[[9,0,0],[0.5,14.5,4.5]]],'CPU보드':[[[0,-4,0],[38,1,29]],[[0,1,0],[30,4,29]]],'8볼트':[[[0,-0.6,0],[1.5,4,1.5]],[[0,4,0],[2.5,0.6,2.5]]],'135브라켓': [[[6.72, -6.57, 0], [9.5, 0.5, 4.5]], [[-9.71, 0.57, 0], [8.7, 0.5, 4.5], 135]],'22브라켓':[[[0,-9,0],[9.5,0.5,4.5]],[[9,0,0],[0.5,9.5,4.5]]],'DC모터':[[[0,-1.5,0],[18.5,17,10]],[[25,7,0],[3.5,1.5,10]],[[-25,7,0],[3.5,1.5,10]]],'39브라켓': [[[0, -4, 0], [9.5, 0.5, 9.5]], [[9, 0, 0], [0.5, 4.5, 9.5]]]};
-const boxesOf=(n)=>{const b=C.coreBoxes(n,dims[n]||[0,0,0]),m=META_BOXES[n];return m&&b?m.map(([c,h,rz])=>Object.assign({},b[0],{c,h,rz})):b;};
+META_BOXES['DC모터(R-120)']=META_BOXES['DC모터'];
+// coreBoxes 가 모르는 테크닉 이름은 null 이라 겹침 검사에서 통째로 빠졌다(2026-12-24) — 아래 이름은 여기 상자로 본다. 휠 = 타이어까지 지름 43.8 원판 하나(타이어는 따로 재지 않는다).
+META_BOXES['휠']=[[[0,0,0],[21.9,5,21.9],0,21.9]];
+META_BOXES['L2X2']=[[[0,-9,0],[9.5,0.5,4.5]],[[9,0,0],[0.5,9.5,4.5]]];
+const OWN=new Set(['DC모터(R-120)','휠','L2X2']);
+const boxesOf=(n)=>{const b=C.coreBoxes(n,dims[n]||[0,0,0]),m=META_BOXES[n];return m&&(b||OWN.has(n))?m.map(([c,h,rz,rd])=>Object.assign({},b&&b[0],{c,h,rz},rd?{rd}:{})):b;};
 const items=all.map(a=>{const f=fin(a.pt,a.k,a.i);return {a,boxes:boxesOf(a.pt.n),q:quat(f.r),pos:{x:f.p[0],y:f.p[1],z:f.p[2]}};});
 const MMslot={}; steps.forEach((s)=>Object.keys(s.moveMade||{}).forEach(k=>{MMslot[k]=s.slot;}));
 const isMoved=(a)=>{const own=steps[a.k-1].slot;const ms=MMslot[a.k+':'+a.i];return ms!=null&&own!=null&&ms!==own;};   // 다른 창고에서 합치기로 옮겨진 부품만

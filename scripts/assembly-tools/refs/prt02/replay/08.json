@@ -1,0 +1,16 @@
+{
+ "step": 8,
+ "speed": 0.5,
+ "durationMs": 9550,
+ "moverCount": 14,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "꼬리 묶음10",
+  "8mm볼트x2",
+  "플랜지너트x2"
+ ],
+ "note": "감독이 브라우저에서 실행한 요약(프레임별 위치는 생략)",
+ "savedAt": "2026-12-24 05:19:10",
+ "stepHash": "cf6d741316241594"
+}

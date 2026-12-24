@@ -24,6 +24,13 @@ function createSupabaseDb(supabaseUrl, supabaseKey, options) {
     }
   });
 
+  // 같은 주소의 다른 화면이 보낸 로그아웃 방송은 무시한다 — 진짜 로그아웃은 알리기 전에 이 화면의 저장본을 먼저 지운다(2026-12-24, 설계 화면이 가끔 튕김)
+  const onAuth = client.auth.onAuthStateChange.bind(client.auth);
+  client.auth.onAuthStateChange = (cb) => onAuth((event, session) => {
+    if (event === 'SIGNED_OUT' && storage.getItem(options.storageKey || 'ivs-auth')) return;
+    return cb(event, session);
+  });
+
   const TABLES = {
     teachers: 'ivs_teachers',
     courses: 'ivs_courses',

@@ -57,6 +57,20 @@ def overlaps(A, k):
             if np.dot(d1, d2) > 0.5 or not t1: out.append("%s 구멍 %s 에 돌기 둘: %s.%s·%s.%s" % (key[0], key[1], n1, i1, n2, i2))
     return sorted(set(out))
 
+def engaged(P, others):
+    """볼트·너트 P 가 다른 부품과 축·거리로 결합돼 있는가: 돌기 축이 구멍 축과 평행, 옆 어긋남 ≤0.5mm, 돌기 길이와 구멍 깊이 구간이 겹침.
+    볼트는 자기 돌기 ↔ 남의 구멍, 너트는 자기 구멍 ↔ 남의 돌기."""
+    def pegs(Q): return [(np.array(w["pos"], float), np.array(w["dir"], float), h.get("len") or 5) for h in Q.conn.get("pegs", []) for w in [Q.world("peg", h)]]
+    def holes(Q): return [(np.array(w["pos"], float), np.array(w["dir"], float), w.get("len") or h.get("len") or 5) for h in Q.conn.get("holes", []) for w in [Q.hole(h["id"])]]
+    nut = "너트" in P.n
+    for p0, d0, l0 in (holes(P) if nut else pegs(P)):
+        for Q in others:
+            if Q is P: continue
+            for p1, d1, l1 in (pegs(Q) if nut else holes(Q)):
+                rel = p1 - p0; along = float(rel @ d0)
+                if abs(float(d0 @ d1)) > 0.99 and np.linalg.norm(rel - along * d0) <= 0.5 and abs(along) <= (l0 + l1) / 2: return True
+    return False
+
 def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     name = sys.argv[1]; A = runpy.run_path(name + ".py", run_name="probe")["A"]

@@ -491,9 +491,16 @@ function technicTire() {
   const w = 9, notch = U(Array.from({ length: 40 }, (_, i) => box(1.4, 1.2, w + 2, 22.2, 0, -1).rotate([0, 0, i * 9])))
   return P(ring(22, 18, w).subtract(notch), '검정', { holes: [hz(0, 0, w / 2, w, 18)] })
 }
-function technicRim() { // 흰 휠: 가운데 육각(모터 축) + 살 6개 사이 구멍 + 작은 구멍 6(반지름 7)
+function technicRim(bolt) { // 흰 휠: 가운데 육각(모터 축) + 살 6개 사이 구멍 + 작은 구멍 6(반지름 7). bolt = '휠' 단품(교재 1권 25쪽 10번: 평평한 앞면에 프레임 볼트 구멍 4, 뒷면은 파여 너트 자리). 바퀴(합친 부품)는 그대로
   const w = 10, at = [0, 1, 2, 3, 4, 5].map((i) => i * Math.PI / 3)
   const windows = U(at.map((a) => cyl(3, w + 2, -1, 12.5 * Math.cos(a), 12.5 * Math.sin(a))))
+  if (bolt) {
+    const p = (r, deg) => [+(r * Math.cos(deg * Math.PI / 180)).toFixed(3), +(r * Math.sin(deg * Math.PI / 180)).toFixed(3)]
+    const screw = [30, 90, 210, 270].map((d) => p(10, d))   // 마주 보는 두 쌍(간격 10) = 15프레임 2개, 점대칭
+    const body = E(C(18, 0, 0, 48).subtract(CS([META_HEX(), ...screw.map(([x, y]) => C(1.5, x, y))])), w)
+      .subtract(U(windows, ring(16, 5.5, w - 2, 0), U([150, 330].map((d) => cyl(1, 1.5, w - 1, ...p(10, d))))))
+    return P(body, '#eceeef', { holes: [hz(0, 0, w / 2, w, 2.5), ...screw.map(([x, y]) => hz(x, y, w - 1, 2, 1.5))] })   // 옛 pegs(r18, 축이 안 돌아간 값)는 결합에 쓰는 곳이 없고 matecheck 오탐만 냈다
+  }
   const small = at.map((a) => [7 * Math.cos(a + Math.PI / 6), 7 * Math.sin(a + Math.PI / 6), 1])
   const disc = E(C(18, 0, 0, 48).subtract(CS([META_HEX(), ...small.map(([x, y, r]) => C(r, x, y))])), w)
   const dish = ring(16, 5.5, 2.1, w - 2)
@@ -554,7 +561,7 @@ function technic(name) {
   return ({
     'L2X2': () => mL(2, 10, 2, 10), 'L2X6': () => mL(6, 10, 2, 10), 'L탭2X3': () => mL(2, 10, 3, 10),   // 책 그림: 두 날개 구멍 간격이 같다(메타 23브라켓은 3구 쪽이 5 라 다름)
     '모터혼': () => make('meta', '모터 혼'), '3핀 케이블': () => cable3(), '3핀 연장핀': () => make('cubo', '3P 연장핀'),
-    '플랜지너트': technicFlangeNut, 'DC모터(R-120)': technicMotor, '타이어': technicTire, '휠': technicRim, '바퀴': technicWheel,
+    '플랜지너트': technicFlangeNut, 'DC모터(R-120)': technicMotor, '타이어': technicTire, '휠': () => technicRim(true), '바퀴': technicWheel,
     'CPU보드': technicCpu, '배터리 케이스': technicBatteryCase,
     '빨강LED센서': () => technicBoard('#dfe7ec', LED_TOP('#eba3a5')), '파랑LED센서': () => technicBoard('#dfe7ec', LED_TOP('#a7c9ea')),
     '스위치 센서': () => technicBoard('#eef0f1', [['받침', ring(7, 4.6, 0.6, 12.9), '#c9ced3'], ['버튼', cyl(4.6, 3.5, 12.9), '#1b1c1f']]),

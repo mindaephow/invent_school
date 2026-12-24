@@ -103,7 +103,7 @@ def check(A, k):
         for b in frs:
             if b is a or (b.new and id(b) < id(a)): continue
             na = a.R @ np.array((0, 1, 0), float); nb = b.R @ np.array((0, 1, 0), float)
-            if abs(abs(float(na @ nb)) - 1) > 1e-3 or abs(float((b.p - a.p) @ na)) >= 4.5: continue   # 나란하고 판 두께 구간이 0.5mm 넘게 겹치는 두 프레임만
+            if abs(abs(float(na @ nb)) - 1) > 1e-3 or abs(float((b.p - a.p) @ na)) >= 1.5: continue   # 나란하고 판 두께 구간이 0.5mm 넘게 겹치는 두 프레임만(테크닉 판 2mm — 밑에 맞댄 판은 간격 2)
             ha = [h["pos"] for h in hf[id(a)]]; hb = [h["pos"] for h in hf[id(b)]]
             if not ha or not hb: continue
             d_ = min(float(np.linalg.norm(x - y)) for x in ha for y in hb)

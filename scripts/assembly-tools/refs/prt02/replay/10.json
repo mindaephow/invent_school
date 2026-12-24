@@ -1,0 +1,15 @@
+{
+ "step": 10,
+ "speed": 0.5,
+ "durationMs": 16800,
+ "moverCount": 10,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "frame x2",
+  "bolt x4",
+  "nut x4"
+ ],
+ "savedAt": "2026-12-24 07:42:27",
+ "stepHash": "c4bdcd32999777fe"
+}

@@ -1,0 +1,16 @@
+{
+ "step": 11,
+ "speed": 0.5,
+ "durationMs": 12674,
+ "moverCount": 17,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "propeller x11@2474",
+  "cpu@3707",
+  "nut x4",
+  "bolt@10798"
+ ],
+ "savedAt": "2026-12-24 08:14:50",
+ "stepHash": "dc2af3e4f51e93c0"
+}

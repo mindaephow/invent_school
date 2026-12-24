@@ -143,7 +143,7 @@ def occupied_holes(A, k, lat=1.5, ov=0.5):
         if not re.search(r"프레임(\([^)]*\))?$|판$", h.n): continue   # 스카이는 색이 이름 뒤에 붙는다("1열 3구 프레임(파랑)", "굴절 프레임(파랑)")   # 프레임·EQ 판 구멍만(블록 구멍은 양쪽에서 돌기가 들어가는 것이 정상)
         for hc in h.conn.get("holes", []):
             hp, hd = wr(h, hc); hd = hd / (np.linalg.norm(hd) or 1.0); hl = float(hc.get("len") or 0) or 5.0   # hl = 구멍 깊이 전체 — 구멍 pos 는 가운데라 겹침 범위는 ±hl/2 (±hl 로 읽으면 쌓인 15프레임 두 장을 한 구멍으로 봄, dropchecker 9번 2026-11-27)
-            ins = []
+            ins = []; bolts = []   # bolts: 볼트는 위에서 제외하지만, 한 구멍에 서로 다른 볼트 둘(위·아래에서)이 겹치면 불가능하다(prt02 3번)
             # 속도: 돌기 전부를 numpy 한 번에 걸러 후보만 아래 원래 식(그대로)으로 판정한다 — 걸러내는 문턱은 원래보다 1e-6 넉넉해 결과가 같다
             _w = _PPOS - hp; _t = _w @ hd
             _ok = (np.abs(np.abs(_PD @ hd) - 1) <= 0.02 + 1e-6) & (np.linalg.norm(_w - _t[:, None] * hd, axis=1) <= lat + 1e-6) if len(pegs) else np.zeros(0, bool)
@@ -155,6 +155,8 @@ def occupied_holes(A, k, lat=1.5, ov=0.5):
                 if lt > lat: continue
                 _hf = float(np.dot(d, hd)) * ln / 2; a, b = sorted((t0 - _hf, t0 + _hf))   # 돌기 pos 는 길이의 가운데(K3) → 구간은 pos ± len/2
                 if q.n not in _SHAFTY and not q.n.endswith("축") and not q.n.endswith("볼트") and q.n != "너트" and min(b, hl / 2) - max(a, -hl / 2) > ov: ins.append((q, pid))   # 축·모터·볼트·너트 돌기는 구멍 안 결합이 정상이라 뺀다(볼트가 프레임 여러 장을 지나 너트로 조임 — 5_부품사전 64·71·72·75행, asmlib.recv 와 같은 이름 판정)
+                if q.n.endswith("볼트") and min(b, hl / 2) - max(a, -hl / 2) > ov: bolts.append((q, pid))
+            if len({id(q) for q, _ in bolts}) >= 2: ins += bolts
             if len({id(q) for q, _ in ins}) >= 2:
                 mine = sorted({cur[id(q)] for q, _ in ins if id(q) in cur})
                 if not mine: continue
@@ -271,11 +273,14 @@ for _n, _b in {"11프레임": [((0, 0, 0), (29, 1, 2.5)), ((0, 0, 0), (27.5, 1, 
 _s = 2 ** -0.5
 _BENT_LEGS["135브라켓"] = [(np.array((6.72, -6.57, 0.0)), np.array((9.5, 0.5, 4.5)), np.eye(3)),
     (np.array((-9.71, 0.57, 0.0)), np.array((8.7, 0.5, 4.5)), np.array([[-_s, -_s, 0], [_s, -_s, 0], [0, 0, 1]]))]
+_BENT_LEGS["DC모터(R-120)"] = _BENT_LEGS["DC모터"]   # 테크닉 LIST 이름 — 같은 귀 달린 모터(57x37x20)
+_BENT_LEGS["L2X2"] = [(np.array((0.0, -9.0, 0.0)), np.array((9.5, 0.5, 4.5)), np.eye(3)), (np.array((9.0, 0.0, 0.0)), np.array((0.5, 9.5, 4.5)), np.eye(3))]   # 테크닉: 눕힌 판 + 세운 판(check_local_technic.js 와 같은 값)
 _BENT_LEGS["8볼트"] = [(np.array((0.0, -0.6, 0.0)), np.array((1.5, 4.0, 1.5)), np.eye(3)), (np.array((0.0, 4.0, 0.0)), np.array((2.5, 0.6, 2.5)), np.eye(3))]   # 프로보 테크닉 8볼트: 몸통 + 머리(기울여 끼운 볼트의 네모 모서리 오탐)
 
 _BENT_LEGS["건전지 케이스"] = [(np.array((0.0, -5.5, 0.0)), np.array((37.5, 1.0, 32.5)), np.eye(3)), (np.array((0.0, 1.0, 0.0)), np.array((32.0, 5.5, 35.5)), np.eye(3))]   # 프로보 테크닉: 구멍 날개 + 몸통(폭 64) — 꽉 찬 상자면 날개 밑 지지대를 몸통이 지나는 것으로 오탐
 _BENT_LEGS["L탭2X3"] = [(np.array((0.0, -14.0, 0.0)), np.array((9.5, 0.5, 4.5)), np.eye(3)), (np.array((9.0, 0.0, 0.0)), np.array((0.5, 14.5, 4.5)), np.eye(3))]   # 테크닉: 눕힌 판 + 세운 판
 _BENT_LEGS["CPU보드"] = [(np.array((0.0, -4.0, 0.0)), np.array((38.0, 1.0, 29.0)), np.eye(3)), (np.array((0.0, 1.0, 0.0)), np.array((30.0, 4.0, 29.0)), np.eye(3))]   # 테크닉: 귀 판(구멍) + 몸통(폭 60) — 꽉 찬 상자면 귀 위 너트를 몸통 통과로 오탐
+_BENT_LEGS["휠"] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in (((0, 4, 0), (18, 1, 18)), ((0, 0, 0), (3.9, 5, 3.9)), ((17, 0, 0), (1, 5, 6)), ((-17, 0, 0), (1, 5, 6)), ((0, 0, 17), (6, 5, 1)), ((0, 0, -17), (6, 5, 1)))]   # 테크닉 휠 단품: 앞판(2) + 허브 + 테 — 뒷면은 파여 너트가 들어간다(make-metasky-parts.mjs technicRim)
 
 def _body_segs(q, dims):
     """이동 길 검사용 몸통 상자 목록 [(로컬 중심, 반치수, 로컬 회전)] — 굽은 프레임은 팔마다, 나머지는 _body_obb 한 상자."""
