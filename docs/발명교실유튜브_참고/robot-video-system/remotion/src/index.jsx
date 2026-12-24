@@ -9,6 +9,7 @@ import { Opening, Title, OPENING_SEC } from "./Opening.jsx";
 import { Opening2, OPENING2_SEC } from "./Opening2.jsx";
 import { CastMove, CAST_MOVE_SEC } from "./Moves.jsx";
 import { ActShow } from "./Acts.jsx";
+import { Board01 } from "./Board01.jsx";
 
 registerRoot(() => (
   <>
@@ -22,6 +23,7 @@ registerRoot(() => (
     <Composition id="cast-show" component={CastShow} durationInFrames={6 * FPS} fps={FPS} width={2400} height={2240} />
     <Composition id="cast-move" component={CastMove} durationInFrames={Math.round(CAST_MOVE_SEC * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="act-show" component={ActShow} durationInFrames={6 * FPS} fps={FPS} width={1920} height={1920} defaultProps={{ name: "zoomy" }} />
+    <Composition id="board01" component={Board01} durationInFrames={90} fps={FPS} width={2000} height={990} defaultProps={{ no: 1, lines: Array(8).fill([]) }} />
     <Composition id="sheet" component={Sheet} durationInFrames={1} fps={FPS} width={2000} height={1125} defaultProps={{ name: "zoomy" }} />
   </>
 ));
