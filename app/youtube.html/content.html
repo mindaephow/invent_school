@@ -47,7 +47,7 @@
     <p class="note" id="muse"></p>
     <div id="dbWarn" class="warn" hidden>편 저장소(DB 표 ivs_youtube_episodes)가 아직 없어요 — Supabase SQL 에디터에서 <b>supabase/youtube_episodes.sql</b> 을 한 번 실행하면 편을 저장할 수 있어요.</div>
 
-    <div class="tabs"><button type="button" data-tab="tabTodo">해야 할 일</button><button type="button" data-tab="tabHow">제작 방법</button><button type="button" data-tab="tabPlan">기획서</button><button type="button" data-tab="tabMust">에피소드</button><button type="button" data-tab="tabCombo">에피소드 조합</button><button type="button" data-tab="tabUnits">단원표</button><button type="button" data-tab="tabEps" class="on">편 목록</button><button type="button" data-tab="tabChars">캐릭터</button></div>
+    <div class="tabs"><button type="button" data-tab="tabTodo">해야 할 일</button><button type="button" data-tab="tabHow">제작 방법</button><button type="button" data-tab="tabPlan">기획서</button><button type="button" data-tab="tabMust">에피소드</button><button type="button" data-tab="tabScript">대본</button><button type="button" data-tab="tabBoard">스토리보드</button><button type="button" data-tab="tabCombo">에피소드 조합</button><button type="button" data-tab="tabUnits">단원표</button><button type="button" data-tab="tabEps" class="on">편 목록</button><button type="button" data-tab="tabChars">캐릭터</button></div>
     <section id="tabTodo" hidden>
       <h2>해야 할 일 <button type="button" id="todoSave">저장</button> <span class="note" id="todoMsg"></span></h2>
       <p class="note">체크하면 바로 저장된다. 묶음 아래 칸에 적고 '추가'를 누르면 항목이 늘어난다. 끝낸 것은 지우지 말고 체크만 한다.</p>
@@ -106,6 +106,17 @@
         <tr><td>17</td><td><b>배틀에서 졌다</b></td><td>놀리지 않고 서로 "잘했어" 말해 주기</td></tr>
         <tr><td>18</td><td><b>느려도 괜찮아</b></td><td>다른 친구의 속도를 무시하지 않기</td></tr>
       </tbody></table></div>
+    </section>
+    <section id="tabScript" hidden>
+      <h2>대본 <span class="note">에피소드 순서대로. ◇ 는 지어 쓴 대사</span></h2>
+      <div class="famtabs" data-mustbar></div>
+      <div class="card ep"><div id="scriptView"></div><textarea id="scriptText" aria-label="대본 고치기" style="min-height:60vh" hidden></textarea>
+        <p><button type="button" class="ghost" id="scriptEdit">수정</button> <button type="button" id="scriptSave" hidden>저장</button> <span class="note" id="scriptMsg"></span></p></div>
+    </section>
+    <section id="tabBoard" hidden>
+      <h2>스토리보드 <span class="note">그림을 누르면 크게 보여요</span></h2>
+      <div class="famtabs" data-mustbar></div>
+      <div class="card" id="boardView"></div>
     </section>
     <section id="tabCombo" hidden>
       <h2>에피소드 조합 <span class="note">과목 · 일상 상황 · 장소 · 출연을 골라 맞추면 새 편 하나가 만들어진다</span></h2>
@@ -461,7 +472,7 @@ zoomBox.style.cssText = 'margin:auto;padding:12px;border:0;border-radius:14px;ma
 zoomBox.innerHTML = '<img alt="캐릭터 그림 크게 보기" style="display:block;max-width:100%;max-height:70vh;margin:auto"><p style="margin:10px 0 0;text-align:right"><button type="button">✕ 닫기</button></p>';
 document.body.appendChild(zoomBox);
 zoomBox.addEventListener('click', () => zoomBox.close());
-document.addEventListener('click', (ev) => { const a = ev.target.closest('#tabChars a[target="_blank"]'); if (!a || !a.querySelector('img')) return; ev.preventDefault(); zoomBox.querySelector('img').src = a.href; zoomBox.showModal(); });
+document.addEventListener('click', (ev) => { const a = ev.target.closest('#tabChars a[target="_blank"], #tabBoard a[target="_blank"]'); if (!a || !a.querySelector('img')) return; ev.preventDefault(); zoomBox.querySelector('img').src = a.href; zoomBox.showModal(); });
 document.addEventListener('input', (ev) => { const i = ev.target.dataset.ci; if (i != null) chars[i].data[ev.target.dataset.k] = ev.target.value; });
 document.addEventListener('change', async (ev) => {
   const i = ev.target.dataset && ev.target.dataset.cfile; if (i == null || !ev.target.files[0]) return;
@@ -519,7 +530,7 @@ document.getElementById('charQ').addEventListener('input', filterChars);
 document.getElementById('addChar').addEventListener('click', () => { chars.push({ id: null, data: { rowType: 'character' } }); renderChars(); const d = document.querySelectorAll('#chars details'); if (d.length) d[d.length - 1].open = true; });
 document.querySelector('.tabs').addEventListener('click', (ev) => { const t = ev.target.dataset.tab; if (!t) return;
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-  ['tabHow', 'tabPlan', 'tabMust', 'tabCombo', 'tabEps', 'tabUnits', 'tabChars', 'tabTodo'].forEach((id) => { document.getElementById(id).hidden = id !== t; }); });
+  ['tabHow', 'tabPlan', 'tabMust', 'tabScript', 'tabBoard', 'tabCombo', 'tabEps', 'tabUnits', 'tabChars', 'tabTodo'].forEach((id) => { document.getElementById(id).hidden = id !== t; }); });
 
 document.getElementById('planSave').addEventListener('click', async () => {
   const msg = document.getElementById('planMsg'); if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
@@ -529,6 +540,37 @@ document.getElementById('planSave').addEventListener('click', async () => {
   if (!r.ok) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
   const row = (await r.json())[0]; if (row) plan = { id: row.id, data: row.data };
   msg.textContent = '저장했어요.';
+});
+
+// 에피소드 18편의 대본·스토리보드: 표 ivs_youtube_episodes 의 rowType 'must' 한 줄 = 한 편 (제목은 에피소드 탭 표에서 읽는다)
+let musts = [], mustNo = 1;
+const mustTitles = [...document.querySelectorAll('#tabMust tbody tr')].map((tr) => [Number(tr.cells[0].textContent), tr.cells[1].textContent]);
+function renderMust() {
+  const m = musts.find((x) => x.data.ep === mustNo), title = mustNo + '편 「' + mustTitles.find(([n]) => n === mustNo)[1] + '」';
+  document.querySelectorAll('[data-mustbar]').forEach((bar) => { bar.innerHTML = mustTitles.map(([n, t]) => '<button type="button" class="ghost' + (n === mustNo ? ' on' : '') + '" data-must="' + n + '">' + n + '. ' + esc(t) + (musts.some((x) => x.data.ep === n) ? ' ✓' : '') + '</button>').join(''); });
+  const text = m && m.data.script || '';
+  document.getElementById('scriptText').value = text; scriptMode(false);
+  document.getElementById('scriptView').innerHTML = !text ? '<p class="note">' + esc(title) + ' 대본이 아직 없어요.</p>' : text.split('\n').map((l) => { let k;
+    if ((k = l.match(/^#+ (.*)/))) return '<h3 style="font-size:16px;margin:18px 0 6px">' + esc(k[1]) + '</h3>';
+    if ((k = l.match(/^- ([^:]{1,8}): (.*)/))) return '<p style="margin:4px 0"><b style="color:var(--accent)">' + esc(k[1]) + '</b> ' + esc(k[2]) + '</p>';
+    return l.trim() ? '<p class="note" style="margin:4px 0">' + esc(l) + '</p>' : ''; }).join('');
+  const b = m && m.data.board || [];
+  document.getElementById('boardView').innerHTML = b.length ? '<b>' + esc(title) + '</b>' + b.map((u, i) => '<a href="' + esc(u) + '" target="_blank"><img loading="lazy" src="' + esc(u) + '" alt="' + esc(title) + ' 장면 ' + (i + 1) + '" style="display:block;width:100%;margin-top:12px;border:1px solid var(--border);border-radius:8px;cursor:zoom-in"></a>').join('') : '<p class="note">' + esc(title) + ' 스토리보드가 아직 없어요.</p>';
+}
+function scriptMode(edit) { ['scriptText', 'scriptSave'].forEach((id) => { document.getElementById(id).hidden = !edit; }); ['scriptView', 'scriptEdit'].forEach((id) => { document.getElementById(id).hidden = edit; }); }
+document.addEventListener('click', (ev) => { const n = ev.target.dataset.must; if (n == null) return;
+  const cur = musts.find((x) => x.data.ep === mustNo);
+  if (!document.getElementById('scriptText').hidden && document.getElementById('scriptText').value !== (cur && cur.data.script || '') && !confirm('저장하지 않은 대본이 있어요. 버리고 옮길까요?')) return;
+  mustNo = Number(n); document.getElementById('scriptMsg').textContent = ''; renderMust(); });
+document.getElementById('scriptEdit').addEventListener('click', () => scriptMode(true));
+document.getElementById('scriptSave').addEventListener('click', async () => {
+  const msg = document.getElementById('scriptMsg'); if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
+  msg.textContent = '저장 중…';
+  const ep = mustNo, m = musts.find((x) => x.data.ep === ep), data = Object.assign({}, m ? m.data : chData({ rowType: 'must', ep }), { script: document.getElementById('scriptText').value });
+  const body = JSON.stringify({ no: 0, data, updated_at: new Date().toISOString() });
+  const r = m ? await api('ivs_youtube_episodes?id=eq.' + m.id, { method: 'PATCH', body }) : await api('ivs_youtube_episodes', { method: 'POST', body });
+  const row = r.ok && (await r.json())[0]; if (!row) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
+  musts = musts.filter((x) => x.data.ep !== ep).concat({ id: row.id, data: row.data }); if (mustNo === ep) renderMust(); msg.textContent = '저장했어요.';
 });
 
 let todoLines = [];
@@ -606,9 +648,9 @@ function renderUnits() {
   if (!TOKEN) { document.getElementById('denied').hidden = false; return; }
   document.getElementById('main').hidden = false;
   const r = await api('ivs_youtube_episodes?select=id,no,data&order=no');
-  if (r.ok) { const rows = (await r.json()).map((e) => ({ id: e.id, no: e.no, data: e.data || {} })); episodes = rows.filter((e) => !e.data.rowType && inCh(e)); chars = rows.filter((e) => e.data.rowType === 'character' && (inCh(e) || isRegular(e))); plan = rows.find((e) => e.data.rowType === 'plan' && inCh(e)) || null; todo = rows.find((e) => e.data.rowType === 'todo' && inCh(e)) || null; document.getElementById('todoText').value = todo ? todo.data.text || '' : ''; renderTodo(); document.getElementById('planText').value = plan ? plan.data.text || '' : ''; }
+  if (r.ok) { const rows = (await r.json()).map((e) => ({ id: e.id, no: e.no, data: e.data || {} })); episodes = rows.filter((e) => !e.data.rowType && inCh(e)); chars = rows.filter((e) => e.data.rowType === 'character' && (inCh(e) || isRegular(e))); plan = rows.find((e) => e.data.rowType === 'plan' && inCh(e)) || null; todo = rows.find((e) => e.data.rowType === 'todo' && inCh(e)) || null; musts = rows.filter((e) => e.data.rowType === 'must' && inCh(e)); document.getElementById('todoText').value = todo ? todo.data.text || '' : ''; renderTodo(); document.getElementById('planText').value = plan ? plan.data.text || '' : ''; }
   else { dbReady = false; document.getElementById('dbWarn').hidden = false; }
-  renderEpisodes(); renderChars(); cbRender();
+  renderMust(); renderEpisodes(); renderChars(); cbRender();
   const [c, t] = await Promise.all([api('ivs_robot_categories?select=id,data').then((x) => x.ok ? x.json() : []), api('ivs_textbooks?select=id,data').then((x) => x.ok ? x.json() : [])]);
   c.forEach((x) => { cats[x.id] = x.data && x.data.name; });
   textbooks = t.filter((x) => x.data && CH_SUBJECTS.includes(x.data.subject)).map((x) => ({ category: x.data.category, volume: Number(x.data.volume), chapters: Array.isArray(x.data.chapters) ? x.data.chapters : [] }));

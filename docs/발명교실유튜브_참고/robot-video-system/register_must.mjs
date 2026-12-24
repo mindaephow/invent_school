@@ -1,0 +1,19 @@
+// 편의 대본·스토리보드 그림을 유튜브 화면(대본·스토리보드 탭)에 등록한다. 이미 있으면 그 줄을 바꾼다
+// 저장소 맨 위에서: node docs/발명교실유튜브_참고/robot-video-system/register_must.mjs <편 번호> <대본.md> <그림 폴더>
+import fs from "fs"; import path from "path"; import { createClient } from "@supabase/supabase-js";
+process.loadEnvFile(".env.local");
+const [ep, md, dir] = process.argv.slice(2);
+if (!Number(ep) || !md || !dir) throw new Error("편 번호, 대본, 그림 폴더가 필요합니다");
+const sb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const ok = ({ data, error }) => { if (error) throw error; return data; };
+const old = ok(await sb.from("ivs_youtube_episodes").select("id,data").eq("data->>rowType", "must").eq("data->>ep", String(Number(ep))).is("data->>ch", null));
+if (old.length > 1) throw new Error("같은 편이 두 줄 있습니다: " + old.map((r) => r.id));
+const files = fs.readdirSync(dir).filter((f) => /\d+\.jpg$/.test(f)).sort((a, b) => a.match(/\d+/)[0] - b.match(/\d+/)[0]), board = [];
+for (const [i, f] of files.entries()) {
+  const key = `youtube-storyboard/must${ep}-${Date.now()}-${i + 1}.jpg`;
+  ok(await sb.storage.from("student-works").upload(key, fs.readFileSync(path.join(dir, f)), { contentType: "image/jpeg" }));
+  board.push(sb.storage.from("student-works").getPublicUrl(key).data.publicUrl);
+}
+const data = { ...old[0]?.data, rowType: "must", ep: Number(ep), script: fs.readFileSync(md, "utf8").replace(/\r\n/g, "\n"), board }, row = { no: 0, data, updated_at: new Date().toISOString() };
+const t = sb.from("ivs_youtube_episodes"), [saved] = ok(await (old[0] ? t.update(row).eq("id", old[0].id) : t.insert(row)).select("id,data"));
+console.log(`${ep}편 ${old[0] ? "바꿈" : "새로 등록"}: ${saved.id} · 대본 ${saved.data.script.length}자 · 그림 ${saved.data.board.length}장`);
