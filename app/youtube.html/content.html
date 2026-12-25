@@ -37,7 +37,7 @@
   .famtabs.names{border-top:1px solid var(--border);padding-top:8px;} .famtabs.names button{background:#fff;border:1px solid var(--border);} .famtabs.names button.on{background:var(--accent);color:#fff;}
   .warn{background:#FEF3C7;color:#92400E;border-radius:10px;padding:10px 12px;font-size:13px;}
   .scene{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:start;border-top:1px solid var(--border);padding:14px 0}.scene .say{position:sticky;top:12px}.scene h3{margin-top:0!important}.scene img{display:block;width:100%;cursor:zoom-in}@media(max-width:700px){.scene{grid-template-columns:1fr}.scene .say{position:static}}
-  .comic{display:block;position:relative;container-type:inline-size;margin:auto}.comic img{display:block;width:100%}.bub{position:absolute;display:flex;justify-content:center;color:#2b2a33}.bub>span{position:relative;background:#fff;border:.41cqw solid #2b2a33;border-radius:3.4cqw;padding:.8cqw 2.2cqw 1.2cqw;font-size:3.2cqw;font-weight:900;line-height:1.28;word-break:keep-all;text-align:center}.bub.phone>span{background:#dff0ff;border-radius:1.2cqw}.bub b{display:block;font-size:2.25cqw;color:#3452c7}.bub i{position:absolute;bottom:-1.5cqw;width:2.2cqw;height:2.2cqw;background:inherit;border:solid #2b2a33;border-width:0 .41cqw .41cqw 0;transform:rotate(45deg)}
+  .comic{display:block;position:relative;container-type:inline-size;margin:auto}.comic img{display:block;width:100%}.bub{pointer-events:none;position:absolute;display:flex;justify-content:center;color:#2b2a33}.bub>span{pointer-events:auto;touch-action:none;user-select:none;cursor:grab;position:relative;background:#fff;border:.41cqw solid #2b2a33;border-radius:3.4cqw;padding:.8cqw 2.2cqw 1.2cqw;font-size:3.2cqw;font-weight:900;line-height:1.28;word-break:keep-all;text-align:center}.bub.cap>span{background:#ffe58a;border-radius:0;padding:.6cqw 1.8cqw .8cqw;font-size:2.85cqw}.bub.sign>span{border-radius:1cqw;padding:.4cqw 1.2cqw;font-size:2.4cqw;white-space:nowrap}.bub.sfx>span,.bub.title>span{background:none;border:0;padding:0;font-size:inherit;white-space:nowrap;-webkit-text-stroke:1.15cqw #fff;paint-order:stroke fill}.bub.sfx>span{rotate:-6deg}.bub:is(.cap,.sign,.sfx,.title) :is(b,i){display:none}.bub.phone>span{background:#dff0ff;border-radius:1.2cqw}.bub b{display:block;font-size:2.25cqw;color:#3452c7}.bub i{position:absolute;bottom:-1.5cqw;width:2.2cqw;height:2.2cqw;background:inherit;border:solid #2b2a33;border-width:0 .41cqw .41cqw 0;transform:rotate(45deg)}
 </style>
 <div class="app">
   <a class="back" href="design-select.html">← 설계 종류로</a>
@@ -472,7 +472,7 @@ zoomBox.style.cssText = 'margin:auto;padding:12px;border:0;border-radius:14px;ma
 zoomBox.innerHTML = '<img alt="캐릭터 그림 크게 보기" style="display:block;max-width:100%;max-height:70vh;margin:auto"><p style="margin:10px 0 0;text-align:right"><button type="button">✕ 닫기</button></p>';
 document.body.appendChild(zoomBox);
 zoomBox.addEventListener('click', () => zoomBox.close());
-document.addEventListener('click', (ev) => { const a = ev.target.closest('#tabChars a[target="_blank"], #scriptView a[target="_blank"]'); if (!a || !a.querySelector('img')) return; ev.preventDefault(); const comic = a.querySelector('.comic'), pic = comic ? comic.cloneNode(true) : new Image();
+document.addEventListener('click', (ev) => { const a = ev.target.closest('#tabChars a[target="_blank"], #scriptView a[target="_blank"]'); if (!a || !a.querySelector('img')) return; ev.preventDefault(); if (ev.target.closest('.bub')) return; const comic = a.querySelector('.comic'), pic = comic ? comic.cloneNode(true) : new Image();
   if (comic) pic.style.width = 'min(820px,80vw)'; else { pic.alt = '캐릭터 그림 크게 보기'; pic.src = a.href; pic.style.cssText = 'display:block;max-width:100%;max-height:70vh;margin:auto'; }
   zoomBox.firstElementChild.replaceWith(pic); zoomBox.showModal(); zoomBox.scrollTop = 0; });
 document.addEventListener('input', (ev) => { const i = ev.target.dataset.ci; if (i != null) chars[i].data[ev.target.dataset.k] = ev.target.value; });
@@ -549,9 +549,10 @@ let musts = [], mustNo = 0;   // 0 = 목록
 const mustRows = [...document.querySelectorAll('#mustList tbody tr')].map((tr) => ({ ep: Number(tr.cells[0].textContent), title: tr.cells[1].textContent, cell: tr.cells[1] }));
 const SAY = /^- ([^:]{1,8}): (.*)/;
 // 만화 그림에는 대사가 없다. 말풍선은 대본에서 읽어 얹는다(그림 폭 980, 칸 높이 551 + 사이 14 기준)
-function bubble([panel, , x, y, tail, kind, w = 440], [, who, text]) {
-  const left = Math.max(10, Math.min(970 - w, x - w / 2)), u = (n) => (n / 9.8).toFixed(2) + 'cqw';
-  return '<span class="bub' + (kind ? ' phone' : '') + '" style="left:' + u(left) + ';top:' + u(panel * 565 + y) + ';width:' + u(w) + '"><span><b>' + esc(who) + '</b>' + esc(text) + '<i style="left:calc(50% + ' + u(Math.max(-28, Math.min(28, tail - left - w / 2))) + ')"></i></span></span>';
+function bubble([panel, , x, y, tail, kind, w, , size, color], [, who, text], at) {
+  if (!text.trim()) return '';
+  const cap = kind === 'cap', half = Math.min((w || 440) / 2, x - 10, 970 - x), u = (n) => (n / 9.8).toFixed(2) + 'cqw';
+  return '<span class="bub' + (kind ? ' ' + esc(kind) : '') + '" data-at="' + at + '" style="left:' + u(cap ? x : x - half) + ';top:' + u(panel * 565 + y) + (cap ? '' : ';width:' + u(half * 2)) + (size ? ';font-size:' + u(size) + ';color:' + esc(color) : '') + '"><span><b>' + esc(who) + '</b>' + esc(text) + '<i style="left:clamp(2cqw, calc(50% - 1.1cqw + ' + u(tail - x) + '), calc(100% - 4.6cqw))"></i></span></span>';
 }
 function renderMust() {
   mustRows.forEach((o) => { const d = (musts.find((x) => x.data.ep === o.ep) || { data: {} }).data;
@@ -568,7 +569,7 @@ function renderMust() {
     if ((k = l.match(SAY))) return '<p style="margin:4px 0"><b style="color:var(--accent)">' + esc(k[1]) + '</b> ' + esc(k[2]) + '</p>';
     return l.trim() ? '<p class="note" style="margin:4px 0">' + esc(l) + '</p>' : ''; }).join('');
     const stale = g.length && (g.length !== says.length || g.some((x, n) => x[1] !== says[n][1]));   // 대사 수나 말하는 이가 바뀌면 그림도 달라져야 한다
-    return u ? '<div class="scene"><div class="say">' + t + (stale ? '<p class="warn">⚠ 대사 수나 말하는 사람이 바뀌었어요. 이 장면은 그림을 다시 그려야 해요.</p>' : '') + '</div><a href="' + esc(u) + '" target="_blank"><span class="comic"><img loading="lazy" src="' + esc(u) + '" alt="' + esc(title) + ' ' + esc(s.split('\n')[0].slice(3)) + ' 만화">' + g.map((x, n) => says[n] ? bubble(x, says[n]) : '').join('') + '</span></a></div>' : t; }).join('');
+    return u ? '<div class="scene"><div class="say">' + t + (stale ? '<p class="warn">⚠ 줄 수나 말하는 사람이 바뀌었어요. 이 장면은 그림을 다시 맞춰야 해요. (글자만 없애려면 줄은 두고 글만 지워 주세요)</p>' : '') + '</div><a href="' + esc(u) + '" target="_blank"><span class="comic"><img loading="lazy" src="' + esc(u) + '" alt="' + esc(title) + ' ' + esc(s.split('\n')[0].slice(3)) + ' 만화">' + g.map((x, n) => says[n] ? bubble(x, says[n], (i - 1) + ',' + n) : '').join('') + '</span></a></div>' : t; }).join('');
 }
 function scriptMode(edit) { ['scriptText', 'scriptSave'].forEach((id) => { document.getElementById(id).hidden = !edit; }); ['scriptView', 'scriptEdit'].forEach((id) => { document.getElementById(id).hidden = edit; }); }
 document.getElementById('tabMust').addEventListener('click', (ev) => { const d = ev.target.dataset;
@@ -578,14 +579,40 @@ document.getElementById('mustBack').addEventListener('click', () => {
   if (!ta.hidden && ta.value !== (cur && cur.data.script || '') && !confirm('저장하지 않은 대본이 있어요. 버리고 나갈까요?')) return;
   mustNo = 0; renderMust(); });
 document.getElementById('scriptEdit').addEventListener('click', () => scriptMode(true));
-document.getElementById('scriptSave').addEventListener('click', async () => {
+async function saveMust(ep, patch) {
   const msg = document.getElementById('scriptMsg'); if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
   msg.textContent = '저장 중…';
-  const ep = mustNo, m = musts.find((x) => x.data.ep === ep), data = Object.assign({}, m ? m.data : chData({ rowType: 'must', ep }), { script: document.getElementById('scriptText').value });
+  const m = musts.find((x) => x.data.ep === ep), data = Object.assign({}, m ? m.data : chData({ rowType: 'must', ep }), patch);
   const body = JSON.stringify({ no: 0, data, updated_at: new Date().toISOString() });
   const r = m ? await api('ivs_youtube_episodes?id=eq.' + m.id, { method: 'PATCH', body }) : await api('ivs_youtube_episodes', { method: 'POST', body });
   const row = r.ok && (await r.json())[0]; if (!row) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
-  musts = musts.filter((x) => x.data.ep !== ep).concat({ id: row.id, data: row.data }); if (mustNo === ep) renderMust(); msg.textContent = '저장했어요.';
+  musts = musts.filter((x) => x.data.ep !== ep).concat({ id: row.id, data: row.data }); msg.textContent = '저장했어요.'; return true;
+}
+document.getElementById('scriptSave').addEventListener('click', async () => { const ep = mustNo; if (await saveMust(ep, { script: document.getElementById('scriptText').value }) && mustNo === ep) renderMust(); });
+// 말풍선 끌어서 옮기기(마우스·손가락). 그 칸 안에서만 움직이고, 놓으면 자리만 저장한다. 꼬리는 말하는 이 쪽에 남는다
+let bubSave = Promise.resolve();
+document.getElementById('scriptView').addEventListener('dragstart', (ev) => ev.preventDefault());
+document.getElementById('scriptView').addEventListener('pointerdown', (ev) => {
+  const span = ev.target.closest('.bub>span'); if (!span || ev.button) return;
+  const el = span.parentElement; const ep = mustNo, [i, n] = el.dataset.at.split(',').map(Number), row = musts.find((x) => x.data.ep === ep), g = row.data.bubbles[i][n], k = 980 / el.parentElement.clientWidth, x0 = g[2], y0 = g[3], says = [0, el.querySelector('b').textContent, span.childNodes[1].textContent];
+  const cap = g[5] === 'cap'; ev.preventDefault(); let to;
+  const move = (e) => {
+    if (e.pointerId !== ev.pointerId) return;
+    const dx = (e.clientX - ev.clientX) * k, dy = (e.clientY - ev.clientY) * k; if (!to && Math.hypot(dx, dy) < 6) return;
+    to = g.slice(); to[2] = Math.round(cap ? Math.max(0, Math.min(980 - el.offsetWidth * k, x0 + dx)) : Math.max(80, Math.min(900, x0 + dx))); to[3] = Math.round(Math.max(cap ? 0 : 8, Math.min((cap ? 551 : 535) - el.offsetHeight * k, y0 + dy))); to[7] = 1;
+    const t = document.createElement('template'); t.innerHTML = bubble(to, says, i + ',' + n); el.style.cssText = t.content.firstChild.style.cssText; el.querySelector('i').style.cssText = t.content.querySelector('i').style.cssText;
+  };
+  const up = (e) => {
+    if (e.pointerId !== ev.pointerId) return;
+    window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    if (!to) return;
+    bubSave = bubSave.then(async () => {
+      const all = JSON.parse(JSON.stringify(musts.find((x) => x.data.ep === ep).data.bubbles)); all[i][n] = to;
+      if (await saveMust(ep, { bubbles: all }).catch(() => false)) return;
+      alert('말풍선 자리를 저장하지 못했어요. 다시 옮겨 주세요.'); if (mustNo === ep) renderMust();
+    });
+  };
+  window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 });
 
 let todoLines = [];

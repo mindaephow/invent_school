@@ -1,4 +1,4 @@
-// 1편 만화 스토리보드: 장면 하나가 한 장(칸을 위에서 아래로). 대사는 그리지 않는다 — 말풍선은 유튜브 화면이 대본에서 읽어 얹는다. --props='{\"no\":1}'
+// 1편 만화 스토리보드: 장면 하나가 한 장(칸을 위에서 아래로). 글자는 하나도 그리지 않는다 — 말풍선·설명·소리 글자는 유튜브 화면이 대본에서 읽어 얹는다. --props='{\"no\":1}'
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { Box } from "./Scene1.jsx";
@@ -41,13 +41,10 @@ const Picture = ({ c }) => {
       <Svg>{c.props?.map(([k, x], i) => React.createElement(DRAW[k], { key: i, x }))}</Svg>
       {c.cast?.map(([n, x, a, o]) => <A key={n} n={n} x={x} y={o.y} s={(n === "pooh" ? 1.05 : 1) * (o.s ?? 1)} actions={toActions(a, x)} />)}
       <Svg>{c.set === "garden" && [90, 260, 420, 980, 1130, 1700, 1840].map((x, i) => <Flower key={x} x={x} y={930 + (i % 3) * 30} c={["#ff7aa2", "#b58cf0", "#ff9a5a"][i % 3]} />)}{c.fly && <Butterfly x={c.fly[0]} y={c.fly[1]} />}</Svg>
-      {c.note && <Box style={{ left: c.noteX, top: 600, translate: "-50% 0", padding: "8px 24px", background: "#fff", border: `6px solid ${INK}`, borderRadius: 14, fontFamily: FONT, fontWeight: 900, fontSize: 46, whiteSpace: "nowrap" }}>{c.note}</Box>}
-      {c.big && <Box style={{ left: c.big[1], top: c.big[2], translate: "-50% -50%", rotate: c.set === "black" ? "0deg" : "-6deg", whiteSpace: "nowrap", fontFamily: FONT, fontWeight: 900, fontSize: c.big[3], color: c.big[4], WebkitTextStroke: "22px white", paintOrder: "stroke fill" }}>{c.big[0]}</Box>}
     </div>
   );
 };
 
-const Cap = ({ children, top }) => <div style={{ position: "absolute", left: 0, [top ? "top" : "bottom"]: 0, background: "#ffe58a", borderRight: `4px solid ${INK}`, [top ? "borderBottom" : "borderTop"]: `4px solid ${INK}`, padding: "6px 18px 8px", fontSize: 28, fontWeight: 900 }}>{children}</div>;
 
 const W = 980, H = 551, GAP = 14;
 export const boardHeight = (no) => SCENES[no].length * (H + GAP) - GAP;
@@ -56,7 +53,6 @@ export const Board01 = ({ no }) => (
     {SCENES[no].map((c, i) => (
       <div key={i} style={{ position: "absolute", left: 0, top: i * (H + GAP), width: W, height: H, overflow: "hidden", border: `5px solid ${INK}`, borderRadius: 10, boxSizing: "border-box" }}>
         <div style={{ transform: `scale(${W / 1920})`, transformOrigin: "0 0" }}><Picture c={c} /></div>
-        {c.cap && <Cap top>{c.cap}</Cap>}{c.cap2 && <Cap>{c.cap2}</Cap>}
       </div>
     ))}
   </AbsoluteFill>

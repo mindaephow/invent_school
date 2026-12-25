@@ -15,6 +15,9 @@ for (const [i, f] of files.entries()) {
   board.push(sb.storage.from("student-works").getPublicUrl(key).data.publicUrl);
 }
 const bub = dir && path.join(dir, "말풍선.json");
-const data = { ...old[0]?.data, rowType: "must", ep: Number(ep), script: fs.readFileSync(md, "utf8").replace(/\r\n/g, "\n"), board: dir ? board : old[0]?.data.board || [], bubbles: dir ? (fs.existsSync(bub) ? JSON.parse(fs.readFileSync(bub, "utf8")) : []) : old[0]?.data.bubbles || [] }, row = { no: 0, data, updated_at: new Date().toISOString() };
+const was = old[0]?.data.bubbles || [], fresh = bub && fs.existsSync(bub) ? JSON.parse(fs.readFileSync(bub, "utf8")) : [];
+// 선생님이 화면에서 끌어 옮긴 말풍선(끝 값 1)은 같은 칸·같은 사람이면 그 자리를 지킨다
+const bubbles = !dir ? was : fresh.map((sc, i) => sc.map((b, n) => { const o = was[i]?.[n]; return o?.[7] && o[0] === b[0] && o[1] === b[1] ? o : b; }));
+const data = { ...old[0]?.data, rowType: "must", ep: Number(ep), script: fs.readFileSync(md, "utf8").replace(/\r\n/g, "\n"), board: dir ? board : old[0]?.data.board || [], bubbles }, row = { no: 0, data, updated_at: new Date().toISOString() };
 const t = sb.from("ivs_youtube_episodes"), [saved] = ok(await (old[0] ? t.update(row).eq("id", old[0].id) : t.insert(row)).select("id,data"));
 console.log(`${ep}편 ${old[0] ? "바꿈" : "새로 등록"}: ${saved.id} · 대본 ${saved.data.script.length}자 · 그림 ${saved.data.board.length}장`);
