@@ -1,6 +1,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>발명교실 유튜브-로봇 — 발명융합과학교실</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gaegu:wght@700&family=Jua&family=Nanum+Pen+Script&display=swap">
 <style>
   :root{--bg:#F3F5F9;--surface:#fff;--border:#E1E5EE;--ink:#1E2433;--ink-soft:#5B6478;--accent:#3452C7;--accent-soft:#E3E8FB;--shadow:0 8px 24px rgba(30,36,51,.08);}
   *{box-sizing:border-box;}
@@ -134,6 +135,7 @@
             <div id="toolText" hidden><h4>고른 글자</h4>
               <label>말하는 이<input id="tWho" maxlength="8"></label><label>글<textarea id="tText" rows="3"></textarea></label>
               <label>모양<select id="tKind"><option value="">둥근 말풍선</option><option value="shout">외침</option><option value="think">생각</option><option value="phone">문자·방송</option><option value="cap">노란 상자</option><option value="sfx">소리 글자</option><option value="title">큰 자막</option><option value="sign">팻말</option></select></label>
+              <label>글씨체<select id="tFont"></select></label>
               <div class="row" style="margin-top:7px"><button type="button" data-size="-1">글자 작게</button><button type="button" data-size="1">글자 크게</button></div>
               <div class="row" id="tWide" style="margin-top:5px"><button type="button" data-wide="-1">폭 좁게</button><button type="button" data-wide="1">폭 넓게</button></div>
               <label>글자색<input type="color" id="tInk"></label><label>바탕색<input type="color" id="tPaper"></label>
@@ -578,17 +580,18 @@ function addedRows() {
 const SAY = /^- ([^:]{1,8}): (.*)/;
 // 장면 하나 = { p: 칸들, b: 글자들, e: 화면에서 고쳤는지 }. 글은 대본에만 있고, b[n] 은 그 장면의 n번째 "- 이름: 글" 줄의 자리다
 // 칸 = [그림 주소, 몇 번째 칸, 전체 칸 수](세로로 긴 그림의 한 칸) | [그림 주소] | [''](흰 칸). 칸 크기 980x551, 사이 14
-// 글자 = [칸, 이름, x, 위 y, 꼬리 x(null = 말풍선 한가운데를 따라간다), 모양, 폭, (안 씀), 글자 크기, 글자색, 바탕색]. x 는 가운데(노란 상자만 왼쪽)
+// 글자 = [칸, 이름, x, 위 y, 꼬리 x(null = 말풍선 한가운데를 따라간다), 모양, 폭, (안 씀), 글자 크기, 글자색, 바탕색, 글씨체]. x 는 가운데(노란 상자만 왼쪽)
+const FONTS = { Jua: '동글동글', 'Do Hyeon': '또렷한 글씨', 'Black Han Sans': '굵은 글씨', Gaegu: '손글씨', 'Nanum Pen Script': '펜글씨' };   // 구글 글꼴(무료, 상업 이용 가능)
 const SHAPES = { '': '둥근 말풍선', shout: '외침', think: '생각', phone: '문자·방송', cap: '노란 상자', sfx: '소리 글자', title: '큰 자막', sign: '팻말' };
 const LABEL = { cap: '설명', sfx: '소리', title: '자막', sign: '팻말' }, SIZE = { cap: 28, sfx: 86, title: 110, sign: 24 }, PAPER = { cap: '#ffe58a', phone: '#dff0ff' }, INKS = { sfx: '#e8543f', title: '#ffd23f' };
 const BURST = Array.from({ length: 36 }, (_, i) => { const t = i * Math.PI / 18, r = i % 2 ? 42 : 52, f = (v) => (50 + r * Math.sign(v) * Math.sqrt(Math.abs(v))).toFixed(1); return f(Math.cos(t)) + ',' + f(Math.sin(t)); }).join(' ');
 const $ = (id) => document.getElementById(id), secsOf = (t) => (t.startsWith('## ') ? '\n' + t : t).split(/\n(?=## )/), saysOf = (s) => s.split('\n').map((l) => l.match(SAY)).filter(Boolean), mustRow = (ep = mustNo) => musts.find((x) => x.data.ep === ep);
 const limit = (v, lo, hi) => Math.round(Math.max(lo, Math.min(hi, v)));
 let sel = null, undo = [];   // sel = { i 장면, p 칸, n 글자(-1 이면 칸을 고른 것) }
-function bubble([panel, , x, y, tail, kind, w, , size, color, paper], [, who, text], at) {
+function bubble([panel, , x, y, tail, kind, w, , size, color, paper, font], [, who, text], at) {
   if (!text.trim()) return '';
   const cap = kind === 'cap', half = Math.min((w || 440) / 2, x - 10, 970 - x), u = (n) => (n / 9.8).toFixed(2) + 'cqw';
-  return '<span class="bub' + (kind ? ' ' + esc(kind) : '') + '" tabindex="0" data-at="' + at + '" style="left:' + u(cap ? x : x - half) + ';top:' + u(panel * 565 + y) + (cap ? '' : ';width:' + u(half * 2)) + (size ? ';font-size:' + u(size) : '') + (color ? ';color:' + esc(color) : '') + (paper ? ';--paper:' + esc(paper) : '') + '"><span>' + (kind === 'shout' ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="' + BURST + '"/></svg>' : '') + '<b>' + esc(who) + '</b>' + esc(text) + '<i style="left:clamp(2cqw, calc(50% - 1.1cqw + ' + u((tail ?? x) - x) + '), calc(100% - 4.6cqw))"></i></span></span>';
+  return '<span class="bub' + (kind ? ' ' + esc(kind) : '') + '" tabindex="0" data-at="' + at + '" style="left:' + u(cap ? x : x - half) + ';top:' + u(panel * 565 + y) + (cap ? '' : ';width:' + u(half * 2)) + (size ? ';font-size:' + u(size) : '') + (color ? ';color:' + esc(color) : '') + (paper ? ';--paper:' + esc(paper) : '') + (FONTS[font] ? ';font-synthesis:none;font-family:\'' + font + '\',sans-serif' : '') + '"><span>' + (kind === 'shout' ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="' + BURST + '"/></svg>' : '') + '<b>' + esc(who) + '</b>' + esc(text) + '<i style="left:clamp(2cqw, calc(50% - 1.1cqw + ' + u((tail ?? x) - x) + '), calc(100% - 4.6cqw))"></i></span></span>';
 }
 const panelHtml = ([url, k, n], i, p) => '<span class="panel" tabindex="0" role="img" aria-label="' + (p + 1) + '번째 칸" data-panel="' + i + ',' + p + '"' + (url ? ' style="background:url(&quot;' + esc(url) + '&quot;) ' + (n ? '0 ' + (n > 1 ? k / (n - 1) * 100 : 0) + '% / 100% auto' : 'center / cover') + '"' : '') + '></span>';
 function renderMust() {
@@ -699,7 +702,7 @@ function showSel() {
   $('toolBack').textContent = undo.length ? '↶ 되돌리기' : '↶ 되돌릴 것 없음'; $('toolBack').disabled = !undo.length;
   $('toolHint').hidden = !!sel; $('toolText').hidden = !g; if (!g) return;
   const line = saysOf(secsOf(mustRow().data.script)[sel.i + 1])[sel.n], put = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
-  put('tWho', line[1]); put('tText', line[2]); $('tKind').value = k; $('tInk').value = g[9] || '#2b2a33'; $('tPaper').value = g[10] || PAPER[k] || '#ffffff';
+  put('tWho', line[1]); put('tText', line[2]); $('tKind').value = k; $('tFont').value = g[11] || ''; $('tInk').value = g[9] || '#2b2a33'; $('tPaper').value = g[10] || PAPER[k] || '#ffffff';
   $('tWho').parentElement.hidden = !plain; $('tPaper').parentElement.hidden = k === 'sfx' || k === 'title'; $('tWide').hidden = !plain;
 }
 function pick(i, p, n) { sel = { i, p, n }; if (undo.length) undo[undo.length - 1].tag = ''; showSel(); }
@@ -708,6 +711,8 @@ $('tText').addEventListener('input', (ev) => setText('text', (g, L, k) => { L[k]
 $('tWho').addEventListener('input', (ev) => { const who = ev.target.value.replace(/[:\n]/g, '').trim().slice(0, 8); if (who && !kindOf(who)) setText('who', (g, L, k) => { L[k] = '- ' + who + ': ' + L[k].match(SAY)[2]; g[1] = who; }); });
 $('tInk').addEventListener('input', (ev) => setText('ink', (g) => { g[9] = ev.target.value; }));
 $('tPaper').addEventListener('input', (ev) => setText('paper', (g) => { g[10] = ev.target.value; }));
+$('tFont').innerHTML = '<option value="">기본</option>' + Object.entries(FONTS).map(([f, name]) => '<option value="' + f + '" style="font-family:\'' + f + '\'">' + name + '</option>').join('');
+$('tFont').addEventListener('change', (ev) => setText('', (g) => { g[11] = ev.target.value; }));
 $('tKind').addEventListener('change', (ev) => setText('', (g, L, k) => { const to = ev.target.value, was = g[5] || '';
   const who = LABEL[to] || (LABEL[was] ? '푸우쌤' : g[1]); L[k] = '- ' + who + ': ' + L[k].match(SAY)[2];
   if (to === 'cap' || was === 'cap') g[2] = to === 'cap' ? Math.max(0, g[2] - 200) : limit(g[2] + 200, 80, 900);
