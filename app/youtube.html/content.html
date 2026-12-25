@@ -36,9 +36,10 @@
   .famtabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;} .famtabs button{padding:5px 11px;font-size:13px;} .famtabs button.on{background:var(--accent);color:#fff;}
   .famtabs.names{border-top:1px solid var(--border);padding-top:8px;} .famtabs.names button{background:#fff;border:1px solid var(--border);} .famtabs.names button.on{background:var(--accent);color:#fff;}
   .warn{background:#FEF3C7;color:#92400E;border-radius:10px;padding:10px 12px;font-size:13px;}
-  .app.wide{max-width:1500px} #toolOpen{position:fixed;left:0;top:45%;z-index:20;padding:12px 8px;border-radius:0 10px 10px 0;writing-mode:vertical-rl;box-shadow:var(--shadow)} #toolBar{display:flex;align-items:center;justify-content:space-between;margin:-10px -10px 8px;padding:5px 5px 5px 12px;background:var(--accent-soft);cursor:move;touch-action:none;user-select:none;position:sticky;top:-10px;z-index:1} #tools #toolShut{flex:none;width:36px} #tools[hidden]{display:none} #tools{position:fixed;left:8px;top:8px;z-index:21;width:200px;box-shadow:0 12px 36px rgba(30,36,51,.28);max-height:calc(100vh - 16px);overflow:auto;scrollbar-width:thin;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;font-size:13px}
+  .app.wide{max-width:1500px} #sideTabs[hidden]{display:none!important} #sideTabs{position:fixed;left:0;top:34%;z-index:20;display:flex;flex-direction:column;gap:8px} #sideTabs button{padding:12px 8px;border-radius:0 10px 10px 0;writing-mode:vertical-rl;box-shadow:var(--shadow)} #toolBar{display:flex;align-items:center;justify-content:space-between;margin:-10px -10px 8px;padding:5px 5px 5px 12px;background:var(--accent-soft);cursor:move;touch-action:none;user-select:none;position:sticky;top:-10px;z-index:1} #tools #toolShut{flex:none;width:36px} #tools[hidden]{display:none} #tools{position:fixed;left:8px;top:8px;z-index:21;width:200px;box-shadow:0 12px 36px rgba(30,36,51,.28);max-height:calc(100vh - 16px);overflow:auto;scrollbar-width:thin;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;font-size:13px}
   #tools h4{margin:10px 0 5px;font-size:12px;color:var(--ink-soft)} #tools [hidden]{display:none} #tools .row:not([hidden]){display:flex;flex-wrap:wrap;gap:5px} #tools button,#tools .file{flex:1 1 68px;min-height:36px;padding:6px 4px;font-size:12.5px;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--border);border-radius:8px;text-align:center;cursor:pointer} #tools button:hover:enabled{border-color:var(--accent)} #tools button:disabled{opacity:.45;cursor:default} #tools label{display:block;margin:7px 0 0;font-size:12px;color:var(--ink-soft)} #tools :is(textarea,select,input:not([type=color]):not([type=file])){width:100%;min-height:34px;font:inherit;color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:6px} #tools input[type=color]{width:100%;height:32px;padding:2px;border:1px solid var(--border);border-radius:8px;background:#fff}
   .scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;align-items:start;border-top:1px solid var(--border);padding:14px 0}.scene .say{position:sticky;top:12px}.scene h3{margin-top:0!important}@media(max-width:700px){.scene{grid-template-columns:1fr}.scene .say{position:static}}
+  #scriptBox{padding-left:30px} #scriptBar{margin:0 0 8px} #scriptText:not([hidden]){display:block} #scriptBar:has(#scriptSave:not([hidden])){position:sticky;top:0;z-index:5;background:var(--surface);padding:8px 0} #scriptMsg{position:fixed;left:12px;bottom:12px;z-index:22;margin:0;padding:8px 14px;border-radius:10px;background:var(--ink);color:#fff} #scriptMsg:empty{display:none} .scene [data-edit]{float:right;padding:5px 10px;font-size:13px;margin-left:8px} #sayText{width:100%;min-height:58vh;font:inherit;font-size:14px;line-height:1.6;padding:10px;border:2px solid var(--accent);border-radius:10px} .saybar{display:flex;gap:6px;margin-bottom:8px} [inert]{opacity:.45} 
   .comic{display:block;width:100%;position:relative;container-type:inline-size;margin:auto}.panel{display:block;aspect-ratio:980/551;margin-top:1.43cqw;border-radius:1cqw;box-shadow:inset 0 0 0 .5cqw #2b2a33;background-color:#fff;cursor:pointer}.panel:first-child{margin-top:0}.panel.on{outline:3px solid var(--accent);outline-offset:1px}.bub.on>span{outline:2px dashed var(--accent);outline-offset:3px}
   .bub{pointer-events:none;position:absolute;display:flex;justify-content:center;color:#2b2a33;font-size:3.2cqw}.bub>span{pointer-events:auto;touch-action:none;user-select:none;cursor:grab;position:relative;isolation:isolate;background:var(--paper,#fff);border:.41cqw solid #2b2a33;border-radius:3.4cqw;padding:.8cqw 2.2cqw 1.2cqw;font-weight:900;line-height:1.28;word-break:keep-all;text-align:center}
   .bub.cap{font-size:2.85cqw}.bub.cap>span{background:var(--paper,#ffe58a);border-radius:0;padding:.6cqw 1.8cqw .8cqw}.bub.sign{font-size:2.4cqw}.bub.sign>span{border-radius:1cqw;padding:.4cqw 1.2cqw;white-space:nowrap}.bub:is(.sfx,.title)>span{background:none;border:0;padding:0;white-space:nowrap;-webkit-text-stroke:1.15cqw #fff;paint-order:stroke fill}.bub.sfx>span{rotate:-6deg}.bub:is(.cap,.sign,.sfx,.title) :is(b,i){display:none}.bub.phone>span{background:var(--paper,#dff0ff);border-radius:1.2cqw}
@@ -120,11 +121,11 @@
       <div id="mustOne" hidden>
         <p><button type="button" class="ghost" id="mustBack">← 에피소드 목록</button></p>
         <h2 id="mustTitle"></h2>
-        <div class="card ep" id="scriptBox"><div id="studio">
-          <button type="button" id="toolOpen">🛠 편집 도구</button>
+        <div class="card ep" id="scriptBox"><p id="scriptBar"><button type="button" class="ghost" id="scriptEdit">✏ 대본 전체 고치기</button> <button type="button" id="scriptSave" hidden>저장</button> <button type="button" class="ghost" id="scriptCancel" hidden>취소</button> <span class="note" id="scriptMsg" role="status"></span></p><div id="studio">
+          <div id="sideTabs"><button type="button" id="toolOpen">🛠 편집 도구</button><button type="button" id="sayOpen">✏ 대본 고치기</button></div>
           <aside id="tools" aria-label="만화 편집 도구" hidden>
             <div id="toolBar"><b>편집 도구</b><button type="button" id="toolShut" aria-label="편집 도구 닫기">✕</button></div>
-            <div class="row"><button type="button" id="toolBack">↶ 되돌리기</button></div><p class="note" id="toolMsg" role="status" style="font-size:12px;margin:5px 0"></p>
+            <div class="row"><button type="button" id="toolBack">↶ 되돌리기</button><button type="button" id="toolSay">✏ 대본 고치기</button></div><p class="note" id="toolMsg" role="status" style="font-size:12px;margin:5px 0"></p>
             <p class="note" id="toolHint" style="font-size:12.5px">만화 칸이나 글자를 눌러 고르세요.</p>
             <h4>칸</h4><div class="row"><button type="button" data-need data-t="panel">＋ 칸 넣기</button><button type="button" data-need id="tPic">🖼 배경 그림</button><button type="button" data-need data-t="zoom">🔍 크게 보기</button><button type="button" data-need data-t="nopanel">칸 지우기</button></div><input type="file" id="tFile" accept="image/*" hidden>
             <h4>글자 넣기</h4><div class="row"><button type="button" data-add="">둥근 말풍선</button><button type="button" data-add="shout">외침</button><button type="button" data-add="think">생각</button><button type="button" data-add="phone">문자·방송</button><button type="button" data-add="cap">노란 상자</button><button type="button" data-add="sfx">소리 글자</button><button type="button" data-add="title">큰 자막</button><button type="button" data-add="sign">팻말</button></div>
@@ -136,7 +137,7 @@
               <label>글자색<input type="color" id="tInk"></label><label>바탕색<input type="color" id="tPaper"></label>
               <div class="row" style="margin-top:7px"><button type="button" data-t="del">글자 지우기</button></div></div>
           </aside><div id="scriptView"></div></div><textarea id="scriptText" aria-label="대본 고치기" style="min-height:60vh" hidden></textarea>
-          <p><button type="button" class="ghost" id="scriptEdit">수정</button> <button type="button" id="scriptSave" hidden>저장</button> <span class="note" id="scriptMsg"></span></p></div>
+        </div>
       </div>
     </section>
     <section id="tabCombo" hidden>
@@ -597,21 +598,22 @@ function renderMust() {
       return l.trim() ? '<p class="note" style="margin:4px 0">' + esc(l) + '</p>' : ''; }).join('');
     if (!j) return t;
     const i = j - 1, sc = scenes[i] || { p: [], b: [] }, says = saysOf(s);
-    return '<div class="scene"><div class="say">' + t + '</div>' + (sc.p.length ? '<span class="comic">' + sc.p.map((p, k) => panelHtml(p, i, k)).join('') + sc.b.map((x, n) => says[n] ? bubble(x, says[n], i + ',' + n) : '').join('') + '</span>' : '<button type="button" class="ghost" data-first="' + i + '">＋ 칸 넣기</button>') + '</div>'; }).join('');
-  showSel();
+    return '<div class="scene"><div class="say"><button type="button" class="ghost" data-edit="' + i + '">✏ 고치기</button>' + t + '</div>' + (sc.p.length ? '<span class="comic">' + sc.p.map((p, k) => panelHtml(p, i, k)).join('') + sc.b.map((x, n) => says[n] ? bubble(x, says[n], i + ',' + n) : '').join('') + '</span>' : '<button type="button" class="ghost" data-first="' + i + '">＋ 칸 넣기</button>') + '</div>'; }).join('');
+  ['tools', 'scriptBar'].forEach((id) => { $(id).inert = false; }); $('sideTabs').hidden = false; showSel();
 }
-function scriptMode(edit) { ['scriptText', 'scriptSave'].forEach((id) => { $(id).hidden = !edit; }); ['studio', 'scriptEdit'].forEach((id) => { $(id).hidden = edit; }); }
+function scriptMode(edit) { ['scriptText', 'scriptSave', 'scriptCancel'].forEach((id) => { $(id).hidden = !edit; }); ['studio', 'scriptEdit'].forEach((id) => { $(id).hidden = edit; }); }
 $('tabMust').addEventListener('click', (ev) => { const d = ev.target.dataset;
   if (d.must) { mustNo = Number(d.must); sel = null; undo = []; mustSay(''); renderMust(); $('tabMust').scrollIntoView(); } });
 $('mustBack').addEventListener('click', () => {
   const m = mustRow(), ta = $('scriptText');
-  if (!ta.hidden && ta.value !== (m && m.data.script || '') && !confirm('저장하지 않은 대본이 있어요. 버리고 나갈까요?')) return;
+  if ((!ta.hidden && ta.value !== (m && m.data.script || '') || $('sayText') && $('sayText').value !== $('sayText').defaultValue) && !confirm('저장하지 않은 대본이 있어요. 버리고 나갈까요?')) return;
   mustNo = 0; renderMust(); });
-$('scriptEdit').addEventListener('click', () => scriptMode(true));
+$('scriptEdit').addEventListener('click', () => { scriptMode(true); $('scriptBox').scrollIntoView(); });
+$('scriptCancel').addEventListener('click', () => renderMust());
 
 // 저장: 화면을 먼저 바꾸고, 0.6초 모아서 보낸다. 실패하면 5초 뒤 다시 보낸다
 const unsaved = new Set(); let saveTimer, saving = Promise.resolve();
-function mustSay(t) { $('scriptMsg').textContent = $('toolMsg').textContent = t; }
+let sayTimer; function mustSay(t) { $('scriptMsg').textContent = $('toolMsg').textContent = t; clearTimeout(sayTimer); if (t === '저장했어요.') sayTimer = setTimeout(() => { $('scriptMsg').textContent = ''; }, 2500); }
 function keepMust(ep, patch) {
   if (!dbReady) { mustSay('저장소(DB 표)가 아직 없어요.'); return; }
   let m = mustRow(ep); if (!m) musts.push(m = { id: null, data: chData({ rowType: 'must', ep }) });
@@ -646,7 +648,23 @@ function fitScenes(oldText, text, scenes) {
     const b = says.map((l, n) => { const o = sc.b[from[n]]; if (!o) return newText(p, l[1], kindOf(l[1]), n); p = o[0]; const k = kindOf(l[1], o[5]); return k === (o[5] || '') ? Object.assign(o.slice(), { 1: l[1] }) : newText(p, l[1], k, n); });
     return Object.assign({}, sc, { b }, old.length !== says.length || from.some((k, n) => k !== n) ? { e: 1 } : {}); });
 }
-$('scriptSave').addEventListener('click', () => { const m = mustRow(), was = m && m.data.script || '', script = $('scriptText').value; keepUndo(''); sel = null; keepMust(mustNo, { script, scenes: fitScenes(was, script, m && m.data.scenes || []) }); renderMust(); });
+function saveScript(script) { const m = mustRow(), was = m && m.data.script || ''; keepUndo(''); sel = null; keepMust(mustNo, { script, scenes: fitScenes(was, script, m && m.data.scenes || []) }); renderMust(); }
+$('scriptSave').addEventListener('click', () => saveScript($('scriptText').value));
+// 장면 하나만 그 자리에서 고치기. 고치는 동안 만화와 도구는 잠근다(같은 글을 두 곳에서 바꾸지 않게)
+let toolsWere = false;
+function openSay(i) {
+  toolsWere = !$('tools').hidden; toolShow(false); $('sideTabs').hidden = true;
+  const say = $('scriptView').querySelectorAll('.scene')[i].querySelector('.say'), text = secsOf(mustRow().data.script)[i + 1];
+  say.innerHTML = '<div class="saybar"><button type="button" data-say="save">저장</button> <button type="button" class="ghost" data-say="cancel">취소</button></div><textarea id="sayText" aria-label="이 장면 대본 고치기">' + esc(text) + '</textarea><p class="note" style="font-size:12.5px">대사는 <b>- 이름: 글</b> 로 쓰면 말풍선이 생겨요.<br>노란 상자는 <b>- 설명: 글</b>, 소리 글자는 <b>- 소리: 글</b></p>';
+  document.querySelectorAll('.comic,#tools,#scriptBar,[data-edit]').forEach((e) => { e.inert = true; }); $('sayText').focus({ preventScroll: true });
+}
+// 지금 화면 가운데에 보이는 장면의 대본을 연다
+const openSeen = () => { const all = [...document.querySelectorAll('.scene')], y = innerHeight * 0.4, i = all.findIndex((s) => s.getBoundingClientRect().bottom > y); if (all.length) openSay(i < 0 ? all.length - 1 : i); };
+$('sayOpen').addEventListener('click', openSeen); $('toolSay').addEventListener('click', openSeen);
+$('scriptView').addEventListener('click', (ev) => { const d = ev.target.dataset;
+  if (d.edit) openSay(Number(d.edit));
+  if (d.say === 'cancel') { renderMust(); toolShow(toolsWere); }
+  if (d.say === 'save') { const secs = secsOf(mustRow().data.script), i = [...document.querySelectorAll('.scene')].indexOf(ev.target.closest('.scene')) + 1, t = $('sayText').value.trimEnd(), end = secs[i].slice(secs[i].trimEnd().length); secs[i] = (t.startsWith('## ') ? t : secs[i].split('\n')[0] + '\n' + t) + end; saveScript(secs.join('\n')); toolShow(toolsWere); } });
 
 // 도구 상자: 고른 칸·글자를 바꾼다. fn(장면, 줄들, 글자 줄 번호들)
 function keepUndo(tag) { const d = (mustRow() || { data: {} }).data, last = undo[undo.length - 1]; if (tag && last && last.tag === tag) return; undo.push({ tag, script: d.script || '', scenes: JSON.stringify(d.scenes || []) }); if (undo.length > 50) undo.shift(); }
