@@ -34,6 +34,10 @@ export const PROPS = {
   돋보기: () => <g><rect x="-6" y="-12" width="12" height="44" rx="5" fill="#c98a4b" {...K} /><circle cy="-42" r="31" fill="rgba(200,235,255,.45)" {...K} strokeWidth="8" /></g>,
   솔: () => <g transform="rotate(180)"><rect x="-6" y="-10" width="12" height="42" rx="5" fill={Y} {...K} /><path d="M-17,-34 H17 L11,-10 H-11 Z" fill="#fff" {...K} /></g>,
   스위치: (on) => <g><rect x="-24" y="-30" width="48" height="60" rx="9" fill="#fff" {...K} /><rect x="-10" y={on ? -20 : 0} width="20" height="22" rx="5" fill={on ? "#6bbf4e" : R} {...K} strokeWidth="4" /></g>,
+  지렛대: () => <g fill="none" strokeLinecap="round"><path d="M0,40 V-70 Q0,-96 26,-96 Q40,-96 44,-80" stroke={K.stroke} strokeWidth="22" /><path d="M0,40 V-70 Q0,-96 26,-96 Q40,-96 44,-80" stroke={G} strokeWidth="12" /><path d="M-7,56 L7,36" stroke={K.stroke} strokeWidth="12" /></g>,
+  펜치: () => <g {...K}><path d="M-8,-12 Q-34,20 -26,58 L-12,58 Q-16,24 4,0 Z M8,-12 Q34,20 26,58 L12,58 Q16,24 -4,0 Z" fill={R} /><path d="M-3,-8 L-24,-30 Q-26,-64 -4,-68 V-30 Z M3,-8 L24,-30 Q26,-64 4,-68 V-30 Z" fill={G} />{dot(0, -14, 7)}</g>,
+  롱노즈: () => <g {...K}><path d="M-8,-12 Q-32,20 -24,58 L-11,58 Q-15,24 4,0 Z M8,-12 Q32,20 24,58 L11,58 Q15,24 -4,0 Z" fill={B} /><path d="M-3,-8 L-15,-24 L-6,-108 H-2 V-24 Z M3,-8 L15,-24 L6,-108 H2 V-24 Z" fill={G} />{dot(0, -14, 7)}</g>,
+  드릴: () => <g {...K}><rect x="42" y="-46" width="46" height="10" fill={G} strokeWidth="4" /><rect x="24" y="-54" width="22" height="26" rx="4" fill="#5b6572" /><rect x="-44" y="-64" width="70" height="46" rx="16" fill={Y} /><path d="M-26,-20 H2 L-6,28 H-32 Z" fill="#5b6572" /><rect x="-44" y="26" width="52" height="22" rx="6" fill={Y} /></g>,
 };
 const T = PROPS, sin = (u, hz = 1) => Math.sin(u * hz * 2 * Math.PI), up = (u, a, b) => Math.max(0, Math.min(1, (u - a) / (b - a)));
 const work = (b) => b.cy + 18; // 손일 하는 높이(배 앞)

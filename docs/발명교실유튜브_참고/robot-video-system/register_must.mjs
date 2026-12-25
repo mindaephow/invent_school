@@ -14,6 +14,8 @@ if (dir === "--받기") { fs.writeFileSync(md, was.script); await save({ ...was,
 if (was.script !== was.src && was.script !== script) throw new Error("화면에서 고친 대본이 있습니다. --받기 로 먼저 받으세요");
 const count = (t) => t.split(/\n## /).slice(1).map((s) => s.split("\n").filter((l) => /^- [^:]{1,8}: /.test(l)).length);
 const fresh = dir ? JSON.parse(fs.readFileSync(path.join(dir, "말풍선.json"), "utf8")) : [];
+// 배경·캐릭터를 따로 놓은 편은 새 만화 그림을 올리면 캐릭터가 두 번 보인다
+if (dir && was.scenes?.some((s) => s.a)) throw new Error("화면에서 배경·캐릭터를 따로 놓은 편입니다. 그림 폴더를 빼고 대본만 등록하세요");
 // 화면에서 고친 장면(e)은 글자 자리를 지킨다. 칸이나 글자를 넣고 뺀 장면이면 멈춘다
 fresh.forEach((f, i) => { const o = was.scenes?.[i]; if (o?.e && !(o.p.length === f.n && o.p.every((p, k) => p[2] === f.n && p[1] === k) && o.b.map((b) => b[1]).join() === f.b.map((b) => b[1]).join())) throw new Error(`장면 ${i} 는 화면에서 칸이나 글자를 바꿨습니다. ep 컷 표를 먼저 맞추세요`); });
 const files = (dir ? fs.readdirSync(dir) : []).filter((f) => /\d+\.jpg$/.test(f)).sort((a, b) => a.match(/\d+/)[0] - b.match(/\d+/)[0]), board = [];

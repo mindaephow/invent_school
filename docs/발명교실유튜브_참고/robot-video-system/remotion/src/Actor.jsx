@@ -36,6 +36,8 @@ const flatFilter = (id, color) => `<filter id="${id}" x="-600" y="-600" width="1
 <feFlood flood-color="#1f2d3d"/><feComposite in2="a" operator="in" result="edge"/><feFlood flood-color="${color}"/><feComposite in2="e" operator="in" result="fill"/>
 <feMerge><feMergeNode in="edge"/><feMergeNode in="fill"/></feMerge></filter>`;
 
+// 눈 밑에서 흘러내리는 눈물 두 줄기 (b = 눈썹 자리, y = 눈 높이)
+const tears = (b, y) => [-1, 1].map((s) => `<path transform="translate(${s * b.dx},${y + 22})" d="M-7,0 Q-11,26 -12,38 A13,13 0 1 0 12,38 Q11,26 7,0 Z" fill="#7fd0ff" stroke="#1f2d3d" stroke-width="4" stroke-linejoin="round"/>`).join("");
 const eyebrows = (b, mood) => {
   if (!b) return "";
   if (mood === "worry") return [-1, 1].map((s) => `<path d="M${s * (b.dx + b.w)},${b.y + 5} Q${s * b.dx},${b.y + 2} ${s * (b.dx - b.w)},${b.y - 11}" fill="none" stroke="${b.ink}" stroke-width="7" stroke-linecap="round"/>`).join("");
@@ -133,6 +135,7 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
   view = set.view ?? view; mood = set.face ?? mood; lift = set.lift ?? lift; lean = set.lean ?? lean;
   if (mood === "surprise") mouth = mouth === "closed" ? "o" : mouth;
   if (mood === "excited") mouth = mouth === "closed" ? "wide" : mouth;
+  const crying = mood === "cry"; if (crying) { mood = "worry"; if (mouth === "closed") mouth = "o"; }
   const blink = interpolate(t % 3.2, [2.9, 2.98, 3.06], [1, 0.1, 1], clamp);
   const side = view === "left" || view === "right", back = view.startsWith("back");
   const rear = view === "back-left" || view === "back-right"; // 뒤 대각선: 앞 대각선의 틀을 뒤집어 쓴다(옆면이 보는 쪽에 온다)
@@ -178,6 +181,7 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
           <Svg flat html={glad ? look.eyesHappy : look.eyesOpen}
             transform={glad ? undefined : `translate(0,${d.eyeY}) scale(${mood === "surprise" ? 1.12 : 1},${mood === "surprise" ? 1.18 : blink}) translate(0,${-d.eyeY})`} />
           <Svg flat html={mood === "worry" && mouth === "closed" ? gritted(look.mouths) : look.mouths[mouth]} />
+          {crying && <Svg flat html={tears(look.brow, d.eyeY)} />}
         </g>
       )}
     </g>

@@ -21,14 +21,21 @@ const lost = Object.keys(ALL).filter((n) => !Object.values(GROUPS).some((g) => g
 
 const at = (y, el, s = 1) => <g transform={`scale(${s}) translate(0,${y})`}>{el}</g>;
 const THING = {
+  칠판: <rect x="-430" y="-290" width="860" height="290" rx="12" fill="#2f6b52" stroke="#8d5a36" strokeWidth="18" />,
+  책상: <g fill="#c98a58" stroke="#2b2a33" strokeWidth="7" strokeLinejoin="round"><path d="M-150,-170 V0 M150,-170 V0" fill="none" strokeWidth="16" /><rect x="-160" y="-150" width="320" height="46" /><rect x="-190" y="-184" width="380" height="36" rx="10" /></g>,
+  "과학실 책상": <g stroke="#2b2a33" strokeWidth="7" strokeLinejoin="round"><rect x="-430" y="-170" width="860" height="170" rx="8" fill="#dfe6ee" /><path d="M-144,-170 V0 M144,-170 V0 M-196,-100 h44 M-22,-100 h44 M152,-100 h44" fill="none" /><rect x="-452" y="-210" width="904" height="44" rx="10" fill="#3d4350" /></g>,
   의자: at(-985, <DRAW.chair x={0} />), 나무상자: at(-901, <DRAW.box x={0} />), "쌓은 책": at(-904, <DRAW.stack x={0} />), "흩어진 책": at(-858, <DRAW.books x={0} />),
   로봇: at(-64, PROPS.로봇(), 1.8), "부품 상자": at(-48, PROPS.상자(), 1.6), 설명서: at(-46, PROPS.설명서(), 1.5), 출석부: at(-44, PROPS.출석부(), 1.5), 리모컨: at(-30, PROPS.리모컨(), 1.5), 건전지: at(-32, PROPS.건전지(), 1.8),
   꽃: at(-70, <Flower x={0} y={0} c="#ff7aa2" />, 1.3), 나비: at(-60, <Butterfly x={0} y={0} />, 1.3), 어른: at(-740, <Adult x={0} />, 1.2),
 };
 export const THINGS = Object.keys(THING);
+// 손에 쥐는 도구를 따로 놓기: [이름, 그림의 아래 끝] — 아래 끝을 발바닥 자리(0)에 맞춘다
+const TOOL = [["드라이버", 62], ["스패너", 12], ["망치", 16], ["볼트", 34], ["프레임", 17], ["블록", 24], ["전선", 116], ["손전등", 36], ["돋보기", 32], ["솔", 34], ["스위치", 30], ["분필", 0], ["연필", 30], ["종이", 46], ["휴대폰", 28], ["지렛대", 62], ["펜치", 60], ["롱노즈", 60], ["드릴", 50]];
+for (const [n, low] of TOOL) THING[n] = at(-low, PROPS[n](), 1.5);
+export const TOOLS = TOOL.map(([n]) => n);
 export const VIEWS = { front: "앞", "front-left": "왼쪽 앞(대각선)", "front-right": "오른쪽 앞(대각선)", left: "왼쪽 옆", right: "오른쪽 옆", "back-left": "왼쪽 뒤(대각선)", "back-right": "오른쪽 뒤(대각선)", back: "뒤" };
 export const SITS = { "": "서 있기", 의자앉기: "의자에 앉기", 바닥앉기: "바닥에 앉기" };
-export const MOODS = { smile: "보통", happy: "웃기", say: "말하기", excited: "신남", surprise: "놀람", worry: "걱정" };
+export const MOODS = { smile: "보통", happy: "웃기", say: "말하기", excited: "신남", surprise: "놀람", worry: "걱정", cry: "울기" };
 const MOVE = { 걷기: { legs: [-22, 22], arms: [22, 6] }, 달리기: POSE.run, 점프: POSE.jump }, HANDS = { ...HOLD };
 delete HANDS.의자앉기; delete HANDS.바닥앉기;
 export const POSES = [...Object.keys(MOVE), ...Object.keys(HANDS)];
