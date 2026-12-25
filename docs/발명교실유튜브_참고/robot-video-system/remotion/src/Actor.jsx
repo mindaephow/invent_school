@@ -13,7 +13,7 @@ export const say = (at, text, dur = Math.max(0.8, text.replace(/[^가-힣a-zA-Z0
 export const wave = (at, dur = 1.4, side = 1) => ({ type: "wave", at, dur, side });
 export const happy = (at, dur = 99) => ({ type: "happy", at, dur });
 export const face = (at, name, dur = 99) => ({ type: "face", at, name, dur }); // smile · surprise · worry · excited
-export const turn = (at, view, dur = 99) => ({ type: "turn", at, view, dur }); // front · left · right · back
+export const turn = (at, view, dur = 99) => ({ type: "turn", at, view, dur }); // front · left · right · back · 대각선 front-left · front-right
 export const run = (at, dur, fromX) => ({ type: "run", at, dur, fromX });
 export const jump = (at, dur = 0.9) => ({ type: "jump", at, dur });
 
@@ -94,7 +94,8 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
         tilt = Math.sin((t - a.at) * 5) * 3;
       }
       const g = during(t, a.at + 0.15, Math.min(a.dur - 0.25, 1.4));
-      arm[0] = Math.max(arm[0], 6 + g * 12); elbow[0] += g * 84;
+      const i = actions.some((b) => b.type === "turn" && b.view.startsWith("front-") && t >= b.at && t < b.at + b.dur) ? 1 : 0; // 대각선이면 보는 쪽 손을 내민다
+      arm[i] = Math.max(arm[i], 6 + g * 12); elbow[i] += (i ? -1 : 1) * g * 84;
     }
     if (a.type === "happy" && on) glad = true;
     if (a.type === "face" && on) mood = a.name;
@@ -133,12 +134,14 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
   if (mood === "surprise") mouth = mouth === "closed" ? "o" : mouth;
   if (mood === "excited") mouth = mouth === "closed" ? "wide" : mouth;
   const blink = interpolate(t % 3.2, [2.9, 2.98, 3.06], [1, 0.1, 1], clamp);
-  const side = view === "left" || view === "right", back = view === "back";
+  const side = view === "left" || view === "right", back = view.startsWith("back");
+  const rear = view === "back-left" || view === "back-right"; // 뒤 대각선: 앞 대각선의 틀을 뒤집어 쓴다(옆면이 보는 쪽에 온다)
+  const dia = rear || view === "front-left" || view === "front-right" ? char.diag : null, D = dia?.thick ?? 0; // 대각선: D 는 옆 두께
   const sv = side ? char.sideView : null; // 따로 그린 옆모습
   const depth = side && !sv ? char.depth ?? 0.86 : 1;
   const painted = ((back && !char.backHead) || (back && char.human) || (side && !sv && depth < 1)) && char.backColor; // 한 가지 색으로 칠하는 몸
   const faceless = back || (sv ? !sv.eyesOpen && sv.face === undefined : side && painted); // 납작한 옆면과 뒤에는 얼굴이 없다
-  const look = sv?.eyesOpen ? sv : char;
+  const look = sv?.eyesOpen ? sv : dia?.eyesOpen ? dia : char;
   const worryBrow = look.brow?.at === undefined ? "" : `translate(${look.brow.at},0)`; // 옆얼굴 눈썹은 눈 위로 // 사람 옆얼굴은 눈·입이 따로 있다
   const shift = side && !faceless ? (sv ? sv.face ?? 0 : 24) : 0;
   const fid = `flat-${id}`;
@@ -157,19 +160,20 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
       return <g key={i} transform={`translate(${atX},${d.shoulderY})`}>{hold[i] && <g transform={`translate(${h[0]},${h[1]})`}>{hold[i]}</g>}<Svg html={draw(p, j)} /></g>;
     }
     // 허리·주머니 자세의 팔은 들거나 손짓할 때 곧은 팔(upArms)로 바꾼다
-    const raised = Math.abs(arm[i] - 6) > 14, straight = raised || side || back || set.straight;
+    const raised = Math.abs(arm[i] - 6) > 14, straight = raised || side || back || dia || set.straight;
     const posed = char.posed?.[i] && !straight;
     return <Svg key={i} html={(straight && char.upArms ? char.upArms : char.arms)[i]} transform={`translate(${atX},${d.shoulderY + (side && !char.human ? 36 : 0)}) rotate(${-s * (posed ? arm[i] - 6 : arm[i])})`} />;
   };
   const headGroup = (
     <g transform={`translate(0,${d.neckY}) rotate(${tilt})`}>
-      <g transform={`scale(${depth},1)`}>
-        {back && char.backHead ? <Svg html={char.backHead} /> : sv ? <Svg html={sv.head} /> : body(char.head)}
+      {D ? dia.solid.map(([shape], k) => <g key={k} filter={`url(#side-${id}-${k})`} transform={`translate(${D / 2},0) scale(0.86,1)`} dangerouslySetInnerHTML={{ __html: shape }} />) : null}
+      <g transform={D ? `translate(${D / 2},0) scale(0.86,1)` : `scale(${depth},1)`}>
+        {back && char.backHead ? <Svg html={dia?.backHead ?? char.backHead} /> : sv ? <Svg html={sv.head} /> : body(dia?.head ?? char.head)}
         {painted && char.keep !== undefined ? <g clipPath={`url(#keep-${id})`}><Svg html={char.head} /></g> : null}
         {back && !char.backHead && char.backDeco ? <Svg html={char.backDeco} /> : null}
       </g>
       {faceless ? null : (
-        <g transform={`translate(${shift},0) scale(${side && !sv?.eyesOpen ? 0.8 : 1},1)`}>
+        <g transform={D ? `translate(${D / 2 + 3},0) scale(0.86,1)` : `translate(${shift},0) scale(${side && !sv?.eyesOpen ? 0.8 : 1},1)`}>
           <g transform={mood === "worry" ? worryBrow : undefined}><Svg flat html={eyebrows(look.brow, mood)} /></g>
           <Svg flat html={glad ? look.eyesHappy : look.eyesOpen}
             transform={glad ? undefined : `translate(0,${d.eyeY}) scale(${mood === "surprise" ? 1.12 : 1},${mood === "surprise" ? 1.18 : blink}) translate(0,${-d.eyeY})`} />
@@ -180,38 +184,44 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
   );
   const defs = <defs dangerouslySetInnerHTML={{ __html: VOLUME + (char.backColor ? flatFilter(fid, char.backColor) : "")
     + (char.keep !== undefined ? `<clipPath id="keep-${id}"><rect x="-500" y="-900" width="1000" height="${900 + char.keep}"/></clipPath>` : "") }} />;
+  const thickDefs = D ? <defs dangerouslySetInnerHTML={{ __html: dia.solid.map(([, color], k) => `<filter id="side-${id}-${k}" x="-600" y="-600" width="1200" height="1200" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feComponentTransfer in="SourceAlpha" result="a"><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
+<feMorphology in="a" operator="dilate" radius="${D / 2 / 0.86} 0" result="w"/><feOffset in="w" dx="${-D / 2 / 0.86}" result="b"/><feMorphology in="b" operator="erode" radius="5" result="e"/><feFlood flood-color="#1f2d3d"/><feComposite in2="b" operator="in" result="edge"/>
+<feFlood flood-color="${color ?? char.backColor ?? "#c3ccd4"}"/><feComposite in2="e" operator="in" result="fill"/><feFlood flood-color="#2a1a4a" flood-opacity="0.26"/><feComposite in2="e" operator="in" result="dark"/><feMerge><feMergeNode in="edge"/><feMergeNode in="fill"/><feMergeNode in="dark"/></feMerge></filter>`).join("") }} /> : null;
   if (headOnly) return <g>{defs}{headGroup}</g>;
-  const legX = side ? 7 : d.legX;
+  const legX = side ? 7 : dia ? d.legX * 0.8 : d.legX;
+  const nearX = dia?.near ?? -d.shoulderX * (dia?.torso && char.human ? 0.92 : D ? 0.84 : 0.8), farX = D / 2 + d.shoulderX * (char.human ? 0.88 : 0.84); // 대각선의 가까운 팔·먼 팔
 const drop = sink * -d.hipY;
   const legPart = (s, i) => {
-    const html = char.legs[side ? 1 : i], at = [s * legX, d.hipY], p = parse(html, -d.hipY);
+    const html = char.legs[rear ? 0 : side || dia ? 1 : i], at = [s * legX + (dia?.legs ?? 0), d.hipY], p = parse(html, -d.hipY);
     const planted = acting && !gait && !free && (drop > 3 || Math.abs(lean) > 2 || Math.abs(leg[i]) > 3);
     if (!planted && Math.abs(knee[i]) < 4) return <Svg key={s} html={html} transform={`translate(${at}) rotate(${leg[i]})`} />;
     let j = chain(p, leg[i], knee[i]);
     if (planted) { // 발목은 바닥 그대로, 엉덩이가 움직인 만큼 무릎을 굽힌다
       const spread = -Math.sin((leg[i] * Math.PI) / 180) * Math.hypot(...p.end);
       const q = rot([at[0] + p.end[0] + spread, p.end[1] - drop + lift], -lean);
-      j = solve(p, [q[0] - at[0], q[1]], (e) => (side ? e[0] : s * e[0] - 0.4 * e[1]), 0, 1.35);
+      j = solve(p, [q[0] - at[0], q[1]], (e) => (rear ? -e[0] : side || dia ? e[0] : s * e[0] - 0.4 * e[1]), 0, 1.35);
     }
     return <Svg key={s} html={draw(p, j, planted ? 1 : 0.35)} transform={`translate(${at})`} />;
   };
   const moving = hands[0] || hands[1], reach = moving && !behind; // 몸짓 중에는 팔이 얼굴 앞으로 온다
   const mid = moving && [0, 1].map((j) => ((hands[0] ?? hands[1])[j] + (hands[1] ?? hands[0])[j]) / 2);
   return (
-    <g transform={`translate(${px},${y}) scale(${view === "left" ? -scale : scale},${scale})`}>
-      {defs}
+    <g transform={`translate(${px},${y}) scale(${(rear ? view === "back-right" : view.endsWith("left")) ? -scale : scale},${scale})`}>
+      {defs}{thickDefs}
       <ellipse cx="0" cy="3" rx={122 - lift * 0.6} ry="14" fill="#000" opacity="0.12" />
       {under}
       <g transform={`translate(0,${drop - lift}) rotate(${lean},0,${d.hipY})`}>
-        {[-1, 1].map(legPart)}
+        {dia ? [legPart(1, 1), legPart(-1, 0)] : [-1, 1].map(legPart)}
         <g transform={`translate(0,${bob})`}>
-          {side ? armPart(0, -6) : null}
-          <g transform={`scale(${depth},1)`}>{sv ? <Svg html={sv.torso ?? ""} /> : body(char.torso ?? "")}{back && char.backTorso ? <Svg html={char.backTorso} /> : null}</g>
-          {side || reach ? null : [behind && both && <g key="b" transform={`translate(${mid[0]},${mid[1]})`}>{both}</g>, armPart(0, -d.shoulderX), armPart(1, d.shoulderX)]}
+          {rear && reach ? <>{both && <g transform={`translate(${mid[0]},${mid[1]})`}>{both}</g>}{armPart(1, farX)}{armPart(0, nearX)}</> : null}
+          {side ? armPart(0, -6) : dia && !reach ? armPart(1, farX) : null}
+          <g transform={`scale(${depth},1)`}>{sv ? <Svg html={sv.torso ?? ""} /> : body(dia?.torso ?? char.torso ?? "")}{back && char.backTorso ? <Svg html={dia?.backTorso ?? char.backTorso} /> : null}</g>
+          {dia && char.human && !reach ? armPart(0, nearX) : null}
+          {side || dia || reach ? null : [behind && both && <g key="b" transform={`translate(${mid[0]},${mid[1]})`}>{both}</g>, armPart(0, -d.shoulderX), armPart(1, d.shoulderX)]}
           <Svg flat html={side || back ? "" : char.yoke ?? ""} />
           {headGroup}
-          {side ? armPart(1, 0) : null}
-          {reach && !side ? <>{both && <g transform={`translate(${mid[0]},${mid[1]})`}>{both}</g>}{armPart(0, -d.shoulderX)}{armPart(1, d.shoulderX)}</> : null}
+          {side ? armPart(1, 0) : dia && !char.human && !reach ? armPart(0, nearX) : null}
+          {reach && !side && !rear ? <>{both && <g transform={`translate(${mid[0]},${mid[1]})`}>{both}</g>}{armPart(1, dia ? farX : d.shoulderX)}{armPart(0, dia ? nearX : -d.shoulderX)}</> : null}
           {fx && <text x={d.shoulderX + 48} y={d.neckY + d.eyeY - 60} fontSize="64" textAnchor="middle">{fx}</text>}
         </g>
       </g>

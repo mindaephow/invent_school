@@ -29,9 +29,11 @@
 ## 오프닝
 - `src/Opening.jsx`(id `opening`, 3번 곡, 확정) · `src/Opening2.jsx`(id `opening2`, 2번 곡, 큰 로봇 이야기, 완성본 `공통/4_2번곡_로봇대소동.mp4`)
 
-## 캐릭터 시트 (앞·옆·뒤, 표정 4개, 달리기·점프)
+## 캐릭터 시트 (앞·대각선·옆·뒤, 표정 4개, 달리기·점프)
 - 저장한 시트: `public/youtube/chars2d/sheets/<이름>.png` — 다시 저장: `node render_sheets.mjs [이름 …]` (먼저 `node render_chars.mjs`)
-- 영상에서 꺼내 쓰기: `face(시각, "smile"|"surprise"|"worry"|"excited")`, `turn(시각, "front"|"left"|"right"|"back")`, `run(시각, 길이, 출발x)`, `jump(시각)`
+- 영상에서 꺼내 쓰기: `face(시각, "smile"|"surprise"|"worry"|"excited")`, `turn(시각, "front"|"front-left"|"front-right"|"left"|"right"|"back-left"|"back-right"|"back")`, `run(시각, 길이, 출발x)`, `jump(시각)`
+- 대각선 모습(앞옆 `front-*`, 뒤옆 `back-*`): `src/chars/diag.js` 가 앞모습 그림을 돌려서 만든다(새 캐릭터도 자동). 납작한 몸은 옆 두께를 붙이고, 둥근 몸·사람·곰은 얼굴을 옮긴다. 두꺼워지면 안 되는 전선·모자가 있으면 `SOLID` 에 몸통만 적는다. 확인판 `node render_diag.mjs [back] [sit] [이름 …]`(back = 뒤 대각선)
+- 만화 칸(`ep01-cuts.js`)에서는 `"<<"`·`">>"` 가 왼쪽·오른쪽 대각선, `"^<"`·`"^>"` 가 뒤 대각선. 서로 마주 보게 한 견본: `node render_board01.mjs 대각선 [장면 번호]` → `out/대각선N.jpg`(등록하는 그림은 안 바뀜)
 - 옆·뒤 그림: 부품 캐릭터 `src/chars/turns.js`, 사람·곰 옆얼굴과 뒷머리 `src/chars/cast.js`
 
 ## 명령 (이 폴더에서)

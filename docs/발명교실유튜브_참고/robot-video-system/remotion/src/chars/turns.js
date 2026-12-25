@@ -31,8 +31,8 @@ const tireSide = (r, cap, extra = "") => R(-34, -2 * r, 68, 2 * r, "#3b4047", 30
 
 export const TURNS = (ALL) => {
   const h = (n) => ALL[n].head;
-  // 앞뒤가 같은 모양은 앞 몸통에서 볼 터치만 뺀다
-  const plain = (n) => h(n).replace(/<ellipse[^>]*rx="(13|14|15)" ry="(8|9)"[^>]*\/>/g, "");
+  // 앞뒤가 같은 모양은 앞 몸통에서 얼굴 그림만 뺀다
+  const plain = (n) => h(n).replace(/<ellipse[^>]*rx="(13|14|15)" ry="(8|9)"[^>]*\/>/g, "").replace(/<path[^>]*fill="#6b4a2a"[^>]*\/>/g, ""); // 볼 터치와 그립 아저씨 눈썹
   const cap = (y, f) => P(`M-46,${y} Q-44,${y - 46} 0,${y - 46} Q44,${y - 46} 46,${y} Z`, f) + L(`M-22,${y - 4} Q0,${y - 24} 22,${y - 4}`, I, 5) + C(0, y - 46, 7, f);
   const T = {};
   const set = (n, back, side) => { T[n] = { back: back ?? plain(n), side }; };

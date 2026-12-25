@@ -1,6 +1,7 @@
 import { CAST } from "./cast.js";
 import { PARTS } from "./parts.js";
 import { TURNS } from "./turns.js";
+import { diagonal } from "./diag.js";
 export const ALL = { ...CAST, ...PARTS };
 
 // 옆·뒤 모습 설정. [바탕색, 옆 두께(1 = 둥근 몸: 앞모습 그대로 두고 얼굴만 돌림), 뒤에 남길 장식]
@@ -40,3 +41,4 @@ for (const [n, v] of Object.entries(TURNS(ALL))) {
   if (v.side) ALL[n].sideView = v.side;
   else ALL[n].depth = 1; // 둥근 몸: 앞 몸통에 얼굴만 돌린다
 }
+for (const [n, c] of Object.entries(ALL)) c.diag = diagonal(c, n); // 대각선 모습

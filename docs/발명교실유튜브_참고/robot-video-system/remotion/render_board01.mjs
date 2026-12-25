@@ -21,9 +21,9 @@ texts.forEach((t, i) => {
   t.forEach((b, n) => { assert(b[1] ? b[1] === who[n] : !["설명", "소리", "자막", "팻말"].includes(who[n]), `장면 ${i}: ${n + 1}번째 줄이 안 맞음`); b[1] = who[n]; });
 });
 fs.writeFileSync(`${out}/말풍선.json`, JSON.stringify(texts.map((b, i) => ({ n: SCENES[i].length, b }))));
-const serveUrl = await bundle({ entryPoint: path.resolve("src/index.jsx") }), nos = process.argv.slice(2).map(Number);
+const serveUrl = await bundle({ entryPoint: path.resolve("src/index.jsx") }), args = process.argv.slice(2), dia = args.includes("대각선"), nos = args.filter((a) => a !== "대각선").map(Number); // "대각선" = 서로 마주 보는 견본(out 폴더, 등록하는 그림은 그대로)
 for (const no of nos.length ? nos : SCENES.keys()) {
-  const inputProps = { no }, composition = await selectComposition({ serveUrl, id: "board01", inputProps });
-  await renderStill({ serveUrl, composition, inputProps, frame: 40, output: path.resolve(out, `장면${no}.jpg`), imageFormat: "jpeg", jpegQuality: 90 });
+  const inputProps = { no, dia }, composition = await selectComposition({ serveUrl, id: "board01", inputProps });
+  await renderStill({ serveUrl, composition, inputProps, frame: 40, output: path.resolve(dia ? "out" : out, `${dia ? "대각선" : "장면"}${no}.jpg`), imageFormat: "jpeg", jpegQuality: 90 });
   console.log("장면", no);
 }

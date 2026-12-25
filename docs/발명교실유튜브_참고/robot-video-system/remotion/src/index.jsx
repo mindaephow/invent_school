@@ -3,7 +3,7 @@ import { registerRoot, Composition } from "remotion";
 import { Scene1, FPS } from "./Scene1.jsx";
 import { Compare } from "./Compare.jsx";
 import { RigTest } from "./RigTest.jsx";
-import { CharStill, CastShow } from "./Cast.jsx";
+import { CharStill, CastShow, DiagShow } from "./Cast.jsx";
 import { Sheet } from "./Sheet.jsx";
 import { Opening, Title, OPENING_SEC } from "./Opening.jsx";
 import { Opening2, OPENING2_SEC } from "./Opening2.jsx";
@@ -21,6 +21,7 @@ registerRoot(() => (
     <Composition id="rig-test" component={RigTest} durationInFrames={7 * FPS} fps={FPS} width={1920} height={1080} />
     <Composition id="char" component={CharStill} durationInFrames={1} fps={FPS} width={800} height={1000} defaultProps={{ name: "pooh" }} />
     <Composition id="cast-show" component={CastShow} durationInFrames={6 * FPS} fps={FPS} width={2400} height={2240} />
+    <Composition id="cast-diag" component={DiagShow} durationInFrames={90} fps={FPS} width={1960} height={1500} defaultProps={{ from: 0, names: null, sit: false, side: "front" }} />
     <Composition id="cast-move" component={CastMove} durationInFrames={Math.round(CAST_MOVE_SEC * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="act-show" component={ActShow} durationInFrames={6 * FPS} fps={FPS} width={1920} height={1920} defaultProps={{ name: "zoomy" }} />
     <Composition id="board01" component={Board01} durationInFrames={90} fps={FPS} width={980} height={1144} defaultProps={{ no: 1 }} calculateMetadata={({ props }) => ({ height: boardHeight(props.no) })} />

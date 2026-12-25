@@ -1,4 +1,4 @@
-// 캐릭터 시트: 위 = 앞·왼옆·오른옆·뒤, 아래 = 표정 4개·달리기·점프
+// 캐릭터 시트: 위 = 앞·앞 대각선 둘·왼옆·오른옆·뒤 대각선 둘·뒤, 아래 = 표정 4개·달리기·점프
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { Actor, POSE } from "./Actor.jsx";
@@ -11,14 +11,15 @@ const FACES = [["smile", "웃음"], ["surprise", "놀람"], ["worry", "당황"],
 export const Sheet = ({ name, w = 300, h = 400 }) => {
   const c = ALL[name];
   const k = Math.min(1.25, 440 / h, 400 / w);
+  const top = Math.min(k, 205 / w); // 위 여덟 칸이 겹치지 않게
   const headH = h + c.dims.neckY + (c.human ? 60 : 40);
   return (
     <AbsoluteFill style={{ background: "#fdf5e2" }}>
       <svg width="2000" height="1125">
-        {[["front", "앞"], ["left", "왼쪽"], ["right", "오른쪽"], ["back", "뒤"]].map(([v, label], i) => (
+        {[["front", "앞"], ["front-left", "왼쪽 앞"], ["front-right", "오른쪽 앞"], ["left", "왼쪽"], ["right", "오른쪽"], ["back-left", "왼쪽 뒤"], ["back-right", "오른쪽 뒤"], ["back", "뒤"]].map(([v, label], i) => (
           <React.Fragment key={v}>
-            <Actor char={c} x={250 + i * 500} y={525} scale={k} set={{ view: v }} id={`${name}-${v}`} />
-            <Label x={250 + i * 500} y={580}>{label}</Label>
+            <Actor char={c} x={125 + i * 250} y={525} scale={top} set={{ view: v }} id={`${name}-${v}`} />
+            <Label x={125 + i * 250} y={580}>{label}</Label>
           </React.Fragment>
         ))}
         {FACES.map(([f, label], i) => (
