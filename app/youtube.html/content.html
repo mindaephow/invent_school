@@ -36,8 +36,14 @@
   .famtabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;} .famtabs button{padding:5px 11px;font-size:13px;} .famtabs button.on{background:var(--accent);color:#fff;}
   .famtabs.names{border-top:1px solid var(--border);padding-top:8px;} .famtabs.names button{background:#fff;border:1px solid var(--border);} .famtabs.names button.on{background:var(--accent);color:#fff;}
   .warn{background:#FEF3C7;color:#92400E;border-radius:10px;padding:10px 12px;font-size:13px;}
-  .scene{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:start;border-top:1px solid var(--border);padding:14px 0}.scene .say{position:sticky;top:12px}.scene h3{margin-top:0!important}.scene img{display:block;width:100%;cursor:zoom-in}@media(max-width:700px){.scene{grid-template-columns:1fr}.scene .say{position:static}}
-  .comic{display:block;position:relative;container-type:inline-size;margin:auto}.comic img{display:block;width:100%}.bub{pointer-events:none;position:absolute;display:flex;justify-content:center;color:#2b2a33}.bub>span{pointer-events:auto;touch-action:none;user-select:none;cursor:grab;position:relative;background:#fff;border:.41cqw solid #2b2a33;border-radius:3.4cqw;padding:.8cqw 2.2cqw 1.2cqw;font-size:3.2cqw;font-weight:900;line-height:1.28;word-break:keep-all;text-align:center}.bub.cap>span{background:#ffe58a;border-radius:0;padding:.6cqw 1.8cqw .8cqw;font-size:2.85cqw}.bub.sign>span{border-radius:1cqw;padding:.4cqw 1.2cqw;font-size:2.4cqw;white-space:nowrap}.bub.sfx>span,.bub.title>span{background:none;border:0;padding:0;font-size:inherit;white-space:nowrap;-webkit-text-stroke:1.15cqw #fff;paint-order:stroke fill}.bub.sfx>span{rotate:-6deg}.bub:is(.cap,.sign,.sfx,.title) :is(b,i){display:none}.bub.phone>span{background:#dff0ff;border-radius:1.2cqw}.bub b{display:block;font-size:2.25cqw;color:#3452c7}.bub i{position:absolute;bottom:-1.5cqw;width:2.2cqw;height:2.2cqw;background:inherit;border:solid #2b2a33;border-width:0 .41cqw .41cqw 0;transform:rotate(45deg)}
+  .app.wide{max-width:1500px} #toolOpen{position:fixed;left:0;top:45%;z-index:20;padding:12px 8px;border-radius:0 10px 10px 0;writing-mode:vertical-rl;box-shadow:var(--shadow)} #toolBar{display:flex;align-items:center;justify-content:space-between;margin:-10px -10px 8px;padding:5px 5px 5px 12px;background:var(--accent-soft);cursor:move;touch-action:none;user-select:none;position:sticky;top:-10px;z-index:1} #tools #toolShut{flex:none;width:36px} #tools[hidden]{display:none} #tools{position:fixed;left:8px;top:8px;z-index:21;width:200px;box-shadow:0 12px 36px rgba(30,36,51,.28);max-height:calc(100vh - 16px);overflow:auto;scrollbar-width:thin;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;font-size:13px}
+  #tools h4{margin:10px 0 5px;font-size:12px;color:var(--ink-soft)} #tools [hidden]{display:none} #tools .row:not([hidden]){display:flex;flex-wrap:wrap;gap:5px} #tools button,#tools .file{flex:1 1 68px;min-height:36px;padding:6px 4px;font-size:12.5px;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--border);border-radius:8px;text-align:center;cursor:pointer} #tools button:hover:enabled{border-color:var(--accent)} #tools button:disabled{opacity:.45;cursor:default} #tools label{display:block;margin:7px 0 0;font-size:12px;color:var(--ink-soft)} #tools :is(textarea,select,input:not([type=color]):not([type=file])){width:100%;min-height:34px;font:inherit;color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:6px} #tools input[type=color]{width:100%;height:32px;padding:2px;border:1px solid var(--border);border-radius:8px;background:#fff}
+  .scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;align-items:start;border-top:1px solid var(--border);padding:14px 0}.scene .say{position:sticky;top:12px}.scene h3{margin-top:0!important}@media(max-width:700px){.scene{grid-template-columns:1fr}.scene .say{position:static}}
+  .comic{display:block;width:100%;position:relative;container-type:inline-size;margin:auto}.panel{display:block;aspect-ratio:980/551;margin-top:1.43cqw;border-radius:1cqw;box-shadow:inset 0 0 0 .5cqw #2b2a33;background-color:#fff;cursor:pointer}.panel:first-child{margin-top:0}.panel.on{outline:3px solid var(--accent);outline-offset:1px}.bub.on>span{outline:2px dashed var(--accent);outline-offset:3px}
+  .bub{pointer-events:none;position:absolute;display:flex;justify-content:center;color:#2b2a33;font-size:3.2cqw}.bub>span{pointer-events:auto;touch-action:none;user-select:none;cursor:grab;position:relative;isolation:isolate;background:var(--paper,#fff);border:.41cqw solid #2b2a33;border-radius:3.4cqw;padding:.8cqw 2.2cqw 1.2cqw;font-weight:900;line-height:1.28;word-break:keep-all;text-align:center}
+  .bub.cap{font-size:2.85cqw}.bub.cap>span{background:var(--paper,#ffe58a);border-radius:0;padding:.6cqw 1.8cqw .8cqw}.bub.sign{font-size:2.4cqw}.bub.sign>span{border-radius:1cqw;padding:.4cqw 1.2cqw;white-space:nowrap}.bub:is(.sfx,.title)>span{background:none;border:0;padding:0;white-space:nowrap;-webkit-text-stroke:1.15cqw #fff;paint-order:stroke fill}.bub.sfx>span{rotate:-6deg}.bub:is(.cap,.sign,.sfx,.title) :is(b,i){display:none}.bub.phone>span{background:var(--paper,#dff0ff);border-radius:1.2cqw}
+  .bub.shout>span{background:none;border:0;padding:2.4cqw 4.6cqw 2.8cqw}.bub.shout i{display:none}.bub svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}.bub polygon{fill:var(--paper,#fff);stroke:#2b2a33;stroke-width:.41cqw;stroke-linejoin:round;vector-effect:non-scaling-stroke}.bub.think>span{border-radius:50%;padding:2cqw 4.4cqw 2.4cqw}
+  .bub b{display:block;font-size:2.25cqw;color:#3452c7}.bub i{position:absolute;bottom:-1.5cqw;width:2.2cqw;height:2.2cqw;background:inherit;border:solid #2b2a33;border-width:0 .41cqw .41cqw 0;transform:rotate(45deg)}.bub.think i{border-width:.41cqw;border-radius:50%;transform:none;bottom:-3cqw}.bub.think i::after{content:"";position:absolute;left:.6cqw;top:2.6cqw;width:1.2cqw;height:1.2cqw;border-radius:50%;background:var(--paper,#fff);border:.41cqw solid #2b2a33}
 </style>
 <div class="app">
   <a class="back" href="design-select.html">← 설계 종류로</a>
@@ -114,7 +120,22 @@
       <div id="mustOne" hidden>
         <p><button type="button" class="ghost" id="mustBack">← 에피소드 목록</button></p>
         <h2 id="mustTitle"></h2>
-        <div class="card ep" id="scriptBox"><div id="scriptView"></div><textarea id="scriptText" aria-label="대본 고치기" style="min-height:60vh" hidden></textarea>
+        <div class="card ep" id="scriptBox"><div id="studio">
+          <button type="button" id="toolOpen">🛠 편집 도구</button>
+          <aside id="tools" aria-label="만화 편집 도구" hidden>
+            <div id="toolBar"><b>편집 도구</b><button type="button" id="toolShut" aria-label="편집 도구 닫기">✕</button></div>
+            <div class="row"><button type="button" id="toolBack">↶ 되돌리기</button></div><p class="note" id="toolMsg" role="status" style="font-size:12px;margin:5px 0"></p>
+            <p class="note" id="toolHint" style="font-size:12.5px">만화 칸이나 글자를 눌러 고르세요.</p>
+            <h4>칸</h4><div class="row"><button type="button" data-need data-t="panel">＋ 칸 넣기</button><button type="button" data-need id="tPic">🖼 배경 그림</button><button type="button" data-need data-t="zoom">🔍 크게 보기</button><button type="button" data-need data-t="nopanel">칸 지우기</button></div><input type="file" id="tFile" accept="image/*" hidden>
+            <h4>글자 넣기</h4><div class="row"><button type="button" data-add="">둥근 말풍선</button><button type="button" data-add="shout">외침</button><button type="button" data-add="think">생각</button><button type="button" data-add="phone">문자·방송</button><button type="button" data-add="cap">노란 상자</button><button type="button" data-add="sfx">소리 글자</button><button type="button" data-add="title">큰 자막</button><button type="button" data-add="sign">팻말</button></div>
+            <div id="toolText" hidden><h4>고른 글자</h4>
+              <label>말하는 이<input id="tWho" maxlength="8"></label><label>글<textarea id="tText" rows="3"></textarea></label>
+              <label>모양<select id="tKind"><option value="">둥근 말풍선</option><option value="shout">외침</option><option value="think">생각</option><option value="phone">문자·방송</option><option value="cap">노란 상자</option><option value="sfx">소리 글자</option><option value="title">큰 자막</option><option value="sign">팻말</option></select></label>
+              <div class="row" style="margin-top:7px"><button type="button" data-size="-1">글자 작게</button><button type="button" data-size="1">글자 크게</button></div>
+              <div class="row" id="tWide" style="margin-top:5px"><button type="button" data-wide="-1">폭 좁게</button><button type="button" data-wide="1">폭 넓게</button></div>
+              <label>글자색<input type="color" id="tInk"></label><label>바탕색<input type="color" id="tPaper"></label>
+              <div class="row" style="margin-top:7px"><button type="button" data-t="del">글자 지우기</button></div></div>
+          </aside><div id="scriptView"></div></div><textarea id="scriptText" aria-label="대본 고치기" style="min-height:60vh" hidden></textarea>
           <p><button type="button" class="ghost" id="scriptEdit">수정</button> <button type="button" id="scriptSave" hidden>저장</button> <span class="note" id="scriptMsg"></span></p></div>
       </div>
     </section>
@@ -472,9 +493,7 @@ zoomBox.style.cssText = 'margin:auto;padding:12px;border:0;border-radius:14px;ma
 zoomBox.innerHTML = '<img alt="캐릭터 그림 크게 보기" style="display:block;max-width:100%;max-height:70vh;margin:auto"><p style="margin:10px 0 0;text-align:right"><button type="button">✕ 닫기</button></p>';
 document.body.appendChild(zoomBox);
 zoomBox.addEventListener('click', () => zoomBox.close());
-document.addEventListener('click', (ev) => { const a = ev.target.closest('#tabChars a[target="_blank"], #scriptView a[target="_blank"]'); if (!a || !a.querySelector('img')) return; ev.preventDefault(); if (ev.target.closest('.bub')) return; const comic = a.querySelector('.comic'), pic = comic ? comic.cloneNode(true) : new Image();
-  if (comic) pic.style.width = 'min(820px,80vw)'; else { pic.alt = '캐릭터 그림 크게 보기'; pic.src = a.href; pic.style.cssText = 'display:block;max-width:100%;max-height:70vh;margin:auto'; }
-  zoomBox.firstElementChild.replaceWith(pic); zoomBox.showModal(); zoomBox.scrollTop = 0; });
+document.addEventListener('click', (ev) => { const a = ev.target.closest('#tabChars a[target="_blank"]'); if (!a || !a.querySelector('img')) return; ev.preventDefault(); const pic = new Image(); pic.alt = '캐릭터 그림 크게 보기'; pic.src = a.href; pic.style.cssText = 'display:block;max-width:100%;max-height:70vh;margin:auto'; zoomBox.firstElementChild.replaceWith(pic); zoomBox.showModal(); zoomBox.scrollTop = 0; });
 document.addEventListener('input', (ev) => { const i = ev.target.dataset.ci; if (i != null) chars[i].data[ev.target.dataset.k] = ev.target.value; });
 document.addEventListener('change', async (ev) => {
   const i = ev.target.dataset && ev.target.dataset.cfile; if (i == null || !ev.target.files[0]) return;
@@ -548,69 +567,181 @@ document.getElementById('planSave').addEventListener('click', async () => {
 let musts = [], mustNo = 0;   // 0 = 목록
 const mustRows = [...document.querySelectorAll('#mustList tbody tr')].map((tr) => ({ ep: Number(tr.cells[0].textContent), title: tr.cells[1].textContent, cell: tr.cells[1] }));
 const SAY = /^- ([^:]{1,8}): (.*)/;
-// 만화 그림에는 대사가 없다. 말풍선은 대본에서 읽어 얹는다(그림 폭 980, 칸 높이 551 + 사이 14 기준)
-function bubble([panel, , x, y, tail, kind, w, , size, color], [, who, text], at) {
+// 장면 하나 = { p: 칸들, b: 글자들, e: 화면에서 고쳤는지 }. 글은 대본에만 있고, b[n] 은 그 장면의 n번째 "- 이름: 글" 줄의 자리다
+// 칸 = [그림 주소, 몇 번째 칸, 전체 칸 수](세로로 긴 그림의 한 칸) | [그림 주소] | [''](흰 칸). 칸 크기 980x551, 사이 14
+// 글자 = [칸, 이름, x, 위 y, 꼬리 x, 모양, 폭, (안 씀), 글자 크기, 글자색, 바탕색]. x 는 가운데(노란 상자만 왼쪽)
+const SHAPES = { '': '둥근 말풍선', shout: '외침', think: '생각', phone: '문자·방송', cap: '노란 상자', sfx: '소리 글자', title: '큰 자막', sign: '팻말' };
+const LABEL = { cap: '설명', sfx: '소리', title: '자막', sign: '팻말' }, SIZE = { cap: 28, sfx: 86, title: 110, sign: 24 }, PAPER = { cap: '#ffe58a', phone: '#dff0ff' }, INKS = { sfx: '#e8543f', title: '#ffd23f' };
+const BURST = Array.from({ length: 36 }, (_, i) => { const t = i * Math.PI / 18, r = i % 2 ? 42 : 52, f = (v) => (50 + r * Math.sign(v) * Math.sqrt(Math.abs(v))).toFixed(1); return f(Math.cos(t)) + ',' + f(Math.sin(t)); }).join(' ');
+const $ = (id) => document.getElementById(id), secsOf = (t) => (t.startsWith('## ') ? '\n' + t : t).split(/\n(?=## )/), saysOf = (s) => s.split('\n').map((l) => l.match(SAY)).filter(Boolean), mustRow = (ep = mustNo) => musts.find((x) => x.data.ep === ep);
+const limit = (v, lo, hi) => Math.round(Math.max(lo, Math.min(hi, v)));
+let sel = null, undo = [];   // sel = { i 장면, p 칸, n 글자(-1 이면 칸을 고른 것) }
+function bubble([panel, , x, y, tail, kind, w, , size, color, paper], [, who, text], at) {
   if (!text.trim()) return '';
   const cap = kind === 'cap', half = Math.min((w || 440) / 2, x - 10, 970 - x), u = (n) => (n / 9.8).toFixed(2) + 'cqw';
-  return '<span class="bub' + (kind ? ' ' + esc(kind) : '') + '" data-at="' + at + '" style="left:' + u(cap ? x : x - half) + ';top:' + u(panel * 565 + y) + (cap ? '' : ';width:' + u(half * 2)) + (size ? ';font-size:' + u(size) + ';color:' + esc(color) : '') + '"><span><b>' + esc(who) + '</b>' + esc(text) + '<i style="left:clamp(2cqw, calc(50% - 1.1cqw + ' + u(tail - x) + '), calc(100% - 4.6cqw))"></i></span></span>';
+  return '<span class="bub' + (kind ? ' ' + esc(kind) : '') + '" tabindex="0" data-at="' + at + '" style="left:' + u(cap ? x : x - half) + ';top:' + u(panel * 565 + y) + (cap ? '' : ';width:' + u(half * 2)) + (size ? ';font-size:' + u(size) : '') + (color ? ';color:' + esc(color) : '') + (paper ? ';--paper:' + esc(paper) : '') + '"><span>' + (kind === 'shout' ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="' + BURST + '"/></svg>' : '') + '<b>' + esc(who) + '</b>' + esc(text) + '<i style="left:clamp(2cqw, calc(50% - 1.1cqw + ' + u(tail - x) + '), calc(100% - 4.6cqw))"></i></span></span>';
 }
+const panelHtml = ([url, k, n], i, p) => '<span class="panel" tabindex="0" role="img" aria-label="' + (p + 1) + '번째 칸" data-panel="' + i + ',' + p + '"' + (url ? ' style="background:url(&quot;' + esc(url) + '&quot;) ' + (n ? '0 ' + (n > 1 ? k / (n - 1) * 100 : 0) + '% / 100% auto' : 'center / cover') + '"' : '') + '></span>';
 function renderMust() {
-  mustRows.forEach((o) => { const d = (musts.find((x) => x.data.ep === o.ep) || { data: {} }).data;
-    o.cell.innerHTML = '<button type="button" class="ghost" data-must="' + o.ep + '" style="padding:5px 10px;text-align:left">' + esc(o.title) + ' ›</button>' + (d.script ? ' <span class="pill">대본 ✓</span>' : '') + (d.board && d.board.length ? ' <span class="pill">스토리보드 ✓</span>' : ''); });
-  document.getElementById('mustList').hidden = !!mustNo; document.getElementById('mustOne').hidden = !mustNo;
+  mustRows.forEach((o) => { const d = (mustRow(o.ep) || { data: {} }).data;
+    o.cell.innerHTML = '<button type="button" class="ghost" data-must="' + o.ep + '" style="padding:5px 10px;text-align:left">' + esc(o.title) + ' ›</button>' + (d.script ? ' <span class="pill">대본 ✓</span>' : '') + ((d.scenes || []).some((s) => s.p.length) ? ' <span class="pill">스토리보드 ✓</span>' : ''); });
+  $('mustList').hidden = !!mustNo; $('mustOne').hidden = !mustNo;
+  document.querySelector('.app').classList.toggle('wide', !!mustNo);
   if (!mustNo) return;
-  const m = musts.find((x) => x.data.ep === mustNo), title = mustNo + '편 「' + mustRows.find((o) => o.ep === mustNo).title + '」';
-  document.getElementById('mustTitle').textContent = title;
-  const text = m && m.data.script || '';
-  document.getElementById('scriptText').value = text; scriptMode(false);
-  const bub = m && m.data.bubbles || [], b = m && m.data.board || [];   // 그림은 '## ' 장면 순서와 같다. 왼쪽 대본, 오른쪽 그 장면 만화
-  document.getElementById('scriptView').innerHTML = !text ? '<p class="note">' + esc(title) + ' 대본이 아직 없어요.</p>' : text.split(/\n(?=## )/).map((s, i) => { const u = i && b[i - 1], g = u && bub[i - 1] || [], says = s.split('\n').map((l) => l.match(SAY)).filter(Boolean), t = s.split('\n').map((l) => { let k;
-    if ((k = l.match(/^#+ (.*)/))) return '<h3 style="font-size:16px;margin:18px 0 6px">' + esc(k[1]) + '</h3>';
-    if ((k = l.match(SAY))) return '<p style="margin:4px 0"><b style="color:var(--accent)">' + esc(k[1]) + '</b> ' + esc(k[2]) + '</p>';
-    return l.trim() ? '<p class="note" style="margin:4px 0">' + esc(l) + '</p>' : ''; }).join('');
-    const stale = g.length && (g.length !== says.length || g.some((x, n) => x[1] !== says[n][1]));   // 대사 수나 말하는 이가 바뀌면 그림도 달라져야 한다
-    return u ? '<div class="scene"><div class="say">' + t + (stale ? '<p class="warn">⚠ 줄 수나 말하는 사람이 바뀌었어요. 이 장면은 그림을 다시 맞춰야 해요. (글자만 없애려면 줄은 두고 글만 지워 주세요)</p>' : '') + '</div><a href="' + esc(u) + '" target="_blank"><span class="comic"><img loading="lazy" src="' + esc(u) + '" alt="' + esc(title) + ' ' + esc(s.split('\n')[0].slice(3)) + ' 만화">' + g.map((x, n) => says[n] ? bubble(x, says[n], (i - 1) + ',' + n) : '').join('') + '</span></a></div>' : t; }).join('');
+  const m = mustRow(), title = mustNo + '편 「' + mustRows.find((o) => o.ep === mustNo).title + '」', text = m && m.data.script || '', scenes = m && m.data.scenes || [];
+  $('mustTitle').textContent = title; $('scriptText').value = text; scriptMode(false);
+  $('scriptView').innerHTML = !text ? '<p class="note">' + esc(title) + ' 대본이 아직 없어요.</p>' : secsOf(text).map((s, j) => {
+    const t = s.split('\n').map((l) => { let k;
+      if ((k = l.match(/^#+ (.*)/))) return '<h3 style="font-size:16px;margin:18px 0 6px">' + esc(k[1]) + '</h3>';
+      if ((k = l.match(SAY))) return '<p style="margin:4px 0"><b style="color:var(--accent)">' + esc(k[1]) + '</b> ' + esc(k[2]) + '</p>';
+      return l.trim() ? '<p class="note" style="margin:4px 0">' + esc(l) + '</p>' : ''; }).join('');
+    if (!j) return t;
+    const i = j - 1, sc = scenes[i] || { p: [], b: [] }, says = saysOf(s);
+    return '<div class="scene"><div class="say">' + t + '</div>' + (sc.p.length ? '<span class="comic">' + sc.p.map((p, k) => panelHtml(p, i, k)).join('') + sc.b.map((x, n) => says[n] ? bubble(x, says[n], i + ',' + n) : '').join('') + '</span>' : '<button type="button" class="ghost" data-first="' + i + '">＋ 칸 넣기</button>') + '</div>'; }).join('');
+  showSel();
 }
-function scriptMode(edit) { ['scriptText', 'scriptSave'].forEach((id) => { document.getElementById(id).hidden = !edit; }); ['scriptView', 'scriptEdit'].forEach((id) => { document.getElementById(id).hidden = edit; }); }
-document.getElementById('tabMust').addEventListener('click', (ev) => { const d = ev.target.dataset;
-  if (d.must) { mustNo = Number(d.must); document.getElementById('scriptMsg').textContent = ''; renderMust(); document.getElementById('tabMust').scrollIntoView(); } });
-document.getElementById('mustBack').addEventListener('click', () => {
-  const cur = musts.find((x) => x.data.ep === mustNo), ta = document.getElementById('scriptText');
-  if (!ta.hidden && ta.value !== (cur && cur.data.script || '') && !confirm('저장하지 않은 대본이 있어요. 버리고 나갈까요?')) return;
+function scriptMode(edit) { ['scriptText', 'scriptSave'].forEach((id) => { $(id).hidden = !edit; }); ['studio', 'scriptEdit'].forEach((id) => { $(id).hidden = edit; }); }
+$('tabMust').addEventListener('click', (ev) => { const d = ev.target.dataset;
+  if (d.must) { mustNo = Number(d.must); sel = null; undo = []; mustSay(''); renderMust(); $('tabMust').scrollIntoView(); } });
+$('mustBack').addEventListener('click', () => {
+  const m = mustRow(), ta = $('scriptText');
+  if (!ta.hidden && ta.value !== (m && m.data.script || '') && !confirm('저장하지 않은 대본이 있어요. 버리고 나갈까요?')) return;
   mustNo = 0; renderMust(); });
-document.getElementById('scriptEdit').addEventListener('click', () => scriptMode(true));
-async function saveMust(ep, patch) {
-  const msg = document.getElementById('scriptMsg'); if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
-  msg.textContent = '저장 중…';
-  const m = musts.find((x) => x.data.ep === ep), data = Object.assign({}, m ? m.data : chData({ rowType: 'must', ep }), patch);
-  const body = JSON.stringify({ no: 0, data, updated_at: new Date().toISOString() });
-  const r = m ? await api('ivs_youtube_episodes?id=eq.' + m.id, { method: 'PATCH', body }) : await api('ivs_youtube_episodes', { method: 'POST', body });
-  const row = r.ok && (await r.json())[0]; if (!row) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
-  musts = musts.filter((x) => x.data.ep !== ep).concat({ id: row.id, data: row.data }); msg.textContent = '저장했어요.'; return true;
+$('scriptEdit').addEventListener('click', () => scriptMode(true));
+
+// 저장: 화면을 먼저 바꾸고, 0.6초 모아서 보낸다. 실패하면 5초 뒤 다시 보낸다
+const unsaved = new Set(); let saveTimer, saving = Promise.resolve();
+function mustSay(t) { $('scriptMsg').textContent = $('toolMsg').textContent = t; }
+function keepMust(ep, patch) {
+  if (!dbReady) { mustSay('저장소(DB 표)가 아직 없어요.'); return; }
+  let m = mustRow(ep); if (!m) musts.push(m = { id: null, data: chData({ rowType: 'must', ep }) });
+  m.data = Object.assign({}, m.data, patch); unsaved.add(ep); mustSay('저장 중…'); clearTimeout(saveTimer); saveTimer = setTimeout(sendMusts, 600);
 }
-document.getElementById('scriptSave').addEventListener('click', async () => { const ep = mustNo; if (await saveMust(ep, { script: document.getElementById('scriptText').value }) && mustNo === ep) renderMust(); });
-// 말풍선 끌어서 옮기기(마우스·손가락). 그 칸 안에서만 움직이고, 놓으면 자리만 저장한다. 꼬리는 말하는 이 쪽에 남는다
-let bubSave = Promise.resolve();
-document.getElementById('scriptView').addEventListener('dragstart', (ev) => ev.preventDefault());
-document.getElementById('scriptView').addEventListener('pointerdown', (ev) => {
+function sendMusts() {
+  return saving = saving.then(async () => {
+    for (const ep of [...unsaved]) {
+      const m = mustRow(ep), body = JSON.stringify({ no: 0, data: m.data, updated_at: new Date().toISOString() }); unsaved.delete(ep);
+      const r = await (m.id ? api('ivs_youtube_episodes?id=eq.' + m.id, { method: 'PATCH', body }) : api('ivs_youtube_episodes', { method: 'POST', body })).catch(() => null), row = r && r.ok && (await r.json())[0];
+      if (!row) { unsaved.add(ep); mustSay('⚠ 저장하지 못했어요' + (r ? ' (' + r.status + ')' : '') + '. 다시 저장해 볼게요.'); clearTimeout(saveTimer); saveTimer = setTimeout(sendMusts, 5000); return; }
+      m.id = row.id;
+    }
+    if (!unsaved.size) mustSay('저장했어요.');
+  });
+}
+window.addEventListener('beforeunload', (ev) => { if (unsaved.size) ev.preventDefault(); });
+
+// 대본을 글로 고쳤을 때: b 의 각 줄이 a 의 몇 번째 줄이었는지(-1 = 새 줄)
+function pairUp(a, b, score) {
+  const T = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0)), out = Array(b.length).fill(-1);
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) { const s = score(a[i], b[j]); T[i][j] = Math.max(T[i + 1][j], T[i][j + 1], s && s + T[i + 1][j + 1]); }
+  for (let i = 0, j = 0; i < a.length && j < b.length;) { const s = score(a[i], b[j]); if (s && T[i][j] === s + T[i + 1][j + 1]) out[j++] = i++; else if (T[i][j] === T[i + 1][j]) i++; else j++; }
+  return out;
+}
+console.assert(pairUp(['가', '나', '다'], ['가', '새', '다'], (x, y) => x === y ? 1 : 0).join() === '0,-1,2', 'pairUp');
+const kindOf = (who, was) => Object.keys(LABEL).find((k) => LABEL[k] === who) || (LABEL[was] ? '' : was || '');
+const newText = (p, who, kind, count) => [p, who, kind === 'cap' ? 0 : 490, kind === 'cap' ? 0 : 40 + count % 3 * 150, 490, kind, 0, 0, SIZE[kind] || 0, INKS[kind] || ''];
+function fitScenes(oldText, text, scenes) {
+  const A = secsOf(oldText).slice(1), B = secsOf(text).slice(1), head = (s) => s.split('\n')[0], at = A.length === B.length ? B.map((_, i) => i) : pairUp(A, B, (x, y) => head(x) === head(y) ? 1 : 0);
+  return B.map((s, i) => { const sc = scenes[at[i]] || { p: [], b: [] }, says = saysOf(s), old = at[i] < 0 ? [] : saysOf(A[at[i]]).slice(0, sc.b.length), from = pairUp(old, says, (x, y) => (x[1] === y[1] ? 1 : 0) + (x[2] === y[2] ? 2 : 0)); let p = 0;
+    const b = says.map((l, n) => { const o = sc.b[from[n]]; if (!o) return newText(p, l[1], kindOf(l[1]), n); p = o[0]; const k = kindOf(l[1], o[5]); return k === (o[5] || '') ? Object.assign(o.slice(), { 1: l[1] }) : newText(p, l[1], k, n); });
+    return Object.assign({}, sc, { b }, old.length !== says.length || from.some((k, n) => k !== n) ? { e: 1 } : {}); });
+}
+$('scriptSave').addEventListener('click', () => { const m = mustRow(), was = m && m.data.script || '', script = $('scriptText').value; keepUndo(''); sel = null; keepMust(mustNo, { script, scenes: fitScenes(was, script, m && m.data.scenes || []) }); renderMust(); });
+
+// 도구 상자: 고른 칸·글자를 바꾼다. fn(장면, 줄들, 글자 줄 번호들)
+function keepUndo(tag) { const d = (mustRow() || { data: {} }).data, last = undo[undo.length - 1]; if (tag && last && last.tag === tag) return; undo.push({ tag, script: d.script || '', scenes: JSON.stringify(d.scenes || []) }); if (undo.length > 50) undo.shift(); }
+function editScene(i, tag, fn) {
+  const m = mustRow(); keepUndo(tag);
+  const secs = secsOf(m.data.script), scenes = JSON.parse(JSON.stringify(m.data.scenes || fitScenes(m.data.script, m.data.script, []))), L = secs[i + 1].split('\n');
+  scenes[i].e = 1; fn(scenes[i], L, L.map((l, k) => SAY.test(l) ? k : -1).filter((k) => k >= 0)); secs[i + 1] = L.join('\n');
+  keepMust(mustNo, { script: secs.join('\n'), scenes }); renderMust();
+}
+const picked = () => { const m = mustRow(), sc = sel && m && m.data.scenes && m.data.scenes[sel.i]; return sc && sel.n >= 0 ? sc.b[sel.n] : null; };
+function showSel() {
+  document.querySelectorAll('#scriptView .on').forEach((e) => e.classList.remove('on'));
+  const g = picked(), k = g && g[5] || '', plain = !LABEL[k], el = sel && $('scriptView').querySelector(g ? '[data-at="' + sel.i + ',' + sel.n + '"]' : '[data-panel="' + sel.i + ',' + sel.p + '"]');
+  if (el) el.classList.add('on');
+  $('tools').querySelectorAll('[data-add],[data-need]').forEach((e) => { e.disabled = !sel; });
+  $('toolBack').textContent = undo.length ? '↶ 되돌리기' : '↶ 되돌릴 것 없음'; $('toolBack').disabled = !undo.length;
+  $('toolHint').hidden = !!sel; $('toolText').hidden = !g; if (!g) return;
+  const line = saysOf(secsOf(mustRow().data.script)[sel.i + 1])[sel.n], put = (id, v) => { if (document.activeElement !== $(id)) $(id).value = v; };
+  put('tWho', line[1]); put('tText', line[2]); $('tKind').value = k; $('tInk').value = g[9] || '#2b2a33'; $('tPaper').value = g[10] || PAPER[k] || '#ffffff';
+  $('tWho').parentElement.hidden = !plain; $('tPaper').parentElement.hidden = k === 'sfx' || k === 'title'; $('tWide').hidden = !plain;
+}
+function pick(i, p, n) { sel = { i, p, n }; if (undo.length) undo[undo.length - 1].tag = ''; showSel(); }
+const setText = (tag, fn) => editScene(sel.i, tag && tag + sel.i + ',' + sel.n, (sc, L, at) => fn(sc.b[sel.n], L, at[sel.n]));
+$('tText').addEventListener('input', (ev) => setText('text', (g, L, k) => { L[k] = '- ' + g[1] + ': ' + ev.target.value.replace(/\s*\n\s*/g, ' '); }));
+$('tWho').addEventListener('input', (ev) => { const who = ev.target.value.replace(/[:\n]/g, '').trim().slice(0, 8); if (who && !kindOf(who)) setText('who', (g, L, k) => { L[k] = '- ' + who + ': ' + L[k].match(SAY)[2]; g[1] = who; }); });
+$('tInk').addEventListener('input', (ev) => setText('ink', (g) => { g[9] = ev.target.value; }));
+$('tPaper').addEventListener('input', (ev) => setText('paper', (g) => { g[10] = ev.target.value; }));
+$('tKind').addEventListener('change', (ev) => setText('', (g, L, k) => { const to = ev.target.value, was = g[5] || '';
+  const who = LABEL[to] || (LABEL[was] ? '푸우쌤' : g[1]); L[k] = '- ' + who + ': ' + L[k].match(SAY)[2];
+  if (to === 'cap' || was === 'cap') g[2] = to === 'cap' ? Math.max(0, g[2] - 200) : limit(g[2] + 200, 80, 900);
+  g[1] = who; g[5] = to; g[6] = 0; g[8] = SIZE[to] || 0; g[9] = INKS[to] || ''; g[10] = ''; }));
+$('tools').addEventListener('click', (ev) => { const b = ev.target.closest('button'), d = b && b.dataset; if (!b) return;
+  if (d.add != null) { const { i, p } = sel; let n; return editScene(i, '', (sc, L, at) => {
+    n = sc.b.reduce((a, x, k) => x[0] <= p ? k : a, -1) + 1; const who = LABEL[d.add] || '푸우쌤'; let end = L.length; while (end > 1 && !L[end - 1].trim()) end--;
+    L.splice(n ? at[n - 1] + 1 : at.length ? at[0] : end, 0, '- ' + who + ': ' + (LABEL[d.add] ? SHAPES[d.add] : '여기에 대사')); sc.b.splice(n, 0, newText(p, who, d.add, sc.b.filter((x) => x[0] === p).length)); sel = { i, p, n }; }), $('tText').focus(), $('tText').select(); }
+  if (d.size) setText('size', (g) => { g[8] = limit((g[8] || SIZE[g[5]] || 32) * (d.size > 0 ? 1.1 : 1 / 1.1), 14, 260); });
+  if (d.wide) setText('wide', (g) => { g[6] = limit((g[6] || 440) + 60 * d.wide, 140, 940); });
+  if (d.t === 'del') { const { i, p, n } = sel; sel = { i, p, n: -1 }; editScene(i, '', (sc, L, at) => { L.splice(at[n], 1); sc.b.splice(n, 1); }); }
+  if (d.t === 'panel') addPanel(sel.i, sel.p + 1);
+  if (d.t === 'nopanel') { const { i, p } = sel, c = mustRow().data.scenes[i].b.filter((x) => x[0] === p).length;
+    if (!confirm('이 칸을 지울까요?' + (c ? ' 칸 안의 글자 ' + c + '개도 대본에서 함께 지워져요.' : ''))) return;
+    sel = null; editScene(i, '', (sc, L, at) => { for (let n = sc.b.length - 1; n >= 0; n--) { if (sc.b[n][0] === p) { L.splice(at[n], 1); sc.b.splice(n, 1); } else if (sc.b[n][0] > p) sc.b[n][0]--; } sc.p.splice(p, 1); }); }
+  if (d.t === 'zoom') { const pic = $('scriptView').querySelectorAll('.scene')[sel.i].querySelector('.comic').cloneNode(true); pic.style.width = 'min(820px,80vw)'; pic.querySelectorAll('.on').forEach((e) => e.classList.remove('on')); zoomBox.firstElementChild.replaceWith(pic); zoomBox.showModal(); zoomBox.scrollTop = 0; }
+  if (b.id === 'toolBack') { const u = undo.pop(); sel = null; keepMust(mustNo, { script: u.script, scenes: JSON.parse(u.scenes) }); renderMust(); }
+});
+// 도구 창: 화면을 막지 않고 떠 있다. 제목 줄을 끌어 옮긴다
+const toolShow = (on) => { $('tools').hidden = !on; $('toolOpen').hidden = on; };
+$('toolOpen').addEventListener('click', () => toolShow(true)); $('toolShut').addEventListener('click', () => toolShow(false));
+$('toolBar').addEventListener('pointerdown', (ev) => {
+  if (ev.button || ev.target.closest('button')) return;
+  const w = $('tools'), r = w.getBoundingClientRect(), bar = $('toolBar'); bar.setPointerCapture(ev.pointerId);
+  bar.onpointermove = (e) => { w.style.left = limit(r.left + e.clientX - ev.clientX, 0, innerWidth - r.width) + 'px'; w.style.top = limit(r.top + e.clientY - ev.clientY, 0, innerHeight - 60) + 'px'; };
+  bar.onpointerup = bar.onpointercancel = () => { bar.onpointermove = null; };
+});
+function addPanel(i, p) { editScene(i, '', (sc) => { sc.b.forEach((x) => { if (x[0] >= p && sc.p.length) x[0]++; }); sc.p.splice(p, 0, ['']); sel = { i, p, n: -1 }; }); $('scriptView').querySelector('.panel.on').scrollIntoView({ block: 'nearest' }); }
+$('tPic').addEventListener('click', () => $('tFile').click());
+$('tFile').addEventListener('change', async (ev) => {
+  const f = ev.target.files[0], at = sel, ep = mustNo; ev.target.value = ''; if (!f || !at) return;
+  try {
+    mustSay('그림 올리는 중…');
+    const bmp = await createImageBitmap(f), s = Math.min(1, 1600 / Math.max(bmp.width, bmp.height)), cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * s); cv.height = Math.round(bmp.height * s);
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(bmp, 0, 0, cv.width, cv.height);
+    const blob = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.9)), path = JSON.parse(atob(TOKEN.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub + '/youtube-must' + ep + '-' + Date.now() + '.jpg';
+    const r = await fetch(SUPABASE_URL + '/storage/v1/object/student-works/' + path, { method: 'POST', headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'image/jpeg' }, body: blob });
+    if (!r.ok) throw new Error(r.status);
+    if (mustNo !== ep) return mustSay('');
+    editScene(at.i, '', (sc) => { sc.p[at.p] = [SUPABASE_URL + '/storage/v1/object/public/student-works/' + path]; });
+  } catch (e) { mustSay('⚠ 그림을 올리지 못했어요 (' + e.message + ')'); }
+});
+
+// 고르기와 끌어서 옮기기(마우스·손가락·화살표 키). 다른 칸으로도 옮길 수 있고, 꼬리는 말하는 이 쪽에 남는다
+const view = $('scriptView'), nums = (s) => s.split(',').map(Number);
+view.addEventListener('click', (ev) => { const d = ev.target.dataset; if (d.first) addPanel(Number(d.first), 0); else if (d.panel) pick(...nums(d.panel), -1); });
+view.addEventListener('keydown', (ev) => {
+  const d = ev.target.dataset, step = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[ev.key];
+  if (ev.key === 'Enter' && d.panel) pick(...nums(d.panel), -1);
+  if (!d.at || !(step || ev.key === 'Enter')) return;
+  ev.preventDefault(); const at = d.at, [i, n] = nums(at); if (!sel || sel.i !== i || sel.n !== n) pick(i, mustRow().data.scenes[i].b[n][0], n);
+  if (step) { setText('key', (g) => { g[2] = limit(g[2] + step[0], g[5] === 'cap' ? 0 : 80, 900); g[3] = limit(g[3] + step[1], 0, 500); }); view.querySelector('[data-at="' + at + '"]').focus(); }
+});
+view.addEventListener('pointerdown', (ev) => {
   const span = ev.target.closest('.bub>span'); if (!span || ev.button) return;
-  const el = span.parentElement; const ep = mustNo, [i, n] = el.dataset.at.split(',').map(Number), row = musts.find((x) => x.data.ep === ep), g = row.data.bubbles[i][n], k = 980 / el.parentElement.clientWidth, x0 = g[2], y0 = g[3], says = [0, el.querySelector('b').textContent, span.childNodes[1].textContent];
-  const cap = g[5] === 'cap'; ev.preventDefault(); let to;
+  const el = span.parentElement, [i, n] = nums(el.dataset.at), sc = mustRow().data.scenes[i], g = sc.b[n], k = 980 / el.parentElement.clientWidth, h = el.offsetHeight * k, cap = g[5] === 'cap'; let to;
+  pick(i, g[0], n);
   const move = (e) => {
     if (e.pointerId !== ev.pointerId) return;
     const dx = (e.clientX - ev.clientX) * k, dy = (e.clientY - ev.clientY) * k; if (!to && Math.hypot(dx, dy) < 6) return;
-    to = g.slice(); to[2] = Math.round(cap ? Math.max(0, Math.min(980 - el.offsetWidth * k, x0 + dx)) : Math.max(80, Math.min(900, x0 + dx))); to[3] = Math.round(Math.max(cap ? 0 : 8, Math.min((cap ? 551 : 535) - el.offsetHeight * k, y0 + dy))); to[7] = 1;
-    const t = document.createElement('template'); t.innerHTML = bubble(to, says, i + ',' + n); el.style.cssText = t.content.firstChild.style.cssText; el.querySelector('i').style.cssText = t.content.querySelector('i').style.cssText;
+    const Y = g[0] * 565 + g[3] + dy, p = limit(Math.floor((Y + h / 2) / 565), 0, sc.p.length - 1);
+    to = g.slice(); to[0] = p; to[2] = cap ? limit(g[2] + dx, 0, 980 - el.offsetWidth * k) : limit(g[2] + dx, 80, 900); to[3] = limit(Y - p * 565, cap ? 0 : 8, (cap ? 551 : 535) - h);
+    const t = document.createElement('template'); t.innerHTML = bubble(to, [0, '', '.'], ''); el.style.cssText = t.content.firstChild.style.cssText; el.querySelector('i').style.cssText = t.content.querySelector('i').style.cssText;
   };
   const up = (e) => {
     if (e.pointerId !== ev.pointerId) return;
     window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-    if (!to) return;
-    bubSave = bubSave.then(async () => {
-      const all = JSON.parse(JSON.stringify(musts.find((x) => x.data.ep === ep).data.bubbles)); all[i][n] = to;
-      if (await saveMust(ep, { bubbles: all }).catch(() => false)) return;
-      alert('말풍선 자리를 저장하지 못했어요. 다시 옮겨 주세요.'); if (mustNo === ep) renderMust();
-    });
+    if (to) { sel = { i, p: to[0], n }; editScene(i, '', (s) => { s.b[n] = to; }); }
   };
   window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
 });

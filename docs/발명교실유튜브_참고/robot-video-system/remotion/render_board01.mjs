@@ -20,7 +20,7 @@ texts.forEach((t, i) => {
   const who = lines[i].map((l) => l.split(": ")[0]); assert.equal(t.length, who.length, `장면 ${i}: 대본 줄과 그림 글자 수가 안 맞음`);
   t.forEach((b, n) => { assert(b[1] ? b[1] === who[n] : !["설명", "소리", "자막", "팻말"].includes(who[n]), `장면 ${i}: ${n + 1}번째 줄이 안 맞음`); b[1] = who[n]; });
 });
-fs.writeFileSync(`${out}/말풍선.json`, JSON.stringify(texts));
+fs.writeFileSync(`${out}/말풍선.json`, JSON.stringify(texts.map((b, i) => ({ n: SCENES[i].length, b }))));
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.jsx") }), nos = process.argv.slice(2).map(Number);
 for (const no of nos.length ? nos : SCENES.keys()) {
   const inputProps = { no }, composition = await selectComposition({ serveUrl, id: "board01", inputProps });
