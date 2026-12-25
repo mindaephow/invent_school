@@ -91,6 +91,7 @@
       <div id="mustList">
       <h2>에피소드 <span class="note">「우당탕탕」에서 꼭 해야 할 편. 위에서부터 순서대로 만든다</span></h2>
       <p class="note">2D 본편 5분(앞 로고·뒤 노래는 빼고), 한 편에 약속 하나. 제목은 가제.</p>
+      <form class="card" id="mustAdd"><b>에피소드 추가</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><input id="addTitle" aria-label="제목" placeholder="제목" maxlength="40" required style="flex:1 1 200px"><input id="addPromise" aria-label="오늘의 약속" placeholder="오늘의 약속 (나중에 정해도 돼요)" maxlength="80" style="flex:2 1 280px"><button type="submit">＋ 에피소드 추가</button></div><p class="note" id="addMsg" role="status" style="margin:6px 0 0"></p></form>
       <div class="card"><b>첫날</b><table><thead><tr><th style="width:44px">편</th><th style="width:36%">제목</th><th>오늘의 약속</th></tr></thead><tbody>
         <tr><td>1</td><td><b>출석!</b></td><td>출석을 부를 때는 조용히 하고 집중하기</td></tr>
         <tr><td>2</td><td><b>로봇! 과학!</b></td><td>선생님이 크게 부르면 멈추기</td></tr>
@@ -117,6 +118,7 @@
         <tr><td>17</td><td><b>배틀에서 졌다</b></td><td>놀리지 않고 서로 "잘했어" 말해 주기</td></tr>
         <tr><td>18</td><td><b>느려도 괜찮아</b></td><td>다른 친구의 속도를 무시하지 않기</td></tr>
       </tbody></table></div>
+      <div class="card" id="mustNew" hidden><b>추가한 편</b><table><thead><tr><th style="width:44px">편</th><th style="width:36%">제목</th><th>오늘의 약속</th></tr></thead><tbody></tbody></table></div>
       </div>
       <div id="mustOne" hidden>
         <p><button type="button" class="ghost" id="mustBack">← 에피소드 목록</button></p>
@@ -564,9 +566,15 @@ document.getElementById('planSave').addEventListener('click', async () => {
   msg.textContent = '저장했어요.';
 });
 
-// 에피소드 18편의 대본·스토리보드: 표 ivs_youtube_episodes 의 rowType 'must' 한 줄 = 한 편 (제목은 에피소드 목록 표에서 읽는다). 목록에서 편을 누르면 그 편 화면이 열린다
+// 에피소드(목록 18편 + 추가한 편)의 대본·스토리보드: 표 ivs_youtube_episodes 의 rowType 'must' 한 줄 = 한 편 (제목은 에피소드 목록 표에서 읽는다). 목록에서 편을 누르면 그 편 화면이 열린다
 let musts = [], mustNo = 0;   // 0 = 목록
-const mustRows = [...document.querySelectorAll('#mustList tbody tr')].map((tr) => ({ ep: Number(tr.cells[0].textContent), title: tr.cells[1].textContent, cell: tr.cells[1] }));
+const mustRows = [...document.querySelectorAll('#mustList tbody tr')].map((tr) => ({ ep: Number(tr.cells[0].textContent), title: tr.cells[1].textContent, cell: tr.cells[1] })), FIXED = mustRows.length;
+// 화면에서 추가한 편은 제목·약속도 그 줄(data.title, data.promise)에 있다
+function addedRows() {
+  const box = $('mustNew'), list = musts.filter((m) => m.data.title).sort((x, y) => x.data.ep - y.data.ep);
+  box.hidden = !list.length; box.querySelector('tbody').innerHTML = list.map(({ data: d }) => '<tr><td>' + Number(d.ep) + '</td><td></td><td>' + esc(d.promise || '') + '</td></tr>').join('');
+  mustRows.length = FIXED; list.forEach(({ data: d }, i) => mustRows.push({ ep: d.ep, title: d.title, cell: box.querySelectorAll('tbody tr')[i].cells[1] }));
+}
 const SAY = /^- ([^:]{1,8}): (.*)/;
 // 장면 하나 = { p: 칸들, b: 글자들, e: 화면에서 고쳤는지 }. 글은 대본에만 있고, b[n] 은 그 장면의 n번째 "- 이름: 글" 줄의 자리다
 // 칸 = [그림 주소, 몇 번째 칸, 전체 칸 수](세로로 긴 그림의 한 칸) | [그림 주소] | [''](흰 칸). 칸 크기 980x551, 사이 14
@@ -584,8 +592,9 @@ function bubble([panel, , x, y, tail, kind, w, , size, color, paper], [, who, te
 }
 const panelHtml = ([url, k, n], i, p) => '<span class="panel" tabindex="0" role="img" aria-label="' + (p + 1) + '번째 칸" data-panel="' + i + ',' + p + '"' + (url ? ' style="background:url(&quot;' + esc(url) + '&quot;) ' + (n ? '0 ' + (n > 1 ? k / (n - 1) * 100 : 0) + '% / 100% auto' : 'center / cover') + '"' : '') + '></span>';
 function renderMust() {
+  addedRows();
   mustRows.forEach((o) => { const d = (mustRow(o.ep) || { data: {} }).data;
-    o.cell.innerHTML = '<button type="button" class="ghost" data-must="' + o.ep + '" style="padding:5px 10px;text-align:left">' + esc(o.title) + ' ›</button>' + (d.script ? ' <span class="pill">대본 ✓</span>' : '') + ((d.scenes || []).some((s) => s.p.length) ? ' <span class="pill">스토리보드 ✓</span>' : ''); });
+    o.cell.innerHTML = '<button type="button" class="ghost" data-must="' + o.ep + '" style="padding:5px 10px;text-align:left">' + esc(o.title) + ' ›</button>' + (saysOf(d.script || '').length ? ' <span class="pill">대본 ✓</span>' : '') + ((d.scenes || []).some((s) => s.p.length) ? ' <span class="pill">스토리보드 ✓</span>' : ''); });
   $('mustList').hidden = !!mustNo; $('mustOne').hidden = !mustNo;
   document.querySelector('.app').classList.toggle('wide', !!mustNo);
   if (!mustNo) return;
@@ -604,6 +613,13 @@ function renderMust() {
 function scriptMode(edit) { ['scriptText', 'scriptSave', 'scriptCancel'].forEach((id) => { $(id).hidden = !edit; }); ['studio', 'scriptEdit'].forEach((id) => { $(id).hidden = edit; }); }
 $('tabMust').addEventListener('click', (ev) => { const d = ev.target.dataset;
   if (d.must) { mustNo = Number(d.must); sel = null; undo = []; mustSay(''); renderMust(); $('tabMust').scrollIntoView(); } });
+$('mustAdd').addEventListener('submit', (ev) => { ev.preventDefault();
+  const title = $('addTitle').value.trim(), promise = $('addPromise').value.trim(); if (!title) return;
+  if (!dbReady) { $('addMsg').textContent = '저장소(DB 표)가 아직 없어요.'; return; }
+  const ep = Math.max(...mustRows.map((o) => o.ep), ...musts.map((m) => m.data.ep)) + 1;   // shortcut: 두 PC 에서 동시에 추가하면 번호가 겹칠 수 있다. 그런 일이 생기면 DB 에서 번호를 정한다
+  mustNo = ep; sel = null; undo = []; ev.target.reset();
+  keepMust(ep, { title, promise, script: Array.from({ length: 10 }, (_, i) => '## ' + (i + 1) + '. 장면 ' + (i + 1) + '\n').join('\n'), scenes: Array.from({ length: 10 }, () => ({ p: [], b: [] })) });   // 본편 5분 = 30초 장면 10개
+  renderMust(); $('tabMust').scrollIntoView(); });
 $('mustBack').addEventListener('click', () => {
   const m = mustRow(), ta = $('scriptText');
   if ((!ta.hidden && ta.value !== (m && m.data.script || '') || $('sayText') && $('sayText').value !== $('sayText').defaultValue) && !confirm('저장하지 않은 대본이 있어요. 버리고 나갈까요?')) return;
