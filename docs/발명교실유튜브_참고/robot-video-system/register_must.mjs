@@ -14,6 +14,7 @@ for (const [i, f] of files.entries()) {
   ok(await sb.storage.from("student-works").upload(key, fs.readFileSync(path.join(dir, f)), { contentType: "image/jpeg" }));
   board.push(sb.storage.from("student-works").getPublicUrl(key).data.publicUrl);
 }
-const data = { ...old[0]?.data, rowType: "must", ep: Number(ep), script: fs.readFileSync(md, "utf8").replace(/\r\n/g, "\n"), board: dir ? board : old[0]?.data.board || [] }, row = { no: 0, data, updated_at: new Date().toISOString() };
+const bub = dir && path.join(dir, "말풍선.json");
+const data = { ...old[0]?.data, rowType: "must", ep: Number(ep), script: fs.readFileSync(md, "utf8").replace(/\r\n/g, "\n"), board: dir ? board : old[0]?.data.board || [], bubbles: dir ? (fs.existsSync(bub) ? JSON.parse(fs.readFileSync(bub, "utf8")) : []) : old[0]?.data.bubbles || [] }, row = { no: 0, data, updated_at: new Date().toISOString() };
 const t = sb.from("ivs_youtube_episodes"), [saved] = ok(await (old[0] ? t.update(row).eq("id", old[0].id) : t.insert(row)).select("id,data"));
 console.log(`${ep}편 ${old[0] ? "바꿈" : "새로 등록"}: ${saved.id} · 대본 ${saved.data.script.length}자 · 그림 ${saved.data.board.length}장`);

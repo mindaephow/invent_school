@@ -37,6 +37,7 @@
   .famtabs.names{border-top:1px solid var(--border);padding-top:8px;} .famtabs.names button{background:#fff;border:1px solid var(--border);} .famtabs.names button.on{background:var(--accent);color:#fff;}
   .warn{background:#FEF3C7;color:#92400E;border-radius:10px;padding:10px 12px;font-size:13px;}
   .scene{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:start;border-top:1px solid var(--border);padding:14px 0}.scene .say{position:sticky;top:12px}.scene h3{margin-top:0!important}.scene img{display:block;width:100%;cursor:zoom-in}@media(max-width:700px){.scene{grid-template-columns:1fr}.scene .say{position:static}}
+  .comic{display:block;position:relative;container-type:inline-size;margin:auto}.comic img{display:block;width:100%}.bub{position:absolute;display:flex;justify-content:center;color:#2b2a33}.bub>span{position:relative;background:#fff;border:.41cqw solid #2b2a33;border-radius:3.4cqw;padding:.8cqw 2.2cqw 1.2cqw;font-size:3.2cqw;font-weight:900;line-height:1.28;word-break:keep-all;text-align:center}.bub.phone>span{background:#dff0ff;border-radius:1.2cqw}.bub b{display:block;font-size:2.25cqw;color:#3452c7}.bub i{position:absolute;bottom:-1.5cqw;width:2.2cqw;height:2.2cqw;background:inherit;border:solid #2b2a33;border-width:0 .41cqw .41cqw 0;transform:rotate(45deg)}
 </style>
 <div class="app">
   <a class="back" href="design-select.html">← 설계 종류로</a>
@@ -471,7 +472,9 @@ zoomBox.style.cssText = 'margin:auto;padding:12px;border:0;border-radius:14px;ma
 zoomBox.innerHTML = '<img alt="캐릭터 그림 크게 보기" style="display:block;max-width:100%;max-height:70vh;margin:auto"><p style="margin:10px 0 0;text-align:right"><button type="button">✕ 닫기</button></p>';
 document.body.appendChild(zoomBox);
 zoomBox.addEventListener('click', () => zoomBox.close());
-document.addEventListener('click', (ev) => { const a = ev.target.closest('#tabChars a[target="_blank"], #scriptView a[target="_blank"]'); if (!a || !a.querySelector('img')) return; ev.preventDefault(); zoomBox.querySelector('img').src = a.href; zoomBox.showModal(); });
+document.addEventListener('click', (ev) => { const a = ev.target.closest('#tabChars a[target="_blank"], #scriptView a[target="_blank"]'); if (!a || !a.querySelector('img')) return; ev.preventDefault(); const comic = a.querySelector('.comic'), pic = comic ? comic.cloneNode(true) : new Image();
+  if (comic) pic.style.width = 'min(820px,80vw)'; else { pic.alt = '캐릭터 그림 크게 보기'; pic.src = a.href; pic.style.cssText = 'display:block;max-width:100%;max-height:70vh;margin:auto'; }
+  zoomBox.firstElementChild.replaceWith(pic); zoomBox.showModal(); zoomBox.scrollTop = 0; });
 document.addEventListener('input', (ev) => { const i = ev.target.dataset.ci; if (i != null) chars[i].data[ev.target.dataset.k] = ev.target.value; });
 document.addEventListener('change', async (ev) => {
   const i = ev.target.dataset && ev.target.dataset.cfile; if (i == null || !ev.target.files[0]) return;
@@ -544,6 +547,12 @@ document.getElementById('planSave').addEventListener('click', async () => {
 // 에피소드 18편의 대본·스토리보드: 표 ivs_youtube_episodes 의 rowType 'must' 한 줄 = 한 편 (제목은 에피소드 목록 표에서 읽는다). 목록에서 편을 누르면 그 편 화면이 열린다
 let musts = [], mustNo = 0;   // 0 = 목록
 const mustRows = [...document.querySelectorAll('#mustList tbody tr')].map((tr) => ({ ep: Number(tr.cells[0].textContent), title: tr.cells[1].textContent, cell: tr.cells[1] }));
+const SAY = /^- ([^:]{1,8}): (.*)/;
+// 만화 그림에는 대사가 없다. 말풍선은 대본에서 읽어 얹는다(그림 폭 980, 칸 높이 551 + 사이 14 기준)
+function bubble([panel, , x, y, tail, kind, w = 440], [, who, text]) {
+  const left = Math.max(10, Math.min(970 - w, x - w / 2)), u = (n) => (n / 9.8).toFixed(2) + 'cqw';
+  return '<span class="bub' + (kind ? ' phone' : '') + '" style="left:' + u(left) + ';top:' + u(panel * 565 + y) + ';width:' + u(w) + '"><span><b>' + esc(who) + '</b>' + esc(text) + '<i style="left:calc(50% + ' + u(Math.max(-28, Math.min(28, tail - left - w / 2))) + ')"></i></span></span>';
+}
 function renderMust() {
   mustRows.forEach((o) => { const d = (musts.find((x) => x.data.ep === o.ep) || { data: {} }).data;
     o.cell.innerHTML = '<button type="button" class="ghost" data-must="' + o.ep + '" style="padding:5px 10px;text-align:left">' + esc(o.title) + ' ›</button>' + (d.script ? ' <span class="pill">대본 ✓</span>' : '') + (d.board && d.board.length ? ' <span class="pill">스토리보드 ✓</span>' : ''); });
@@ -553,12 +562,13 @@ function renderMust() {
   document.getElementById('mustTitle').textContent = title;
   const text = m && m.data.script || '';
   document.getElementById('scriptText').value = text; scriptMode(false);
-  const b = m && m.data.board || [];   // 그림은 '## ' 장면 순서와 같다. 왼쪽 대본, 오른쪽 그 장면 만화
-  document.getElementById('scriptView').innerHTML = !text ? '<p class="note">' + esc(title) + ' 대본이 아직 없어요.</p>' : text.split(/\n(?=## )/).map((s, i) => { const u = i && b[i - 1], t = s.split('\n').map((l) => { let k;
+  const bub = m && m.data.bubbles || [], b = m && m.data.board || [];   // 그림은 '## ' 장면 순서와 같다. 왼쪽 대본, 오른쪽 그 장면 만화
+  document.getElementById('scriptView').innerHTML = !text ? '<p class="note">' + esc(title) + ' 대본이 아직 없어요.</p>' : text.split(/\n(?=## )/).map((s, i) => { const u = i && b[i - 1], g = u && bub[i - 1] || [], says = s.split('\n').map((l) => l.match(SAY)).filter(Boolean), t = s.split('\n').map((l) => { let k;
     if ((k = l.match(/^#+ (.*)/))) return '<h3 style="font-size:16px;margin:18px 0 6px">' + esc(k[1]) + '</h3>';
-    if ((k = l.match(/^- ([^:]{1,8}): (.*)/))) return '<p style="margin:4px 0"><b style="color:var(--accent)">' + esc(k[1]) + '</b> ' + esc(k[2]) + '</p>';
+    if ((k = l.match(SAY))) return '<p style="margin:4px 0"><b style="color:var(--accent)">' + esc(k[1]) + '</b> ' + esc(k[2]) + '</p>';
     return l.trim() ? '<p class="note" style="margin:4px 0">' + esc(l) + '</p>' : ''; }).join('');
-    return u ? '<div class="scene"><div class="say">' + t + '</div><a href="' + esc(u) + '" target="_blank"><img loading="lazy" src="' + esc(u) + '" alt="' + esc(title) + ' ' + esc(s.split('\n')[0].slice(3)) + ' 만화"></a></div>' : t; }).join('');
+    const stale = g.length && (g.length !== says.length || g.some((x, n) => x[1] !== says[n][1]));   // 대사 수나 말하는 이가 바뀌면 그림도 달라져야 한다
+    return u ? '<div class="scene"><div class="say">' + t + (stale ? '<p class="warn">⚠ 대사 수나 말하는 사람이 바뀌었어요. 이 장면은 그림을 다시 그려야 해요.</p>' : '') + '</div><a href="' + esc(u) + '" target="_blank"><span class="comic"><img loading="lazy" src="' + esc(u) + '" alt="' + esc(title) + ' ' + esc(s.split('\n')[0].slice(3)) + ' 만화">' + g.map((x, n) => says[n] ? bubble(x, says[n]) : '').join('') + '</span></a></div>' : t; }).join('');
 }
 function scriptMode(edit) { ['scriptText', 'scriptSave'].forEach((id) => { document.getElementById(id).hidden = !edit; }); ['scriptView', 'scriptEdit'].forEach((id) => { document.getElementById(id).hidden = edit; }); }
 document.getElementById('tabMust').addEventListener('click', (ev) => { const d = ev.target.dataset;

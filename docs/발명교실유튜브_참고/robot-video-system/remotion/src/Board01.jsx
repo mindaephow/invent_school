@@ -1,4 +1,4 @@
-// 1편 만화 스토리보드: 장면 하나가 한 장(칸을 위에서 아래로, 말풍선에 대사). 화면에서 대본 오른쪽에 놓인다. --props='{"no":1}'
+// 1편 만화 스토리보드: 장면 하나가 한 장(칸을 위에서 아래로). 대사는 그리지 않는다 — 말풍선은 유튜브 화면이 대본에서 읽어 얹는다. --props='{\"no\":1}'
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { Box } from "./Scene1.jsx";
@@ -47,29 +47,16 @@ const Picture = ({ c }) => {
   );
 };
 
-// 말풍선. phone = 문자·방송(네모, 파란 바탕)
-const Bubble = ({ line, x, y, tail, kind, w = 440 }) => {
-  const [, who, text] = line.match(/^([^:]*): (.*)$/), left = Math.max(10, Math.min(970 - w, x - w / 2));
-  return (
-    <div style={{ position: "absolute", left, top: y, width: w, display: "flex", justifyContent: "center" }}>
-      <div style={{ position: "relative", background: kind ? "#dff0ff" : "#fff", border: `4px solid ${INK}`, borderRadius: kind ? 12 : 34, padding: "8px 22px 12px", fontSize: 32, fontWeight: 900, lineHeight: 1.28, wordBreak: "keep-all", textAlign: "center" }}>
-        <div style={{ fontSize: 22, color: "#3452c7" }}>{who}</div>{text}
-        <div style={{ position: "absolute", bottom: -15, left: `calc(50% + ${Math.max(-28, Math.min(28, tail - left - w / 2))}px)`, width: 22, height: 22, background: "inherit", borderRight: `4px solid ${INK}`, borderBottom: `4px solid ${INK}`, transform: "rotate(45deg)" }} />
-      </div>
-    </div>
-  );
-};
 const Cap = ({ children, top }) => <div style={{ position: "absolute", left: 0, [top ? "top" : "bottom"]: 0, background: "#ffe58a", borderRight: `4px solid ${INK}`, [top ? "borderBottom" : "borderTop"]: `4px solid ${INK}`, padding: "6px 18px 8px", fontSize: 28, fontWeight: 900 }}>{children}</div>;
 
 const W = 980, H = 551, GAP = 14;
 export const boardHeight = (no) => SCENES[no].length * (H + GAP) - GAP;
-export const Board01 = ({ no, lines }) => (
+export const Board01 = ({ no }) => (
   <AbsoluteFill style={{ background: "#fff", fontFamily: FONT, color: INK }}>
     {SCENES[no].map((c, i) => (
       <div key={i} style={{ position: "absolute", left: 0, top: i * (H + GAP), width: W, height: H, overflow: "hidden", border: `5px solid ${INK}`, borderRadius: 10, boxSizing: "border-box" }}>
         <div style={{ transform: `scale(${W / 1920})`, transformOrigin: "0 0" }}><Picture c={c} /></div>
         {c.cap && <Cap top>{c.cap}</Cap>}{c.cap2 && <Cap>{c.cap2}</Cap>}
-        {c.say?.map(([n, x, y, tail, kind, w]) => <Bubble key={n} line={lines[n - 1] ?? "?: ?"} x={x} y={y} tail={tail} kind={kind} w={w} />)}
       </div>
     ))}
   </AbsoluteFill>

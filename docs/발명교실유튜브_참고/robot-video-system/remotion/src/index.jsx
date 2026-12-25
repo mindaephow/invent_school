@@ -23,7 +23,7 @@ registerRoot(() => (
     <Composition id="cast-show" component={CastShow} durationInFrames={6 * FPS} fps={FPS} width={2400} height={2240} />
     <Composition id="cast-move" component={CastMove} durationInFrames={Math.round(CAST_MOVE_SEC * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="act-show" component={ActShow} durationInFrames={6 * FPS} fps={FPS} width={1920} height={1920} defaultProps={{ name: "zoomy" }} />
-    <Composition id="board01" component={Board01} durationInFrames={90} fps={FPS} width={980} height={1144} defaultProps={{ no: 1, lines: [] }} calculateMetadata={({ props }) => ({ height: boardHeight(props.no) })} />
+    <Composition id="board01" component={Board01} durationInFrames={90} fps={FPS} width={980} height={1144} defaultProps={{ no: 1 }} calculateMetadata={({ props }) => ({ height: boardHeight(props.no) })} />
     <Composition id="sheet" component={Sheet} durationInFrames={1} fps={FPS} width={2000} height={1125} defaultProps={{ name: "zoomy" }} />
   </>
 ));
