@@ -41,7 +41,7 @@
   #tools [aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)} #tools h4{margin:10px 0 5px;font-size:12px;color:var(--ink-soft)} #tools [hidden]{display:none} #tools .row:not([hidden]){display:flex;flex-wrap:wrap;gap:5px} #tools button,#tools .file{flex:1 1 68px;min-height:36px;padding:6px 4px;font-size:12.5px;font-weight:700;background:#fff;color:var(--ink);border:1px solid var(--border);border-radius:8px;text-align:center;cursor:pointer} #tools button:hover:enabled{border-color:var(--accent)} #tools button:disabled{opacity:.45;cursor:default} #tools label{display:block;margin:7px 0 0;font-size:12px;color:var(--ink-soft)} #tools :is(textarea,select,input:not([type=color]):not([type=file])){width:100%;min-height:34px;font:inherit;color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:6px} #tools input[type=color]{width:100%;height:32px;padding:2px;border:1px solid var(--border);border-radius:8px;background:#fff}
   .scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px;align-items:start;border-top:1px solid var(--border);padding:14px 0}.scene .say{position:sticky;top:12px}.scene h3{margin-top:0!important}@media(max-width:700px){.scene{grid-template-columns:1fr}.scene .say{position:static}}
   #scriptBox{padding-left:30px} #scriptBar{margin:0 0 8px} #scriptText:not([hidden]){display:block} #scriptBar:has(#scriptSave:not([hidden])){position:sticky;top:0;z-index:5;background:var(--surface);padding:8px 0} #scriptMsg{position:fixed;left:12px;bottom:12px;z-index:22;margin:0;padding:8px 14px;border-radius:10px;background:var(--ink);color:#fff} #scriptMsg:empty{display:none} .scene [data-edit]{float:right;padding:5px 10px;font-size:13px;margin-left:8px} #sayText{width:100%;min-height:58vh;font:inherit;font-size:14px;line-height:1.6;padding:10px;border:2px solid var(--accent);border-radius:10px} .saybar{display:flex;gap:6px;margin-bottom:8px} [inert]{opacity:.45} 
-  .comic{display:block;width:100%;position:relative;container-type:inline-size;margin:auto}.panel{display:block;aspect-ratio:980/551;margin-top:1.43cqw;border-radius:1cqw;position:relative;overflow:hidden;background-color:#fff;cursor:pointer}.panel::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5cqw #2b2a33;pointer-events:none}.act{position:absolute;pointer-events:none}.act img{display:block;width:100%}.act i{position:absolute;left:32%;width:36%;top:40%;height:55%;pointer-events:auto;cursor:grab;touch-action:none}.act:is(.on,:focus-visible) i{outline:2px dashed var(--accent)}.panel:first-child{margin-top:0}.panel.on{outline:3px solid var(--accent);outline-offset:1px}.bub.on>span{outline:2px dashed var(--accent);outline-offset:3px}
+  .comic{display:block;width:100%;position:relative;container-type:inline-size;margin:auto}.panel{display:block;aspect-ratio:980/551;margin-top:1.43cqw;border-radius:1cqw;position:relative;overflow:hidden;background-color:#fff;cursor:pointer}.panel::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 .5cqw #2b2a33;pointer-events:none}.bgt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;text-anchor:middle;dominant-baseline:central;font-family:'Malgun Gothic',sans-serif;font-weight:900}.act{position:absolute;pointer-events:none}.act img{display:block;width:100%}.act i{position:absolute;left:32%;width:36%;top:40%;height:55%;pointer-events:auto;cursor:grab;touch-action:none}.act:is(.on,:focus-visible) i{outline:2px dashed var(--accent)}.panel:first-child{margin-top:0}.panel.on{outline:3px solid var(--accent);outline-offset:1px}.bub.on>span{outline:2px dashed var(--accent);outline-offset:3px}
   .bub{pointer-events:none;position:absolute;display:flex;justify-content:center;color:#2b2a33;font-size:3.2cqw}.bub>span{pointer-events:auto;touch-action:none;user-select:none;cursor:grab;position:relative;isolation:isolate;background:var(--paper,#fff);border:.41cqw solid #2b2a33;border-radius:3.4cqw;padding:.8cqw 2.2cqw 1.2cqw;font-weight:900;line-height:1.28;word-break:keep-all;text-align:center}
   .bub.cap{font-size:2.85cqw}.bub.cap>span{background:var(--paper,#ffe58a);border-radius:0;padding:.6cqw 1.8cqw .8cqw}.bub.sign{font-size:2.4cqw}.bub.sign>span{border-radius:1cqw;padding:.4cqw 1.2cqw;white-space:nowrap}.bub:is(.sfx,.title)>span{background:none;border:0;padding:0;white-space:nowrap;-webkit-text-stroke:1.15cqw #fff;paint-order:stroke fill}.bub.sfx>span{rotate:-6deg}.bub:is(.cap,.sign,.sfx,.title) :is(b,i){display:none}.bub.phone>span{background:var(--paper,#dff0ff);border-radius:1.2cqw}
   .bub.shout>span{background:none;border:0;padding:2.4cqw 4.6cqw 2.8cqw}.bub.shout i{display:none}.bub svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}.bub polygon{fill:var(--paper,#fff);stroke:#2b2a33;stroke-width:.41cqw;stroke-linejoin:round;vector-effect:non-scaling-stroke}.bub.cloud>span{background:none;border:0;padding:2.4cqw 4.6cqw 2.8cqw}.bub.cloud path{fill:var(--paper,#fff);stroke:#2b2a33;stroke-width:.41cqw;stroke-linejoin:round;vector-effect:non-scaling-stroke}.bub.cloud i{background:var(--paper,#fff)}.bub.think>span{border-radius:50%;padding:2cqw 4.4cqw 2.4cqw}
@@ -57,7 +57,7 @@
     <p class="note" id="muse"></p>
     <div id="dbWarn" class="warn" hidden>편 저장소(DB 표 ivs_youtube_episodes)가 아직 없어요 — Supabase SQL 에디터에서 <b>supabase/youtube_episodes.sql</b> 을 한 번 실행하면 편을 저장할 수 있어요.</div>
 
-    <div class="tabs"><button type="button" data-tab="tabTodo">해야 할 일</button><button type="button" data-tab="tabHow">제작 방법</button><button type="button" data-tab="tabPlan">기획서</button><button type="button" data-tab="tabMust">에피소드</button><button type="button" data-tab="tabCombo">에피소드 조합</button><button type="button" data-tab="tabUnits">단원표</button><button type="button" data-tab="tabEps" class="on">편 목록</button><button type="button" data-tab="tabChars">캐릭터</button><button type="button" data-tab="tabBg">장면</button></div>
+    <div class="tabs"><button type="button" data-tab="tabTodo">해야 할 일</button><button type="button" data-tab="tabHow">제작 방법</button><button type="button" data-tab="tabPlan">기획서</button><button type="button" data-tab="tabMust">에피소드</button><button type="button" data-tab="tabIdea">에피소드 아이디어</button><button type="button" data-tab="tabCombo">에피소드 조합</button><button type="button" data-tab="tabUnits">단원표</button><button type="button" data-tab="tabEps" class="on">편 목록</button><button type="button" data-tab="tabChars">캐릭터</button><button type="button" data-tab="tabBg">장면</button></div>
     <section id="tabTodo" hidden>
       <h2>해야 할 일 <button type="button" id="todoSave">저장</button> <span class="note" id="todoMsg"></span></h2>
       <p class="note">체크하면 바로 저장된다. 묶음 아래 칸에 적고 '추가'를 누르면 항목이 늘어난다. 끝낸 것은 지우지 말고 체크만 한다.</p>
@@ -88,7 +88,16 @@
       <p class="note">세계관·형식·규칙·제작 순서·진행 기록. 규칙은 덮어쓰고, 진행 기록은 지우지 않고 아래에 더한다.</p>
       <div class="card ep"><textarea id="planText" style="min-height:70vh;font-size:14px;line-height:1.6"></textarea></div>
     </section>
+    <section id="tabIdea" hidden>
+      <h2>에피소드 아이디어</h2>
+      <button type="button" id="ideaNew">＋ 아이디어 추가</button>
+      <div class="card" id="ideaForm" hidden><input id="ideaTitle" placeholder="아이디어 제목" style="display:block;width:100%;box-sizing:border-box;margin-bottom:8px"><textarea id="ideaBody" placeholder="내용" style="display:block;width:100%;box-sizing:border-box;margin-bottom:8px;min-height:160px;font-size:14px;line-height:1.6"></textarea><button type="button" id="ideaAdd">저장</button> <button type="button" class="ghost" id="ideaCancel">취소</button></div>
+      <div class="note"><span id="ideaMsg"></span></div>
+      <div id="ideaList"></div>
+      <details class="card"><summary>글로 고치기 (■ 다음 줄이 제목)</summary><textarea id="ideaText" style="min-height:40vh;font-size:14px;line-height:1.6"></textarea><button type="button" id="ideaSave">저장</button></details>
+    </section>
     <section id="tabMust" hidden>
+      <details class="card"><summary><b>에피소드 편집 방법</b> (2026-12-25 정함, 만들면서 고쳐요)</summary><ul><li>0번: 주제가 (5초)</li><li>1번: 편집점. 따로 그리지 않고, 편집할 때 마지막 이야기 장면을 잘라 맨 앞에 붙여요. 그 뒤 「10분 전」 글자는 자막으로 넣어요</li><li>2번부터: 이야기. 장면 길이는 만들 때마다 달라서 정해 두지 않아요</li><li>끝 번호: 주제가</li><li>1번부터 이야기 끝까지 합쳐 5분이에요 (앞뒤 주제가는 빼고)</li><li>주제가는 두 곡이 있고, 한 편에 한 곡씩 번갈아 무작위로 틀어요</li></ul></details>
       <div id="mustList">
       <h2>에피소드 <span class="note">「우당탕탕」에서 꼭 해야 할 편. 위에서부터 순서대로 만든다</span></h2>
       <p class="note">2D 본편 5분(앞 로고·뒤 노래는 빼고), 한 편에 약속 하나. 제목은 가제.</p>
@@ -214,7 +223,7 @@ const SUPABASE_KEY = 'sb_publishable_0Nsga8WVTqBcBS6kcUytrg_UB-1FtnK';
 const CH = { air: 'air', gold: 'gold' }[new URLSearchParams(location.search).get('ch')] || '';
 const CH_NAME = { air: '항공&로켓', gold: '골드버그' }[CH] || '로봇';
 const CH_SUBJECTS = { air: ['aviation', 'rocket'], gold: ['goldberg'] }[CH] || ['robot'];
-const inCh = (e) => (e.data.ch || '') === CH, isRegular = (e) => /푸우|하린|승원/.test(e.data.name || '');
+const inCh = (e) => (e.data.ch || '') === CH, isRegular = (e) => /푸우|하린|승원|교장|교감|담임|과학선생|체육선생|방과후 담당/.test(e.data.name || '');
 const chData = (d) => (CH ? { ...d, ch: CH } : d);
 document.title = document.title.replace('유튜브-로봇', '유튜브-' + CH_NAME);
 document.querySelector('h1').textContent = '📺 발명교실 유튜브-' + CH_NAME;
@@ -327,7 +336,7 @@ async function adminToken() {
 }
 const api = (path, opt = {}) => fetch(SUPABASE_URL + '/rest/v1/' + path, Object.assign({}, opt, { headers: Object.assign({ apikey: SUPABASE_KEY, Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json', Prefer: 'return=representation' }, opt.headers || {}) }));
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let episodes = [], chars = [], plan = null, todo = null, dbReady = true;   // shortcut: 캐릭터도 같은 표에 data.rowType='character' 로 둔다(no = 0), 늘어나면 표를 나눈다
+let episodes = [], chars = [], idea = null, plan = null, todo = null, dbReady = true;   // shortcut: 캐릭터도 같은 표에 data.rowType='character' 로 둔다(no = 0), 늘어나면 표를 나눈다
 
 function renderSummary() {
   const n = (s) => episodes.filter((e) => (e.data.status || '기획') === s).length;
@@ -508,7 +517,7 @@ function renderChars() {
     '<div class="row2"><div><label>그림 프롬프트 (영문) <span class="note">(위 칸 내용으로 자동 작성. 고치면 저장할 때 그대로 남는다)</span></label><textarea id="cprompt' + i + '" data-ci="' + i + '" data-k="prompt" style="min-height:170px">' + esc(charPrompt(c.data)) + '</textarea></div>' +
     '<div><label>한글 해석본 <span class="note">(읽기용 · 복사되지 않음 · 위 한글 칸 기준)</span></label><textarea readonly style="min-height:170px;background:#f6f6f6">' + esc(charPromptKo(c.data)) + '</textarea></div></div>' +
     '<p><button type="button" data-ccopy="' + i + '">영문 프롬프트 복사</button> <span class="note" id="ccm' + i + '"></span> ' +
-    '<button type="button" data-csave="' + i + '">저장</button> <span class="note" id="cmsg' + i + '"></span></p></details></div>').join('') : '<div class="card note">아직 캐릭터가 없어요.</div>'; renderCharTabs();
+    '<button type="button" data-csave="' + i + '">저장</button> <button type="button" class="ghost" data-cclose="' + i + '">닫기</button> <span class="note" id="cmsg' + i + '"></span></p></details></div>').join('') : '<div class="card note">아직 캐릭터가 없어요.</div>'; renderCharTabs();
   box.querySelectorAll('[data-csave]').forEach((b) => lockChar(b.closest('.card'), !!chars[b.dataset.csave].id));
 }
 // 저장된 캐릭터는 '수정'을 눌러야 고칠 수 있다(새 캐릭터는 바로 입력)
@@ -519,7 +528,13 @@ function lockChar(card, lock) {
   card.querySelector('[data-csave]').hidden = lock;
   card.querySelector('[data-cedit]').hidden = !lock;
 }
-document.addEventListener('click', (ev) => { if (ev.target.dataset.cedit != null) lockChar(ev.target.closest('.card'), false); });
+document.addEventListener('click', (ev) => { const d = ev.target.dataset; if (d.cedit == null) return; const card = ev.target.closest('.card'), c = chars[card.querySelector('[data-csave]').dataset.csave]; c.orig = JSON.stringify(c.data); lockChar(card, false); card.querySelector(':scope>details').open = true; });
+// 닫기: 고치던 것이 있으면 물어보고 버린 뒤 카드를 접는다
+document.addEventListener('click', (ev) => {
+  const i = ev.target.dataset.cclose; if (i == null) return; const c = chars[i];
+  if (c.orig && c.orig !== JSON.stringify(c.data)) { if (!confirm('저장하지 않은 내용이 있어요. 버리고 닫을까요?')) return; c.data = JSON.parse(c.orig); delete c.orig; renderChars(); }
+  const card = document.querySelector('[data-csave="' + i + '"]').closest('.card'); if (c.id) lockChar(card, true); card.querySelector(':scope>details').open = false;
+});
 // 캐릭터 탭 그림은 모달로 크게 본다(아무 곳이나 누르거나 Esc 로 닫기)
 const zoomBox = document.createElement('dialog');
 zoomBox.style.cssText = 'margin:auto;padding:12px;border:0;border-radius:14px;max-width:min(880px,88vw);box-shadow:0 20px 60px rgba(0,0,0,.5);cursor:zoom-out';
@@ -561,6 +576,7 @@ document.addEventListener('click', async (ev) => {
   if (!r.ok) { msg.textContent = '저장 실패 (' + r.status + ')'; return; }
   const row = (await r.json())[0]; if (row) c.id = row.id;
   msg.textContent = '저장했어요.';
+  delete c.orig;
   lockChar(document.querySelector('[data-csave="' + i + '"]').closest('.card'), true);
 });
 let charFam = '', charSel = null;   // 가족 탭: '' = 전체 / 캐릭터 탭: 고른 카드 순서(null = 첫 번째)
@@ -591,7 +607,44 @@ document.addEventListener('click', async (ev) => {
 });
 document.querySelector('.tabs').addEventListener('click', (ev) => { const t = ev.target.dataset.tab; if (!t) return;
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
-  ['tabHow', 'tabPlan', 'tabMust', 'tabCombo', 'tabEps', 'tabUnits', 'tabChars', 'tabTodo', 'tabBg'].forEach((id) => { document.getElementById(id).hidden = id !== t; }); });
+  ['tabHow', 'tabPlan', 'tabMust', 'tabCombo', 'tabEps', 'tabUnits', 'tabChars', 'tabTodo', 'tabBg', 'tabIdea'].forEach((id) => { document.getElementById(id).hidden = id !== t; }); });
+
+const ideaItems = () => document.getElementById('ideaText').value.split(/^■ ?/m).map((x) => x.trim()).filter(Boolean);
+const ideaJoin = (list) => list.map((x) => '■ ' + x).join('\n\n');
+let ideaAt = -1;   // -1 = 새 아이디어, 그 밖 = 고치는 칸 번호
+function ideaForm(i) {
+  ideaAt = i; const [t, ...b] = i < 0 ? [''] : ideaItems()[i].split('\n');
+  document.getElementById('ideaTitle').value = t; document.getElementById('ideaBody').value = b.join('\n').trim();
+  document.getElementById('ideaForm').hidden = false; document.getElementById('ideaTitle').focus();
+}
+function renderIdeas() {
+  const list = ideaItems();
+  document.getElementById('ideaList').innerHTML = list.map((x, i) => { const [t, ...b] = x.split('\n'); return '<div class="card"><b>' + esc(t) + '</b><div style="white-space:pre-wrap;margin:6px 0">' + esc(b.join('\n').trim()) + '</div><button type="button" class="ghost" data-iedit="' + i + '">✏ 수정</button> <button type="button" class="ghost" data-idel="' + i + '">✕ 삭제</button></div>'; }).join('');
+}
+fetch('/youtube/bg/text.json').then((r) => r.json()).then((d) => { bgWords = d; if (mustNo) renderMust(); });
+async function saveIdeas(text) {
+  const msg = document.getElementById('ideaMsg'); if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return false; }
+  msg.textContent = '저장 중…';
+  const body = JSON.stringify({ no: 0, data: chData({ rowType: 'idea', text }), updated_at: new Date().toISOString() });
+  const r = idea && idea.id ? await api('ivs_youtube_episodes?id=eq.' + idea.id, { method: 'PATCH', body }) : await api('ivs_youtube_episodes', { method: 'POST', body });
+  if (!r.ok) { msg.textContent = '저장 실패 (' + r.status + ')'; return false; }
+  const row = (await r.json())[0]; if (row) idea = { id: row.id, data: row.data };
+  document.getElementById('ideaText').value = text; renderIdeas(); msg.textContent = '저장했어요.'; return true;
+}
+document.getElementById('ideaSave').addEventListener('click', () => saveIdeas(document.getElementById('ideaText').value));
+document.getElementById('ideaNew').addEventListener('click', () => ideaForm(-1));
+document.getElementById('ideaCancel').addEventListener('click', () => { document.getElementById('ideaForm').hidden = true; });
+document.getElementById('ideaAdd').addEventListener('click', async () => {
+  const t = document.getElementById('ideaTitle'), b = document.getElementById('ideaBody'); if (!t.value.trim()) { t.focus(); return; }
+  const list = ideaItems(), x = (t.value.trim() + '\n' + b.value.trim()).trim();
+  if (ideaAt < 0) list.push(x); else list[ideaAt] = x;
+  if (await saveIdeas(ideaJoin(list))) document.getElementById('ideaForm').hidden = true;
+});
+document.getElementById('ideaList').addEventListener('click', (ev) => {
+  const d = ev.target.dataset;
+  if (d.iedit != null) ideaForm(Number(d.iedit));
+  else if (d.idel != null && sure('이 아이디어를 지울까요?')) { const list = ideaItems(); list.splice(Number(d.idel), 1); document.getElementById('ideaForm').hidden = true; saveIdeas(ideaJoin(list)); }
+});
 
 document.getElementById('planSave').addEventListener('click', async () => {
   const msg = document.getElementById('planMsg'); if (!dbReady) { msg.textContent = '저장소(DB 표)가 아직 없어요.'; return; }
@@ -650,11 +703,18 @@ function art(c) {
 const castName = (n) => window.CAST && Object.values(CAST.GROUPS).map((g) => g[n]).find(Boolean) || n.replace('물건:', '');
 const actorHtml = (c, i, k) => '<span class="act" tabindex="0" role="img" aria-label="' + esc(castName(c[1])) + '" data-c="' + i + ',' + k + '" style="left:' + ((c[2] - 460 * c[4]) / 9.8).toFixed(2) + '%;top:' + ((c[3] - 640 * c[4]) / 5.51).toFixed(2) + '%;width:' + (920 * c[4] / 9.8).toFixed(2) + '%"><img src="' + art(c) + '" alt="" draggable="false"><i></i></span>';
 // layer = [빈 배경 주소, 확대, 가운데 x, y](1920x1080 기준). 있으면 옛 그림 대신 쓴다(배포 전 사이트는 옛 그림을 그대로 보여 준다)
+// 배경 그림에는 글자가 없다. 글자는 /youtube/bg/text.json {그림 주소: [[x, y, 크기, 색, 글]]} 에 따로 두고 1920x1080 좌표로 위에 얹는다(언어판마다 바꿔 끼운다)
+let bgWords = {};
+function bgText([url, , , layer]) {
+  const [u, z, X, Y] = layer || [url, 1, 960, 540], t = bgWords[u]; if (!t) return '';
+  const k = z > 1 ? z : 1, box = k > 1 ? [X - 960 / k, Y - 540 / k, 1920 / k, 1080 / k] : [0, 0, 1920, 1080];
+  return '<svg class="bgt" viewBox="' + box.join(' ') + '" preserveAspectRatio="none" aria-hidden="true">' + t.map(([x, y, size, color, text]) => '<text x="' + x + '" y="' + y + '" font-size="' + size + '" fill="' + esc(color) + '">' + esc(text) + '</text>').join('') + '</svg>';
+}
 const bgCss = ([url, k, n, layer]) => {
   if (layer) { const [u, z, X, Y] = layer, at = (v, size) => z > 1 ? ((v - size / 2 / z) / (size - size / z) * 100).toFixed(2) + '%' : '0'; return 'url(&quot;' + esc(u) + '&quot;) ' + at(X, 1920) + ' ' + at(Y, 1080) + ' / ' + z * 100 + '% auto'; }
   return url && 'url(&quot;' + esc(url) + '&quot;) ' + (n ? '0 ' + (n > 1 ? k / (n - 1) * 100 : 0) + '% / 100% auto' : 'center / cover');
 };
-const panelHtml = (pic, i, p, acts = []) => '<span class="panel" tabindex="0" role="group" aria-label="' + (p + 1) + '번째 칸" data-panel="' + i + ',' + p + '"' + (bgCss(pic) ? ' style="background:' + bgCss(pic) + '"' : '') + '>' + acts.map((c, k) => c[0] === p ? actorHtml(c, i, k) : '').join('') + '</span>';
+const panelHtml = (pic, i, p, acts = []) => '<span class="panel" tabindex="0" role="group" aria-label="' + (p + 1) + '번째 칸" data-panel="' + i + ',' + p + '"' + (bgCss(pic) ? ' style="background:' + bgCss(pic) + '"' : '') + '>' + bgText(pic) + acts.map((c, k) => c[0] === p ? actorHtml(c, i, k) : '').join('') + '</span>';
 function renderMust() {
   addedRows();
   mustRows.forEach((o) => { const d = (mustRow(o.ep) || { data: {} }).data;
@@ -1009,7 +1069,7 @@ function renderUnits() {
   if (!TOKEN) { document.getElementById('denied').hidden = false; return; }
   document.getElementById('main').hidden = false;
   const r = await api('ivs_youtube_episodes?select=id,no,data&order=no');
-  if (r.ok) { const rows = (await r.json()).map((e) => ({ id: e.id, no: e.no, data: e.data || {} })); episodes = rows.filter((e) => !e.data.rowType && inCh(e)); chars = rows.filter((e) => e.data.rowType === 'character' && (inCh(e) || isRegular(e))); plan = rows.find((e) => e.data.rowType === 'plan' && inCh(e)) || null; todo = rows.find((e) => e.data.rowType === 'todo' && inCh(e)) || null; musts = rows.filter((e) => e.data.rowType === 'must' && inCh(e)); bgRow = rows.find((e) => e.data.rowType === 'bg'); document.getElementById('todoText').value = todo ? todo.data.text || '' : ''; renderTodo(); document.getElementById('planText').value = plan ? plan.data.text || '' : ''; }
+  if (r.ok) { const rows = (await r.json()).map((e) => ({ id: e.id, no: e.no, data: e.data || {} })); episodes = rows.filter((e) => !e.data.rowType && inCh(e)); chars = rows.filter((e) => e.data.rowType === 'character' && (inCh(e) || isRegular(e))); plan = rows.find((e) => e.data.rowType === 'plan' && inCh(e)) || null; idea = rows.find((e) => e.data.rowType === 'idea' && inCh(e)) || null; document.getElementById('ideaText').value = idea ? idea.data.text || '' : ''; renderIdeas(); todo = rows.find((e) => e.data.rowType === 'todo' && inCh(e)) || null; musts = rows.filter((e) => e.data.rowType === 'must' && inCh(e)); bgRow = rows.find((e) => e.data.rowType === 'bg'); document.getElementById('todoText').value = todo ? todo.data.text || '' : ''; renderTodo(); document.getElementById('planText').value = plan ? plan.data.text || '' : ''; }
   else { dbReady = false; document.getElementById('dbWarn').hidden = false; }
   renderMust(); renderEpisodes(); renderChars(); cbRender(); renderBgs(((r.ok && bgRow) || { data: {} }).data.list || []);
   const [c, t] = await Promise.all([api('ivs_robot_categories?select=id,data').then((x) => x.ok ? x.json() : []), api('ivs_textbooks?select=id,data').then((x) => x.ok ? x.json() : [])]);

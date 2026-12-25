@@ -9,7 +9,7 @@ import { ACTS } from "./Acts.jsx";
 import { SCENES } from "./ep01-cuts.js";
 
 const FONT = "'Malgun Gothic', sans-serif", MOOD = { 놀람: "surprise", 당황: "worry", 신남: "excited" };
-export const HOLD = { ...ACTS, 만세: { dur: 3, f: (u, b) => ({ hands: [[-b.sx - 46, b.sy - 100], [b.sx + 46, b.sy - 100]], glad: true }) } };
+export const HOLD = { ...ACTS, 만세: { dur: 3, f: (u, b) => ({ hands: [[-b.sx - 46, b.sy - 100], [b.sx + 46, b.sy - 100]], behind: true, glad: true }) } };
 const toActions = (l, x) => l.flatMap((a) => a === "~" ? [say(0.2, "", 3)] : a === "^" ? [happy(0, 4)] : ["<", ">", "<<", ">>", "^<", "^>"].includes(a) ? [turn(0, { "<": "left", ">": "right", "<<": "front-left", ">>": "front-right", "^<": "back-left", "^>": "back-right" }[a], 4)] : a === "run" || a === "run>" ? [run(0, 4, x + (a === "run" ? 150 : -150))] : a[0] === "!" ? [face(0, MOOD[a.slice(1)], 4)] : HOLD[a] ? [act(0, HOLD[a], 3)] : [])
   .sort((a, b) => (a.type === "act") - (b.type === "act") || (a.m === ACTS.의자앉기 ? -1 : 0)); // 앉기 위에 손동작을 겹친다
 const Svg = ({ children }) => <svg width="1920" height="1080" style={{ position: "absolute", left: 0, top: 0 }}>{children}</svg>;
@@ -90,6 +90,9 @@ const Back = ({ set }) => set?.startsWith("p:") ? <AbsoluteFill><Place name={set
       {["쌀밥", "미역국", "불고기", "김치", "우유"].map((m, i) => <text key={m} x="1807" y={218 + i * 44} fontSize="30" fill={INK}>{m}</text>)}
     </svg>}
     {set === "door" && <Box style={{ left: 60, top: 130, width: 400, height: 640, background: "#7fc6ea", border: `14px solid #8d5a36`, borderRadius: 8 }} />}
+    {set === "door" && <svg data-leaf width="1920" height="1080" style={{ position: "absolute", left: 0, top: 0 }} stroke={INK} strokeWidth="7" strokeLinejoin="round">
+      <path d="M74,144 L250,196 V722 L74,784 Z" fill="#b9774a" /><path d="M104,206 L220,236 V424 L104,414 Z M104,470 L220,472 V664 L104,700 Z" fill="none" stroke="#8d5a36" strokeWidth="9" /><circle cx="220" cy="456" r="15" fill="#ffd23f" />
+    </svg>}
     {set === "hall" && <><Box style={{ left: 120, top: 60, width: 220, height: 130, background: "#5b6478", border: `7px solid ${INK}`, borderRadius: 20 }} />{[760, 1180, 1600].map((x) => <Box key={x} style={{ left: x, top: 170, width: 260, height: 260, background: "#aadcf2", border: `7px solid ${INK}` }} />)}</>}
   </AbsoluteFill>
 );
@@ -103,6 +106,7 @@ export const Picture = ({ c, dia }) => {
   const [cx, cy, z] = c.cam ?? [960, 540, 1], X = Math.min(1920 - 960 / z, Math.max(960 / z, cx)), Y = Math.min(1080 - 540 / z, Math.max(540 / z, cy));
   return (
     <div style={{ position: "absolute", width: 1920, height: 1080, transformOrigin: "0 0", transform: `scale(${z}) translate(${960 / z - X}px,${540 / z - Y}px)` }}>
+      {c.notext && <style>{"text{visibility:hidden}"}</style>}
       <Back set={c.set} />
       {c.adults && <Svg>{[230, 980, 1790].map((x) => <Adult key={x} x={x} />)}</Svg>}
       <Svg>{c.props?.map(([k, x], i) => React.createElement(DRAW[k], { key: i, x }))}</Svg>

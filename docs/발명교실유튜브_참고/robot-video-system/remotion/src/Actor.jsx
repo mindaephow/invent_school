@@ -41,6 +41,7 @@ const tears = (b, y) => [-1, 1].map((s) => `<path transform="translate(${s * b.d
 const eyebrows = (b, mood) => {
   if (!b) return "";
   if (mood === "worry") return [-1, 1].map((s) => `<path d="M${s * (b.dx + b.w)},${b.y + 5} Q${s * b.dx},${b.y + 2} ${s * (b.dx - b.w)},${b.y - 11}" fill="none" stroke="${b.ink}" stroke-width="7" stroke-linecap="round"/>`).join("");
+  if (mood === "stern") return [-1, 1].map((s) => `<path d="M${s * (b.dx + b.w)},${b.y - 14} L${s * (b.dx - b.w)},${b.y + 9}" fill="none" stroke="${b.ink}" stroke-width="10" stroke-linecap="round"/>`).join("");
   return `<g transform="translate(0,${mood === "surprise" ? -12 : mood === "excited" ? -5 : 0})">${b.svg}</g>`;
 };
 // 입 그림의 위치·크기를 읽어 이를 악문 입을 같은 자리에 그린다
@@ -48,6 +49,9 @@ const gritted = (mouths) => {
   const t = mouths.wide.match(/<g transform="[^"]*">/)?.[0] ?? '<g transform="translate(0,-48)">';
   return `${t}<path d="M-28,4 Q-14,-10 0,-4 Q14,-10 28,4 Q20,18 0,13 Q-20,18 -28,4 Z" fill="#fff" stroke="#1f2d3d" stroke-width="6" stroke-linejoin="round"/><path d="M-22,6 Q0,0 22,6 M-9,-4 V14 M9,-4 V14" fill="none" stroke="#1f2d3d" stroke-width="3"/></g>`;
 };
+
+// 단호: 꾹 다문 입(양 끝이 내려간 선)
+const firm = (mouths) => `${mouths.wide.match(/<g transform="[^"]*">/)?.[0] ?? '<g transform="translate(0,-48)">'}<path d="M-24,12 Q0,-4 24,12" fill="none" stroke="#1f2d3d" stroke-width="7" stroke-linecap="round"/></g>`;
 
 // 입체감: 윤곽 안쪽의 아래·오른쪽은 어둡게, 위·왼쪽은 밝게 (모든 캐릭터 공통)
 const VOLUME = `<filter id="volume" x="-600" y="-600" width="1200" height="1200" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
@@ -68,6 +72,7 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
   let view = "front", mood = "smile", lift = 0, lean = 0;
   const leg = [0, 0], arm = [6, 6];
   const elbow = [0, 0], knee = [0, 0]; // 팔꿈치·무릎을 더 굽히는 각도(+ 는 화면에서 시계 방향)
+  let elbowOut = false;
   let gait = false, free = false, acting = false; // 걷기·달리기·점프 중 / 발을 뗀 몸짓 / 몸짓 중
   let sink = 0, hands = [null, null], handK = [0, 0], hold = [null, null], both = null, fx = null, behind = false, under = null; // 몸짓(act)
   for (const a of actions) {
@@ -116,6 +121,7 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
     if (a.type === "act" && on) {
       const k = Math.min(1, (t - a.at) / 0.2, (a.at + a.dur - t) / 0.2);
       const p = a.m.f(t - a.at, { sx: d.shoulderX, sy: d.shoulderY, cy: d.shoulderY + 60, fy: d.neckY + d.eyeY, hip: d.hipY }, a.dur);
+      elbowOut = elbowOut || !!p.out;
       p.hands?.forEach((h, i) => { if (h) { hands[i] = h; handK[i] = k; } });
       p.hold?.forEach((h, i) => { if (h) hold[i] = h; });
       if (p.legs) { leg[0] += (p.legs[0] - leg[0]) * k; leg[1] += (p.legs[1] - leg[1]) * k; }
@@ -132,6 +138,8 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
   }
   if (set.legs) { leg[0] = set.legs[0]; leg[1] = set.legs[1]; }
   if (set.arms) { arm[0] = set.arms[0]; arm[1] = set.arms[1]; }
+  if (set.elbows) { elbow[0] = set.elbows[0]; elbow[1] = set.elbows[1]; }
+  if (set.knees) { knee[0] = set.knees[0]; knee[1] = set.knees[1]; }
   view = set.view ?? view; mood = set.face ?? mood; lift = set.lift ?? lift; lean = set.lean ?? lean;
   if (mood === "surprise") mouth = mouth === "closed" ? "o" : mouth;
   if (mood === "excited") mouth = mouth === "closed" ? "wide" : mouth;
@@ -157,7 +165,7 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
       let j = chain(p, -s * arm[i], elbow[i]);
       if (hands[i]) {
         const c = dir(j, HAND), k = handK[i], to = [hands[i][0] - atX, hands[i][1] - d.shoulderY];
-        j = solve(p, [c[0] + (to[0] - c[0]) * k, c[1] + (to[1] - c[1]) * k], (e) => (side ? -e[0] : to[1] < 0.7 * s * to[0] ? 3 * e[1] : s * e[0] + 0.35 * e[1]), HAND);
+        j = solve(p, [c[0] + (to[0] - c[0]) * k, c[1] + (to[1] - c[1]) * k], (e) => (side ? -e[0] : elbowOut ? s * e[0] : to[1] < 0.7 * s * to[0] ? 3 * e[1] : s * e[0] + 0.35 * e[1]), HAND);
       }
       const h = dir(j, HAND);
       return <g key={i} transform={`translate(${atX},${d.shoulderY})`}>{hold[i] && <g transform={`translate(${h[0]},${h[1]})`}>{hold[i]}</g>}<Svg html={draw(p, j)} /></g>;
@@ -171,17 +179,17 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
     <g transform={`translate(0,${d.neckY}) rotate(${tilt})`}>
       {D ? dia.solid.map(([shape], k) => <g key={k} filter={`url(#side-${id}-${k})`} transform={`translate(${D / 2},0) scale(0.86,1)`} dangerouslySetInnerHTML={{ __html: shape }} />) : null}
       <g transform={D ? `translate(${D / 2},0) scale(0.86,1)` : `scale(${depth},1)`}>
-        {back && char.backHead ? <Svg html={dia?.backHead ?? char.backHead} /> : sv ? <Svg html={sv.head} /> : body(dia?.head ?? char.head)}
+        {back && char.backHead ? <Svg flat={char.flatHead} html={dia?.backHead ?? char.backHead} /> : sv ? <Svg flat={char.flatHead} html={sv.head} /> : char.flatHead ? <Svg flat html={dia?.head ?? char.head} /> : body(dia?.head ?? char.head)}
         {painted && char.keep !== undefined ? <g clipPath={`url(#keep-${id})`}><Svg html={char.head} /></g> : null}
         {back && !char.backHead && char.backDeco ? <Svg html={char.backDeco} /> : null}
       </g>
       {faceless ? null : (
-        <g transform={D ? `translate(${D / 2 + 3},0) scale(0.86,1)` : `translate(${shift},0) scale(${side && !sv?.eyesOpen ? 0.8 : 1},1)`}>
+        <g transform={dia ? `translate(${D / 2 + (char.human ? 10 : 24)},0) scale(0.78,1)` : `translate(${shift},0) scale(${side && !sv?.eyesOpen ? 0.8 : 1},1)`}>
           <g transform={mood === "worry" ? worryBrow : undefined}><Svg flat html={eyebrows(look.brow, mood)} /></g>
           <Svg flat html={glad ? look.eyesHappy : look.eyesOpen}
-            transform={glad ? undefined : `translate(0,${d.eyeY}) scale(${mood === "surprise" ? 1.12 : 1},${mood === "surprise" ? 1.18 : blink}) translate(0,${-d.eyeY})`} />
-          <Svg flat html={mood === "worry" && mouth === "closed" ? gritted(look.mouths) : look.mouths[mouth]} />
-          {crying && <Svg flat html={tears(look.brow, d.eyeY)} />}
+            transform={glad ? undefined : `translate(0,${d.eyeY}) scale(${mood === "surprise" ? 1.12 : 1},${mood === "surprise" ? 1.18 : mood === "stern" ? blink * 0.8 : blink}) translate(0,${-d.eyeY})`} />
+          <Svg flat html={mood === "worry" && mouth === "closed" ? gritted(look.mouths) : mood === "stern" && mouth === "closed" ? firm(look.mouths) : look.mouths[mouth]} />
+          {crying && <Svg flat html={tears({ dx: look.brow?.dx ?? 30 }, d.eyeY)} />}
         </g>
       )}
     </g>

@@ -10,6 +10,7 @@ import { ALL } from "./chars/index.js";
 export const BOX = [-460, -640, 920, 700];
 export const GROUPS = {
   사람: { pooh: "푸우쌤", "pooh-b": "푸우쌤 2", harin: "하린쌤", seungwon: "승원이" },
+  "학교 선생님": { principal: "교장선생님", viceprincipal: "교감선생님", homeroom: "담임선생님", science: "과학선생님", gym: "체육선생님", afterschool: "방과후 담당" },
   "모터·바퀴·톱니": { zoomy: "씽씽이", angie: "딱각이", torky: "뚝심이", steppy: "또박이", "roller-big": "데굴네 아빠", "roller-mid": "데굴네 엄마", "roller-small": "데굴이", zigzag: "요리조리", rumble: "우르릉", "gear-big": "톱니네 아빠", "gear-mid": "톱니네 엄마", "gear-small": "톱니네 막내", bendy: "꺾이 누나", "uncle-grip": "꽉잡 삼촌", shafty: "쭉이" },
   "보드·전기·선": { boardy: "보드리", remo: "리모", zappy: "찌릿이", wiry: "줄줄이", duo: "두가닥", trio: "세가닥", blinky: "반짝이", steady: "천천이" },
   센서: { tappy: "콕콕이", peeper: "초롱이", rulo: "재재", lumi: "환이", echo: "쫑긋이", tilty: "기우뚱" },
@@ -35,7 +36,7 @@ for (const [n, low] of TOOL) THING[n] = at(-low, PROPS[n](), 1.5);
 export const TOOLS = TOOL.map(([n]) => n);
 export const VIEWS = { front: "앞", "front-left": "왼쪽 앞(대각선)", "front-right": "오른쪽 앞(대각선)", left: "왼쪽 옆", right: "오른쪽 옆", "back-left": "왼쪽 뒤(대각선)", "back-right": "오른쪽 뒤(대각선)", back: "뒤" };
 export const SITS = { "": "서 있기", 의자앉기: "의자에 앉기", 바닥앉기: "바닥에 앉기" };
-export const MOODS = { smile: "보통", happy: "웃기", say: "말하기", excited: "신남", surprise: "놀람", worry: "걱정", cry: "울기" };
+export const MOODS = { smile: "보통", happy: "웃기", say: "말하기", excited: "신남", surprise: "놀람", worry: "걱정", cry: "울기", stern: "단호" };
 const MOVE = { 걷기: { legs: [-22, 22], arms: [22, 6] }, 달리기: POSE.run, 점프: POSE.jump }, HANDS = { ...HOLD };
 delete HANDS.의자앉기; delete HANDS.바닥앉기;
 export const POSES = [...Object.keys(MOVE), ...Object.keys(HANDS)];
@@ -46,6 +47,7 @@ export function svg(name, { view = "front", sit = "", act: pose = "", mood = "sm
     const hold = (m) => act(0, { f: (u, b) => m.f(m.dur * 0.7, b, m.dur) }, 99);
     const actions = [mood === "happy" ? happy(0) : mood === "say" ? say(0.2, "", 3) : face(0, mood), HANDS[pose] && hold(HANDS[pose]), HOLD[sit] && hold(HOLD[sit])].filter(Boolean); // 앉기가 마지막: 손동작과 겹치면 앉은 다리가 이긴다
     const { face: own, ...set } = MOVE[pose] ?? {};
+    if (pose === "달리기" && (view === "left" || view === "right")) Object.assign(set, { arms: [45, 45], elbows: [-80, -80], knees: [70, 20] }); // 옆 달리기: 팔꿈치·무릎을 굽힌다
     el = <Actor char={char} x={0} y={0} actions={actions} set={{ ...set, view, ...(own && mood === "smile" ? { face: own } : {}) }} />;
   }
   return el ? renderToStaticMarkup(<svg xmlns="http://www.w3.org/2000/svg" viewBox={BOX.join(" ")} width={BOX[2]} height={BOX[3]}>{el}</svg>) : "";

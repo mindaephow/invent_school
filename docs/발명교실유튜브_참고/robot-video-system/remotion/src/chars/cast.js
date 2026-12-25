@@ -80,9 +80,6 @@ const pooh = {
     + line("M-70,-236 Q-84,-206 -82,-172 M-34,-254 Q-44,-220 -42,-180 M0,-260 V-184 M34,-254 Q44,-220 42,-180 M70,-236 Q84,-206 82,-172", "#c4871f", 5)
     + fill("M-112,-150 Q0,-190 112,-150 L108,-122 Q0,-158 -108,-122 Z", "#edb548", B, 5) + line("M-88,-154 l3,24 M-58,-163 l2,24 M-28,-168 v24 M2,-170 v24 M32,-168 l-1,24 M62,-163 l-2,24 M90,-153 l-3,23", "#c4871f", 4)
     + pair((sd) => `<circle cx="${sd * 43}" cy="-106" r="35" fill="#fff" fill-opacity="0.12" ${st("#6e3f22", 9)}/>` + line(`M${sd * 78},-110 L${sd * 104},-116`, "#6e3f22", 7) + line(`M${sd * 60},-130 q${sd * 8},6 ${sd * 11},15`, "#fff", 4)).join("") + line("M-9,-110 Q0,-118 9,-110", "#6e3f22", 7)
-    // 헤드폰: 목을 감는 띠 + 양쪽 둥근 컵
-    + line("M-74,-12 Q0,40 74,-12", "#24464a", 18) + line("M-74,-12 Q0,40 74,-12", "#3c6f6a", 9)
-    + pair((sd) => `<g transform="translate(${sd * 70},12) rotate(${-sd * 22})"><ellipse rx="29" ry="36" fill="#3c6f6a" ${st(B, 5)}/><ellipse cx="${-sd * 5}" rx="19" ry="27" fill="#2b5250" ${st(B, 3)}/><ellipse cx="${-sd * 7}" rx="10" ry="16" fill="#47807a"/></g>`).join("")
     + pair((sd) => line(`M${sd * 24},24 q${sd * 3},24 ${sd * 1},52`, B, 9) + line(`M${sd * 24},24 q${sd * 3},24 ${sd * 1},52`, "#e8eee9", 4) + `<rect x="${sd * 25 - 4}" y="72" width="8" height="16" rx="3" fill="#cfd8d3" ${st(B, 3)}/>`).join(""),
   eyesOpen: irisEyes(B, 43, -106, 17, 19, "#7a4a26"),
   eyesHappy: eyesHappy(B, 43, -105, 17),
@@ -232,6 +229,7 @@ seungwon.backHead = pair((sd) => `<ellipse cx="${sd * 78}" cy="-86" rx="14" ry="
   + fill("M-84,-128 Q-88,-216 0,-220 Q88,-216 84,-128 Q0,-156 -84,-128 Z", "#da423c", K, 5) + line("M0,-220 V-146 M-46,-208 Q-58,-180 -56,-140 M46,-208 Q58,-180 56,-140", "#b12f2c", 4)
   + fill("M-48,-10 Q0,22 48,-10 Q40,40 0,44 Q-40,40 -48,-10 Z", "#818891", K, 4);
 for (const h of [pooh, poohB, harin, seungwon]) h.human = true;
+harin.flatHead = seungwon.flatHead = true;   // 사람 얼굴의 턱 그늘은 수염처럼 보인다
 
 // ── 사람·곰 옆얼굴(오른쪽을 봄). 눈·입·눈썹이 한쪽만 있는 별도 그림
 const profileFace = (ink, ex, ey, rx, ry, iris, mx, my, mk, closed, bw, by) => {
@@ -252,8 +250,7 @@ const bearSide = (cup) => `<circle cx="-58" cy="-190" r="32" fill="${FUR}" ${st(
   + `<circle cx="48" cy="-106" r="33" fill="#fff" fill-opacity="0.12" ${st("#6e3f22", 9)}/>` + line("M16,-110 L-52,-126", "#6e3f22", 7)
   + fill("M-106,-132 Q-112,-214 -58,-246 Q0,-276 58,-246 Q104,-214 100,-140 Q0,-168 -106,-132 Z", "#e2a233", B, 5)
   + line("M-56,-240 Q-72,-200 -70,-150 M-10,-260 Q-16,-210 -14,-160 M38,-254 Q42,-210 40,-160", "#c4871f", 5)
-  + fill("M-110,-144 Q-6,-184 106,-152 L102,-122 Q-6,-154 -104,-114 Z", "#edb548", B, 5)
-  + line("M-56,-14 Q4,26 50,2", "#24464a", 16) + `<g transform="translate(-6,12) rotate(8)"><ellipse rx="33" ry="38" fill="${cup}" ${st(B, 5)}/><ellipse rx="21" ry="26" fill="#2b5250" ${st(B, 3)}/></g>`;
+  + fill("M-110,-144 Q-6,-184 106,-152 L102,-122 Q-6,-154 -104,-114 Z", "#edb548", B, 5);
 const bearTorso = (main, hem, deco = "") => fill("M-30,-282 Q40,-292 64,-250 Q86,-200 80,-108 Q10,-90 -66,-108 Q-78,-220 -30,-282 Z", main, B, 5) + fill("M-68,-128 Q10,-112 80,-128 L80,-108 Q10,-90 -66,-108 Z", hem, B, 4) + deco;
 pooh.sideView = { head: bearSide("#3c6f6a"), torso: bearTorso(HOOD, DHOOD, fill("M16,-130 L34,-182 H70 L78,-130 Z", "#57909f", B, 4)), ...profileFace(B, 48, -106, 17, 19, "#7a4a26", 80, -36, 0.55, true, 20, -136) };
 poohB.sideView = { ...pooh.sideView, torso: bearTorso("#2f5f6b", "#e2a233", fill("M46,-278 Q76,-230 80,-108 L58,-103 Q62,-210 30,-284 Z", "#f4ead2", B, 4)) };
@@ -285,4 +282,62 @@ seungwon.sideView.mouths.closed = `<g transform="translate(50,0) scale(0.8,1)">$
 // 뒤에서 보이는 앞치마 끈
 harin.backTorso = line("M-30,-328 L30,-228 M30,-328 L-30,-228", APRON, 10) + line("M-44,-224 Q0,-212 44,-224", APRON, 14) + line("M0,-220 q-30,-14 -30,4 q10,12 30,-4 q30,-14 30,4 q-10,12 -30,-4 l-12,30 M0,-220 l12,30", APRON, 7);
 
-export const CAST = { pooh, "pooh-b": poohB, harin, seungwon, zoomy: zoomyC, plato, "gear-small": gearSmall };
+// ── 학교 선생님 5명: 하린쌤 몸 틀 + 옷·머리·안경만 다르게
+const glasses = (cx, y, r) => [cx, -cx].map((x) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#2b2a33" stroke-width="5"/>`).join("") + line(`M${-cx + r},${y} Q0,${y - 7} ${cx - r},${y}`, "#2b2a33", 5);
+const teacher = ({ coat, shirt = "#fdfcf7", pants, hair, male, specs, tie, whistle }) => {
+  const dye = (s) => s.replaceAll(HAIR, hair).replaceAll("#6d4333", hair).replaceAll("#7a4c38", hair).replaceAll("#9a6a52", hair);
+  const face = pair((sd) => `<ellipse cx="${sd * 72}" cy="-74" rx="11" ry="17" fill="${SKIN}" ${st(H, 4)}/>`).join("")
+    + fill("M-70,-112 Q-74,-52 -44,-22 Q-22,0 0,2 Q22,0 44,-22 Q74,-52 70,-112 Q56,-168 0,-168 Q-56,-168 -70,-112 Z", SKIN, H);
+  const t = {
+    dims: harin.dims, human: true, flatHead: true, backColor: coat, eyesOpen: harin.eyesOpen, eyesHappy: harin.eyesHappy, mouths: harin.mouths, brow: { ...harin.brow },
+    legs: harin.legs.map((s) => s.replaceAll(JEAN, pants).replaceAll("#416382", "#22252d").replaceAll("#7a9cba", pants).replaceAll("#fbfaf5", male ? "#3a2c26" : "#fbfaf5").replaceAll("#9cc48a", "#22252d")),
+    arms: harin.arms.map((s) => s.replaceAll("#fdfcf7", coat).replaceAll(`stroke="${SKIN}"`, `stroke="${coat}"`)),
+    torso: fill("M-14,-350 H14 V-316 Q0,-308 -14,-316 Z", SKIN, H)
+      + fill("M-18,-330 Q-50,-328 -58,-312 Q-56,-220 -54,-150 Q0,-138 54,-150 Q56,-220 58,-312 Q50,-328 18,-330 Q0,-312 -18,-330 Z", coat, H)
+      + fill("M-22,-328 L0,-262 L22,-328 Q0,-312 -22,-328 Z", shirt, H, 3)
+      + (tie ? fill("M-6,-318 H6 L10,-276 L0,-262 L-10,-276 Z", tie, H, 3) : "")
+      + (whistle ? line("M-22,-326 Q-6,-260 2,-244 Q10,-260 22,-326", "#d63a36", 5) + `<circle cx="2" cy="-236" r="10" fill="#c9ced6" ${st(H, 3)}/>` : line("M0,-262 V-146", H, 3) + pair((sd) => line(`M${sd * 18},-190 h${sd * 22}`, H, 4)).join("")),
+    head: male
+      ? face + fill("M-76,-96 Q-92,-182 0,-188 Q92,-182 76,-96 Q68,-110 64,-136 Q30,-126 -6,-146 Q-30,-128 -64,-134 Q-68,-110 -76,-96 Z", hair, H, 4) + line("M1,-66 q-6,12 5,13", "#c98f68", 3)
+      : dye(harin.head),
+    backHead: male ? face + fill("M-76,-70 Q-94,-188 0,-190 Q94,-188 76,-70 Q40,-40 0,-44 Q-40,-40 -76,-70 Z", hair, H, 4) : dye(harin.backHead),
+    sideView: {
+      ...harin.sideView,
+      torso: harin.sideView.torso && fill("M-12,-350 H12 V-318 H-12 Z", SKIN, H) + fill("M-28,-328 Q20,-336 34,-310 L42,-150 Q4,-138 -42,-150 Q-48,-270 -28,-328 Z", coat, H),
+      head: male
+        ? fill("M-30,-160 Q30,-186 62,-150 Q78,-124 72,-94 Q90,-66 70,-62 Q76,-34 56,-16 Q36,4 8,0 Q-32,-8 -46,-50 Z", SKIN, H) + fill("M-48,-48 Q-96,-110 -70,-166 Q-20,-206 50,-178 Q72,-164 68,-138 Q30,-146 8,-134 Q-8,-100 -26,-96 Q-30,-70 -48,-48 Z", hair, H, 4) + `<ellipse cx="-22" cy="-74" rx="12" ry="17" fill="${SKIN}" ${st(H, 4)}/>`
+        : dye(harin.sideView.head),
+    },
+  };
+  if (specs) { t.head += glasses(31, -86, 24); t.sideView.head += `<circle cx="42" cy="-88" r="22" fill="none" stroke="#2b2a33" stroke-width="5"/>` + line("M20,-90 L-20,-80", "#2b2a33", 5); }
+  return t;
+};
+const principal = teacher({ coat: "#2f3d63", pants: "#2b2f42", hair: "#b9bcc4", male: true, specs: true, tie: "#b8413c" });
+const viceprincipal = teacher({ coat: "#7a4a78", pants: "#3b3346", hair: "#33241f", specs: true });
+const homeroom = teacher({ coat: "#e8918c", pants: "#5a6072", hair: "#6b3f26" });
+const science = teacher({ coat: "#f4f6f8", shirt: "#9fd0e8", pants: "#4b5563", hair: "#2a1f1c", male: true, tie: "#3f8f6b" });
+const gym = teacher({ coat: "#2f8f6a", pants: "#243b55", hair: "#241815", male: true, whistle: true });
+const afterschool = teacher({ coat: "#d9a441", pants: "#4a3f35", hair: "#1f1714", specs: true });
+
+// 하린쌤(사용자 선택 2026-12-25: 귀여운 리본 단발 + 로켓 앞치마). 선생님 틀을 만든 뒤라 다른 선생님은 그대로
+const bow = (x, y, c) => fill(`M${x},${y} l-22,-13 v26 Z M${x},${y} l22,-13 v26 Z`, c, H, 3) + `<circle cx="${x}" cy="${y}" r="6" fill="${c}" ${st(H, 3)}/>`;
+const plane = (x, y, c, k = 1) => `<g transform="translate(${x},${y}) scale(${k})">${fill("M0,-22 Q6,-18 5,-6 L24,6 V12 L5,6 L4,16 L11,22 V26 L0,23 L-11,26 V22 L-4,16 L-5,6 L-24,12 V6 L-5,-6 Q-6,-18 0,-22 Z", c, H, 3)}</g>`;
+const rocket = (x, y, k = 1, a = 30) => `<g transform="translate(${x},${y}) rotate(${a}) scale(${k})">${fill("M-9,20 Q0,46 9,20 Z", "#ffa53b", H, 3) + fill("M-11,6 L-24,24 L-10,20 Z M11,6 L24,24 L10,20 Z", "#e2475a", H, 3) + fill("M0,-34 Q17,-14 11,22 H-11 Q-17,-14 0,-34 Z", "#f4f7fb", H, 3) + `<circle cx="0" cy="-8" r="6" fill="#5aa9e6" ${st(H, 3)}/>`}</g>`;
+const star = (x, y) => `<circle cx="${x}" cy="${y}" r="3" fill="#ffe27a"/>`;
+const BOB = "#2e1d1a", NAVY = "#2f4a8a", dyeHair = (s) => s.replaceAll(HAIR, BOB).replaceAll("#6d4333", "#4a302a").replaceAll("#7a4c38", "#4a302a");
+harin.head = fill("M-86,-140 Q-118,-60 -104,-18 Q-84,6 -52,-14 L-52,-40 L52,-40 L52,-14 Q84,6 104,-18 Q118,-60 86,-140 Z", BOB, H)
+  + homeroom.head.replaceAll("#6b3f26", BOB).replace("M-70,-112 Q-74,-52 -44,-22 Q-22,0 0,2 Q22,0 44,-22 Q74,-52 70,-112", "M-74,-112 Q-82,-42 -48,-14 Q-26,4 0,4 Q26,4 48,-14 Q82,-42 74,-112")
+  + pair((sd) => `<ellipse cx="${sd * 51}" cy="-46" rx="18" ry="11" fill="#ff8a93" opacity="0.48"/>`).join("") + bow(58, -160, "#ff6f91");
+harin.eyesOpen = irisEyes(H, 34, -78, 21, 24, "#5a3020", 6) + pair((sd) => `<circle cx="${sd * 34 + 8}" cy="-88" r="7" fill="#fff"/><circle cx="${sd * 34 - 7}" cy="-68" r="3.5" fill="#fff"/>`).join("");
+harin.mouths = { ...harin.mouths, closed: fill("M-13,-34 Q0,-30 13,-34 Q10,-17 0,-17 Q-10,-17 -13,-34 Z", "#d9576b", "#8e3b36", 4) };
+harin.brow = { ...harin.brow, svg: pair((sd) => line(`M${sd * 46},-116 Q${sd * 32},-124 ${sd * 20},-118`, H, 4)).join("") };
+harin.torso = fill("M-14,-350 H14 V-316 Q0,-308 -14,-316 Z", SKIN, H) + fill("M-18,-330 Q-50,-328 -58,-312 Q-50,-250 -46,-200 H46 Q50,-250 58,-312 Q50,-328 18,-330 Q0,-312 -18,-330 Z", "#fdfcf7", H)
+  + fill("M-30,-286 H30 L34,-252 H46 L58,-124 Q0,-110 -58,-124 L-46,-252 H-34 Z", NAVY, H) + line("M-28,-284 L-38,-322 M28,-284 L38,-322", NAVY, 9)
+  + rocket(-14, -196, 1.25) + plane(24, -228, "#ffd66b", 0.8) + star(30, -168) + star(-36, -238) + star(16, -144);
+harin.sideView.torso = harin.sideView.torso.replaceAll(APRON, NAVY) + rocket(18, -184, 0.7);
+harin.sideView.head = fill("M-60,-150 Q-118,-70 -104,-16 Q-74,14 -40,-8 L-30,-60 Z", BOB, H) + dyeHair(harin.sideView.head) + bow(-14, -168, "#ff6f91");
+harin.backTorso = harin.backTorso.replaceAll(APRON, NAVY);
+harin.backHead = fill("M0,-204 Q-104,-206 -106,-100 Q-122,-30 -104,-2 Q-60,20 0,8 Q60,20 104,-2 Q122,-30 106,-100 Q104,-206 0,-204 Z", BOB, H) + line("M-48,-180 Q-78,-110 -70,-14 M0,-196 V-8 M48,-180 Q78,-110 70,-14", "#4a302a", 5);
+harin.flatHead = true; // 입체 그림자가 턱 아래에서 수염처럼 보여 끈다
+
+export const CAST = { pooh, "pooh-b": poohB, harin, seungwon, principal, viceprincipal, homeroom, science, gym, afterschool, zoomy: zoomyC, plato, "gear-small": gearSmall };
