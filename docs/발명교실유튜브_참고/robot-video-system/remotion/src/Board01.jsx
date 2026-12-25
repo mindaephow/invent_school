@@ -8,7 +8,7 @@ import { ACTS } from "./Acts.jsx";
 import { SCENES } from "./ep01-cuts.js";
 
 const FONT = "'Malgun Gothic', sans-serif", MOOD = { 놀람: "surprise", 당황: "worry", 신남: "excited" };
-const HOLD = { ...ACTS, 만세: { dur: 3, f: (u, b) => ({ hands: [[-b.sx - 46, b.sy - 100], [b.sx + 46, b.sy - 100]], glad: true }) } };
+export const HOLD = { ...ACTS, 만세: { dur: 3, f: (u, b) => ({ hands: [[-b.sx - 46, b.sy - 100], [b.sx + 46, b.sy - 100]], glad: true }) } };
 const toActions = (l, x) => l.flatMap((a) => a === "~" ? [say(0.2, "", 3)] : a === "^" ? [happy(0, 4)] : ["<", ">", "<<", ">>", "^<", "^>"].includes(a) ? [turn(0, { "<": "left", ">": "right", "<<": "front-left", ">>": "front-right", "^<": "back-left", "^>": "back-right" }[a], 4)] : a === "run" || a === "run>" ? [run(0, 4, x + (a === "run" ? 150 : -150))] : a[0] === "!" ? [face(0, MOOD[a.slice(1)], 4)] : HOLD[a] ? [act(0, HOLD[a], 3)] : [])
   .sort((a, b) => (a.type === "act") - (b.type === "act") || (a.m === ACTS.의자앉기 ? -1 : 0)); // 앉기 위에 손동작을 겹친다
 const Svg = ({ children }) => <svg width="1920" height="1080" style={{ position: "absolute", left: 0, top: 0 }}>{children}</svg>;
@@ -17,7 +17,7 @@ const Chair = ({ x }) => <g transform={`translate(${x},985)`} fill="#c98a58" {..
 const Crate = ({ x }) => <g transform={`translate(${x},901)`} fill="#e2a95f" {...S}><rect x="-60" y="-80" width="120" height="80" rx="6" /><path d="M-60,-52 H60" /></g>;
 const Books = ({ x }) => ["#e8543f", "#3b8fd0", "#f2c14e", "#5aa86b", "#8b6fc0"].map((c, i) => <rect key={c} x={x - 190 + i * 74} y={820 - (i % 3) * 46} width="130" height="38" rx="6" fill={c} transform={`rotate(${[-14, 9, -28, 16, -6][i]},${x - 125 + i * 74},${840 - (i % 3) * 46})`} {...S} />);
 const Stack = ({ x }) => ["#e8543f", "#3b8fd0", "#f2c14e", "#5aa86b", "#8b6fc0"].map((c, i) => <rect key={c} x={x - 70 + (i % 2) * 14} y={862 - i * 42} width="140" height="42" rx="6" fill={c} {...S} />);
-const DRAW = { stack: Stack, chair: Chair, box: Crate, books: Books };
+export const DRAW = { stack: Stack, chair: Chair, box: Crate, books: Books };
 
 const FLOOR = { garden: "#8fcf6a", hall: "#d9c7a3" };
 const Back = ({ set }) => set === "black" ? <AbsoluteFill style={{ background: "#22202b" }} /> : (
@@ -28,13 +28,13 @@ const Back = ({ set }) => set === "black" ? <AbsoluteFill style={{ background: "
     {set === "hall" && <><Box style={{ left: 120, top: 60, width: 220, height: 130, background: "#5b6478", border: `7px solid ${INK}`, borderRadius: 20 }} />{[760, 1180, 1600].map((x) => <Box key={x} style={{ left: x, top: 170, width: 260, height: 260, background: "#aadcf2", border: `7px solid ${INK}` }} />)}</>}
   </AbsoluteFill>
 );
-const Flower = ({ x, y, c }) => <g transform={`translate(${x},${y})`} stroke={INK} strokeWidth="5"><path d="M0,0 V70" stroke="#3f8f4a" strokeWidth="10" />{[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx="0" cy="-26" rx="16" ry="24" fill={c} transform={`rotate(${r})`} />)}<circle r="13" fill="#ffd23f" /></g>;
-const Butterfly = ({ x, y }) => <g transform={`translate(${x},${y}) rotate(-12)`} stroke={INK} strokeWidth="6" fill="#ff9f45"><ellipse cx="-30" cy="-16" rx="30" ry="24" /><ellipse cx="30" cy="-16" rx="30" ry="24" /><ellipse cx="-22" cy="18" rx="20" ry="18" fill="#ffd23f" /><ellipse cx="22" cy="18" rx="20" ry="18" fill="#ffd23f" /><path d="M0,-30 V32" strokeWidth="10" /></g>;
-const Adult = ({ x }) => <g transform={`translate(${x},740) rotate(9)`} fill="#7b8794" {...S}><circle cy="-300" r="46" /><path d="M-50,-245 h100 l14,150 h-128 Z" /><path d="M-24,-95 L-80,0 M24,-95 L90,-20 M-44,-215 L-110,-150 M44,-215 L112,-250" fill="none" strokeWidth="22" /></g>;
+export const Flower = ({ x, y, c }) => <g transform={`translate(${x},${y})`} stroke={INK} strokeWidth="5"><path d="M0,0 V70" stroke="#3f8f4a" strokeWidth="10" />{[0, 72, 144, 216, 288].map((r) => <ellipse key={r} cx="0" cy="-26" rx="16" ry="24" fill={c} transform={`rotate(${r})`} />)}<circle r="13" fill="#ffd23f" /></g>;
+export const Butterfly = ({ x, y }) => <g transform={`translate(${x},${y}) rotate(-12)`} stroke={INK} strokeWidth="6" fill="#ff9f45"><ellipse cx="-30" cy="-16" rx="30" ry="24" /><ellipse cx="30" cy="-16" rx="30" ry="24" /><ellipse cx="-22" cy="18" rx="20" ry="18" fill="#ffd23f" /><ellipse cx="22" cy="18" rx="20" ry="18" fill="#ffd23f" /><path d="M0,-30 V32" strokeWidth="10" /></g>;
+export const Adult = ({ x }) => <g transform={`translate(${x},740) rotate(9)`} fill="#7b8794" {...S}><circle cy="-300" r="46" /><path d="M-50,-245 h100 l14,150 h-128 Z" /><path d="M-24,-95 L-80,0 M24,-95 L90,-20 M-44,-215 L-110,-150 M44,-215 L112,-250" fill="none" strokeWidth="22" /></g>;
 
 // 대각선: 푸우쌤과 아이들이 서로를 본다(푸우쌤이 없으면 가운데를 본다). 방향을 따로 적은 칸은 그대로
 const facing = (cast, [n, x, a]) => { const p = cast.find(([m]) => m === "pooh"); return cast.length < 2 || a.some((k) => /^\^?[<>]/.test(k)) ? [] : [n === "pooh" ? (cast.some((o) => o[1] > x) ? ">>" : "<<") : x > (p ? p[1] : 960) ? "<<" : ">>"]; };
-const Picture = ({ c, dia }) => {
+export const Picture = ({ c, dia }) => {
   const [cx, cy, z] = c.cam ?? [960, 540, 1], X = Math.min(1920 - 960 / z, Math.max(960 / z, cx)), Y = Math.min(1080 - 540 / z, Math.max(540 / z, cy));
   return (
     <div style={{ position: "absolute", width: 1920, height: 1080, transformOrigin: "0 0", transform: `scale(${z}) translate(${960 / z - X}px,${540 / z - Y}px)` }}>

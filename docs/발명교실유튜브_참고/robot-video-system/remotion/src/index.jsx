@@ -9,7 +9,7 @@ import { Opening, Title, OPENING_SEC } from "./Opening.jsx";
 import { Opening2, OPENING2_SEC } from "./Opening2.jsx";
 import { CastMove, CAST_MOVE_SEC } from "./Moves.jsx";
 import { ActShow } from "./Acts.jsx";
-import { Board01, boardHeight } from "./Board01.jsx";
+import { Board01, boardHeight, Picture } from "./Board01.jsx";
 
 registerRoot(() => (
   <>
@@ -25,6 +25,7 @@ registerRoot(() => (
     <Composition id="cast-move" component={CastMove} durationInFrames={Math.round(CAST_MOVE_SEC * FPS)} fps={FPS} width={1920} height={1080} />
     <Composition id="act-show" component={ActShow} durationInFrames={6 * FPS} fps={FPS} width={1920} height={1920} defaultProps={{ name: "zoomy" }} />
     <Composition id="board01" component={Board01} durationInFrames={90} fps={FPS} width={980} height={1144} defaultProps={{ no: 1 }} calculateMetadata={({ props }) => ({ height: boardHeight(props.no) })} />
+    <Composition id="bg" component={Picture} durationInFrames={1} fps={FPS} width={1920} height={1080} defaultProps={{ c: { cast: [] } }} />
     <Composition id="sheet" component={Sheet} durationInFrames={1} fps={FPS} width={2000} height={1125} defaultProps={{ name: "zoomy" }} />
   </>
 ));
