@@ -578,7 +578,7 @@ function addedRows() {
 const SAY = /^- ([^:]{1,8}): (.*)/;
 // 장면 하나 = { p: 칸들, b: 글자들, e: 화면에서 고쳤는지 }. 글은 대본에만 있고, b[n] 은 그 장면의 n번째 "- 이름: 글" 줄의 자리다
 // 칸 = [그림 주소, 몇 번째 칸, 전체 칸 수](세로로 긴 그림의 한 칸) | [그림 주소] | [''](흰 칸). 칸 크기 980x551, 사이 14
-// 글자 = [칸, 이름, x, 위 y, 꼬리 x, 모양, 폭, (안 씀), 글자 크기, 글자색, 바탕색]. x 는 가운데(노란 상자만 왼쪽)
+// 글자 = [칸, 이름, x, 위 y, 꼬리 x(null = 말풍선 한가운데를 따라간다), 모양, 폭, (안 씀), 글자 크기, 글자색, 바탕색]. x 는 가운데(노란 상자만 왼쪽)
 const SHAPES = { '': '둥근 말풍선', shout: '외침', think: '생각', phone: '문자·방송', cap: '노란 상자', sfx: '소리 글자', title: '큰 자막', sign: '팻말' };
 const LABEL = { cap: '설명', sfx: '소리', title: '자막', sign: '팻말' }, SIZE = { cap: 28, sfx: 86, title: 110, sign: 24 }, PAPER = { cap: '#ffe58a', phone: '#dff0ff' }, INKS = { sfx: '#e8543f', title: '#ffd23f' };
 const BURST = Array.from({ length: 36 }, (_, i) => { const t = i * Math.PI / 18, r = i % 2 ? 42 : 52, f = (v) => (50 + r * Math.sign(v) * Math.sqrt(Math.abs(v))).toFixed(1); return f(Math.cos(t)) + ',' + f(Math.sin(t)); }).join(' ');
@@ -588,7 +588,7 @@ let sel = null, undo = [];   // sel = { i 장면, p 칸, n 글자(-1 이면 칸�
 function bubble([panel, , x, y, tail, kind, w, , size, color, paper], [, who, text], at) {
   if (!text.trim()) return '';
   const cap = kind === 'cap', half = Math.min((w || 440) / 2, x - 10, 970 - x), u = (n) => (n / 9.8).toFixed(2) + 'cqw';
-  return '<span class="bub' + (kind ? ' ' + esc(kind) : '') + '" tabindex="0" data-at="' + at + '" style="left:' + u(cap ? x : x - half) + ';top:' + u(panel * 565 + y) + (cap ? '' : ';width:' + u(half * 2)) + (size ? ';font-size:' + u(size) : '') + (color ? ';color:' + esc(color) : '') + (paper ? ';--paper:' + esc(paper) : '') + '"><span>' + (kind === 'shout' ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="' + BURST + '"/></svg>' : '') + '<b>' + esc(who) + '</b>' + esc(text) + '<i style="left:clamp(2cqw, calc(50% - 1.1cqw + ' + u(tail - x) + '), calc(100% - 4.6cqw))"></i></span></span>';
+  return '<span class="bub' + (kind ? ' ' + esc(kind) : '') + '" tabindex="0" data-at="' + at + '" style="left:' + u(cap ? x : x - half) + ';top:' + u(panel * 565 + y) + (cap ? '' : ';width:' + u(half * 2)) + (size ? ';font-size:' + u(size) : '') + (color ? ';color:' + esc(color) : '') + (paper ? ';--paper:' + esc(paper) : '') + '"><span>' + (kind === 'shout' ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="' + BURST + '"/></svg>' : '') + '<b>' + esc(who) + '</b>' + esc(text) + '<i style="left:clamp(2cqw, calc(50% - 1.1cqw + ' + u((tail ?? x) - x) + '), calc(100% - 4.6cqw))"></i></span></span>';
 }
 const panelHtml = ([url, k, n], i, p) => '<span class="panel" tabindex="0" role="img" aria-label="' + (p + 1) + '번째 칸" data-panel="' + i + ',' + p + '"' + (url ? ' style="background:url(&quot;' + esc(url) + '&quot;) ' + (n ? '0 ' + (n > 1 ? k / (n - 1) * 100 : 0) + '% / 100% auto' : 'center / cover') + '"' : '') + '></span>';
 function renderMust() {
@@ -657,7 +657,7 @@ function pairUp(a, b, score) {
 }
 console.assert(pairUp(['가', '나', '다'], ['가', '새', '다'], (x, y) => x === y ? 1 : 0).join() === '0,-1,2', 'pairUp');
 const kindOf = (who, was) => Object.keys(LABEL).find((k) => LABEL[k] === who) || (LABEL[was] ? '' : was || '');
-const newText = (p, who, kind, count) => [p, who, kind === 'cap' ? 0 : 490, kind === 'cap' ? 0 : 40 + count % 3 * 150, 490, kind, 0, 0, SIZE[kind] || 0, INKS[kind] || ''];
+const newText = (p, who, kind, count) => [p, who, kind === 'cap' ? 0 : 490, kind === 'cap' ? 0 : 40 + count % 3 * 150, null, kind, 0, 0, SIZE[kind] || 0, INKS[kind] || ''];
 function fitScenes(oldText, text, scenes) {
   const A = secsOf(oldText).slice(1), B = secsOf(text).slice(1), head = (s) => s.split('\n')[0], at = A.length === B.length ? B.map((_, i) => i) : pairUp(A, B, (x, y) => head(x) === head(y) ? 1 : 0);
   return B.map((s, i) => { const sc = scenes[at[i]] || { p: [], b: [] }, says = saysOf(s), old = at[i] < 0 ? [] : saysOf(A[at[i]]).slice(0, sc.b.length), from = pairUp(old, says, (x, y) => (x[1] === y[1] ? 1 : 0) + (x[2] === y[2] ? 2 : 0)); let p = 0;
