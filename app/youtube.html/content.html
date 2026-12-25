@@ -91,7 +91,7 @@
       <div id="mustList">
       <h2>에피소드 <span class="note">「우당탕탕」에서 꼭 해야 할 편. 위에서부터 순서대로 만든다</span></h2>
       <p class="note">2D 본편 5분(앞 로고·뒤 노래는 빼고), 한 편에 약속 하나. 제목은 가제.</p>
-      <form class="card" id="mustAdd"><b>에피소드 추가</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><input id="addTitle" aria-label="제목" placeholder="제목" maxlength="40" required style="flex:1 1 200px"><input id="addPromise" aria-label="오늘의 약속" placeholder="오늘의 약속 (나중에 정해도 돼요)" maxlength="80" style="flex:2 1 280px"><button type="submit">＋ 에피소드 추가</button></div><p class="note" id="addMsg" role="status" style="margin:6px 0 0"></p></form>
+      <form class="card" id="mustAdd"><b>에피소드 추가</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><input id="addTitle" aria-label="제목" placeholder="제목" maxlength="40" required style="flex:1 1 200px"><input id="addPromise" aria-label="오늘의 약속" placeholder="오늘의 약속 (나중에 정해도 돼요)" maxlength="80" style="flex:2 1 280px"><label style="display:flex;align-items:center;gap:6px;white-space:nowrap">장면 <input id="addCount" type="number" min="1" max="40" value="10" required style="width:64px"> 개</label><button type="submit">＋ 에피소드 추가</button></div><p class="note" style="margin:6px 0 0;font-size:12.5px">장면 하나는 30초쯤이에요. 10개면 5분.</p><p class="note" id="addMsg" role="status" style="margin:6px 0 0"></p></form>
       <div class="card"><b>첫날</b><table><thead><tr><th style="width:44px">편</th><th style="width:36%">제목</th><th>오늘의 약속</th></tr></thead><tbody>
         <tr><td>1</td><td><b>출석!</b></td><td>출석을 부를 때는 조용히 하고 집중하기</td></tr>
         <tr><td>2</td><td><b>로봇! 과학!</b></td><td>선생님이 크게 부르면 멈추기</td></tr>
@@ -614,11 +614,11 @@ function scriptMode(edit) { ['scriptText', 'scriptSave', 'scriptCancel'].forEach
 $('tabMust').addEventListener('click', (ev) => { const d = ev.target.dataset;
   if (d.must) { mustNo = Number(d.must); sel = null; undo = []; mustSay(''); renderMust(); $('tabMust').scrollIntoView(); } });
 $('mustAdd').addEventListener('submit', (ev) => { ev.preventDefault();
-  const title = $('addTitle').value.trim(), promise = $('addPromise').value.trim(); if (!title) return;
+  const title = $('addTitle').value.trim(), promise = $('addPromise').value.trim(), length = Number($('addCount').value); if (!title) return;
   if (!dbReady) { $('addMsg').textContent = '저장소(DB 표)가 아직 없어요.'; return; }
   const ep = Math.max(...mustRows.map((o) => o.ep), ...musts.map((m) => m.data.ep)) + 1;   // shortcut: 두 PC 에서 동시에 추가하면 번호가 겹칠 수 있다. 그런 일이 생기면 DB 에서 번호를 정한다
   mustNo = ep; sel = null; undo = []; ev.target.reset();
-  keepMust(ep, { title, promise, script: Array.from({ length: 10 }, (_, i) => '## ' + (i + 1) + '. 장면 ' + (i + 1) + '\n').join('\n'), scenes: Array.from({ length: 10 }, () => ({ p: [], b: [] })) });   // 본편 5분 = 30초 장면 10개
+  keepMust(ep, { title, promise, script: Array.from({ length }, (_, i) => '## ' + (i + 1) + '. 장면 ' + (i + 1) + '\n').join('\n'), scenes: Array.from({ length }, () => ({ p: [], b: [] })) });
   renderMust(); $('tabMust').scrollIntoView(); });
 $('mustBack').addEventListener('click', () => {
   const m = mustRow(), ta = $('scriptText');
