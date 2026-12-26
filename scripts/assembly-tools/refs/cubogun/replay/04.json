@@ -1,0 +1,46 @@
+{
+ "step": 4,
+ "speed": 1,
+ "durationMs": 3042,
+ "moverCount": 2,
+ "startFloating": true,
+ "order": [
+  "13:3단블록@1216",
+  "14:3단블록@1827"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 13,
+   "start": [
+    -10,
+    74,
+    -70
+   ],
+   "final": [
+    -10,
+    34,
+    -70
+   ],
+   "startMs": 1216,
+   "endMs": 1827
+  },
+  {
+   "idx": 14,
+   "start": [
+    10,
+    74,
+    -70
+   ],
+   "final": [
+    10,
+    34,
+    -70
+   ],
+   "startMs": 1827,
+   "endMs": 2427
+  }
+ ],
+ "savedAt": "2026-12-27 03:46:07",
+ "stepHash": "958527d3ae38f389"
+}

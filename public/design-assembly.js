@@ -1657,6 +1657,8 @@
     'cubo-3-cubobike': cubo({ mode: '10번 모드', leds: [2, 4], remote: true, servo: 3, motor: 'DC모터 선은 메인보드 <b>양옆</b>(L·R MOTOR)에, 책과 같게 꽂아요.', text: '전진하면서 <b>F2</b>나 <b>F4</b>를 함께 눌러 조종해 봐요.', moves: [['전진', 'U'], ['후진', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ...CBOTH] }),
     // 교재 4권 26쪽: 2번 모드, DC모터 오른쪽, 서보 OUT 3
     'cubo-4-remotefan': cubo({ mode: '2번 모드', leds: [2], remote: true, servo: 3, motor: 'DC모터 → 오른쪽 <b>R MOTOR</b>', moves: [['선풍기 켜기', 'U'], ['선풍기 끄기', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['1단', 'F1'], ['2단', 'F2'], ['3단', 'F3'], ['회전', 'F4'], ['회전 멈춤', 'R']] }),
+    // 교재 4권 57쪽: 5번 모드(1번+4번), 리모컨 없음, 서보 OUT 3 · 터치센서 INPUT A · 적외선 센서 INPUT B(56쪽)
+    'cubo-4-cubogun': cubo({ mode: '5번 모드', leds: [1, 4], remote: false, servo: 3, motor: '', text: '왼손으로 <b>장전손잡이</b>를 잡아당기면 <b>적외선 센서</b>가 알아채 장전돼요.<br>총구에 <b>탁구공</b>을 넣어요.<br>오른손으로 <b>터치센서</b>를 누르면 탁구공이 발사돼요.', extra: '센서 선: 터치센서 → <b>INPUT A</b>, 적외선 센서 → <b>INPUT B</b>', warn: '사람이나 동물을 향해 절대 발사하지 않아요.' }),
   });
   // 메타 연결 그림(교재 1단계 6쪽 리모컨·5쪽 메인보드): 누르는 곳에 빨간 테두리. on = 'num'(숫자+OK) · 'r'(R)
   const mtRow = (pics) => `<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;">${pics}</div>`;

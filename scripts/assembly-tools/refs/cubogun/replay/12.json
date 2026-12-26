@@ -1,0 +1,35 @@
+{
+ "step": 12,
+ "speed": 0.5,
+ "durationMs": 3963,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 42,
+   "type": "00903854",
+   "travel": 60,
+   "startMs": 2446,
+   "final": [
+    -20,
+    23.5,
+    100
+   ]
+  },
+  {
+   "idx": 43,
+   "type": "00903854",
+   "travel": 60,
+   "startMs": 2446,
+   "final": [
+    20,
+    23.5,
+    100
+   ]
+  }
+ ],
+ "note": "감독 재생 요약(프레임별 위치는 생략)",
+ "savedAt": "2026-12-27 05:08:02",
+ "stepHash": "7c0159cd25a7a008"
+}
