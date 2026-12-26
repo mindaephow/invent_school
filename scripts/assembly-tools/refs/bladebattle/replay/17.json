@@ -1,0 +1,20 @@
+{
+ "step": 17,
+ "speed": 0.5,
+ "durationMs": 4075,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "515 frame"
+ ],
+ "movers": [
+  {
+   "idx": 60,
+   "startMs": 2270,
+   "endMs": 3456
+  }
+ ],
+ "savedAt": "2026-12-26 12:38:33",
+ "stepHash": "06e1d9bc59e06e63"
+}

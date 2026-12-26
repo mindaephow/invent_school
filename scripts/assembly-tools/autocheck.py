@@ -39,7 +39,7 @@ for m, name, py in cands[:1]:
     bad += [l.strip() for l in r.stdout.splitlines() if re.match(r'\s*\d+번 ❌', l) or l.startswith('합계')]
     out.append(f'[상시검사] {name}: ' + (' | '.join(bad) if bad else '이상 없음'))
     try:
-        import rule_status; rule_status.put('autocheck', {'name': name, 'ok': not bad, 'msg': (' | '.join(bad) if bad else '이상 없음')[:120]})   # 화면 하단 규칙 바가 읽는다
+        import rule_status; rule_status.put('autocheck' if os.sep + 'EQ' + os.sep not in py else 'autocheck_eq', {'name': name, 'ok': not bad, 'msg': (' | '.join(bad) if bad else '이상 없음')[:120]})   # 화면 하단 규칙 바가 읽는다
     except Exception: pass
 json.dump(st, open(STAMP, 'w'))
 if out:

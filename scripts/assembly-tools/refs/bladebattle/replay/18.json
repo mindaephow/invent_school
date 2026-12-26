@@ -1,0 +1,41 @@
+{
+ "step": 18,
+ "speed": 0.5,
+ "durationMs": 9630,
+ "moverCount": 5,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "rivet x4",
+  "215 frame"
+ ],
+ "movers": [
+  {
+   "idx": 61,
+   "startMs": 2256,
+   "endMs": 3179
+  },
+  {
+   "idx": 62,
+   "startMs": 3788,
+   "endMs": 4703
+  },
+  {
+   "idx": 63,
+   "startMs": 5331,
+   "endMs": 5938
+  },
+  {
+   "idx": 64,
+   "startMs": 6555,
+   "endMs": 7488
+  },
+  {
+   "idx": 65,
+   "startMs": 8097,
+   "endMs": 9006
+  }
+ ],
+ "savedAt": "2026-12-26 12:38:34",
+ "stepHash": "cdf0cf55547688c6"
+}

@@ -9,7 +9,7 @@ try: st = json.load(open(STAMP))
 except Exception: st = {}
 env = dict(os.environ, PYTHONIOENCODING='utf-8')
 try:
-    import rule_status; rule_status.put('autocheckAlive', {})   # 상시검사 훅이 이 세션에서 실제로 도는지 number_start 가 본다(사용자 지시 2026-11-09)
+    import rule_status; rule_status.put('autocheckAlive_sky', {})   # 상시검사 훅이 이 세션에서 실제로 도는지 number_start 가 본다(사용자 지시 2026-11-09)
 except Exception: pass
 out = []
 # 부품 등록·수정 스크립트를 돌렸으면 partlib.py 를 뒤에서 돌린다 — 바뀐 부품이 있으면 쓰는 조립도에 적용까지 한다(part_change_sky.py, 사용자 지시 2026-12-13). 몇 분 걸려 훅이 기다리지 않는다.
@@ -41,7 +41,7 @@ for m, name, py in cands[:1]:
     bad += [l.strip() for l in r.stdout.splitlines() if re.match(r'\s*\d+번 ❌', l) or l.startswith('합계')]
     out.append(f'[상시검사] {name}: ' + (' | '.join(bad) if bad else '이상 없음'))
     try:
-        import rule_status; rule_status.put('autocheck', {'name': name, 'ok': not bad, 'msg': (' | '.join(bad) if bad else '이상 없음')[:120]})   # 화면 하단 규칙 바가 읽는다
+        import rule_status; rule_status.put('autocheck_sky', {'name': name, 'ok': not bad, 'msg': (' | '.join(bad) if bad else '이상 없음')[:120]})   # 화면 하단 규칙 바가 읽는다
     except Exception: pass
 json.dump(st, open(STAMP, 'w'))
 if out:

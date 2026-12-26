@@ -600,12 +600,7 @@ s33.cam = (-1.09, 0.74, False, [(x, y, z) for x in (-_hw31, _hw31) for y in (-fl
 A.meta["finalSlot"] = 0   # 완성 화면 = 창고 0
 A.meta["lift"]["34"] = A.meta["lift"]["33"]
 A.meta["finalBands"] = _cf.board_cables((_mb.p, _mb.R), (_sv.p, _sv.R), [(_mo33, "R")], port="3")
-_cf.finish(A, s33, _mb, [2], (60.0, 7.5 - float(A.meta["lift"]["34"]), -float(_hw31) - 60.0), 2)
-import base64, os   # 안내판 그림의 버튼 이름을 이 작품 작동방법(26쪽)대로 바꾼다
-_svg = open(os.path.join(os.path.dirname(_cf.__file__), "cubo_remote.svg"), encoding="utf-8").read()
-for _a, _b in ((">전진<", ">켜기<"), (">후진<", ">끄기<"), (">발사<", ">회전 멈춤<"), ('x="352" y="16"', 'x="262" y="16"'), (">미세 조종<", ">F1~F3 = 1~3단 · F4 = 회전<")):
-    assert _a in _svg; _svg = _svg.replace(_a, _b)
-A.meta["finalMark"]["img"] = "data:image/svg+xml;base64," + base64.b64encode(_svg.encode("utf-8")).decode()
+_cf.finish(A, s33, _mb, [2])   # 모드 2 불만. 분홍 안내 카드·3D 리모컨 없음(2026-12-23·12-26)
 
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)

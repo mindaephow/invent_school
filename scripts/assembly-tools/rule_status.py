@@ -12,10 +12,36 @@ def put(key, value):
     except Exception:
         pass
 
-def sync_writelock():
-    """빌드 쓰기 잠김 기록(.open_retry.log)을 칩이 읽는 상태로 옮긴다 — 기록이 비면 칩이 초록(사용자 지시 2026-11-15)."""
+def line_brand(line):
+    """잠김 기록 한 줄의 파일이 어느 브랜드 것인지(eq·meta·sky·technic·robotron·probo). None = 큐보 또는 공용(공용 파일은 기록에 브랜드 정보가 없어 큐보에 둔다)."""
+    import brands
+    p = line.split(" errno=")[0].split("] ", 1)[-1]
+    if "[끝내 실패]" in line: p = p.split("초 ", 1)[-1]   # 이 줄은 '12번·6.0초 <경로>' 꼴
+    parts = p.replace("\\", "/").split("/")
+    base = parts[-1]; stem = base.rsplit(".", 1)[0]
+    pre = {k: v[2] for k, v in brands.NEW.items()}; pre["eq"] = ("eqk", "eqc")
+    for k, v in brands.NEW.items():
+        if v[0] in parts or stem.endswith("_" + k): return k
+    if "EQ" in parts or stem.endswith("_eq"): return "eq"
+    if base.startswith("conn_brand_"):
+        b = stem[len("conn_brand_"):]
+        return next((k for w, k in (("EQ", "eq"), ("스카이", "sky"), ("메타", "meta"), ("프로보_테크닉", "technic")) if b.startswith(w)), "other")
+    names = [base] + [parts[i + 1] for i, x in enumerate(parts[:-1]) if x == "refs"]
+    return next((k for k, p in pre.items() if any(n.startswith(p) for n in names)), None)
+
+
+def lock_lines(brand=None):
+    """.open_retry.log 에서 그 브랜드(None = 큐보·공용)의 줄만."""
     lg = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".open_retry.log")
-    try: ls = open(lg, encoding="utf-8").read().splitlines() if os.path.exists(lg) else []
-    except Exception: return
-    st = [l for l in ls if "[시작]" in l]
-    put("writelock", {"n": len(st), "fail": sum(1 for l in ls if "[끝내 실패]" in l), "last": (st[-1][:160] if st else "")})
+    ls = open(lg, encoding="utf-8").read().splitlines() if os.path.exists(lg) else []
+    return [l for l in ls if ("[시작]" in l or "[끝내 실패]" in l) and line_brand(l) == brand]
+
+
+def sync_writelock():
+    """빌드 쓰기 잠김 기록(.open_retry.log)을 칩이 읽는 상태로 옮긴다 — 기록이 비면 칩이 초록(사용자 지시 2026-11-15). 브랜드마다 자기 것만(사용자 2026-12-26): 큐보 = writelock, 그 밖 = writelock_<키>."""
+    import brands
+    for b in [None, "eq"] + list(brands.NEW):
+        try: ls = lock_lines(b)
+        except Exception: return
+        st = [l for l in ls if "[시작]" in l]
+        put("writelock" + ("_" + b if b else ""), {"n": len(st), "fail": sum(1 for l in ls if "[끝내 실패]" in l), "last": (st[-1][:160] if st else "")})

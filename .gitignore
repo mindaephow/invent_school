@@ -10,3 +10,14 @@ public/_rule_status.json
 
 # PC마다 다른 작업 상태(여러 PC 동시 작업, 2026-12-06)
 scripts/assembly-tools/.active_assembly
+
+# 완성 영상·그림 영상은 PC 에만 둔다(선생님 지시 2026-12-26)
+public/youtube/video/
+public/youtube/picture/
+# 유튜브 편을 만들며 나온 시험·작업 파일(필요한 것은 확정본 zip 에 있다)
+docs/발명교실유튜브_참고/테스트영상/1편_*/
+docs/발명교실유튜브_참고/테스트영상/음성시험/
+docs/발명교실유튜브_참고/테스트영상/robot-theory-episode1-*.mp4
+docs/발명교실유튜브_참고/robot-video-system/remotion/compare/model_test/*.mp4
+docs/발명교실유튜브_참고/robot-video-system/remotion/compare/model_test/*.wav
+docs/발명교실유튜브_참고/robot-video-system/**/__pycache__/

@@ -1,0 +1,151 @@
+{
+ "step": 11,
+ "speed": 0.5,
+ "durationMs": 5543,
+ "moverCount": 8,
+ "startFloating": true,
+ "order": [
+  "25프레임 2장+2단블록 2개 x2벌@3657"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 0,
+   "type": "25프레임",
+   "start": [
+    7.5,
+    85,
+    0
+   ],
+   "final": [
+    7.5,
+    35,
+    0
+   ],
+   "travel": 50,
+   "startMs": 3657,
+   "endMs": 4629
+  },
+  {
+   "idx": 1,
+   "type": "25프레임",
+   "start": [
+    147.5,
+    85,
+    0
+   ],
+   "final": [
+    147.5,
+    35,
+    0
+   ],
+   "travel": 50,
+   "startMs": 3657,
+   "endMs": 4629
+  },
+  {
+   "idx": 2,
+   "type": "2단블록",
+   "start": [
+    0,
+    85,
+    -20
+   ],
+   "final": [
+    0,
+    35,
+    -20
+   ],
+   "travel": 50,
+   "startMs": 3657,
+   "endMs": 4629
+  },
+  {
+   "idx": 3,
+   "type": "2단블록",
+   "start": [
+    0,
+    85,
+    20
+   ],
+   "final": [
+    0,
+    35,
+    20
+   ],
+   "travel": 50,
+   "startMs": 3657,
+   "endMs": 4629
+  },
+  {
+   "idx": 4,
+   "type": "25프레임",
+   "start": [
+    -7.5,
+    85,
+    0
+   ],
+   "final": [
+    -7.5,
+    35,
+    0
+   ],
+   "travel": 50,
+   "startMs": 3657,
+   "endMs": 4629
+  },
+  {
+   "idx": 5,
+   "type": "2단블록",
+   "start": [
+    140,
+    85,
+    -20
+   ],
+   "final": [
+    140,
+    35,
+    -20
+   ],
+   "travel": 50,
+   "startMs": 3657,
+   "endMs": 4629
+  },
+  {
+   "idx": 6,
+   "type": "2단블록",
+   "start": [
+    140,
+    85,
+    20
+   ],
+   "final": [
+    140,
+    35,
+    20
+   ],
+   "travel": 50,
+   "startMs": 3657,
+   "endMs": 4629
+  },
+  {
+   "idx": 7,
+   "type": "25프레임",
+   "start": [
+    132.5,
+    85,
+    0
+   ],
+   "final": [
+    132.5,
+    35,
+    0
+   ],
+   "travel": 50,
+   "startMs": 3657,
+   "endMs": 4629
+  }
+ ],
+ "savedAt": "2026-12-26 06:16:11",
+ "stepHash": "7dfef0e912974b69"
+}

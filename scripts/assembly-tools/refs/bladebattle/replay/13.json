@@ -1,0 +1,116 @@
+{
+ "step": 13,
+ "speed": 0.5,
+ "durationMs": 6984,
+ "moverCount": 6,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "9:wheel@2455",
+  "10:axle@2455",
+  "11:bush@2455",
+  "12:bush@2455",
+  "13:bush@3917",
+  "14:bush@5134"
+ ],
+ "movers": [
+  {
+   "idx": 9,
+   "start": [
+    212.5,
+    30,
+    0
+   ],
+   "final": [
+    158,
+    30,
+    0
+   ],
+   "travel": 54.5,
+   "startMs": 2455,
+   "endMs": 3296
+  },
+  {
+   "idx": 10,
+   "start": [
+    202.5,
+    30,
+    0
+   ],
+   "final": [
+    148,
+    30,
+    0
+   ],
+   "travel": 54.5,
+   "startMs": 2455,
+   "endMs": 3296
+  },
+  {
+   "idx": 11,
+   "start": [
+    223.3,
+    30,
+    0
+   ],
+   "final": [
+    168.8,
+    30,
+    0
+   ],
+   "travel": 54.5,
+   "startMs": 2455,
+   "endMs": 3296
+  },
+  {
+   "idx": 12,
+   "start": [
+    228.8,
+    30,
+    0
+   ],
+   "final": [
+    174.3,
+    30,
+    0
+   ],
+   "travel": 54.5,
+   "startMs": 2455,
+   "endMs": 3296
+  },
+  {
+   "idx": 13,
+   "start": [
+    101.8,
+    30,
+    0
+   ],
+   "final": [
+    127.3,
+    30,
+    0
+   ],
+   "travel": 25.5,
+   "startMs": 3917,
+   "endMs": 4821
+  },
+  {
+   "idx": 14,
+   "start": [
+    80.8,
+    30,
+    0
+   ],
+   "final": [
+    121.8,
+    30,
+    0
+   ],
+   "travel": 41,
+   "startMs": 5134,
+   "endMs": 6051
+  }
+ ],
+ "savedAt": "2026-12-26 11:39:32",
+ "stepHash": "7e5741ce86b8b758"
+}

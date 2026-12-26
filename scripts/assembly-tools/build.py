@@ -39,7 +39,7 @@ def _end_summary():   # 끝 요약(D14·B3-4): 출력이 길어 중간을 걸러
     try:   # 메인보드를 쓰는 큐보 조립도는 완성 화면(cubo_finish.finish)이 있어야 한다(사용자 2026-12-19) — 알림만
         import asmpath
         src_ = open(asmpath.resolve(g["name"] + ".py"), encoding="utf-8").read()
-        if "메인보드" in src_ and "cubo_finish.finish(" not in src_: L.append("⚠ 완성 화면에 모드·리모컨 표시 없음 → cubo_finish.finish(…) (5_부품사전 '메인보드 연결·모드·작동방법 표시')")
+        if "메인보드" in src_ and "mode_mark(" not in src_: L.append("⚠ 완성 화면에 모드 불 표시 없음 → cable3.mode_mark (5_부품사전 '메인보드 연결·모드·작동방법 표시')")
         if "메인보드" in src_ and not ("cubo_finish" in src_ and ".wires(" in src_): L.append("⚠ 케이블 표시 없음(교재에 케이블 연결이 있으면) → cubo_finish.wires·ties·plugs + cable3.port_mark")
         if ("고무밴드" in src_ or "고무줄" in src_) and "rubberband" not in src_: L.append("⚠ 고무줄을 도구 없이 그림(또는 안 그림) → rubberband.loop")
     except Exception: pass

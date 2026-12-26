@@ -21,7 +21,7 @@ for (const g of Object.values(GROUPS)) for (const n of Object.keys(g)) if (!ALL[
 const lost = Object.keys(ALL).filter((n) => !Object.values(GROUPS).some((g) => g[n])); if (lost.length) console.warn("이름 없는 캐릭터", lost);
 
 const at = (y, el, s = 1) => <g transform={`scale(${s}) translate(0,${y})`}>{el}</g>;
-const THING = {
+export const THING = {
   칠판: <rect x="-430" y="-290" width="860" height="290" rx="12" fill="#2f6b52" stroke="#8d5a36" strokeWidth="18" />,
   책상: <g fill="#c98a58" stroke="#2b2a33" strokeWidth="7" strokeLinejoin="round"><path d="M-150,-170 V0 M150,-170 V0" fill="none" strokeWidth="16" /><rect x="-160" y="-150" width="320" height="46" /><rect x="-190" y="-184" width="380" height="36" rx="10" /></g>,
   "과학실 책상": <g stroke="#2b2a33" strokeWidth="7" strokeLinejoin="round"><rect x="-430" y="-170" width="860" height="170" rx="8" fill="#dfe6ee" /><path d="M-144,-170 V0 M144,-170 V0 M-196,-100 h44 M-22,-100 h44 M152,-100 h44" fill="none" /><rect x="-452" y="-210" width="904" height="44" rx="10" fill="#3d4350" /></g>,

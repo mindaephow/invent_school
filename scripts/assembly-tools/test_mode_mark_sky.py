@@ -9,5 +9,5 @@ c = [np.mean(x["pts"], axis=0).round(2).tolist() for x in b]
 assert c == [[-11, 7.35, 2.8], [11, 7.35, -3]] and [x["color"] for x in b] == [0xe0182d, 0x7ed321], c
 A = types.SimpleNamespace(meta={})
 cubo_finish_sky.finish(A, types.SimpleNamespace(p=[0, 0, 0], R=np.eye(3)), ["R2"])
-assert len(A.meta["finalBands"]) == 1 and A.meta["finalMark"] == {"type": "caution", "label": "리모컨 모드", "leds": ["R2"], "ports": ["L-M", "R-M"]}
+assert len(A.meta["finalBands"]) == 1 and "finalMark" not in A.meta
 print("OK")
