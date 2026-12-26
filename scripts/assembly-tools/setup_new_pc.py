@@ -70,7 +70,8 @@ def ponytail():
             ("PreToolUse", "login_guard.py", {"matcher": "Agent", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/login_guard.py"'}]}, "로그인 질문 관문 훅(작업자 호출 전)"),
             ("PostToolUse", "login_guard.py", {"matcher": "AskUserQuestion|mcp__Claude_Browser__javascript_tool", "hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/login_guard.py"'}]}, "로그인 질문 기록 훅"),
             ("UserPromptSubmit", "login_guard.py", {"hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/login_guard.py"'}]}, "채팅 로그인 확인 기록 훅"),
-            ("Stop", "finish_guard.py", {"hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/finish_guard.py"'}]}, "끝까지 가 지킴이 Stop 훅")):
+            ("UserPromptSubmit", "git_watch.py", {"hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/git_watch.py"', "timeout": 60}]}, "GitHub 30분 점검 훅"),
+            ("Stop", "finish_guard.py",{"hooks": [{"type": "command", "command": 'python "$CLAUDE_PROJECT_DIR/scripts/assembly-tools/finish_guard.py"'}]}, "끝까지 가 지킴이 Stop 훅")):
         lst = cfg["hooks"].setdefault(ev, [])
         old = [e for e in lst if any(key in h.get("command", "") for h in e.get("hooks", []))]
         if old:
