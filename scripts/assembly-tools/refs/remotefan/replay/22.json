@@ -1,0 +1,19 @@
+{
+ "step": 22,
+ "speed": 0.5,
+ "durationMs": 4063,
+ "moverCount": 29,
+ "startFloating": true,
+ "finalSeated": true,
+ "note": "29개 부품이 함께 60mm 위에서 2245ms 에 내려와 3456ms 에 끝",
+ "movers": [
+  {
+   "idx": 28,
+   "travel": 60,
+   "startMs": 2245,
+   "endMs": 3456
+  }
+ ],
+ "savedAt": "2026-12-26 18:07:19",
+ "stepHash": "096cd5105aaf3f24"
+}

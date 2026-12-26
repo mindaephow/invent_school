@@ -1,0 +1,34 @@
+{
+ "step": 26,
+ "speed": 0.5,
+ "durationMs": 6985,
+ "moverCount": 3,
+ "startFloating": true,
+ "finalSeated": true,
+ "note": "감독 재생(frames 생략)",
+ "movers": [
+  {
+   "idx": 7,
+   "type": "리벳",
+   "travel": 22,
+   "startMs": 2427,
+   "endMs": 3335
+  },
+  {
+   "idx": 8,
+   "type": "리벳",
+   "travel": 22,
+   "startMs": 3636,
+   "endMs": 4551
+  },
+  {
+   "idx": 9,
+   "type": "17프레임",
+   "travel": 42,
+   "startMs": 5166,
+   "endMs": 6077
+  }
+ ],
+ "savedAt": "2026-12-26 19:54:09",
+ "stepHash": "e1460d6396110687"
+}

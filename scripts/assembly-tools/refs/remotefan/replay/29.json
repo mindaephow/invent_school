@@ -1,0 +1,15 @@
+{
+ "step": 29,
+ "speed": 0.5,
+ "durationMs": 6791,
+ "moverCount": 48,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "104 부시@2251",
+  "57..102 판 묶음 46@3767",
+  "103 T축@5276"
+ ],
+ "savedAt": "2026-12-26 23:00:58",
+ "stepHash": "6a005ee551acb80f"
+}

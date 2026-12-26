@@ -1,0 +1,55 @@
+{
+ "step": 25,
+ "speed": 0.5,
+ "durationMs": 11207,
+ "moverCount": 6,
+ "startFloating": true,
+ "finalSeated": true,
+ "note": "감독 재생(frames 생략)",
+ "movers": [
+  {
+   "idx": 1,
+   "type": "EVA 스펀지",
+   "travel": 59.5,
+   "startMs": 2433,
+   "endMs": 3340
+  },
+  {
+   "idx": 2,
+   "type": "215프레임",
+   "travel": 71.5,
+   "startMs": 3648,
+   "endMs": 4857
+  },
+  {
+   "idx": 3,
+   "type": "8볼트",
+   "travel": 91.3,
+   "startMs": 5157,
+   "endMs": 6065
+  },
+  {
+   "idx": 4,
+   "type": "8볼트",
+   "travel": 91.3,
+   "startMs": 6672,
+   "endMs": 7574
+  },
+  {
+   "idx": 5,
+   "type": "너트",
+   "travel": 24,
+   "startMs": 7886,
+   "endMs": 8790
+  },
+  {
+   "idx": 6,
+   "type": "너트",
+   "travel": 24,
+   "startMs": 9392,
+   "endMs": 10301
+  }
+ ],
+ "savedAt": "2026-12-26 19:54:09",
+ "stepHash": "e1482d28942ef6c0"
+}

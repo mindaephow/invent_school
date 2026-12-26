@@ -487,6 +487,7 @@
   function bandsAt(n) {
     for (let k = Math.min(n, def.steps.length); k >= 1; k--) {
       const st = (n > def.steps.length && def.finalBands) ? { bands: def.finalBands } : (def.steps[k - 1] || {});   // finalBands = 완성 화면 전용 줄(팔을 눕힌 완성 모습 등)
+      if (st.guideOnly && k !== n) continue;   // 안내 그림 번호(서보 영점 등)의 선은 그 번호에서만 — 뒤 번호에 선·잭이 남지 않게
       if (st.bands) {
         if ((st.bandsHideAt || []).indexOf(n) >= 0) return [];
         const xf = window.IVS_MATES.xformAt(def, n);   // 부품처럼 줄도 xform(전체 이동·회전)을 같이 받는다 — 안 그러면 31번처럼 부품만 올라가고 줄이 제자리에 남는다
@@ -1653,6 +1654,8 @@
   Object.assign(DRIVE, cuboAll(), {
     // 교재 114쪽: 10번 모드(2번+4번), 서보 OUT 3
     'cubo-3-cubobike': cubo({ mode: '10번 모드', leds: [2, 4], remote: true, servo: 3, motor: 'DC모터 선은 메인보드 <b>양옆</b>(L·R MOTOR)에, 책과 같게 꽂아요.', text: '전진하면서 <b>F2</b>나 <b>F4</b>를 함께 눌러 조종해 봐요.', moves: [['전진', 'U'], ['후진', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ...CBOTH] }),
+    // 교재 4권 26쪽: 2번 모드, DC모터 오른쪽, 서보 OUT 3
+    'cubo-4-remotefan': cubo({ mode: '2번 모드', leds: [2], remote: true, servo: 3, motor: 'DC모터 → 오른쪽 <b>R MOTOR</b>', moves: [['선풍기 켜기', 'U'], ['선풍기 끄기', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['1단', 'F1'], ['2단', 'F2'], ['3단', 'F3'], ['회전', 'F4'], ['회전 멈춤', 'R']] }),
   });
   // 메타 연결 그림(교재 1단계 6쪽 리모컨·5쪽 메인보드): 누르는 곳에 빨간 테두리. on = 'num'(숫자+OK) · 'r'(R)
   const mtRow = (pics) => `<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;">${pics}</div>`;

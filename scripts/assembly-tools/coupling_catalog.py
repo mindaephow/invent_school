@@ -67,7 +67,11 @@ def scan(A, k, dims, rows, fast):
                 if c_["id"] == "hex":   # hex 는 판 안쪽 홈(4mm)이라 날개는 판 전체 = 같은 부품 h 구멍 높이에 둔다(서보혼 hex +0.5 DB 수정 뒤 31번 볼트 오탐, 2026-12-17)
                     hr_ = next((h for h in o.conn["holes"] if h["id"].startswith("h") and h["id"] != "hex"), None)
                     if hr_: cp_[ax_] = hr_["pos"][ax_]
-                pool.append((o, o.p + o.R @ cp_, o.R, d_))
+                R_ = o.R
+                v_ = np.array(c_["dir"], float)
+                if np.sum(np.abs(v_) > 1e-6) > 1:   # 사선 구멍(135도 브라켓 꺾인 날개): 상자를 구멍 방향으로 돌리고 두께는 실제 판 두께(remotefan 27·28번)
+                    u_ = np.cross(v_, [0.0, 0.0, 1.0]); u_ /= np.linalg.norm(u_); R_ = o.R @ np.column_stack([u_, v_, np.cross(u_, v_)]); d_ = np.array([5.0, (c_.get("len") or 1) / 2.0, 5.0]); cp_ = np.array(c_["pos"], float)
+                pool.append((o, o.p + o.R @ cp_, R_, d_))
         elif FRAMEISH(o.n) or "기어" in o.n: pool.append((o, o.p, o.R, np.array(dims[o.n], float) / 2.0))   # 기어(두께 8·9)도 볼트가 지나는 판 — 실측 큰기어 9
     for b in [o for o in vs if o.new and o.n in ("8볼트", "12볼트") and o.conn["pegs"]]:
         c = b.conn["pegs"][0]; ld = np.array(c["dir"], float); dw = b.R @ ld; ax = int(np.argmax(np.abs(ld)))
@@ -78,9 +82,10 @@ def scan(A, k, dims, rows, fast):
             if any(obb.contains(base - dw * head + dw * s, p, R, d, 0.01) for s in np.arange(0.25, c["len"] + head, 0.5)):
                 sp = obb.span(obb.corners(p, R, d), dw); fr.append((float(sp[0]), float(sp[1]))); gear = gear or "기어" in q.n
         if not fr: continue
+        soft = sum(float(dims[q.n][1]) for q in vs if q.n == "EVA 스펀지" and any(obb.contains(base + dw * s, q.p, q.R, np.array(dims[q.n], float) / 2.0, 0.01) for s in np.arange(0.25, c["len"] + head, 0.5)))   # 프레임 사이 스펀지(2mm)는 판 수에 넣지 않는다(remotefan 25번, 교재 그대로)
         top = min(f[0] for f in fr); bot = max(f[1] for f in fr); hd = float(np.dot(base - dw * head, dw)); tp = float(np.dot(tip, dw))
         has_nut = any(o.new and o.n == "너트" for o in vs)
-        fast.append({"asm": A.id, "step": k, "kind": b.n, "nut": has_nut, "gear": gear, "stack": round(bot - top, 1), "head_off": round(hd - top, 1), "tip_off": round(tp - bot, 1)})
+        fast.append({"asm": A.id, "step": k, "kind": b.n, "nut": has_nut, "gear": gear, "stack": round(bot - top - soft, 1), "head_off": round(hd - top, 1), "tip_off": round(tp - bot, 1)})
     for n in [o for o in vs if o.new and o.n == "너트" and o.conn["pegs"]]:
         c = n.conn["pegs"][0]; ld = np.array(c["dir"], float); dn = n.R @ ld
         nb = n.p + n.R @ (np.array(c["pos"], float) - ld * c["len"] / 2); fr = []

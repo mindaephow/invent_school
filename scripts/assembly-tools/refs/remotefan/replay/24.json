@@ -1,0 +1,16 @@
+{
+ "step": 24,
+ "speed": 0.5,
+ "durationMs": 13997,
+ "moverCount": 17,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "리벳 2@2438,3657",
+  "판 묶음 11@5170",
+  "12볼트 2@7917~9433",
+  "너트 2@10953~12165"
+ ],
+ "savedAt": "2026-12-26 23:00:57",
+ "stepHash": "e2262e95a95c1212"
+}

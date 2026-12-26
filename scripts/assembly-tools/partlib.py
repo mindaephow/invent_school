@@ -34,17 +34,24 @@ def load_connectors(brand):
 
 def load_details():
     """DB 상세내역을 읽는다 → {부품이름: detail}. 같은 이름이 여러 행이면 상세내역이 있는 행을 쓴다. 읽지 못하면 {}."""
-    rows = _db("select=name:data->>name,detail:data->detail,cat:data->>category&data->>subject=eq.robot&limit=1000")
+    rows = _db("select=name:data->>name,detail:data->detail,c:data->connectors,cat:data->>category&data->>subject=eq.robot&limit=1000")
     out = {}
     for r in rows:
         if r.get("cat") == EQ_BRANDS["스카이 로보"]: continue   # 스카이 행은 브랜드 파일(conn_brand_<브랜드>.json)로만 — 같은 이름 큐보 부품을 덮으면 큐보 조립도가 바뀐다
-        if r.get("detail") and r["name"] not in out: out[r["name"]] = r["detail"]
+        if r.get("detail") and r["name"] not in out:
+            d, c = r["detail"], r.get("c") or {}
+            # 사선 구멍(꺾인 브라켓)은 상세내역 방향(+x…-z)으로 적을 수 없다 → 돌기·구멍 목록이 없는 그런 부품만 data.connectors(벡터 dir)를 쓴다
+            if "돌기" not in d and "구멍" not in d and any(sum(1 for v in h["dir"] if abs(v) > 1e-6) > 1 for h in c.get("holes", [])): d = dict(d, _connectors=c)
+            out[r["name"]] = d
     return out
 
 def from_detail(d):
     """상세내역 → {size, pegs, holes}. 지름→r, 방향 문자열→벡터."""
     sz = d.get("크기_mm") or {}
     size = [sz.get("가로(x)"), sz.get("높이(y)"), sz.get("세로(z)")]
+    c = d.get("_connectors")
+    if c: return {"size": size, "pegs": [{k: p[k] for k in ("id", "pos", "dir", "len", "r")} for p in c.get("pegs", [])],
+                  "holes": [{**{k: h[k] for k in ("id", "pos", "dir", "len", "r")}, "through": bool(h.get("through", True))} for h in c.get("holes", [])]}
     pegs = [{"id": p["번호"], "pos": p["위치"], "dir": _DIR[p["방향"]], "len": p["길이"], "r": p["지름"] / 2} for p in (d.get("돌기") or {}).get("목록", [])]
     holes = [{"id": h["번호"], "pos": h["위치"], "dir": _DIR[h["방향"]], "len": h["길이"], "r": h["지름"] / 2, "through": bool(h.get("관통"))} for h in (d.get("구멍") or {}).get("목록", [])]
     return {"size": size, "pegs": pegs, "holes": holes}

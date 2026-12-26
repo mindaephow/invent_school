@@ -771,14 +771,14 @@ class Step:
     def _seat_nut(s, n, R, p, hosts):
         """너트를 볼트 끝이 아니라 볼트가 지나는 판 묶음의 맨 아래 면에 앉힌다 — 너트 목(돌기)이 판 구멍 안으로 들어가고 머리(넓은 쪽)가 홀 테두리 면에 닿는다. 볼트가 지나는 판이 없으면 그대로 둔다."""
         import obb
-        bolt = next((h for h in hosts if h.n in ("8볼트", "12볼트")), None)
+        bolt = next((h for h in hosts if h.n in ("5볼트", "8볼트", "12볼트")), None)
         if bolt is None: return p
         dims = _sink_dims(); c = bolt.conn["pegs"][0]; ld = np.array(c["dir"], float); dw = bolt.R @ ld
         base = bolt.p + bolt.R @ (np.array(c["pos"], float) - ld * c["len"] / 2)
         head = float(np.dot(np.array(c["pos"], float) - ld * c["len"] / 2, ld) + np.array(dims[bolt.n], float)[int(np.argmax(np.abs(ld)))] / 2)
         hide = s.kw.get("hideMade") or {}; bot = None
         for q in s.A.parts:
-            if q.n not in dims or not ("프레임" in q.n or "블록" in q.n or q.n == "서보혼") or str(q.step.index) in hide: continue
+            if q.n not in dims or not ("프레임" in q.n or "블록" in q.n or q.n == "서보혼" or (q.n == "큰기어" and getattr(s, "nutGear", False))) or str(q.step.index) in hide: continue
             d = np.array(dims[q.n], float) / 2
             if any(obb.contains(base - dw * head + dw * t, q.p, q.R, d, 0.01) for t in np.arange(0.25, c["len"] + head, 0.5)):
                 sp = obb.span(obb.corners(q.p, q.R, d), dw); bot = sp[1] if bot is None else max(bot, sp[1])
