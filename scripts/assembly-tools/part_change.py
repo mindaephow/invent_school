@@ -91,10 +91,12 @@ def changed(old, new):
     return sorted(n for n in old if old[n] != new.get(n))
 
 
-def users(parts):
+def users(parts, pre=None):
     """{조립도: [그 조립도가 쓰는 바뀐 부품]} — 저장본(<이름>_asm.json)의 부품 이름으로 찾는다."""
+    import brands
     out = {}
     for name in asmpath.names():
+        if not (name.startswith(pre) if pre else not name.startswith(brands.all_prefixes())): continue   # 브랜드마다 자기 조립도만(사용자 2026-12-26). pre 없음 = 큐보(+EQ)
         steps = _json(asmpath.ap(name, "_asm.json"), {}).get("steps", [])
         hit = sorted({p.get("n") for s in steps for p in s.get("parts", [])} & set(parts))
         if hit: out[name] = hit
@@ -141,7 +143,8 @@ def gate(r, mixed):
 
 
 def publish(stale):
-    cubo = sorted(n for n in stale if not n.startswith(tuple(p for v in BRAND_PRE.values() for p in v)))   # 큐보 칩은 큐보 조립도만(브랜드는 전용 칩)
+    import brands
+    cubo = sorted(n for n in stale if not n.startswith(("eqk", "eqc") + brands.all_prefixes()))   # 큐보 칩은 큐보 조립도만(브랜드는 전용 칩)
     rule_status.put("partchange", {"n": len(cubo), "names": cubo, "parts": {n: stale[n].get("parts", []) for n in cubo} if isinstance(stale, dict) else {}})
 
 
@@ -150,7 +153,9 @@ BRAND_PRE = {"EQ로봇 키즈": ("eqk", "eqc"), "EQ로봇교실": ("eqk", "eqc")
 
 
 def publish_brands(brands):
-    rule_status.put("partchange_brands", {b: {"n": len(e["stale"]), "names": sorted(e["stale"]), "parts": e["stale"]} for b, e in brands.items()})
+    try: cur = json.load(open(rule_status.FILE, encoding="utf-8")).get("partchange_brands", {})   # 다른 브랜드(메타·테크닉) 칸은 그대로 둔다
+    except Exception: cur = {}
+    rule_status.put("partchange_brands", {**{k: v for k, v in cur.items() if isinstance(v, dict)}, **{b: {"n": len(e["stale"]), "names": sorted(e["stale"]), "parts": e["stale"]} for b, e in brands.items()}})
 
 
 def brand_note():
@@ -163,8 +168,8 @@ def brand_note():
         ch = changed(e["fp"], cur)
         if ch:
             print("⚠ %s 부품 모양이 바뀜: %s" % (b, ", ".join(ch)))
-            for name, hit in users(ch).items():
-                if name.startswith(BRAND_PRE[b]): e["stale"][name] = sorted(set(e["stale"].get(name, [])) | set(hit))
+            for name, hit in users(ch, BRAND_PRE[b]).items():
+                e["stale"][name] = sorted(set(e["stale"].get(name, [])) | set(hit))
         e["fp"] = cur; s["brands"][b] = e
     save_state(s); publish_brands(s["brands"])
 

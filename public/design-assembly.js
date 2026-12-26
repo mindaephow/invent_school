@@ -1648,6 +1648,7 @@
       'cubo-3-bighand': own(13, [1, 2, 4], { servo: 3, motor: '', text: '<b>터치센서</b>를 눌러 빅핸드를 움직여요. 종이컵 쌓기를 해 봐요.' }),
       'cubo-3-gripper': drive(3, [3], { servo: 3, motor: SIDE, moves: fine([['집게 조종', 'F1'], ['집게 조종', 'F3']]) }),
       'cubo-3-autocatapult': drive(12, [2, 3, 4], { servo: 3, motor: SIDE, extra: '<b>터치센서</b>가 눌리면 투석기가 장전돼요.', moves: fine([['발사', 'R']]), warn: NOSHOOT }),
+      'cubo-4-bladebattle': drive(1, [1], { servo: 3, motor: '회전 모터(블레이드) → 왼쪽 <b>L MOTOR</b>, 구동 모터 → 오른쪽 <b>R MOTOR</b>', text: '친구들과 배틀 게임을 해 봐요. 버튼에서 손을 떼면 멈춰요.', moves: [...WAY, ['블레이드 회전', 'F1']] }),
     };
   }
   Object.assign(DRIVE, cuboAll(), {

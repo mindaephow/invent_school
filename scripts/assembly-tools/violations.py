@@ -191,6 +191,9 @@ def blind_through(A, k, lat=1.5, ov=0.5, tol=0.5):
                     if abs(abs(float(np.dot(d, hd))) - 1) > 0.02: continue
                     w = pos - hp; t0 = float(np.dot(w, hd))
                     if float(np.linalg.norm(w - t0 * hd)) > lat: continue
+                    # 반대쪽에서 판 막힌 구멍이 같은 축에서 만나면 관통(작은바퀴 h3·h4: 깊이 9+7 = 두께 16, bladebattle 12번 오탐)
+                    if any(np.dot(o, hd) < -0.99 and np.linalg.norm((p - hp) - np.dot(p - hp, hd) * hd) <= lat and abs(np.dot(p - hp, hd)) <= (hl + n) / 2 + tol
+                           for o, p, n in ((wr(h, x)[1], wr(h, x)[0], float(x.get("len") or 0)) for x in h.conn["holes"] if x is not hc and not x.get("through", True))): continue
                     _hf = float(np.dot(d, hd)) * ln / 2; a, b = sorted((t0 - _hf, t0 + _hf))   # 구멍 pos·돌기 pos 모두 깊이·길이의 가운데
                     if min(b, hl / 2) - max(a, -hl / 2) > ov and b > hl / 2 + tol:
                         key = (id(q), c["id"], id(h), hc["id"])
@@ -453,7 +456,7 @@ def shallow_bad(A, k, tol=2.0, lat=1.5, ov=0.5):
     for h in allp:
         for hc in h.conn.get("holes", []):
             hp, hd = wr(h, hc); holes.append((h, hc["id"], hp, hd / (np.linalg.norm(hd) or 1.0), float(hc.get("len") or 0) or 5.0))
-    out = {}
+    out = {}; full = set()   # full = 어느 구멍에든 끝까지 든 돌기(그 아래 판 구멍과의 살짝 겹침은 결합이 아니다 — bladebattle 31번 메인보드)
     for q in allp:
         if q.n in _SHAFTY or re.search(r"축|볼트|너트|리벳", q.n): continue
         for c in q.conn.get("pegs", []):
@@ -466,10 +469,12 @@ def shallow_bad(A, k, tol=2.0, lat=1.5, ov=0.5):
                 if abs(t0) > ln + hl + 1 or float(np.linalg.norm(w - t0 * hd)) > lat: continue
                 _hf = float(np.dot(d, hd)) * ln / 2; a, b = sorted((t0 - _hf, t0 + _hf)); o = min(b, hl / 2) - max(a, -hl / 2)
                 short = min(ln, hl) - o
+                if o > ov and short <= tol: full.add((id(q), c["id"]))
                 if o > ov and short > tol:
                     out.setdefault((id(q), c["id"], id(h), hid), (q, c["id"], h, hid, short))
     res = []
     for q, pid, h, hid, short in out.values():
+        if (id(q), pid) in full: continue
         res.append(([where[id(q)], where[id(h)]], "%s %s 돌기가 %s %s 구멍에 %.1fmm 덜 들어감(돌기 길이·구멍 깊이 중 짧은 쪽까지 들어가야 함)" % (q.n, pid, h.n, hid, short)))
     return res
 

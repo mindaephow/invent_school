@@ -103,15 +103,15 @@ def _session_check():
         if _miss or "autocheckHook" not in _rs:
             _sp.run([sys.executable, os.path.join(here, "setup_new_pc.py"), "--only-ponytail"], capture_output=True)   # 멱등 — 빠진 훅 연결·설치 표시를 채운다
             print("  ⚠ 감시 칩: 훅 연결/설치 표시가 빠져 setup_new_pc --only-ponytail 로 채웠다(빠진 것: %s) → Claude 를 invent_school 폴더에서 다시 열어야 적용" % (", ".join(_miss) or "설치 표시"))
-        _age = (_t.time() * 1000 - _rs.get("autocheckAlive", {}).get("ts", 0)) / 60000
+        _age = (_t.time() * 1000 - _rs.get("autocheckAlive_meta", {}).get("ts", 0)) / 60000
         print("  %s 감시 칩: 상시검사 훅 %s" % ("✅" if _age < 30 else "⚠", ("동작 확인(%d분 전)" % _age) if _age < 30 else "이 세션에서 도는 흔적 없음 — 이 세션을 invent_school 폴더에서 시작하지 않았거나 첫 호출이다(한 번 더 돌려 보고, 그래도 없으면 invent_school 폴더에서 새 세션을 연다)"))
     except Exception as _e: print("  ⚠ 감시 칩 점검 실패:", _e)
     try:   # 빌드 쓰기 오류 기록(asmpath 가 파일 잠김으로 쓰기가 막힐 때 .open_retry.log 에 남긴다, 사용자 지시 2026-11-15) — 기록이 있으면 미루지 말고 지금 원인을 보고 고친다
-        _lg = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".open_retry.log")
         import rule_status as _rs; _rs.sync_writelock()
-        _ls = [l for l in open(_lg, encoding="utf-8").read().splitlines() if "[시작]" in l] if os.path.exists(_lg) else []
+        _mine = _rs.lock_lines("meta")   # 자기 브랜드 기록만(사용자 2026-12-26)
+        _ls = [l for l in _mine if "[시작]" in l]
         if _ls:
-            _fail = sum(1 for l in open(_lg, encoding="utf-8") if "[끝내 실패]" in l)
+            _fail = sum(1 for l in _mine if "[끝내 실패]" in l)
             print("  ⚠ 빌드 쓰기 잠김 기록 %d건(끝내 실패 %d건) — 마지막: %s" % (len(_ls), _fail, _ls[-1][:200]))
             print("     → 미루지 말고 지금 .open_retry.log 의 잡은 프로세스·스냅샷 차이를 읽고 원인을 고친 뒤, 고쳤으면 로그를 비운다(: > .open_retry.log)")
         else: print("  ✅ 빌드 쓰기 잠김 기록 없음")

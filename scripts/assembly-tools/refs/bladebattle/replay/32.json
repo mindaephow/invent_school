@@ -1,0 +1,11 @@
+{
+ "step": 32,
+ "speed": 0.5,
+ "durationMs": 2756,
+ "moverCount": 0,
+ "startFloating": false,
+ "finalSeated": false,
+ "note": "케이블 연결 번호 — 움직이는 부품 없음",
+ "savedAt": "2026-12-26 16:40:52",
+ "stepHash": "88bb679f3fd7c466"
+}

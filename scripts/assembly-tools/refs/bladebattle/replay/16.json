@@ -1,0 +1,52 @@
+{
+ "step": 16,
+ "speed": 0.5,
+ "durationMs": 11125,
+ "moverCount": 26,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "rivet x4",
+  "plate group x21",
+  "bolt"
+ ],
+ "movers": [
+  {
+   "idx": 55,
+   "startMs": 2486,
+   "endMs": 3135
+  },
+  {
+   "idx": 56,
+   "startMs": 3749,
+   "endMs": 4679
+  },
+  {
+   "idx": 57,
+   "startMs": 5284,
+   "endMs": 6212
+  },
+  {
+   "idx": 58,
+   "startMs": 6516,
+   "endMs": 7450
+  },
+  {
+   "idx": 33,
+   "startMs": 8068,
+   "endMs": 8983
+  },
+  {
+   "idx": 41,
+   "startMs": 8068,
+   "endMs": 8983
+  },
+  {
+   "idx": 59,
+   "startMs": 9283,
+   "endMs": 10509
+  }
+ ],
+ "savedAt": "2026-12-26 12:10:26",
+ "stepHash": "487b016d7b0dc374"
+}

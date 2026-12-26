@@ -95,7 +95,7 @@ def changed(old, new):
 def users(parts):
     """{조립도: [그 조립도가 쓰는 바뀐 부품]} — 저장본(<이름>_asm.json)의 부품 이름으로 찾는다."""
     out = {}
-    for name in asmpath.names():
+    for name in [n for n in asmpath.names() if n.startswith("prt")]:   # 자기 브랜드 조립도만
         steps = _json(asmpath.ap(name, "_asm.json"), {}).get("steps", [])
         hit = sorted({p.get("n") for s in steps for p in s.get("parts", [])} & set(parts))
         if hit: out[name] = hit

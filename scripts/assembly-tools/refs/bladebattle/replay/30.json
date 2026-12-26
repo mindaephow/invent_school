@@ -1,0 +1,11 @@
+{
+ "step": 30,
+ "speed": 0.5,
+ "durationMs": 5009,
+ "moverCount": 22,
+ "startFloating": true,
+ "finalSeated": true,
+ "note": "22개 부품이 함께 48mm 내려옴, 시작 2444ms 끝 3262ms (부품별 목록은 생략)",
+ "savedAt": "2026-12-26 15:57:17",
+ "stepHash": "bdba410e4050b409"
+}

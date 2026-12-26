@@ -1,0 +1,30 @@
+{
+ "step": 27,
+ "speed": 0.5,
+ "durationMs": 6854,
+ "moverCount": 3,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 11,
+   "travel": 44,
+   "startMs": 2474,
+   "endMs": 3490
+  },
+  {
+   "idx": 12,
+   "travel": 63,
+   "startMs": 3791,
+   "endMs": 4706
+  },
+  {
+   "idx": 13,
+   "travel": 78.5,
+   "startMs": 5317,
+   "endMs": 6240
+  }
+ ],
+ "savedAt": "2026-12-26 14:20:44",
+ "stepHash": "994a544316558cb9"
+}

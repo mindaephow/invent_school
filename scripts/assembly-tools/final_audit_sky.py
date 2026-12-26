@@ -5,7 +5,7 @@
 #   · 만든 번호(부품이 있는 번호) 전체를 훑어 번호마다 빠진 것을 표로 보여 준다.
 #   · --fix : 자동으로 채울 수 있는 것(홀라인 그림 NN_1·NN_2 다시 만들기, 작업 점검 블록 다시 계산)은 채우고, 사람이 판단해야 하는 것은 목록으로 남긴다.
 #   점검 항목: 작업 점검 블록 · 읽기 표 7칸 · 읽기 표 부품 = 모델 부품 · 축 파일(_axes.json)과 fit 오차(2px 초과·옮겨 쓴 값 표시) · 그림 3장(NN·NN_1·NN_2) ·
-#            비교 증거(cmp/NN.png) · 카메라 camSrc · 확인 필요(review) 표시 · 추정 표시. 결과는 refs/<이름>/final_audit.md 로도 저장한다.
+#            비교 증거(cmp/NN.jpg) · 카메라 camSrc · 확인 필요(review) 표시 · 추정 표시. 결과는 refs/<이름>/final_audit.md 로도 저장한다.
 import asmpath  # 조립도 파일 자리(스카이로보/조립도/<권>/<이름>/) 연결
 import sys, os, json, subprocess
 sys.stdout.reconfigure(encoding="utf-8")
@@ -55,7 +55,7 @@ def main():
             if k not in idxs or not os.path.exists(os.path.join(D, ("%02d.jpg" % n) if k == 0 else ("%02d_%d.jpg" % (n, k)))):
                 miss.append("그림 idx%d 없음" % k); fixable["img"].append(n) if k else None
         if not any(os.path.exists(os.path.join(D, "cmp", "%02d.%s" % (n, e))) for e in ("png", "jpg")): miss.append("책↔화면 비교 증거(record_check) 없음")
-        if s.get("camSrc") != "eye": miss.append("카메라 출처가 eye 가 아님(%s)" % s.get("camSrc"))
+        if s.get("camSrc") not in ("eye", "fit"): miss.append("카메라를 책에 맞추지 않음(%s)" % s.get("camSrc"))
         if s.get("review"): warn.append("확인 필요(마무리 안 됨) 표시")
         rows.append((n, miss, warn))
     if fix:

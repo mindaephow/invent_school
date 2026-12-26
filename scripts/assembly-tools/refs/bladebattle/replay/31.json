@@ -1,0 +1,11 @@
+{
+ "step": 31,
+ "speed": 0.5,
+ "durationMs": 3964,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "note": "메인보드 1개가 42mm 내려옴(2413~3317ms)",
+ "savedAt": "2026-12-26 16:40:51",
+ "stepHash": "24524abd88ba7fb9"
+}

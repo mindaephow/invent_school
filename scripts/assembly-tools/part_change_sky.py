@@ -143,7 +143,7 @@ def gate(r, mixed):
 
 
 def publish(stale):
-    rule_status.put("partchange", {"n": len(stale), "names": sorted(stale)[:20]})
+    pass   # 큐보 "partchange" 칩에 쓰지 않는다 — 스카이 칩은 part_change.py brand_note 의 partchange_brands["스카이 로보"](사용자 2026-12-26)
 
 
 def note(before=None):

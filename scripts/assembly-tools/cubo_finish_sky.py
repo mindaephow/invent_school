@@ -2,7 +2,7 @@
 # 분류 ② 결합 방식 의존 — 미적용(큐보 값·큐보 결합 방식 그대로라 스카이 판정으로 믿지 말 것): 큐보 케이블·리모컨 모양 — 스카이 부품에 맞춘 것 아님.
 """스카이 로보 케이블 표시·완성 화면 도구(사용자 2026-12-19, 모범 = 3권 autocatapult). 조립도 스크립트는 좌표만 주고 모양은 여기서 만든다.
 wires(길들) 짧은 3선(검정·흰·흰) · ties(점, 색) 짝 색 띠 · plugs(시작, 끝) 듀폰 잭 — step.kw["bands"] 에 더한다. 단자 표시는 cable3.port_mark.
-finish(A, 메인보드, ["R2"]) 완성 화면: 켜지는 LED + "리모컨 모드"·L-M·R-M 그림."""
+finish(A, 메인보드, ["R2"]) 완성 화면: 켜지는 LED(카드·3D 리모컨 없음)."""
 import numpy as np
 import cable3_sky as cable3
 
@@ -84,10 +84,6 @@ def plugs(pairs):
 
 
 def finish(A, mb, leds, label="리모컨 모드", ports=("L-M", "R-M"), step=None, remote_p=None):
-    """완성 화면(책 완성 쪽의 모드 그림): 켜지는 LED 덧그리기 + 글(label)·LED 칸 그림·모터 단자(ports). 값은 전부 책에 나온 대로 준다.
-    leds = ["R2"] 처럼 색+숫자. 3D 리모컨은 책에 있을 때만 step·remote_p(가운데, y = 바닥 + 7.5)를 준다.
+    """완성 화면: 켜지는 LED 만 덧그린다(leds = ["R2"] 처럼 색+숫자). 분홍 안내 카드·3D 리모컨은 넣지 않는다(모든 로봇, 사용자 2026-12-23·12-26).
     finalBands 가 있으면 완성 화면은 그것만 그리므로 케이블 줄은 먼저 A.meta["finalBands"] 에 채워 둔다."""
     A.meta.setdefault("finalBands", []).extend(cable3.mode_mark(mb.p, mb.R, leds))
-    if remote_p is not None:
-        step.place("리모컨", np.array([[0.0, 0, -1], [0, 1, 0], [1, 0, 0]]), np.array(remote_p, float), finalOnly=True, loose=True)
-    A.meta["finalMark"] = {"type": "caution", "label": label, "leds": list(leds), "ports": list(ports)}

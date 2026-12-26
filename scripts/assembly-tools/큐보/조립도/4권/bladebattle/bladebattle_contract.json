@@ -1,0 +1,212 @@
+{
+"1": {
+"parts": {
+"서보모터": 1,
+"메인보드": 1
+},
+"noPart": false
+},
+"2": {
+"parts": {
+"59프레임": 1,
+"서보고정볼트": 1
+},
+"noPart": false
+},
+"3": {
+"parts": {
+"515프레임": 1,
+"리벳": 4
+},
+"noPart": false
+},
+"4": {
+"parts": {
+"리벳": 4,
+"59프레임": 1,
+"12볼트": 1,
+"너트": 1
+},
+"noPart": false
+},
+"5": {
+"parts": {
+"DC모터": 1
+},
+"noPart": false
+},
+"6": {
+"parts": {
+"3단블록": 8,
+"315프레임": 2
+},
+"noPart": false
+},
+"7": {
+"parts": {},
+"noPart": true
+},
+"8": {
+"parts": {
+"리벳": 4,
+"35프레임": 1
+},
+"noPart": false
+},
+"9": {
+"parts": {
+"59프레임": 1,
+"35프레임": 1
+},
+"noPart": false
+},
+"10": {
+"parts": {
+"25프레임": 4,
+"2단블록": 4
+},
+"noPart": false
+},
+"11": {
+"parts": {
+"515프레임": 1
+},
+"noPart": false
+},
+"12": {
+"parts": {
+"작은바퀴": 2,
+"축": 2,
+"부시": 4
+},
+"noPart": false
+},
+"13": {
+"parts": {
+"부시": 2
+},
+"noPart": false
+},
+"14": {
+"parts": {
+"부시": 2
+},
+"noPart": false
+},
+"15": {
+"parts": {
+"둥근서보혼": 1
+},
+"noPart": false
+},
+"16": {
+"parts": {
+"리벳": 4,
+"12볼트": 1
+},
+"noPart": false
+},
+"17": {
+"parts": {
+"515프레임": 1
+},
+"noPart": false
+},
+"18": {
+"parts": {
+"리벳": 4,
+"215프레임": 1
+},
+"noPart": false
+},
+"19": {
+"parts": {
+"DC모터": 1
+},
+"noPart": false
+},
+"20": {
+"parts": {
+"37프레임": 2
+},
+"noPart": false
+},
+"21": {
+"parts": {
+"중간바퀴": 2,
+"축": 2,
+"부시": 4
+},
+"noPart": false
+},
+"22": {
+"parts": {},
+"noPart": false
+},
+"23": {
+"parts": {
+"315프레임": 1,
+"리벳": 4,
+"큰기어": 1
+},
+"noPart": false
+},
+"24": {
+"parts": {
+"3단블록": 2
+},
+"noPart": false
+},
+"25": {
+"parts": {
+"315프레임": 1
+},
+"noPart": false
+},
+"26": {
+"parts": {
+"축": 1,
+"부시": 1
+},
+"noPart": false
+},
+"27": {
+"parts": {
+"큰기어": 1,
+"부시": 2
+},
+"noPart": false
+},
+"28": {
+"parts": {
+"중간바퀴": 2,
+"축": 2,
+"부시": 2
+},
+"noPart": false
+},
+"29": {
+"parts": {
+"부시": 2
+},
+"noPart": false
+},
+"30": {
+"parts": {},
+"noPart": false
+},
+"31": {
+"parts": {},
+"noPart": false
+},
+"32": {
+"parts": {},
+"noPart": true
+},
+"33": {
+"parts": {
+"리모컨": 1
+},
+"noPart": true
+}
+}
