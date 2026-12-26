@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import { unzipSync, strFromU8 } from 'fflate'
 import { createClient } from '@supabase/supabase-js'
 
 // 발명교실 유튜브 화면은 본사 관리자만 받는다(사용자 2026-12-24). 주소를 알아도 관리자가 아니면 내용 파일이 내려가지 않는다.
@@ -19,6 +20,9 @@ async function isAdmin(token) {
     return false
   }
 }
+
+// 확정본 zip 에서 글로 된 코드만 꺼낸다 → { 파일: 글 }
+const codeTexts = (zip) => Object.fromEntries(Object.entries(unzipSync(zip, { filter: (f) => f.originalSize < 200000 && /robot-video-system\/.*(\.(jsx?|mjs|py)|음성대본\.md)$/.test(f.name) })).map(([name, raw]) => [name.split('robot-video-system/')[1], strFromU8(raw)]))
 
 // 관리자가 아닐 때 보내는 화면: 로그인 세션은 브라우저에만 있으므로, 관리자 세션이면 쿠키에 담아 한 번 다시 연다.
 function gate(content) {
@@ -41,6 +45,11 @@ function gate(content) {
 }
 
 export async function GET(request) {
-  const content = page()
-  return (await isAdmin(request.cookies.get('ivs_adm')?.value)) ? html(content, 200) : html(gate(content), 401)
+  const content = page(), admin = await isAdmin(request.cookies.get('ivs_adm')?.value), query = new URL(request.url).searchParams, code = query.get('code')
+  if (admin && /^\d{2}$/.test(code || '')) { // 편 확정본(코드) 내려받기: 만든 PC 에만 있는 파일
+    const file = path.join(process.cwd(), 'docs/발명교실유튜브_참고/확정본', code + '편.zip')
+    if (query.get('view') && fs.existsSync(/*turbopackIgnore: true*/ file)) return Response.json(codeTexts(fs.readFileSync(/*turbopackIgnore: true*/ file)), { headers: { 'Cache-Control': 'private, no-store' } })
+    return fs.existsSync(/*turbopackIgnore: true*/ file) ? new Response(fs.readFileSync(/*turbopackIgnore: true*/ file), { headers: { 'Content-Type': 'application/zip', 'Cache-Control': 'private, no-store' } }) : new Response('', { status: 404 })
+  }
+  return admin ? html(content, 200) : html(gate(content), 401)
 }

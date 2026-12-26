@@ -44,17 +44,17 @@ const eyebrows = (b, mood) => {
   if (mood === "stern") return [-1, 1].map((s) => `<path d="M${s * (b.dx + b.w)},${b.y - 14} L${s * (b.dx - b.w)},${b.y + 9}" fill="none" stroke="${b.ink}" stroke-width="10" stroke-linecap="round"/>`).join("");
   return `<g transform="translate(0,${mood === "surprise" ? -12 : mood === "excited" ? -5 : 0})">${b.svg}</g>`;
 };
-// 입 그림의 위치·크기를 읽어 이를 악문 입을 같은 자리에 그린다
+// 입 그림의 위치·크기를 읽어 이를 악문 입을 같은 자리에 그린다. 비스듬한 모습·옆모습은 위치가 두 겹이라 모두 읽는다(한 겹만 읽어 입이 발 쪽에 그려진 적이 있다)
+const mouthAt = (mouths, path) => { const g = mouths.wide.match(/<g transform="[^"]*">/g) ?? ['<g transform="translate(0,-48)">']; return g.join("") + path + "</g>".repeat(g.length); };
 const gritted = (mouths) => {
-  const t = mouths.wide.match(/<g transform="[^"]*">/)?.[0] ?? '<g transform="translate(0,-48)">';
-  return `${t}<path d="M-28,4 Q-14,-10 0,-4 Q14,-10 28,4 Q20,18 0,13 Q-20,18 -28,4 Z" fill="#fff" stroke="#1f2d3d" stroke-width="6" stroke-linejoin="round"/><path d="M-22,6 Q0,0 22,6 M-9,-4 V14 M9,-4 V14" fill="none" stroke="#1f2d3d" stroke-width="3"/></g>`;
+  return mouthAt(mouths, `<path d="M-28,4 Q-14,-10 0,-4 Q14,-10 28,4 Q20,18 0,13 Q-20,18 -28,4 Z" fill="#fff" stroke="#1f2d3d" stroke-width="6" stroke-linejoin="round"/><path d="M-22,6 Q0,0 22,6 M-9,-4 V14 M9,-4 V14" fill="none" stroke="#1f2d3d" stroke-width="3"/>`);
 };
 
 // 단호: 꾹 다문 입(양 끝이 내려간 선)
-const firm = (mouths) => `${mouths.wide.match(/<g transform="[^"]*">/)?.[0] ?? '<g transform="translate(0,-48)">'}<path d="M-24,12 Q0,-4 24,12" fill="none" stroke="#1f2d3d" stroke-width="7" stroke-linecap="round"/></g>`;
+const firm = (mouths) => mouthAt(mouths, `<path d="M-24,12 Q0,-4 24,12" fill="none" stroke="#1f2d3d" stroke-width="7" stroke-linecap="round"/>`);
 
 // 입체감: 윤곽 안쪽의 아래·오른쪽은 어둡게, 위·왼쪽은 밝게 (모든 캐릭터 공통)
-const VOLUME = `<filter id="volume" x="-600" y="-600" width="1200" height="1200" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+const VOLUME = `<filter id="volume" x="-1.5" y="-1" width="4" height="3" color-interpolation-filters="sRGB">
 <feMorphology in="SourceAlpha" operator="erode" radius="4" result="in"/>
 <feOffset in="in" dx="-13" dy="-11" result="a"/><feComposite in="in" in2="a" operator="out" result="low"/><feGaussianBlur in="low" stdDeviation="3" result="lowb"/><feComposite in="lowb" in2="in" operator="in" result="lowc"/>
 <feFlood flood-color="#3a1a3a" flood-opacity="0.24"/><feComposite in2="lowc" operator="in" result="shade"/>
@@ -65,10 +65,10 @@ const Svg = ({ html, flat, ...p }) => <g {...p} dangerouslySetInnerHTML={{ __htm
 // 0 → 1 → 0 : 동작 구간 안에서만 부드럽게 켜진다
 const during = (t, a, dur, ease = 0.25) => interpolate(t, [a, a + ease, a + dur, a + dur + ease], [0, 1, 1, 0], clamp);
 
-export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly = false, id = "c" }) => {
+export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly = false, id = "c", phase = 0 }) => {
   const t = useCurrentFrame() / useVideoConfig().fps;
   const d = char.dims;
-  let px = x, bob = Math.sin(t * 3.6) * 3, tilt = 0, mouth = "closed", glad = false;
+  let px = x, bob = Math.sin((t + phase) * (3.6 - (phase % 1))) * 3, tilt = 0, mouth = "closed", glad = false;
   let view = "front", mood = "smile", lift = 0, lean = 0;
   const leg = [0, 0], arm = [6, 6];
   const elbow = [0, 0], knee = [0, 0]; // 팔꿈치·무릎을 더 굽히는 각도(+ 는 화면에서 시계 방향)
@@ -100,7 +100,7 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
         mouth = ["small", "wide", "small", "o", "wide", "closed"][beat % 6];
         tilt = Math.sin((t - a.at) * 5) * 3;
       }
-      const g = during(t, a.at + 0.15, Math.min(a.dur - 0.25, 1.4));
+      const g = during(t, a.at + 0.15, Math.max(0.3, Math.min(a.dur - 0.25, 1.4)));
       const i = actions.some((b) => b.type === "turn" && b.view.startsWith("front-") && t >= b.at && t < b.at + b.dur) ? 1 : 0; // 대각선이면 보는 쪽 손을 내민다
       arm[i] = Math.max(arm[i], 6 + g * 12); elbow[i] += (i ? -1 : 1) * g * 84;
     }
@@ -144,7 +144,7 @@ export const Actor = ({ char, x, y, scale = 1, actions = [], set = {}, headOnly 
   if (mood === "surprise") mouth = mouth === "closed" ? "o" : mouth;
   if (mood === "excited") mouth = mouth === "closed" ? "wide" : mouth;
   const crying = mood === "cry"; if (crying) { mood = "worry"; if (mouth === "closed") mouth = "o"; }
-  const blink = interpolate(t % 3.2, [2.9, 2.98, 3.06], [1, 0.1, 1], clamp);
+  const blink = interpolate((t + phase) % (3.2 + (phase % 1)), [2.9, 2.98, 3.06], [1, 0.1, 1], clamp);
   const side = view === "left" || view === "right", back = view.startsWith("back");
   const rear = view === "back-left" || view === "back-right"; // 뒤 대각선: 앞 대각선의 틀을 뒤집어 쓴다(옆면이 보는 쪽에 온다)
   const dia = rear || view === "front-left" || view === "front-right" ? char.diag : null, D = dia?.thick ?? 0; // 대각선: D 는 옆 두께
