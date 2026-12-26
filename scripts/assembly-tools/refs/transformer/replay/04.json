@@ -1,0 +1,23 @@
+{
+ "step": 4,
+ "speed": 0.5,
+ "durationMs": 16876,
+ "moverCount": 10,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "1:af9d6d08@2462",
+  "2:af9d6d08@3698",
+  "3:af9d6d08@5232",
+  "4:af9d6d08@6464",
+  "5:56bced65@7998",
+  "6:56bced65@9531",
+  "7:2477d9f4@10780",
+  "8:2477d9f4@12311",
+  "9:487a7ba1@13514",
+  "10:487a7ba1@15031"
+ ],
+ "note": "감독이 화면 재생 결과를 요약해 옮겨 적음(movers 좌표 생략)",
+ "savedAt": "2026-12-27 01:21:40",
+ "stepHash": "03e987a987c1387d"
+}
