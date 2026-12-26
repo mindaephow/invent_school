@@ -351,7 +351,7 @@ export function SiteHeader({ homeOnly }) {
       <div className="wrap nav">
         <a className="brand" href="/">
           <Logo />
-          <span className="brand-name"><small>think</small>발명융합과학교실</span>
+          <span className="brand-name"><small>Brain Think</small>발명융합과학교실</span>
           <HeadLogo />
         </a>
         <nav className="nav-links" aria-label="페이지 안내">

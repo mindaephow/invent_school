@@ -221,7 +221,7 @@ def check(name, only=None):
         if rules.get("chips_verify"):   # 왼쪽 점검 칩(규칙 가-0 다-3, 사용자 지시 2026-11-10) — 칩 기록이 없거나 번호를 고친 뒤 안 돌렸으면 ❌: 그 번호는 끝난 것이 아니다
             _vr = verif.get(str(k)) if isinstance(verif, dict) else None
             if not _vr: items.append((bad, "점검 칩", "verify_step 기록 없음(왼쪽 칩이 회색) — python verify_step.py %s %d (record_check.py 가 자동으로 돌린다)" % (name, k)))
-            elif fp(st) is not None and _vr.get("지문") != fp(st): items.append((bad, "점검 칩", "점검 뒤 번호 내용이 바뀜(낡음) — python verify_step.py %s %d 를 다시 돌린다" % (name, k)))
+            elif fp(st) is not None and _vr.get("지문") != fp(st) and _vr.get("지문2") != stepfp.fp_free(st): items.append((bad, "점검 칩", "점검 뒤 번호 내용이 바뀜(낡음) — python verify_step.py %s %d 를 다시 돌린다" % (name, k)))
             else: items.append(("✅" if _vr.get("상태") == "통과" else "⚠", "점검 칩", "상태 %s — %s" % (_vr.get("상태"), ", ".join("%s %s" % (a, {"ok": "✅", "warn": "⚠", "fail": "❌"}.get(b, b)) for a, b in (_vr.get("항목") or {}).items() if b != "ok") or "전부 ✅")))
         if rules.get("overlay_proof"):   # P 증명 — 책 그림 위 겹침 그림(NN_3.jpg). 지문이 지금 내용과 같아야 한다(옛 작업 그림으로 통과 금지, 사용자 2026-12-06)
             _ov = _ovidx.get(k)

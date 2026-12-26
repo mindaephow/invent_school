@@ -81,11 +81,16 @@ def step_index(st, steps):
     """st 가 steps 의 몇 번인가(1부터) — 같은 객체를 먼저 찾고, 없으면 내용이 같은 것."""
     return next((i + 1 for i, s_ in enumerate(steps) if s_ is st), None) or next((i + 1 for i, s_ in enumerate(steps) if s_ == st), None)
 
+def fp_free(st):
+    """설명 글(note)을 뺀 지문 — 설명만 고쳤을 때 증거·점검 칩이 낡지 않게(사용자 2026-12-27)."""
+    return fp(dict(st, note=""))
+
+
 def same(ev, st, steps):
     """저장된 증거(ev)가 이 번호의 지금 모양과 같은가 — 정확한 지문이 같거나, 모양 지문이 같으면 같다.
     모양 지문은 지금 정의(번호 화면 모양: idx + 들어오는 자리)와 앞선 두 정의(idx 만 · 옛 정의)로 남긴 증거를 모두 받는다 — 이미 남긴 증거를 다시 찍게 하지 않는다."""
     if not ev: return False
-    if ev.get("fp") == fp(st): return True
+    if ev.get("fp") == fp(st) or ev.get("fpn") == fp_free(st): return True
     if not ev.get("shape"): return False
     idx = step_index(st, steps); anc = anchor(steps)
     return ev["shape"] in {shape_fp(st, anc, idx, steps), shape_fp(st, anc, idx), shape_fp(st, anc)}

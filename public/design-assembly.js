@@ -659,7 +659,7 @@
       const note = st.note || '', mk = note.indexOf(NLC + '━ 작업 점검 ━');
       if (mk < 0) miss.push('작업 점검 블록 없음');
       else note.slice(mk).split(NLC).forEach((l) => { if (l.indexOf('☐ ') === 0) miss.push(l.slice(2)); });
-      if (st.camSrc !== 'eye') miss.push('카메라 출처가 eye 가 아님(' + (st.camSrc || '없음') + ')');
+      if (st.camSrc !== 'eye' && st.camSrc !== 'fit') miss.push('카메라를 책에 맞추지 않음(' + (st.camSrc || '없음') + ')');   // final_audit.py 와 같은 기준(fit = axes_fit 값)
       const have = (refsMeta && refsMeta[n]) ? refsMeta[n].map((r) => r.idx) : [];
       [0, 1, 2].forEach((i) => { if (have.indexOf(i) < 0) miss.push('그림 ' + i + '번 DB 에 없음'); });
       if (st.review) warn.push('확인 필요(마무리 안 됨)');

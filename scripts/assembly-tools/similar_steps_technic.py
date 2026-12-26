@@ -82,7 +82,7 @@ def show(name, k, limit=None, file=sys.stdout, only=None, detail=False):
     if not res: print("  (이 번호의 새 부품을 찾지 못했다)", file=file); return
     for p, hits in res.items():
         print("  ■ %s — 이전 조립도에서 이 부품이 새로 들어간 번호 %d개%s" % (p, len(hits), " (없음)" if not hits else " (작업한 순서)"), file=file)
-        for _ws, nm, i, d in hits:
+        for _ws, nm, i, d in (hits[-limit:] if limit else hits):
             fit = " · ".join("%s %s" % (l, ("%.2fpx" % e) if e is not None else "-") for l, e, t, c, r in d["fits"]) or "격자 없음"
             cam = ("θ%s φ%s" % (d["cam"][0], d["cam"][1])) if d["cam"][0] is not None else "카메라 없음"
             print("    ▸ %s %d번 | 같이 들어간 부품 %s | %s | %s | 그림 %s" % (nm, i, d["parts"], fit, cam, ",".join(x for x in d["imgs"]) or "없음"), file=file)

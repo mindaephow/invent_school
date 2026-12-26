@@ -18,6 +18,7 @@ def _flow():
         import eqlib, brands; _kd = (brands.NEW[brands.brand_of(name)][0] if brands.brand_of(name) else ("EQ" if name[:3] in eqlib.EQ else "스카이로보"))   # EQ로봇 조립도(eqlib.EQ 접두어)는 EQ/규칙 문서를 보여 준다(스카이 로보 이름은 그대로)
         rd = os.path.join(here, _kd, "규칙")
         for fn, mk, title in (("3_번호하나.md", "한화면", "번호 하나 — 늘 지킬 것·1~9단계 (단계별 할 일은 " + _kd + "/규칙/3_번호하나.md)"), ("4_막힐때.md", "상황색인", "상황 색인 (막히거나 책과 다르면 증상을 찾아 그 규칙만 연다 — " + _kd + "/규칙/4_막힐때.md)")):
+            if mk == "상황색인" and "--색인" not in sys.argv: print("═══ 막히면: python number_start_sky.py %s %d --색인 (상황 색인) ═══" % (name, k)); continue
             t = open(os.path.join(rd, fn), encoding="utf-8").read()
             print("═══ %s ═══" % title); print(t[t.index("<!-- %s -->" % mk) + len("<!-- %s -->" % mk):t.index("<!-- /%s -->" % mk)].strip()); print()
     except Exception as e_: print("⚠ 한화면·상황 색인을 못 읽음(규칙 폴더의 3_번호하나.md·4_막힐때.md 를 직접 연다):", e_)
@@ -128,7 +129,7 @@ _warn()
 def _remind():
     try:   # 다른 조립도에서 같은 부품이 새로 들어간 번호의 이미지 작업(격자·카메라·그림·풀이)을 먼저 본다(D15)
         import similar_steps_sky as _ss
-        print("═══ 이전 조립도에서 같은 부품이 들어간 번호 — 격자·카메라·그림을 먼저 참고한다 (%s %d번, D15) ═══" % (name, k)); _ss.show(name, k)
+        print("═══ 이전 조립도에서 같은 부품이 들어간 번호 — 격자·카메라·그림을 먼저 참고한다 (%s %d번, D15) ═══" % (name, k)); _ss.show(name, k, limit=3); print("  (최근 3개만 — 전체: python similar_steps_sky.py %s %d)" % (name, k))
     except Exception as _e_: print("(참고 번호 검색 실패: %s)" % str(_e_)[:80])
     try:
         print("═══ 이미 알고 있는 정보 — 이미지 작업 전에 읽는다 (%s %d번) ═══" % (name, k))

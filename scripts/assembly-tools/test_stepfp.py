@@ -26,3 +26,10 @@ h = steps(); h[2]["parts"].append(dict(h[2]["parts"][0])); assert not stepfp.geo
 c1, c2, c3 = steps(), steps(), steps(); c1[2]["cam"] = {"theta": 0.8, "phi": 1.3}; c2[2]["cam"] = {"theta": 0.95, "phi": 1.3}; c3[2]["cam"] = {"theta": 1.4, "phi": 1.3}
 assert stepfp.geo_diff(G(c1, 3), G(c2, 3))[0] and not stepfp.geo_diff(G(c1, 3), G(c3, 3))[0], "보는 방향 허용(15°)이 안 맞는다"
 print("OK 증거 모양 지문")
+
+# 설명 글만 바뀌면 낡지 않고, 조립이 바뀌면 낡는다(2026-12-27)
+_s = {"note": "가", "parts": [{"n": "x", "p": [0, 0, 0], "r": [0, 0, 0]}]}
+_e = {"fp": stepfp.fp(_s), "fpn": stepfp.fp_free(_s)}
+assert stepfp.same(_e, dict(_s, note="나"), [_s])
+assert not stepfp.same(_e, {"note": "가", "parts": [{"n": "y", "p": [0, 0, 0], "r": [0, 0, 0]}]}, [_s])
+print("OK 설명 글 지문")

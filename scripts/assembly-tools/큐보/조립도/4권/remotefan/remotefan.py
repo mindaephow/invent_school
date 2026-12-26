@@ -131,7 +131,6 @@ import moves as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 mv.recenter_set(A, [1, 3, 4, 5, 6], slot=1, follow=(2,))   # 바퀴 몸(창고 1) 가운데를 원점으로(A4). 2번은 바퀴가 한쪽 끝에만 달려 중심이 치우쳐 뺀다(1번 화면 그대로)
 import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.meta["lift"][str(len(A.steps) + 1)] = A.meta["lift"][str(len(A.steps))]   # 완성 화면(34)도 바퀴가 바닥에 닿게 33번과 같은 올림(큐보는 floor_lift_all 이 완성 화면을 안 잰다)
-import stepchecks; stepchecks.apply(A, "remotefan")
 
 # ── 03 부품 정리(1차, 책 그림에서 읽음). LIST 와 다른 것은 진행기록.md 메모
 _NONE = "없음(합치는 단계)"
@@ -141,7 +140,7 @@ USED = {1: "713프레임 2, 2단블록 4, 37프레임 1", 2: "T축 2, 중간바�
         16: "35프레임 1, 서보고정볼트 1", 17: "3단블록 2", 18: "515프레임 1", 19: "35프레임 1, 3단블록 2", 20: _NONE, 21: "515프레임 1", 22: _NONE,
         23: "135도 브라켓 2, 35프레임 1, 5볼트 4, 너트 4", 24: "리벳 2, 큰기어 1, 12볼트 2, 너트 2",
         25: "215프레임 2, EVA 스펀지 2, 29프레임 2, 8볼트 4, 너트 4 (2벌)", 26: "리벳 4, 17프레임 2 (2벌)",
-        27: "5볼트 2, 너트 2", 28: "5볼트 2, 너트 2", 29: "부시 1, T축 1", 30: "리벳 2, 15프레임 1", 31: "리튬인산철 SET 1", 32: _NONE, 33: _NONE}
+        27: "5볼트 2, 너트 2", 28: "5볼트 2, 너트 2", 29: "부시 1, T축 1", 30: "리벳 2, 15프레임 1", 31: _NONE, 32: _NONE, 33: _NONE}
 for _i, _u in USED.items():
     A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
@@ -401,7 +400,7 @@ _bt24 = [s24.attach("12볼트", np.eye(3), {"p1": (pl23, _h)}, dir=[0, 1, 0], jo
 for _b in _bt24:
     _b.extra["pegDepth"] = _b.conn["pegs"][0]["len"]
 _nt24 = [s24.recv("너트", np.eye(3), {"h1": (_b, "p1")}, joinOrder=4) for _b in _bt24]
-s24.cam = (-0.65, 0.89, False, None, None, None); s24.camSrc = "eye"
+s24.cam = (-0.60, 0.96, False, None, None, None); s24.camSrc = "fit"
 _h24 = {id(q): q.extra.get("hover") for st in A.steps[:22] for q in st.parts}
 mv.auto_hover(A)
 for st in A.steps[:22]:   # 1~22번 띄움은 그대로
@@ -602,6 +601,7 @@ A.meta["lift"]["34"] = A.meta["lift"]["33"]
 A.meta["finalBands"] = _cf.board_cables((_mb.p, _mb.R), (_sv.p, _sv.R), [(_mo33, "R")], port="3")
 _cf.finish(A, s33, _mb, [2])   # 모드 2 불만. 분홍 안내 카드·3D 리모컨 없음(2026-12-23·12-26)
 
+import stepchecks; stepchecks.apply(A, "remotefan")
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

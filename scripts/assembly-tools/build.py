@@ -352,6 +352,9 @@ if rules.get("placecheck"):
 _ckf = name + "_checks.json"
 if not os.path.exists(_ckf):   # 2026-10-10: 조립 스크립트 끝에 import stepchecks; stepchecks.apply(A, "<이름>") 가 없으면 번호별 점검이 한 번도 안 돌아 규칙을 건너뛰게 된다
     sys.exit("❌ " + _ckf + " 가 없다 — 조립 스크립트 끝(A.save_links() 앞)에 `import stepchecks; stepchecks.apply(A, \"" + name + "\")` 를 넣고 다시 돌린다. 이 검사는 건너뛸 수 없다.")
+_noblk = [k_ for k_, s_ in enumerate(asm, 1) if (s_.get("parts") or s_.get("moveMade") or s_.get("madeNoPart")) and "━ 작업 점검 ━" not in s_.get("note", "")]   # 점검 호출이 스크립트 중간에 있으면 뒤 번호가 한 번도 점검되지 않는다(사용자 2026-12-27)
+if _noblk:
+    sys.exit("❌ 점검을 안 거친 번호가 있다(%s) — `import stepchecks; stepchecks.apply(A, \"%s\")` 를 조립 스크립트 맨 끝(A.save_links() 바로 앞)으로 옮긴다." % (", ".join(map(str, _noblk[:40])), name))
 if os.path.exists(_ckf):
     _ck = json.load(open(_ckf, encoding="utf-8")); _bl = _ck.get("blocking", [])
     _bl = [b_ for b_ in _bl if not (re.match(r"(\d+)번", b_) and int(re.match(r"(\d+)번", b_).group(1)) > _upto)]   # 아직 시작하지 않은 뒤 번호는 막지 않는다(번호를 순서대로 만드는 규칙 A1)

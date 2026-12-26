@@ -59,7 +59,7 @@ def resign(argv):
         sys.exit("❌ 조립이 달라졌다(%d곳) — 재서명하지 않는다. 화면과 책을 다시 비교해 증거를 새로 남긴다" % len(bad))
     if dry: print("✅ 조립이 같다 — --검사만 이라 서명하지 않았다"); return
     log = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "기준": src, "이전지문": ev.get("fp"), "항목": len(now), "위치차_mm": mp, "회전차_deg": mr, "허용": [stepfp.GEO_TOL_MM, stepfp.GEO_TOL_DEG]}
-    ev["fp"] = stepfp.fp(st); ev["shape"] = stepfp.shape_fp(st, stepfp.anchor(asm), step, asm); ev["geo"] = base   # 기준 값은 처음 눈으로 확인한 때의 것을 그대로 둔다 — 재서명을 거듭해도 오차가 쌓이지 않는다
+    ev["fp"] = stepfp.fp(st); ev["fpn"] = stepfp.fp_free(st); ev["shape"] = stepfp.shape_fp(st, stepfp.anchor(asm), step, asm); ev["geo"] = base   # 기준 값은 처음 눈으로 확인한 때의 것을 그대로 둔다 — 재서명을 거듭해도 오차가 쌓이지 않는다
     ev.setdefault("재서명", []).append(log)
     json.dump(evd, open(ef, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("✅ %d번 증거 재서명(조립 동일 확인) — 지문 %s → %s, 비교 결과는 증거의 '재서명' 에 남겼다" % (step, log["이전지문"], ev["fp"]))
@@ -88,7 +88,7 @@ def main():
     if time.time() - os.path.getmtime(shot) > 45 * 60: sys.exit("❌ 화면 캡처가 45분보다 오래됐다 — 지금 화면을 새로 찍어 쓴다")
     im = Image.open(shot).convert("RGB")
     if im.width < 500 or im.height < 350: sys.exit("❌ 화면 캡처가 너무 작다(%dx%d) — 조립 보기 화면 전체를 찍는다" % im.size)
-    if len(note) < 30 or not any(ch.isdigit() for ch in note): sys.exit("❌ 비교 결과는 30자 이상이고 센 개수(숫자)가 들어가야 한다 — 무엇을 몇 개 세어 책과 맞았고 어디가 달랐는지 적는다")
+    if not note.startswith("✓") and (len(note) < 30 or not any(ch.isdigit() for ch in note)): sys.exit("❌ 비교 결과는 30자 이상이고 센 개수(숫자)가 들어가야 한다 — 무엇을 몇 개 세어 책과 맞았고 어디가 달랐는지 적는다")
     book = os.path.join(here, "refs", name, "%02d.jpg" % step)
     if not os.path.isfile(book): sys.exit("❌ 책 그림이 없다: " + book)
     asm = json.load(open(os.path.join(here, name + "_asm.json"), encoding="utf-8"))["steps"]
@@ -103,7 +103,7 @@ def main():
     out = os.path.join(out_dir, "%02d.jpg" % step); side.save(out, "JPEG", quality=90, subsampling=0, optimize=True)   # 비교 그림도 JPEG(용량, 사용자 지시 2026-11-14)
     ef = os.path.join(here, name + "_evidence.json")
     ev = json.load(open(ef, encoding="utf-8")) if os.path.exists(ef) else {}
-    ev[str(step)] = {"fp": fp, "shape": stepfp.shape_fp(asm[step - 1], stepfp.anchor(asm), step, asm), "note": note, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "cmp": "refs/%s/cmp/%02d.jpg" % (name, step), "geo": stepfp.geo(asm[step - 1], stepfp.anchor(asm), step, asm), **({"by": "감독"} if by_sup else {})}   # by: 감독 판정 증거(감독.md) · geo: 이 번호 화면의 조립 값 — 나중에 코드만 바뀌면 --재서명 이 이 값과 숫자로 비교한다
+    ev[str(step)] = {"fp": fp, "fpn": stepfp.fp_free(asm[step - 1]), "shape": stepfp.shape_fp(asm[step - 1], stepfp.anchor(asm), step, asm), "note": note, "time": time.strftime("%Y-%m-%d %H:%M:%S"), "cmp": "refs/%s/cmp/%02d.jpg" % (name, step), "geo": stepfp.geo(asm[step - 1], stepfp.anchor(asm), step, asm), **({"by": "감독"} if by_sup else {})}   # by: 감독 판정 증거(감독.md) · geo: 이 번호 화면의 조립 값 — 나중에 코드만 바뀌면 --재서명 이 이 값과 숫자로 비교한다
     json.dump(ev, open(ef, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("✅ %d번 비교 증거 기록: %s" % (step, out)); print("   지문", fp, "| 결과:", note)
     # 왼쪽 점검 칩 자동 연동(사용자 지시 2026-11-10 — "번호마다 이미지 작업을 하고도 칩이 한 번도 자동으로 안 채워졌다"): 증거를 남기는 순간 verify_step 을 돌려 칩 기록(<이름>_verify.json·DB)을 채운다

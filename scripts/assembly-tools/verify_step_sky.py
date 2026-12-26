@@ -30,7 +30,7 @@ if sys.argv[2] == "--표":   # 저장된 결과를 번호 전체로 보여 준�
     for i in range(1, len(a) + 1):
         e = db.get(str(i))
         if not e: t = "미검증"
-        elif e.get("지문") != stepfp.fp(a[i - 1]): t = "낡음(내용 바뀜)"
+        elif e.get("지문") != stepfp.fp(a[i - 1]) and e.get("지문2") != stepfp.fp_free(a[i - 1]): t = "낡음(내용 바뀜)"
         else: t = e["상태"]
         cnt.setdefault(t, []).append(i)
     for t in ("통과", "주의", "실패", "낡음(내용 바뀜)", "미검증"): print("%-14s %2d개  %s" % (t, len(cnt.get(t, [])), (" ".join(map(str, cnt[t])) if t in cnt and len(cnt[t]) <= 30 else "")))
@@ -128,7 +128,7 @@ vf = os.path.join(here, name + "_verify.json"); vdb = jl(vf) or {}
 for N, res in summary.items():
     _d = dict(res); _must = [_d.get("증거")] if N >= 18 else [_d.get("홀라인"), _d.get("번호 대조 그림")]   # 18번부터(사용자 2026-10-19): 통과 = 책 비교 증거 + 다음 책 대조. 홀라인·양쪽 홀라인·카메라·돌기↔구멍·번호 대조·읽기 표는 안 맞을 때 원인을 찾는 점검 항목이라 통과를 막지 않는다
     st = "통과" if all(o == "ok" for o in _must) else ("실패" if any(o == "fail" for o in _must) else "주의")
-    vdb[str(N)] = {"상태": st, "항목": {t: o for t, o in res}, "지문": stepfp.fp(asm["steps"][N - 1]), "시각": time.strftime("%Y-%m-%d %H:%M"), "내용": msgs_by_step.get(N, {})}
+    vdb[str(N)] = {"상태": st, "항목": {t: o for t, o in res}, "지문": stepfp.fp(asm["steps"][N - 1]), "지문2": stepfp.fp_free(asm["steps"][N - 1]), "시각": time.strftime("%Y-%m-%d %H:%M"), "내용": msgs_by_step.get(N, {})}
 json.dump(vdb, open(vf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 # 뒤 번호로 확인(사용자 2026-10-18, 같은 날 정정): "다음 번호가 진행됐다"는 것만으로는 증명이 아니다(내가 억지로 진행시켰을 수 있다).
 #   이 번호의 부품이 나오는 뒤 번호 책에서 **그 부품을 책과 실제로 비교한 그림**이 있어야 한다 — 그 기록을 <이름>_via.json 에 적는다:
