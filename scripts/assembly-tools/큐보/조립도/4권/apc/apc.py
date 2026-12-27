@@ -170,6 +170,7 @@ _zm = float(m1.peg("p4")["pos"][2]) - float((Ry(90) @ np.array(_h5["pos"], float
 _unit7 = _built3 + [AX3, GE3, BU3, T4, GR4, bL5, bR5, P5, BU7]
 _MIR7 = (2, _zm)
 C7 = s7.copy_to_slot(A.group("1~7번 둘째 벌", _unit7), 2, "둘째 벌(1~7번)", until=9, current=True, shift=(0, 0, 0), mirror=_MIR7)
+for _p in C7.parts: _p.extra["showFrom"] = 9   # 9번부터 받침으로 보인다(hidecheck)
 
 # ── 8 ── 교재 83쪽 8번: 37프레임 2장(눕힘, 긴 축 앞뒤 Z, 3열x7줄, 줄1 = 앞)을 위에서 끼운다(화살표 3개). 왼쪽 판 가운데 열·앞에서 2번째 줄 = DC모터 윗돌기 왼쪽, 오른쪽 판 왼쪽 열 2번째 줄 = 모터 윗돌기 오른쪽, 오른쪽 판 오른쪽 열 1번째 줄 = 모터 옆 3단블록 윗돌기. 두 판은 옆면이 맞닿는다.
 s8 = SKEL[7]; s8.kw.pop("noPart", None)
@@ -192,6 +193,71 @@ _tip9 = lambda _q, _p: rnd(_q.peg(_p)["pos"] + _q.peg(_p)["dir"] * _q.peg(_p)["l
 _mk9 = {id(PL8): [_tip9(_m2, "p6")], id(PR8): [_tip9(_m2, "p5"), _tip9(_bk2, "p2")]}
 s9.move_made(A.group("8번까지 첫째 벌", _unit7 + [PL8, PR8]), np.eye(3), pivot=np.zeros(3), hover=float(partlib.get("DC모터")["size"][2]), group="mm9", marks=_mk9, recv=[PL8, PR8])
 A.steps[8].cam = (-2.43, 0.72, False, None, None, None); A.steps[8].camSrc = "eye"   # 링·축 끝 8점 mkfit3d 값(평균 3.85px, 기준 미달 → 눈 카메라)
+
+# ── 10 ── 교재 84쪽 10번: "9 뒤집기"(9번까지를 앞뒤 축 X 둘레로 뒤집음 — 37프레임이 아래) → 앞(-X)쪽 3단블록(2번의 14열 블록, 두 벌) 앞면 구멍 위·아래에 리벳 4, 그 앞에서 37프레임(세움, 긴 7열 좌우 Z)을 1·7열의 1·3줄 구멍으로 끼운다(화살표 4개).
+s10 = SKEL[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 9번까지를 뒤집은 뒤, 앞쪽 3단블록 2개의 앞면에 리벳 4개를 끼우고 37프레임을 앞에서 끼운다."
+s10.kw["bookMark"] = {"type": "flip", "label": "9 뒤집기"}
+_all10 = _unit7 + list(C7.parts) + [PL8, PR8]
+_bx10 = [mv._box(_q) for _q in _all10]
+_top10 = max(float(b[1][1]) for b in _bx10)
+_zc10 = (min(float(b[0][2]) for b in _bx10) + max(float(b[1][2]) for b in _bx10)) / 2.0
+s10.move_made(A.group("9번까지", _all10), Rx(180), pivot=np.zeros(3), shift=(0.0, _top10, 2.0 * _zc10), hover=0.01, group="mm10", noGuide=True)   # 뒤집은 뒤 가장 낮은 점 = 바닥, 좌우 가운데는 그대로
+_b14m = C7.parts[_unit7.index(b14)]
+R_RV10 = orient("리벳", {"돌기면 +y": "-X"})
+rv10 = []
+for _b in sorted((b14, _b14m), key=lambda q: -float(q.p[2])):
+    rv10 += mv.rivets(s10, _b, ["h1", "h3"], face="-y", R=R_RV10, hostPose=True)
+PF10 = mv.plate_on_rivets(s10, "37프레임", Rz(90) @ Ry(90), rv10, [(1, 1), (1, 3), (7, 3), (7, 1)], hostPose=True)
+A.steps[9].cam = (-2.08, 0.90, False, None, None, None); A.steps[9].camSrc = "fit"
+
+# ── 11 ── 교재 84쪽 11번: 37프레임(눕힘, 긴 7열 좌우 Z, 3줄 앞뒤 X)을 10번에서 리벳·판을 단 앞쪽 3단블록 2개의 윗돌기에 위에서 끼운다. 링 = 양끝 열의 가운데 줄(화살표 2개).
+s11 = SKEL[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 앞쪽 3단블록 2개의 윗돌기에 37프레임을 눕혀 끼운다."
+PL11 = mv.plate_on(s11, "37프레임", Ry(90), [(b14, "p2", "h20"), (_b14m, "p1", "h2")], hostPose=True,
+                   hover=float(max(partlib.get("3단블록")["size"])) + 20.0)   # G1c: 블록 가장 긴 길이 + 여유 20 — 책 화살표 길이(윗돌기 간격과 비슷)
+A.steps[10].cam = (-2.19, 0.72, False, None, None, None); A.steps[10].camSrc = "fit"
+
+# ── 12 ── 교재 84쪽 12번: 창고 2에서 새 덩어리. 515프레임(세움, 15칸x5줄, 줄1 = 위) 앞(+Z)에 리벳 4(4줄 1·2열 = 브라켓, 3줄 9·15열 = 17프레임), 17프레임(가로)과 2열브라켓(짧은 팔이 바닥, 앞으로 나옴)을 끼우고, 브라켓 위 오른쪽 구멍(3줄 2열)에 8볼트(앞)·너트(뒤).
+s12 = SKEL[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 515프레임 앞에 리벳 4개를 끼우고 17프레임과 2열브라켓(짧은 쪽이 바닥)을 끼운 뒤, 브라켓 위 구멍을 8볼트와 너트로 조인다."
+s12.kw["slot"] = 2; s12.kw["hideMade"] = {str(j): "보관 중" for j in range(1, 12)}
+P12 = s12.place("515프레임", Rx(90), (0.0, partlib.get("515프레임")["size"][2] / 2.0, 0.0))
+rv12 = mv.rivets(s12, P12, ["h46", "h47", "h39", "h45"], face="+y", R=Rx(90))   # (1·4) (2·4) (9·3) (15·3)
+F12 = mv.plate_on_rivets(s12, "17프레임", Rx(90), rv12[2:], ["h1", "h7"])
+R_BR12 = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)   # 세운 면 = 모델 h1~h4 면(판에 닿음), 바닥 = h5~h8 면(짧은 팔, 앞으로)
+BR12 = mv.plate_on_rivets(s12, "2열브라켓", R_BR12, rv12[:2], ["h3", "h1"])
+BT12 = s12.attach("8볼트", Rx(90), {"p1": (BR12, "h2")}, hostPose=True, joinOrder=3)
+BT12.extra["pegDepth"] = float(BT12.conn["pegs"][0]["len"])   # 화살표 꼬리 = 뜬 볼트 나사 끝
+NT12 = s12.recv("너트", Rx(90), {"h1": (BT12, "p1")}, hostPose=True, joinOrder=4)
+mv.auto_hover(A)
+NT12.extra["hover"] = BR12.extra["hover"]   # 너트는 판 뒤 — 책 12번처럼 판 왼쪽 밖으로 보이게 앞쪽 판(브라켓) 띄움과 같게
+mv.recenter_set(A, [12], slot=2)
+A.steps[11].cam = (-0.72, 1.20, False, None, None, None); A.steps[11].camSrc = "fit"
+
+# ── 13 ── 교재 84쪽 13번: 713프레임(눕힘, 긴 13칸 좌우 X = 515와 평행, 7줄 앞뒤 Z) +X 끝 6번째 줄 12·13열에 리벳 2, 12번 덩어리가 위에서 내려와 브라켓 바닥 뒤 줄 구멍(h6·h5)이 리벳에 앉는다. 브라켓 바닥 앞 구멍 h7 에 8볼트(위), 713 밑에 너트.
+s13 = SKEL[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 713프레임에 리벳 2개를 끼우고, 12번 덩어리를 위에서 내려 브라켓 바닥을 리벳에 끼운 뒤 8볼트와 너트로 조인다."
+_grp13 = [P12, *rv12, F12, BR12, BT12, NT12]
+_t13 = float(partlib.get("713프레임")["size"][1])
+_lh13 = {h["id"]: np.array(h["pos"], float) for h in partlib.get("713프레임")["holes"]}
+_p13 = (BR12.hole("h5")["pos"] - _lh13["h78"]) * np.array([1.0, 0.0, 1.0])   # 713 의 수평 가운데(작업대 가운데 맞춤 계산에만 씀)
+_bx13 = [mv._box(_q) for _q in _grp13]
+_lo13 = np.minimum(np.min([b[0] for b in _bx13], axis=0), _p13 - np.array(partlib.get("713프레임")["size"], float) / 2)
+_hi13 = np.maximum(np.max([b[1] for b in _bx13], axis=0), _p13 + np.array(partlib.get("713프레임")["size"], float) / 2)
+_off13 = -(_lo13 + _hi13) / 2.0 * np.array([1.0, 0.0, 1.0])   # 전체를 작업대 가운데로
+_tip13 = []   # 리벳 윗돌기 끝(아래에서 채운다)
+_H13 = float(partlib.get("515프레임")["size"][2]) + 20.0   # G1c: 내려오는 덩어리 높이 + 여유 20 (책 13번 화살표 길이)
+s13.move_made(A.group("12번 덩어리", _grp13), np.eye(3), pivot=np.zeros(3), shift=tuple(_off13 + np.array([0.0, _t13, 0.0])), hover=_H13, group="mm13", marks={id(BR12): _tip13}, recv=[BR12])
+P13 = s13.place_rest("713프레임", np.eye(3), "h78", BR12, "h5", toward=(0, -1, 0), noGuide=True)   # 바탕판(움직이지 않음, 안내 없음). 713 h78(13열·6줄) 윗면이 브라켓 바닥 h5 아래 면에 닿는다
+rv13 = mv.rivets(s13, P13, ["h77", "h78"], face="+y")
+_tip13 += [rnd(_q.peg("p2")["pos"] + _q.peg("p2")["dir"] * _q.peg("p2")["len"] / 2) for _q in rv13]
+for _q in _grp13: _q.extra["settleOrder"] = 2
+BT13 = s13.attach("8볼트", np.eye(3), {"p1": (BR12, "h7")}, hostPose=True, joinOrder=3)
+BT13.extra["pegDepth"] = float(BT13.conn["pegs"][0]["len"])
+NT13 = s13.recv("너트", np.eye(3), {"h1": (BT13, "p1")}, hostPose=True, joinOrder=4)
+mv.auto_hover(A)
+A.steps[12].cam = (-0.39, 0.75, False, None, None, None); A.steps[12].camSrc = "fit"
 
 import stepchecks; stepchecks.apply(A, "apc")
 
