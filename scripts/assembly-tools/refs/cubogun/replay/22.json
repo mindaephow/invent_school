@@ -1,0 +1,51 @@
+{
+ "step": 22,
+ "speed": 0.5,
+ "durationMs": 3954,
+ "moverCount": 35,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "62:1f35a634@2431",
+  "63:af9d6d08@2431",
+  "64:af9d6d08@2431"
+ ],
+ "note": "창고2 묶음 35개가 함께 Z 100mm 밀려 들어감(일부만 기록)",
+ "movers": [
+  {
+   "idx": 62,
+   "start": [
+    0,
+    57.5,
+    -80
+   ],
+   "final": [
+    0,
+    57.5,
+    20
+   ],
+   "travel": 100,
+   "startMs": 2431,
+   "endMs": 3344
+  },
+  {
+   "idx": 96,
+   "type": "2단블록",
+   "start": [
+    0,
+    70,
+    25
+   ],
+   "final": [
+    0,
+    70,
+    125
+   ],
+   "travel": 100,
+   "startMs": 2431,
+   "endMs": 3344
+  }
+ ],
+ "savedAt": "2026-12-27 11:58:22",
+ "stepHash": "a4d3b15b4645a5a9"
+}

@@ -1,0 +1,14 @@
+{
+ "step": 24,
+ "speed": 0.5,
+ "durationMs": 5472,
+ "moverCount": 8,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "78..85: 상자 2개 함께 @3845"
+ ],
+ "note": "감독이 결과를 옮겨 적음",
+ "savedAt": "2026-12-27 19:53:05",
+ "stepHash": "f639b0a79753fe05"
+}

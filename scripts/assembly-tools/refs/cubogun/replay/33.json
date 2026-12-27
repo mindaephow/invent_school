@@ -1,0 +1,63 @@
+{
+ "step": 33,
+ "speed": 0.5,
+ "durationMs": 6400,
+ "moverCount": 6,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "0:1a582647@2438",
+  "1:25659ab3@2438",
+  "2:3ba0c214@2438",
+  "3:3ba0c214@2438",
+  "9:2477d9f4@3660",
+  "10:487a7ba1@5177"
+ ],
+ "movers": [
+  {
+   "idx": 0,
+   "type": "1a582647",
+   "travel": 42,
+   "startMs": 2438,
+   "endMs": 3359
+  },
+  {
+   "idx": 1,
+   "type": "25659ab3",
+   "travel": 42,
+   "startMs": 2438,
+   "endMs": 3359
+  },
+  {
+   "idx": 2,
+   "type": "3ba0c214",
+   "travel": 42,
+   "startMs": 2438,
+   "endMs": 3359
+  },
+  {
+   "idx": 3,
+   "type": "3ba0c214",
+   "travel": 42,
+   "startMs": 2438,
+   "endMs": 3359
+  },
+  {
+   "idx": 9,
+   "type": "2477d9f4",
+   "travel": 84,
+   "startMs": 3660,
+   "endMs": 4876
+  },
+  {
+   "idx": 10,
+   "type": "487a7ba1",
+   "travel": 42,
+   "startMs": 5177,
+   "endMs": 6084
+  }
+ ],
+ "note": "감독이 화면에서 직접 재생해 읽은 값(요약)",
+ "savedAt": "2026-12-27 15:05:54",
+ "stepHash": "9b3d0a45a2fa399e"
+}

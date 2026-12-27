@@ -1651,7 +1651,13 @@
       'cubo-3-gripper': drive(3, [3], { servo: 3, motor: SIDE, moves: fine([['집게 조종', 'F1'], ['집게 조종', 'F3']]) }),
       'cubo-3-autocatapult': drive(12, [2, 3, 4], { servo: 3, motor: SIDE, extra: '<b>터치센서</b>가 눌리면 투석기가 장전돼요.', moves: fine([['발사', 'R']]), warn: NOSHOOT }),
       'cubo-4-fourwheel': drive(3, [3], { moves: [...CSTD, ['LED 켜기', 'F1'], ['LED 끄기', 'F3']] }),
-      'cubo-4-bladebattle': drive(1, [1], {servo: 3, motor: '회전 모터(블레이드) → 왼쪽 <b>L MOTOR</b>, 구동 모터 → 오른쪽 <b>R MOTOR</b>', text: '친구들과 배틀 게임을 해 봐요. 버튼에서 손을 떼면 멈춰요.', moves: [...WAY, ['블레이드 회전', 'F1']] }),
+      'cubo-4-bladebattle': drive(1, [1], { servo: 3, motor: '회전 모터(블레이드) → 왼쪽 <b>L MOTOR</b>, 구동 모터 → 오른쪽 <b>R MOTOR</b>', text: '친구들과 배틀 게임을 해 봐요. 버튼에서 손을 떼면 멈춰요.', moves: [...WAY, ['블레이드 회전', 'F1']] }),
+      // 교재 4권 68·80·89~90·101·114쪽 '작동방법'
+      'cubo-4-bulldozer': drive(6, [1, 2], { servo: 3, motor: SIDE, moves: fine([['도저 올리기', 'F1'], ['도저 내리기', 'F3']]) }),
+      'cubo-4-vulcan': own(7, [2, 3], { servo: 3, motor: SIDE, text: '<b>터치센서</b>를 누르면 발사체가 발사돼요.', extra: '터치센서 → <b>INPUT A</b>', warn: NOSHOOT }),
+      'cubo-4-apc': drive(8, [3, 4], { servo: 3, motor: SIDE, text: '<b>고무밴드 장전</b>: <b>R</b>을 한 번 눌러 서보모터를 장전 위치로 돌린 다음, 차례대로 고무밴드를 걸어요(3발).', moves: fine([['발사', 'R']]), warn: NOSHOOT }),
+      'cubo-4-racingcar': drive(9, [1, 3], { servo: 3, motor: SIDE, moves: [...WAY, ...CBOTH] }),
+      'cubo-4-cannon': own(10, [2, 4], { servo: 3, motor: SIDE, text: '캐논에 <b>탁구공</b>을 넣어요.<br><b>손잡이</b>를 내리면 <b>적외선 센서</b>가 알아채 탁구공이 발사돼요.', extra: '적외선 센서 → <b>INPUT A</b>', warn: NOSHOOT }),
     };
   }
   Object.assign(DRIVE, cuboAll(), {
@@ -1659,6 +1665,10 @@
     'cubo-3-cubobike': cubo({ mode: '10번 모드', leds: [2, 4], remote: true, servo: 3, motor: 'DC모터 선은 메인보드 <b>양옆</b>(L·R MOTOR)에, 책과 같게 꽂아요.', text: '전진하면서 <b>F2</b>나 <b>F4</b>를 함께 눌러 조종해 봐요.', moves: [['전진', 'U'], ['후진', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ...CBOTH] }),
     // 교재 4권 26쪽: 2번 모드, DC모터 오른쪽, 서보 OUT 3
     'cubo-4-remotefan': cubo({ mode: '2번 모드', leds: [2], remote: true, servo: 3, motor: 'DC모터 → 오른쪽 <b>R MOTOR</b>', moves: [['선풍기 켜기', 'U'], ['선풍기 끄기', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['1단', 'F1'], ['2단', 'F2'], ['3단', 'F3'], ['회전', 'F4'], ['회전 멈춤', 'R']] }),
+    // 교재 4권 46~47쪽: 4번 모드, DC모터 양옆, 서보 OUT 3. F1·F3 = 앞·뒤로 가며 서보 60↔0, F2·F4 = 서보 60·0(자세 바꾸기)
+    'cubo-4-transformer': cubo({ mode: '4번 모드', leds: [4], remote: true, servo: 3, motor: 'DC모터 선은 메인보드 <b>양옆</b>(L·R MOTOR)에, 책과 같게 꽂아요.', moves: [['전진', 'U'], ['후진', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']], ['자세 바꾸기', 'F2'], ['자세 원래대로', 'F4'], ['앞으로 가며 자세 흔들기', 'F1'], ['뒤로 가며 자세 흔들기', 'F3']] }),
+    // 교재 4권 57쪽: 5번 모드(1번+4번), 리모컨 없음, 서보 OUT 3 · 터치센서 INPUT A · 적외선 센서 INPUT B(56쪽)
+    'cubo-4-cubogun': cubo({ mode: '5번 모드', leds: [1, 4], remote: false, servo: 3, motor: '', text: '왼손으로 <b>장전손잡이</b>를 잡아당기면 <b>적외선 센서</b>가 알아채 장전돼요.<br>총구에 <b>탁구공</b>을 넣어요.<br>오른손으로 <b>터치센서</b>를 누르면 탁구공이 발사돼요.', extra: '센서 선: 터치센서 → <b>INPUT A</b>, 적외선 센서 → <b>INPUT B</b>', warn: '사람이나 동물을 향해 절대 발사하지 않아요.' }),
   });
   // 메타 연결 그림(교재 1단계 6쪽 리모컨·5쪽 메인보드): 누르는 곳에 빨간 테두리. on = 'num'(숫자+OK) · 'r'(R)
   const mtRow = (pics) => `<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;">${pics}</div>`;

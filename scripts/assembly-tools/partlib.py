@@ -135,9 +135,10 @@ if __name__ == "__main__":
             if auto: part_change.auto()
             sys.exit(0)
     before = part_change.values(here)
-    json.dump(build_heads(), open("heads.json", "w", encoding="utf-8"), ensure_ascii=False)
-    conn, dims = build_all()
+    details = load_details()   # 한 번만 읽어 같이 쓴다 — 읽기에 실패하면 아래 가드에서 멈추고 heads.json 도 안 덮는다
+    conn, dims = build_all(details)
     if not conn: raise SystemExit("상세내역을 읽지 못해 conn.json 을 만들지 않았다")
+    json.dump(build_heads(details), open("heads.json", "w", encoding="utf-8"), ensure_ascii=False)
     brands = {b: load_connectors(b) for b in EQ_BRANDS}
     if not all(brands.values()): raise SystemExit("브랜드 부품 연결점을 읽지 못해 conn.json 을 만들지 않았다")
     for b_, parts in brands.items(): json.dump(parts, open(brand_file(b_), "w", encoding="utf-8"), ensure_ascii=False)

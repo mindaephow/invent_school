@@ -272,6 +272,8 @@ def _body_segs(q, dims):
     """이동 길 검사용 몸통 상자 목록 [(로컬 중심, 반치수, 로컬 회전)] — 굽은 프레임은 팔마다, 나머지는 _body_obb 한 상자."""
     if q.n in _BENT_LEGS: return _BENT_LEGS[q.n]
     if q.n in _WHEEL_SEGS: return _WHEEL_SEGS[q.n]
+    if q.n == "DC모터" and np.allclose(dims[q.n], (40, 38, 53), atol=1):   # 겹침 검사(public/design-collision.js coreBoxes)와 같은 몸통 — 꽉 찬 상자는 옆 3mm 가 15프레임을 스친다(transformer 14번, 2026-12-27)
+        return [(np.array([0.0, 0.0, -1.5]), np.array([15.0, 14.0, 25.0]), np.eye(3))]
     off, half = _body_obb(q, dims); return [(off, half, np.eye(3))]
 
 def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):

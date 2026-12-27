@@ -1,0 +1,163 @@
+{
+ "step": 26,
+ "speed": 0.5,
+ "durationMs": 4065,
+ "moverCount": 12,
+ "startFloating": true,
+ "order": [
+  "97:ac0a82e0@2492",
+  "98:8eb0a771@2492",
+  "99:8eb0a771@2492",
+  "100:8eb0a771@2492",
+  "101:9149e7e4@2492",
+  "102:9149e7e4@2492",
+  "103:af9d6d08@2492",
+  "104:68eacee4@2492",
+  "105:68eacee4@2492",
+  "106:af9d6d08@2492",
+  "107:ac0a82e0@2492",
+  "108:ed3feaba@2492"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 97,
+   "type": "ac0a82e0",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  },
+  {
+   "idx": 98,
+   "type": "8eb0a771",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  },
+  {
+   "idx": 99,
+   "type": "8eb0a771",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  },
+  {
+   "idx": 100,
+   "type": "8eb0a771",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  },
+  {
+   "idx": 101,
+   "type": "9149e7e4",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  },
+  {
+   "idx": 102,
+   "type": "9149e7e4",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  },
+  {
+   "idx": 103,
+   "type": "af9d6d08",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  },
+  {
+   "idx": 104,
+   "type": "68eacee4",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  },
+  {
+   "idx": 105,
+   "type": "68eacee4",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  },
+  {
+   "idx": 106,
+   "type": "af9d6d08",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  },
+  {
+   "idx": 107,
+   "type": "ac0a82e0",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  },
+  {
+   "idx": 108,
+   "type": "ed3feaba",
+   "travel": 42,
+   "startMs": 2492,
+   "endMs": 3750
+  }
+ ],
+ "frames": [
+  {
+   "t": 0,
+   "left": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ]
+  },
+  {
+   "t": 2492,
+   "left": [
+    26,
+    26,
+    26,
+    26,
+    26,
+    26,
+    26,
+    26,
+    26,
+    26,
+    26,
+    26
+   ]
+  },
+  {
+   "t": 3750,
+   "left": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "savedAt": "2026-12-27 12:59:44",
+ "stepHash": "c7a4ee19b254ebd5"
+}

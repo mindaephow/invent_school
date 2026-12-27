@@ -1,0 +1,44 @@
+{
+ "step": 4,
+ "speed": 0.5,
+ "durationMs": 6999,
+ "moverCount": 6,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "0:서보모터@2443",
+  "1:37프레임@2443",
+  "2:서보고정볼트@2443",
+  "3:서보고정볼트@2443",
+  "10:2단블록@3649",
+  "11:2단블록@5165"
+ ],
+ "movers": [
+  {
+   "idx": 0,
+   "travel": 60
+  },
+  {
+   "idx": 1,
+   "travel": 60
+  },
+  {
+   "idx": 2,
+   "travel": 60
+  },
+  {
+   "idx": 3,
+   "travel": 60
+  },
+  {
+   "idx": 10,
+   "travel": 40
+  },
+  {
+   "idx": 11,
+   "travel": 40
+  }
+ ],
+ "savedAt": "2026-12-27 11:50:33",
+ "stepHash": "7bdbeb702e29ed7e"
+}

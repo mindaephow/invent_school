@@ -1,0 +1,58 @@
+{
+ "step": 25,
+ "speed": 0.5,
+ "durationMs": 3973,
+ "moverCount": 1,
+ "startFloating": true,
+ "order": [
+  "10:ac0a82e0@2440"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 10,
+   "type": "robot:ac0a82e0-662a-4dc9-a8ba-6766596b5da9",
+   "start": [
+    0,
+    59.5,
+    0
+   ],
+   "final": [
+    0,
+    17.5,
+    0
+   ],
+   "travel": 42,
+   "startMs": 2440,
+   "endMs": 3368
+  }
+ ],
+ "frames": [
+  {
+   "t": 0,
+   "left": [
+    42
+   ]
+  },
+  {
+   "t": 2440,
+   "left": [
+    22.7
+   ]
+  },
+  {
+   "t": 3368,
+   "left": [
+    0
+   ]
+  },
+  {
+   "t": 3972,
+   "left": [
+    0
+   ]
+  }
+ ],
+ "savedAt": "2026-12-27 12:40:40",
+ "stepHash": "84e20aa3d8e049d6"
+}

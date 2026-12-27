@@ -1,0 +1,92 @@
+{
+ "step": 34,
+ "speed": 0.5,
+ "durationMs": 4059,
+ "moverCount": 11,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "116@2516",
+  "117@2516",
+  "118@2516",
+  "119@2516",
+  "120@2516",
+  "121@2516",
+  "122@2516",
+  "123@2516",
+  "124@2516",
+  "125@2516",
+  "126@2516"
+ ],
+ "movers": [
+  {
+   "idx": 116,
+   "travel": 63,
+   "startMs": 2516,
+   "endMs": 3448
+  },
+  {
+   "idx": 117,
+   "travel": 63,
+   "startMs": 2516,
+   "endMs": 3448
+  },
+  {
+   "idx": 118,
+   "travel": 63,
+   "startMs": 2516,
+   "endMs": 3448
+  },
+  {
+   "idx": 119,
+   "travel": 63,
+   "startMs": 2516,
+   "endMs": 3448
+  },
+  {
+   "idx": 120,
+   "travel": 63,
+   "startMs": 2516,
+   "endMs": 3448
+  },
+  {
+   "idx": 121,
+   "travel": 63,
+   "startMs": 2516,
+   "endMs": 3448
+  },
+  {
+   "idx": 122,
+   "travel": 63,
+   "startMs": 2516,
+   "endMs": 3448
+  },
+  {
+   "idx": 123,
+   "travel": 63,
+   "startMs": 2516,
+   "endMs": 3448
+  },
+  {
+   "idx": 124,
+   "travel": 63,
+   "startMs": 2516,
+   "endMs": 3448
+  },
+  {
+   "idx": 125,
+   "travel": 63,
+   "startMs": 2516,
+   "endMs": 3448
+  },
+  {
+   "idx": 126,
+   "travel": 63,
+   "startMs": 2516,
+   "endMs": 3448
+  }
+ ],
+ "note": "감독이 화면에서 직접 재생해 읽은 값(요약) — 묶음 11개가 함께",
+ "savedAt": "2026-12-27 15:22:58",
+ "stepHash": "4319ee6c821bffd6"
+}

@@ -1,0 +1,15 @@
+{
+ "step": 22,
+ "speed": 0.5,
+ "durationMs": 5629,
+ "moverCount": 28,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "50..76: 21번 묶음 함께 @2514",
+  "77:2477d9f4(8볼트)@3771"
+ ],
+ "note": "감독이 화면 결과에서 movers/frames 를 빼고 옮겨 적음",
+ "savedAt": "2026-12-27 19:31:22",
+ "stepHash": "4bb08d7c00c3bb6d"
+}

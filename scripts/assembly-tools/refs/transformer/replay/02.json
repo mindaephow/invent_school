@@ -1,0 +1,16 @@
+{
+ "step": 2,
+ "speed": 0.5,
+ "durationMs": 8162,
+ "moverCount": 3,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "1:ac0a82e0@3661",
+  "2:3ba0c214@5110",
+  "3:3ba0c214@6630"
+ ],
+ "note": "감독이 화면 재생 결과를 요약해 옮겨 적음(movers 좌표 생략)",
+ "savedAt": "2026-12-27 01:21:39",
+ "stepHash": "d2f62cddafd4af7f"
+}

@@ -36,7 +36,7 @@ for m, name, py in cands[:1]:
     b = subprocess.run([sys.executable, 'build.py', name], cwd=HERE, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
     r = subprocess.run([sys.executable, 'rulecheck.py', name], cwd=HERE, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
     bad = [l.strip() for l in (b.stdout + b.stderr).splitlines() if re.search(r'몸통 겹침 [1-9]|안내점 맞물림 없는 부품: [1-9]|Traceback|Error|규칙 위반 표시: [1-9]', l)]
-    bad += [l.strip() for l in r.stdout.splitlines() if re.match(r'\s*\d+번 ❌', l) or l.startswith('합계')]
+    bad += [l.strip() for l in r.stdout.splitlines() if re.match(r'\s*\d+번 ❌', l) or (l.startswith('합계') and not l.startswith('합계: ❌ 0번 / ⚠ 0번'))]   # 0건 합계는 문제가 아니다(빨간 칩·blocking error 로 뜨던 것)
     out.append(f'[상시검사] {name}: ' + (' | '.join(bad) if bad else '이상 없음'))
     try:
         import rule_status; rule_status.put('autocheck' if os.sep + 'EQ' + os.sep not in py else 'autocheck_eq', {'name': name, 'ok': not bad, 'msg': (' | '.join(bad) if bad else '이상 없음')[:120]})   # 화면 하단 규칙 바가 읽는다

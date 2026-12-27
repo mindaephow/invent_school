@@ -1,0 +1,21 @@
+{
+ "step": 21,
+ "speed": 0.5,
+ "durationMs": 15324,
+ "moverCount": 8,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "19:af9d6d08@3787",
+  "20:af9d6d08@5336",
+  "21:af9d6d08@6558",
+  "22:af9d6d08@8103",
+  "23:d49ef761@9344",
+  "24:af9d6d08@10931",
+  "25:af9d6d08@12174",
+  "26:56bced65@13738"
+ ],
+ "note": "감독이 화면 결과에서 frames 를 빼고 옮겨 적음",
+ "savedAt": "2026-12-27 19:13:30",
+ "stepHash": "0b55c59e8379582b"
+}

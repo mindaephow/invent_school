@@ -1,0 +1,15 @@
+{
+ "step": 23,
+ "speed": 0.5,
+ "durationMs": 6752,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "3:ec97c6a3@3684",
+  "7:ec97c6a3@5216"
+ ],
+ "note": "감독이 결과를 옮겨 적음(카메라 수정 뒤)",
+ "savedAt": "2026-12-27 19:58:31",
+ "stepHash": "def8e48472eb60ba"
+}
