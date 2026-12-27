@@ -1,0 +1,15 @@
+{
+ "step": 12,
+ "speed": 0.5,
+ "durationMs": 4011,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "0:3단블록@2464",
+  "1:2단블록@2464"
+ ],
+ "note": "frames 생략(감독이 브라우저 결과에서 옮겨 적음)",
+ "savedAt": "2026-12-27 14:25:34",
+ "stepHash": "92a0efc37bf8bba7"
+}
