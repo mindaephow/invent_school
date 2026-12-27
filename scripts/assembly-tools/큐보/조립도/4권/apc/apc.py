@@ -138,6 +138,61 @@ A.steps[4].cam = (-0.49, 1.15, False, None, None, None); A.steps[4].camSrc = "fi
 mv.auto_hover(A)
 GE3.extra["hover"] = round(AX3.extra["hover"] - (_end3 - (float(_h35["pos"][2]) - _h35["len"] / 2)), 3)   # 뜬 모습에서 큰기어 앞면 = 축 앞 끝(책 3번: 축이 큰기어에 꿴 채 뒤에 떠 있다). noGuide 부품은 auto_hover 가 건너뛴다
 mv.recenter_set(A, [5], slot=2)   # 창고 2 새 덩어리를 원점 가운데로(A4)
+
+# ── 6 ── 교재 83쪽 6번: 창고 2의 5번 덩어리(39프레임 + 3단블록 2)를 창고 1로 가져와 315 큰기어 쪽(+Z)에 붙인다. 블록 뒤 돌기(p7·p8)가 315의 원래 15열(h43·h45)·7열(h19·h21) 1·3줄에 들어가고, 긴 축(12열)은 39프레임 4열 가운데 줄 구멍을 지난다(책 링 cellmap: 315 1·9칸, 39 4칸 2줄). 화살표 5개.
+s6 = SKEL[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 5번에서 만든 39프레임 덩어리를 315프레임의 큰기어 쪽에 붙인다. 블록의 뒤 돌기를 315프레임 1줄·3줄에 끼우고, 긴 축은 39프레임 구멍을 지난다. (1~7번은 2개 만들기)"
+s6.kw["madeNoPart"] = True
+for _b in (bL5, bR5): _b.extra["skipMates"] = ["3단블록.p4", "3단블록.p6"]   # 가운데 돌기는 앞뒤 모두 책 화살표가 없다(화면은 안내점이 아니라 맞물림으로 화살표를 그린다)
+_sh6 = merge_shift(bL5, "p7", F1, "h43")   # 합치는 이동량 = 연결점에서 계산(손값 없음)
+_tip6 = AX3.peg("p1")["pos"] - AX3.peg("p1")["dir"] * AX3.peg("p1")["len"] / 2   # 긴 축의 +Z 끝
+_back6 = P5.world("hole", [c for c in P5.conn["holes"] if c["id"] == "h11"][0])   # 39프레임 4열 가운데 줄 구멍
+_hv6 = round(float(_tip6[2] - (_back6["pos"][2] + _sh6[2] - _back6["len"] / 2)) + float(partlib.get("3단블록")["size"][0]), 2)   # 뜬 39프레임 뒷면이 축 끝보다 블록 긴 길이만큼 앞 — 책 시점에서 축 끝과 화살표가 프레임 윗변에 가리지 않게(5번과 같은 기준)
+_mk6 = {id(P5): [rnd(_tip6)]}
+for _b, _hs in ((bL5, ("h43", "h45")), (bR5, ("h19", "h21"))):
+    _mk6[id(_b)] = [rnd(F1.hole(_h)["pos"] - _b.peg(_p)["dir"] * F1.hole(_h)["len"] / 2) for _p, _h in zip(("p7", "p8"), _hs)]   # 초록 링 = 315 앞면 구멍
+s6.move_made(A.group("5번 덩어리", [bL5, bR5, P5]), np.eye(3), pivot=np.zeros(3), shift=tuple(float(v) for v in _sh6), dir=[0, 0, 1], hover=_hv6, group="mm6", marks=_mk6, recv=[P5])
+A.steps[5].cam = (-0.47, 1.16, False, None, None, None); A.steps[5].camSrc = "fit"
+
+# ── 7 ── 교재 83쪽 7번: 39프레임(4열 가운데 줄) 밖으로 나온 긴 축 끝에 부시 1개를 끼운다(좁은 쪽이 판, 화살표 1개). 그 뒤 "1~7번 2개 만들기" = 1~7번 전부를 복사해 둔 둘째 벌(9번부터 보임).
+s7 = SKEL[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 39프레임 밖으로 나온 긴 축 끝에 부시를 끼운다. (1~7번은 2개 만들기)"
+BU7 = mv.on_shaft(s7, "부시", AX3, "+z", against=P5, hostPose=True, joinOrder=1)
+_h7 = P5.world("hole", [c for c in P5.conn["holes"] if c["id"] == "h11"][0])   # 긴 축이 지나는 39프레임 4열 가운데 줄 구멍
+_face7 = float(_h7["pos"][2]) + _h7["len"] / 2   # 39프레임 앞면
+_tip7 = float(AX3.peg("p1")["pos"][2] - AX3.peg("p1")["dir"][2] * AX3.peg("p1")["len"] / 2)   # 긴 축 앞 끝
+BU7.extra["hover"] = round(2.0 * (_tip7 - _face7), 2)   # 책 7번: 부시가 축 끝에서 축 나온 길이만큼 더 앞에 뜬다(계산값)
+A.steps[6].cam = (-0.54, 1.01, False, None, None, None); A.steps[6].camSrc = "fit"
+# 둘째 벌(1~7번): 첫째 벌의 좌우 거울상(책 9번: 두 긴 축은 바깥, 모터는 마주 봄, 케이블·315 끝 방향은 같음)으로 복사해 창고 2에 보관, 9번부터 보인다.
+#   거울면 Z = 8번 37프레임 2장의 가운데 → 둘째 벌 모터 윗돌기는 판의 뒤에서 2번째 줄, 블록 윗돌기는 마지막 줄 구멍(판 두께 방향 손값 없음)
+_h5 = [c for c in partlib.get("37프레임")["holes"] if c["id"] == "h5"][0]   # 거울면: 8번 판의 h5 가 첫째 벌 모터 p4 에 올 때의 판 가운데 Z
+_zm = float(m1.peg("p4")["pos"][2]) - float((Ry(90) @ np.array(_h5["pos"], float))[2])
+_unit7 = _built3 + [AX3, GE3, BU3, T4, GR4, bL5, bR5, P5, BU7]
+_MIR7 = (2, _zm)
+C7 = s7.copy_to_slot(A.group("1~7번 둘째 벌", _unit7), 2, "둘째 벌(1~7번)", until=9, current=True, shift=(0, 0, 0), mirror=_MIR7)
+
+# ── 8 ── 교재 83쪽 8번: 37프레임 2장(눕힘, 긴 축 앞뒤 Z, 3열x7줄, 줄1 = 앞)을 위에서 끼운다(화살표 3개). 왼쪽 판 가운데 열·앞에서 2번째 줄 = DC모터 윗돌기 왼쪽, 오른쪽 판 왼쪽 열 2번째 줄 = 모터 윗돌기 오른쪽, 오른쪽 판 오른쪽 열 1번째 줄 = 모터 옆 3단블록 윗돌기. 두 판은 옆면이 맞닿는다.
+s8 = SKEL[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] DC모터 윗돌기와 옆 3단블록 윗돌기에 37프레임 2장을 앞뒤로 긴 방향이 되게 위에서 끼운다."
+R_F8 = Ry(90)   # 긴 축(7줄) = Z, 줄1이 앞(+Z), 열1이 왼쪽
+PL8 = mv.plate_on(s8, "37프레임", R_F8, [(m1, "p4", "h5")], hostPose=True, joinOrder=1)
+PR8 = mv.plate_on(s8, "37프레임", R_F8, [(m1, "p3", "h4"), (b5, "p1", "h3")], hostPose=True, joinOrder=1)
+mv.auto_hover(A)   # 8번 판 띄움(G1c)
+_w8 = float(partlib.get("37프레임")["size"][2])   # 판 너비. 책 8번: 왼쪽 판 화살표 약 40mm·오른쪽 판 약 60mm — 자동 띄움(25mm)에 너비의 절반·전체를 더한다
+PR8.extra["hover"] = PL8.extra["hover"] + _w8        # 같은 높이면 두 판이 맞닿아 한 장으로 보인다(samepart)
+PL8.extra["hover"] = PL8.extra["hover"] + _w8 / 2    # 왼쪽 판이 낮으면 화살표가 판 앞줄에 가린다
+A.steps[7].cam = (-0.13, 0.80, False, None, None, None); A.steps[7].camSrc = "fit"
+
+# ── 9 ── 교재 84쪽 9번: 8번 덩어리(첫째 벌 + 37프레임 2장)가 위에서 내려와 둘째 벌(거울상)의 모터 윗돌기 2개(p5·p6)·블록 윗돌기 1개(p2)에 앉는다(링·화살표 3개, 판이 움직임).
+s9 = SKEL[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 37프레임을 끼운 첫째 벌을 위에서 내려 둘째 벌의 DC모터 윗돌기 2개와 3단블록 윗돌기 1개에 끼운다."
+s9.kw["madeNoPart"] = True
+_m2, _bk2 = C7.parts[_unit7.index(m1)], C7.parts[_unit7.index(b5)]   # 둘째 벌의 DC모터·블록
+_tip9 = lambda _q, _p: rnd(_q.peg(_p)["pos"] + _q.peg(_p)["dir"] * _q.peg(_p)["len"] / 2)   # 안내점 = 고정 돌기 끝(G21)
+_mk9 = {id(PL8): [_tip9(_m2, "p6")], id(PR8): [_tip9(_m2, "p5"), _tip9(_bk2, "p2")]}
+s9.move_made(A.group("8번까지 첫째 벌", _unit7 + [PL8, PR8]), np.eye(3), pivot=np.zeros(3), hover=float(partlib.get("DC모터")["size"][2]), group="mm9", marks=_mk9, recv=[PL8, PR8])
+A.steps[8].cam = (-2.43, 0.72, False, None, None, None); A.steps[8].camSrc = "eye"   # 링·축 끝 8점 mkfit3d 값(평균 3.85px, 기준 미달 → 눈 카메라)
+
 import stepchecks; stepchecks.apply(A, "apc")
 
 # ── 03 부품 정리(1차) — 번호별 사용 부품(책 p82~88 그림). 리튬(35번)은 추정 ──
