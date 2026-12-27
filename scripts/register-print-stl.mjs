@@ -16,7 +16,7 @@ fs.mkdirSync(path.join(dir, 'DB백업'), { recursive: true })
 const pack = (f) => { const b = fs.readFileSync(path.join(dir, f)); return { file: f, 삼각형: (b.length - 84) / 50, 바이트: b.length, stlGzBase64: zlib.gzipSync(b, { level: 9 }).toString('base64') } }
 for (const [name, ent] of Object.entries(idx)) { // ent: 파일 이름 문자열, 또는 { file, extras: [파일…], 보정: '설명' }(부품 수리실 3D 파일 부품 — 규격 이름 규칙이 아니라 보정 설명을 적는다)
   const file = typeof ent === 'string' ? ent : ent.file, buf = fs.readFileSync(path.join(dir, file)), g = zlib.gzipSync(buf, { level: 9 }), s = typeof ent === 'string' ? m(file) : null
-  const r = await api('ivs_part_catalog?select=id,data&data->>name=eq.' + encodeURIComponent(name)); const rows = await r.json()
+  const r = await api('ivs_part_catalog?select=id,data&light->>name=eq.' + encodeURIComponent(name)); const rows = await r.json()
   if (!Array.isArray(rows) || rows.length !== 1) { console.log('❌', name, '행이', Array.isArray(rows) ? rows.length : JSON.stringify(rows).slice(0, 120), '개'); continue }
   const { id, data } = rows[0]
   fs.writeFileSync(path.join(dir, 'DB백업', name + (KEY === 'print' ? '' : '_막') + '.json'), JSON.stringify(rows[0]))

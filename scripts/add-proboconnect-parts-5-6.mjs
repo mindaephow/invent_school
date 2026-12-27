@@ -20,7 +20,7 @@ const CUM16 = al({ CPU블럭: 1, 'RF 수신보드': 1, 'RF 수신커버': 1, 'RF
   톱니블럭: 6, 캐터필러: 100, 캐터타이어: 50, '1X3블럭': 14, '1X5블럭': 15, '1X7블럭': 15, '1X9블럭': 10, '2X5블럭': 12, '2X7블럭': 12, '2X9블럭': 8, '2X11블럭': 20, '3X3블럭': 14, '3X5블럭': 12, '3X7블럭': 14, '3X9블럭': 16, '5X7블럭': 6, '7X11블럭': 4, 슬라이드블럭: 2, 'L1X3블럭': 20, 'L2X2블럭': 12, 'L2X4블럭': 12, 'L6X9블럭': 14, 변환블럭: 6, 삼각블럭: 8, 큰삼각블럭: 2, 스페이서블럭: 10,
   아치블럭: 8, 엣지블럭: 8, 원형블럭: 8, 힌지블럭A: 16, 힌지블럭B: 2, '2단핀': 180, '3단핀': 65, 듀얼핀: 60, 링크핀: 55, 스텝핀: 40, 폼핀: 15, 링자석: 9, 고무줄: 4, '고무줄 레드': 11, '고무링 블랙': 7, '스티로폼 공': 2, 눈블럭: 2, 실: 1, 휠블럭: 4, 타이어: 4, 핀툴: 2, 부품통: 2, 충전기: 1, 'USB-C 케이블': 2 })
 // 이미 등록된 1~4단계 합
-const rows = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${CAT}`)
+const rows = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${CAT}`)
 const byName = new Map(rows.map((r) => [r.data.name, r]))
 const cum14 = {}; rows.forEach((r) => (r.data.volumes || []).forEach((e) => { if (e.volume <= 4) cum14[r.data.name] = (cum14[r.data.name] || 0) + e.qty }))
 const S5 = {}; let bad = 0

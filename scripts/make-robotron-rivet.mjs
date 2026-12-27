@@ -13,7 +13,7 @@ const HEX = { 블랙: '#555555', 그레이: '#9ca5af' }
 const toDataUrl = (b) => 'data:application/octet-stream;base64,' + Buffer.from(b).toString('base64')
 const tris = juniorRivetTriangles(), stl = trianglesToStl(tris)
 for (const [cat, label] of Object.entries(CATS)) {
-  for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat}&data->>name=eq.${encodeURIComponent('리벳')}`)) {
+  for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat}&light->>name=eq.${encodeURIComponent('리벳')}`)) {
     const spec = r.data.spec?.shapes?.length ? JSON.parse(JSON.stringify(r.data.spec)) : { shapes: [{ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', brightness: 100 }] }
     Object.assign(spec.shapes[0], { color: HEX[r.data.color], fileName: `리벳_${label}.stl`, fileDataUrl: toDataUrl(stl) })
     const connectors = r.data.connectors || { pegs: [{ r: R.shaftR, id: 'p1', dir: [0, -1, 0], len: 4, pos: [0, -3, 0] }, { r: R.shaftR, id: 'p2', dir: [0, 1, 0], len: 4, pos: [0, 3, 0] }], holes: [], size: [R.headR * 2, 10, R.headR * 2], confidence: 'checked' }

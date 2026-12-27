@@ -20,7 +20,7 @@ const connectors = {
   holes: [], size: [BR * 2, 5 + H0 + BR, BR * 2], confidence: 'draft',
 }
 for (const [cat, label] of Object.entries(CATS)) {
-  for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat}&data->>name=eq.${encodeURIComponent('볼리벳')}`)) {
+  for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat}&light->>name=eq.${encodeURIComponent('볼리벳')}`)) {
     const hex = HEX[r.data.color]
     const spec = { shapes: [{ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: hex, fileName: `볼리벳_${label}.stl`, fileDataUrl: toDataUrl(stl), brightness: 100 }] }
     const data = { ...r.data, size: `리벳 반쪽(머리 지름 ${JUNIOR_RIVET_STD.headR * 2}, 마디 지름 ${JUNIOR_RIVET_STD.collarR * 2}) + 지름 ${BR * 2} 반구, 전체 길이 ${5 + H0 + BR}mm`, spec, connectors, primary_image: 'front' }

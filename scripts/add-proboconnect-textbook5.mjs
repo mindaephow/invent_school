@@ -24,7 +24,7 @@ const CH = [
   ['스피드 클라이밍', 'CPU블럭 1, 충전 배터리블럭 2, LED 블럭 레드 1, LED 블럭 블루 1, 스프링 스위치블럭 4, 적외선블럭(IR) 2, 모터블럭 2, 서보모터블럭 2, 모터케이블(2-PIN) 2, 전원케이블 2, 3핀케이블 8, 톱니블럭 4, 캐터필러 92, 1X3블럭 10, 1X5블럭 6, 1X9블럭 4, 2X7블럭 1, 2X11블럭 9, 3X3블럭 1, 3X7블럭 2, 3X9블럭 12, 5X7블럭 2, 7X11블럭 1, L2X2블럭 4, L6X9블럭 5, 변환블럭 6, 원형블럭 4, 2단핀 120, 3단핀 18, 듀얼핀 16, 링크핀 44'],
   ['스캔 드로잉', 'CPU블럭 1, 충전 배터리블럭 2, 스프링 스위치블럭 3, 적외선블럭(IR) 1, 모터블럭 2, 서보모터블럭 1, 모터케이블(2-PIN) 2, 전원케이블 2, 3핀케이블 5, 1X3블럭 11, 1X5블럭 3, 1X7블럭 1, 2X5블럭 4, 2X7블럭 3, 2X9블럭 1, 2X11블럭 5, 3X3블럭 3, 3X5블럭 4, 3X7블럭 3, 3X9블럭 7, 5X7블럭 3, 7X11블럭 1, L1X3블럭 2, L2X2블럭 9, L2X4블럭 7, L6X9블럭 4, 스페이서블럭 5, 원형블럭 8, 고무링 블랙 4, 2단핀 122, 3단핀 31, 듀얼핀 4, 링크핀 13'],
 ]
-const parts = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${CAT}`)
+const parts = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${CAT}`)
 const idOf = new Map(parts.map((r) => [r.data.name, r.id]))
 const qty5 = new Map(); parts.forEach((r) => { let t = 0; (r.data.volumes || []).forEach((e) => { if (e.volume <= 5) t += e.qty }); qty5.set(r.data.name, t) }) // 1~5권 키트 누적 수량
 let missing = 0, over = 0

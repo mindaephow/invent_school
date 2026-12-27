@@ -124,7 +124,7 @@ if (write) {
   const Hd = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' }
   const rest = `${env.SUPABASE_URL}/rest/v1`
   const cat = (await (await fetch(`${rest}/ivs_robot_categories?select=id,data`, { headers: Hd })).json()).find((c) => c.data.name === '프로보 커넥트')
-  const rows = await (await fetch(`${rest}/ivs_part_catalog?select=id,data&data->>category=eq.${cat.id}&data->>name=eq.${encodeURIComponent(K.row)}`, { headers: Hd })).json()
+  const rows = await (await fetch(`${rest}/ivs_part_catalog?select=id,data&light->>category=eq.${cat.id}&light->>name=eq.${encodeURIComponent(K.row)}`, { headers: Hd })).json()
   if (rows.length !== 1) { console.log(`"${K.row}" 행이 ${rows.length}개 → 멈춤`); process.exit(1) }
   const row = rows[0]
   // 뷰어는 STL 마다 x·z 가운데를 0 으로 당겨 놓고 위치값만큼 옮긴다. 색칠 조각(paint)은 몸통(첫 도형)의 위치를 물려받으므로 몸통은 위치 0 으로 두고,

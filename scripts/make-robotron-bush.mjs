@@ -13,11 +13,11 @@ const CUBO = '6fa8abd9-7684-47a2-bd7f-2bc9a6e3fbe6'
 const CATS = { 'cf342cca-792f-4e70-863b-b12de631f1cc': '에이스랩', 'ea24c385-7896-4d40-b343-1cef47e471e7': '로보타미주니어' }
 const HEX = { 블랙: '#555555', 그레이: '#9ca5af' }
 const toDataUrl = (b) => 'data:application/octet-stream;base64,' + Buffer.from(b).toString('base64')
-const cubo = (await rest(`ivs_part_catalog?select=data&data->>category=eq.${CUBO}&data->>name=eq.${encodeURIComponent('부시')}`))[0].data
+const cubo = (await rest(`ivs_part_catalog?select=data&light->>category=eq.${CUBO}&light->>name=eq.${encodeURIComponent('부시')}`))[0].data
 const tris = bushTriangles(), stl = trianglesToStl(tris)
 console.log('부시 삼각형', tris.length / 9, 'KB', Math.round(stl.length / 1024))
 for (const [cat, label] of Object.entries(CATS)) {
-  const rows = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat}&data->>name=eq.${encodeURIComponent('부시')}`)
+  const rows = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat}&light->>name=eq.${encodeURIComponent('부시')}`)
   for (const r of rows) {
     const hex = HEX[r.data.color]
     const connectors = JSON.parse(JSON.stringify(cubo.connectors))

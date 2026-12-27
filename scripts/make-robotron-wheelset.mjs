@@ -7,7 +7,7 @@ const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + en
 const rest = async (p, opt = {}) => { const r = await fetch(env.SUPABASE_URL + '/rest/v1/' + p, { headers: H, ...opt }); if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (await r.text()).slice(0, 300)); return opt.method === 'POST' ? r.json() : opt.method ? null : r.json() }
 const ACE = 'cf342cca-792f-4e70-863b-b12de631f1cc'
 const [wheel] = await rest('ivs_part_catalog?select=id,data&id=eq.80164f14-68a3-438f-978c-6ff37c935c5f'), [tire] = await rest('ivs_part_catalog?select=id,data&id=eq.3dc516eb-8f8a-4527-ab32-bddc0c484e7b')
-const have = await rest(`ivs_part_catalog?select=id&data->>category=eq.${ACE}&data->>name=eq.${encodeURIComponent('바퀴')}`)
+const have = await rest(`ivs_part_catalog?select=id&light->>category=eq.${ACE}&light->>name=eq.${encodeURIComponent('바퀴')}`)
 console.log('휠 도형', wheel.data.spec.shapes.length, '타이어 도형', tire.data.spec.shapes.length, '휠 수량', JSON.stringify(wheel.data.volumes), '이미 있는 바퀴 행', have.length)
 const shapes = [...wheel.data.spec.shapes.map((s) => ({ ...s, fileName: '바퀴_' + s.fileName })), ...tire.data.spec.shapes.map((s) => ({ ...s, fileName: '바퀴_' + s.fileName, paint: true }))] // 뷰어는 paint 아닌 조각만 합쳐(CSG) 한 가지 색으로 그리고, paint 조각은 자기 색으로 얹는다 → 타이어는 paint 로 둬야 색(검정)이 따로 나오고 휠과 맞닿은 면을 합치다 깨지지 않는다
 const connectors = { ...wheel.data.connectors, note: '바퀴(휠 + 타이어 합침). 바깥 지름 56·두께 10. 휠: ' + wheel.data.connectors.note + ' 타이어: ' + tire.data.connectors.note, size: [56, 10, 56], confidence: 'draft' }

@@ -319,8 +319,8 @@ async function listParts(sb, light = false, stripSpecFiles = false, ids = null) 
   // DB→서버로 24MB가 넘어와서 목록이 3초 넘게 걸렸다(실측: 필요한 열만 읽으면 367KB). 그래서 DB에서 필요한
   // 항목만 골라 읽고, spec은 "3D 모양 있음" 표시(첫 도형의 type)만 받는다. 실제 도형은 get_part로 따로 받는다.
   if (light || stripSpecFiles) {
-    const base = 'id, created_at, name:data->>name, icon:data->>icon, subject:data->>subject, category:data->>category, volumes:data->volumes, color:data->>color, size:data->>size, thumb_key:data->>thumbKey, print_file:data->print->>file, print_skin_file:data->printSkin->>file'
-    const extra = ', image_svg:data->>image_svg, image_svg_diagonal:data->>image_svg_diagonal, primary_image:data->>primary_image, snapshot:data->snapshot, snapshots:data->snapshots, thumbnail3d:data->thumbnail3d, spec_type:data->spec->shapes->0->>type'
+    const base = 'id, created_at, name:light->>name, icon:light->>icon, subject:light->>subject, category:light->>category, volumes:light->volumes, color:light->>color, size:light->>size, thumb_key:light->>thumbKey, print_file:data->print->>file, print_skin_file:data->printSkin->>file'
+    const extra = ', image_svg:light->>image_svg, image_svg_diagonal:light->>image_svg_diagonal, primary_image:light->>primary_image, snapshot:data->snapshot, snapshots:data->snapshots, thumbnail3d:light->thumbnail3d, spec_type:data->spec->shapes->0->>type'
     // 전부 한 번에 읽으면 큰 data(3D 원본)를 푸느라 DB 제한 시간을 넘긴다(2026-12-19) — id 만 먼저 받고 25개씩 나눠 읽는다.
     let want = ids
     if (!Array.isArray(want)) {
@@ -639,10 +639,10 @@ export async function POST(request) {
     if (body?.action === 'parts_versions') {   // 한 번에 1000행까지만 오므로 나눠 읽는다(부품 1000개를 넘어 40개가 빠졌다, 2026-12-22)
       const data = []
       for (let from = 0; ; from += 1000) { let q = sb.from('ivs_part_catalog').select('id, ctid, xmin').order('id')   // category·subject·q: 화면에서 고른 것만
-        if (typeof body.category === 'string') q = q.eq('data->>category', body.category); else if (typeof body.subject === 'string') q = q.eq('data->>subject', body.subject)
-        if (Number.isInteger(body.volume)) q = q.filter('data->volumes', 'cs', JSON.stringify([{ volume: body.volume }]))
-        if (Number.isInteger(body.volume)) for (let v = 1; v < body.volume && v < 20; v++) q = q.not('data->volumes', 'cs', JSON.stringify([{ volume: v }]))   // 그 권에서 새로 나온 것만
-        if (typeof body.q === 'string') q = q.ilike('data->>name', '%' + Array.from(body.q).map((ch) => ch.replace(/[%_\\]/g, '\\$&')).join('%') + '%')
+        if (typeof body.category === 'string') q = q.eq('light->>category', body.category); else if (typeof body.subject === 'string') q = q.eq('light->>subject', body.subject)
+        if (Number.isInteger(body.volume)) q = q.filter('light->volumes', 'cs', JSON.stringify([{ volume: body.volume }]))
+        if (Number.isInteger(body.volume)) for (let v = 1; v < body.volume && v < 20; v++) q = q.not('light->volumes', 'cs', JSON.stringify([{ volume: v }]))   // 그 권에서 새로 나온 것만
+        if (typeof body.q === 'string') q = q.ilike('light->>name', '%' + Array.from(body.q).map((ch) => ch.replace(/[%_\\]/g, '\\$&')).join('%') + '%')
         const r = await q.range(from, from + 999); if (r.error) throw new Error(r.error.message); data.push(...(r.data || [])); if ((r.data || []).length < 1000) break }
       return json({ versions: data.map((r) => ({ id: r.id, ctid: r.ctid + '#' + (r.xmin || '') })) })
     }

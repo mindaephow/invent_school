@@ -73,7 +73,7 @@ for n in KIDS_NEW_ONLY:
 print('등록할 행', len(rows))
 if WRITE:
     for cid in CATS.values():
-        have = rest('GET', 'ivs_part_catalog?select=id&data->>category=eq.' + cid)
+        have = rest('GET', 'ivs_part_catalog?select=id&light->>category=eq.' + cid)
         assert not have, ('이미 부품 있음', cid, len(have))
     rest('POST', 'ivs_part_catalog', rows, 'return=minimal')
     print('등록 완료')

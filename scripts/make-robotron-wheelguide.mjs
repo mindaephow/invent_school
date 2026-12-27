@@ -20,7 +20,7 @@ const connectors = {
   size: [W.discR * 2, W.totalH, W.discR * 2], confidence: 'checked',
 }
 for (const [cat, label] of Object.entries(CATS)) {
-  const rows = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat}&data->>name=eq.${encodeURIComponent('휠가이드')}`)
+  const rows = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat}&light->>name=eq.${encodeURIComponent('휠가이드')}`)
   for (const r of rows) {
     const hex = HEX[r.data.color]
     const spec = { shapes: [{ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: hex, fileName: `휠가이드_${label}.stl`, fileDataUrl: toDataUrl(stl), brightness: 100 }] }

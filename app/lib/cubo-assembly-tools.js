@@ -88,7 +88,7 @@ async function textbookList(sb, def) {
   const ch = tb.chapters.find((c) => c.title === def.chapter)
   const ids = (ch.parts || []).map((p) => p.partId)
   if (!ids.length) return null
-  const { data: rows } = await sb.from('ivs_part_catalog').select('id, name:data->>name').in('id', ids)
+  const { data: rows } = await sb.from('ivs_part_catalog').select('id, name:light->>name').in('id', ids)
   const nm = Object.fromEntries((rows || []).map((r) => [r.id, r.name]))
   const out = {}
   ch.parts.forEach((p) => { const n = nm[p.partId]; if (n) out[n] = (out[n] || 0) + Number(p.qty || 0) })
@@ -296,7 +296,7 @@ export function registerCuboAssemblyTools(server, getSupabase) {
           // 돌기↔구멍 결합 검사: 부품 DB의 연결점(data.connectors)으로 각 돌기가 다른 부품 구멍에 들어가 있는지 본다
           const partsFinal = partsFinalOf(list)
           const names = [...new Set([...partsFinal.map((p) => p.n), ...list.flatMap((st) => (st.parts || []).map((pt) => pt.n))])]
-          const { data: rows, error: cErr } = await getSupabase().from('ivs_part_catalog').select('name:data->>name, connectors:data->connectors, detail:data->detail').eq('data->>subject', 'robot').in('data->>name', names)
+          const { data: rows, error: cErr } = await getSupabase().from('ivs_part_catalog').select('name:light->>name, connectors:light->connectors, detail:data->detail').eq('light->>subject', 'robot').in('light->>name', names)
           const r = checkOverlaps(list, site.IVS_COLLISION, tolerance, dimsMap(rows))
           const conn = {}
           ;(rows || []).forEach((row) => { if (row.connectors) conn[row.name] = row.connectors })
@@ -361,7 +361,7 @@ export function registerCuboAssemblyTools(server, getSupabase) {
             a.steps.slice(0, afterStep == null ? a.steps.length : afterStep).forEach((st, k) => (st.parts || []).forEach((pt, i) => base.push({ key: `${k + 1}.${i}`, n: pt.n, p: pt.p, r: pt.r || [0, 0, 0] })))
           }
           const names = [...new Set([...base.map((b) => b.n), ...plan.map((q) => q.n)])]
-          const { data: rows, error } = await getSupabase().from('ivs_part_catalog').select('name:data->>name, connectors:data->connectors, detail:data->detail').eq('data->>subject', 'robot').in('data->>name', names)
+          const { data: rows, error } = await getSupabase().from('ivs_part_catalog').select('name:light->>name, connectors:light->connectors, detail:data->detail').eq('light->>subject', 'robot').in('light->>name', names)
           if (error) return fail(error.message)
           const conn = {}; (rows || []).forEach((r) => { if (r.connectors) conn[r.name] = r.connectors })
           const dims = dimsMap(rows)
@@ -458,7 +458,7 @@ export function registerCuboAssemblyTools(server, getSupabase) {
           if (!m) return text(`${name} 는 ${total[name]}개: ` + all.map((x) => `${name} ${x.k}번 (${x.step}단계 등장)`).join(', ') + '\n번호를 붙여 다시 부르세요. 예: "' + name + ' 1번"')
           const hit = all.find((x) => x.k === Number(m[2]))
           if (!hit || (m[3] && Number(m[3]) !== total[name])) return fail(`"${part}" 없음. ${name} 는 총 ${total[name]}개예요(${name} 1번 ~ ${name} ${total[name]}번).`)
-          const { data: rows, error } = await getSupabase().from('ivs_part_catalog').select('name:data->>name, connectors:data->connectors').eq('data->>subject', 'robot')
+          const { data: rows, error } = await getSupabase().from('ivs_part_catalog').select('name:light->>name, connectors:light->connectors').eq('light->>subject', 'robot')
           if (error) return fail(error.message)
           const conn = {}; (rows || []).forEach((r) => { if (r.connectors) conn[r.name] = r.connectors })
           if (!conn[name]) return fail(`${name} 의 연결점 기록이 없어요(get_part_connectors 로 확인).`)
@@ -499,7 +499,7 @@ export function registerCuboAssemblyTools(server, getSupabase) {
       async ({ name }) => {
         try {
           const sb = getSupabase()
-          const { data, error } = await sb.from('ivs_part_catalog').select('id, name:data->>name, shape:data->spec->shapes->0, connectors:data->connectors').eq('data->>subject', 'robot').eq('data->>name', name)
+          const { data, error } = await sb.from('ivs_part_catalog').select('id, name:light->>name, shape:data->spec->shapes->0, connectors:light->connectors').eq('light->>subject', 'robot').eq('light->>name', name)
           if (error) return fail(error.message)
           if (!data || !data.length) return fail(name + ' 부품을 못 찾았어요(list_design_parts 로 이름 확인).')
           const r = data[0]
@@ -593,11 +593,16 @@ export function registerCuboAssemblyTools(server, getSupabase) {
           if (error) return fail(error.message)
           if (!data || !data.length) return fail(assemblyId + ' ' + step + '번 그림이 없어요(목록은 step 을 빼고 부른다).')
           const content = []
-          data.forEach((r) => {
+          for (const r of data) {
+            if (String(r.img).startsWith('storage:')) {   // 그림은 Storage 에 있다
+              const f = await sb.storage.from('assembly-refs').download(r.img.slice(8))
+              if (f.error) return fail(f.error.message)
+              r.img = 'data:image/jpeg;base64,' + Buffer.from(await f.data.arrayBuffer()).toString('base64')
+            }
             const m = /^data:(image\/[a-z]+);base64,(.+)$/.exec(r.img || '')
             content.push({ type: 'text', text: (step === 0 ? '교재 맨 앞 완성품 사진' : step === 99 ? '교재 마지막 쪽 "완성" 그림' : step + '단계 그림' + (r.idx ? ' ' + (r.idx + 1) : '')) + (r.note ? ' — ' + r.note : '') })
             if (m) content.push({ type: 'image', data: m[2], mimeType: m[1] })
-          })
+          }
           return { content }
         } catch (e) { return fail(e.message) }
       }
@@ -617,7 +622,10 @@ export function registerCuboAssemblyTools(server, getSupabase) {
         try {
           const buf = Buffer.from(jpegBase64, 'base64')
           if (buf.length < 1000 || buf[0] !== 0xff || buf[1] !== 0xd8) return fail('JPEG 가 아니에요.')
-          const { error } = await getSupabase().from('ivs_assembly_refs').upsert({ assembly_id: assemblyId, step, idx, img: 'data:image/jpeg;base64,' + jpegBase64, note, updated_at: new Date().toISOString() }, { onConflict: 'assembly_id,step,idx' })
+          const path = assemblyId + '/' + String(step).padStart(2, '0') + '_' + idx + '.jpg'
+          const up = await getSupabase().storage.from('assembly-refs').upload(path, buf, { contentType: 'image/jpeg', upsert: true })
+          if (up.error) return fail(up.error.message)
+          const { error } = await getSupabase().from('ivs_assembly_refs').upsert({ assembly_id: assemblyId, step, idx, img: 'storage:' + path, note, updated_at: new Date().toISOString() }, { onConflict: 'assembly_id,step,idx' })
           if (error) return fail(error.message)
           return text('✅ ' + assemblyId + ' ' + step + '단계 그림 ' + idx + ' 저장(' + Math.round(buf.length / 1024) + 'KB)')
         } catch (e) { return fail(e.message) }
@@ -642,7 +650,7 @@ export function registerCuboAssemblyTools(server, getSupabase) {
           if (step < 1 || step > a.steps.length + 1) return fail('step 은 1~' + (a.steps.length + 1) + ' 사이여야 해요(' + (a.steps.length + 1) + ' = 아직 없는 새 단계).')
           const sb = getSupabase()
           const names = [...new Set(a.steps.slice(0, step).flatMap((st) => (st.parts || []).map((pt) => pt.n)))]
-          const { data: rows, error } = await sb.from('ivs_part_catalog').select('name:data->>name, connectors:data->connectors').eq('data->>subject', 'robot').in('data->>name', names)
+          const { data: rows, error } = await sb.from('ivs_part_catalog').select('name:light->>name, connectors:light->connectors').eq('light->>subject', 'robot').in('light->>name', names)
           if (error) return fail(error.message)
           const conn = {}; (rows || []).forEach((r) => { if (r.connectors) conn[r.name] = r.connectors })
           let listCounts = null
@@ -684,7 +692,7 @@ export function registerCuboAssemblyTools(server, getSupabase) {
           if (!parts.length) { lines.push('⚠ 이 차시에는 부품 목록(LIST)이 등록돼 있지 않아요 — 교재 그림에서 부품을 읽어 교재관리에 먼저 적어야 해요.') }
           const ids = parts.map((q) => q.partId)
           const { data: rows, error: e2 } = ids.length
-            ? await sb.from('ivs_part_catalog').select('id, name:data->>name, shape:data->spec->shapes->0->>type, connectors:data->connectors, detail:data->detail').in('id', ids)
+            ? await sb.from('ivs_part_catalog').select('id, name:light->>name, shape:data->spec->shapes->0->>type, connectors:light->connectors, detail:data->detail').in('id', ids)
             : { data: [], error: null }
           if (e2) return fail(e2.message)
           const byId = new Map((rows || []).map((r) => [r.id, r]))
@@ -739,13 +747,13 @@ export function registerCuboAssemblyTools(server, getSupabase) {
       async ({ name, partId }) => {
         const sb = getSupabase()
         if (!name && !partId) {
-          const { data, error } = await sb.from('ivs_part_catalog').select('id, name:data->>name, subject:data->>subject, connectors:data->connectors').eq('data->>subject', 'robot').order('created_at')
+          const { data, error } = await sb.from('ivs_part_catalog').select('id, name:light->>name, subject:light->>subject, connectors:light->connectors').eq('light->>subject', 'robot').order('created_at')
           if (error) return fail(error.message)
           const has = data.filter((r) => r.connectors), no = data.filter((r) => !r.connectors)
           return text(`연결점 기록됨 ${has.length}개: ${has.map((r) => r.name).join(', ') || '-'}\n기록 안 됨 ${no.length}개: ${no.map((r) => r.name).join(', ') || '-'}`)
         }
-        let q = sb.from('ivs_part_catalog').select('id, name:data->>name, connectors:data->connectors')
-        q = partId ? q.eq('id', partId) : q.eq('data->>name', name).eq('data->>subject', 'robot')
+        let q = sb.from('ivs_part_catalog').select('id, name:light->>name, connectors:light->connectors')
+        q = partId ? q.eq('id', partId) : q.eq('light->>name', name).eq('light->>subject', 'robot')
         const { data, error } = await q
         if (error) return fail(error.message)
         if (!data.length) return fail('부품을 찾을 수 없어요.')
@@ -785,7 +793,7 @@ export function registerCuboAssemblyTools(server, getSupabase) {
           const users = (site.IVS_ASSEMBLIES || []).filter((a) => (a.steps || []).some((st) => (st.parts || []).some((pt) => pt.n === partName)))
           if (users.length) {
             const names = [...new Set(users.flatMap((a) => a.steps.flatMap((st) => (st.parts || []).map((pt) => pt.n))))]
-            const { data: rows } = await sb.from('ivs_part_catalog').select('name:data->>name, connectors:data->connectors').eq('data->>subject', 'robot').in('data->>name', names)
+            const { data: rows } = await sb.from('ivs_part_catalog').select('name:light->>name, connectors:light->connectors').eq('light->>subject', 'robot').in('light->>name', names)
             const base = {}; (rows || []).forEach((r) => { if (r.connectors) base[r.name] = r.connectors })
             const connBefore = { ...base }; if (existing.data?.connectors) connBefore[partName] = existing.data.connectors
             const connAfter = { ...base, [partName]: connectors }

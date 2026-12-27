@@ -1,0 +1,15 @@
+{
+ "step": 8,
+ "speed": 0.5,
+ "durationMs": 7026,
+ "moverCount": 4,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "rivet@2463",
+  "Lgroup x2@3678",
+  "block@5194"
+ ],
+ "savedAt": "2026-12-28 02:10:40",
+ "stepHash": "0b265883f01a9f06"
+}

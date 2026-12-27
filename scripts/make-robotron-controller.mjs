@@ -144,7 +144,7 @@ const boxOutline = () => { // 상자 가장자리 선(꼭짓점 4개 위·아래
 }
 const boxLineStl = boxOutline(), outlineStl = outlineBars(), stl = trianglesToStl(bodyTris), toDataUrl = (b) => 'data:application/octet-stream;base64,' + Buffer.from(b).toString('base64')
 const NAME = '컨트롤러'
-for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${ACE}&data->>name=eq.${encodeURIComponent(NAME)}`)) {
+for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${ACE}&light->>name=eq.${encodeURIComponent(NAME)}`)) {
   const color = r.data.color || '블랙', hex = HEX[color] // 색이 비어 있으면 블랙(#555555)
   const mk = (st, name, extra = {}) => ({ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: hex, fileName: `컨트롤러_${name}_에이스랩.stl`, fileDataUrl: toDataUrl(st), brightness: 100, ...extra })
   const spec = { shapes: [{ ...mk(stl, '본체'), fileName: '컨트롤러_에이스랩.stl' }, { ...mk(outlineStl, '바깥선', { paint: true }), color: lineColorFor(hex) }, { ...mk(trianglesToStl(boxTris), '상자', { paint: true, y: T }), color: IVORY }, { ...mk(boxLineStl, '상자선', { paint: true, y: T }), color: lineColorFor(IVORY) }, ...featShapes.map((f) => ({ ...mk(trianglesToStl(f.t), f.nm, { paint: true, x: f.x, y: f.y, z: f.z }), color: f.col }))] }

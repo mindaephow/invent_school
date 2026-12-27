@@ -107,7 +107,7 @@ for (const [name, nx, nz] of [['타공판(12×12)', 12, 12], ['타공판(6×12)'
   console.log(`${name}: ${w}×${T}×${d}mm 구멍 ${nx * nz} | 삼각형 ${r.triangles} | ${(stl.length / 1024).toFixed(0)}KB | 짝 없는 모서리 ${r.open} | 같은 방향 겹침 ${r.same} | 부피 ${r.volume.toFixed(0)}`)
   if (!write) continue
   if (r.open || r.same || !(r.volume > 0)) throw new Error(name + ': 규격 검사 실패 — 등록하지 않는다')
-  const q = `ivs_part_catalog?data->>name=eq.${encodeURIComponent(name)}&data->>subject=eq.goldberg`
+  const q = `ivs_part_catalog?light->>name=eq.${encodeURIComponent(name)}&light->>subject=eq.goldberg`
   const rows = await (await api(q + '&select=*')).json()
   if (rows.length === 0 && name === '타공판(3×3)') {   // 새 타공판(사용자 2026-12-02 '타공판 33자리도 추가') — 빈 행을 먼저 만든다
     const cats = await (await api(`ivs_robot_categories?select=id&data->>name=eq.${encodeURIComponent('콜로지칼')}&data->>subject=eq.goldberg`)).json()

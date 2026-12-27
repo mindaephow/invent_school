@@ -6,7 +6,7 @@ const env = Object.fromEntries(fs.readFileSync(new URL('../.env.local', import.m
 const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' }
 const rest = async (p, opt = {}) => { const r = await fetch(env.SUPABASE_URL + '/rest/v1/' + p, { headers: H, ...opt }); if (!r.ok) throw new Error(p + ' ' + r.status + ' ' + (await r.text()).slice(0, 300)); return opt.method ? null : r.json() }
 const CAT = (await rest('ivs_robot_categories?select=id&data->>name=eq.' + encodeURIComponent('프로보 익사이팅')))[0].id
-const parts = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${CAT}`), books = await rest(`ivs_textbooks?select=id,data&data->>category=eq.${CAT}`)
+const parts = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${CAT}`), books = await rest(`ivs_textbooks?select=id,data&light->>category=eq.${CAT}`)
 const sum = new Map() // partId → {vol: 합}
 for (const b of books) for (const c of b.data.chapters || []) for (const p of c.parts || []) { const o = sum.get(p.partId) || {}; o[b.data.volume] = MODE === 'sum' ? (o[b.data.volume] || 0) + p.qty : Math.max(o[b.data.volume] || 0, p.qty); sum.set(p.partId, o) }
 let changed = 0

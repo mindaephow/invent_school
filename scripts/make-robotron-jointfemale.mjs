@@ -116,7 +116,7 @@ const outlineTris = outlineBars(), outlineStl = trianglesToStl(outlineTris), stl
 const bb = bbox(bodyTris), bt = bbox(tongueTris), bf = bbox(fingerTris), bo = bbox(outlineTris)
 const off = (b2) => ({ x: b2.cx - bb.cx, y: b2.mn[1] - bb.mn[1], z: b2.cz - bb.cz }) // 뷰어가 모양 파일마다 x·z 가운데를 원점·바닥을 y=0 으로 옮기므로 원래 자리로 되돌릴 값
 const NAME = process.argv.find((a) => a.startsWith('--name='))?.slice(7) || '관절암'
-for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${ACE}&data->>name=eq.${encodeURIComponent(NAME)}`)) {
+for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${ACE}&light->>name=eq.${encodeURIComponent(NAME)}`)) {
   const hex = HEX[r.data.color]
   const mk = (st, name, extra = {}) => ({ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: hex, fileName: `${NAME}_${name}_에이스랩.stl`, fileDataUrl: toDataUrl(st), brightness: 100, ...extra })
   const spec = { shapes: [{ ...mk(stl, '본체'), fileName: `${NAME}_에이스랩.stl` }, mk(trianglesToStl(tongueTris), '혀', { paint: true, ...off(bt) }), mk(trianglesToStl(fingerTris), '손가락', { paint: true, ...off(bf) }), { ...mk(outlineStl, '바깥선', { paint: true, ...off(bo) }), color: lineColorFor(hex) }] }

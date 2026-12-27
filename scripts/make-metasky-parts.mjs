@@ -845,7 +845,7 @@ const SKY_MEMO = {
 for (const [cat, id] of Object.entries(CATS)) {
   if (only.length && only.every((o) => o.includes(':') && !o.startsWith(cat + ':'))) continue   // 다른 브랜드 목록은 읽지 않는다
   const get = async (q) => { for (let i = 0; ; i++) { const res = await fetch(`${url}?${q}`, { headers: H }); if (res.ok) return res.json(); if (i > 5) throw new Error('읽기 실패 ' + res.status); await new Promise((r) => setTimeout(r, 10000)) } }
-  for (const head of await get(`select=id,name:data->>name&data->>category=eq.${id}`)) {
+  for (const head of await get(`select=id,name:light->>name&light->>category=eq.${id}`)) {
     const name = head.name
     if (cat === 'cubo' && !CUBO_NEW.includes(name)) continue
     if (only.length && !only.some((o) => o.includes(':') ? o === cat + ':' + name : name.includes(o) || cat === o)) continue   // "sky:너트" = 그 브랜드의 이름이 똑같은 부품 하나만

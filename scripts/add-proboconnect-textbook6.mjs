@@ -12,7 +12,7 @@ const CAT = 'ebef9f3b-69b0-4a4f-9039-bfc81c6e678b'
 const urls = JSON.parse(fs.readFileSync(URLS, 'utf8')), lv6 = JSON.parse(fs.readFileSync(LV6, 'utf8'))
 const TITLES = ['균형잡기', '폴짝폴짝 눈치 게임', '뒤집기 게임', '두더지 게임', '스핀 터치', '찌르기 게임', '턴 프레스', 'LED 트래킹', '자석 사냥', '반사 게임']
 const ALIAS = { '충전 배터리블럭': '충전배터리블럭', '스프링 스위치블럭': '스프링스위치블럭', '모터케이블(2-PIN)': '모터케이블', '터치케이블(1-PIN)': '터치케이블', '터치블럭 레드': '터치블럭레드', '터치블럭 블루': '터치블럭블루', 캐터타이어: '캐터고무' }
-const parts = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${CAT}`)
+const parts = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${CAT}`)
 const idOf = new Map(parts.map((r) => [r.data.name, r.id]))
 const cum = new Map(); parts.forEach((r) => { let t = 0; (r.data.volumes || []).forEach((e) => { if (e.volume <= 6) t += e.qty }); cum.set(r.data.name, t) })
 let problems = 0

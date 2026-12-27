@@ -21,7 +21,7 @@ const stand = (x, y, z) => [S0.thickness / 2 - y, x + 5, -NZ * P / 2 - NZ * P / 
 const f11t = new Float32Array(f11.tris.length); for (let i = 0; i < f11.tris.length; i += 3) f11t.set(stand(f11.tris[i], f11.tris[i + 1], f11.tris[i + 2]), i)
 const tris = Float32Array.from([...headTris, ...f11t]), stl = trianglesToStl(tris)
 const toDataUrl = (b) => 'data:application/octet-stream;base64,' + Buffer.from(b).toString('base64')
-for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${ACE}&data->>name=eq.${encodeURIComponent(NAME)}`)) {
+for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${ACE}&light->>name=eq.${encodeURIComponent(NAME)}`)) {
   const hex = HEX[r.data.color]
   const spec = { pitch: P, margin: S.margin, thickness: T, boreRadius: S.boreR, maxHolesPerArm: NX,
     shapes: [{ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: hex, fileName: `${NAME}_에이스랩.stl`, fileDataUrl: toDataUrl(stl), brightness: 100 }], holeCoords: [], holeLabels: [] }

@@ -468,7 +468,7 @@ for (const [name, make] of [['기둥(12칸)', () => pillar(12)], ['기둥(6칸)'
   console.log(`${name}: ${m.box.join('×')}mm 구멍 ${m.holes.length} 돌기 ${m.pegs.length} | 삼각형 ${r.triangles} | ${(stl.length / 1024).toFixed(0)}KB | 짝 없는 모서리 ${r.open} | 같은 방향 겹침 ${r.same} | 부피 ${r.volume.toFixed(0)}`)
   if (!write) continue
   if (r.open || r.same || !(r.volume > 0)) throw new Error(name + ': 규격 검사 실패 — 등록하지 않는다')
-  const rows = await (await api(`ivs_part_catalog?data->>name=eq.${encodeURIComponent(name)}&data->>subject=eq.goldberg&select=*`)).json()
+  const rows = await (await api(`ivs_part_catalog?light->>name=eq.${encodeURIComponent(name)}&light->>subject=eq.goldberg&select=*`)).json()
   if (rows.length === 0 && /^(ㄱ자연결대|I자연결대|경첩날개|135도 프레임|반원프레임|[12]열브라켓|나사|너트|회전핀|디스크|링|하이플레이트|롱플레이트|사이클조인트|해머|미니핀|깔때기레일|지그재그레일|크랭크 손잡이|작은바퀴|데코바퀴|큰기어|작은기어|I자핀|긴육각핀|도르래[(]암[)]|움직도르래 걸이)/.test(name)) { // 새 부품은 빈 행을 먼저 만든다
     rows.push(...await (await api('ivs_part_catalog', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ data: { name, icon: '', subject: 'goldberg', category: categoryId, volumes: [], primary_image: 'front', createdAt: Date.now() } }) })).json())
   }

@@ -52,9 +52,9 @@ function check(tris) {
 }
 
 const toDataUrl = (stlBytes) => 'data:application/octet-stream;base64,' + Buffer.from(stlBytes).toString('base64')
-const orig = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${CUBO}`)
+const orig = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${CUBO}`)
 const byName = Object.fromEntries(orig.map((r) => [r.data.name, r]))
-const existingRows = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${JUNIOR}`)
+const existingRows = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${JUNIOR}`)
 const existing = new Map(existingRows.map((r) => [r.data.name, r]))
 const rows = []
 

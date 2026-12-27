@@ -17,7 +17,7 @@ const TITLES = {
   3: ['개미로봇 앤보', '청소로봇 워시', '경찰바이크 싸이카', '투석기로봇 던저', '배틀로봇 러쉬', '펜싱로봇 스피어', '4륜구동 터프', '복싱로봇 어택', '탐사머신 탐머', '익룡로봇 꺄오기', '미사일발사 슈크', '나만의 창작로봇'],
   4: ['F1자동차 스피온', '서스펜션카 락크', '버킷굴착기 블라스터', '바이크로봇 스톰', '탱크로봇 CT-1', '스마트 모빌리티 몰리', '공룡로봇 알로', '운반로봇 딜리', '지게차로봇 포리', '굴착기로봇 카베이터', '폐기물처리로봇 로이', '나만의 창작로봇'],
 }
-const parts = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${CAT}`)
+const parts = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${CAT}`)
 const idOf = new Map(parts.map((r) => [r.data.name, r.id]))
 const cumQty = (vol) => { const m = new Map(); parts.forEach((r) => { let t = 0; (r.data.volumes || []).forEach((e) => { if (e.volume <= vol) t += e.qty }); m.set(r.data.name, t) }); return m }
 let problems = 0

@@ -24,7 +24,7 @@ const nut = () => ({
 const MAKE = { '12볼트': () => bolt(12), '16볼트': () => bolt(16), 너트: nut }
 
 for (const [cat, label] of Object.entries(CATS)) {
-  const rows = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat}`)
+  const rows = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat}`)
   for (const r of rows) {
     const mk = MAKE[r.data.name]
     if (!mk) continue

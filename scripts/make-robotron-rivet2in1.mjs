@@ -18,7 +18,7 @@ const connectors = {
   pegs: [{ r: R.shaftR, id: 'p1', dir: [0, 1, 0], len: shortL - 1, pos: [0, 0.5 + (shortL - 1) / 2, 0] }, { r: R.shaftR, id: 'p2', dir: [0, -1, 0], len: longL - 1, pos: [0, -(0.5 + (longL - 1) / 2), 0] }],
   holes: [], size: [R.headR * 2, shortL + longL, R.headR * 2], confidence: 'checked',
 }
-for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${ACE}&data->>name=eq.${encodeURIComponent('2&1 리벳')}`)) {
+for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${ACE}&light->>name=eq.${encodeURIComponent('2&1 리벳')}`)) {
   const spec = { shapes: [{ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: HEX[r.data.color], fileName: '2&1리벳_에이스랩.stl', fileDataUrl: toDataUrl(stl), brightness: 100 }] }
   const data = { ...r.data, size: `${R.headR * 2}×${shortL + longL}mm (에이스랩: 한쪽 프레임 ${S.shortFrames}장 반쪽 ${shortL} + 반대쪽 프레임 ${S.longFrames}장 관통 ${longL}, 몸통 지름 ${R.shaftR * 2}·머리 지름 ${R.headR * 2}, 가운데 마디 지름 ${R.collarR * 2})`, spec, connectors, primary_image: 'front' }
   delete data.thumbnail3d; delete data.thumbKey
