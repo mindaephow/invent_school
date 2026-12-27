@@ -84,10 +84,11 @@ if (process.argv[3]) {
     const step = si + 1;
     const upto = []; stepsAll.slice(0, step).forEach((s, k) => (s.parts || []).forEach((pt, i) => {
       const mvE = window.IVS_moveAt(pt, step), mv = !!mvE; const p = mv ? (mvE.p || pt.p.map((v, j) => v + mvE.by[j])) : pt.p;   // 여러 번 옮긴 부품은 그 단계 이전 마지막 이동(IVS_moveAt)
-      upto.push({ key: keyOf(k + 1, i, pt.n), n: pt.n, p, r: (mv && mvE.r) ? mvE.r : (pt.r || [0, 0, 0]), step: k + 1, ref: pt });
+      upto.push({ key: keyOf(k + 1, i, pt.n), idx: i, n: pt.n, p, r: (mv && mvE.r) ? mvE.r : (pt.r || [0, 0, 0]), step: k + 1, ref: pt });
     }));
     const res = M.check(upto, conn);
-    const prior = new Set(upto.filter(u => u.step < step).map(u => u.key));
+    const hm = st.hideMade || {}; // 화면에서 숨긴(hideMade·hideAt) 부품과의 맞닿음은 결합이 아니다(design-verify.js 와 같은 기준, cubogun 42번)
+    const prior = new Set(upto.filter(u => u.step < step && !((u.ref.hideAt || []).includes(step) || hm[u.step] !== undefined || hm[u.step + ':' + u.idx] !== undefined)).map(u => u.key));
     // 이 단계에 "도착"하는 부품: 이 단계에 넣었고 옆자리 없음, 옆자리에서 이 단계에 합쳐짐(side.until), 이 단계에 옮겨 붙음(move.at)
     const arriving = [];
     stepsAll.forEach((s, k) => (s.parts || []).forEach((pt, i) => {
