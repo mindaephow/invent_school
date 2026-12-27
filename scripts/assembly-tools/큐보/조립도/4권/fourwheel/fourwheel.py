@@ -601,6 +601,11 @@ _mL, _mR = sorted((M1, M10), key=lambda m: -float(m.p[0]))   # L = +X 모터
 _leds = sorted((q for q in A.parts if q.n == "LED센서"), key=lambda q: -float(q.p[0]))   # +X = OUTPUT 1, -X = OUTPUT 2 (책 38)
 _led = [w for q, port, col in zip(_leds, "12", (_cf.GREEN, 0xa855f7)) for w in _cf.sensor_cable(_pose(MB37), _pose(q), port, col, name="LED센서")]
 _motor = _cf.board_cables(_pose(MB37), None, [(_pose(_mL), "L"), (_pose(_mR), "R")])
+# 메인보드 쪽 플러그 전체를 L 빨강·R 파랑으로(사용자 지시 2026-12-28). board_cables 는 모터마다 선 3 + 띠 2, 앞 2개가 플러그다.
+for _k, _col in ((0, 0xef4444), (1, 0x38a3ff)):
+    for _b in _motor[5 * _k:5 * _k + 2]:
+        assert _b["r"] in (2.3, 1.4) and _b["color"] == 0xffffff, "board_cables 순서가 바뀜"
+        _b["color"] = _col
 _mode = cable3.mode_mark(MB37.p, MB37.R, 3)   # 교재 36쪽 작동방법 = MODE 3
 _up = np.array(MB37.extra.get("dir", (0, 1, 0)), float) * float(MB37.extra.get("hover") or 0)   # 37번은 메인보드가 결합 전에 떠 있다 — 모드 불도 같이
 s37.kw["bands"] = cable3.mode_mark(MB37.p + _up, MB37.R, 3)
