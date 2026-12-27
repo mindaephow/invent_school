@@ -669,6 +669,8 @@ for _bands in (A.steps[42].kw["bands"], A.meta["finalBands"]):
     for _i in _plug:
         _col = 0xef4444 if _bands[_i]["pts"][0][0] < MB1.p[0] else 0x38a3ff
         _bands[_i]["color"] = _bands[_i + 1]["color"] = _col
+        _q0, _q1 = (np.array(_v, float) for _v in _bands[_i + 2]["pts"][:2]); _u = (_q1 - _q0) / np.linalg.norm(_q1 - _q0)   # 모터 흰 돌기 = 모터 선이 나오는 곳
+        _bands.append({"pts": [(_q0 - 1.5 * _u).round(2).tolist(), (_q0 + 1.9 * _u).round(2).tolist()], "closed": False, "r": 2.75, "color": _col})   # 흰 돌기도 같은 색(5_부품사전)
 
 # ── 03 부품 정리(1차) — 번호별 사용 부품(책 p60~67 그림). 서보혼·15프레임(28번)·리튬(42번)은 추정 ──
 USED = {1: "서보모터 1, 메인보드 1 (영점 잡기 안내, 조립 아님 — 2번·42번에서 이 부품을 쓴다)", 2: "37프레임 1, 서보고정볼트 2", 3: "713프레임 1, 3단블록 1, 리벳 2, 12볼트 1, 너트 1", 4: "2단블록 2",
