@@ -254,8 +254,11 @@
 "noPart": false
 },
 "38": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 1,
+"부시": 2
+},
+"noPart": false
 },
 "39": {
 "parts": {},

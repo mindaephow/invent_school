@@ -589,6 +589,19 @@ AX37.extra["marks"] = [_mk37]
 AX37.extra["pegDepth"] = round(float(AX37.p[0] + _half("축", AX37.R)[0] - _mk37[0]), 3)   # 링에서 축 안쪽 끝까지(화살표 시작 = 떠 있는 축 끝)
 A.steps[36].cam = (-0.86, 1.00, False, None, None, None); A.steps[36].camSrc = "fit"
 
+# ── 38 ── 교재 66쪽 38: 37번 축 바깥 끝에서 중간바퀴(바퀴통 구멍)를 BU37 쪽으로, 그 바깥에 빨간 부시 2개. 링 = 바퀴 허브 구멍 + 부시 2개, 안내선은 축 끝으로.
+def _wheel38(s, ax, bu_in, end):
+    """38번(-X)·40번(+X 거울) 공용: end = 축 바깥 끝 방향. 바퀴는 허브 구멍 면(모델 -y)이 바깥, 부시 2개는 그 허브 면부터 차례로 닿는다."""
+    wh = mv.on_shaft(s, "중간바퀴", ax, end, R=orient("중간바퀴", {"홀면 -y": "+X" if end[0] > 0 else "-X"}), against=bu_in, hostPose=True, joinOrder=1)
+    b1 = mv.on_shaft(s, "부시", ax, end, against=(wh, "h1"), hostPose=True, joinOrder=2)
+    b2 = mv.on_shaft(s, "부시", ax, end, against=b1, hostPose=True, joinOrder=3)
+    return wh, b1, b2
+s38 = SKEL[37]; s38.kw.pop("noPart", None)
+s38.kw["hideMade"] = {"1:1": "메인보드 (42번에서 사용)"}
+s38.note = "[교재 38] 중간바퀴 1개와 부시 2개가 필요해요. 37번에서 끼운 축에 중간바퀴를 끼우고, 그 바깥에 빨간 부시 2개를 차례로 끼워요."
+WH38, BU38a, BU38b = _wheel38(s38, AX37, BU37, [-1, 0, 0])
+A.steps[37].cam = (-0.91, 1.13, False, None, None, None); A.steps[37].camSrc = "fit"
+
 mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 BU22.extra["hover"] = _Hbu22
 BU24.extra["hover"] = _Hbu24
