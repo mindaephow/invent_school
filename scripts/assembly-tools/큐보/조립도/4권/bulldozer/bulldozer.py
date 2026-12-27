@@ -632,6 +632,14 @@ s40.note = "[교재 40] 중간바퀴 1개와 부시 2개가 필요해요. 39번�
 WH40, BU40a, BU40b = _wheel38(s40, AX39, BU39, [1, 0, 0])
 A.steps[39].cam = (1.05, 1.05, False, None, None, None); A.steps[39].camSrc = "fit"
 
+# ── 41 ── 교재 67쪽 41: 713프레임(13×7, 긴 방향 X)을 블록 윗돌기 4개에 위에서. 격자 P(0.44px) 링 = 4·10칸 × 1줄(앞 블록 2개)·6줄(뒤 끝 벽 블록 2개). 줄1 = 앞(-Z).
+s41 = SKEL[40]; s41.kw.pop("noPart", None)
+s41.kw["hideMade"] = {"1:1": "메인보드 (42번에서 사용)"}
+s41.note = "[교재 41] 713프레임 1개가 필요해요. 713프레임을 바퀴 쪽 윗부분에 가로로 얹고, 블록 윗돌기 4개를 끼워요."
+# 띄움 70 = 책 41 에서 읽은 값(7칸): 격자 P 91점으로 카메라를 풀고(fov 25, 0.25px) 뒤 돌기 링 (230,495)·(375,563) 에서 수직으로 판 구멍까지 = 69.0~69.5mm. auto_hover 최소 25 는 책 시점에서 돌기·선이 판에 가린다.
+PL41 = mv.plate_on(s41, "713프레임", np.eye(3), [(L3, "p2", "h10"), (R3, "p2", "h4"), (BL35, "p1", "h69"), (BR35, "p1", "h75")], hostPose=True, hover=70)
+A.steps[40].cam = (0.68, 0.78, False, None, None, None); A.steps[40].camSrc = "fit"
+
 mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 BU22.extra["hover"] = _Hbu22
 BU24.extra["hover"] = _Hbu24

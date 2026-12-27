@@ -275,8 +275,10 @@
 "noPart": false
 },
 "41": {
-"parts": {},
-"noPart": true
+"parts": {
+"713프레임": 1
+},
+"noPart": false
 },
 "42": {
 "parts": {},
