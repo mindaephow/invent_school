@@ -382,5 +382,13 @@
    "book_only": true,
    "what": "감독: 49 완성 화면은 책 00.jpg 와 방향이 같고 모드 1·4 불, 단자 A·B·3 표시"
   }
+ ],
+ "47": [
+  {
+   "step": 48,
+   "image": "48.jpg",
+   "book_only": true,
+   "what": "감독: 48번 책에서 INPUT A 잭이 그대로 있고 옆 칸 INPUT B 와 OUTPUT 3 이 더해짐"
+  }
  ]
 }
