@@ -42,6 +42,7 @@ _s.path.insert(0, _d)
 import json, sys
 import numpy as np
 from asmlib import *
+from asmlib import head_thickness
 
 A = Asm("cubo-4-apc", "장갑차", "교재 82~88쪽 · 장갑차 (1~36단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
         listNote="만드는 중 — 단계가 끝나기 전까지 LIST 개수는 안 맞는 것이 정상", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
@@ -60,6 +61,83 @@ _PAGE = {1: 82, 2: 82, 3: 83, 4: 83, 5: 83, 6: 83, 7: 83, 8: 83, 9: 84, 10: 84, 
 SKEL = [A.step("[교재 %d] (작성 전) 교재 %d쪽 — 번호만 등록한 뼈대. 번호 작업 때 채운다." % (_n, _PAGE[_n]), noPart=True) for _n in range(1, 37)]
 for _k in range(1, 37): A.steps[_k - 1].cam = (-0.79, 0.95, False, None, None, None); A.steps[_k - 1].camSrc = "guess"
 
+import moves as mv
+
+# ── 1 ── 교재 82쪽 1번: 315프레임(1장, 눕힘)에 3단블록 2개(1열·5열, 아래 돌기)를 끼운 모습 → 35프레임을 블록 윗돌기(줄1·줄3)에 끼운다(화살표 4개). 1~7번 2개 만들기 = 한 벌만.
+s1 = SKEL[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 315프레임에 끼운 3단블록 2개(1열·5열) 위에 35프레임을 끼운다. (1~7번은 2개 만들기)"
+F1 = s1.place("315프레임", np.eye(3), (0, 2.5, 0))
+R_BK = orient("3단블록", {"돌기면 +z": "위", "홀면 +y": "-X"})   # 윗돌기 위, 긴 축이 판 폭(Z)
+b1 = mv.pegs_into(s1, "3단블록", R_BK, F1, ["h1", "h2", "h3"], pegs=["p7", "p6", "p8"], hole_face="+y", hover=0.01)
+b5 = mv.pegs_into(s1, "3단블록", R_BK, F1, ["h13", "h14", "h15"], pegs=["p7", "p6", "p8"], hole_face="+y", hover=0.01)
+for _b in (b1, b5):
+    _b.extra["joinOrder"] = 1
+    _b.extra["skipMates"] = ["3단블록.p4"]   # 가운데 돌기는 35프레임에 들어가지만 책이 화살표를 그리지 않는다(화면의 부품 이름은 번호 없이 비교)
+P1 = s1.recv("35프레임", np.eye(3), {"h1": (b1, "p3"), "h3": (b1, "p5"), "h13": (b5, "p3"), "h15": (b5, "p5")}, joinOrder=2)
+A.steps[0].cam = (-0.61, 0.75, False, None, None, None); A.steps[0].camSrc = "fit"
+
+# ── 2 ── 교재 82쪽 2번: DC모터(십자 있는 끝 +X·케이블 -X, 옆 돌기 2개 앞 +Z)를 315 가운데 줄 6열·10열에, 3단블록(윗돌기 위, 폭 3줄)을 끝에서 2칸(14열) 줄1·줄3에 끼운다(화살표 4개). 1~7번 2개 만들기 = 한 벌만.
+s2 = SKEL[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 315프레임 가운데 줄 6·10열에 DC모터를, 끝에서 2칸 자리에 3단블록을 끼운다. (모터 방향 주의, 1~7번은 2개 만들기)"
+R_MOT = orient("DC모터", {"홀면 -y": "위", "돌기면 -x": "+Z"})   # 십자 있는 끝 +X, 케이블 -X, 옆 돌기 2개 +Z
+m1 = mv.pegs_into(s2, "DC모터", R_MOT, F1, ["h17", "h29"], pegs=["p1", "p2"], hole_face="+y")
+b14 = mv.pegs_into(s2, "3단블록", R_BK, F1, ["h40", "h41", "h42"], pegs=["p7", "p6", "p8"], hole_face="+y")
+b14.extra["skipMates"] = ["3단블록.p6"]   # 가운데 줄 돌기는 315에 들어가지만 책이 화살표를 그리지 않는다
+A.steps[1].cam = (-0.24, 0.86, False, None, None, None); A.steps[1].camSrc = "fit"
+
+# ── 3 ── 교재 83쪽 3번: 2번까지의 조립을 세운다(윗면 +Y → 앞 +Z, 모터 -Z 옆 돌기가 위). 큰기어에 꿴 긴 축을 뒤에서 315 가운데 줄 12열(h35, 모터 십자 9열에서 +X 30mm = 큰기어-작은기어 중심 거리)에 통과시키고 앞(모터 쪽)에서 부시를 끼운다. 2개 만들기 = 한 벌만.
+s3 = SKEL[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 조립을 세우고, 뒤에서 큰기어를 끼운 긴 축을 315프레임 12열 가운데 구멍에 통과시킨 뒤 앞에서 부시를 끼운다. (1~7번은 2개 만들기)"
+_built3 = [F1, b1, b5, P1, m1, b14]
+# 세운 뒤 가장 낮은 점(앞 번호 조립의 +z 끝, 12열 큰기어의 반지름 중 큰 쪽)이 바닥에 닿는 높이
+_dy3 = max(max(float(mv._box(_q)[1][2]) for _q in _built3), partlib.get("큰기어")["size"][0] / 2.0)
+s3.move_made(A.group("2번까지", _built3), Rx(90), pivot=np.zeros(3), shift=(0.0, _dy3, 0.0), hover=0.01, group="mm3", noGuide=True)   # 책 3번은 이미 세운 모습 — 이 이동에는 화살표 없음
+AX3 = s3.attach("축", Rx(90), {"p1": (F1, "h35")}, dir=[0, 0, -1], hostPose=True, joinOrder=1)
+_h35 = F1.hole("h35")
+_end3 = float(_h35["pos"][2]) + _h35["len"] / 2 + partlib.get("부시")["size"][1]   # 축의 앞 끝 = 부시 바깥 면(315 앞면 + 부시 두께)
+mv.slide_end(AX3, "+z", _end3)
+AX3.extra["pegDepth"] = round(_end3 - (float(_h35["pos"][2]) - _h35["len"] / 2), 3)
+AX3.extra["horizontal"] = True
+GE3 = mv.on_shaft(s3, "큰기어", AX3, "-z", R=euler_to_R([90, 0, 0]), hole="h3", against=F1, hostPose=True, joinOrder=1)
+GE3.extra["noGuide"] = True; GE3.extra.pop("marks", None)   # 책 3번: 큰기어는 이미 축에 꿰어 뒤에 떠 있다 — 초록 선은 축 앞 끝(= 큰기어 앞면) → 315 구멍 하나뿐이라 큰기어 자기 화살표는 없다
+BU3 = mv.on_shaft(s3, "부시", AX3, "+z", against=F1, hostPose=True, joinOrder=2)
+A.steps[2].cam = (0.50, 0.81, False, None, None, None); A.steps[2].camSrc = "fit"
+
+# ── 4 ── 교재 83쪽 4번: 3번까지를 세로축으로 180° 돌린다(책 "3 돌리기" — 큰기어·긴 축이 카메라 앞). T축(머리 있는 축)을 작은기어에 꿰어 315 가운데 줄 모터 십자 자리(h26)를 지나 DC모터 십자 소켓에 꽂는다. 2개 만들기 = 한 벌만.
+s4 = SKEL[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 조립을 돌린 뒤, 작은기어를 끼운 T축을 315프레임 구멍을 지나 DC모터 십자 축에 조립한다. 작은기어는 큰기어와 맞물린다. (1~7번은 2개 만들기)"
+s4.kw["bookMark"] = {"type": "rotate", "label": "3 돌리기"}   # 책 4번 왼쪽 위 파란 곡선 화살표 "3 돌리기"
+s4.move_made(A.group("3번까지", _built3 + [AX3, GE3, BU3]), Ry(180), hover=0.01, group="mm4", noGuide=True)
+T4 = s4.attach("T축", Rx(-90), {"p1": (m1, "cross")}, dir=[0, 0, 1], hostPose=True, horizontal=True, joinOrder=2)
+_h26 = F1.hole("h26")
+mv.slide_end(T4, "+z", float(_h26["pos"][2]) + _h26["len"] / 2 + partlib.get("작은기어")["size"][1] + head_thickness("T축"))   # T축 머리 밑면 = 315 앞면 + 작은기어 두께(K0: 머리는 기어 구멍을 못 지난다)
+GR4 = mv.on_shaft(s4, "작은기어", T4, "+z", R=euler_to_R([90, 0, 0]), against=F1, hostPose=True, joinOrder=1)
+_R4, _ = mv.mesh_gear(GR4.R, GR4.p, GE3.R, GE3.p)   # 큰기어와 이가 엇갈리게(T축도 같은 각도)
+T4.R = _R4 @ GR4.R.T @ T4.R; GR4.R = _R4
+_front = float(_h26["pos"][2]) + _h26["len"] / 2   # 책 초록 링 = 315 앞면 h26 구멍
+T4.extra["marks"] = [rnd(np.array([_h26["pos"][0], _h26["pos"][1], _front]))]
+T4.extra["pegDepth"] = round(_front - (float(T4.p[2]) - partlib.get("T축")["size"][1] / 2), 3)   # 화살표 꼬리 = 뜬 T축 끝(링에서 제자리 T축 끝까지 깊이)
+A.steps[3].cam = (0.45, 0.83, False, None, None, None); A.steps[3].camSrc = "fit"
+
+# ── 5 ── 교재 83쪽 5번: 창고 2에서 새 덩어리. 3단블록 2개(긴 축 세로, 앞 돌기 +Z, 구멍면 ±X)가 바탕, 39프레임(세움, 홀면 ±Z)이 +Z에서 와서 블록 앞 돌기 위·아래(1열·9열의 줄1·줄3)에 끼워진다(화살표 4개). 1~7번 2개 만들기 = 한 벌만.
+s5 = SKEL[4]; s5.kw.pop("noPart", None)
+s5.kw["slot"] = 2; s5.kw["hideMade"] = {str(j): "보관 중" for j in range(1, 5)}   # 창고 2 새 덩어리 — auto_hover·recenter_set 이 앞 번호를 장애물·중심 계산에 넣지 않게 미리 적는다(04 창고 정리와 같은 값)
+s5.note = "[교재 5] 39프레임 뒤에 3단블록 2개를 세워 끼운다. 블록의 앞 돌기 위·아래를 프레임 1열·9열의 1줄·3줄에 끼운다. (1~7번은 2개 만들기)"
+R_B5 = orient("3단블록", {"돌기면 +z": "+Z", "홀면 +y": "-X"})   # 긴 축 세로(p3 위·p5 아래), 앞 돌기 +Z
+R_F5 = Rx(90)   # 39프레임 세움(열 = X, 줄1 = 위)
+_T5 = Part("39프레임", R_F5, (0.0, partlib.get("3단블록")["size"][0] / 2.0, 0.0), s5)   # 자리 계산용(부품에 넣지 않는다): 블록이 바닥에 서는 높이 = 블록 긴 길이의 절반
+bL5 = s5.attach("3단블록", R_B5, {"p3": (_T5, "h1"), "p5": (_T5, "h3")}, hover=0.01, joinOrder=1)
+bR5 = s5.attach("3단블록", R_B5, {"p3": (_T5, "h25"), "p5": (_T5, "h27")}, hover=0.01, joinOrder=1)
+for _b in (bL5, bR5):
+    _b.extra["noGuide"] = True; _b.extra.pop("marks", None)   # 블록이 바탕 — 움직이는 것은 39프레임
+    _b.extra["skipMates"] = ["3단블록.p4"]   # 가운데 돌기는 프레임에 들어가지만 책이 화살표를 그리지 않는다
+P5 = s5.recv("39프레임", R_F5, {"h1": (bL5, "p3"), "h3": (bL5, "p5"), "h25": (bR5, "p3"), "h27": (bR5, "p5")}, joinOrder=2,
+             hover=float(partlib.get("3단블록")["size"][0]) + 20.0)   # G1c: 블록의 앞 돌기 면이 책 시점에서 프레임에 가리지 않게 — 블록 긴 길이 + auto_hover 여유 20(자동 25mm 는 블록 돌기를 가린다)
+A.steps[4].cam = (-0.49, 1.15, False, None, None, None); A.steps[4].camSrc = "fit"
+
+mv.auto_hover(A)
+GE3.extra["hover"] = round(AX3.extra["hover"] - (_end3 - (float(_h35["pos"][2]) - _h35["len"] / 2)), 3)   # 뜬 모습에서 큰기어 앞면 = 축 앞 끝(책 3번: 축이 큰기어에 꿴 채 뒤에 떠 있다). noGuide 부품은 auto_hover 가 건너뛴다
+mv.recenter_set(A, [5], slot=2)   # 창고 2 새 덩어리를 원점 가운데로(A4)
 import stepchecks; stepchecks.apply(A, "apc")
 
 # ── 03 부품 정리(1차) — 번호별 사용 부품(책 p82~88 그림). 리튬(35번)은 추정 ──
@@ -80,14 +158,14 @@ for _i, _u in USED.items():
 
 # ── 04 창고 정리(1차) — 번호별 창고(slot)와 그 번호 책 그림에 보이는 앞 번호(_VIS) ──
 _SLOT = {n: 1 for n in range(1, 37)}
-_SLOT.update({n: 2 for n in (12, 13, 15, 16, 18, 19, 20, 23, 25, 26, 28, 30)})
+_SLOT.update({n: 2 for n in (5, 12, 13, 15, 16, 18, 19, 20, 23, 25, 26, 28, 30)})
 _SLOT.update({n: 3 for n in (14, 17, 27)})
 _VIS = {n: set(range(1, n + 1)) for n in range(1, 37)}
-for _n in (12, 14, 17, 23, 25, 26, 27, 30): _VIS[_n] = {_n}
+for _n in (5, 12, 14, 17, 23, 25, 26, 27, 30): _VIS[_n] = {_n}
 _VIS[13] = {12, 13}
 for _n in (15, 16, 18, 19, 20): _VIS[_n] = set(range(12, _n + 1))
 _VIS[28] = {26, 27, 28}
-_HIST = {12: "창고 2에서 새로 조립 → 그룹 2 (그룹 1 보관)", 14: "창고 3에서 새로 조립 → 그룹 3", 15: "창고 3의 그룹 3을 창고 2로 가져와 합침",
+_HIST = {5: "창고 2에서 새로 조립 → 그룹 2 (그룹 1 보관)", 6: "창고 2의 그룹 2를 창고 1로 가져와 합침", 12: "창고 2에서 새로 조립 → 그룹 2 (그룹 1 보관)", 14: "창고 3에서 새로 조립 → 그룹 3", 15: "창고 3의 그룹 3을 창고 2로 가져와 합침",
          17: "창고 3에서 새로 조립 → 그룹 3", 18: "창고 3의 그룹 3을 창고 2로 가져와 합침", 21: "창고 2의 그룹 2를 창고 1로 가져와 합침",
          23: "창고 2에서 새로 조립 → 그룹 2", 24: "창고 2의 그룹 2를 창고 1로 가져와 합침", 25: "창고 2에서 서보모터 영점 잡기",
          27: "창고 3에서 새로 조립 → 그룹 3", 28: "창고 3의 그룹 3을 창고 2로 가져와 합침", 29: "창고 2의 그룹 2를 창고 1로 가져와 합침",
