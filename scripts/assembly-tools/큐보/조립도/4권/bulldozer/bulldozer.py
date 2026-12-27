@@ -40,7 +40,7 @@ import json, sys
 import numpy as np
 from asmlib import *
 
-A = Asm("cubo-4-bulldozer", "불도저", "교재 60~67쪽 · 불도저 (1~43단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+A = Asm("cubo-4-bulldozer", "불도저", "교재 60~67쪽 · 불도저 (1~43단계)", camera={"target": [0, 50, -60], "radius": 520, "theta": 2.25, "phi": 1.1},
         listNote="만드는 중 — 단계가 끝나기 전까지 LIST 개수는 안 맞는 것이 정상", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("bulldozer_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
@@ -640,6 +640,18 @@ s41.note = "[교재 41] 713프레임 1개가 필요해요. 713프레임을 바�
 PL41 = mv.plate_on(s41, "713프레임", np.eye(3), [(L3, "p2", "h10"), (R3, "p2", "h4"), (BL35, "p1", "h69"), (BR35, "p1", "h75")], hostPose=True, hover=70)
 A.steps[40].cam = (0.68, 0.78, False, None, None, None); A.steps[40].camSrc = "fit"
 
+# ── 42 ── 교재 67쪽 42: 1번의 메인보드(OUTPUT 핀 면 = -Z 배토판 쪽)를 713프레임 위에서. 격자 P(1.68px) 링 = 7칸 3줄(h33)·5줄(h59). 리튬인산철 SET 는 3D 모델 없음.
+s42 = SKEL[41]; s42.kw.pop("noPart", None); s42.kw["madeNoPart"] = True; s42.kw["noPart"] = True
+s42.note = "[교재 42] 메인보드를 713프레임 위에서 내려, 아래 돌기 2개를 판 가운데 줄(7칸)의 앞에서 3번째·5번째 구멍에 끼워요. 리튬인산철 배터리 SET 도 준비해요."
+s42.move_made(Group("메인보드", [MB1]), np.eye(3), shift=tuple(merge_shift(MB1, "p1", PL41, "h33")), dir=[0, 1, 0], group="42board", marks="auto")
+A.steps[41].cam = (0.71, 0.89, False, None, None, None); A.steps[41].camSrc = "fit"
+
+# ── 43 ── 교재 67쪽 43: ※ 케이블 연결 — 새 부품 없음. 서보 OUT 3, DC모터 2개 = 메인보드 양옆 L·R(선은 finalBands 까지, cubo_finish.connect 는 stepchecks 뒤).
+s43 = SKEL[42]; s43.kw.pop("noPart", None); s43.kw["madeNoPart"] = True; s43.kw["noPart"] = True
+s43.note = "[교재 43] 케이블을 연결해요. 서보모터는 메인보드 OUTPUT 3에, DC모터 2개는 메인보드 왼쪽(L MOTOR)과 오른쪽(R MOTOR)에 꽂아요."
+s43.kw["bookMark"] = {"type": "caution", "label": "서보모터 OUTPUT 3 · ※ 케이블 연결"}
+A.steps[42].cam = (0.3, 0.8, False, None, None, None); A.steps[42].camSrc = "eye"
+
 mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 BU22.extra["hover"] = _Hbu22
 BU24.extra["hover"] = _Hbu24
@@ -647,6 +659,8 @@ for _nb, _fb in zip(NB12, FB12): _fb.extra["hover"] = _nb.extra["hover"]   # 12�
 for _q in BKL + [FL]: _q.extra["hover"] = LW.extra["hover"]   # 벽에 붙은 블록은 벽과 같은 거리, 35프레임도 같은 거리(더 띄우면 오른쪽 35프레임을 통과)
 import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 import stepchecks; stepchecks.apply(A, "bulldozer")
+import cubo_finish as _cfn
+_cfn.connect(A, {43: {"servo": "3", "motors": True}}, (1, 2))   # 43번 케이블 + 완성 화면(6번 MODE = 불 1·2번, design-assembly.js drive(6,[1,2])) — 자리 계산(lift) 뒤에 둔다
 
 # ── 03 부품 정리(1차) — 번호별 사용 부품(책 p60~67 그림). 서보혼·15프레임(28번)·리튬(42번)은 추정 ──
 USED = {1: "서보모터 1, 메인보드 1 (영점 잡기 안내, 조립 아님 — 2번·42번에서 이 부품을 쓴다)", 2: "37프레임 1, 서보고정볼트 2", 3: "713프레임 1, 3단블록 1, 리벳 2, 12볼트 1, 너트 1", 4: "2단블록 2",
@@ -690,6 +704,8 @@ for _n in range(1, 44):
     if _hide: _kw["hideMade"] = _hide
     _show = [j for j in sorted(_VIS[_n]) if j < _n and _SLOT[j] != _SLOT[_n]]
     if _show: _kw["showMade"] = _show
+A.meta["finalSlot"] = 0   # 완성 화면(44) = 창고 0, 띄움은 43번과 같게
+A.meta.setdefault("lift", {})["44"] = A.meta.get("lift", {}).get("43", 0.0)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
