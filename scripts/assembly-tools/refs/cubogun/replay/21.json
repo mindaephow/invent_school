@@ -1,0 +1,32 @@
+{
+ "step": 21,
+ "speed": 0.5,
+ "durationMs": 5490,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "34:9149e7e4@3675"
+ ],
+ "movers": [
+  {
+   "idx": 34,
+   "type": "2단블록",
+   "start": [
+    0,
+    89,
+    105
+   ],
+   "final": [
+    0,
+    49,
+    105
+   ],
+   "travel": 40,
+   "startMs": 3675,
+   "endMs": 4582
+  }
+ ],
+ "savedAt": "2026-12-27 11:58:22",
+ "stepHash": "a1ea3117f31ff403"
+}

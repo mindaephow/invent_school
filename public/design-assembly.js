@@ -1650,6 +1650,12 @@
       'cubo-3-gripper': drive(3, [3], { servo: 3, motor: SIDE, moves: fine([['집게 조종', 'F1'], ['집게 조종', 'F3']]) }),
       'cubo-3-autocatapult': drive(12, [2, 3, 4], { servo: 3, motor: SIDE, extra: '<b>터치센서</b>가 눌리면 투석기가 장전돼요.', moves: fine([['발사', 'R']]), warn: NOSHOOT }),
       'cubo-4-bladebattle': drive(1, [1], { servo: 3, motor: '회전 모터(블레이드) → 왼쪽 <b>L MOTOR</b>, 구동 모터 → 오른쪽 <b>R MOTOR</b>', text: '친구들과 배틀 게임을 해 봐요. 버튼에서 손을 떼면 멈춰요.', moves: [...WAY, ['블레이드 회전', 'F1']] }),
+      // 교재 4권 68·80·89~90·101·114쪽 '작동방법'
+      'cubo-4-bulldozer': drive(6, [1, 2], { servo: 3, motor: SIDE, moves: fine([['도저 올리기', 'F1'], ['도저 내리기', 'F3']]) }),
+      'cubo-4-vulcan': own(7, [2, 3], { servo: 3, motor: SIDE, text: '<b>터치센서</b>를 누르면 발사체가 발사돼요.', extra: '터치센서 → <b>INPUT A</b>', warn: NOSHOOT }),
+      'cubo-4-apc': drive(8, [3, 4], { servo: 3, motor: SIDE, text: '<b>고무밴드 장전</b>: <b>R</b>을 한 번 눌러 서보모터를 장전 위치로 돌린 다음, 차례대로 고무밴드를 걸어요(3발).', moves: fine([['발사', 'R']]), warn: NOSHOOT }),
+      'cubo-4-racingcar': drive(9, [1, 3], { servo: 3, motor: SIDE, moves: [...WAY, ...CBOTH] }),
+      'cubo-4-cannon': own(10, [2, 4], { servo: 3, motor: SIDE, text: '캐논에 <b>탁구공</b>을 넣어요.<br><b>손잡이</b>를 내리면 <b>적외선 센서</b>가 알아채 탁구공이 발사돼요.', extra: '적외선 센서 → <b>INPUT A</b>', warn: NOSHOOT }),
     };
   }
   Object.assign(DRIVE, cuboAll(), {
