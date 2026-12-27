@@ -58,7 +58,7 @@ if (!WRITE) { console.log('(DB 는 바꾸지 않음. 로보타미주니어를 DB
 if (brand !== 'junior') { console.log('에이스랩은 DB 에 부품이 없어 파일만 만들었습니다.'); process.exit(0) }
 const env = Object.fromEntries(fs.readFileSync(new URL('../.env.local', import.meta.url), 'utf8').split(/\r?\n/).filter((l) => l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim().replace(/^"|"$/g, '')]))
 const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' }
-const rows = await (await fetch(env.SUPABASE_URL + '/rest/v1/ivs_part_catalog?select=id,data&data->>category=eq.' + B.category, { headers: H })).json()
+const rows = await (await fetch(env.SUPABASE_URL + '/rest/v1/ivs_part_catalog?select=id,data&light->>category=eq.' + B.category, { headers: H })).json()
 for (const [name, { stl, file, tris }] of Object.entries(stls)) {
   const row = rows.find((r) => r.data.name === name)
   if (!row) { console.log('❌ DB 에 없음:', name); continue }

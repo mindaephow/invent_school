@@ -125,7 +125,7 @@ const stl = trianglesToStl(bodyTris), toDataUrl = (b) => 'data:application/octet
 const frameStl = trianglesToStl(acelabFrame.straight(3, 1).tris) // 13프레임(구멍 3×1, 길이 30·폭 10·두께 5, 가운데가 원점, y 0~5)
 const outlineStl = outlineBars()
 const NAME = process.argv.find((a) => a.startsWith('--name='))?.slice(7) || '평판(블루)'
-for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${ACE}&data->>name=eq.${encodeURIComponent(NAME)}`)) {
+for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${ACE}&light->>name=eq.${encodeURIComponent(NAME)}`)) {
   const hex = HEX[r.data.color]
   // 판은 바탕 모양, 13프레임은 색칠 조각(paint)으로 붙인다(뷰어가 모양 파일 두 개를 합치는 계산을 못 한다). 프레임은 길이(30)가 판 폭(z)과 나란하도록 y 축으로 90° 돌려 판 +x 끝에 붙인다.
   const fx = PLATE.l / 2 - ACELAB_FRAME_STD.width / 2 // 판 끝에서 안쪽으로 폭 10 만큼 덮는다

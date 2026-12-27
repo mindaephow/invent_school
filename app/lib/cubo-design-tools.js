@@ -59,7 +59,7 @@ function eulerFromMat(m) {
 let _catalog = null, _catalogAt = 0
 async function loadCatalog(sb) {
   if (_catalog && Date.now() - _catalogAt < 60_000) return _catalog
-  const { data, error } = await sb.from('ivs_part_catalog').select('id, name:data->>name, category:data->>category, volumes:data->volumes, color:data->>color, connectors:data->connectors, detail:data->detail').eq('data->>subject', 'robot')
+  const { data, error } = await sb.from('ivs_part_catalog').select('id, name:light->>name, category:light->>category, volumes:light->volumes, color:light->>color, connectors:light->connectors, detail:data->detail').eq('light->>subject', 'robot')
   if (error) throw new Error(error.message)
   const byName = {}, byId = {}
   ;(data || []).forEach((r) => { byName[r.name] = r; byId[r.id] = r })

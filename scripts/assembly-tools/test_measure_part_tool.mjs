@@ -10,7 +10,7 @@ const buf = Buffer.alloc(84 + tris.length * 50); buf.writeUInt32LE(tris.length, 
 tris.forEach((t, i) => { const o = 84 + i * 50; t.forEach((p, k) => { buf.writeFloatLE(p[0], o + 12 + k * 12); buf.writeFloatLE(-p[2], o + 16 + k * 12); buf.writeFloatLE(p[1], o + 20 + k * 12) }) })
 const row = { id: 'x', name: '가짜부품', shape: { type: 'import', x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, fileDataUrl: 'data:application/octet-stream;base64,' + buf.toString('base64') }, connectors: { pegs: [{ id: 'p1', pos: [10, 0, 10], dir: [0, 0, 1], len: 5, r: 3.8 }], holes: [] } }
 const rows = [row, { id: 'y', name: '도형부품', shape: { type: 'box' }, connectors: null }]
-const sb = { from: () => { const q = { _n: null, select() { return q }, eq(col, v) { if (col === 'data->>name') q._n = v; return q }, then(res) { res({ data: rows.filter((r) => r.name === q._n), error: null }) } }; return q } }
+const sb = { from: () => { const q = { _n: null, select() { return q }, eq(col, v) { if (col === 'light->>name') q._n = v; return q }, then(res) { res({ data: rows.filter((r) => r.name === q._n), error: null }) } }; return q } }
 let handler; registerCuboAssemblyTools({ registerTool: (name, _d, fn) => { if (name === 'measure_part') handler = fn } }, () => sb)
 let fails = 0; const ok = (l, c) => { console.log((c ? '✓ ' : '✗ ') + l); if (!c) fails++ }
 const a = await handler({ name: '가짜부품' }); const t = a.content[0].text; console.log(t)

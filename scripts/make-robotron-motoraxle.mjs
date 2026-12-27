@@ -26,7 +26,7 @@ const rimTris = () => { const k = makeKit(24), { quad, P } = k, o = hexPts(M.hex
   wall(o, 1); wall(i, -1); ringFace(k, o, [i], 0, -1); ringFace(k, o, [i], MARK.rimT, 1); return k.result() }
 const connectors = { note: `모터축(원기둥 지름 ${M.cylR * 2}·길이 ${M.cylH} + 4×4 십자 축 ${M.axleLen}). 원기둥 끝(+y)에 대변 ${M.hexFlat}·깊이 ${M.hexDepth} 모터 육각 홈, 반대쪽(−y)으로 십자 축이 뻗는다(열십자 홀에 끼움).`, pegs: [{ r: AXLE_STD.span / 2, id: 'p1', dir: [0, -1, 0], len: M.axleLen, pos: [0, 0, 0] }], holes: [{ id: 'h1', r: M.hexFlat / 2, dir: [0, 1, 0], len: M.hexDepth, pos: [0, M.cylH, 0] }], size: [M.cylR * 2, M.cylH + M.axleLen, M.cylR * 2], confidence: 'checked' }
 for (const [cat, label] of Object.entries(CATS)) {
-  for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat}&data->>name=eq.${encodeURIComponent('모터축')}`)) {
+  for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat}&light->>name=eq.${encodeURIComponent('모터축')}`)) {
     const mk = (st, color, name, extra = {}) => ({ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color, fileName: `모터축_${name}_${label}.stl`, fileDataUrl: toDataUrl(st), brightness: 100, ...extra })
     const spec = { shapes: [{ ...mk(stl, HEX[r.data.color], '본체'), fileName: `모터축_${label}.stl` }, mk(trianglesToStl(floorTris()), MARK.floorColor, '홈바닥', { paint: true, y: M.axleLen + M.cylH - M.hexDepth + 0.01 }), mk(trianglesToStl(rimTris()), MARK.color, '홈테두리', { paint: true, y: M.axleLen + M.cylH })] }
     const data = { ...r.data, size: `Ø${M.cylR * 2}×${M.cylH + M.axleLen}mm (${label}: 원기둥 지름 ${M.cylR * 2}·길이 ${M.cylH}, 끝에 모터 육각 홈 대변 ${M.hexFlat}·깊이 ${M.hexDepth} + 4×4 십자 축 길이 ${M.axleLen})`, spec, connectors, primary_image: 'front' }

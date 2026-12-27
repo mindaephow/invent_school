@@ -68,7 +68,7 @@ fq(fP(-FX, FY0, -FZ), fP(-FX, FY0, FZ), fP(-FX, fillTop(-FX), FZ), fP(-FX, fillT
 fq(fP(FX, FY0, -FZ), fP(FX, FY0, FZ), fP(FX, fillTop(FX), FZ), fP(FX, fillTop(FX), -FZ), 1, 0, 0) // 오른쪽 끝면
 const fillTris = fk.result()
 const stl = trianglesToStl(Float32Array.from([...bodyTris, ...f22t, ...fillTris])), outlineStl = outlineBars(), toDataUrl = (b) => 'data:application/octet-stream;base64,' + Buffer.from(b).toString('base64')
-for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${ACE}&data->>name=eq.${encodeURIComponent(NAME)}`)) {
+for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${ACE}&light->>name=eq.${encodeURIComponent(NAME)}`)) {
   const hex = HEX[r.data.color]
   const mk = (st, name, extra = {}) => ({ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: hex, fileName: `${NAME}_${name}_에이스랩.stl`, fileDataUrl: toDataUrl(st), brightness: 100, ...extra })
   const spec = { shapes: [{ ...mk(stl, '몸통'), fileName: `${NAME}_에이스랩.stl` }, { ...mk(outlineStl, '바깥선', { paint: true, y: UP }), color: lineColorFor(hex) }] }

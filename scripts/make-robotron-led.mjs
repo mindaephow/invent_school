@@ -163,7 +163,7 @@ console.log('아이보리 메시 짝 없는 모서리', unpaired(topTris))
 const buttonT = buttonTris(), floorT = crossFloorTris(), crossLineT = crossLineTris()
 console.log('버튼 메시 짝 없는 모서리', unpaired(buttonT), '열십자 바닥판', unpaired(floorT), '열십자 선', unpaired(crossLineT))
 for (const [cat, label] of Object.entries(CATS)) {
-  for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat}`)) {
+  for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat}`)) {
     if (!/^(LED센서|접촉센서)/.test(r.data.name) || (ONLY && !r.data.name.startsWith(ONLY))) continue
     const touch = /^접촉센서/.test(r.data.name)
     const mk = (st, color, name, extra = {}) => ({ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color, fileName: `${r.data.name}_${name}_${label}.stl`, fileDataUrl: toDataUrl(st), brightness: 100, ...extra })

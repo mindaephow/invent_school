@@ -8,7 +8,7 @@ const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + en
 const rest = async (p) => { const r = await fetch(env.SUPABASE_URL + '/rest/v1/' + p, { headers: H }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json() }
 
 const cats = Object.fromEntries((await rest('ivs_robot_categories?select=id,name:data->>name')).map((c) => [c.id, c.name]))
-const parts = Object.fromEntries((await rest('ivs_part_catalog?select=id,name:data->>name&limit=5000')).map((p) => [p.id, p.name]))
+const parts = Object.fromEntries((await rest('ivs_part_catalog?select=id,name:light->>name&limit=5000')).map((p) => [p.id, p.name]))
 const books = await rest('ivs_textbooks?select=data->>category,data->>volume,chapters:data->chapters&limit=500')
 
 const out = {}

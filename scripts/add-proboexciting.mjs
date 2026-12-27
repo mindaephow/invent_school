@@ -28,12 +28,12 @@ console.log('카테고리', cat ? '이미 있음 ' + cat.id : '없음(만들 예
 if (WRITE) {
   if (problems) { console.log('중단: 문제가 있어 등록하지 않음'); process.exit(1) }
   if (!cat) { await rest('ivs_robot_categories', { method: 'POST', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ data: { name: CAT_NAME, volumes: 4, subject: 'robot', description: null, createdAt: Date.now() } }) }); cat = (await rest('ivs_robot_categories?select=id,data&data->>name=eq.' + encodeURIComponent(CAT_NAME)))[0]; console.log('→ 카테고리 등록', cat.id) }
-  const have = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat.id}`)
+  const have = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat.id}`)
   if (have.length) { console.log('중단: 이 카테고리에 이미 부품이 있음', have.length); process.exit(1) }
   const rows = [...maxQty].map(([name, o]) => ({ data: { name, icon: '', subject: 'robot', category: cat.id, volumes: [1, 2, 3, 4].filter((v) => o[v]).map((v) => ({ volume: v, qty: o[v] })), color: null, size: null, createdAt: Date.now() } }))
   await rest('ivs_part_catalog', { method: 'POST', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify(rows) })
   console.log('→ 부품 등록', rows.length)
-  const parts = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat.id}`)
+  const parts = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat.id}`)
   const idOf = new Map(parts.map((r) => [r.data.name, r.id]))
   const exist = await rest(`ivs_textbooks?select=id,data->>volume&data->>category=eq.${cat.id}`)
   for (const vol of [1, 2, 3, 4]) {

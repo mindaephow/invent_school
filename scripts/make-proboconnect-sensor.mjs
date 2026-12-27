@@ -107,7 +107,7 @@ if (write) {
   const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, 'Content-Type': 'application/json' }
   const rest = `${env.SUPABASE_URL}/rest/v1`
   const cat = (await (await fetch(`${rest}/ivs_robot_categories?select=id,data`, { headers: H })).json()).find((c) => c.data.name === '프로보 커넥트')
-  const rows = (await (await fetch(`${rest}/ivs_part_catalog?select=id,data&data->>category=eq.${cat.id}&data->>name=eq.${encodeURIComponent(K.row)}`, { headers: H })).json())
+  const rows = (await (await fetch(`${rest}/ivs_part_catalog?select=id,data&light->>category=eq.${cat.id}&light->>name=eq.${encodeURIComponent(K.row)}`, { headers: H })).json())
   if (rows.length !== 1) { console.log(`"${K.row}" 행이 ${rows.length}개 → 멈춤`); process.exit(1) }
   const row = rows[0]
   const imp = (b, name, color, y, paint, x = 0, z = 0) => ({ x, y, z, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color, ...(paint ? { paint: true } : {}), fileName: name, brightness: 100, fileDataUrl: 'data:application/octet-stream;base64,' + Buffer.from(b).toString('base64') })
