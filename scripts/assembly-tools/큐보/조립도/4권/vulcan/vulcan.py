@@ -62,6 +62,54 @@ _PAGE = {1: 70, 2: 70, 3: 71, 4: 71, 5: 71, 6: 71, 7: 71, 8: 71, 9: 72, 10: 72, 
 SKEL = [A.step("[교재 %d] (작성 전) 교재 %d쪽 — 번호만 등록한 뼈대. 번호 작업 때 채운다." % (_n, _PAGE[_n]), noPart=True) for _n in range(1, 54)]
 for _k in range(1, 54): A.steps[_k - 1].cam = (-0.79, 0.95, False, None, None, None); A.steps[_k - 1].camSrc = "guess"
 
+import moves as mv
+# ── 1 ── (교재 70쪽 1번: 315프레임 2장(긴 옆벽, 3줄이 높이) 사이에 DC모터 2개. 모터 옆면 돌기 2개(2칸 간격)가 프레임 가운데 줄 2·4칸, 12·14칸에. 십자축 면이 위·가운데 쪽, 케이블은 바깥)
+s1 = SKEL[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 315프레임 2개 사이에 DC모터 2개를 끼운다"
+R_F = rot_x(90)   # 프레임 세우기: 구멍 축(로컬 y) → +Z, 줄(로컬 z) → 위아래
+# 첫 부품(새 창고 바탕, A4): y=18 = 모터 밑면(−19)이 바닥에 닿는 높이에서 옆 돌기 높이(−1), z=−17.5 = 모터 몸 반폭 15 + 프레임 반두께 2.5 (원점 중심)
+back = s1.place("315프레임", R_F, (0, 18, -17.5))
+mL = s1.attach("DC모터", orient("DC모터", {"돌기면 +y": "위", "돌기면 +x": "+Z"}), {"p5": (back, "h5"), "p6": (back, "h11")})       # 왼쪽(−X) 모터: 2·4칸
+mR = s1.attach("DC모터", orient("DC모터", {"돌기면 +y": "위", "돌기면 +x": "-Z"}), {"p3": (back, "h41"), "p4": (back, "h35")})      # 오른쪽(+X) 모터: 14·12칸
+front = s1.recv("315프레임", R_F, {"h5": (mL, "p3"), "h11": (mL, "p4"), "h35": (mR, "p6"), "h41": (mR, "p5")}, joinOrder=2)
+s1.cam = (-0.56, 1.06, False, None, None, None); s1.camSrc = "fit"
+mv.auto_hover(A)
+
+# ── 2 ── (교재 70쪽 2번: 713프레임(검정 7×13) 1장 + 17프레임(빨강 1×7) 2장을 위에서. 713 은 315 의 2~14칸, 모터 안쪽 윗돌기 2개(x=±30)가 가운데 줄 4·10칸(링). 17프레임은 1·15칸(x=±70)에서 폭 방향, 가운데 4번째 구멍에 모터 바깥 윗돌기)
+s2 = SKEL[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 713프레임과 17프레임 2개를 모터 윗돌기에 끼운다"
+top = s2.recv("713프레임", np.eye(3), {"h43": (mL, "p2"), "h49": (mR, "p2")})
+f17L = s2.recv("17프레임", rot_y(90), {"h4": (mL, "p1")})
+f17R = s2.recv("17프레임", rot_y(90), {"h4": (mR, "p1")})
+s2.cam = (-0.36, 0.83, False, None, None, None); s2.camSrc = "fit"
+
+# ── 3 ── (교재 71쪽 3번: 713 판의 끝 열(315 의 14칸 = 끝에서 2칸), 폭 양 끝 줄(1·7줄, h13·h91)에 2단블록 2개 — 링 2곳 13칸 1줄·13칸 7줄. 27프레임은 블록 바깥(+X) 옆 돌기에 붙인 채(책 그림: 이미 붙어 있음) 함께 내린다)
+s3 = SKEL[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 2단블록 2개에 27프레임을 붙여 713프레임 끝에서 2번째 칸(폭 양 끝)에 끼운다"
+R_B = orient("2단블록", {"돌기면 +x": "위", "돌기면 +z": "+X"})   # 끝 돌기 = 위아래, 옆 돌기 = 안팎(±X), 구멍 = 앞뒤(±Z)
+bk1 = s3.attach("2단블록", R_B, {"p2": (top, "h13")})
+bk2 = s3.attach("2단블록", R_B, {"p2": (top, "h91")})
+R_F27 = np.array([[0.0, 1.0, 0.0], [0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])   # 긴 쪽 ±Z, 구멍 축 ±X, 폭 ±Y
+f27 = s3.recv("27프레임", R_F27, {"h1": (bk1, "p3"), "h2": (bk1, "p4"), "h13": (bk2, "p3"), "h14": (bk2, "p4")}, dir=[0, 1, 0])
+s3.cam = (-0.71, 0.82, False, None, None, None); s3.camSrc = "fit"
+mv.auto_hover(A)
+f27.extra["hover"] = bk1.extra["hover"]; f27.extra.pop("marks", None)   # 블록과 함께 같은 거리를 내려온다(책: 27프레임 화살표 없음)
+f27.extra["noGuide"] = True; f27.extra["explode"] = {"step": 3, "offset": [0, 0, 0]}   # 블록에 붙은 채 함께 내려옴: 화살표 없음(noGuide), 블록 돌기(±X)와 내려오는 방향(+Y)이 달라 방향 검사 제외(explode, 꼬마기사 13번 방식)
+for _p in (bk1, bk2, f27):   # 책 3번은 블록 2 + 27프레임이 한 묶음 — lift(합쳐지는 묶음, design-assembly.js playOrders together)라야 재생 때 동시에 내려온다
+    _p.extra["lift"] = {"at": 3, "dir": _p.extra["dir"], "hover": _p.extra["hover"], "marks": _p.extra.get("marks", [])}
+
+# ── 4 ── (교재 71쪽 4번: 큰기어 2개를 713 판 위 모터 십자축 자리(가운데 줄 3·11칸, x=±40)에 올리고 T축 2개를 기어 가운데 → 판 구멍 → 모터 십자 구멍(cross)에 꽂는다. ※ 모터 축에 조립. 재생: 기어 → T축)
+s4 = SKEL[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 큰기어 2개를 모터 축 자리에 올리고 T축 2개를 기어 가운데로 모터에 꽂는다"
+R_T = rot_x(180)   # T축: 머리(−y)가 위, 십자 끝이 아래(모터 쪽)
+for _m, _h in ((mL, "h42"), (mR, "h50")):
+    _g = s4.place_rest("큰기어", np.eye(3), "h3", top, _h, (0, 1, 0), dir=[0, 1, 0], joinOrder=1)
+    _t = s4.attach("T축", R_T, {"p1": (_g, "h3")}, dir=[0, 1, 0], joinOrder=2)
+    _p1 = _t.peg("p1"); _g.extra["recv"] = True; _g.extra["marks"] = [rnd(_p1["pos"] - np.array(UP, float) * _p1["len"] / 2)]   # 기어 안내점 = 그 T축의 아래 끝(G21 축에 끼우는 기어, 모터 십자 안)
+    _g.extra["faceMarks"] = [rnd(top.hole(_h)["pos"] + np.array(UP, float) * top.hole(_h)["len"] / 2)]   # 화살표가 닿는 자리 = 713 구멍 윗면(책 초록 링, 기어 아랫면)
+s4.cam = (-0.67, 0.81, False, None, None, None); s4.camSrc = "fit"
+mv.auto_hover(A)
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
