@@ -110,6 +110,62 @@ for _m, _h in ((mL, "h42"), (mR, "h50")):
 s4.cam = (-0.67, 0.81, False, None, None, None); s4.camSrc = "fit"
 mv.auto_hover(A)
 
+# ── 5 ── (교재 71쪽 5번: 따로 만드는 자리(창고 2)에 축 2개를 세우고 아래 끝에서 작은기어 2개씩(총 4) 끼운다. 화살표 아래→위, 기어는 축 아래 끝보다 더 아래에 떠 있다. 확대 칸: 축 65mm = 아래 15 + 기어 2개 16 + 위 34)
+s5 = SKEL[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 축 2개에 아래쪽에서 작은기어를 2개씩 끼운다"
+_hz = float(partlib.get("축")["size"][1]) / 2                                    # 축 절반 길이
+_BELOW = 15.0                                                                  # 책 5번 확대 칸: 축 아래 끝 → 아래 기어 밑면(458px=65mm 중 102px)
+_dx5 = top.hole("h50")["pos"] - top.hole("h42")["pos"]                          # 두 축 간격 = 6번 자리(713 3칸·11칸)
+_dz5 = top.hole("h81")["pos"] - top.hole("h42")["pos"]                          # 큰기어 중심(가운데 줄) → 축 줄(+Z 30) = 큰46·작은17.6 피치 합
+_BIG = [q for q in s4.parts if q.n == "큰기어"]
+R_G5 = mv.mesh_gear(np.eye(3), _BIG[0].p + _dz5, _BIG[0].R, _BIG[0].p)[0]       # 큰기어와 이빨이 엇갈리게(축 십자도 같은 각도)
+AX5, GE5 = [], []
+for _sg in (-0.5, 0.5):                                                        # 새 창고 첫 부품: 원점 중심(A4) — 둘 사이 가운데가 원점
+    _ax = s5.place("축", R_G5, tuple(_dx5 * _sg + np.array((0.0, _hz, 0.0))), dir=[0, 1, 0], joinOrder=1)
+    _gl = s5.place_hang("작은기어", R_G5, "h1", _ax, "p1", _BELOW, (0, 1, 0), dir=[0, -1, 0], recv=True, joinOrder=3)   # 아래 기어(나중에 끼움)
+    _gu = s5.place_rest("작은기어", R_G5, "h1", _gl, "h1", (0, 1, 0), dir=[0, -1, 0], recv=True, via=(_ax, "p1"), joinOrder=2)   # 위 기어 = 아래 기어에 맞붙음
+    for _o in (_gl, _gu):
+        _h = _o.world("hole", next(c for c in _o.conn["holes"] if c["id"] == "h1")); _o.extra["faceMarks"] = [rnd(_h["pos"] + np.array(_o.extra["dir"], float) * _o.extra["thick"] / 2)]
+    AX5.append(_ax); GE5 += [_gl, _gu]
+s5.cam = (-0.55, 0.93, False, None, None, None); s5.camSrc = "eye"
+mv.auto_hover(A)
+
+# ── 6 ── (교재 71쪽 6번: 창고 2의 기어 축 2벌을 가져와 713 판의 폭 바깥 줄 +Z 30 구멍(끝에서 4칸 = x ±40)에 위에서 통과시키고, 판 아래에서 빨간 부시 2개를 아래→위로 끼운다)
+s6 = SKEL[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 기어 축 2벌을 713프레임에 꽂고 아래에서 부시로 고정한다"
+_ytop = float(top.hole("h81")["pos"][1] + top.hole("h81")["len"] / 2)           # 713 윗면
+_sh6 = np.array([0.0, _ytop - float(GE5[0].p[1] - partlib.get("작은기어")["size"][1] / 2), float(_dz5[2])])   # 아래 기어 밑면이 판 윗면에 앉는 이동량
+_bot6 = float(AX5[0].p[1] - _hz + _sh6[1])                                       # 옮긴 뒤 축 아래 끝
+s6.move_made(Group("5번 기어 축", AX5 + GE5), np.eye(3), pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in _sh6), dir=[0, 1, 0], hover=round(_ytop - _bot6 + 20.0, 1), group="mm6axle",
+             marks={id(_a): [rnd(np.array((float(_a.p[0]), _ytop, float(_a.p[2] + _sh6[2]))))] for _a in AX5})   # 20 = 규칙 G1c(관통 길이 + 20), 화살표는 축 끝 → 판 윗면 구멍
+BU6 = [mv.on_shaft(s6, "부시", _a, (0, -1, 0), against=top, joinOrder=2) for _a in AX5]
+s6.cam = (-0.58, 1.04, False, None, None, None); s6.camSrc = "fit"
+mv.auto_hover(A)
+
+# ── 7 ── (교재 71쪽 7번: 따로 만드는 자리(창고 2)에서 2단블록 2개를 ㄱ자로. 뒤 블록 = 구멍이 보는 쪽(-X), 옆 돌기 위아래, 긴 쪽 Z. 앞 블록 = 구멍 위, 옆 돌기 ±Z, 긴 쪽 X — 끝 돌기(+X)가 뒤 블록의 보는 쪽 오른쪽(+Z) 구멍으로(화살표 1개, 결합 전))
+s7 = SKEL[6]; s7.kw.pop("noPart", None)
+s7.kw["slot"] = 2   # 창고 2(끝의 슬롯 배정과 같은 값) — auto_hover 가 본체(창고 1) 부품을 장애물로 보지 않게 미리 정한다
+s7.note = "[교재 7] 2단블록 끝 돌기를 다른 2단블록 구멍에 끼워 ㄱ자로 만든다"
+R_BK = orient("2단블록", {"돌기면 +z": "위", "홀면 +y": "-X"})
+bkB = s7.place("2단블록", R_BK, (-20, 10, 0))   # 새 창고 첫 부품(A4): y10 = 아래 돌기 끝이 바닥. x=-20 = 8번 29프레임이 원점에 오는 자리(3칸)
+bkF = s7.attach("2단블록", np.eye(3), {"p1": (bkB, "h1")})
+s7.cam = (-0.68, 0.84, False, None, None, None); s7.camSrc = "eye"
+mv.auto_hover(A)
+
+# ── 8 ── (교재 71쪽 8번: 29프레임을 눕히고 -X 끝 앞 줄(+Z) 구멍에 리벳 1개. 7번 ㄱ자 묶음이 내려와 앞 블록 첫 구멍이 리벳 위에, 뒤 블록 아래 돌기 2개가 3칸 두 줄에. 새 2단블록은 +X 끝 9칸 두 줄에)
+s8 = SKEL[7]; s8.kw.pop("noPart", None)
+s8.kw["slot"] = 2   # 창고 2(끝의 슬롯 배정과 같은 값) — auto_hover 가 본체(창고 1) 부품을 장애물로 보지 않게 미리 정한다
+s8.note = "[교재 8] 29프레임에 리벳을 꽂고 7번 묶음과 2단블록을 끼운다"
+f29 = s8.recv("29프레임", np.eye(3), {"h5": (bkB, "p5"), "h6": (bkB, "p6")})
+f29.extra["noGuide"] = True
+for _k in ("recv", "dir", "marks"): f29.extra.pop(_k, None)
+rv8 = mv.rivets(s8, f29, ["h2"])[0]
+bkN = s8.attach("2단블록", R_BK, {"p5": (f29, "h17"), "p6": (f29, "h18")}, joinOrder=3)
+s8.move_made(Group("7번 ㄱ자 묶음", [bkB, bkF]), np.eye(3), pivot=(0.0, 0.0, 0.0), dir=[0, 1, 0], hover=round(mv.plate_hover(), 1), group="mm8L", marks="auto", recv=(bkF,))   # G12: 리벳 위에 얹는 높이
+for _q in (bkB, bkF): _q.extra["settleOrder"] = 2   # 재생 순서: 리벳(1) → ㄱ자 묶음(2, 옮겨 오는 묶음은 화면이 joinOrder 가 아니라 settleOrder 를 읽는다) → 새 블록(3)
+s8.cam = (-0.54, 0.79, False, None, None, None); s8.camSrc = "fit"
+mv.auto_hover(A)
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {

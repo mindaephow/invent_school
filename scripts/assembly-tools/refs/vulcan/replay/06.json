@@ -1,0 +1,15 @@
+{
+ "step": 6,
+ "speed": 0.5,
+ "durationMs": 6769,
+ "moverCount": 8,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "axle+gears x6@2471",
+  "bush@3692",
+  "bush@5233"
+ ],
+ "savedAt": "2026-12-28 01:55:38",
+ "stepHash": "419d910f3eecaa59"
+}
