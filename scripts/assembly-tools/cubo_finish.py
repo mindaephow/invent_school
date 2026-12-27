@@ -29,7 +29,12 @@ def wires(paths):
 
 
 def ties(items):
-    return [{"pts": [[x - 4.0, y, z], [x + 4.0, y, z]], "closed": False, "r": 1.7, "color": c} for (x, y, z), c in items]
+    """색 띠 = (자리, 색[, 방향]). 방향은 그 자리 3선이 늘어선 쪽(잭의 3핀 줄) — 안 주면 가로(x). 방향을 준 띠는 옆 단자를 안 덮게 가늘다."""
+    out = []
+    for (x, y, z), c, *d in items:
+        u, h, r = (d[0], 3.5, 1.3) if d else ((1.0, 0.0, 0.0), 4.0, 1.7)
+        out.append({"pts": [[round(float(v - h * a), 2) for v, a in zip((x, y, z), u)], [round(float(v + h * a), 2) for v, a in zip((x, y, z), u)]], "closed": False, "r": r, "color": c})
+    return out
 
 
 def plugs(pairs):
@@ -52,7 +57,7 @@ def board_cables(board, servo, motors, port="3"):
         out.append(line([W(mp, mR, (pin, 17, dz)), W(mp, mR, (pin, 24, dz))], 0x111111, 1.1))
         out.append(line([W(mp, mR, (pin, 24, dz)), W(mp, mR, (pin, 31, dz)), W(mp, mR, (pin + dx, 34, dz - 8)), W(mp, mR, (pin + dx, 34, dz - 14))], c, 0.9))
     if servo:
-        out += ties(([(W(sp, sR, (0, -11.5, 40)), ORANGE)] if part_end("서보모터") else []) + [(W(mp, mR, (pin, 27, -23.5)), ORANGE)]) + cable3.port_mark(mp, mR, port, ORANGE)
+        out += ties(([(W(sp, sR, (0, -11.5, 40)), ORANGE)] if part_end("서보모터") else []) + [(W(mp, mR, (pin, 27, -23.5)), ORANGE, mR[:, 2])]) + cable3.port_mark(mp, mR, port, ORANGE)
     for (p, R), side in motors:
         part_end("DC모터")
         s, col, z = (-1, 0xef4444, 10) if side == "L" else (1, 0x38a3ff, 9)
@@ -76,7 +81,7 @@ def sensor_cable(board, sensor, port, color, name="터치센서"):
             out.append(line([W(p, R, (dx, 0, 20)), W(p, R, (dx, 0, 26)), W(p, R, (dx, 4, 32))], c, 0.9))
         out.append(line([W(mp, mR, (px, 17, dz)), W(mp, mR, (px, 24, dz))], 0x111111, 1.1))
         out.append(line([W(mp, mR, (px, 24, dz)), W(mp, mR, (px, 31, dz)), W(mp, mR, (px + dx, 34, dz - 8)), W(mp, mR, (px + dx, 34, dz - 14))], c, 0.9))
-    return out + ties(([(W(p, R, (0, 0, 24)), color)] if draw_end else []) + [(W(mp, mR, (px, 27, -23.5)), color)]) + cable3.port_mark(mp, mR, port, color)
+    return out + ties(([(W(p, R, (0, 0, 24)), color)] if draw_end else []) + [(W(mp, mR, (px, 27, -23.5)), color, mR[:, 2])]) + cable3.port_mark(mp, mR, port, color)
 
 
 def connect(A, plan, modes):
