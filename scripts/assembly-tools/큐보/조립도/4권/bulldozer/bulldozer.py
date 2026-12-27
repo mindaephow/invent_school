@@ -466,12 +466,12 @@ T29.extra["horizontal"] = True
 BU29 = mv.on_shaft(s29, "부시", T29, [-1, 0, 0], against=W26a, joinOrder=2)
 A.steps[28].cam = (0.70, 1.00, False, None, None, None); A.steps[28].camSrc = "eye"
 
-# ── 30 ── 교재 65쪽 30: 새 창고(2). 같은 바퀴 묶음 2벌(책에 나란히 = 두 벌 모두). 한 벌 = 세운 축 → 큰기어 → 데코바퀴(살대면 위) → 부시(맨 위, 축 끝이 조금 나옴). 초록 링 3/벌.
+# ── 30 ── 교재 65쪽 30: 새 창고(2). 같은 바퀴 묶음 2벌(책에 나란히 = 두 벌 모두). 한 벌 = 세운 축 → 큰기어 → 데코바퀴(모델 +y 위) → 부시(맨 위, 축 끝이 조금 나옴). 초록 링 3/벌.
 s30 = SKEL[29]; s30.kw.pop("noPart", None)
 s30.kw["hideMade"] = {str(j): "보관 중" for j in range(1, 30)}   # auto_hover 가 보관한 앞 번호를 장애물로 읽지 않게 — 아래 04 창고 정리가 다시 적는다
 s30.note = "[교재 30] 큰 기어 2개, 작은 검은 바퀴 2개, 축 2개, 부시 2개가 필요해요. 세운 축에 큰 기어, 바퀴, 빨간 부시 순서로 위에서 끼워요. 같은 것을 2벌 만들어요."
 _R30g = euler_to_R([0, 45, 0])   # 큰기어: 축 +Y, 작은 구멍 4개가 책처럼 대각선
-_R30w = np.diag([1.0, -1.0, -1.0])   # 데코바퀴: 바큇살 보이는 면(모델 -y) 위
+_R30w = np.eye(3)   # 데코바퀴: 모델 +y 면이 위(축에 끼우면 바깥) — 사용자 지적 2026-12-28 "바퀴 뒤집어져 있어"
 _dx30 = 1.5 * float(partlib.get("데코바퀴")["size"][0])   # 두 벌 사이(바퀴 지름의 1.5배 — 책 그림 간격)
 _W30 = []
 for _sx in (-1.0, 1.0):
@@ -653,6 +653,7 @@ s43.kw["bookMark"] = {"type": "caution", "label": "서보모터 OUTPUT 3 · ※ 
 A.steps[42].cam = (0.3, 0.8, False, None, None, None); A.steps[42].camSrc = "eye"
 
 mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+BU32.extra["hover"] = abs(float(BU32.p[0]))   # 32번 부시는 두 축 끝 사이(가운데 x 0)에서 시작 — 기본 띄움이면 반대편 31번 축 끝에 걸려 보인다(사용자 지적 2026-12-28)
 BU22.extra["hover"] = _Hbu22
 BU24.extra["hover"] = _Hbu24
 for _nb, _fb in zip(NB12, FB12): _fb.extra["hover"] = _nb.extra["hover"]   # 12번: 먼 블록은 가까운 블록과 같은 높이로 뜬다(책 12)
@@ -661,6 +662,13 @@ import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 
 import stepchecks; stepchecks.apply(A, "bulldozer")
 import cubo_finish as _cfn
 _cfn.connect(A, {43: {"servo": "3", "motors": True}}, (1, 2))   # 43번 케이블 + 완성 화면(6번 MODE = 불 1·2번, design-assembly.js drive(6,[1,2])) — 자리 계산(lift) 뒤에 둔다
+# 메인보드 쪽 DC모터 플러그·선 = L 빨강·R 파랑(5_부품사전, 사용자 2026-12-28). r 2.3 흰 플러그와 바로 다음 선, 메인보드 로컬 x −=L
+for _bands in (A.steps[42].kw["bands"], A.meta["finalBands"]):
+    _plug = [_i for _i, _b in enumerate(_bands) if _b["color"] == 0xffffff and _b["r"] == 2.3]
+    assert len(_plug) == 2, "board_cables 모터 선 모양이 바뀜"
+    for _i in _plug:
+        _col = 0xef4444 if _bands[_i]["pts"][0][0] < MB1.p[0] else 0x38a3ff
+        _bands[_i]["color"] = _bands[_i + 1]["color"] = _col
 
 # ── 03 부품 정리(1차) — 번호별 사용 부품(책 p60~67 그림). 서보혼·15프레임(28번)·리튬(42번)은 추정 ──
 USED = {1: "서보모터 1, 메인보드 1 (영점 잡기 안내, 조립 아님 — 2번·42번에서 이 부품을 쓴다)", 2: "37프레임 1, 서보고정볼트 2", 3: "713프레임 1, 3단블록 1, 리벳 2, 12볼트 1, 너트 1", 4: "2단블록 2",
