@@ -589,7 +589,7 @@ A.steps[37].cam = (2.49, 0.56, False, None, None, None); A.steps[37].camSrc = "f
 # ── 39 ── 교재 34쪽: DC모터 선 2개를 뒤로 고리를 그려 메인보드 옆 L-MOTOR(+X)·R-MOTOR(-X)에.
 s39 = SKEL[38]; s39.kw["madeNoPart"] = True
 s39.note = "[교재 39] DC모터 선을 뒤로 돌려 메인보드 옆에 꽂는다. +X 쪽 = L-MOTOR, -X 쪽 = R-MOTOR."
-A.steps[38].cam = (-3.10, 0.05, False, None, None, None); A.steps[38].camSrc = "eye"   # 책 39번: 뒤에서 위로 내려다봄(위 = +Z)
+A.steps[38].cam = (3.11, 0.34, False, None, None, None); A.steps[38].camSrc = "fit"   # 책 39번: 뒤에서 위로 내려다봄(위 = +Z), mkfit3d 39_P
 
 import moves as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
