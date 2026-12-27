@@ -366,5 +366,13 @@
    "book_only": true,
    "what": "감독: ✓ 47번 책: 46번 이은 선을 본체에 연결"
   }
+ ],
+ "47": [
+  {
+   "step": 48,
+   "image": "48.jpg",
+   "book_only": true,
+   "what": "감독: 48번 책에서 INPUT A 잭이 그대로 있고 옆 칸 INPUT B 와 OUTPUT 3 이 더해짐"
+  }
  ]
 }

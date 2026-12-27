@@ -113,8 +113,11 @@ def connect(A, plan, modes):
         if motors:
             print("%d번 DC모터 메인보드 로컬 x:" % n, [round(lx(q), 1) for q in live("DC모터")])
             assert sorted(s for _, s in motors) == ["L", "R"], "DC모터가 좌우로 안 나뉨"
-        sv = live("서보모터")[0]
-        out = board_cables(mb, pose(sv), motors, spec["servo"])
+        out = []
+        if spec.get("servo"):   # 센서 선만 먼저 꽂는 번호(4권 cubogun 47번)는 서보 선·OUTPUT 표시 없음
+            out = board_cables(mb, pose(live("서보모터")[0]), motors, spec["servo"])
+        else:
+            assert not motors, "DC모터 선은 board_cables 가 서보와 함께 그린다 — servo 없이 motors 는 지원 안 함"
         used = {}
         for i, (nm, port) in enumerate(spec.get("sensors", [])):
             q = sorted(live(nm), key=lx)[used.get(nm, 0)]
