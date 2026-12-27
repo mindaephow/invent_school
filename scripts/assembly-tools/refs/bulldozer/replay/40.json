@@ -1,68 +1,11 @@
 {
  "step": 40,
- "speed": 0.6,
- "durationMs": 6881,
+ "speed": 1,
+ "durationMs": 3946,
  "moverCount": 3,
  "startFloating": true,
- "order": [
-  "131:433d17fb@2247",
-  "132:b0a436b3@3766",
-  "133:b0a436b3@5330"
- ],
  "finalSeated": true,
- "movers": [
-  {
-   "idx": 131,
-   "type": "robot:433d17fb-2495-4a96-b0d7-bda3294046fb",
-   "start": [
-    164,
-    42.527,
-    60
-   ],
-   "final": [
-    56.5,
-    42.527,
-    60
-   ],
-   "travel": 107.5,
-   "startMs": 2247,
-   "endMs": 3458
-  },
-  {
-   "idx": 132,
-   "type": "robot:b0a436b3-2ef5-4da6-b33d-a39d67d8f2c1",
-   "start": [
-    224.75,
-    42.527,
-    60
-   ],
-   "final": [
-    75.25,
-    42.527,
-    60
-   ],
-   "travel": 149.5,
-   "startMs": 3766,
-   "endMs": 4698
-  },
-  {
-   "idx": 133,
-   "type": "robot:b0a436b3-2ef5-4da6-b33d-a39d67d8f2c1",
-   "start": [
-    245.75,
-    42.527,
-    60
-   ],
-   "final": [
-    80.75,
-    42.527,
-    60
-   ],
-   "travel": 165.0,
-   "startMs": 5330,
-   "endMs": 6248
-  }
- ],
- "savedAt": "2026-12-28 04:23:44",
- "stepHash": "66b8890d6250582d"
+ "note": "요약 기록(부품별 위치는 남기지 않음)",
+ "savedAt": "2026-12-28 05:54:24",
+ "stepHash": "15c1662d9d7a2b54"
 }

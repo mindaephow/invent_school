@@ -1,58 +1,11 @@
 {
  "step": 29,
- "speed": 0.5,
- "durationMs": 8174,
+ "speed": 1,
+ "durationMs": 3920,
  "moverCount": 2,
  "startFloating": true,
- "order": [
-  "106:8ce5b5ee@5440",
-  "107:b0a436b3@6656"
- ],
  "finalSeated": true,
- "movers": [
-  {
-   "idx": 106,
-   "travel": 50,
-   "startMs": 5440,
-   "endMs": 6051
-  },
-  {
-   "idx": 107,
-   "travel": 25.5,
-   "startMs": 6656,
-   "endMs": 7872
-  }
- ],
- "frames": [
-  {
-   "t": 0,
-   "left": [
-    50,
-    26
-   ]
-  },
-  {
-   "t": 5440,
-   "left": [
-    14,
-    26
-   ]
-  },
-  {
-   "t": 7256,
-   "left": [
-    0,
-    1
-   ]
-  },
-  {
-   "t": 8173,
-   "left": [
-    0,
-    0
-   ]
-  }
- ],
- "savedAt": "2026-12-28 00:38:04",
- "stepHash": "c99f9d7754435bde"
+ "note": "요약 기록(부품별 위치는 남기지 않음)",
+ "savedAt": "2026-12-28 05:54:24",
+ "stepHash": "0d8a48ef256e3c89"
 }

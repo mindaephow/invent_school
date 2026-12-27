@@ -1,14 +1,11 @@
 {
  "step": 33,
- "speed": 0.5,
- "durationMs": 5629,
+ "speed": 1,
+ "durationMs": 3163,
  "moverCount": 2,
  "startFloating": true,
  "finalSeated": true,
- "order": [
-  "118:27프레임@2246",
-  "119:27프레임@3797"
- ],
- "savedAt": "2026-12-28 01:47:28",
- "stepHash": "ac997708882c9e83"
+ "note": "요약 기록(부품별 위치는 남기지 않음)",
+ "savedAt": "2026-12-28 05:54:24",
+ "stepHash": "7b92ea066ebf9106"
 }

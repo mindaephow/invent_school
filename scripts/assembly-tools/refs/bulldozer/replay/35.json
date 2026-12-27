@@ -1,33 +1,11 @@
 {
  "step": 35,
  "speed": 1,
- "durationMs": 2121,
+ "durationMs": 2652,
  "moverCount": 1,
  "startFloating": true,
- "order": [
-  "2:25659ab3@1216"
- ],
  "finalSeated": true,
- "frames": [
-  {
-   "t": 0,
-   "left": [
-    25
-   ]
-  },
-  {
-   "t": 1517,
-   "left": [
-    0.5
-   ]
-  },
-  {
-   "t": 2121,
-   "left": [
-    0
-   ]
-  }
- ],
- "savedAt": "2026-12-28 02:30:04",
- "stepHash": "aea11b8af06df88d"
+ "note": "요약 기록(부품별 위치는 남기지 않음)",
+ "savedAt": "2026-12-28 05:54:24",
+ "stepHash": "44d94d1bdbb75414"
 }

@@ -1,17 +1,11 @@
 {
  "step": 31,
- "speed": 0.5,
- "durationMs": 6749,
+ "speed": 1,
+ "durationMs": 3945,
  "moverCount": 5,
  "startFloating": true,
  "finalSeated": true,
- "order": [
-  "108:축@3721",
-  "109:큰기어@3721",
-  "110:데코바퀴@3721",
-  "111:부시@3721",
-  "112:부시@5237"
- ],
- "savedAt": "2026-12-28 01:35:00",
- "stepHash": "e8f198ab5674d45b"
+ "note": "요약 기록(부품별 위치는 남기지 않음)",
+ "savedAt": "2026-12-28 05:54:24",
+ "stepHash": "fbd269bced61429c"
 }
