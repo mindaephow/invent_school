@@ -1,86 +1,46 @@
 {
  "step": 5,
  "speed": 0.5,
- "durationMs": 8226,
+ "durationMs": 6990,
  "moverCount": 4,
  "startFloating": true,
- "order": [
-  "15:af9d6d08@2432",
-  "16:af9d6d08@3663",
-  "17:1f35a634@5184",
-  "18:1f35a634@6708"
- ],
  "finalSeated": true,
+ "order": [
+  "15:리벳@2421",
+  "16:19프레임@3645",
+  "17:19프레임@5175",
+  "18:리벳@5175"
+ ],
  "movers": [
   {
    "idx": 15,
-   "type": "robot:af9d6d08-204a-4817-ba16-9d61df0716f7",
-   "start": [
-    -37,
-    34,
-    -80
-   ],
-   "final": [
-    -15,
-    34,
-    -80
-   ],
+   "type": "리벳",
    "travel": 22,
-   "startMs": 2432,
-   "endMs": 3360
+   "startMs": 2421,
+   "endMs": 3344
   },
   {
    "idx": 16,
-   "type": "robot:af9d6d08-204a-4817-ba16-9d61df0716f7",
-   "start": [
-    57,
-    34,
-    -80
-   ],
-   "final": [
-    15,
-    34,
-    -80
-   ],
+   "type": "19프레임",
    "travel": 42,
-   "startMs": 3663,
-   "endMs": 4877
+   "startMs": 3645,
+   "endMs": 4873
   },
   {
    "idx": 17,
-   "type": "robot:1f35a634-9eee-409d-8b5a-f4aaeb8d0f6f",
-   "start": [
-    -59.5,
-    34,
-    -40
-   ],
-   "final": [
-    -17.5,
-    34,
-    -40
-   ],
+   "type": "19프레임",
    "travel": 42,
-   "startMs": 5184,
-   "endMs": 6094
+   "startMs": 5175,
+   "endMs": 6085
   },
   {
    "idx": 18,
-   "type": "robot:1f35a634-9eee-409d-8b5a-f4aaeb8d0f6f",
-   "start": [
-    59.5,
-    34,
-    -40
-   ],
-   "final": [
-    17.5,
-    34,
-    -40
-   ],
+   "type": "리벳",
    "travel": 42,
-   "startMs": 6708,
-   "endMs": 7619
+   "startMs": 5175,
+   "endMs": 6085
   }
  ],
- "savedAt": "2026-12-27 04:07:52",
- "stepHash": "3d92e268de1ad807"
+ "savedAt": "2026-12-27 10:17:22",
+ "stepHash": "ef9f095377b1dde9"
 }
