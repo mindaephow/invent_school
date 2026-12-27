@@ -1,0 +1,38 @@
+{
+ "step": 3,
+ "speed": 0.5,
+ "moverCount": 5,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "1:리벳@2434",
+  "2:리벳@3662",
+  "3:3단블록@5180",
+  "4:12볼트@6712",
+  "5:너트@7926"
+ ],
+ "movers": [
+  {
+   "idx": 1,
+   "travel": 22
+  },
+  {
+   "idx": 2,
+   "travel": 22
+  },
+  {
+   "idx": 3,
+   "travel": 42
+  },
+  {
+   "idx": 4,
+   "travel": 67.3
+  },
+  {
+   "idx": 5,
+   "travel": 24
+  }
+ ],
+ "savedAt": "2026-12-27 11:50:33",
+ "stepHash": "cacc98c949489fbd"
+}
