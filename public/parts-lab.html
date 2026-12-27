@@ -1943,37 +1943,12 @@ h4{margin:4px 0}
   // 등록돼 있는데도 빈 걸로 보였던 원인).
   let partsLoaded = false;
   let partsLoadError = null;
-  // 부품 목록(3D 원본 포함) — 열 때마다 전부 받지 않는다(사용자 2026-10-31 "변화가 없으면 받지마"). 부품 관리 화면이 이 컴퓨터에 저장해 둔 목록(ivs-parts-tab-cache-v1)과
-  // 부품별 3D 저장본(part-model:<id>)을 쓰고, 서버에는 부품별 행 버전만 물어 바뀐 부품만 하나씩 받는다. 저장본이 없으면(처음) 예전처럼 전체를 받는다.
-  async function loadPartsCached(token){
-    const C = window.IVS_CACHE;
-    const rec = C ? await C.get('ivs-parts-tab-cache-v1') : null;
-    const sv = {}; ((await adminApi({ action:'parts_versions' }, token)).versions || []).forEach(r => { sv[r.id] = r.ctid; });
-    if (!rec || !Array.isArray(rec.parts) || !rec.parts.length || !rec.vers) return (await adminApi({ action:'list_parts' }, token)).parts || [];
-    // 행 버전 비교 — 둘 다 xmin 이 붙은 새 모양('ctid#xmin')이면 그대로, 한쪽이 예전 모양(ctid 만)이면 ctid 부분만 비교한다.
-    const verEq = (a, b) => { if (a == null || b == null) return a === b; a = String(a); b = String(b); if (a === b) return true; if (a.includes('#') && b.includes('#')) return false; return a.replace(/#[^@|]*/g, '') === b.replace(/#[^@|]*/g, ''); };
-    const hasShapes = (p) => !!(p.spec && Array.isArray(p.spec.shapes) && p.spec.shapes.length);
-    const out = [], need = [];
-    for (const p of rec.parts) {
-      if (sv[p.id] === undefined) continue;                       // 서버에서 없어진 부품
-      if (!verEq(rec.vers[p.id], sv[p.id])) { need.push(p.id); continue; }   // 바뀐 부품
-      if (!hasShapes(p)) { out.push(p); continue; }
-      const m = await C.get('part-model:' + p.id);
-      if (m && m.full && verEq(m.fp, rec.vers[p.id])) out.push(m.full); else need.push(p.id);   // 3D 저장본이 없으면 그 부품만 받는다
-    }
-    const known = new Set(rec.parts.map(p => p.id));
-    Object.keys(sv).forEach(id => { if (!known.has(id)) need.push(id); });   // 새로 생긴 부품
-    // 바뀐 부품이 많아도 전체(26MB)를 다시 받지 않고 바뀐 것만 4개씩 나눠 받는다(사용자 2026-12-19 "엄청 비효율적").
-    for (let i = 0; i < need.length; i += 4) {
-      const rs = await Promise.all(need.slice(i, i + 4).map((id) => adminApi({ action:'get_part', partId: id }, token)));
-      rs.forEach((r) => { if (r && r.part) out.push(r.part); });
-    }
-    return out.sort((x, y) => (x.createdAt < y.createdAt ? -1 : x.createdAt > y.createdAt ? 1 : 0));
-  }
+  // 목록은 이름·분류만 받고, 3D 원본·스샷은 고른 부품 하나만 get_part 로 받는다(전체를 한 번에 받으면 DB·서버 한도를 넘는다).
   async function initImporter(token){
     window.__accessToken = token;
     try {
-      allParts = await loadPartsCached(token);
+      robotCategoriesList = (await adminApi({ action:'list_robot_categories' }, token)).categories || [];
+      robotCategoriesList.forEach(c => { categoryNames[c.id] = c.name; });
     } catch (e) {
       // 에러를 여기서 DOM에 바로 찍기만 하면, 이 실패 이후 모달을 다시 열 때마다 renderModalPartList()가
       // partsLoaded만 보고 "불러오는 중..."으로 덮어써서 실패 사실 자체가 영영 안 보이게 된다(사용자 지적:
@@ -1988,31 +1963,35 @@ h4{margin:4px 0}
       const btn = e.target.closest('button[data-subject]');
       if (!btn) return;
       curSubject = btn.dataset.subject;
-      modalCategory = 'all';
+      modalCategory = '';
       document.querySelectorAll('#modalSubjectTabs button').forEach(b => b.classList.toggle('on', b===btn));
       renderModalPartList();
     });
     renderModalPartList();
-    // 로봇 카테고리 이름(UUID 대신 사람이 읽는 이름 — buildSpecHtml에서만 씀)은 부품 목록·모달 탭 클릭과
-    // 무관하니, 이 호출이 느려도 위 목록 표시가 덩달아 늦어지지 않게 따로 떼어낸다.
-    try {
-      const catData = await adminApi({ action:'list_robot_categories' }, token);
-      robotCategoriesList = catData.categories || [];
-      categoryNames = {};
-      robotCategoriesList.forEach(c => { categoryNames[c.id] = c.name; });
-      // 카테고리 목록이 이제서야 왔으니, "새 부품 등록" 모달이 이미 열려 있었다면(느린 네트워크) 그 안의
-      // 카테고리 선택칸도 다시 채워준다.
-      if (!document.getElementById('newPartNameModal').hidden) syncNewPartCategoryOptions();
-      renderModalPartList(); // 분류 탭·제품 이름 표시는 카테고리 목록이 온 뒤에야 그릴 수 있다
-    } catch (e) { /* 실패해도 UUID로 대체 표시되니 치명적이지 않음 */ }
+    if (!document.getElementById('newPartNameModal').hidden) syncNewPartCategoryOptions();
   }
+  // 고른 브랜드(로봇) 또는 과목의 부품만 받는다 — 전체를 받지 않는다(사용자 2026-12-28). 한 번 받은 갈래는 다시 받지 않는다.
+  const loadedGroups = new Map();
+  function loadGroup(filter){
+    const key = JSON.stringify(filter);
+    if (!loadedGroups.has(key)) loadedGroups.set(key, (async () => {
+      const token = window.__accessToken;
+      const ids = ((await adminApi(Object.assign({ action:'parts_versions' }, filter), token)).versions || []).map(v => v.id);
+      for (let i = 0; i < ids.length; i += 500) {
+        const got = (await adminApi({ action:'list_parts', light:true, ids: ids.slice(i, i + 500) }, token)).parts || [];
+        const have = new Set(allParts.map(p => p.id));
+        allParts.push(...got.filter(p => !have.has(p.id)));
+      }
+    })().then(() => true));
+    return loadedGroups.get(key);
+  }
+  const shownGroups = new Set();
   function renderModalCategoryTabs(){
     const row = document.getElementById('modalCategoryTabs');
     if (curSubject !== 'robot' || !robotCategoriesList.length) { row.hidden = true; return; }
-    const have = new Set(allParts.filter(p => p.subject === 'robot').map(p => p.category || ''))
-    const cats = robotCategoriesList.filter(c => have.has(c.id));
+    const cats = robotCategoriesList.filter(c => (c.subject || 'robot') === 'robot');
     row.hidden = false;
-    row.innerHTML = [{ id: 'all', name: '전체' }, ...cats].map(c => '<button type="button" data-cat="' + esc(c.id) + '"' + (c.id === modalCategory ? ' class="on"' : '') + '>' + esc(c.name) + '</button>').join('');
+    row.innerHTML = cats.map(c => '<button type="button" data-cat="' + esc(c.id) + '"' + (c.id === modalCategory ? ' class="on"' : '') + '>' + esc(c.name) + '</button>').join('');
     row.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { modalCategory = b.dataset.cat; renderModalPartList(); }));
   }
   function renderModalPartList(){
@@ -2031,7 +2010,16 @@ h4{margin:4px 0}
     // 열어서 교체하는 기능을 추가해줘"). 비교/스펙수정 쪽은 여전히 프레임/브라켓만 보여준다(기존 동작 유지).
     // 로봇은 큐보·로보타미주니어처럼 제품마다 같은 이름 부품(15프레임 등)이 따로 있어서, 어느 제품 것인지 갈라 볼 수 있게 분류 탭을 보여준다(사용자 지시 2026-10-25).
     renderModalCategoryTabs();
-    const items = allParts.filter(p => p.subject === curSubject && (curSubject !== 'robot' || modalCategory === 'all' || (p.category || '') === modalCategory) && (modalShowAll || /프레임|브라켓/.test(p.name||'')) && (!modalSearchQuery || (p.name||'').includes(modalSearchQuery)));
+    if (curSubject === 'robot' && !modalCategory) { el.innerHTML = '<span style="color:#888;font-size:12px;">브랜드를 먼저 골라 주세요.</span>'; return; }
+    const filter = curSubject === 'robot' ? { category: modalCategory } : { subject: curSubject };
+    const key = JSON.stringify(filter);
+    if (!shownGroups.has(key)) {
+      el.innerHTML = '<span style="color:#888;font-size:12px;">불러오는 중...</span>';
+      loadGroup(filter).then(() => { shownGroups.add(key); renderModalPartList(); })
+        .catch(e => { loadedGroups.delete(key); el.innerHTML = '<span style="color:#c0392b;font-size:12px;">부품을 못 불러왔어요: ' + esc(e.message) + '</span>'; });
+      return;
+    }
+    const items = allParts.filter(p => p.subject === curSubject && (curSubject !== 'robot' || (p.category || '') === modalCategory) && (modalShowAll || /프레임|브라켓/.test(p.name||'')) && (!modalSearchQuery || (p.name||'').includes(modalSearchQuery)));
     if (!items.length) {
       const emptyMsg = modalSearchQuery ? ('"' + esc(modalSearchQuery) + '"와 일치하는 부품이 없어요.') : ('이 갈래엔 ' + (modalShowAll ? '' : '프레임/브라켓 ') + '부품이 없어요.');
       el.innerHTML = '<span style="color:#888;font-size:12px;">' + emptyMsg + '</span>';
@@ -2042,12 +2030,16 @@ h4{margin:4px 0}
       const btn = document.createElement('button');
       const catName = (curSubject === 'robot' && p.category) ? (categoryNames[p.category] || '') : ''; // 어느 제품 부품인지 이름 옆에 작게 표시
       btn.innerHTML = esc(p.name) + (catName ? ' <small style="color:#2b6be0;font-weight:600;">· ' + esc(catName) + '</small>' : '') + '<span class="sz">' + esc(p.size||'') + '</span>';
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         // closePickerModal()이 pickerModalCallback을 null로 지우므로, 먼저 지금 콜백을 변수에 잡아두고
         // 나서 닫아야 한다 — 순서가 반대였을 때는 항상 아무 일도 안 일어났다(부품을 골라도 저장/불러오기가
         // 전혀 실행되지 않던 버그, 사용자 지적으로 발견).
         const cb = pickerModalCallback;
         closePickerModal();
+        if (!p.full) {
+          try { Object.assign(p, (await adminApi({ action:'get_part', partId: p.id }, window.__accessToken)).part, { full: true }); }
+          catch (e) { alert('부품을 못 불러왔어요: ' + e.message); return; }
+        }
         if (cb) cb(p);
       });
       el.appendChild(btn);
@@ -2272,13 +2264,13 @@ h4{margin:4px 0}
   let pickerModalCallback = null;
   let modalShowAll = false;
   let modalSearchQuery = '';
-  let modalCategory = 'all'; // 로봇 부품을 고를 때 어느 회사·제품(큐보/로보타미주니어/…)만 볼지: 'all' 이거나 카테고리 id
+  let modalCategory = ''; // 로봇 부품을 고를 때 먼저 고른 브랜드(카테고리 id). 비어 있으면 아직 안 고름 id
   function openPickerModal(title, onPick, showAll){
     document.getElementById('pickerModalTitle').textContent = title;
     pickerModalCallback = onPick;
     modalShowAll = !!showAll;
     modalSearchQuery = '';
-    modalCategory = 'all';
+    modalCategory = '';
     document.getElementById('modalPartSearch').value = '';
     document.getElementById('pickerModal').hidden = false;
     renderModalPartList();
@@ -2593,12 +2585,12 @@ h4{margin:4px 0}
     // 3D 우선(사용자 지시: "3D파일로 업데이트 된건 이제 3D가 우선 되어야해~ svg파일은 보관만") — 도형
     // 에디터로 spec.shapes를 저장해둔 부품은 등록 이미지(svg) 대신 그 실제 3D 모델을 그린다. 이 화면은
     // 옛날 three.js라 진짜 CSG가 안 돼서, 최신 three.js+CSG 모듈(parts-lab-box-editor.js)이 내보낸
-    // window.__boxEditorRenderShapes를 빌려 쓴다.
+    // 부품 관리와 같은 뷰어(parts-lab-viewer.js)로 그린다 — 도형 편집기 쪽은 가져온 모델을 아이보리 단색으로 그렸다.
     const hasShapes = p.spec && Array.isArray(p.spec.shapes) && p.spec.shapes.length;
-    if (hasShapes && window.__boxEditorRenderShapes) {
-      window.__boxEditorRenderShapes(shot1.canvas, p.spec.shapes, [0.001, 200, 0.001]);
-      window.__boxEditorRenderShapes(shot2.canvas, p.spec.shapes, [150, 150, 150]);
-      window.__boxEditorRenderShapes(shot3.canvas, p.spec.shapes, [-150, 150, -150]);
+    if (hasShapes && window.__partsLabViewer) {
+      window.__partsLabViewer.renderShapesPreview(shot1.canvas, p.spec.shapes, [0.001, 200, 0.001]);
+      window.__partsLabViewer.renderShapesPreview(shot2.canvas, p.spec.shapes, [150, 150, 150]);
+      window.__partsLabViewer.renderShapesPreview(shot3.canvas, p.spec.shapes, [-150, 150, -150]);
     } else if (isBracket) {
       const spec = p.spec || {};
       const m = String(p.size||'').match(/(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)/);
@@ -2632,7 +2624,9 @@ h4{margin:4px 0}
   }
 
   function loadPartForEdit(p){
-    const isBracket = /브라켓/.test(p.name);
+    // 3D 원본(spec.shapes)이 있으면 그것을 그리고, 저장해도 원본을 그대로 둔다
+    const hasShapes = !!(p.spec && Array.isArray(p.spec.shapes) && p.spec.shapes.length);
+    const isBracket = /브라켓/.test(p.name) && !hasShapes;
     const area = document.getElementById('editArea');
     area.innerHTML = '';
     const row = document.createElement('div'); row.className = 'row';
@@ -2692,7 +2686,10 @@ h4{margin:4px 0}
       const canvas3 = imgWrap3 ? freshWrap(imgWrap3, dimsEl03) : null;
       const dimsEl1 = document.getElementById('editDims1'), dimsEl2 = document.getElementById('editDims2');
       const dimsEl3 = document.getElementById('editDims3');
-      if (isBracket) {
+      if (hasShapes) {
+        [[canvas1, [0.001, 200, 0.001]], [canvas2, [150, 150, 150]], [canvas3, [-150, 150, -150]]].forEach(([c, cam]) => window.__partsLabViewer.renderShapesPreview(c, p.spec.shapes, cam));
+        specEl.innerHTML = buildSpecHtml(p, frameSpecRows(null, null, p.spec));
+      } else if (isBracket) {
         // 자유 텍스트를 다시 해석하지 않고, 숫자 입력칸의 정확한 값을 그대로 씀(항상 똑같이 재현됨)
         const arm1 = Number(document.getElementById('editArm1').value) || 30;
         const arm2 = Number(document.getElementById('editArm2').value) || 30;
@@ -2745,6 +2742,8 @@ h4{margin:4px 0}
           '내측 X팔 ' + inner1 + 'mm · 내측 Z팔 ' + inner2 + 'mm',
           '두께/폭 ' + armWidth + 'mm'
         ];
+      } else if (hasShapes) {
+        size = document.getElementById('editSize').value; spec = p.spec; dimLines = [size];
       } else {
         size = document.getElementById('editSize').value;
         const svg = p.imageSvg || p.imageSvgDiagonal;
@@ -2783,6 +2782,7 @@ h4{margin:4px 0}
 })();
 </script>
 <script type="module" src="parts-lab-box-editor.js"></script>
+<script type="module" src="parts-lab-viewer.js"></script>
 <script type="module" src="parts-lab-partmaker.js"></script>
 <script src="ai-float.js"></script>
 </body></html>

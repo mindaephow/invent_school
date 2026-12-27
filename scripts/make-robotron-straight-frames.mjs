@@ -47,7 +47,7 @@ async function finish(B, r, hex, { tris, holes, connHoles, size: sz }, note, lab
 }
 
 for (const B of BRANDS) {
-  const rows = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${B.cat}`)
+  const rows = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${B.cat}`)
   for (const r of rows) {
     const m = r.data.name.match(/^(\d)(\d+)프레임(\(.+\))?$/)
     const special = SPECIAL[r.data.name]

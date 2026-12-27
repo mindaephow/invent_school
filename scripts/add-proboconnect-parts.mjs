@@ -25,7 +25,7 @@ console.log(bad ? `누적 불일치 ${bad}건` : '누적 목록과 모두 일치
 const names = [...new Set(Object.values(S).flatMap((o) => Object.keys(o)))]
 const rows = names.map((name) => ({ name, volumes: [1, 2, 3, 4].filter((v) => S[v][name]).map((v) => ({ volume: v, qty: S[v][name] })) }))
 console.log('부품 종류', rows.length, '권별 종류', [1, 2, 3, 4].map((v) => v + '권 ' + Object.keys(S[v]).length).join(', '))
-const exist = await rest(`ivs_part_catalog?select=id,data->>name&data->>category=eq.${CAT}`)
+const exist = await rest(`ivs_part_catalog?select=id,light->>name&light->>category=eq.${CAT}`)
 console.log('이미 등록된 부품', exist.length)
 if (WRITE) {
   if (exist.length) { console.log('중복 방지: 이미 부품이 있어 중단'); process.exit(1) }

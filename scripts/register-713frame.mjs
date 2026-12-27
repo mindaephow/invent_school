@@ -11,7 +11,7 @@ const mm = /^(\d)(\d+)프레임$/.exec(NAME || ''); if (!mm) { console.log('사�
 const M = Number(mm[1]), N = Number(mm[2])
 const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY, 'Content-Type': 'application/json' }
 const api = (p, o = {}) => fetch(env.SUPABASE_URL + '/rest/v1/' + p, { ...o, headers: { ...H, ...(o.headers || {}) } })
-const all = await (await api('ivs_part_catalog?select=id,data&data->>name=eq.' + encodeURIComponent(NAME))).json()
+const all = await (await api('ivs_part_catalog?select=id,data&light->>name=eq.' + encodeURIComponent(NAME))).json()
 const ref = await (await api('ivs_part_catalog?select=id,data&id=eq.14e9efb4-0bff-45a4-8a42-49c8a7f2eb10')).json() // 큐보 713프레임 = 큐보 카테고리 기준
 const rows = all.filter((r) => r.data.category === ref[0].data.category)
 if (rows.length !== 1) { console.log('큐보 행 수 ' + rows.length + ' (1개여야 함)'); process.exit(1) }

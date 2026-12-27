@@ -2300,6 +2300,7 @@
   async function openAllParts() {
     if (viewing) close();
     const b0 = bridge();
+    if (b0 && b0.ensureAll) await b0.ensureAll();   // 전체 리스트를 누를 때만 부품 전체를 받는다
     if (b0 && b0.listParts && catAny) { try { await b0.preload(b0.listParts(catAny.id).map((it) => it.name), catAny.id); } catch (e) { /* 못 받은 부품은 등록 크기로 */ } } // 실제 모델 크기를 알아야 바닥 아래로 안 내려간다
     const d = buildAllPartsDef();
     if (!d) { const b = bridge(); if (b) b.status('부품 목록을 아직 못 불러왔어요. 잠시 뒤에 다시 눌러 주세요.', 'warn'); return; }

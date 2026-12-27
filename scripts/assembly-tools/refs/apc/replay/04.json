@@ -1,0 +1,49 @@
+{
+ "step": 4,
+ "speed": 0.5,
+ "durationMs": 9000,
+ "moverCount": 11,
+ "startFloating": true,
+ "order": [
+  "1~8:돌리기@602",
+  "10:작은기어@5806",
+  "9:T축@7349"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 9,
+   "start": [
+    -4,
+    23,
+    73
+   ],
+   "final": [
+    -4,
+    23,
+    5
+   ],
+   "travel": 67.8,
+   "startMs": 7349,
+   "endMs": 8266
+  },
+  {
+   "idx": 10,
+   "start": [
+    -4,
+    23,
+    44
+   ],
+   "final": [
+    -4,
+    23,
+    15
+   ],
+   "travel": 28.8,
+   "startMs": 5806,
+   "endMs": 6744
+  }
+ ],
+ "savedAt": "2026-12-28 02:55:42",
+ "stepHash": "fe17084156546ba7"
+}

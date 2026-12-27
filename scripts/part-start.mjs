@@ -25,7 +25,7 @@ const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: `Bearer ${env.
 const get = async (p) => { const r = await fetch(`${env.SUPABASE_URL}/rest/v1/${p}`, { headers: H }); if (!r.ok) throw new Error(r.status + ' ' + (await r.text()).slice(0, 120)); return r.json() }
 let cats, rows
 try {
-  cats = await get('ivs_robot_categories?select=id,data'); rows = await get('ivs_part_catalog?select=id,name:data->>name,cat:data->>category,subject:data->>subject,vol:data->volumes,shape:data->spec->shapes->0->>type,pegs:data->connectors->pegs,holes:data->connectors->holes,thumb:data->>thumbnail3d,print:data->print->>file,size:data->>size,color:data->>color&limit=3000')
+  cats = await get('ivs_robot_categories?select=id,data'); rows = await get('ivs_part_catalog?select=id,name:light->>name,cat:light->>category,subject:light->>subject,vol:light->volumes,shape:data->spec->shapes->0->>type,pegs:light->connectors->pegs,holes:light->connectors->holes,thumb:light->>thumbnail3d,print:data->print->>file,size:light->>size,color:light->>color&limit=3000')
   line('③ DB 읽기 : 됨')
 } catch (e) { line('③ DB 읽기 : ❌ ' + e.message + ' → 멈추고 사용자에게 알린다(읽지 못했다고 통과시키지 않는다)'); process.exit(1) }
 const cn = Object.fromEntries(cats.map((c) => [c.id, c.data.name]))

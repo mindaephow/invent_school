@@ -108,7 +108,7 @@ const tubeBaseLines = () => { // 원통 아랫부분(기둥 윗면과 만나는 
 }
 const bodyStl = box(BODY.l, BODY.w, BODY.h), plateStl = plateSlab(), topColStl = box(TOPCOL.l, TOPCOL.w, TOPCOL.h)
 for (const [cat, label] of Object.entries(CATS)) {
-  for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat}&data->>name=eq.${encodeURIComponent('DC모터')}`)) {
+  for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat}&light->>name=eq.${encodeURIComponent('DC모터')}`)) {
     // 부품 하나는 한 색으로 합쳐 그려지므로 위 판은 "색칠 조각"(paint)으로 기둥 위에 얹는다(뷰어가 모양 파일 두 개를 합치는 계산을 못 한다).
     const mk = (st, color, name, extra = {}) => ({ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color, fileName: `DC모터_${name}_${label}.stl`, fileDataUrl: toDataUrl(st), brightness: 100, ...extra })
     // 말씀하신 순서대로(사용자 2026-10-27): ① 20×40 직사각 기둥(아래) ② 그 위에 20×60 두께 5 판 ③ 그 위에 20×40 두께 60 기둥을 추가

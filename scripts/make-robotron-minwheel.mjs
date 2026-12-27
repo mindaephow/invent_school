@@ -16,7 +16,7 @@ const unp = (() => { const key = (a, b, c) => [a, b, c].map((v) => Math.round(v 
 console.log('미니휠 메시 짝 없는 모서리', unp, '삼각형', tris.length / 9)
 const connectors = { note: `미니휠(지름 ${W.r * 2}·두께 ${W.h} 실타래, 가운데 홈 부분 지름 ${W.grooveR * 2}). 가운데 규격 홀(지름 ${W.boreR * 2}, 프레임 구멍과 같음)이 두께를 관통한다. 위아래가 같다.`, pegs: [], holes: [{ id: 'h1', r: W.boreR, dir: [0, -1, 0], len: W.h, pos: [0, 0, 0], through: true }], size: [W.r * 2, W.h, W.r * 2], confidence: 'checked' }
 for (const [cat, label] of Object.entries(CATS)) {
-  for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat}&data->>name=eq.${encodeURIComponent('미니휠')}`)) {
+  for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat}&light->>name=eq.${encodeURIComponent('미니휠')}`)) {
     const spec = { shapes: [{ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: HEX[r.data.color], fileName: `미니휠_${label}.stl`, fileDataUrl: toDataUrl(stl), brightness: 100 }] }
     const data = { ...r.data, size: `Ø${W.r * 2}×${W.h}mm (${label}, 실타래: 가운데 얇은 부분 지름 ${W.grooveR * 2}, 가운데 규격 홀 지름 ${W.boreR * 2})`, spec, connectors, primary_image: 'front' }
     delete data.thumbnail3d; delete data.thumbKey

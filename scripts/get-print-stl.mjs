@@ -8,7 +8,7 @@ const env = Object.fromEntries(fs.readFileSync(new URL('../.env.local', import.m
 const want = process.argv[2], out = process.argv[3] || path.join(os.homedir(), 'Downloads', '큐보_3D모델_프린트용', 'DB에서꺼냄')
 if (!want) { console.log('사용: node scripts/get-print-stl.mjs <부품 이름|all> [저장 폴더]'); process.exit(1) }
 const H = { apikey: env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + env.SUPABASE_SERVICE_ROLE_KEY }
-const q = 'ivs_part_catalog?select=data->>name,print:data->print&data->print=not.is.null' + (want === 'all' ? '' : '&data->>name=eq.' + encodeURIComponent(want))
+const q = 'ivs_part_catalog?select=light->>name,print:data->print&data->print=not.is.null' + (want === 'all' ? '' : '&light->>name=eq.' + encodeURIComponent(want))
 const rows = await (await fetch(env.SUPABASE_URL + '/rest/v1/' + q, { headers: H })).json()
 if (!Array.isArray(rows) || !rows.length) { console.log('등록된 출력용 STL 이 없다:', want); process.exit(1) }
 fs.mkdirSync(out, { recursive: true })

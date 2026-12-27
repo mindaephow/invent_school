@@ -1958,6 +1958,7 @@
       const chapter = findTextbookChapter(categoryId, volume, session);
       const chapterParts = (chapter && Array.isArray(chapter.parts)) ? chapter.parts : [];
       card.hidden = false;
+      if (LAZY_PARTS && chapterParts.some(cp => !triedIds.has(cp.partId) && !robotPartsCache.some(x => x.id === cp.partId))) fetchByIds(chapterParts.map(cp => cp.partId)).then(refreshRobotPalette);
       if (!chapterParts.length) {
         document.getElementById('requiredListCount').textContent = '0';
         document.getElementById('requiredListBody').innerHTML = '<div class="required-summary">이 차시엔 아직 등록된 필요 부품이 없어요.</div>';
@@ -2350,7 +2351,7 @@
   async function loadGoldbergModels(){
     if (!accessToken) return;
     try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/ivs_part_catalog?select=id,name:data->>name,thumbnail3d:data->>thumbnail3d,connectors:data->connectors&data->>subject=eq.goldberg&data->>category=not.is.null`, {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/ivs_part_catalog?select=id,name:light->>name,thumbnail3d:light->>thumbnail3d,connectors:light->connectors&light->>subject=eq.goldberg&light->>category=not.is.null`, {
         headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken }
       });
       if (!res.ok) return;
@@ -2594,10 +2595,16 @@
   async function fetchRowVersions(table, extra){
     try {
       // 행 버전 = ctid + '#' + xmin (서버 parts_versions 와 같은 모양). xmin 은 그 행을 마지막에 고친 거래 번호라 정리(VACUUM) 뒤에도 같은 값이 다시 나오지 않는다.
-      let res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=id,ctid,xmin${extra || ''}`, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken } });
-      if (!res.ok) res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?select=id,ctid${extra || ''}`, { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken } });
-      if (!res.ok) return null;
-      const o = {}; ((await res.json()) || []).forEach(r => { o[r.id] = r.ctid + '#' + (r.xmin || ''); });
+      const o = {}, headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken };
+      for (let from = 0; ; from += 1000) {   // 서버는 한 번에 1000행까지만 준다
+        const url = (cols) => `${SUPABASE_URL}/rest/v1/${table}?select=${cols}&order=id&limit=1000&offset=${from}${extra || ''}`;
+        let res = await fetch(url('id,ctid,xmin'), { headers });
+        if (!res.ok) res = await fetch(url('id,ctid'), { headers });
+        if (!res.ok) return null;
+        const page = (await res.json()) || [];
+        page.forEach(r => { o[r.id] = r.ctid + '#' + (r.xmin || ''); });
+        if (page.length < 1000) break;
+      }
       return Object.keys(o).length ? o : null;   // 비어 있으면 표가 비었거나 읽기 권한이 없는 것 — 버전을 믿지 못하니 저장본으로 건너뛰지 않는다
     } catch (e) { return null; }
   }
@@ -2690,7 +2697,7 @@
   async function fetchCatalogRows(onlyIds){
     const headers = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken };
     const base = `${SUPABASE_URL}/rest/v1/ivs_part_catalog`;
-    const lightSel = 'id,name:data->>name,icon:data->>icon,category:data->>category,volumes:data->volumes,color:data->>color,size:data->>size,image_svg:data->>image_svg,image_svg_diagonal:data->>image_svg_diagonal,primary_image:data->>primary_image,thumbnail3d:data->>thumbnail3d,connectors:data->connectors';
+    const lightSel = 'id,name:light->>name,icon:light->>icon,category:light->>category,volumes:light->volumes,color:light->>color,size:light->>size,image_svg:light->>image_svg,image_svg_diagonal:light->>image_svg_diagonal,primary_image:light->>primary_image,thumbnail3d:light->>thumbnail3d,connectors:light->connectors';
     const get = async (url) => { let res = await fetch(url, { headers }); if (res.status >= 500) res = await fetch(url, { headers }); return res.ok ? res.json() : null; };
     let ids = onlyIds;
     if (!Array.isArray(ids)) {
@@ -2702,15 +2709,82 @@
         if (page.length < 1000) break;
       }
     }
+    // 묶음이 실패하면(DB 시간 초과) 반으로 쪼개 다시 받고, 끝내 안 되는 것만 missing 으로 남긴다 — 받은 것은 버리지 않는다(사용자 2026-12-28, index.html fetchPartsChunked 와 같은 방식).
     const chunks = [];
-    for (let i = 0; i < ids.length; i += 40) chunks.push(ids.slice(i, i + 40));
-    const rows = [];
-    for (let i = 0; i < chunks.length; i += 4) {
-      const got = await Promise.all(chunks.slice(i, i + 4).map(c => get(`${base}?select=${encodeURIComponent(lightSel)}&data->>subject=eq.${CAT_SUBJECT}&id=in.(${c.join(',')})`)));
-      if (got.some(g => !g)) return null;
-      got.forEach(g => rows.push(...g));
+    for (let i = 0; i < ids.length; i += 10) chunks.push(ids.slice(i, i + 10));
+    const rows = [], missing = [];
+    let fails = 0;
+    const lane = async () => {
+      while (chunks.length && fails < 4) {   // 연달아 4번 실패하면 DB 가 안 되는 것 — 더 두드리지 않는다
+        const c = chunks.shift();
+        const got = await fetch(`${base}?select=${encodeURIComponent(lightSel)}&light->>subject=eq.${CAT_SUBJECT}&id=in.(${c.join(',')})`, { headers }).then(r => (r.ok ? r.json() : null)).catch(() => null);   // 다시 받기는 아래 쪼개기가 맡는다
+        if (got) { fails = 0; rows.push(...got); continue; }
+        fails++;
+        if (c.length > 1) { const mid = Math.ceil(c.length / 2); chunks.push(c.slice(0, mid), c.slice(mid)); } else missing.push(c[0]);
+      }
+    };
+    await Promise.all([lane(), lane()]);
+    chunks.forEach(c => missing.push(...c));
+    if (missing.length) showLoadWarn('부품 ' + missing.length + '개를 못 받았어요(DB 응답 지연).');
+    return { missing, rows: rows.map(r => ({ id: r.id, data: { name: r.name, icon: r.icon, category: r.category, volumes: r.volumes, color: r.color, size: r.size, image_svg: r.image_svg, image_svg_diagonal: r.image_svg_diagonal, primary_image: r.primary_image, thumbnail3d: r.thumbnail3d, connectors: r.connectors } })), light: true };
+  }
+  // 조립도 화면은 부품 전체를 받지 않고 열린 조립도의 부품만 id 로 받는다(사용자 2026-12-28). 저장본의 partial = 일부 부품만 담긴 저장본.
+  const LAZY_PARTS = ASM_VIEW && CAT_SUBJECT === 'robot';
+  let catalogRows = [], catalogVers = {}, catalogFull = false, textbooksReady = Promise.resolve(), ensureQueue = Promise.resolve();
+  const triedIds = new Set();
+  function showLoadWarn(text){
+    let el = document.getElementById('ivsLoadWarn');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'ivsLoadWarn'; el.setAttribute('role', 'alert');
+      el.style.cssText = 'position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:80;background:#b91c1c;color:#fff;font-size:13px;font-weight:700;padding:9px 14px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;max-width:94vw;';
+      el.appendChild(document.createElement('span'));
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = '다시 받기'; b.addEventListener('click', () => location.reload()); el.appendChild(b);
+      document.body.appendChild(el);
     }
-    return { rows: rows.map(r => ({ id: r.id, data: { name: r.name, icon: r.icon, category: r.category, volumes: r.volumes, color: r.color, size: r.size, image_svg: r.image_svg, image_svg_diagonal: r.image_svg_diagonal, primary_image: r.primary_image, thumbnail3d: r.thumbnail3d, connectors: r.connectors } })), light: true };
+    el.firstChild.textContent = '⚠ ' + text;
+  }
+  async function mergeCatalog(got){
+    if (!got || !got.rows.length) return;
+    const byId = new Map(catalogRows.map(r => [r.id, r]));
+    got.rows.forEach(r => byId.set(r.id, r));
+    catalogRows = Array.from(byId.values());
+    applyCatalogRows(catalogRows);
+    for (let i = 0; i < got.rows.length; i += 100) Object.assign(catalogVers, await fetchRowVersions('ivs_part_catalog', '&id=in.(' + got.rows.slice(i, i + 100).map(r => r.id).join(',') + ')') || {});
+    const C = window.IVS_CACHE;
+    if (C) C.set(CATALOG_KEY, { rows: catalogRows, vers: catalogVers, partial: !catalogFull, savedAt: Date.now() });
+  }
+  async function fetchByIds(ids){
+    const have = new Set(catalogRows.map(r => r.id));
+    const need = [...new Set(ids)].filter(id => id && !have.has(id) && !triedIds.has(id));
+    if (!need.length) return;
+    need.forEach(id => triedIds.add(id));
+    const got = await fetchCatalogRows(need);
+    if (got) { got.missing.forEach(id => triedIds.delete(id)); await mergeCatalog(got); }
+  }
+  async function ensureFullCatalog(){
+    if (catalogFull) return;
+    const got = await fetchCatalogRows();
+    if (!got) { showLoadWarn('부품 목록을 못 받았어요(DB 응답 지연).'); return; }
+    catalogFull = !got.missing.length;
+    await mergeCatalog(got);
+  }
+  // 이름으로 필요한 부품을 채운다: 지금 차시 → 이 로봇 교재 전체 → (그래도 없으면) 부품 전체 순서로 넓힌다.
+  function ensureParts(names, categoryId){
+    const job = async () => {
+      const lacks = () => names.some(n => !robotPartsCache.some(p => p.name === n && (!categoryId || p.category === categoryId)));
+      if (!LAZY_PARTS || !lacks()) return;
+      await textbooksReady;
+      const books = textbooksCache.filter(t => t.subject === CAT_SUBJECT && t.category === categoryId);
+      const idsOf = (chapters) => chapters.flatMap(c => ((c && c.parts) || []).map(p => p.partId));
+      const sels = document.querySelectorAll('.lesson-picker select');
+      const chapter = sels.length > 2 ? findTextbookChapter(categoryId, Number(sels[1].value), Number(sels[2].value)) : null;
+      if (chapter) await fetchByIds(idsOf([chapter]));
+      if (lacks()) await fetchByIds(idsOf(books.flatMap(t => t.chapters)));
+      if (lacks()) await ensureFullCatalog();
+      refreshRobotPalette();
+    };
+    ensureQueue = ensureQueue.then(job).catch(() => showLoadWarn('부품을 못 받았어요(DB 응답 지연).'));
+    return ensureQueue;
   }
   async function loadRobotPartsFromDb(){
     if (!ROBOT_LIKE || !accessToken) return;
@@ -2718,27 +2792,43 @@
     perfMark('catalogStart');
     try {
       // 교재는 부품과 상관없이 받을 수 있으니 부품을 기다리지 않고 동시에 요청한다.
-      const textbooksPromise = loadTextbooksFromDb();
+      const textbooksPromise = textbooksReady = loadTextbooksFromDb();
       const hit = C ? await C.get(CATALOG_KEY) : null;
-      const usable = !!(hit && Array.isArray(hit.rows) && hit.rows.length);
-      if (usable) { applyCatalogRows(hit.rows); perfMark('catalogFromCache'); }
+      const usable = !!(hit && Array.isArray(hit.rows) && hit.rows.length) && (LAZY_PARTS || !hit.partial);
+      if (usable) { catalogRows = hit.rows; catalogVers = hit.vers || {}; catalogFull = !hit.partial; applyCatalogRows(hit.rows); perfMark('catalogFromCache'); }
+      if (LAZY_PARTS && (!usable || hit.partial)) {   // 전체를 받지 않는다. 저장해 둔 부품만 버전을 확인해 바뀐 것을 다시 받는다
+        await textbooksPromise;
+        refreshRobotPalette();
+        if (usable) {
+          const now = {};
+          for (let i = 0; i < hit.rows.length; i += 100) Object.assign(now, await fetchRowVersions('ivs_part_catalog', '&id=in.(' + hit.rows.slice(i, i + 100).map(r => r.id).join(',') + ')') || {});
+          const stale = Object.keys(now).filter(id => !verEq(catalogVers[id], now[id]));
+          if (stale.length) { stale.forEach(id => { if (C) C.del('robot-model:v2:' + id); robotModelCache.delete(id); }); await mergeCatalog(await fetchCatalogRows(stale)); refreshRobotPalette(); }
+        }
+        perfMark('paletteReady');
+        return;
+      }
       const refresh = (async () => {
         // 저장본이 있으면 행 버전만 먼저 받아 비교한다 — 같으면 끝, 다르면 바뀐 부품만 받아 저장본에 합친다.
-        const sv = usable && hit.vers ? await fetchRowVersions('ivs_part_catalog', '&data->>subject=eq.' + CAT_SUBJECT) : null;
+        const sv = usable && hit.vers ? await fetchRowVersions('ivs_part_catalog') : null;   // subject 로 거르면 큰 data 를 전부 풀어 시간 초과가 난다 — 거르지 않는다
+        if (usable && hit.vers && !sv) return;   // 버전 확인이 실패하면 저장본을 그대로 쓴다(전체를 다시 받지 않는다)
         if (sv && sameVersions(hit.vers, sv)) { perfMark('catalogUnchanged'); if (C && JSON.stringify(hit.vers) !== JSON.stringify(sv)) C.set(CATALOG_KEY, Object.assign({}, hit, { vers: sv })); return; }   // 예전 모양의 버전이면 새 모양으로 바꿔 둔다
         let got, changed = [];
         if (sv) {
           const ids = changedIds(hit.vers, sv); changed = ids;
           const part = ids.length ? await fetchCatalogRows(ids) : { rows: [], light: true };
-          if (part && part.light) {
+          if (part && !part.missing.length) {
             const byId = new Map(hit.rows.filter(r => sv[r.id] !== undefined).map(r => [r.id, r]));
             part.rows.forEach(r => byId.set(r.id, r));
             got = { rows: Array.from(byId.values()), light: true };
           }
         }
+        if (!got && usable) return;   // 바뀐 부품을 못 받으면 저장본을 둔 채 다음에 다시
         if (!got) got = await fetchCatalogRows();
-        if (!got) return;
-        got.vers = sv || (got.light ? await fetchRowVersions('ivs_part_catalog', '&data->>subject=eq.' + CAT_SUBJECT) : null);
+        if (!got) { showLoadWarn('부품 목록을 못 받았어요(DB 응답 지연).'); return; }
+        if (got.missing && got.missing.length) { await mergeCatalog(got); return; }   // 일부만 받음: 받은 것은 쓰고 저장본은 partial 로
+        catalogRows = got.rows; catalogFull = true; got.light = true;
+        got.vers = sv || await fetchRowVersions('ivs_part_catalog');
         const th = (r) => (C ? C.hash(r.data && r.data.thumbnail3d) : '');
         const ver = C ? C.hash(JSON.stringify(got.rows.map(r => [r.id, r.data && r.data.name, r.data && r.data.category, r.data && r.data.volumes, r.data && r.data.color, r.data && r.data.size, r.data && r.data.icon, r.data && r.data.connectors, th(r)]))) : null;
         perfMark('catalogFromNetwork');
@@ -2785,10 +2875,12 @@
       try {
         const sv = usable && hit.vers ? await fetchRowVersions('ivs_textbooks') : null;   // 행 버전이 같으면 본문은 받지 않는다
         if (sv && sameVersions(hit.vers, sv)) { perfMark('textbooksUnchanged'); if (C && JSON.stringify(hit.vers) !== JSON.stringify(sv)) C.set('robot-textbooks:v1', Object.assign({}, hit, { vers: sv })); return; }
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/ivs_textbooks?select=id,data`, {
+        const get = () => fetch(`${SUPABASE_URL}/rest/v1/ivs_textbooks?select=id,data`, {
           headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + accessToken }
         });
-        if (!res.ok) return;
+        let res = await get();
+        if (!res.ok) res = await get();
+        if (!res.ok) { if (!usable) showLoadWarn('교재 목록을 못 받았어요(DB 응답 지연).'); return; }
         const rows = await res.json();
         const ver = C ? C.hash(JSON.stringify(rows)) : null;
         perfMark('textbooksFromNetwork');
@@ -7459,7 +7551,8 @@
     connectors(type){ const info = robotPartsCache.find(x => 'robot:' + x.id === type); return info && info.connectors ? info.connectors : null; }, // 부품 종류의 돌기·구멍 정보(부품 DB) — 연결점은 항상 부품의 같은 자리
     quat(rot){ const q = quatFromRot({ x: rot[0], y: rot[1], z: rot[2] }); return [q.x, q.y, q.z, q.w].map(round5); },
     listParts(categoryId){ return robotPartsCache.filter(x => (!categoryId || x.category === categoryId) && PART_DEFS['robot:' + x.id]).map(x => { const m = robotModelCache.get(x.id), bb = m && m.bbox; return { name: x.name, type: 'robot:' + x.id, size: bb ? [bb.max[0] - bb.min[0], bb.max[1] - bb.min[1], bb.max[2] - bb.min[2]] : null }; }); }, // 큐보 부품 전체 리스트용: 이 카테고리의 3D 모델이 있는 부품과 실제 모델 크기(w,h,d)
-    preload(names, categoryId){ return Promise.all(names.map(n => { const t = this.resolve(n, categoryId); return t ? ensureRobotModel(t.slice(6)) : null; })); },
+    ensureAll(){ return LAZY_PARTS ? ensureFullCatalog() : Promise.resolve(); },
+    async preload(names, categoryId){ await ensureParts(names, categoryId); return Promise.all(names.map(n => { const t = this.resolve(n, categoryId); return t ? ensureRobotModel(t.slice(6)) : null; })); },
     // 규칙 위반 표시(사용자 지시 2026-11-08): 종류마다 색·기호가 다르다. 데이터는 build.py 가 def.violations[번호] 로 준다.
     setViolations(arr){ applyViolations(arr || []); scheduleFloatCheck(arr || []); },
     show(list, targets, orders, comps){ assemblyTargets = targets || []; assemblyOrders = orders || []; restoreParts(list, {}, true); applyAssemblyGroups(comps); },

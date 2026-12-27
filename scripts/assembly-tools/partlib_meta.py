@@ -25,7 +25,7 @@ def _db(query):
 def load_connectors(brand):
     """상세내역이 없는 브랜드: data.connectors(크기·돌기·구멍) → {부품이름: {pegs, holes, size}}."""
     out = {}
-    for r in _db("select=name:data->>name,c:data->connectors&data->>category=eq." + EQ_BRANDS[brand]):
+    for r in _db("select=name:light->>name,c:light->connectors&light->>category=eq." + EQ_BRANDS[brand]):
         c = r.get("c") or {}
         if not c.get("size"): continue
         out[r["name"]] = {"size": c["size"], "pegs": [{k: p[k] for k in ("id", "pos", "dir", "len", "r")} for p in c.get("pegs", [])],
@@ -34,7 +34,7 @@ def load_connectors(brand):
 
 def load_details():
     """DB 상세내역을 읽는다 → {부품이름: detail}. 같은 이름이 여러 행이면 상세내역이 있는 행을 쓴다. 읽지 못하면 {}."""
-    rows = _db("select=name:data->>name,detail:data->detail,cat:data->>category&data->>category=eq." + EQ_BRANDS["메타"] + "&limit=1000")
+    rows = _db("select=name:light->>name,detail:data->detail,cat:light->>category&light->>category=eq." + EQ_BRANDS["메타"] + "&limit=1000")
     out = {}
     for r in rows:
         if r.get("detail") and r["name"] not in out: out[r["name"]] = r["detail"]
@@ -107,7 +107,7 @@ _VERS = "parts_versions_meta.json"; _OUTS = ("heads_meta.json", "conn_meta.json"
 def row_versions():
     """생성 대상 행(상세내역 부품 + EQ 브랜드 연결점 행)의 버전 {id: ctid#xmin} (설계 화면 fetchRowVersions 와 같은 방식). 읽지 못하면 None."""
     out = {}
-    for q in ["select=id,ctid,xmin&data->>category=eq." + c + "&limit=1000" for c in EQ_BRANDS.values()]:
+    for q in ["select=id,ctid,xmin&light->>category=eq." + c + "&limit=1000" for c in EQ_BRANDS.values()]:
         rows = _db(q)
         if not rows: return None
         out.update({r["id"]: str(r.get("ctid")) + "#" + str(r.get("xmin") or "") for r in rows})

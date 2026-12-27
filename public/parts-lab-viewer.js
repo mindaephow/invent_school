@@ -369,7 +369,7 @@ function dimensionGroup(b) {
 async function renderShapesPreview(canvas, shapesData, camPos, onPick) {
   camPos = camPos || [150, 150, 150];
   const list = await resolveImportGeometries(shapesData);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });   // 📷 스샷이 canvas 를 읽는다
   renderer.setSize(canvas.width, canvas.height, false);
   const scene = baseScene(true);
   const camera = new THREE.OrthographicCamera(-120, 120, 120, -120, 0.1, 6000);
@@ -385,6 +385,7 @@ async function renderShapesPreview(canvas, shapesData, camPos, onPick) {
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.target.copy(center);
   controls.enableDamping = true; controls.dampingFactor = 0.08;
+  if (mesh && !onPick) { camera.zoom = 200 / new THREE.Box3().setFromObject(mesh).getSize(new THREE.Vector3()).length(); camera.updateProjectionMatrix(); }   // 작은 칸(부품 수리실)은 부품 크기에 맞춘다
   controls.update();
   if (onPick && window.attachViewCube) window.attachViewCube(canvas.parentElement, camera, controls); // 큰 3D 창에만 방향 정육면체(사용자 2026-12-04)
   if (mesh) scene.add(mesh);

@@ -106,7 +106,7 @@ const cableStl = () => {
   return trianglesToStl(ck.result())
 }
 const stl = trianglesToStl(bodyTris), outlineStl = outlineBars(), toDataUrl = (b) => 'data:application/octet-stream;base64,' + Buffer.from(b).toString('base64')
-for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${ACE}&data->>name=eq.${encodeURIComponent(NAME)}`)) {
+for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${ACE}&light->>name=eq.${encodeURIComponent(NAME)}`)) {
   const mk = (st, name, extra = {}) => ({ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: HEX, fileName: `${NAME}_${name}_에이스랩.stl`, fileDataUrl: toDataUrl(st), brightness: 100, ...extra })
   const spec = { shapes: [{ ...mk(stl, '몸통'), fileName: `${NAME}_에이스랩.stl` }, mk(trianglesToStl(embossTris), '글자', { paint: true, ...embBox }),
     { ...mk(outlineStl, '바깥선', { paint: true, y: 0 }), color: lineColorFor(HEX) },

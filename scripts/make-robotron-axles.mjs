@@ -15,7 +15,7 @@ const HEX = { 블랙: '#555555', 그레이: '#9ca5af' }
 const toDataUrl = (b) => 'data:application/octet-stream;base64,' + Buffer.from(b).toString('base64')
 
 for (const [cat, label] of Object.entries(CATS)) {
-  const rows = await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${cat}`)
+  const rows = await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${cat}`)
   for (const r of rows) {
     const m = r.data.name.match(/^(\d+)mm ?축$/)
     if (!m || (!REDO && r.data.spec?.shapes?.length)) continue

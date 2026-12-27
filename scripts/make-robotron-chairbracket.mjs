@@ -41,7 +41,7 @@ const f12r = roundCorner(f12t)
 const toDataUrl = (b) => 'data:application/octet-stream;base64,' + Buffer.from(b).toString('base64')
 const { tris, holes } = acelabFrame.straight(NX, NZ), both = Float32Array.from([...tris, ...f12r]), stl = trianglesToStl(both), P = S.pitch
 const bb = (() => { const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (let i = 0; i < f12t.length; i += 3) for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], f12t[i + c]); mx[c] = Math.max(mx[c], f12t[i + c]) } return { x: (mn[0] + mx[0]) / 2, y: mn[1], z: (mn[2] + mx[2]) / 2, h: mx[1] } })() // 뷰어가 모양 파일마다 x·z 가운데를 원점·바닥을 y=0 으로 옮기므로 원래 자리로 되돌릴 값
-for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${ACE}&data->>name=eq.${encodeURIComponent(NAME)}`)) {
+for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${ACE}&light->>name=eq.${encodeURIComponent(NAME)}`)) {
   const hex = HEX[r.data.color]
   const spec = { pitch: P, margin: S.margin, thickness: S.thickness, boreRadius: S.boreR, maxHolesPerArm: NX,
     shapes: [{ x: 0, y: 0, z: 0, op: 'add', rx: 0, ry: 0, rz: 0, type: 'import', color: hex, fileName: `${NAME}_에이스랩.stl`, fileDataUrl: toDataUrl(stl), brightness: 100 }], holeCoords: [], holeLabels: [] }

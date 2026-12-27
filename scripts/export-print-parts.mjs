@@ -21,7 +21,7 @@ const toBinary = (buf) => { // ASCII STL 이면 이진 STL 로 바꾼다
 const bbox = (b) => { const n = b.readUInt32LE(80); let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (let i = 0; i < n; i++) for (let v = 0; v < 3; v++) for (let k = 0; k < 3; k++) { const x = b.readFloatLE(84 + i * 50 + 12 + v * 12 + k * 4); if (x < mn[k]) mn[k] = x; if (x > mx[k]) mx[k] = x } return mx.map((x, k) => +(x - mn[k]).toFixed(2)) }
 fs.mkdirSync(path.join(out, 'DB백업'), { recursive: true })
 for (const name of NAMES) {
-  const rows = await (await api('ivs_part_catalog?select=id,data&data->>name=eq.' + encodeURIComponent(name))).json()
+  const rows = await (await api('ivs_part_catalog?select=id,data&light->>name=eq.' + encodeURIComponent(name))).json()
   if (!Array.isArray(rows) || rows.length !== 1) { console.log('❌', name, '행', Array.isArray(rows) ? rows.length : JSON.stringify(rows).slice(0, 100)); continue }
   const { id, data } = rows[0], shapes = (data.spec?.shapes || []).filter((s) => s.type === 'import' && s.fileDataUrl)
   if (!shapes.length) { console.log('❌', name, '3D 파일 없음'); continue }

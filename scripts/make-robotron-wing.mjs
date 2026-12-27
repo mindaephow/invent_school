@@ -227,7 +227,7 @@ const outlineStl = outlineBars()
 const emb = (() => { const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (let i = 0; i < embossTris.length; i += 3) for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], embossTris[i + c]); mx[c] = Math.max(mx[c], embossTris[i + c]) } return { cx: (mn[0] + mx[0]) / 2, cz: (mn[2] + mx[2]) / 2, y0: mn[1] } })()
 const ef = bboxOf(endFrameBent), efOff = { x: ef.cx, y: ef.y0, z: ef.cz }
 const embOff = { x: emb.cx, y: emb.y0, z: emb.cz } // 뷰어가 모양 파일마다 x·z 가운데를 원점·바닥을 y=0 으로 옮기므로 원래 자리로 되돌릴 값(판은 가운데가 원점)
-for (const r of await rest(`ivs_part_catalog?select=id,data&data->>category=eq.${ACE}&data->>name=eq.${encodeURIComponent(NAME)}`)) {
+for (const r of await rest(`ivs_part_catalog?select=id,data&light->>category=eq.${ACE}&light->>name=eq.${encodeURIComponent(NAME)}`)) {
   const hex = HEX[r.data.color]
   // 판은 바탕 모양, 14프레임은 색칠 조각(paint)으로 붙인다(뷰어가 모양 파일 두 개를 합치는 계산을 못 한다). 프레임은 길이(30)가 판 폭(z)과 나란하도록 y 축으로 90° 돌려 판 +x 끝에 붙인다.
   const fx = X1 - ACELAB_FRAME_STD.width / 2 + SHIFT // 판 끝에서 안쪽으로 폭 10 만큼 덮는다

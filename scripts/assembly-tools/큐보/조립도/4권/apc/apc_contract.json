@@ -1,23 +1,40 @@
 {
 "1": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"3단블록": 2,
+"35프레임": 1
+},
+"noPart": false
 },
 "2": {
-"parts": {},
-"noPart": true
+"parts": {
+"DC모터": 1,
+"3단블록": 1
+},
+"noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"큰기어": 1,
+"부시": 1
+},
+"noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"T축": 1,
+"작은기어": 1
+},
+"noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"3단블록": 2,
+"39프레임": 1
+},
+"noPart": false
 },
 "6": {
 "parts": {},
