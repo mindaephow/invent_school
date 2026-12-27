@@ -135,7 +135,8 @@
         const slotOfStep = (n) => { const s = steps[n - 1]; return s && s.slot !== undefined && s.slot !== null ? s.slot : 1 }
         const effSlot = (a) => { const q = a.ref; let e = a.step; if (q.side && q.side.until <= si && q.side.until > e) e = q.side.until; const m = mvAt(q, si); if (m && m.at > e && m.at <= si) e = m.at; return slotOfStep(e) }
         const sameSlot = (ka, kb) => { const x = byKey.get(ka), y = byKey.get(kb); return !x || !y || effSlot(x) === effSlot(y) }
-        const outside = (k) => prior.has(k) && !arrSet.has(k) // 같이 합쳐지는 묶음 안의 결합은 뺀다
+        const shown = new Set(prevSet.map((a) => a.key)) // 화면에서 숨긴(hideMade·hideAt) 부품과의 맞닿음은 결합이 아니다(cubogun 42번)
+        const outside = (k) => prior.has(k) && !arrSet.has(k) && shown.has(k) // 같이 합쳐지는 묶음 안의 결합은 뺀다
         const lack = arriving.filter((a) => {
           const q = a.ref
           if (q.noGuide || (mvIs(q, si) && (mvAt(q, si) || {}).noGuide)) return false // 우연히 맞닿아 보일 뿐 결합이 아닌 부품(안내 화살표 없음) / 이동 항목 noGuide = 이 이동에만 화살표 없음
