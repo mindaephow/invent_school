@@ -1785,6 +1785,20 @@
     for (let k = 0; k <= 24; k++) { const a = (k / 24) * Math.PI * 1.4 + 0.3; pts.push([0, 1, 2].map((q) => C[q] + rad * (Math.cos(a) * u[q] + Math.sin(a) * v[q]))); }
     return pts;
   }
+  // push(밀어 넣기) 번호: moveMade 의 dir×hover 만큼 떨어진 결합 전 자리에서 제자리까지 곧게 밀려 들어간다. 돌려주는 것 = 움직이는 목록 번호와 이동량.
+  function bmSlide(list) {
+    const st = def.steps[step - 1], mm = st && st.moveMade, idx = []; let d = null;
+    if (step < 2 || !mm) return null;
+    list.forEach((o, i) => { const m = mm[o.key]; if (m === undefined || !m.hover || !m.dir) return; idx.push(i); if (!d) d = m.dir.map((x) => -x * m.hover); });
+    return idx.length ? { idx, d } : null;
+  }
+  // 밀어 넣는 표시: 묶음 위에 미는 방향의 곧은 분홍 화살표
+  function bmPushArrow(list, sl) {
+    if (!sl) return null;
+    const n = sl.idx.length, c = [0, 1, 2].map((k) => sl.idx.reduce((a, i) => a + list[i].pos[k], 0) / n), top = Math.max(...sl.idx.map((i) => list[i].pos[1])) + 45;
+    const len = Math.hypot(sl.d[0], sl.d[1], sl.d[2]), u = sl.d.map((x) => x / len), h = Math.max(40, Math.min(70, len * 0.6));
+    return [-h, -h / 3, h / 3, h].map((t) => [c[0] + u[0] * t, top + u[1] * t, c[2] + u[2] * t]);
+  }
   function bmPrepare(list, only) {
     const b = bridge(), st = def.steps[step - 1], mm = st && st.moveMade;
     if (step < 2 || !mm || !b.quat || !b.hinge || !b.moveParts || !b.setVisible) return null;
@@ -1809,6 +1823,28 @@
   function bmPlay(pl) {
     const b = bridge(), my = bmRun, ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
     b.setVisible(pl.hide, false);
+    if (pl.lines) {   // 줄(bands)의 slide: 케이블 끝이 연장핀에 끼워지는 모습 — 밀려 들어가 끼운 모습으로 남는다(사용자 2026-12-28)
+      const s0 = performance.now() + 500;
+      const at = (e) => b.bands(pl.lines.map((l) => (l.slide ? Object.assign({}, l, { pts: l.pts.map((q) => q.map((x, i) => x + l.slide[i] * e)) }) : l)));
+      const h = (now) => {
+        if (my !== bmRun || step !== pl.myStep) return;
+        at(ease(Math.max(0, Math.min(1, (now - s0) / 1800))));
+        if (now - s0 < 1800) requestAnimationFrame(h);
+      };
+      requestAnimationFrame(h);
+      return;
+    }
+    if (pl.d) {   // push: 곧게 밀어 넣고 잠깐 보여 준 뒤 책 그림 모습(결합 전)으로 돌아간다
+      const s0 = performance.now() + 500; let p0 = 0;
+      const g = (now) => {
+        if (my !== bmRun || step !== pl.myStep) return;
+        const k = Math.max(0, Math.min(1, (now - s0) / 1800)), e = ease(k);
+        if (e > p0) { b.moveParts(pl.idx, pl.d.map((x) => x * (e - p0))); p0 = e; }
+        if (now - s0 < 2800) requestAnimationFrame(g); else { bmSkip = true; try { render(); } finally { bmSkip = false; } }
+      };
+      requestAnimationFrame(g);
+      return;
+    }
     const t0 = performance.now() + 400, DUR = 1500; let e0 = 0, cc = pl.c0.slice();
     const f = (now) => {
       if (my !== bmRun || step !== pl.myStep) return;
@@ -1826,7 +1862,7 @@
     if (!el) { el = document.createElement('div'); el.id = 'asmBookMark'; host.insertBefore(el, host.firstChild); }
     el.style.cssText = 'display:flex; align-items:center; gap:8px; align-self:flex-start; padding:6px 12px 6px 8px; background:#fdf2f8; border:2px solid #ec4899; border-radius:12px; box-shadow:0 2px 8px rgba(236,72,153,.25); font-size:15px; font-weight:800; color:#be185d; pointer-events:auto;';
     const icon = bm.type === 'caution' ? '<span style="font-size:22px">⚠️</span>' : '<svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M5 23 C3 11 13 4 23 8" fill="none" stroke="#ec4899" stroke-width="3.2" stroke-linecap="round"/><path d="M18 2.5 L26.5 8.5 L17.5 13 Z" fill="#ec4899"/></svg>';
-    el.innerHTML = icon + '<span></span>' + ((bm.type === 'flip' || bm.type === 'rotate') ? '<button type="button" id="asmBookMarkReplay" style="margin-left:4px; padding:3px 9px; font-size:12px; font-weight:700; border-radius:999px; border:1px solid #ec4899; background:#fff; color:#be185d; cursor:pointer;">▶ 다시 보기</button>' : '');
+    el.innerHTML = (bm.type === 'push' ? '<span style="font-size:22px">➡️</span>' : icon) + '<span></span>' + ((bm.type === 'flip' || bm.type === 'rotate' || bm.type === 'push' || bandsAt(step).some((l) => l.slide)) ? '<button type="button" id="asmBookMarkReplay" style="margin-left:4px; padding:3px 9px; font-size:12px; font-weight:700; border-radius:999px; border:1px solid #ec4899; background:#fff; color:#be185d; cursor:pointer;">▶ 다시 보기</button>' : '');
     const lines = (t) => String(t || '').replace(/\s*(?=※)/g, '\n').trim();   // ※ 문구는 하나에 한 줄
     const lb = el.querySelector('span:empty'); lb.style.whiteSpace = 'pre-line'; lb.textContent = lines(bm.label);
     if (bm.modes) { const bar = document.createElement('div'); bar.title = '모드 ' + bm.modes.join('+') + '번'; bar.style.cssText = 'display:flex;gap:6px;padding:6px 8px;border-radius:8px;background:#5b5f66;'; [1, 2, 3, 4].forEach((n) => { const c = document.createElement('i'); c.style.cssText = 'width:16px;height:9px;background:' + (bm.modes.includes(n) ? '#29a9e0' : '#8a8d91') + ';'; bar.appendChild(c); }); el.appendChild(bar); }   // 메인보드 모드칸 모습
@@ -1930,7 +1966,8 @@
     bmRun++; const bm = bookMarkOf(step), bmGo = !!bm && !bmSkip && (bmForce || bmLast !== step); bmForce = false; bmLast = bm ? step : 0;   // 책 표시(step.bookMark): 이 칸이 있는 번호에만 배지·애니메이션
     const bmRotList = bm && (bm.type === 'rotate' || bm.type === 'flip') ? bmRotIdx(list) : [];
     const bmArrowPts = bm && (bm.type === 'rotate' || bm.type === 'flip') ? bmArrow(list, bmRotList) : null;   // 돌리는 표시(곡선 화살표) — bmPrepare 가 자세를 바꾸기 전에 만든다(보이는 자리 = 지금 list 의 위치)
-    const bmPlan = bmGo && (bm.type === 'flip' || bm.type === 'rotate') ? bmPrepare(list, bmRotList) : null;   // rotate(돌리기)도 같은 보간 — 돌아가는 묶음 = 그 번호 moveMade, 축·각도는 앞 번호 자세와 이번 자세의 차이로 계산한다
+    const bmPush = bm && bm.type === 'push' ? bmSlide(list) : null;
+    const bmPlan = bmPush && bmGo && !document.body.classList.contains('asm-playing') ? { idx: bmPush.idx, d: bmPush.d, hide: [], myStep: step } : bmGo && (bm.type === 'flip' || bm.type === 'rotate') ? bmPrepare(list, bmRotList) : null;   // rotate(돌리기)도 같은 보간 — 돌아가는 묶음 = 그 번호 moveMade, 축·각도는 앞 번호 자세와 이번 자세의 차이로 계산한다
     if (b.bookArrow) b.bookArrow(null);
     b.show(list.map(({ isNew, name, final, order, pre: _pre, together, rides, playDir, ...d }) => d), targets, orders, def.guideMode === 'mates' ? mateComponents(list).concat(ghostComps) : []);
     if (b.setViolations) { const V = (def.violations && def.violations[step]) || []; b.setViolations(V.map((v) => ({ type: v.type, msg: v.msg, idx: (v.keys || []).map((k) => list.findIndex((x) => x.key === k)).filter((i) => i >= 0) })).concat(bmPlan ? (window.__ivsToolMismatch = null, []) : toolMismatch(list, step))); }   // 뒤집기 애니메이션 중에는 부품 자세가 앞 번호(뒤집기 전)라 도구-화면 검사를 건너뛴다 — 끝나 다시 그릴 때(bmSkip) 정상 검사. 규칙 위반: 종류별 색·기호로 칠한다(build.py 가 def.violations 를 만든다)
@@ -1950,7 +1987,7 @@
       b.frame(f0.concat(stc && stc.tight && !viewActive ? [axPt] : []), stc && stc.tight && !viewActive ? f0.concat([axPt]) : list.map((d) => d.pos));
     }
     if (stc && Array.isArray(stc.rings)) stc.rings.forEach((m) => { const p = m.slice(0, 3); guides.push({ from: p, to: p, dir: m.length > 5 ? m.slice(3, 6) : [0, 1, 0], idx: -1, ringOnly: true }); }); // cam.rings: 이 단계에 고정으로 칠할 결합 점(예: 받침 흰 판 구멍)
-    if (b.bookArrow && bmArrowPts) b.bookArrow(bmArrowPts);
+    if (b.bookArrow && (bmArrowPts || bmPush)) b.bookArrow(bmArrowPts || bmPushArrow(list, bmPush));
     b.guides(bmPlan ? [] : guides);   // 책 표시 애니메이션 중에는 화살표·고무줄을 숨겼다가 끝나면 다시 그린다
     if (b.bands) b.bands(bmPlan ? [] : followBands(bandsAt(step), list));   // 고무줄 같은 규격 없는 줄(노란 곡선) — 만든 번호 이후 계속 보인다
     setupHinge(list, b);   // 팔 당기기 슬라이더(완성 화면에서)
@@ -1995,6 +2032,7 @@
       } }
     paintBookMark(bm);
     if (bmPlan) bmPlay(bmPlan);
+    else if (bm && bmGo && b.bands && bandsAt(step).some((l) => l.slide)) bmPlay({ lines: followBands(bandsAt(step), list), hide: [], myStep: step });
   }
 
   // 중심 맞춤은 번호를 열 때 한 번만(사용자 지시 2026-11-30): 그 뒤에는 돌려 보거나 밀어 본 화면을 건드리지 않는다. 열고 1초 안에 사용자가 3D 화면을 만졌으면 그 한 번도 건너뛴다.
