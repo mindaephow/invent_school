@@ -968,6 +968,7 @@
       if (fn) b.addEventListener('click', fn);
       return b;
     };
+    if (!made && n === last()) { box.hidden = true; return; }   // 완성 칸은 번호가 아니다
     if (!made) { box.appendChild(mk(n + '번 · 아직 안 만듦', '책과 맞는지 확인 — 아직 안 만든 번호', '', null)); return; }
     if (!((def.steps[n - 1].parts || []).length)) {   // 새 부품 없이 앞 번호 부품을 합치거나 연결만 하는 번호 — 목록은 그대로 두고 따로 표시한다(사용자 지시 2026-11-10)
       const mg = mk('합치기 · 새 부품 없음', '이 번호는 새 부품 없이 앞 번호에서 만든 부품을 합치거나 연결만 해요. 아래 점검 목록은 똑같이 체크해요.', '', null);
@@ -1562,7 +1563,7 @@
     + [[30, 30], [48, 30], [66, 30], [30, 46], [48, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#4CC95A"/>`).join('') + '</svg>';
   const pairSteps = (rows) => rows.map(([n, text, pic]) => `<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-top:1px solid #eee;"><b style="color:#FF6B3D;">${n}</b><span style="flex:1;">${text}</span>${pic || ''}</div>`).join('');
   function closeDrive() { const o = $('asmDrive'); if (o) o.remove(); }
-  const DRIVE_TABS = [['move', '🎮 조종방법'], ['pair', '📡 리모컨 연결방법'], ['mode', '🚦 모드 설정방법'], ['fix', '🛠 동작을 안해요'], ['wrong', '🔄 바른 동작을 안해요']];   // 한 창에 다 넣으면 복잡해서 버튼을 나눔(사용자 2026-12-23). fix = 아예 안 움직임, wrong = 움직이지만 이상하게
+  const DRIVE_TABS = [['mode', '🚦 모드 설정방법'], ['pair', '📡 리모컨 연결방법'], ['move', '🎮 조종방법'], ['fix', '🛠 동작을 안해요'], ['wrong', '🔄 바른 동작을 안해요']];   // 순서 고정: 모드 설정 → 리모컨 설정 → 리모컨 연결 → 조종(사용자 2026-12-27). 한 창에 다 넣으면 복잡해서 버튼을 나눔. fix = 아예 안 움직임, wrong = 이상하게 움직임
   // ───── 큐보 조종 안내: 교재 '작동방법' 쪽 그대로(작품마다 모드·버튼이 다르다). 채널 설정 = 1권 53쪽, 리모컨 번호 = 숫자 → OK.
   const cRemote = (on) => '<svg viewBox="0 0 104 58" width="104" height="58"><rect width="104" height="58" rx="10" fill="#2B2F36"/>'
     + [['U', 26, 13, '▲', '#2196D6'], ['D', 26, 45, '▼', '#2196D6'], ['L', 10, 29, '◀', '#2196D6'], ['Rt', 42, 29, '▶', '#2196D6'], ['F1', 78, 11, 'F1', '#F2A52A'], ['F3', 78, 47, 'F3', '#F2A52A'], ['F4', 62, 29, 'F4', '#F2A52A'], ['F2', 94, 29, 'F2', '#F2A52A'], ['R', 78, 29, 'R', '#F2A52A']]
@@ -1649,6 +1650,7 @@
       'cubo-3-bighand': own(13, [1, 2, 4], { servo: 3, motor: '', text: '<b>터치센서</b>를 눌러 빅핸드를 움직여요. 종이컵 쌓기를 해 봐요.' }),
       'cubo-3-gripper': drive(3, [3], { servo: 3, motor: SIDE, moves: fine([['집게 조종', 'F1'], ['집게 조종', 'F3']]) }),
       'cubo-3-autocatapult': drive(12, [2, 3, 4], { servo: 3, motor: SIDE, extra: '<b>터치센서</b>가 눌리면 투석기가 장전돼요.', moves: fine([['발사', 'R']]), warn: NOSHOOT }),
+      'cubo-4-fourwheel': drive(3, [3], { moves: [...CSTD, ['LED 켜기', 'F1'], ['LED 끄기', 'F3']] }),
       'cubo-4-bladebattle': drive(1, [1], { servo: 3, motor: '회전 모터(블레이드) → 왼쪽 <b>L MOTOR</b>, 구동 모터 → 오른쪽 <b>R MOTOR</b>', text: '친구들과 배틀 게임을 해 봐요. 버튼에서 손을 떼면 멈춰요.', moves: [...WAY, ['블레이드 회전', 'F1']] }),
       // 교재 4권 68·80·89~90·101·114쪽 '작동방법'
       'cubo-4-bulldozer': drive(6, [1, 2], { servo: 3, motor: SIDE, moves: fine([['도저 올리기', 'F1'], ['도저 내리기', 'F3']]) }),
@@ -1712,6 +1714,7 @@
     + pairSteps([['', '예) <b>3</b> → <b>OK</b>' + mtRow(mtRemote(['3', 'OK']).replace('width="108" height="65"', 'width="100%"'))], ['', '예) <b>A + 3</b> 함께 → <b>OK</b>' + mtRow(mtRemote(['A', '3', 'OK']).replace('width="108" height="65"', 'width="100%"'))]])
     + '<div style="margin-top:6px;font-weight:700;color:#C0261C;">두 번 깜빡이고 꺼지면 완료!</div>';
   Object.keys(DRIVE).filter((k) => /^(cubo|met)-/.test(k) && DRIVE[k].tabs.some((t) => t[0] === 'pair')).forEach((k) => { DRIVE[k].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']); DRIVE[k].page.set = setPage; });
+  const TAB_ORDER = ['mode', 'set', 'pair', 'move', 'fix', 'wrong']; Object.values(DRIVE).forEach((d) => d.tabs && d.tabs.sort((a, b) => TAB_ORDER.indexOf(a[0]) - TAB_ORDER.indexOf(b[0])));   // 모든 작품 같은 순서
   function openDrive(tab) {
     const end = document.querySelector('#asmSteps button[data-step="' + last() + '"]'); if (end && step !== last()) end.click();
     closeDrive();

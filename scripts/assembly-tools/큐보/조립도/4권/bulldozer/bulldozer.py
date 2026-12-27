@@ -349,7 +349,59 @@ for _name, _grp, _lead, _peg, _hole, _marks in (
                   marks={k: [_ent(h) for h in v] for k, v in _marks.items()})
 A.steps[20].cam = (0.79, 0.76, False, None, None, None); A.steps[20].camSrc = "fit"
 
+# ── 22 ── 교재 64쪽 22: 21번 묶음(창고 3 → 2)을 세워 +Z 끝에 가져온다. 왼쪽(-X) 기둥 R3 의 가운데 구멍 h2(책 '2칸' = 위에서 2번째) ↔ F19 h15(+Z 끝 윗줄). T축은 바깥(-X)에서 F19 → R3, 안쪽에 빨간 부시. 책 말풍선 21·19.
+s22 = SKEL[21]; s22.kw.pop("noPart", None)
+s22.note = "[교재 22] T축 1개와 부시 1개가 필요해요. 21번에서 만든 블록 틀을 세워, 215프레임 끝 윗줄 구멍과 블록 가운데 구멍(위에서 2번째 칸)을 겹치고 바깥에서 T축을 넣은 뒤 안쪽에 부시를 끼워요."
+_R22 = np.array([[-1, 0, 0], [0, 0, -1], [0, -1, 0]], float)   # +Y → -Z(블록·돌기가 몸체 쪽), +Z → -Y(2단블록 줄이 맨 아래), +X → -X
+_h15, _hr = F19.hole("h15"), R3.hole("h2")
+_tg22 = np.array(_h15["pos"], float) + np.array(_h15["dir"], float) * (_h15["len"] + _hr["len"]) / 2   # R3 h2 가 앉을 자리 = F19 안쪽 면에 R3 바깥 면이 닿는 곳
+_sh22 = _tg22 - _R22 @ np.array(_hr["pos"], float)
+_mk22 = rnd(np.array(_h15["pos"], float) + np.array(_h15["dir"], float) * _h15["len"] / 2)   # F19 안쪽 구멍 입구 = R3 h2 화살표 끝
+_bl22 = float(partlib.get("부시")["size"][1])   # 부시 길이
+_hl3 = L3.hole("h2")
+_in22 = (_R22 @ np.array(_hl3["pos"], float) + _sh22)[0] - _hl3["len"] / 2 - (_tg22[0] + _hr["len"] / 2)   # 두 기둥 사이 안쪽 폭(R3 안쪽 면 → L3 안쪽 면)
+_Hbu22 = float(_in22 - 2 * _bl22)   # 부시가 뜨는 거리: 건너편 기둥 L3 에 걸리지 않는 안쪽
+_Hmv22 = _Hbu22 / 2   # 블록 틀은 그 절반만 옆으로 떠서 부시가 틀 안쪽에 보인다
+s22.move_made(Group("21번 묶음", [F21, L3, L2, R2, R3]), _R22, pivot=(0.0, 0.0, 0.0), shift=tuple(_sh22), dir=[1, 0, 0], hover=_Hmv22, group="22R", marks={id(R3): [_mk22]}, recv=(R3,))
+_RT22 = np.column_stack([[0, -1, 0], [1, 0, 0], [0, 0, 1]]).astype(float)   # T축: 머리(-y) → -X, 십자 끝 → +X
+T22 = s22.attach("T축", _RT22, {"p1": (F19, "h15")}, dir=[-1, 0, 0], joinOrder=1)
+T22.extra["horizontal"] = True   # 가로로 꿰는 T축(접시 머리 위 검사 대상 아님)
+BU22 = mv.on_shaft(s22, "부시", T22, [1, 0, 0], against=R3, joinOrder=2)
+A.steps[21].cam = (-2.14, 0.99, False, None, None, None); A.steps[21].camSrc = "fit"
+
+# ── 23 ── 교재 64쪽 23: 19번의 거울. 오른쪽 3단블록(BK14[2])의 바깥(+X) 옆 구멍 위 2칸(h3·h2)에 리벳 2, 세운 215프레임을 오른쪽에서: 1칸 두 줄 = 리벳, 3칸 두 줄 = 18번 오른쪽 2단블록의 +X 옆 돌기 p6(위)·p5(아래). 링 4.
+s23 = SKEL[22]; s23.kw.pop("noPart", None)
+s23.note = "[교재 23] 리벳 2개가 필요해요. 오른쪽 3단블록 바깥 옆 구멍의 위 2칸에 리벳을 꽂고, 215프레임을 세워 오른쪽에서 끼워요. 1번째 칸은 리벳, 3번째 칸은 2단블록의 옆 돌기에 들어가요."
+_Rr23 = np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1]], float)   # 19번 리벳의 거울: p1 → -X(블록 쪽), p2 → +X
+RV23 = [s23.attach("리벳", _Rr23, {"p1": (BK14[2], _h)}, rivet=True, joinOrder=1) for _h in ("h3", "h2")]
+F23 = s23.recv("215프레임", _Rf19, {"h1": (RV23[0], "p2"), "h16": (RV23[1], "p2"), "h3": (B17B, "p6"), "h18": (B17B, "p5")}, hostPose=True, joinOrder=2)
+A.steps[22].cam = (1.11, 1.00, False, None, None, None); A.steps[22].camSrc = "fit"
+
+# ── 24 ── 교재 64쪽 24: 22번의 거울. T축을 바깥(+X)에서 F23 +Z 끝 윗줄 h15 → L3 가운데 구멍 h2(책 '2칸'), 안쪽에 부시.
+s24 = SKEL[23]; s24.kw.pop("noPart", None)
+s24.note = "[교재 24] T축 1개와 부시 1개가 필요해요. 215프레임 끝 윗줄 구멍과 블록 가운데 구멍(위에서 2번째 칸)을 겹치고 바깥에서 T축을 넣은 뒤 안쪽에 부시를 끼워요."
+_RT24 = np.column_stack([[0, 1, 0], [-1, 0, 0], [0, 0, 1]]).astype(float)   # T축: 머리(-y) → +X, 십자 끝 → -X
+T24 = s24.attach("T축", _RT24, {"p1": (F23, "h15")}, dir=[1, 0, 0], joinOrder=1)
+T24.extra["horizontal"] = True
+BU24 = mv.on_shaft(s24, "부시", T24, [-1, 0, 0], against=L3, joinOrder=2)
+A.steps[23].cam = (2.10, 0.91, False, None, None, None); A.steps[23].camSrc = "fit"
+
+# ── 25 ── 교재 64쪽 25: 새 부품 없음. 24번 묶음(창고 2 → 1, 9~24번 부품 전부)이 위에서 내려와 8번 묶음의 713프레임에 앉는다. 링 2 = 블록 틀 두 기둥의 아래 끝 돌기 → 713 +Z 끝에서 3번째 칸 1줄(h3, -X)·7줄(h81, +X).
+s25 = SKEL[24]; s25.kw.pop("noPart", None); s25.kw["madeNoPart"] = True; s25.kw["noPart"] = True
+s25.kw["hideMade"] = {"1:1": "메인보드 (42번에서 사용)"}   # auto_hover 가 숨긴 메인보드를 장애물로 읽지 않게
+s25.note = "[교재 25] 24번까지 만든 버킷 팔을 위에서 내려, 블록 틀 두 기둥의 아래 돌기를 713프레임 앞 끝에서 3번째 칸의 양쪽 구멍에 끼워요. 서보모터 묶음이 두 팔 사이에 들어가요."
+_G24 = Group("24번 묶음", [q for _k in range(8, 24) for q in A.steps[_k].parts])
+_sh25 = merge_shift(L3, "p1", P713, "h81")
+_mk25 = {id(_b): [rnd(P713.hole(_h)["pos"] - P713.hole(_h)["dir"] * P713.hole(_h)["len"] / 2)] for _b, _h in ((L3, "h81"), (R3, "h3"))}   # 책 화살표 2줄 = 기둥 아래 돌기 2곳
+s25.move_made(_G24, np.eye(3), shift=tuple(_sh25), dir=[0, 1, 0], group="25down", recv=(P713,), marks=_mk25)
+A.steps[24].cam = (1.00, 0.97, False, None, None, None); A.steps[24].camSrc = "fit"
+
 mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+BU22.extra["hover"] = _Hbu22
+# 24번 부시 띄움: L3 안쪽 면에서 22번 T축 끝(x 가장 큰 쪽)까지의 빈틈 안
+_hl24 = L3.hole("h2")
+_x24 = np.abs(T22.R) @ (np.array(partlib.get("T축")["size"], float) / 2)
+BU24.extra["hover"] = float(np.array(_hl24["pos"], float)[0] - _hl24["len"] / 2 - 2 * _bl22 - (T22.p[0] + _x24[0]))   # 22번처럼 부시 한 길이만큼 남긴다
 for _nb, _fb in zip(NB12, FB12): _fb.extra["hover"] = _nb.extra["hover"]   # 12번: 먼 블록은 가까운 블록과 같은 높이로 뜬다(책 12)
 for _q in BKL + [FL]: _q.extra["hover"] = LW.extra["hover"]   # 벽에 붙은 블록은 벽과 같은 거리, 35프레임도 같은 거리(더 띄우면 오른쪽 35프레임을 통과)
 import asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)

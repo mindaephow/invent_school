@@ -1,0 +1,108 @@
+{
+ "step": 25,
+ "speed": 0.5,
+ "durationMs": 3998,
+ "moverCount": 67,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "24번 묶음 67개 함께@2477"
+ ],
+ "movers": [
+  {
+   "idx": 27,
+   "start": [
+    0,
+    62.5,
+    -155
+   ],
+   "final": [
+    0,
+    2.5,
+    -155
+   ],
+   "travel": 60,
+   "startMs": 2477,
+   "endMs": 3394
+  },
+  {
+   "idx": 81,
+   "start": [
+    -37.5,
+    115,
+    -40
+   ],
+   "final": [
+    -37.5,
+    55,
+    -40
+   ],
+   "travel": 60,
+   "startMs": 2477,
+   "endMs": 3394
+  },
+  {
+   "idx": 85,
+   "start": [
+    -30,
+    120,
+    30
+   ],
+   "final": [
+    -30,
+    60,
+    30
+   ],
+   "travel": 60,
+   "startMs": 2477,
+   "endMs": 3394
+  },
+  {
+   "idx": 87,
+   "start": [
+    -25,
+    120,
+    30
+   ],
+   "final": [
+    -25,
+    60,
+    30
+   ],
+   "travel": 60,
+   "startMs": 2477,
+   "endMs": 3394
+  }
+ ],
+ "travels": [
+  60
+ ],
+ "frames": [
+  {
+   "t": 0,
+   "left": [
+    60
+   ]
+  },
+  {
+   "t": 1874,
+   "left": [
+    60
+   ]
+  },
+  {
+   "t": 3695,
+   "left": [
+    0
+   ]
+  },
+  {
+   "t": 3998,
+   "left": [
+    0
+   ]
+  }
+ ],
+ "savedAt": "2026-12-27 22:34:40",
+ "stepHash": "905d8fd311fc38cc"
+}

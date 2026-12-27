@@ -30,7 +30,7 @@ else:
     elif dirty or ahead:
         print(f"[git] 원격보다 {behind}커밋 뒤처졌지만 자동으로 안 받음 "
               f"({'작업트리에 변경 있음' if dirty else ''}{' · ' if dirty and ahead else ''}{f'로컬에만 있는 커밋 {ahead}개' if ahead else ''})"
-              " → 사용자에게 보고하고 정리 후 받는다")
+              " → ★ 이 상태로 시작 금지: 커밋(푸시 안 함) 후 git merge 로 합쳐 뒤처짐 0 을 만들고 시작한다(CLAUDE.md 세션 시작 1번)")
     else:
         rc, out = git("merge", "--ff-only", f"{REMOTE}/{br}")
         print(f"[git] {behind}커밋 받음 (fast-forward)" if rc == 0 else f"[git] 받기 실패: {out}")

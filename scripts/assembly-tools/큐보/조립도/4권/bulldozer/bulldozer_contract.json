@@ -148,16 +148,25 @@
 "noPart": false
 },
 "22": {
-"parts": {},
-"noPart": true
+"parts": {
+"T축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "23": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"215프레임": 1
+},
+"noPart": false
 },
 "24": {
-"parts": {},
-"noPart": true
+"parts": {
+"T축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "25": {
 "parts": {},

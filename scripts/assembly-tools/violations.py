@@ -1040,6 +1040,12 @@ def collect(name):
             for keys, msg in sweep_bad(A, k): add(k, "sweep", keys, msg)
     except Exception as e_:
         print("violations: 이동 길 통과 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    try:   # 같은 부품 붙음(사용자 지시 2026-12-27, 전 브랜드): 결합 전에 같은 부품 2개가 맞닿으면 ⧉ 로 올린다
+        import samepart
+        for k in range(1, len(A.steps) + 1):
+            for keys, msg in samepart.bad(_prestate(A, k), k): add(k, "samepart", keys, msg, soft=True)
+    except Exception as e_:
+        print("violations: 같은 부품 붙음 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 결합 전(사용자 지시 2026-12-06): 새 부품이 끼워진 채 시작하면 ⇣ 로 올린다
         for k, keys, msg in prejoin_bad(A): add(k, "prejoin", keys, msg, soft=True)
     except Exception as e_:
