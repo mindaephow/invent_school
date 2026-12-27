@@ -53,6 +53,7 @@ def brief(name, n, a):
     ]
     if memo: lines.append("- 감독 메모: " + memo)
     lines.append("- **증거는 감독이 남긴다(감독 판정 = 증거):** 8단계의 관찰 기록(observe·quick_obs)·6방향 6장·track.py·via.json 과 9단계의 record_check 는 하지 않는다. 대신 `build --write` 뒤 책과 같은 시점 스크린샷 1장을 찍어 경로를 보고한다.")
+    lines.append("- **3D 화면은 필요할 때만 연다:** design.html 은 책 대조·스크린샷 확인 때만 열고, 확인이 끝나면 바로 `/index.html` 로 돌린다(빌드·스크립트 작업 중에는 열어 두지 않는다).")
     if _eq: lines.append("- 이 조립도는 EQ로봇이다 — 작업자는 `eq-worker`(Agent subagent_type=\"eq-worker\")이고 `build.py`·`rulecheck.py` 대신 `build_eq.py --write`·`rulecheck_eq.py` 를 쓴다.")
     import brands; _bk = brands.brand_of(name)
     if _bk:   # 새 브랜드: 그 브랜드 작업자·규칙 폴더만 쓴다(큐보·EQ 문서 금지)

@@ -166,6 +166,66 @@ for _q in (bkB, bkF): _q.extra["settleOrder"] = 2   # 재생 순서: 리벳(1) �
 s8.cam = (-0.54, 0.79, False, None, None, None); s8.camSrc = "fit"
 mv.auto_hover(A)
 
+# ── 9 ── (교재 72쪽 9번 "6 + 8": 8번 묶음을 창고 1 로. 29프레임을 세워(리벳 줄이 위, 블록 면이 713 판 안쪽, 긴 쪽이 판 폭 방향) 3번 블록 반대쪽 끝 1열·폭 양 끝 줄(링 2곳)에 2단블록 아래 끝돌기 2개, 화살표 2개·결합 전)
+s9 = SKEL[8]; s9.kw.pop("noPart", None); s9.kw["madeNoPart"] = True
+s9.kw["slot"] = 1
+s9.note = "[교재 9] 8번에서 만든 29프레임 묶음을 세워 713프레임 끝 1열(폭 양 끝 줄)에 끼운다"
+import obb
+_R9 = obb.align_R({(0, 0, 1): (0, 1, 0), (0, 1, 0): (1, 0, 0)})   # 8번의 +Z(리벳 줄) → 위, +Y(블록 면) → 판 안쪽(+X)
+_t9 = Part("2단블록", _R9 @ bkB.R, _R9 @ bkB.p, s9, {})   # 이동량 계산용(놓지 않음): 3칸 블록 아래 끝돌기 p1 → 713 판 h1(1열 1줄)
+_sh9 = merge_shift(_t9, "p1", top, "h1")
+_g9 = [bkB, bkF, f29, rv8, bkN]
+_z9 = [w["pos"][2] + k * w["len"] / 2 for q in _g9 for c in q.conn["pegs"] for w in (q.peg(c["id"]),) for k in (-abs(w["dir"][2]), abs(w["dir"][2]))]   # 묶음 높이(세운 뒤 위아래 = 8번의 Z)
+s9.move_made(Group("8번 묶음", _g9), _R9, pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in _sh9), dir=[0, 1, 0], hover=round(float(max(_z9) - min(_z9)) + 20.0, 1), group="mm9side", marks="auto")
+for _q in _g9: _q.extra["settleOrder"] = 2   # 재생: 묶음 전체가 함께 내려온다
+s9.cam = (-0.87, 1.06, False, None, None, None); s9.camSrc = "fit"
+mv.auto_hover(A)
+
+# ── 10 ── (교재 72쪽 10번: 창고 2에서 뒤집어 붙일 윗판. 검정 515프레임(긴 축 X, 아래) 위에 713프레임(긴 축 Z)을 L 자로. 리벳 2개는 515 +X 끝 열(15칸)의 1·5줄 = 713 의 -X 쪽 2번째 줄 5·9칸. 8볼트(위)·너트(아래)는 515 15칸 3줄 = 713 2번째 줄 7칸)
+s10 = SKEL[9]; s10.kw.pop("noPart", None)
+s10.kw["slot"] = 2; s10.kw["hideMade"] = {str(_m): "" for _m in (5, 7, 8)}   # auto_hover 가 옮겨 간 앞 창고 2 부품을 장애물로 보지 않게(끝의 숨김 배정이 덮어쓴다)
+s10.note = "[교재 10] 515프레임에 713프레임을 리벳 2개와 8볼트·너트로 붙인다"
+f515 = s10.place("515프레임", np.eye(3), (0, 2.5, 0))   # 새 창고 첫 부품(A4)
+R_713 = rot_y(90)   # 713 긴 쪽(13칸) = Z, 7줄 = X(1줄이 -X)
+rv10 = mv.rivets(s10, f515, ["h15", "h75"])
+f713 = mv.plate_on_rivets(s10, "713프레임", R_713, rv10, ["h22", "h18"], faceFromHole=True)
+bt10 = s10.attach("8볼트", np.eye(3), {"p1": (f713, "h20")}, joinOrder=3)   # 재생 순서: 리벳 → 판 → 8볼트 → 너트
+bt10.extra["pegDepth"] = bt10.conn["pegs"][0]["len"]
+nt10 = s10.recv("너트", np.eye(3), {"h1": (bt10, "p1")}, joinOrder=4)
+nt10.extra["hover"] = round(2 * mv.plate_hover(), 1)   # 책처럼 판 아래로 보이게 멀리 띄움(G12 계산값, auto_hover 기본은 판에 가려짐)
+s10.cam = (-0.56, 0.74, False, None, None, None); s10.camSrc = "fit"
+mv.auto_hover(A)
+
+floor_lift(A, 10)
+
+# ── 11 ── (교재 72쪽 11번: 흰 59프레임(5×9)을 515 위에 긴 축 같게, 713 옆에 맞닿게(515 5~13칸). 59 가까운 줄(5줄)이 515 먼 줄(1줄)에 얹혀 59 는 -Z 로 튀어나온다. 리벳 515 1줄 5칸·11칸(책 "5칸"), 8볼트·너트 515 1줄 8칸 = 59 5줄 4칸)
+s11 = SKEL[10]; s11.kw.pop("noPart", None)
+s11.kw["slot"] = 2; s11.kw["hideMade"] = {str(_m): "" for _m in (5, 7, 8)}
+s11.note = "[교재 11] 흰 59프레임을 515프레임에 리벳 2개와 8볼트·너트로 붙인다"
+rv11 = mv.rivets(s11, f515, ["h5", "h11"])
+f59 = mv.plate_on_rivets(s11, "59프레임", np.eye(3), rv11, ["h5", "h35"], faceFromHole=True)
+bt11 = s11.attach("8볼트", np.eye(3), {"p1": (f59, "h20")}, joinOrder=3)
+bt11.extra["pegDepth"] = bt11.conn["pegs"][0]["len"]
+nt11 = s11.recv("너트", np.eye(3), {"h1": (bt11, "p1")}, joinOrder=4)
+nt11.extra["hover"] = round(2 * mv.plate_hover(), 1)   # 책처럼 판 아래로 보이게 멀리 띄움(G12 계산값, auto_hover 기본은 판에 가려짐)
+s11.cam = (-0.55, 0.79, False, None, None, None); s11.camSrc = "fit"
+mv.auto_hover(A)
+floor_lift(A, 11)
+
+# ── 12 ── (교재 72쪽 12번: 회색 37프레임(3×7)을 515 1~7칸·2~4줄에(흰 판 옆 같은 층). 리벳 4개 = 515 1칸 2·4줄, 7칸 2·4줄. 8볼트·너트 = 가운데 515 4칸 3줄)
+s12 = SKEL[11]; s12.kw.pop("noPart", None)
+s12.kw["slot"] = 2; s12.kw["hideMade"] = {str(_m): "" for _m in (5, 7, 8)}
+s12.note = "[교재 12] 회색 37프레임을 515프레임에 리벳 4개와 8볼트·너트로 붙인다"
+rv12 = mv.rivets(s12, f515, ["h16", "h46", "h22", "h52"])
+f37 = mv.plate_on_rivets(s12, "37프레임", np.eye(3), rv12, ["h1", "h3", "h19", "h21"], faceFromHole=True)
+bt12 = s12.attach("8볼트", np.eye(3), {"p1": (f37, "h11")}, joinOrder=3)
+bt12.extra["pegDepth"] = bt12.conn["pegs"][0]["len"]
+nt12 = s12.recv("너트", np.eye(3), {"h1": (bt12, "p1")}, joinOrder=4)
+nt12.extra["hover"] = round(mv.plate_hover(), 1)   # 책처럼 판 아래로 보이게 멀리 띄움(G12 계산값, auto_hover 기본은 판에 가려짐)
+s12.cam = (-0.55, 0.79, False, None, None, None); s12.camSrc = "eye"
+mv.auto_hover(A)
+floor_lift(A, 12)
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
