@@ -2001,6 +2001,13 @@
     const ph = st && st.cam ? st.cam.phi : (def.camera ? def.camera.phi : 1);
     const camKey = th.toFixed(3) + '|' + ph.toFixed(3);
     if (b.turn && def.camera) { b.turn(th, ph); lastCamKey = camKey; } // 단계를 열 때마다 그 단계의 시점으로 — 돌려 놓은 각도는 다음 단계로 넘어가지 않는다(사용자 지시 2026-10-03)
+    // 돌리기 번호인데 돌아가는 부품(moveMade)이 없으면(책의 돌리기를 시점으로만 만든 번호) 앞 번호 시점에서 이번 시점으로 2초 동안 돌려 보인다
+    const prevCam = bmGo && bm.type === 'rotate' && !bmArrowPts && b.turn && def.camera && step > 1 && def.steps[step - 2].cam;
+    if (prevCam && typeof prevCam.theta === 'number') {
+      const run = bmRun, at = step, t0 = Date.now(), d = Math.atan2(Math.sin(th - prevCam.theta), Math.cos(th - prevCam.theta));
+      const spin = () => { if (run !== bmRun || step !== at) return; const k = Math.min(1, (Date.now() - t0) / 2000); b.turn(prevCam.theta + d * k, ph); if (k < 1) requestAnimationFrame(spin); };
+      spin();
+    }
     const sv = savedCams[camStep]; // 관리자가 저장한 시점(보는 중심·거리까지)이 있으면 그걸로 연다
     if (sv && b.camera && Array.isArray(sv.target)) b.camera({ target: sv.target, radius: sv.radius, theta: sv.theta, phi: sv.phi });
     { const myStep0 = step; setTimeout(() => { if (step === myStep0 && b.relabelGroups) b.relabelGroups(def.steps[myStep0 - 1] && def.steps[myStep0 - 1].groupSwap); }, 120); } // 그룹 이름은 왼쪽부터 1번
