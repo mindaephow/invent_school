@@ -1,0 +1,102 @@
+{
+ "step": 17,
+ "speed": 0.5,
+ "durationMs": 10963,
+ "moverCount": 11,
+ "startFloating": true,
+ "order": [
+  "7:af9d6d08@2441",
+  "0:1f35a634@3678",
+  "1:af9d6d08@3678",
+  "2:af9d6d08@3678",
+  "3:1f35a634@3678",
+  "4:af9d6d08@3678",
+  "5:af9d6d08@3678",
+  "8:b805c9a6@5209",
+  "10:b805c9a6@6718",
+  "9:487a7ba1@7927",
+  "11:487a7ba1@9432"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 7,
+   "type": "리벳",
+   "travel": 22,
+   "startMs": 2441,
+   "endMs": 3368
+  },
+  {
+   "idx": 0,
+   "type": "19프레임",
+   "travel": 60,
+   "startMs": 3678,
+   "endMs": 4897
+  },
+  {
+   "idx": 1,
+   "type": "리벳",
+   "travel": 60,
+   "startMs": 3678,
+   "endMs": 4897
+  },
+  {
+   "idx": 2,
+   "type": "리벳",
+   "travel": 60,
+   "startMs": 3678,
+   "endMs": 4897
+  },
+  {
+   "idx": 3,
+   "type": "19프레임",
+   "travel": 60,
+   "startMs": 3678,
+   "endMs": 4897
+  },
+  {
+   "idx": 4,
+   "type": "리벳",
+   "travel": 60,
+   "startMs": 3678,
+   "endMs": 4897
+  },
+  {
+   "idx": 5,
+   "type": "리벳",
+   "travel": 60,
+   "startMs": 3678,
+   "endMs": 4897
+  },
+  {
+   "idx": 8,
+   "type": "12볼트",
+   "travel": 93.8,
+   "startMs": 5209,
+   "endMs": 6114
+  },
+  {
+   "idx": 10,
+   "type": "12볼트",
+   "travel": 93.8,
+   "startMs": 6718,
+   "endMs": 7624
+  },
+  {
+   "idx": 9,
+   "type": "너트",
+   "travel": 24,
+   "startMs": 7927,
+   "endMs": 8830
+  },
+  {
+   "idx": 11,
+   "type": "너트",
+   "travel": 24,
+   "startMs": 9432,
+   "endMs": 10348
+  }
+ ],
+ "savedAt": "2026-12-27 10:03:53",
+ "stepHash": "786fa661683f16bc"
+}

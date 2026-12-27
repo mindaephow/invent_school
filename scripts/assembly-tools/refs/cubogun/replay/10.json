@@ -1,0 +1,122 @@
+{
+ "step": 10,
+ "speed": 0.5,
+ "moverCount": 10,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 32,
+   "type": "af9d6d08",
+   "travel": 22,
+   "startMs": 2464,
+   "final": [
+    -20,
+    44,
+    30
+   ]
+  },
+  {
+   "idx": 33,
+   "type": "af9d6d08",
+   "travel": 22,
+   "startMs": 3682,
+   "final": [
+    -20,
+    44,
+    60
+   ]
+  },
+  {
+   "idx": 34,
+   "type": "af9d6d08",
+   "travel": 22,
+   "startMs": 5196,
+   "final": [
+    -20,
+    44,
+    90
+   ]
+  },
+  {
+   "idx": 35,
+   "type": "af9d6d08",
+   "travel": 22,
+   "startMs": 6731,
+   "final": [
+    -20,
+    44,
+    120
+   ]
+  },
+  {
+   "idx": 36,
+   "type": "af9d6d08",
+   "travel": 22,
+   "startMs": 7946,
+   "final": [
+    -20,
+    44,
+    150
+   ]
+  },
+  {
+   "idx": 37,
+   "type": "af9d6d08",
+   "travel": 22,
+   "startMs": 9469,
+   "final": [
+    20,
+    44,
+    30
+   ]
+  },
+  {
+   "idx": 38,
+   "type": "af9d6d08",
+   "travel": 22,
+   "startMs": 10683,
+   "final": [
+    20,
+    44,
+    60
+   ]
+  },
+  {
+   "idx": 39,
+   "type": "af9d6d08",
+   "travel": 22,
+   "startMs": 12203,
+   "final": [
+    20,
+    44,
+    90
+   ]
+  },
+  {
+   "idx": 40,
+   "type": "af9d6d08",
+   "travel": 22,
+   "startMs": 13719,
+   "final": [
+    20,
+    44,
+    120
+   ]
+  },
+  {
+   "idx": 41,
+   "type": "af9d6d08",
+   "travel": 22,
+   "startMs": 14927,
+   "final": [
+    20,
+    44,
+    150
+   ]
+  }
+ ],
+ "note": "감독 재생 요약(프레임별 위치는 생략)",
+ "savedAt": "2026-12-27 04:52:16",
+ "stepHash": "fa3de7ea75a783c7"
+}

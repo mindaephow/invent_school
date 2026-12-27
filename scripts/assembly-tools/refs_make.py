@@ -20,13 +20,38 @@ GRID = [("L", 1), ("R", 1), ("L", 2), ("R", 2), ("L", 3), ("R", 3)]   # 쪽마�
 
 # 차시 정의: 쪽 → [(단계 번호(0=완성품, 99=완성), 상자(1430px 판 좌표), 설명)]
 def box10(c, r): x = {"L": (100, 705), "R": (718, 1323)}[c]; y = {1: (278, 748), 2: (806, 1278), 3: (1335, 1807)}[r]; return (x[0], y[0], x[1], y[1])   # 3권 오토투석기 쪽 틀
+def box45(c, r): x = {"L": (99, 712), "R": (720, 1332)}[c]; y = {1: (270, 748), 2: (798, 1279), 3: (1328, 1808)}[r]; return (x[0], y[0], x[1], y[1])   # 4권 5차시 큐보 건 쪽 틀
+def b4(first, last, start, end_cells, photo=(360, 600, 1340, 1330)):   # 4권: 첫 쪽(완성품+1·2번) + 6칸씩 + 끝 쪽
+    pages = {first: [(0, photo, "교재 %d쪽 완성품 사진 — 앞뒤·위 방향은 여기서 확인" % first), (1, sh(box10("L", 3), 6), ""), (2, sh(box10("R", 3), 6), "")]}
+    pages.update({first + 1 + p: [(3 + 6 * p + i, box10(*g), "") for i, g in enumerate(GRID)] for p in range(last - first - 1)})
+    pages[last] = [(n, box10(*g), "완성" if n == 99 else "") for n, g in zip(list(range(start, start + end_cells)) + [99], GRID)]
+    return {"volume": 4, "pages": pages, "extra": []}
+def tall(book, tops):   # tops = {번호: 윗변 y} — 확대 칸이 6칸 틀 위로 나온 번호만 상자를 늘린다
+    for p, items in book["pages"].items():
+        book["pages"][p] = [(n, (b[0], tops.get(n, b[1]), b[2], b[3]), t) for n, b, t in items]
+    return book
+
 BOOKS = {
+    "bulldozer": b4(60, 67, 39, 5),    # 4권 7차시 불도저 60~67쪽 1~43번
+    "vulcan": b4(70, 79, 51, 3, (430, 495, 1340, 1330)),       # 4권 8차시 발칸포 70~79쪽 1~53번
+    "apc": b4(82, 88, 33, 4),          # 4권 9차시 장갑차 82~88쪽 1~36번
+    "racingcar": b4(92, 100, 45, 1),   # 4권 10차시 레이싱 자동차 92~100쪽 1~45번
+    "cannon": tall(b4(103, 113, 57, 0, (540, 488, 1340, 1330)), {13: 1297, 14: 1297, 52: 216}), # 4권 11차시 캐논 103~113쪽 1~56번(113쪽은 완성). 13·14·52 는 확대 칸이 위로 튀어나와 윗변만 올림
     "transformer": {   # 4권 4차시 트랜스포머 38~45쪽 — 38쪽 완성품 + 1·2번, 39~44쪽 6칸씩(3~38번), 45쪽 39~41 + 완성
         "volume": 4,
         "pages": {
             38: [(0, (308, 572, 1330, 1321), "교재 38쪽 완성품 사진 — 트랜스포머, 앞뒤·위 방향은 여기서 확인"), (1, sh(box10("L", 3), 6), ""), (2, sh(box10("R", 3), 6), "")],
             **{39 + p: [(3 + 6 * p + i, box10(*g), "") for i, g in enumerate(GRID)] for p in range(6)},
             45: [(39, (116, 280, 715, 748), ""), (40, (735, 280, 1335, 748), ""), (41, (116, 808, 715, 1280), ""), (99, (735, 808, 1335, 1280), "완성")],
+        },
+        "extra": [],
+    },
+    "cubogun": {   # 4권 5차시 큐보 건 48~56쪽 — 48쪽 완성품 + 1·2번, 49~55쪽 6칸씩(3~44번), 56쪽 45~48 + 완성
+        "volume": 4,
+        "pages": {
+            48: [(0, (370, 650, 1330, 1310), "교재 48쪽 완성품 사진 — 큐보 건(총구 = 탁구공이 나가는 쪽이 앞, 서보모터·손잡이 쪽이 뒤), 앞뒤·위 방향은 여기서 확인"), (1, sh(box45("L", 3), 30), ""), (2, sh(box45("R", 3), 30), "")],
+            **{49 + p: [(3 + 6 * p + i, box45(*g), "") for i, g in enumerate(GRID)] for p in range(7)},
+            56: [(45, box45("L", 1), ""), (46, box45("R", 1), ""), (47, box45("L", 2), ""), (48, box45("R", 2), ""), (99, box45("L", 3), "완성")],
         },
         "extra": [],
     },
@@ -478,6 +503,18 @@ BOOKS = {
         "extra": [],
     },
 }
+# 불도저 9·21·26번: 칸 위로 튀어나온 확대 그림까지 담는다
+for _pg, _n, _b in ((62, 9, (100, 222, 720, 748)), (64, 21, (100, 230, 718, 748)), (64, 26, (718, 1290, 1338, 1807))):
+    BOOKS["bulldozer"]["pages"][_pg] = [(n, _b if n == _n else b, t) for n, b, t in BOOKS["bulldozer"]["pages"][_pg]]
+# 장갑차 3·15·23번: 칸 위로 튀어나온 확대 그림까지 담는다
+for _pg, _n, _b in ((83, 3, (96, 236, 712, 748)), (85, 15, (98, 208, 714, 748)), (86, 23, (100, 764, 728, 1278))):
+    BOOKS["apc"]["pages"][_pg] = [(n, _b if n == _n else b, t) for n, b, t in BOOKS["apc"]["pages"][_pg]]
+# 장갑차 86쪽은 칸이 오른쪽으로 밀려 있고, 84·88쪽 오른쪽 칸은 번호 글자가 살짝 잘려 좌우를 넓힌다(0번 완성 사진은 그대로)
+for _pg in (84, 86, 88):
+    BOOKS["apc"]["pages"][_pg] = [(n, (b[0] + 12, b[1], b[2] + 13, b[3]) if _pg == 86 else (b[0], b[1], b[2] + 10, b[3]), t) for n, b, t in BOOKS["apc"]["pages"][_pg]]
+# 레이싱 자동차: 완성 사진 위쪽(메인보드), 8·24·25번 확대 칸, 100쪽(오른쪽으로 밀림) 45·완성 번호 글자까지 담는다
+for _pg, _n, _b in ((92, 0, (345, 585, 1340, 1325)), (93, 8, (718, 1286, 1332, 1807)), (96, 24, (718, 792, 1332, 1278)), (96, 25, (100, 1312, 715, 1807)), (100, 45, (112, 258, 728, 735)), (100, 99, (735, 258, 1348, 735))):
+    BOOKS["racingcar"]["pages"][_pg] = [(n, _b if n == _n else b, t) for n, b, t in BOOKS["racingcar"]["pages"][_pg]]
 
 def page_image(volume, page, prefix="cubo"):   # prefix: 차시마다 따로 받은 PDF(EQ로봇 등) — 미리 렌더해 둔 임시 파일 이름
     p = os.path.join(tempfile.gettempdir(), "%s%d_p%03d.jpg" % (prefix, volume, page))
@@ -493,6 +530,8 @@ def crop(im, b, width=1000):
     return cv2.resize(c, None, fx=s, fy=s, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
 
 def save(c, path): cv2.imwrite(path, c, [cv2.IMWRITE_JPEG_QUALITY, 78])
+
+tall(BOOKS["cubogun"], {24: 762})   # 4권 5차시 큐보 건 24번: 오른쪽 위 확대 칸이 6칸 틀 위로 나와 윗변만 올림
 
 def redo(name, only):   # --only 6,15 : 이미 만든 NN.jpg 에서 그 단계의 돌린 그림(NN_1)만 다시 만든다(격자 NN_2 는 지운다 — refs_grid.py 로 다시 그린다. 다른 단계는 그대로)
     B = BOOKS[name]; out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "refs", name); p = os.path.join(out, "index.json"); index = json.load(open(p, encoding="utf-8"))
