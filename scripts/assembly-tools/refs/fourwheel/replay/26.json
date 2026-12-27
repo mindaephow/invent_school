@@ -1,0 +1,34 @@
+{
+ "step": 26,
+ "speed": 0.5,
+ "durationMs": 8309,
+ "moverCount": 4,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "67:리벳@2511",
+  "69:리벳@3726",
+  "68:15프레임@5258",
+  "70:15프레임@6481"
+ ],
+ "movers": [
+  {
+   "idx": 67,
+   "travel": 22
+  },
+  {
+   "idx": 69,
+   "travel": 22
+  },
+  {
+   "idx": 68,
+   "travel": 42
+  },
+  {
+   "idx": 70,
+   "travel": 42
+  }
+ ],
+ "savedAt": "2026-12-27 14:29:48",
+ "stepHash": "4eb73f817564bd70"
+}

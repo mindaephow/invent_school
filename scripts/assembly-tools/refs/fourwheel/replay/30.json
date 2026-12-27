@@ -1,0 +1,172 @@
+{
+ "step": 30,
+ "speed": 0.5,
+ "durationMs": 6215,
+ "moverCount": 10,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 73,
+   "type": "25659ab3",
+   "start": [
+    0,
+    7.5,
+    0
+   ],
+   "final": [
+    37.5,
+    48,
+    92.5
+   ],
+   "startMs": 625,
+   "endMs": 5267
+  },
+  {
+   "idx": 74,
+   "type": "8eb0a771",
+   "start": [
+    -30,
+    15,
+    0
+   ],
+   "final": [
+    7.5,
+    48,
+    100
+   ],
+   "startMs": 625,
+   "endMs": 5267
+  },
+  {
+   "idx": 75,
+   "type": "8eb0a771",
+   "start": [
+    30,
+    15,
+    0
+   ],
+   "final": [
+    67.5,
+    48,
+    100
+   ],
+   "startMs": 625,
+   "endMs": 5267
+  },
+  {
+   "idx": 76,
+   "type": "ac0a82e0",
+   "start": [
+    0,
+    22.5,
+    0
+   ],
+   "final": [
+    37.5,
+    48,
+    107.5
+   ],
+   "startMs": 625,
+   "endMs": 5267
+  },
+  {
+   "idx": 77,
+   "type": "af9d6d08",
+   "start": [
+    -20,
+    25,
+    -10
+   ],
+   "final": [
+    17.5,
+    58,
+    110
+   ],
+   "startMs": 625,
+   "endMs": 5267
+  },
+  {
+   "idx": 78,
+   "type": "af9d6d08",
+   "start": [
+    20,
+    25,
+    -10
+   ],
+   "final": [
+    57.5,
+    58,
+    110
+   ],
+   "startMs": 625,
+   "endMs": 5267
+  },
+  {
+   "idx": 79,
+   "type": "af9d6d08",
+   "start": [
+    -20,
+    25,
+    0
+   ],
+   "final": [
+    17.5,
+    48,
+    110
+   ],
+   "startMs": 625,
+   "endMs": 5267
+  },
+  {
+   "idx": 80,
+   "type": "af9d6d08",
+   "start": [
+    20,
+    25,
+    0
+   ],
+   "final": [
+    57.5,
+    48,
+    110
+   ],
+   "startMs": 625,
+   "endMs": 5267
+  },
+  {
+   "idx": 81,
+   "type": "68eacee4",
+   "start": [
+    0,
+    27.5,
+    -10
+   ],
+   "final": [
+    37.5,
+    58,
+    112.5
+   ],
+   "startMs": 625,
+   "endMs": 5267
+  },
+  {
+   "idx": 82,
+   "type": "68eacee4",
+   "start": [
+    0,
+    27.5,
+    0
+   ],
+   "final": [
+    37.5,
+    48,
+    112.5
+   ],
+   "startMs": 625,
+   "endMs": 5267
+  }
+ ],
+ "savedAt": "2026-12-27 15:26:59",
+ "stepHash": "3228d448185b9ff9"
+}
