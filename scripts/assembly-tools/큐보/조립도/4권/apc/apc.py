@@ -274,23 +274,28 @@ s15 = SKEL[14]; s15.kw.pop("noPart", None)
 s15.note = "[교재 15] 515프레임 뒷면 끝에 14번에서 만든 ㄱ자 블록을 끼우고, 아래 줄에 2단블록 1개를 눕혀 끼운다."
 s15.kw["bookMark"] = {"type": "rotate", "label": "13 돌리기"}   # 책 15번 왼쪽 위 파란 곡선 화살표 "13 돌리기"
 # 515 열·줄 = h(줄-1)*15+열
-_t15 = Part("2단블록", Ry(180) @ B14.R, B14.p, s15)   # 이동량 계산용(부품에 넣지 않는다): 세로축으로 돌려 A 가 판 끝 쪽(+X)으로 가게
+_all13 = _grp13 + [P13, *rv13, BT13, NT13]   # "13 돌리기" = 13번까지의 덩어리를 세로축 180°(제자리 가운데 둘레) — 18번 첫머리에서 같은 값으로 되돌린다
+_bx15 = [mv._box(_q) for _q in _all13]
+_c15 = (np.min([b[0] for b in _bx15], axis=0) + np.max([b[1] for b in _bx15], axis=0)) / 2.0
+_turn15 = (2.0 * float(_c15[0]), 0.0, 2.0 * float(_c15[2]))
+s15.move_made(A.group("13번까지", _all13), Ry(180), pivot=np.zeros(3), shift=_turn15, hover=0.01, group="mm15t", noGuide=True)
+_t15 = Part("2단블록", B14.R, B14.p, s15)   # 이동량 계산용(부품에 넣지 않는다): ㄱ자 덩어리는 돌리지 않고 옮기기만 한다
 _sh15 = merge_shift(_t15, "p5", P12, "h14")
-C15 = s15.attach("2단블록", np.eye(3), {"p3": (P12, "h74"), "p4": (P12, "h75")}, hostPose=True)
+C15 = s15.attach("2단블록", Ry(180), {"p3": (P12, "h74"), "p4": (P12, "h75")}, hostPose=True)
 mv.auto_hover(A)
-s15.move_made(A.group("14번 덩어리", [B14, A14]), Ry(180), pivot=B14.p.copy(), shift=tuple(float(v) for v in _sh15), dir=[0, 0, -1], hover=C15.extra["hover"], group="mm15", marks="auto")
-A.steps[14].cam = (2.26, 1.19, False, None, None, None); A.steps[14].camSrc = "fit"
+s15.move_made(A.group("14번 덩어리", [B14, A14]), np.eye(3), pivot=B14.p.copy(), shift=tuple(float(v) for v in _sh15), dir=[0, 0, 1], hover=C15.extra["hover"], group="mm15", marks="auto")
+A.steps[14].cam = (-0.88, 1.19, False, None, None, None); A.steps[14].camSrc = "fit"
 
 # ── 16 ── 교재 85쪽 16번: 15번 그대로(515 뒷면에서 봄) 새 블록 3개를 뒷면에 끼운다. 앞면 기준 (열·줄): 세운 2단블록 (1·1)(1·2), 눕힌 2단블록 (1·5)(2·5), 세운 3단블록 8열 줄1~3(링은 줄1·줄3). 링 6 = 화살표 6.
 s16 = SKEL[15]; s16.kw.pop("noPart", None)
 s16.kw["slot"] = 2   # auto_hover 가 다른 창고·옛 자리를 장애물로 읽지 않게 먼저 둔다(04 창고 정리와 같은 값)
 s16.note = "[교재 16] 515프레임 뒷면에 2단블록 2개(1열에 세워서, 아래 줄에 눕혀서)와 3단블록 1개(가운데 8열에 세워서)를 끼운다."
-D16 = s16.attach("2단블록", Rz(90), {"p4": (P12, "h1"), "p3": (P12, "h16")}, hostPose=True)   # 세움: 위 p4 = 줄1
-E16 = s16.attach("2단블록", np.eye(3), {"p3": (P12, "h61"), "p4": (P12, "h62")}, hostPose=True)   # 눕힘: 15번 아래 블록의 거울 위치
-G16 = s16.attach("3단블록", Rz(90), {"p3": (P12, "h8"), "p4": (P12, "h23"), "p5": (P12, "h38")}, hostPose=True)
+D16 = s16.attach("2단블록", Ry(180) @ Rz(90), {"p4": (P12, "h1"), "p3": (P12, "h16")}, hostPose=True)   # 세움: 위 p4 = 줄1
+E16 = s16.attach("2단블록", Ry(180), {"p3": (P12, "h61"), "p4": (P12, "h62")}, hostPose=True)   # 눕힘: 15번 아래 블록의 거울 위치
+G16 = s16.attach("3단블록", Ry(180) @ Rz(90), {"p3": (P12, "h8"), "p4": (P12, "h23"), "p5": (P12, "h38")}, hostPose=True)
 G16.extra["skipMates"] = ["515프레임.h23"]   # 가운데 돌기도 줄2 구멍에 들어가지만 책이 화살표를 그리지 않는다
 mv.auto_hover(A)
-A.steps[15].cam = (2.71, 1.22, False, None, None, None); A.steps[15].camSrc = "fit"
+A.steps[15].cam = (-0.43, 1.22, False, None, None, None); A.steps[15].camSrc = "fit"
 
 # ── 17 ── 교재 85쪽 17번: 창고 3 새 덩어리. 12번의 거울 판 — 515프레임 바깥면(-Z)에 리벳 4(앞면 기준 4줄 1·2열 = 브라켓, 3줄 9·15열 = 17프레임), 17프레임과 2열브라켓(짧은 팔 바닥, 바깥으로), 3줄 2열에 8볼트(바깥)·너트(안쪽).
 s17 = SKEL[16]; s17.kw.pop("noPart", None)
@@ -314,22 +319,25 @@ s18 = SKEL[17]; s18.kw.pop("noPart", None)
 s18.kw["madeNoPart"] = True; s18.kw["slot"] = 2
 s18.note = "[교재 18] 16번까지의 블록 뒤쪽 핀에 17번에서 만든 515프레임 판을 끼운다."
 _u18 = [P17, *rv17, F17, BR17, BT17, NT17]
-_sh18 = -merge_shift(D16, "p5", P17, "h1")   # 이동량 = 결합 짝(D16 줄1 핀 ↔ 17판 1열 1줄 구멍)
+_t17 = Part("515프레임", Ry(180) @ P17.R, P17.p, s18)   # 16번 덩어리가 180° 돌아 있으므로 17번 판도 같은 방향으로 놓는다(이동량 계산용)
+_sh18 = -merge_shift(D16, "p5", _t17, "h1")   # 이동량 = 결합 짝(D16 줄1 핀 ↔ 17판 1열 1줄 구멍)
 _tip18 = [rnd(_q.peg(_p)["pos"] + _q.peg(_p)["dir"] * _q.peg(_p)["len"] / 2) for _q, _p in
           [(D16, "p5"), (D16, "p6"), (E16, "p5"), (E16, "p6"), (G16, "p7"), (G16, "p8"), (A14, "p4"), (B14, "p3"), (B14, "p4"), (C15, "p5"), (C15, "p6")]]
-s18.move_made(A.group("17번 판", _u18), np.eye(3), pivot=np.zeros(3), shift=tuple(float(v) for v in _sh18), dir=[0, 0, -1],
+s18.move_made(A.group("17번 판", _u18), Ry(180), pivot=P17.p.copy(), shift=tuple(float(v) for v in _sh18), dir=[0, 0, 1],
               hover=float(partlib.get("515프레임")["size"][2]) + 20.0, group="mm18", marks={id(P17): _tip18}, recv=[P17])
-A.steps[17].cam = (-2.34, 1.03, False, None, None, None); A.steps[17].camSrc = "fit"
+A.steps[17].cam = (0.80, 1.03, False, None, None, None); A.steps[17].camSrc = "fit"
 
 # ── 19 ── 교재 85쪽 19번: 17번 2열브라켓 바닥의 바깥 줄 +X 쪽 구멍(h8, 13번 BR12 h7 의 거울 자리)에 8볼트를 위에서 넣고 713프레임 밑에서 너트. 노란 링 (668,515) = 화면 왼쪽(+X)·바깥(-Z) 구멍.
 s19 = SKEL[18]; s19.kw.pop("noPart", None)
 s19.kw["slot"] = 2; s19.kw["hideMade"] = {str(j): "보관 중" for j in range(1, 12)}   # 다른 창고(1~11번)를 점검·띄움 계산에서 뺀다(04 창고 정리와 같은 값)
 s19.note = "[교재 19] 17번 2열브라켓 바닥 구멍에 8볼트를 위에서 넣고 713프레임 밑에서 너트로 조인다."
+s19.move_made(A.group("18번까지", _all13 + [B14, A14, C15, D16, E16, G16] + _u18), Ry(180), pivot=np.zeros(3), shift=_turn15, hover=0.01, group="mm19t", noGuide=True)   # 15번에서 돌린 것을 원래 방향으로(19번부터 책 시점)
 BT19 = s19.attach("8볼트", np.eye(3), {"p1": (BR17, "h8")}, hostPose=True, joinOrder=3)
 BT19.extra["pegDepth"] = float(BT19.conn["pegs"][0]["len"])
 NT19 = s19.recv("너트", np.eye(3), {"h1": (BT19, "p1")}, hostPose=True, joinOrder=4)
 mv.auto_hover(A)
-A.steps[18].cam = (-2.44, 1.00, False, None, None, None); A.steps[18].camSrc = "fit"
+A.steps[18].cam = (-2.44, 1.00, False, None, None, None)
+A.steps[18].camSrc = "fit"
 
 # ── 20 ── 교재 85쪽 20번: 115프레임(눕힘, 긴 15칸 좌우 X)을 위에서 내려 세 블록의 윗돌기에 끼운다(화살표 3·링 3). 책 왼쪽(+X)부터 2·8·15번째 구멍 = 515 앞면 기준 14·8·1열 윗돌기(B14 · G16 · D16).
 s20 = SKEL[19]; s20.kw.pop("noPart", None)

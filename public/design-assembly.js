@@ -1716,14 +1716,31 @@
     + pairSteps([['', '예) <b>3</b> → <b>OK</b>' + mtRow(mtRemote(['3', 'OK']).replace('width="108" height="65"', 'width="100%"'))], ['', '예) <b>A + 3</b> 함께 → <b>OK</b>' + mtRow(mtRemote(['A', '3', 'OK']).replace('width="108" height="65"', 'width="100%"'))]])
     + '<div style="margin-top:6px;font-weight:700;color:#C0261C;">두 번 깜빡이고 꺼지면 완료!</div>';
   Object.keys(DRIVE).filter((k) => /^(cubo|met)-/.test(k) && DRIVE[k].tabs.some((t) => t[0] === 'pair')).forEach((k) => { DRIVE[k].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']); DRIVE[k].page.set = setPage; });
-  const TAB_ORDER = ['mode', 'set', 'pair', 'move', 'fix', 'wrong']; Object.values(DRIVE).forEach((d) => d.tabs && d.tabs.sort((a, b) => TAB_ORDER.indexOf(a[0]) - TAB_ORDER.indexOf(b[0])));   // 모든 작품 같은 순서
+  // 작품마다의 특이사항 버튼(사용자 2026-12-28). 큐보 4권 9차시 장갑차 = 고무밴드 장전방법(교재 89쪽 그대로)
+  { const d = DRIVE['cubo-4-apc'];
+    // 톱니판(교재 89쪽의 톱니 20개·구멍·긴 홈·▼·번호) + 오른쪽 포신. 고무줄은 포신 앞끝에서 톱니판까지 길게(사용자 2026-12-28)
+    const gear = (n) => '<svg viewBox="-305 -305 1220 610" style="display:block;width:100%;">'
+      + '<rect x="200" y="-55" width="690" height="190" fill="#2b2b2b"/><rect x="200" y="-55" width="690" height="34" fill="#C9CCD1"/><rect x="500" y="45" width="330" height="44" fill="#D32F2F"/>'
+      + Array.from({ length: 14 }, (_, i) => [8, 108].map((y) => `<circle cx="${280 + i * 44}" cy="${y}" r="12" fill="#fff"/>`).join('') + `<circle cx="${280 + i * 44}" cy="-38" r="10" fill="#555"/>`).join('')
+      + Array.from({ length: 20 }, (_, i) => `<path d="M-34 -235 L-27 -288 Q-26 -296 -18 -296 L18 -296 Q26 -296 27 -288 L34 -235 Z" fill="#232323" transform="rotate(${i * 18})"/>`).join('') + '<circle r="248" fill="#232323"/>'
+      + [[-42, -172], [0, -172], [42, -172], [-42, -85], [0, -85], [42, -85], [-86, 0], [0, 0], [85, 0], [-42, 83], [0, 83], [42, 83], [-42, 164], [0, 164], [42, 164], [-172, -42], [-172, 0], [-172, 42], [170, -42], [170, 0], [170, 42]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#fff"/>`).join('')
+      + '<rect x="-47" y="-48" width="94" height="14" fill="#fff"/><rect x="-47" y="33" width="94" height="14" fill="#fff"/><path d="M-13 -283 L13 -283 L0 -259 Z" fill="#FFE234"/>'
+      + [1, 2, 3].slice(n - 1).map((k) => `<text transform="rotate(${-72 + 18 * k}) translate(0 -252)" font-size="40" font-weight="700" text-anchor="middle" style="fill:#FFE234">${k}</text>`).join('')
+      + [-122, -172, -218].slice(0, n).map((y) => { const x = Math.round(Math.sqrt(262 * 262 - y * y)); return `<polyline points="${-x},${y} ${x},${y} 895,-52" fill="none" stroke="#B9803F" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('') + '</svg>';
+    d.tabs.push(['band', '🪢 고무밴드 장전방법']);
+    d.page.band = () => cHead('장전 준비') + pairSteps([['1', '메인보드 <b>전원</b>을 켜요.'], ['2', '<b>8번 모드</b>를 고른 다음 <b>START</b>를 눌러요.'], ['3', '리모컨의 <b>R</b>을 <b>한 번</b> 눌러요.<br>서보모터가 장전 위치로 돌아가요.<br>' + cRemote('R')], ['4', '순서대로 고무밴드를 걸어요.']])
+      + [1, 2, 3].map((n) => `<div style="padding:5px 0;border-top:1px solid #eee;"><b>${n}발 장전</b>${gear(n)}</div>`).join('')
+      + '<div style="margin-top:6px;font-weight:700;">원하는 곳을 조준한 다음 리모컨의 <b>R</b>을 누르면 발사돼요.</div>'
+      + '<div style="margin-top:6px;color:#C0261C;font-weight:700;">⚠ 사람이나 동물을 향해 절대 발사하지 않아요.</div>';
+  }
+  const TAB_ORDER = ['mode', 'set', 'pair', 'move', 'band', 'fix', 'wrong']; Object.values(DRIVE).forEach((d) => d.tabs && d.tabs.sort((a, b) => TAB_ORDER.indexOf(a[0]) - TAB_ORDER.indexOf(b[0])));   // 모든 작품 같은 순서
   function openDrive(tab) {
     const end = document.querySelector('#asmSteps button[data-step="' + last() + '"]'); if (end && step !== last()) end.click();
     closeDrive();
     const cv = $('sceneCanvas'), d = DRIVE[def.id]; if (!cv || !d) return; const host = cv.parentElement;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     const o = document.createElement('div'); o.id = 'asmDrive'; o.dataset.asm = def.id;
-    o.style.cssText = 'position:absolute;top:8px;right:8px;max-height:calc(100% - 16px);width:min(300px,70%);overflow:auto;z-index:60;background:#fff;color:#111;border:2px solid #FF6B3D;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;';
+    o.style.cssText = 'position:absolute;top:8px;right:8px;max-height:calc(100% - 16px);width:' + (tab === 'band' ? 'min(460px,85%)' : 'min(300px,70%)') + ';overflow:auto;z-index:60;background:#fff;color:#111;border:2px solid #FF6B3D;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;';
     const head = (s) => `<div style="margin-top:8px;font-weight:700;">${s}</div>`;
     const page = d.page || {
       wrong: () => cWrong('왼쪽 <b>가운데 빨간 불</b>(리모컨 모드)이어야 해요. 아니면 <b>모드 설정방법</b>대로 해요.', '왼쪽 모터선 → <b>L-M</b>, 오른쪽 모터선 → <b>R-M</b>'),
@@ -1762,7 +1779,7 @@
       const m0 = window.IVS_moveAt ? window.IVS_moveAt(pt, step - 1) : null, q0 = b.quat((m0 && m0.r) ? m0.r : (pt.r || [0, 0, 0])), q1 = d.quat;
       if (q1 && Math.abs(q0[0] * q1[0] + q0[1] * q1[1] + q0[2] * q1[2] + q0[3] * q1[3]) < 0.99999) out.push(i);
     });
-    return out;
+    const inc = out.filter((i) => mm[list[i].key].noGuide); return inc.length ? inc : out;   // 뒤집는 덩어리(noGuide)가 있으면 그것만 — 같은 번호에 새로 끼우러 오는 부품(화살표 있는 것)은 자세가 달라도 함께 돌리지 않는다(사용자 2026-12-28 31번 바퀴)
   }
   // 돌리는 표시: 돌아가는 묶음(only 가 있으면 그 부품, 없으면 moveMade 전부)의 중심 위쪽에서 회전축 둘레를 도는 호의 점들. 축·각도는 bmPrepare 와 같은 방식(앞 번호 자세 대비 첫 부품의 회전)으로 구한다.
   function bmArrow(list, only) {
