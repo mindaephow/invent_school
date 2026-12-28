@@ -174,16 +174,24 @@
 "noPart": false
 },
 "26": {
-"parts": {},
-"noPart": true
+"parts": {
+"27프레임": 1,
+"서보고정볼트": 2
+},
+"noPart": false
 },
 "27": {
-"parts": {},
-"noPart": true
+"parts": {
+"기어 프레임": 1,
+"메타 모터혼": 1
+},
+"noPart": false
 },
 "28": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 1
+},
+"noPart": false
 },
 "29": {
 "parts": {},
