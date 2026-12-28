@@ -1,0 +1,11 @@
+{
+ "step": 32,
+ "speed": 0.5,
+ "moverCount": 18,
+ "durationMs": 5362,
+ "startFloating": true,
+ "finalSeated": true,
+ "note": "요약본: 바퀴 먼저, 부시 다음",
+ "savedAt": "2026-12-28 18:40:31",
+ "stepHash": "7ac5f6fd389969cf"
+}
