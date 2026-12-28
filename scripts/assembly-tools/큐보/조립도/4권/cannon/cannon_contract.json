@@ -1,11 +1,18 @@
 {
 "1": {
-"parts": {},
-"noPart": true
+"parts": {
+"515프레임": 2,
+"리벳": 8,
+"315프레임": 1
+},
+"noPart": false
 },
 "2": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "3": {
 "parts": {},

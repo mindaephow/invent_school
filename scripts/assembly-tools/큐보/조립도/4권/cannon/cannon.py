@@ -44,6 +44,7 @@ while not _o.path.exists(_o.path.join(_d, "asmlib.py")) and _o.path.dirname(_d) 
 _s.path.insert(0, _d)
 import json, sys
 import numpy as np
+import partlib, faces
 from asmlib import *
 
 A = Asm("cubo-4-cannon", "캐논", "교재 103~113쪽 · 캐논 (1~56단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
@@ -63,6 +64,34 @@ _PAGE = {1: 103, 2: 103, 3: 104, 4: 104, 5: 104, 6: 104, 7: 104, 8: 104, 9: 105,
 SKEL = [A.step("[교재 %d] (작성 전) 교재 %d쪽 — 번호만 등록한 뼈대. 번호 작업 때 채운다." % (_n, _PAGE[_n]), noPart=True) for _n in range(1, 57)]
 for _k in range(1, 57): A.steps[_k - 1].cam = (-0.79, 0.95, False, None, None, None); A.steps[_k - 1].camSrc = "guess"
 
+import moves as mv
+
+# ── 1 ── 교재 103쪽 1번: 검정 515 두 장(긴 축 Z, 앞=+Z=책 위왼쪽 끝) + 회색 315 1장(긴 축 X)을 리벳 8로. 리벳은 검정 판의 앞에서 6·8번째 줄(책 6칸/8칸), 폭 바깥 두 줄(줄1·줄5), 회색 판 1·5·11·15번째·바깥 줄
+_R515 = np.array([[0.0, 0, 1], [0, 1, 0], [-1, 0, 0]])   # 판 긴 축(로컬 x) → 세계 -Z (열1 = 앞 +Z), 줄1 → -X
+_g = partlib.get("315프레임")["holes"]
+_gx = lambda c: next(h["pos"][0] for h in _g if h["id"] == faces.resolve_item(partlib.get("315프레임"), "홀면 +y 열%d·줄1" % c)[0])
+_xB = (_gx(1) + _gx(5)) / 2; _xA = (_gx(11) + _gx(15)) / 2   # 회색 판 1·5번째/11·15번째 구멍의 가운데 = 검정 판 중심(±50)
+_yp = partlib.get("515프레임")["size"][1] / 2
+s1 = SKEL[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 검정 515프레임 2장에 리벳을 꽂고 회색 315프레임을 가로질러 끼운다(판 끝에서 6칸·8칸)."
+bA = s1.place("515프레임", _R515, (_xA, _yp, 0))   # +X(왼쪽) 판
+bB = s1.place("515프레임", _R515, (_xB, _yp, 0))   # -X(오른쪽) 판
+_H = [(6, 1), (6, 5), (8, 1), (8, 5)]
+rvA = mv.rivets(s1, bA, _H); rvB = mv.rivets(s1, bB, _H)
+g1 = mv.plate_on_rivets(s1, "315프레임", np.eye(3), rvA + rvB, [(11, 3), (15, 3), (11, 1), (15, 1), (1, 3), (5, 3), (1, 1), (5, 1)])
+s1.cam = (2.53, 0.71, False, None, None, None); s1.camSrc = "fit"
+
+# ── 2 ── 교재 103쪽 2번: 회색 판 양끝(1·15번째) 가운데 줄에 8볼트(위), 아래 너트 2
+s2 = SKEL[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 회색 판 양 끝을 8볼트 2개와 너트 2개로 조인다."
+for _c in (1, 15):
+    _v = s2.attach("8볼트", np.eye(3), {"p1": (g1, "홀면 +y 열%d·줄2" % _c)})
+    _v.extra["pegDepth"] = _v.conn["pegs"][0]["len"]   # 8볼트 나사 길이(연결점)
+    _n = s2.recv("너트", np.eye(3), {"h1": (_v, "p1")})
+    _n.extra["joinOrder"] = 2
+s2.cam = (2.50, 0.74, False, None, None, None); s2.camSrc = "fit"
+
+mv.auto_hover(A)
 import stepchecks; stepchecks.apply(A, "cannon")
 
 # ── 03 부품 정리 (1차): 번호별 사용 부품(교재 103~112쪽에서 읽음). 합계는 LIST 36종 중 리튬인산철 SET(조립 번호 없음)만 빼고 일치
