@@ -691,6 +691,19 @@ for _e in [s41.kw["moveMade"]["%d:%d" % (q.step.index, q.step.parts.index(q))] f
         _eg41.append({"from": rnd(_to + _dn * (_e["hover"] - _pg41["len"])), "to": rnd(_to), "dir": [float(v) for v in _dn]})
 s41.kw["extraGuides"] = _eg41
 
+# ── 42 ── (교재 77쪽 42번: 41번 다리의 바깥으로 긴 축(+X 다리 = 39번 거울 복사본)에 중간바퀴(살 보이는 면 바깥) → 부시(좁은 쪽이 바퀴). 결합 전 화살표 2 한 줄)
+s42 = SKEL[41]; s42.kw.pop("noPart", None)
+s42.note = "[교재 42] 다리 바깥으로 나온 축에 중간바퀴와 부시를 끼운다"
+_axR = [q for q in _cp39.parts if q.n == "축"][0]
+_buR = max((q for q in _cp39.parts if q.n == "부시"), key=lambda q: float(q.p[0]))   # 축이 있는 +X 다리의 바깥 부시
+_wh42 = mv.on_shaft(s42, "중간바퀴", _axR, "+x", R=rot_z(-90), against=_buR, joinOrder=1, hostPose=True)   # 모델 +y(살 보이는 면) = +X 바깥
+_bu42 = mv.on_shaft(s42, "부시", _axR, "+x", against=(_wh42, "h1", "recess"), joinOrder=2, hostPose=True)   # 바퀴 허브 오목 바닥에 닿는다(asmlib RECESS_FLOOR_Y)
+s42.cam = (0.91, 0.90, False, None, None, None); s42.camSrc = "fit"   # mkfit3d 42_P 6점 평균 1.32px
+mv.auto_hover(A)
+floor_lift(A, 42)
+for _k in (52, 53, 54):   # 임시(33번과 같은 방식): 뒤 번호가 아직 뼈대 — 42번 올림만큼, 그 번호 작업 때 다시
+    A.meta["lift"] = {**A.meta["lift"], str(_k): max(float(A.meta["lift"].get(str(_k), 0)), float(A.meta["lift"].get("42", 0)))}
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
