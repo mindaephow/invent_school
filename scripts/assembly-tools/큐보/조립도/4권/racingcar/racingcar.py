@@ -211,9 +211,42 @@ s12.cam = (0.57, 0.90, False, None, None, None); s12.camSrc = "fit"
 s13 = SKEL[12]; s13.kw.pop("noPart", None)
 s13.note = "[교재 13] 2단블록 위 바깥 구멍에 리벳을 1개씩 꽂고, 진회색 35프레임을 앞에서 블록 돌기에 끼워요. 윗줄 4곳은 2단블록, 아랫줄 양 끝 2곳은 3단블록 돌기예요."
 RV13 = mv.rivets(s13, B12[0], ["h1"]) + mv.rivets(s13, B12[1], ["h2"])
-P35_13 = s13.recv("35프레임", _R9, {"h1": (B12[0], "p3"), "h4": (B12[0], "p4"), "h10": (B12[1], "p3"), "h13": (B12[1], "p4"), "h3": (B8R, "p7"), "h15": (B8L, "p7")}, dir=[0, 0, 1], joinOrder=2)
+P35_13 = s13.recv("35프레임", _R9, {"h1": (B12[0], "p3"), "h4": (B12[0], "p4"), "h10": (B12[1], "p3"), "h13": (B12[1], "p4"), "h3": (B8R, "p7"), "h15": (B8L, "p7")}, dir=[0, 0, 1], hover=B12[0].extra["hover"], joinOrder=2)
 mv.auto_hover(A)
 s13.cam = (0.76, 1.04, False, None, None, None); s13.camSrc = "fit"
+# ── 14 ── 교재 94쪽 14: 새 창고. 아래 59프레임(긴 쪽 X 9칸, 5줄 Z)에 2단블록 5개를 세우고 위 59프레임을 위에서 내린다. 위 초록 링 10 = 뒤 줄1·2의 열1·5·9, 앞 줄4·5의 열3·7.
+#   블록: 위·아래 돌기 2개씩이 Z 로 나란히, 옆 돌기(p1·p2)는 앞뒤(±Z), 구멍 축은 X. 책은 블록이 아래 판에 꽂힌 모습(seated).
+s14 = SKEL[13]; s14.kw.pop("noPart", None); s14.kw["slot"] = 2; s14.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, 14)}
+s14.note = "[교재 14] 흰 59프레임에 2단블록 5개를 세워 꽂고, 흰 59프레임을 위에서 덮어요. 블록은 뒤 3개, 앞 2개로 엇갈려요."
+P59A14 = s14.place("59프레임", np.eye(3), (0, 2.5, 0))
+_h59 = lambda c, r: "h%d" % ((c - 1) * 5 + r)   # 59프레임 구멍: 열1 = -X, 줄1 = 뒤(-Z)
+_R14 = orient("2단블록", {"돌기면 +z": "위", "돌기면 +x": "+Z"})
+_AT14 = [(1, 1), (5, 1), (9, 1), (3, 4), (7, 4)]   # (열, 두 줄 중 뒤 줄)
+B14 = [s14.attach("2단블록", _R14, {"p6": (P59A14, _h59(c, r)), "p5": (P59A14, _h59(c, r + 1))}, seated=True) for c, r in _AT14]
+P59B14 = s14.recv("59프레임", np.eye(3), {_h59(c, r + _d): (B14[_i], _pg) for _i, (c, r) in enumerate(_AT14) for _d, _pg in ((0, "p3"), (1, "p4"))}, joinOrder=2, hover=2 * mv.plate_hover())   # 책처럼 높이 띄워 블록 5개가 다 보이게
+mv.auto_hover(A)
+s14.cam = (-0.05, 0.64, False, None, None, None); s14.camSrc = "fit"
+
+# ── 15 ── 교재 95쪽 15: 14번 묶음을 X축으로 90° 세워(14번의 +Z → 아래) 본체 515 판 앞(+Z) 끝에서 2번째 칸(열14) 줄1·줄5에 앞 블록 2개의 아래 돌기를 꽂는다(초록 링 2). 새 부품 없음.
+s15 = SKEL[14]; s15.kw["madeNoPart"] = True
+s15.note = "[교재 15] 14번에서 만든 것을 세워서, 아래로 온 블록 돌기 2개를 검은 판 앞에서 2번째 칸 구멍에 끼워요. 블록 3개의 돌기는 위를 봐요."
+_g15 = Group("14번 묶음", [P59A14, P59B14] + B14)
+_hv15 = mv._len_along(P59A14, np.array((0.0, 0.0, 1.0))) + mv.auto_hover.__defaults__[0]   # 세운 묶음 높이(59프레임 5줄) + 기본 간격 — 책처럼 판 아래로 화살표가 보이게
+s15.move_made(_g15, _R9, pivot=tuple(float(v) for v in P59A14.p), dir=[0, 1, 0], hover=_hv15, group="15wall")   # 먼저 세우고
+_H15 = [_item(P515, mv._hole((14, _r), "+y"), "홀")[0] for _r in (1, 5)]
+_near15 = lambda b: min(_H15, key=lambda h: abs(P515.hole(h)["pos"][0] - b.p[0]))
+_down15 = min(("p1", "p2"), key=lambda g: B14[3].peg(g)["pos"][1])   # 앞 블록의 아래로 온 옆 돌기
+s15.move_made(_g15, np.eye(3), shift=merge_shift(B14[3], _down15, P515, _near15(B14[3])), dir=[0, 1, 0], hover=_hv15, group="15wall")
+for _b in B14[3:]: s15.kw["moveMade"]["14:%d" % s14.parts.index(_b)]["marks"] = join_marks(_b, [P515])
+s15.cam = (0.77, 0.82, False, None, None, None); s15.camSrc = "fit"
+
+# ── 16 ── 교재 95쪽 16: 리벳 4개를 앞(+Z) 59프레임 앞면 양 끝 열(열1·열9)의 아래 두 줄(14번 줄4·줄5)에 꽂고, 검은 29프레임(긴 쪽 X 9칸, 2줄 세로)을 앞에서 끼운다(초록 링 4+4).
+s16 = SKEL[15]; s16.kw.pop("noPart", None)
+s16.note = "[교재 16] 앞 흰 판 아래 양 끝에 리벳을 2개씩 꽂고, 검은 29프레임을 앞에서 끼워요."
+RV16 = mv.rivets(s16, P59B14, [_h59(1, 4), _h59(1, 5), _h59(9, 4), _h59(9, 5)], R=_R9, hostPose=True)   # 책은 꽂힌 모양이지만 G1 대로 결합 전(띄움·화살표)으로
+P29 = mv.plate_on_rivets(s16, "29프레임", _R9, RV16, ["h1", "h2", "h17", "h18"], hostPose=True, dir=[0, 0, 1], hover=mv._len_along(P59B14, np.array((0.0, 0.0, 1.0))))   # 띄움 = 59프레임 5줄 높이
+mv.auto_hover(A)
+s16.cam = (0.54, 1.14, False, None, None, None); s16.camSrc = "fit"
 A.meta["lift"] = {**(A.meta.get("lift") or {}), "3": floor_lift(A, 3)}   # 3번 볼트가 판 아래로 멀리 있어 화면 전체를 올린다(G24)
 for _k in (4, 5, 6): A.meta["lift"] = {**A.meta["lift"], str(_k): floor_lift(A, _k)}
 from asmlib import _view_low
