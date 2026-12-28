@@ -304,8 +304,8 @@ s23.kw["hideMade"] = {str(_j): "다른 창고 조립품" for _j in range(1, 23)}
 R35 = np.column_stack([[1, 0, 0], [0, 0, 1], [0, -1, 0]]).astype(float)   # 판 긴 방향 X, 3줄 = 위아래(Y), 두께 = Z
 R_BK = np.column_stack([[0, 1, 0], [-1, 0, 0], [0, 0, 1]]).astype(float)   # 블록 긴 방향 Y, 옆 돌기 ±Z, 구멍 ±X
 def _box23(back):
-    bl = s23.attach("3단블록", R_BK, {"p7": (back, "h1"), "p6": (back, "h2"), "p8": (back, "h3")}, dir=[0, 0, 1], hover=0.01, noGuide=True)
-    br = s23.attach("3단블록", R_BK, {"p7": (back, "h13"), "p6": (back, "h14"), "p8": (back, "h15")}, dir=[0, 0, 1], hover=0.01, noGuide=True)
+    bl = s23.attach("3단블록", R_BK, {"p7": (back, "h1"), "p6": (back, "h2"), "p8": (back, "h3")}, dir=[0, 0, 1], hover=mv.plate_hover(), joinOrder=1)
+    br = s23.attach("3단블록", R_BK, {"p7": (back, "h13"), "p6": (back, "h14"), "p8": (back, "h15")}, dir=[0, 0, 1], hover=mv.plate_hover(), joinOrder=1)
     fr = s23.recv("35프레임", R35, {"h1": (bl, "p3"), "h3": (bl, "p5"), "h13": (br, "p3"), "h15": (br, "p5")}, dir=[0, 0, 1], joinOrder=2)
     fr.extra["skipMates"] = ["3단블록.p4"]   # 책 23번은 가운데 돌기에 링·화살표를 그리지 않는다
     return bl, br, fr
@@ -387,11 +387,11 @@ s27.note = "[교재 27] 흰 59프레임을 위에서 내려, 네 모서리 구�
 PL27 = s27.recv("59프레임", np.eye(3), {"h1": (BR23a, "p1"), "h5": (BL23a, "p1"), "h41": (BR23b, "p1"), "h45": (BL23b, "p1")}, dir=[0, 1, 0], hostPose=True)
 A.steps[26].cam = (-0.82, 0.90, False, None, None, None); A.steps[26].camSrc = "fit"
 
-# ── 28 ── 교재 43쪽 28: 앞쪽(+Z) 3단블록 2개의 앞면 구멍 h1·h3(가운데 h2 는 비움)에 리벳 4개(책에서 이미 꽂힌 모습 — 화살표 없음), 검정 39프레임(9×3, 긴 방향 X·세움)을 앞에서 네 모서리(h1·h3·h25·h27) 끼운다.
+# ── 28 ── 교재 43쪽 28: 앞쪽(+Z) 3단블록 2개의 앞면 구멍 h1·h3(가운데 h2 는 비움)에 리벳 4개(책은 꽂힌 모습이지만 리벳은 항상 결합 전에서 시작 — 사용자 2026-12-28), 검정 39프레임(9×3, 긴 방향 X·세움)을 앞에서 네 모서리(h1·h3·h25·h27) 끼운다.
 s28 = SKEL[27]; s28.kw.pop("noPart", None)
 s28.note = "[교재 28] 앞쪽 3단블록의 맨 위·맨 아래 구멍에 리벳을 꽂고, 39프레임의 네 모서리 구멍을 리벳에 끼워요."
 R_RVZ = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)   # 리벳 축 Y → 세계 Z (돌기 p1 이 -Z = 블록 구멍 쪽)
-RV28 = mv.rivets(s28, BL23a, ["h1", "h3"], R=R_RVZ, hostPose=True, hover=0.01, noGuide=True) + mv.rivets(s28, BL23b, ["h1", "h3"], R=R_RVZ, hostPose=True, hover=0.01, noGuide=True)
+RV28 = mv.rivets(s28, BL23a, ["h1", "h3"], R=R_RVZ, hostPose=True, dir=[0, 0, 1]) + mv.rivets(s28, BL23b, ["h1", "h3"], R=R_RVZ, hostPose=True, dir=[0, 0, 1])
 PL28 = mv.plate_on_rivets(s28, "39프레임", R35, RV28, ["h3", "h1", "h27", "h25"], faceFromHole=True, dir=[0, 0, 1])
 A.steps[27].cam = (-0.58, 1.01, False, None, None, None); A.steps[27].camSrc = "fit"
 
@@ -403,8 +403,8 @@ s29.kw["bookMark"] = {"type": "flip", "label": "28 뒤집기"}
 _G29 = [_q for _j in range(0, 28) for _q in A.steps[_j].parts if _q is not A.steps[0].parts[1]]
 s29.move_made(Group("28번 묶음", _G29), np.diag([-1.0, -1.0, 1.0]), pivot=np.array((PL8.p[0], PL8.p[1], 0.0)), dir=[0, 1, 0], hover=0.01, group="뒤집기", noGuide=True)
 R_B29 = np.column_stack([[0, 0, 1], [1, 0, 0], [0, 1, 0]]).astype(float)   # 긴 방향(로컬 x) → +Z(p1 = 앞), 구멍(로컬 y) → +X, 옆 핀(로컬 ±z) → 위·아래
-BL29a = s29.attach("3단블록", R_B29, {"p7": (PL8, "h40"), "p6": (PL8, "h39"), "p8": (PL8, "h38")}, dir=[0, 1, 0], hover=0.01, noGuide=True, hostPose=True)
-BL29b = s29.attach("3단블록", R_B29, {"p7": (PL8, "h10"), "p6": (PL8, "h9"), "p8": (PL8, "h8")}, dir=[0, 1, 0], hover=0.01, noGuide=True, hostPose=True)
+BL29a = s29.attach("3단블록", R_B29, {"p7": (PL8, "h40"), "p6": (PL8, "h39"), "p8": (PL8, "h38")}, dir=[0, 1, 0], hover=mv.plate_hover(), joinOrder=1, hostPose=True)
+BL29b = s29.attach("3단블록", R_B29, {"p7": (PL8, "h10"), "p6": (PL8, "h9"), "p8": (PL8, "h8")}, dir=[0, 1, 0], hover=mv.plate_hover(), joinOrder=1, hostPose=True)
 FR29 = s29.recv("17프레임", R35, {"h1": (BL29b, "p1"), "h7": (BL29a, "p1")}, dir=[0, 0, 1], joinOrder=2, hostPose=True)
 A.steps[28].cam = (-0.66, 0.97, False, None, None, None); A.steps[28].camSrc = "fit"
 
@@ -492,7 +492,7 @@ s37.note = "[교재 37] 315프레임 윗줄의 1·8·15번째 구멍에 리벳�
 s37.kw["hideMade"] = {str(_j): "다른 창고 조립품" for _j in range(1, 37)}   # 새 창고 — 놓기 전에 숨겨야 띄움 계산이 앞 창고 부품을 장애물로 읽지 않는다
 PD37 = s37.place("315프레임", R35, (0, float(_half("315프레임", R35)[1]), 0))
 R_RV37 = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)   # 리벳 축 Y → 세계 -Z (돌기 p1 이 +Z = 판 구멍 쪽)
-RV37 = mv.rivets(s37, PD37, ["h1", "h22", "h43"], face="-y", R=R_RV37, hover=0.01, noGuide=True)   # h1·h22·h43 = 윗줄 1·8·15번째
+RV37 = mv.rivets(s37, PD37, ["h1", "h22", "h43"], face="-y", R=R_RV37, dir=[0, 0, -1])   # h1·h22·h43 = 윗줄 1·8·15번째
 PW37 = mv.plate_on_rivets(s37, "115프레임", R35, RV37, ["h1", "h8", "h15"], face="+y", dir=[0, 0, -1])
 A.steps[36].cam = (2.89, 1.14, False, None, None, None); A.steps[36].camSrc = "fit"
 
@@ -526,7 +526,13 @@ A.steps[38].cam = (2.61, 0.97, False, None, None, None); A.steps[38].camSrc = "f
 def _cables(k, motors):
     import cubo_finish as _cf, cable3, stepchecks as _sc
     mb = _sc.pose_at(A, MB1, k)
-    return _cf.board_cables(mb, _sc.pose_at(A, SV1, k), [(_sc.pose_at(A, m, k), side) for m, side in motors], port="3") + cable3.mode_mark(mb[0], mb[1], 4)
+    out = _cf.board_cables(mb, _sc.pose_at(A, SV1, k), [(_sc.pose_at(A, m, k), side) for m, side in motors], port="3")
+    # 메인보드 쪽 DC모터 플러그·선 = L 빨강·R 파랑(사용자 2026-12-28). 모터마다 선 3 + 띠 2, 앞 2개가 메인보드 쪽
+    for _i, (_m, side) in enumerate(motors):
+        for _b in out[len(out) - 5 * (len(motors) - _i):][:2]:
+            assert _b["color"] == 0xffffff, "board_cables 순서가 바뀜"
+            _b["color"] = 0xef4444 if side == "L" else 0x38a3ff
+    return out + cable3.mode_mark(mb[0], mb[1], 4)
 s40 = SKEL[39]; s40.kw["madeNoPart"] = True   # 선 연결만 — noPart 는 두고 번호 작업 표시(madeNoPart)만
 s40.note = "[교재 40] 서보모터 선을 메인보드의 OUT 3에 연결해요. 검은색 선의 위치를 확인해요."
 s40.kw["bands"] = _cables(40, [])

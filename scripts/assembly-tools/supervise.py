@@ -39,7 +39,7 @@ def brief(name, n, a):
     try: up = json.load(open(os.path.join(HERE, "refs", name, "_worked_upto.json"), encoding="utf-8")).get("upto", 0)
     except Exception: pass
     import pcenv   # PC 마다 다른 값은 그때그때 찾는다(여러 PC 동시 작업, 사용자 2026-12-06)
-    port = opt(a, "--포트", None) or pcenv.dev_port() or "(서버 없음 — 감독이 먼저 켠다)"; uid = opt(a, "--아이디", None) or pcenv.my_id() or "(계정 미지정 — session_start --아이디)"; memo = opt(a, "--메모", "")
+    port = opt(a, "--포트", None) or pcenv.dev_port() or "(서버 없음 — 감독이 먼저 켠다)"; uid = opt(a, "--아이디", None) or "(사용자 확인 전 — handoff.py 를 돌리지 않는다)"; memo = opt(a, "--메모", "")
     try: prog = os.path.relpath(os.path.join(os.path.dirname(asmpath.resolve(name + ".py")), "진행기록.md"), HERE)
     except Exception: prog = "%s/조립도/<권>권/%s/진행기록.md" % ("EQ" if name[:3] in ("eqk", "eqc") else "큐보", name)
     import eqlib; _eq = name[:3] in eqlib.EQ   # EQ로봇 조립도(eqlib.EQ 접두어)는 eq-worker·EQ/규칙 문서를 쓴다(큐보 이름은 그대로)
@@ -52,6 +52,7 @@ def brief(name, n, a):
         "- 진행기록: %s · 인수인계: 인수인계.md" % prog,
     ]
     if memo: lines.append("- 감독 메모: " + memo)
+    lines.append("- **규칙이 감독 메모보다 우선이다.** 메모가 그 브랜드 규칙 문장과 다르면 메모를 따르지 말고 규칙대로 만들고, 어긋난 점을 막힘 기록에 적는다.")
     lines.append("- **증거는 감독이 남긴다(감독 판정 = 증거):** 8단계의 관찰 기록(observe·quick_obs)·6방향 6장·track.py·via.json 과 9단계의 record_check 는 하지 않는다. 대신 `build --write` 뒤 책과 같은 시점 스크린샷 1장을 찍어 경로를 보고한다.")
     lines.append("- **3D 화면은 필요할 때만 연다:** design.html 은 책 대조·스크린샷 확인 때만 열고, 확인이 끝나면 바로 `/index.html` 로 돌린다(빌드·스크립트 작업 중에는 열어 두지 않는다).")
     if _eq: lines.append("- 이 조립도는 EQ로봇이다 — 작업자는 `eq-worker`(Agent subagent_type=\"eq-worker\")이고 `build.py`·`rulecheck.py` 대신 `build_eq.py --write`·`rulecheck_eq.py` 를 쓴다.")
@@ -68,6 +69,7 @@ def brief(name, n, a):
         if _cr: lines.append(_cr)
     except Exception as e_: lines.append("⚠ 큐보 변경 확인 실패: %s" % e_)
     print("\n".join(lines))
+    print("※ 감독에게: 규칙을 어겼으면 사과로 끝내지 말고 원인 → 틈 → 문장·도구로 막기 → 보고까지 그 자리에서 한다(CLAUDE.md, 사용자 2026-12-28).", file=sys.stderr)
 
 def add(name, n, a):
     j = opt(a, "--판정")
@@ -75,10 +77,24 @@ def add(name, n, a):
     num = lambda k: (float(opt(a, k)) if opt(a, k) not in (None, "") else None)
     r = {"t": time.strftime("%Y-%m-%d %H:%M"), "조립도": name, "번호": int(n), "판정": j, "분": num("--분"), "호출": num("--호출"),
          "저장": num("--저장"), "막힘": num("--막힘"), "고침": opt(a, "--고침", ""), "메모": opt(a, "--메모", "")}
-    import buildlog; r.update(buildlog.stamp(name, r["분"]))   # PC·사양·빌드초·빌드회·동시작업(못 재면 null)
+    buildlog = __import__({"met": "buildlog_meta", "prt": "buildlog_technic"}.get(name[:3], "buildlog"))   # 그 브랜드 빌드가 남긴 기록을 읽는다
+    r.update(buildlog.stamp(name, r["분"]))   # PC·사양·빌드초·빌드회·동시작업(못 재면 null)
     os.makedirs(os.path.dirname(logpath(name)), exist_ok=True)
     open(logpath(name), "a", encoding="utf-8").write(json.dumps(r, ensure_ascii=False) + "\n")
     print("기록:", json.dumps(r, ensure_ascii=False))
+
+def long_cables(name, n, steps=None):
+    """그 번호의 검정·흰색 선 가운데 60mm 가 넘는 것의 길이(mm) 목록."""
+    if steps is None:
+        import asmpath
+        try: steps = json.load(open(asmpath.resolve(name + "_asm.json"), encoding="utf-8"))["steps"]
+        except (OSError, KeyError, ValueError): return []
+    out = []
+    for b in steps[int(n) - 1].get("bands") or []:
+        p = b.get("pts") or []
+        d = sum(sum((u - v) ** 2 for u, v in zip(x, y)) ** 0.5 for x, y in zip(p, p[1:]))
+        if b.get("color") in (0x111111, 0xffffff) and d > 60: out.append(round(d))
+    return out
 
 def approve(name, n, shot, note, a):
     """감독 판정 = 증거: 감독이 책과 같은 시점 화면(shot)을 직접 보고 맞다고 판정했을 때 record_check --감독 으로 증거를 남긴다.
@@ -91,6 +107,9 @@ def approve(name, n, shot, note, a):
         if not tilt or tilt.startswith("--") or len(tilt.strip()) < 30:
             sys.exit("❌ 승인 막힘: 책 그림이 모델보다 %.1f° 기울었다 — 카메라를 돌리지 말고 모델 자세를 고친다(3_번호하나.md 카메라 '부품 방향이 다르면'·move_made+tiltjoin.py). 자세를 돌릴 수 없는 것을 직접 확인했으면 --기울임사유 \"<30자 이상>\"" % roll)
         note = note + " [기울기 %.1f° 남김: %s]" % (roll, tilt.strip())
+    long = long_cables(name, n); ok = opt(a, "--중간선지시", "")   # 긴 케이블 중간 선은 지시가 있을 때만(5_부품사전, apc 25번 사고 2026-12-28)
+    if long and len(ok.strip()) < 10:
+        sys.exit("❌ 승인 막힘: %s번에 긴 케이블 선 %d개(가장 긴 것 %dmm) — 양 끝 잭과 짧은 선만 둔다. 사용자 지시로 그린 것이면 --중간선지시 \"<누가 언제>\"" % (n, len(long), max(long)))
     why = opt(a, "--재생못봄")   # 재생 기록(replay_log.py save)이 없으면 막는다. 못 봤으면 사유 30자 이상으로 통과하고 승인 기록에 "재생 못 봄: 사유"를 남긴다
     code, msg = replay_log.check(name, n)
     if code != 0:
@@ -121,9 +140,11 @@ def pc_compare(rows):   # PC 별 번호당 중앙값. 같은 번호를 여러 �
         cell = pcs.setdefault(r["PC"], {}).setdefault((r["조립도"], r["번호"]), {})
         for k in ("분", "빌드초"):
             if r.get(k) is not None: cell[k] = cell.get(k, 0) + r[k]
+        for k, f in (("CPU", max), ("남은GB", min)):   # 가장 바빴던 값·가장 적게 남은 값
+            if r.get(k) is not None: cell[k] = f(cell.get(k, r[k]), r[k])
     def med(cells, k):
         v = [c[k] for c in cells if k in c]; return ("%.1f(%d번호)" % (st.median(v), len(v))) if v else "-"
-    out = ["  %s: 분 %s · 빌드초 %s · %s" % (pc, med(c.values(), "분"), med(c.values(), "빌드초"), specs[pc]) for pc, c in sorted(pcs.items())]
+    out = ["  %s: 분 %s · 빌드초 %s · 빌드 CPU%% %s · 남은GB %s · %s" % (pc, med(c.values(), "분"), med(c.values(), "빌드초"), med(c.values(), "CPU"), med(c.values(), "남은GB"), specs[pc]) for pc, c in sorted(pcs.items())]
     return ["\nPC별 번호당 중앙값:"] + out if out else []
 
 def show(name):

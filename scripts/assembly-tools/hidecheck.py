@@ -105,6 +105,7 @@ def stray_copy(steps):
         for m in range(1, k + 1):
             for pi, p in enumerate(steps[m - 1].get("parts") or []):
                 if not p.get("copyOf") or p.get("finalOnly") or (p.get("hideAt") and k in p["hideAt"]): continue
+                if k >= (p.get("showFrom") or 10**9): continue   # 받침으로 먼저 놓여 showFrom 번호부터 일부러 보이는 복사본(apc 9번 둘째 벌)
                 if m not in (p.get("hideAt") or []): continue   # 만든 번호부터 보관(숨김)으로 둔 복사본만 — 처음부터 보이게 둔 복사본(formula1 8번 둘째 벌)은 뜻한 것
                 key = "%d:%d" % (m, pi)
                 use = [j for j in range(1, len(steps) + 1) if key in (steps[j - 1].get("moveMade") or {})]

@@ -998,7 +998,8 @@
         const _ds = def.steps[i - 1], _merge = !!_ds && stepMade(_ds) && !(_ds.parts || []).length && i !== last();   // 새 부품 없이 합치기·연결만 하는 번호(사용자 지시 2026-11-10) — 번호판에 '합' 으로 따로 표시
         b.textContent = tag + (st === 'done' ? ' ✓' : st === 'edit' ? ' 🛠' : '') + (adm ? warnMark(i) + violMark(i) : '') + (_merge ? ' 합' : '');
         // 모터를 끼우는 번호에는 DC·서보 표시(사용자 2026-12-23). 큐보바이크는 다른 작업 중이라 뺐다
-        const _mot = !_ds || def.id === 'cubo-3-cubobike' ? [] : MARKS.filter(([m]) => (_ds.parts || []).some((p) => p.n === m)).map((x) => x[1]);
+        const _fromGuide = Object.keys((_ds && _ds.moveMade) || {}).map((k) => k.split(':')).filter(([s]) => def.steps[s - 1] && def.steps[s - 1].guideOnly).map(([s, j]) => (def.steps[s - 1].parts || [])[j]).filter(Boolean);   // 영점 안내(guideOnly) 번호에서 옮겨 와 끼우는 부품. copyOf = 둘째 벌 복사본(새로 끼우는 것이 아님)
+        const _mot = !_ds || def.id === 'cubo-3-cubobike' ? [] : MARKS.filter(([m]) => [...(_ds.parts || []).filter((p) => !p.copyOf), ..._fromGuide].some((p) => p.n === m)).map((x) => x[1]);
         _mot.forEach((t) => { const s = document.createElement('span'); s.textContent = t; s.style.cssText = 'display:inline-block;margin-left:4px;padding:0 4px;border-radius:6px;font-size:11px;font-weight:700;color:#fff;pointer-events:none;background:' + { DC: '#7C3AED', servo: '#16A34A', IR: '#DC2626', touch: '#0284C7', LED: '#EA580C' }[t] + ';'; b.appendChild(s); });   // 눌리는 대상은 단추 그대로
         // 작업 진행 표시(관리자만): 일부 번호만 만든 조립도에서 마무리하고 넘어간 번호는 파랑, 확인 필요(review)는 주황 — 안 만든 번호는 그대로 둔다
         const made = i !== last() && stepMade(def.steps[i - 1]);
@@ -1987,6 +1988,7 @@
       b.frame(f0.concat(stc && stc.tight && !viewActive ? [axPt] : []), stc && stc.tight && !viewActive ? f0.concat([axPt]) : list.map((d) => d.pos));
     }
     if (stc && Array.isArray(stc.rings)) stc.rings.forEach((m) => { const p = m.slice(0, 3); guides.push({ from: p, to: p, dir: m.length > 5 ? m.slice(3, 6) : [0, 1, 0], idx: -1, ringOnly: true }); }); // cam.rings: 이 단계에 고정으로 칠할 결합 점(예: 받침 흰 판 구멍)
+    if (step > 0 && step < last()) (def.steps[step - 1].extraGuides || []).forEach((x) => guides.push(x)); // step.extraGuides: 연결점이 없어 계산 못 하는 책 안내선(긴 홈 테두리, 서보축 선·링) — { path:[[x,y,z]…], closed, arrow, color }
     if (b.bookArrow && (bmArrowPts || bmPush)) b.bookArrow(bmArrowPts || bmPushArrow(list, bmPush));
     b.guides(bmPlan ? [] : guides);   // 책 표시 애니메이션 중에는 화살표·고무줄을 숨겼다가 끝나면 다시 그린다
     if (b.bands) b.bands(bmPlan ? [] : followBands(bandsAt(step), list));   // 고무줄 같은 규격 없는 줄(노란 곡선) — 만든 번호 이후 계속 보인다
@@ -2001,6 +2003,13 @@
     const ph = st && st.cam ? st.cam.phi : (def.camera ? def.camera.phi : 1);
     const camKey = th.toFixed(3) + '|' + ph.toFixed(3);
     if (b.turn && def.camera) { b.turn(th, ph); lastCamKey = camKey; } // 단계를 열 때마다 그 단계의 시점으로 — 돌려 놓은 각도는 다음 단계로 넘어가지 않는다(사용자 지시 2026-10-03)
+    // 돌리기 번호인데 돌아가는 부품(moveMade)이 없으면(책의 돌리기를 시점으로만 만든 번호) 앞 번호 시점에서 이번 시점으로 2초 동안 돌려 보인다
+    const prevCam = bmGo && bm.type === 'rotate' && !bmArrowPts && b.turn && def.camera && step > 1 && def.steps[step - 2].cam;
+    if (prevCam && typeof prevCam.theta === 'number') {
+      const run = bmRun, at = step, t0 = Date.now(), d = Math.atan2(Math.sin(th - prevCam.theta), Math.cos(th - prevCam.theta));
+      const spin = () => { if (run !== bmRun || step !== at) return; const k = Math.min(1, (Date.now() - t0) / 2000); b.turn(prevCam.theta + d * k, ph); if (k < 1) requestAnimationFrame(spin); };
+      spin();
+    }
     const sv = savedCams[camStep]; // 관리자가 저장한 시점(보는 중심·거리까지)이 있으면 그걸로 연다
     if (sv && b.camera && Array.isArray(sv.target)) b.camera({ target: sv.target, radius: sv.radius, theta: sv.theta, phi: sv.phi });
     { const myStep0 = step; setTimeout(() => { if (step === myStep0 && b.relabelGroups) b.relabelGroups(def.steps[myStep0 - 1] && def.steps[myStep0 - 1].groupSwap); }, 120); } // 그룹 이름은 왼쪽부터 1번
@@ -2571,7 +2580,7 @@
       // 처음 정리: 칩을 항목별로 따로(사용자 2026-12-23). [이름, 됐는지] — 모터·센서는 그 부품이 있는 작품만(null = 칩 없음), 화면 표시(MARKS)가 붙는지로 본다
       prep: (() => {
         const pd = def.prepDone || {}, marked = (re) => { const ns = steps.flatMap((s) => s.parts || []).map((p) => p.n || '').filter((n) => re.test(n)); return ns.length ? ns.every((n) => MARKS.some((m) => m[0] === n)) : null; };
-        return [['부품', !!pd.parts], ['창고', !!pd.slots], ['문구', !!(pd.phrases || []).length], ['모터', marked(catAny && catAny.name === '메타' ? /^(DC|서보)모터$/ : /모터/)], ['센서', marked(/센서/)]].filter((x) => x[1] !== null);
+        return [['부품', !!pd.parts], ['창고', !!pd.slots], ['문구', !!(pd.phrases || []).length], ['모터', marked(catAny && catAny.name === '메타' ? /^(DC|서보)모터$/ : /모터(?!혼)/)], ['센서', marked(/센서/)]].filter((x) => x[1] !== null);
       })() };
   };
   window.__ivsAssembly = {

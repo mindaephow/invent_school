@@ -74,6 +74,14 @@ def slide_end(pt, d, goal, end="+"):
     d = _v(d); half = _len_along(pt, d) / 2.0; cur = float(np.dot(pt.p, d)) + (half if end == "+" else -half)
     mvd = float(goal) - cur; pt.p = np.asarray(pt.p, float) + d * mvd; return mvd
 
+def slide_stack(parts, holes, d, dist):
+    """축에 이미 쌓은 부품들(parts)을 축 방향 d 로 dist 만큼 함께 옮기고, 화살표 끝(faceMarks·thick)을 옮긴 자리의 자기 구멍(holes) 중심 + d × 두께/2 로 다시 잡는다(asmlib.recv 의 against 식). d = 띄우는 방향 = 부품 로컬 y 축."""
+    d = _v(d)
+    for q, h in zip(parts, holes):
+        q.p = np.asarray(q.p, float) + d * float(dist)
+        th = float(partlib.get(q.n)["size"][1])
+        q.extra["faceMarks"] = [[round(float(x), 2) for x in np.asarray(q.hole(h)["pos"], float) + d * th / 2]]; q.extra["thick"] = th
+
 def plate_on(s, name, R, links, face="-y", **extra):
     """판 name 을 여러 부품의 돌기 위에 얹는다(판 ← 블록·모터·메인보드 돌기, 결합 장면 4·5·10위).
     links = [(돌기 가진 부품, 돌기 id, 판 구멍 (열, 줄) 또는 id), …] — 첫 쌍으로 위치를 정하고 나머지는 검사."""
