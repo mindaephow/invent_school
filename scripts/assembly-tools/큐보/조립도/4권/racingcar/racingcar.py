@@ -109,7 +109,7 @@ for _r4 in RV4: _r4.extra.update(joinOrder=1, hover=P515.extra["hover"], carried
 BT4 = [s4.attach("8볼트", np.eye(3), {"p1": (_f, "h8")}, joinOrder=3) for _f in (F_L, F_R)]
 NT4 = [s4.attach("너트", np.eye(3), {"p1": (P515, "홀면 -y 열3·줄%d" % _r)}, joinOrder=4, hover=3 * mv.plate_hover()) for _r in (1, 5)]   # 책처럼 두 너트가 515 아래로 보이게
 for _b in BT4: _b.extra["pegDepth"] = _b.conn["pegs"][0]["len"]   # 긴 나사 길이(5_부품사전 볼트 ⑤)
-s4.cam = (1.00, 0.84, False, None, None, None); s4.camSrc = "fit"
+s4.cam = (1.00, 0.84, False, [(-15, 0, -25), (15, 80, 195)], None, None); s4.camSrc = "fit"   # focus 2점 = 화면 거리(판이 안 잘리고 책처럼 크게)
 
 # ── 5 ── 교재 93쪽 5: 흰 115프레임(긴 방향 X)을 515 아래에 가로로 받친다. 링(격자 P 0.48px) = 515 앞(+Z) 끝에서 7번째 칸(열9) × 줄2·줄4 → 115 h9·h7, 노랑 = 줄3(h8) 8볼트(위)·너트(115 아래). 115 는 판 양옆으로 5칸씩.
 s5 = SKEL[4]; s5.kw.pop("noPart", None)
@@ -120,7 +120,7 @@ P115 = s5.recv("115프레임", np.eye(3), {"h9": (RV5[0], "돌기면 -y 1"), "h7
 BT5 = s5.attach("8볼트", np.eye(3), {"p1": (P515, "홀면 +y 열9·줄3")}, joinOrder=3)
 NT5 = s5.attach("너트", np.eye(3), {"p1": (P115, "h8")}, joinOrder=4, hover=2 * mv.plate_hover())
 BT5.extra["pegDepth"] = BT5.conn["pegs"][0]["len"]   # 긴 나사 길이(5_부품사전 볼트 ⑤)
-s5.cam = (0.92, 0.87, False, None, None, None); s5.camSrc = "fit"
+s5.cam = (0.92, 0.87, False, [(-15, 0, -25), (15, 60, 195)], None, None); s5.camSrc = "fit"   # focus 2점 = 화면 거리(판이 안 잘리고 책처럼 크게)
 
 # ── 6 ── 교재 93쪽 6: 35프레임 2장(X 3칸 × Z 5칸)을 115 양 끝(h1·h15) 위에 리벳 1개씩. 리벳은 판의 바깥쪽 열·앞(+Z) 끝 구멍, 판은 뒤(-Z)로·안쪽 3칸(h1~h3, h13~h15).
 s6 = SKEL[5]; s6.kw.pop("noPart", None)
@@ -496,7 +496,7 @@ BT32 = s32.attach("8볼트", np.eye(3), {"p1": (P515_32, "홀면 +y 열1·줄3")
 NT32 = s32.attach("너트", np.eye(3), {"p1": (P59_32, "홀면 -y 열5·줄1")}, joinOrder=4, hover=2 * mv.plate_hover())   # 책처럼 너트가 판 아래로 보이게
 BT32.extra["pegDepth"] = BT32.conn["pegs"][0]["len"]   # 긴 나사 길이(5_부품사전 볼트 ⑤)
 mv.auto_hover(A)
-s32.cam = (-0.45, 0.85, False, [(-100, 0, -70), (200, 200, 70)], None, None); s32.camSrc = "fit"   # focus 2점 = 묶음 전체 상자
+s32.cam = (-0.45, 0.85, False, [(0, 0, -20), (200, 40, 20)], None, None); s32.camSrc = "fit"   # focus 2점 = 화면 거리(판이 안 잘리고 책처럼 크게)
 
 # ── 33 ── 교재 98쪽 33: 검은 39프레임(긴 쪽 Z)을 59 의 515 반대쪽(-X)에 맞대어 놓고, 3단블록 2개(긴 축 X)를 양 끝 열(1·9)에 꽂는다. 블록 아래 돌기 3개 = 39 두 줄 + 59 끝 줄 1개(초록 링 6).
 s33 = SKEL[32]; s33.kw.pop("noPart", None); s33.kw["slot"] = 2; s33.kw["hideMade"] = dict(_HM32)
@@ -508,7 +508,7 @@ P39_33 = s33.recv("39프레임", _RZ, {"h%d" % (_c39 + _i): (_b, _pg) for _b, _c
 for _k33 in ("recv", "dir", "marks"): P39_33.extra.pop(_k33, None)
 for _b in B33: _b.extra["marks"] = join_marks(_b, [P59_32, P39_33])
 mv.auto_hover(A)
-s33.cam = (-0.43, 0.76, False, [(-100, 0, -70), (190, 100, 70)], None, None); s33.camSrc = "fit"   # focus 2점 = 묶음 전체 상자(넓게 열어 새 부품이 화면 밖으로 안 잘리게)
+s33.cam = (-0.43, 0.76, False, [(0, 0, -20), (200, 40, 20)], None, None); s33.camSrc = "fit"   # focus 2점 = 화면 거리(판이 안 잘리고 책처럼 크게)
 
 # ── 34 ── 교재 98쪽 34: 흰 19프레임(긴 쪽 Z, 구멍 축 X)을 세워 1번·9번 구멍을 두 3단블록의 바깥(-X) 끝 돌기에 옆에서 끼운다(초록 링 2).
 s34 = SKEL[33]; s34.kw.pop("noPart", None); s34.kw["slot"] = 2; s34.kw["hideMade"] = dict(_HM32)
@@ -516,7 +516,7 @@ s34.note = "[교재 34] 흰 19프레임의 양 끝 구멍을 두 블록의 옆 �
 _R34 = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], float)   # 긴 쪽(로컬 x) → +Z, 구멍 축(로컬 y) → +X, 폭(로컬 z) → 위
 P19_34 = s34.recv("19프레임", _R34, {"h1": (B33[0], "p2"), "h9": (B33[1], "p2")})
 mv.auto_hover(A)
-s34.cam = (-1.14, 1.08, False, [(-105, 0, -55), (170, 40, 55)], None, None); s34.camSrc = "fit"   # focus 2점 = 묶음 전체 상자(넓게 열어 새 부품이 화면 밖으로 안 잘리게)
+s34.cam = (-1.14, 1.08, False, [(-40, 0, -20), (150, 20, 20)], None, None); s34.camSrc = "fit"   # focus 2점 = 화면 거리(판이 안 잘리고 책처럼 크게)
 
 # ── 35 ── 교재 98쪽 35: 검은 39프레임(긴 쪽 Z)을 두 3단블록 윗돌기 3개씩 위에 덮는다. 책 링·화살표는 양 바깥 돌기 4개뿐(가운데 돌기도 들어간다).
 s35 = SKEL[34]; s35.kw.pop("noPart", None); s35.kw["slot"] = 2; s35.kw["hideMade"] = dict(_HM32)
@@ -524,7 +524,7 @@ s35.note = "[교재 35] 검은 39프레임을 두 블록 위에 덮어 끼워요
 P39T35 = s35.recv("39프레임", _RZ, {"h%d" % (_o + _i): (B33[_b], _pg) for _b, _o in ((0, 1), (1, 25)) for _i, _pg in enumerate(("p3", "p4", "p5"))}, hover=2 * mv.plate_hover())   # 책처럼 높이 띄워 블록이 다 보이게
 P39T35.extra["skipMates"] = ["3단블록.p4"]   # 책 35번은 바깥 돌기에만 링·화살표
 mv.auto_hover(A)
-s35.cam = (-1.09, 0.86, False, [(-65, 0, -55), (170, 140, 55)], None, None); s35.camSrc = "fit"   # focus 2점 = 묶음 전체 상자(넓게 열어 새 부품이 화면 밖으로 안 잘리게)
+s35.cam = (-1.09, 0.86, False, [(-40, 0, -20), (150, 60, 20)], None, None); s35.camSrc = "fit"   # focus 2점 = 화면 거리(판이 안 잘리고 책처럼 크게)
 
 # ── 36 ── 교재 98쪽 36: 35번 묶음을 돌려 515 의 빈 끝(+X, 열15) 아래에 새 흰 59(긴 쪽 X 9칸, 5줄 = Z — 515 와 같은 방향)를 받친다. 515 열15 가 59 열1 한 줄과 겹치고 59 는 515 밖(+X)으로 뻗는다.
 #   격자 P(59 9×5, holefit 0.93px)·U(515 15×5, 0.27px)·cellmap 링: 리벳 = 515 열15·줄1·줄5 = 59 열1·줄1·줄5, 노랑 = 515 열15·줄3 = 59 열1·줄3 에 8볼트(위)·너트(아래). 리벳은 59 에 꽂힌 채 같이 올라온다(carriedByHost, 23번 방식).
@@ -539,7 +539,7 @@ BT36 = s36.attach("8볼트", np.eye(3), {"p1": (P515_32, "홀면 +y 열15·줄3"
 NT36 = s36.attach("너트", np.eye(3), {"p1": (P59_36, "홀면 -y 열1·줄3")}, joinOrder=4, hover=3 * mv.plate_hover())   # 책처럼 너트가 판 아래로 보이게
 BT36.extra["pegDepth"] = BT36.conn["pegs"][0]["len"]   # 긴 나사 길이(5_부품사전 볼트 ⑤)
 mv.auto_hover(A)
-s36.cam = (2.29, 0.81, False, [(-60, -50, -70), (330, 130, 70)], None, None); s36.camSrc = "fit"   # focus 2점 = 묶음 전체 상자
+s36.cam = (2.29, 0.81, False, [(-40, 0, -20), (220, 60, 20)], None, None); s36.camSrc = "fit"   # focus 2점 = 화면 거리(판이 안 잘리고 책처럼 크게)
 
 # ── 37 ── 교재 98쪽 37: 31 + 36 합치기. 32~36번 묶음을 긴 쪽이 본체 앞뒤(Z)가 되게 돌려(59_36 = 뒤 -Z, 59_32 = 앞 +Z, 39 = 39_33 쪽이 본체 -X) 위에서 내려 덮는다.
 #   위로 향한 돌기 11개: 59_36 ← 29~30번 벽 2단블록 4 + 21번 블록 2(책 초록 링 6, 격자 P 9×5 의 2.3·3.3·5.1·5.5·9.1·9.5), 59_32 ← 13번 리벳 2, 39 ← 14번 뒷줄 2단블록 3(39 프레임에 가려 링이 안 보임).
@@ -670,7 +670,7 @@ s44.kw["bands"] = list(_prev44) + _c344.mode_mark(_c44.p, _c44.R, 1) + _c344.mod
 # ── 45 ── 교재 100쪽 45: 케이블 연결(DC모터 → L·R MOTOR, 서보 → OUTPUT 3). 책 시점 = 위에서(모터 쪽이 위).
 s45 = SKEL[44]; s45.kw["madeNoPart"] = True
 s45.note = "[교재 45] 모터 선 2개를 메인보드 양옆 L·R MOTOR에, 서보모터 선을 OUTPUT 3에 꽂아요."
-s45.cam = (3.14, 0.12, False, None, None, None); s45.camSrc = "guess"
+s45.cam = (3.14, 0.32, False, [(-50, 0, -90), (50, 60, 200)], None, None); s45.camSrc = "eye"   # focus 2점 = 화면 거리, 메인보드 뒤 옆면이 조금 보이게
 
 A.meta["lift"] = {**(A.meta.get("lift") or {}), "3": floor_lift(A, 3)}   # 3번 볼트가 판 아래로 멀리 있어 화면 전체를 올린다(G24)
 for _k in (4, 5, 6): A.meta["lift"] = {**A.meta["lift"], str(_k): floor_lift(A, _k)}
