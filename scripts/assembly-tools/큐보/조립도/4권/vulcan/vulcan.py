@@ -735,6 +735,25 @@ A.meta["lift"] = {**A.meta["lift"], "44": max(float(A.meta["lift"].get("44", 0))
 for _k in (52, 53, 54):   # 임시: 뒤 번호가 아직 뼈대 — 44번 올림만큼, 그 번호 작업 때 다시
     A.meta["lift"] = {**A.meta["lift"], str(_k): max(float(A.meta["lift"].get(str(_k), 0)), float(A.meta["lift"].get("44", 0)))}
 
+# ── 45 ── (교재 78쪽 45번: 17번의 메인보드(창고 2)를 창고 1로 옮겨 44번 713프레임 +Z 면에 아래 돌기 2개를 끼움. 링 = 7칸 1줄·3줄(mkfit3d 45_P 평균 1.62px, 다른 칸·줄 후보는 6px 이상). 윗면(단자·노란 버튼) → +Z, 버튼 줄 → 아래, 결합 전 화살표 2. 리튬인산철 SET 는 3D 모델이 없어 메인보드 안(그리지 않음))
+s45 = SKEL[44]; s45.kw.pop("noPart", None)
+s45.kw["slot"] = 1
+s45.note = "[교재 45] 메인보드를 다리 앞 713프레임에 끼워요. 버튼 쪽이 아래, 단자가 있는 면이 바깥이에요."
+R_MB45 = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)   # local +y(윗면) → +Z, local +z(버튼 줄) → -Y, local +x → +X
+_h45 = lambda y: next(c["id"] for c in pl44.conn["holes"] if np.allclose(pl44.world("hole", c)["pos"][[0, 1]], (0.0, y), atol=0.5))   # 713 앞판 7칸(x=0)
+_t45 = Part("메인보드", R_MB45, MB17.p, s45, {})
+_sh45 = merge_shift(_t45, "p1", pl44, _h45(-5.0))
+s45.move_made(Group("메인보드", [MB17]), R_MB45, pivot=tuple(float(v) for v in MB17.p), shift=tuple(float(v) for v in _sh45), dir=[0, 0, 1], hover=round(mv.plate_hover(), 1), group="mm45board", marks="auto")
+s45.cam = (0.67, 1.27, False, None, None, None); s45.camSrc = "fit"   # mkfit3d 45_P 6점 평균 1.62px
+mv.auto_hover(A)
+floor_lift(A, 45)
+A.meta["lift"] = {**A.meta["lift"], "45": max(float(A.meta["lift"].get("45", 0)), float(A.meta["lift"].get("44", 0)))}   # 앞 번호 올림을 이어받는다
+for _k in (52, 53, 54):   # 임시: 뒤 번호가 아직 뼈대 — 45번 올림만큼, 그 번호 작업 때 다시
+    A.meta["lift"] = {**A.meta["lift"], str(_k): max(float(A.meta["lift"].get(str(_k), 0)), float(A.meta["lift"].get("45", 0)))}
+import cable3
+_mbp45, _mbR45 = stepchecks.pose_at(A, MB17, 45)   # 완성 화면 모드 불: 7번 MODE = 모드칸 2·3 (design-assembly 의 cubo-4-vulcan)
+for _n45 in (2, 3): A.meta.setdefault("finalBands", []).extend(cable3.mode_mark(_mbp45, _mbR45, _n45))
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
@@ -762,7 +781,7 @@ HISTORY = {5: "창고 2에서 기어 축 2개 조립", 6: "창고 2의 기어 �
     10: "창고 2에서 윗판 조립", 14: "창고 2의 13번 윗판을 뒤집어 창고 1로 가져와 조립", 15: "창고 1에서 이어서 조립", 17: "창고 2에서 서보모터 영점 잡기", 18: "창고 1로 돌아와 서보모터 설치",
     19: "창고 2에서 옆판 2개 조립", 23: "창고 2의 22번 묶음을 창고 1로 가져와 조립", 24: "창고 2에서 흰 판 묶음 조립", 25: "창고 2의 24번 묶음을 창고 1로 가져와 조립",
     28: "창고 2에서 총열 묶음 조립", 30: "창고 2의 29번 묶음을 창고 1로 가져와 끼움", 31: "창고 2에서 서보혼 링크 조립", 32: "창고 2의 31번 링크를 창고 1로 가져와 조립",
-    36: "창고 2에서 다리 2개 조립", 41: "창고 2의 40번 다리를 창고 1로 가져와 조립", 47: "창고 2에서 장전 손잡이 조립", 51: "창고 3에서 발사체 조립",
+    36: "창고 2에서 다리 2개 조립", 41: "창고 2의 40번 다리를 창고 1로 가져와 조립", 45: "창고 2의 메인보드를 창고 1로 가져와 조립", 47: "창고 2에서 장전 손잡이 조립", 51: "창고 3에서 발사체 조립",
     52: "창고 3의 발사체를 창고 2의 장전 손잡이에 끼움", 53: "창고 2의 장전 손잡이·발사체를 창고 1로 가져와 장전"}
 # 합치기: 번호 -> 그 번호에 다른 창고에서 옮겨 오는 앞 번호
 MERGE = {6: [5], 9: [7, 8], 14: [10, 11, 12, 13], 18: [17], 23: [19, 20, 21, 22], 25: [24], 30: [28, 29], 32: [31], 41: [36, 37, 38, 39, 40], 52: [51], 53: [47, 48, 49, 50, 51]}
@@ -779,7 +798,7 @@ for _n in range(1, 54):
     _hide = {str(_m): "창고 %d 보관" % SLOT[_m] for _m in range(1, _n) if _at[_m] != _b}
     if _hide: _kw["hideMade"] = _hide
     if _n in MERGE: _kw["showMade"] = MERGE[_n]
-    if _n >= 18 and "17" not in _kw.get("hideMade", {}): _kw.setdefault("hideMade", {})["17:1"] = "창고 2 보관"   # 18번에서 서보만 본체로, 메인보드(17:1)는 창고 2 (45번에서 옮길 때 그 번호 이후의 숨김을 뺀다)
+    if 18 <= _n < 45 and "17" not in _kw.get("hideMade", {}): _kw.setdefault("hideMade", {})["17:1"] = "창고 2 보관"   # 18번에서 서보만 본체로, 메인보드(17:1)는 창고 2 (45번에서 메인보드를 옮긴 뒤는 숨기지 않는다)
 
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
