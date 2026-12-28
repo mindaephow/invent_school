@@ -1989,6 +1989,7 @@
       b.frame(f0.concat(stc && stc.tight && !viewActive ? [axPt] : []), stc && stc.tight && !viewActive ? f0.concat([axPt]) : list.map((d) => d.pos));
     }
     if (stc && Array.isArray(stc.rings)) stc.rings.forEach((m) => { const p = m.slice(0, 3); guides.push({ from: p, to: p, dir: m.length > 5 ? m.slice(3, 6) : [0, 1, 0], idx: -1, ringOnly: true }); }); // cam.rings: 이 단계에 고정으로 칠할 결합 점(예: 받침 흰 판 구멍)
+    if (step > 0 && step < last()) (def.steps[step - 1].extraGuides || []).forEach((x) => guides.push(x)); // step.extraGuides: 연결점이 없어 계산 못 하는 책 안내선(긴 홈 테두리, 서보축 선·링) — { path:[[x,y,z]…], closed, arrow, color }
     if (b.bookArrow && (bmArrowPts || bmPush)) b.bookArrow(bmArrowPts || bmPushArrow(list, bmPush));
     b.guides(bmPlan ? [] : guides);   // 책 표시 애니메이션 중에는 화살표·고무줄을 숨겼다가 끝나면 다시 그린다
     if (b.bands) b.bands(bmPlan ? [] : followBands(bandsAt(step), list));   // 고무줄 같은 규격 없는 줄(노란 곡선) — 만든 번호 이후 계속 보인다
@@ -2580,7 +2581,7 @@
       // 처음 정리: 칩을 항목별로 따로(사용자 2026-12-23). [이름, 됐는지] — 모터·센서는 그 부품이 있는 작품만(null = 칩 없음), 화면 표시(MARKS)가 붙는지로 본다
       prep: (() => {
         const pd = def.prepDone || {}, marked = (re) => { const ns = steps.flatMap((s) => s.parts || []).map((p) => p.n || '').filter((n) => re.test(n)); return ns.length ? ns.every((n) => MARKS.some((m) => m[0] === n)) : null; };
-        return [['부품', !!pd.parts], ['창고', !!pd.slots], ['문구', !!(pd.phrases || []).length], ['모터', marked(catAny && catAny.name === '메타' ? /^(DC|서보)모터$/ : /모터/)], ['센서', marked(/센서/)]].filter((x) => x[1] !== null);
+        return [['부품', !!pd.parts], ['창고', !!pd.slots], ['문구', !!(pd.phrases || []).length], ['모터', marked(catAny && catAny.name === '메타' ? /^(DC|서보)모터$/ : /모터(?!혼)/)], ['센서', marked(/센서/)]].filter((x) => x[1] !== null);
       })() };
   };
   window.__ivsAssembly = {
