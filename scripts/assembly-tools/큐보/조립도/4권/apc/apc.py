@@ -355,6 +355,42 @@ for _q in _grp21: _q.extra["settleOrder"] = 2   # 13번에서 옮긴 부품은 �
 s21.move_made(A.group("20번 덩어리", _grp21), np.eye(3), pivot=np.zeros(3), shift=tuple(float(v) for v in _sh21), hover=_H21, group="mm21", marks={id(P13): _tip21}, recv=[P13])
 A.steps[20].cam = (-2.41, 0.68, False, None, None, None); A.steps[20].camSrc = "fit"
 
+# ── 22 ── 교재 86쪽 22번: 세운 2단블록 2개를 713프레임 윗면(17번 2열브라켓 바로 앞 -X 로 두 칸, 713 10열 1·2줄)에 아랫돌기 1개씩 끼운다(링 2 = 화살표 2). 긴 20mm 는 앞뒤(±X 면에 돌기), 구멍 면은 좌우(±Z), 두 블록은 폭 방향으로 맞닿는다.
+s22 = SKEL[21]; s22.kw.pop("noPart", None)
+s22.note = "[교재 22] 2단블록 2개를 세워 713프레임의 브라켓 앞 구멍 2개에 나란히 끼운다."
+R22 = Ry(90) @ Rz(90)   # 긴 축 세로(p2 아래), 구멍 ±Z, 돌기면 ±X
+H22 = s22.attach("2단블록", R22, {"p2": (P13, "h10")}, hostPose=True)
+I22 = s22.attach("2단블록", R22, {"p2": (P13, "h23")}, hostPose=True)
+mv.auto_hover(A)
+I22.extra["hover"] = H22.extra["hover"] + float(max(partlib.get("2단블록")["size"])) + 2.0   # 같은 부품은 결합 전에 맞닿지 않게 끼우는 방향으로 높이 차(재생 순서·결합 전 모습 ⑦): 블록 긴 길이 + 2
+A.steps[21].cam = (-2.40, 0.82, False, None, None, None); A.steps[21].camSrc = "fit"
+
+# ── 23 ── 교재 86쪽 23번: 창고 2 새 덩어리. 27프레임(눕힘, 7칸x2줄) 양 끝 2열씩(1·2·6·7칸)에 2단블록 4개를 눕혀(긴 20mm = 프레임 폭 Z) 아랫돌기 2개씩 끼운다(링 8 = 화살표 8). 가운데 3칸x2줄은 빈다.
+s23 = SKEL[22]; s23.kw.pop("noPart", None)
+s23.kw["slot"] = 2; s23.kw["hideMade"] = {str(j): "보관 중" for j in range(1, 23)}   # 창고 2 새 덩어리(04 창고 정리와 같은 값)
+s23.note = "[교재 23] 27프레임 양 끝 구멍에 2단블록 4개를 눕혀 한쪽에 둘씩 나란히 끼운다."
+P23 = s23.place("27프레임", np.eye(3), (0.0, partlib.get("27프레임")["size"][1] / 2.0, 0.0))
+R23 = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], float)   # 긴 축(돌기 p1·p2) → Z, p5·p6 아래, 구멍 면 ±X
+_blk23 = [s23.attach("2단블록", R23, {"p6": (P23, a), "p5": (P23, b)}) for a, b in (("h1", "h2"), ("h3", "h4"), ("h11", "h12"), ("h13", "h14"))]
+mv.auto_hover(A)
+for _q in (_blk23[0], _blk23[3]):   # 바깥쪽 블록을 더 높이(책 그림) — 옆 블록과 결합 전에 맞닿지 않게 블록 높이 + 2
+    _q.extra["hover"] = _q.extra["hover"] + float(partlib.get("2단블록")["size"][2]) + 2.0
+mv.recenter_set(A, [23], slot=2)
+A.steps[22].cam = (-0.49, 0.70, False, None, None, None); A.steps[22].camSrc = "fit"
+
+# ── 24 ── 교재 86쪽 24번: 23번 덩어리를 옆으로 세워(27프레임이 벽 = 긴 70mm 가 차폭 Z, 블록 긴 20mm 가 위아래) 창고 1 차체의 713 윗면 5열(x 6) 1·2·6·7줄에 블록 아랫돌기 p2 4개를 끼운다(링 4). 눕히던 때의 윗돌기(p3·p4)는 +X 쪽, 프레임은 -X 쪽.
+s24 = SKEL[23]; s24.kw.pop("noPart", None)
+s24.kw["madeNoPart"] = True
+s24.note = "[교재 24] 23번에서 만든 판을 옆으로 세워 713프레임의 구멍에 블록 아랫돌기 4개를 끼운다."
+_grp24 = [P23, *_blk23]
+M24 = R23   # 눕힌 것(프레임 긴 X·돌기 위)을 프레임 긴 Z·블록 긴 축 위아래·윗돌기 +X 로 세우는 회전
+_t24 = Part("2단블록", M24 @ _blk23[0].R, M24 @ (_blk23[0].p - P23.p) + P23.p, s24)   # 이동량 계산용(부품에 넣지 않는다)
+_sh24 = merge_shift(_t24, "p2", P13, "h5")   # 이동량 = 결합 짝(1열 블록 아랫돌기 ↔ 713 5열 1줄)
+_bx24 = [mv._box(Part(_q.n, M24 @ _q.R, M24 @ (_q.p - P23.p) + P23.p, s24)) for _q in _grp24]   # 세운 뒤 높이(눕힌 자세 높이가 아니다)
+_H24 = round(float(max(b[1][1] for b in _bx24) - min(b[0][1] for b in _bx24)) + 20.0, 2)   # G1c: 내려오는 덩어리 높이 + 여유 20
+s24.move_made(A.group("23번 덩어리", _grp24), M24, pivot=P23.p.copy(), shift=tuple(float(v) for v in _sh24), hover=_H24, group="mm24", marks="auto")
+A.steps[23].cam = (-2.60, 0.68, False, None, None, None); A.steps[23].camSrc = "fit"
+
 import stepchecks; stepchecks.apply(A, "apc")
 
 # ── 03 부품 정리(1차) — 번호별 사용 부품(책 p82~88 그림). 리튬(35번)은 추정 ──
