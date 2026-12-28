@@ -129,8 +129,11 @@
 "noPart": false
 },
 "21": {
-"parts": {},
-"noPart": true
+"parts": {
+"큰기어": 2,
+"T축": 2
+},
+"noPart": false
 },
 "22": {
 "parts": {},

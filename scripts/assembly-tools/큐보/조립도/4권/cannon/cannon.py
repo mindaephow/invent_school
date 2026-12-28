@@ -317,7 +317,17 @@ _R59 = obb.align_R({(1, 0, 0): (0, 0, 1), (0, 1, 0): (0, 1, 0)})   # 판 긴 축
 for _m, _k, _near, _far in ((m13L, s16.parts[1], 5, 1), (m13R, s16.parts[0], 1, 5)):   # 왼쪽(-X)·오른쪽(+X): 모터 p1 = 바깥, p2 = 안쪽
     s20.recv("59프레임", _R59, {"홀면 -y 열5·줄%d" % _near: (_m, "p1"), "홀면 -y 열5·줄%d" % _far: (_m, "p2"), "홀면 -y 열8·줄3": (_k, "p1")}, faceFromHole=True, hostPose=True, hover=mv.plate_hover())
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 21 ── 교재 107쪽 21번 "모터 축에 조립": 59프레임 안쪽(왼판 열5·줄2, 오른판 열5·줄4 — 바로 아래가 DC모터 빨간 십자) 위에 큰기어를 눕히고 T축(머리 위)을 기어 h3 → 판 구멍 → 모터 십자에 꽂는다(기어마다 링 2)
+s21 = SKEL[20]; s21.kw.pop("noPart", None)
+s21.note = "[교재 21] 큰기어를 판 위에 놓고 T축을 꽂아 모터 축에 조립한다."
+s21.cam = (-0.55, 0.80, False, None, None, None); s21.camSrc = "eye"
+_RT = np.diag([1.0, -1, -1])   # T축 머리(-y)가 위, 십자 끝이 아래
+for _f, _row in ((s20.parts[0], 2), (s20.parts[1], 4)):
+    _g = s21.place_rest("큰기어", np.eye(3), "h3", _f, "홀면 +y 열5·줄%d" % _row, (0, 1, 0), hostPose=True)
+    _g.extra.update({"dir": [0, 1, 0], "joinOrder": 2})   # 기어 안내는 T축 돌기가 h3·판 구멍을 지나는 맞물림에서 나온다
+    s21.attach("T축", _RT, {"p1": (_g, "h3")}, dir=[0, 1, 0], joinOrder=3)
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 _lift17 = {k: v for k, v in (A.meta.get("lift") or {}).items() if int(k) < 8}
