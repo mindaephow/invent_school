@@ -659,6 +659,38 @@ s40.cam = (-0.90, 0.74, False, None, None, None); s40.camSrc = "fit"   # axes_fi
 mv.auto_hover(A)
 floor_lift(A, 40)
 
+# ── 41 ── (교재 77쪽 41번 "35+40": 40번 묶음을 다리가 아래로 늘어지게 세워 2단블록 끝 돌기 4개(다리당 2)를 DC모터 아랫면 양 끝(x=±60, z=±10)에 아래에서. 713판은 -Z 쪽, 축은 ±X 바깥. 새 부품 없음, 링·화살표 4)
+s41 = SKEL[40]; s41.kw.pop("noPart", None)
+s41.note = "[교재 41] 40번 다리 묶음을 본체 아랫면에 끼운다"
+_unit = _legA + _legB + [pl40]
+_motors = [q for q in A.parts if q.n == "DC모터"]
+for _q in _legB:   # 복사본은 noGuide 라 화살표가 없다 — 링이 있는 2단블록만 푼다
+    if _q.n == "2단블록": _q.extra.pop("noGuide", None)
+_R41 = np.array([[0, 0, 1], [1, 0, 0], [0, 1, 0]], float)   # 다리 긴 쪽(+X, 2단블록 끝 돌기) → 위, 713판 → -Z
+_b41 = [q for q in _legA if q.n == "2단블록"][0]   # 기준: 왼쪽 다리 2단블록의 끝 돌기 → 왼쪽 모터 아랫면 구멍
+_pg41 = [_b41.world("peg", c) for c in _b41.conn["pegs"] if _b41.world("peg", c)["dir"][0] > 0.9][0]
+_h41 = [_motors[0].world("hole", c) for c in _motors[0].conn["holes"] if c["id"] == "b3"][0]
+_at41 = _h41["pos"] + np.array([0.0, _pg41["len"] / 2, 0.0])
+_mk41 = {id(q): [] for q in _unit}
+s41.move_made(Group("40번 다리 묶음", _unit), _R41, pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in _at41 - _R41 @ _pg41["pos"]), dir=[0, -1, 0], hover=round(mv.plate_hover(), 1), group="mm41legs", marks=_mk41)
+for _q in _unit:
+    _e = s41.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]
+    _e["order"] = 1
+    if _q.n == "2단블록":   # DC모터 구멍은 len 이 없어 join_marks 를 못 쓴다(구멍 점 = 아랫면) — 위로 간 끝 돌기의 밑동 = 구멍 입구
+        _g = [w for w in (_q.world("peg", c) for c in _q.conn["pegs"]) if w["dir"][1] > 0.9][0]
+        _e["marks"] = [[round(float(v), 2) for v in _g["pos"] - _g["dir"] * _g["len"] / 2]]
+s41.cam = (0.89, 2.11, False, None, None, None); s41.camSrc = "fit"   # mkfit3d 41_P 8점 평균 1.40px
+mv.auto_hover(A)
+floor_lift(A, 41)
+# 화면 화살표(guideMode mates)는 DC모터 구멍(len 없음)을 결합으로 못 봐 안 그린다 → extraGuides 로 결합 전 화살표 4 (화면이 띄움·lift 를 더하지 않으므로 여기서 더한다)
+_lf41 = np.array([0.0, float((A.meta.get("lift") or {}).get("41", 0)), 0.0])
+_eg41 = []
+for _e in [s41.kw["moveMade"]["%d:%d" % (q.step.index, q.step.parts.index(q))] for q in _unit if q.n == "2단블록"]:
+    for _m in _e["marks"]:
+        _to = np.array(_m, float) + _lf41; _dn = np.array(_e["dir"], float)
+        _eg41.append({"from": rnd(_to + _dn * (_e["hover"] - _pg41["len"])), "to": rnd(_to), "dir": [float(v) for v in _dn]})
+s41.kw["extraGuides"] = _eg41
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {

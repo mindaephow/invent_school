@@ -459,7 +459,9 @@ def shallow_bad(A, k, tol=2.0, lat=1.5, ov=0.5):
     holes = []
     for h in allp:
         for hc in h.conn.get("holes", []):
-            hp, hd = wr(h, hc); holes.append((h, hc["id"], hp, hd / (np.linalg.norm(hd) or 1.0), float(hc.get("len") or 0) or 5.0))
+            hp, hd = wr(h, hc)
+            if h.n == "DC모터" and not hc.get("len"): hp = hp - np.sign(np.dot(hc["pos"], hc["dir"])) * 2.5 * hd / (np.linalg.norm(hd) or 1.0)   # DC모터 구멍 pos 는 가운데가 아니라 입구 면(깊이 값 없음, vulcan 41번)
+            holes.append((h, hc["id"], hp, hd / (np.linalg.norm(hd) or 1.0), float(hc.get("len") or 0) or 5.0))
     out = {}; full = set()   # full = 어느 구멍에든 끝까지 든 돌기(그 아래 판 구멍과의 살짝 겹침은 결합이 아니다 — bladebattle 31번 메인보드)
     for q in allp:
         if q.n in _SHAFTY or re.search(r"축|볼트|너트|리벳", q.n): continue
