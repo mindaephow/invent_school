@@ -629,6 +629,36 @@ s39.cam = (-0.79, 1.10, False, None, None, None); s39.camSrc = "fit"   # mkfit3d
 mv.auto_hover(A)
 floor_lift(A, 39)
 
+# ── 40 ── (교재 77쪽 40번: 713프레임(눕힘, 긴 쪽 Z 13칸·폭 X 7줄) 위에 다리 두 벌을 세워 올린다. 다리마다 3단블록 아래 돌기 2개 = 판 1·5줄, 1칸(-Z)·13칸(+Z) — 링 4. 결합 전 화살표 4)
+s40 = SKEL[39]; s40.kw.pop("noPart", None)
+s40.note = "[교재 40] 713프레임 위에 다리 두 벌의 3단블록 아래 돌기를 끼운다"
+s40.kw["slot"] = 2; s40.kw["hideMade"] = {str(_m): "창고 2 보관" for _m in range(1, 36)}
+_legA = _leg39.parts + [_ax39, _bb39, _bf39]; _legB = _cp39.parts
+for _q in _legB:   # 복사본은 noGuide 라 화살표가 없다 — 링이 있는 3단블록만 푼다
+    if _q.n == "3단블록": _q.extra.pop("noGuide", None)
+_col40 = max(abs(c["pos"][0]) for c in partlib.get("713프레임")["holes"])   # 1칸·13칸
+_dzA, _dzB = [float(np.mean([q.p[2] for q in g if q.n == "3단블록"])) for g in (_legA, _legB)]
+_mvA = Group("40번 왼쪽 다리(-Z)", _legA); _mvB = Group("40번 오른쪽 다리(+Z)", _legB)
+s40.move_made(_mvA, np.eye(3), pivot=(0.0, 0.0, 0.0), shift=(0.0, 0.0, -_col40 - _dzA), dir=[0, 1, 0], hover=round(mv.plate_hover(), 1), group="mm40legA")
+s40.move_made(_mvB, np.eye(3), pivot=(0.0, 0.0, 0.0), shift=(0.0, 0.0, _col40 - _dzB), dir=[0, 1, 0], hover=round(mv.plate_hover(), 1), group="mm40legB")
+def _foot40(parts, x):   # 다리 블록의 아래 돌기 (부품, 돌기 id), x = 블록 위치
+    b = [q for q in parts if q.n == "3단블록" and abs(float(q.p[0]) - x) < 1][0]
+    return (b, [c["id"] for c in b.conn["pegs"] if b.world("peg", c)["dir"][1] < -0.9][0])
+_xs40 = sorted(float(q.p[0]) for q in _legA if q.n == "3단블록")
+_R40 = rot_y(90)
+_hole40 = lambda lx, lz: [c["id"] for c in partlib.get("713프레임")["holes"] if abs(c["pos"][0] - lx) < 0.1 and abs(c["pos"][2] - lz) < 0.1][0]
+pl40 = s40.recv("713프레임", _R40, {_hole40(60, -30): _foot40(_legA, _xs40[0]), _hole40(60, 10): _foot40(_legA, _xs40[1]),
+                                    _hole40(-60, -30): _foot40(_legB, _xs40[0]), _hole40(-60, 10): _foot40(_legB, _xs40[1])}, hostPose=True)
+pl40.extra["noGuide"] = True
+for _k in ("recv", "dir", "marks"): pl40.extra.pop(_k, None)
+for _q in _legA + _legB:
+    _m40 = join_marks(_q, [pl40])
+    if _m40: s40.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["marks"] = _m40
+    s40.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["order"] = 1   # 37번 settleOrder=2 가 남은 36번 블록이 같은 다리와 함께 내려오게
+s40.cam = (-1.05, 0.85, False, None, None, None); s40.camSrc = "eye"
+mv.auto_hover(A)
+floor_lift(A, 40)
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
