@@ -247,40 +247,61 @@
 "noPart": false
 },
 "36": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 2,
+"59프레임": 1,
+"8볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "37": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "38": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "39": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 2
+},
+"noPart": false
 },
 "40": {
-"parts": {},
-"noPart": true
+"parts": {
+"큰기어": 1,
+"부시": 2
+},
+"noPart": false
 },
 "41": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "42": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 2
+},
+"noPart": false
 },
 "43": {
-"parts": {},
-"noPart": true
+"parts": {
+"큰기어": 1,
+"부시": 2
+},
+"noPart": false
 },
 "44": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "45": {
 "parts": {},
