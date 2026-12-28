@@ -22,7 +22,7 @@ cands = []
 for py in [_f for _b in ("큐보", "EQ") for _f in glob.glob(os.path.join(HERE, _b, "조립도", '*', '*', '*.py'))]:
     name = os.path.basename(py)[:-3]
     if name != os.path.basename(os.path.dirname(py)): continue
-    fs = [f for f in (py, py[:-3] + '_read.json') if os.path.exists(f)]
+    fs = [f for f in (py, py[:-3] + '_read.json', py[:-3] + '_evidence.json') if os.path.exists(f)]
     cands.append((max(os.path.getmtime(f) for f in fs), name, py))
 cands.sort(reverse=True)
 try:   # 작업 조립도(.active_assembly)가 있으면 그것을 우선한다 — 파일 수정 시각이 아니라 지금 하는 일 기준(scope_guard 와 같은 기준)
@@ -36,10 +36,13 @@ for m, name, py in cands[:1]:
     b = subprocess.run([sys.executable, 'build.py', name], cwd=HERE, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
     r = subprocess.run([sys.executable, 'rulecheck.py', name], cwd=HERE, env=env, capture_output=True, text=True, encoding='utf-8', errors='replace')
     bad = [l.strip() for l in (b.stdout + b.stderr).splitlines() if re.search(r'몸통 겹침 [1-9]|안내점 맞물림 없는 부품: [1-9]|Traceback|Error|규칙 위반 표시: [1-9]', l)]
-    bad += [l.strip() for l in r.stdout.splitlines() if re.match(r'\s*\d+번 ❌', l) or (l.startswith('합계') and not l.startswith('합계: ❌ 0번 / ⚠ 0번'))]   # 0건 합계는 문제가 아니다(빨간 칩·blocking error 로 뜨던 것)
+    tot = next((l.strip() for l in r.stdout.splitlines() if l.startswith('합계')), '')
+    if not tot: bad.append('rulecheck 가 끝까지 돌지 못함')
+    bad += [l.strip() for l in r.stdout.splitlines() if re.match(r'\s*\d+번 ❌', l)] + ([tot] if tot and not tot.startswith('합계: ❌ 0번') else [])   # ❌ 만 빨간 칩 — ⚠(막지 않는 안내)까지 빨가면 진짜 오류가 묻힌다(2026-12-28)
+    note = re.search(r'⚠ ([1-9]\d*)번', tot)
     out.append(f'[상시검사] {name}: ' + (' | '.join(bad) if bad else '이상 없음'))
     try:
-        import rule_status; rule_status.put('autocheck' if os.sep + 'EQ' + os.sep not in py else 'autocheck_eq', {'name': name, 'ok': not bad, 'msg': (' | '.join(bad) if bad else '이상 없음')[:120]})   # 화면 하단 규칙 바가 읽는다
+        import rule_status; rule_status.put('autocheck' if os.sep + 'EQ' + os.sep not in py else 'autocheck_eq', {'name': name, 'ok': not bad, 'msg': (' | '.join(bad) if bad else '이상 없음')[:120], 'warn': int(note.group(1)) if note else 0})   # 화면 하단 규칙 바가 읽는다
     except Exception: pass
 json.dump(st, open(STAMP, 'w'))
 if out:

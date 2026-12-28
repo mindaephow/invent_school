@@ -63,7 +63,8 @@ for N in steps:
         _alt = sorted(glob.glob(os.path.join(R, "fits", "%02d_*.json" % N)))
         if _alt: _fp_ = _alt[0]
     f = jl(_fp_)
-    if not f: add("홀라인", "fail", "fits/%02d_*.json 없음" % N)
+    _why = str((read.get(str(N)) or {}).get("판단과정", ""))   # 사유(⚠ 격자·⚠ 카메라)를 적은 번호는 rulecheck(D14)와 같이 ⚠ — 사유가 없으면 ❌
+    if not f: add("홀라인", "warn" if "⚠ 격자" in _why else "fail", "fits/%02d_*.json 없음" % N + (" — 만들 구멍 줄이 없음(사유: 읽기 표)" if "⚠ 격자" in _why else ""))
     else:
         tool = f.get("tool", "?"); err = f.get("err_px")
         if tool == "via-later":   # 판이 없는 번호: 이 번호의 부품이 다시 보이는 뒤 번호의 홀라인·번호 대조가 통과하면 결합이 확인된 것으로 본다(사용자 2026-10-18)
@@ -77,7 +78,7 @@ for N in steps:
         else: add("홀라인", "ok", "도구 %s" % tool)
     # 2 카메라
     ax = jl(os.path.join(R, "%02d_axes.json" % N)); c = cam_of(N)
-    if not ax or "fit" not in ax: add("카메라", "fail", "axes 에 fit(오차)이 없음 — 손으로 쓴 값")
+    if not ax or "fit" not in ax: add("카메라", "warn" if "⚠ 카메라" in _why else "fail", "axes 에 fit(오차)이 없음 — 눈으로 맞춘 값" + ("(사유: 읽기 표)" if "⚠ 카메라" in _why else ""))
     else:
         e = ax["fit"].get("err_px"); msgs = []; st = "ok"
         if e is None or e > CAM_LIM: st = "warn"; msgs.append("오차 %spx > %s" % (e, CAM_LIM))
