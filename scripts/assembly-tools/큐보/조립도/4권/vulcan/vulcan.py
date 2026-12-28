@@ -814,6 +814,7 @@ s50.move_made(Group("49번 판 묶음", _set49), np.eye(3), pivot=(0.0, 0.0, 0.0
 _e50 = s50.kw["moveMade"]["%d:%d" % (f37t.step.index, f37t.step.parts.index(f37t))]
 for _q in _set49[:-1]: s50.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))].update({"noGuide": True, "marks": []})   # 책 화살표·링은 37 판에만 (35·리벳은 선 없음)
 _e50["marks"] = [m for m in _e50["marks"] if abs(m[0]) > 20 and abs(m[2]) > 1] + [[float(_a.p[0]), round(float(_a.p[1]) + float(partlib.get("축")["size"][1]) / 2, 2), float(_a.p[2])] for _a in ax48]   # 책 링: 네 모서리 돌기 + 축 2개 위 끝(가운데 돌기는 링 없음)
+f37t.extra["skipMates"] = ["37프레임.h2", "37프레임.h20"]   # 책은 두 3단블록의 가운데 돌기에 링·선을 그리지 않는다
 s50.cam = (-0.53, 0.79, False, None, None, None); s50.camSrc = "fit"   # mkfit3d 50_P 6점(블록 돌기 링 4·부시 윗면 2) 평균 0.87px
 mv.auto_hover(A)
 floor_lift(A, 50)
@@ -873,6 +874,7 @@ s53.cam = (1.37, 1.27, False, None, None, None); s53.camSrc = "eye"   # ⚠ 카�
 mv.auto_hover(A)
 floor_lift(A, 53)
 A.meta["lift"] = {**A.meta["lift"], "53": max(float(A.meta["lift"].get("53", 0)), float(A.meta["lift"].get("45", 0))), "54": float(A.meta["lift"].get("45", 0))}
+for _q in [f37h] + bk47 + ax48 + bu48 + [f35h] + rv49 + [f37t]: _q.extra["finalHide"] = True   # 교재 53번 "장전 후 장전손잡이를 분리합니다" — 완성 사진(00.jpg)에 손잡이가 없다
 A.meta["finalSlot"] = 0
 
 import cubo_finish as _cf46   # 46번 선 + 완성 화면(7번 MODE = 모드칸 2·3, design-assembly 의 cubo-4-vulcan)
