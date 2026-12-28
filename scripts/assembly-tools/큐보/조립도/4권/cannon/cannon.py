@@ -205,8 +205,120 @@ s12 = SKEL[11]; s12.kw.pop("noPart", None)
 s12.note = "[교재 12] 두 검정 판 끝 줄에 리벳 4개를 꽂고 흰 115프레임을 끼운다."
 rv12 = mv.rivets(s12, bB, [(1, 2), (1, 4)]) + mv.rivets(s12, bA, [(1, 2), (1, 4)])
 f115 = mv.plate_on_rivets(s12, "115프레임", np.eye(3), rv12, ["h2", "h4", "h12", "h14"])
-s12.cam = (0.55, 0.82, False, None, None, None); s12.camSrc = "fit"
+s12.cam = (0.55, 0.82, False, [(-90, 90, -20), (60, 110, 70)], None, None); s12.camSrc = "fit"
 
+# ── 13 ── 교재 105쪽 13번(새 창고 2): 515(긴 축 X, 줄1=-Z) 줄2 열1·3 / 열13·15 에 DC모터 2. 두 모터 모두 카메라(+Z) 면 = 로컬 -y(빨간 십자), 케이블(로컬 +z)은 바깥
+s13 = SKEL[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 515프레임에 DC모터 2개를 꽂는다(빨간 십자가 보이는 면이 같은 쪽, 선은 바깥쪽)."
+s13.cam = (-0.50, 0.65, False, [(-105, 0, -30), (90, 100, 25)], None, None); s13.camSrc = "fit"
+p13 = s13.place("515프레임", np.eye(3), (0, partlib.get("515프레임")["size"][1] / 2, 0))
+_ML = obb.align_R({(1, 0, 0): (0, 1, 0), (0, 1, 0): (0, 0, -1)})   # 왼쪽(-X): 로컬 x→+Y, y→-Z, z→-X
+_MR = obb.align_R({(1, 0, 0): (0, -1, 0), (0, 1, 0): (0, 0, -1)})  # 오른쪽(+X): 로컬 x→-Y, y→-Z, z→+X
+m13L = mv.pegs_into(s13, "DC모터", _ML, p13, [(1, 2), (3, 2)], hole_face="+y", pegs=["p5", "p6"], dir=[0, 1, 0])
+m13R = mv.pegs_into(s13, "DC모터", _MR, p13, [(13, 2), (15, 2)], hole_face="+y", pegs=["p4", "p3"], dir=[0, 1, 0])
+for _m in (m13L, m13R): _m.extra["joinOrder"] = 2
+
+# ── 14 ── 교재 105쪽 14번: 39프레임을 515 의 +Z 앞에 같은 높이로 붙여 놓고, 3단블록 4(긴 축 Z, 돌기 위아래)를 39판 열1·4·6·9(= 515 열4·7·9·12)에 꽂는다. 블록마다 아래 돌기 3: z=20 은 515 줄5, z=30·40 은 39판 (링 12)
+s14 = SKEL[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 39프레임을 앞에 붙여 놓고 3단블록 4개를 두 판에 걸쳐 꽂는다."
+s14.cam = (-0.67, 0.79, False, None, None, None); s14.camSrc = "fit"
+p14 = s14.place_next("39프레임", np.eye(3), "홀면 +y 열1·줄1", p13, "홀면 +y 열4·줄5", (0, 0, 10), loose=True)
+p14.extra["noGuide"] = True; p14.extra["seated"] = True
+_R14 = orient("3단블록", {"돌기면 +z": "위", "홀면 +y": "+X"})
+bk14 = [s14.attach("3단블록", _R14, {"p8": (p13, "홀면 +y 열%d·줄5" % (_c + 3)), "p6": (p14, "홀면 +y 열%d·줄1" % _c), "p7": (p14, "홀면 +y 열%d·줄2" % _c)}, dir=[0, 1, 0]) for _c in (1, 4, 6, 9)]
+for _b in bk14:
+    _b.extra["joinOrder"] = 2
+    _b.extra["skipMates"] = ["3단블록.p4"]   # 15번: 가운데 윗돌기도 꽂히지만 책은 양끝 2개만 그린다
+
+# ── 15 ── 교재 106쪽 15번: 39프레임을 블록 4개의 양끝 윗돌기에 덮는다(링 8). 아래 39판보다 한 줄(10mm) 뒤(-Z)
+s15 = SKEL[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 3단블록 4개 위에 39프레임을 덮는다."
+s15.cam = (-0.62, 0.94, False, None, None, None); s15.camSrc = "fit"
+p15 = s15.recv("39프레임", np.eye(3), {"홀면 -y 열%d·줄%d" % (_c, _r): (_b, _p) for _b, _c in zip(bk14, (1, 4, 6, 9)) for _r, _p in ((1, "p5"), (3, "p3"))}, faceFromHole=True, hover=mv.plate_hover())
+p15.extra["joinOrder"] = 3
+
+# ── 16 ── 교재 106쪽 16번(새 창고 3): 3단블록 2(긴 축 X, 돌기 ±Z) 각각의 앞뒤 끝 돌기 2개에 90도 프레임을 끼운다(두 벌 모두 세로 팔이 -X·위, 거울 아님, 링 8). 블록은 책에 화살표 없는 바탕
+s16 = SKEL[15]; s16.kw.pop("noPart", None)
+s16.note = "[교재 16] 3단블록 2개의 앞뒤에 90도 프레임을 끼운다(똑같이 두 벌)."
+s16.cam = (0.70, 1.00, False, None, None, None); s16.camSrc = "eye"
+_R16 = orient("3단블록", {"돌기면 +z": "+Z", "홀면 +y": "위"})
+k16a = s16.place("3단블록", _R16, (0, partlib.get("3단블록")["size"][1] / 2, 0))
+k16b = s16.place_next("3단블록", _R16, "h1", k16a, "h1", (70, 0, 0))   # 둘째 벌은 책처럼 오른쪽에 떨어뜨려
+_L16 = obb.align_R({(1, 0, 0): (1, 0, 0), (0, 0, 1): (0, 1, 0)})   # 판 x→+X(가로 팔), z→+Y(세로 팔), 두께→Z
+for _k in (k16a, k16b):
+    _k.extra["skipMates"] = ["3단블록.p4", "3단블록.p6"]   # 가운데 돌기도 꽂히지만 책은 양끝만
+    for _pa, _pb in (("p5", "p3"), ("p8", "p7")):
+        _f = s16.recv("90도 프레임", _L16, {"h1": (_k, _pa), "h5": (_k, _pb)}, faceFromHole=True)
+        _f.extra["joinOrder"] = 2
+
+# ── 17 ── 교재 106쪽 17번(새 창고 3): 315프레임(긴 축 X) 2·14번째 줄의 줄1·줄3 에 리벳 4, 16번의 두 벌(3단블록+90도 프레임 2)을 긴 축 Z(폭 방향)로 돌려 리벳에 꽂고(블록 끝 구멍 h1·h3), 가운데 구멍에 12볼트 2·판 밑 너트 2. 세로 팔은 둘 다 -Z(책에서 먼 쪽)
+s17 = SKEL[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 315프레임에 리벳 4개를 꽂고 16번의 두 벌을 올린 뒤 12볼트 2개와 너트 2개로 조인다."
+s17.cam = (0.77, 0.83, False, None, None, None); s17.camSrc = "fit"
+_y315 = partlib.get("315프레임")["size"][1] / 2
+p17 = s17.place_next("315프레임", np.eye(3), "홀면 +y 열8·줄2", s16.parts[0], "h2", (0, -2 * _y315 - s16.parts[0].p[1], 0))   # 작업대 바닥판: 16번 블록·프레임보다 아래에 둔다(처음부터 끼워진 채 시작하지 않게, 바닥 올림은 floor_lift_all)
+p17.extra["noGuide"] = True; p17.extra["seated"] = True   # 책 17번에 판 화살표 없음(작업대 바탕)
+rv17 = mv.rivets(s17, p17, [(2, 1), (2, 3), (14, 1), (14, 3)])
+_Q = np.array([[0.0, 0, -1], [0, 1, 0], [1, 0, 0]])   # 16번 자세에서 Y 축 -90°: 블록 긴 축 X → +Z, 세로 팔(-X 끝) → -Z
+for _col, _ids, _rv in ((2, (0, 2, 3), rv17[0]), (14, (1, 4, 5), rv17[2])):
+    _g = [s16.parts[i] for i in _ids]; _blk = _g[0]
+    _t = copy.copy(_blk); _t.p, _t.R = _Q @ _blk.p, _Q @ _blk.R
+    _h = _t.hole("h1")
+    _sh = _rv.p + _rv.peg("p2")["dir"] * _h["len"] / 2 - _h["pos"]   # recv 의 리벳 규칙: 받는 쪽 면이 리벳 몸통 가운데에 닿는다
+    s17.move_made(A.group("17번 %d" % _col, _g), _Q, pivot=np.zeros(3), shift=_sh, hover=mv.plate_hover(), group="블록 %d" % _col, recv=(_blk,))
+    for _q in _g: _q.extra["settleOrder"] = 2
+    _m = join_marks(_blk, rv17)
+    if _m: s17.kw["moveMade"]["%d:%d" % (_blk.step.index, _blk.step.parts.index(_blk))]["marks"] = _m
+for _col, _blk in ((2, s16.parts[0]), (14, s16.parts[1])):
+    _bo = s17.attach("12볼트", np.eye(3), {"p1": (_blk, "h2")}, hostPose=True, joinOrder=3)
+    _bo.extra["pegDepth"] = _bo.conn["pegs"][0]["len"]   # 나사 길이(연결점, 2번 8볼트와 같게)
+    s17.attach("너트", np.eye(3), {"p1": (p17, "홀면 -y 열%d·줄2" % _col)}, joinOrder=3)
+
+# ── 18 ── 교재 106쪽 18번: 둘째 315프레임을 아래에 놓고 4·12번째 줄 줄1·줄3 에 리벳 4, 17번 묶음을 '17 돌리기'(Y 축 180°)로 돌려 위에서 덮는다(링 4)
+s18 = SKEL[17]; s18.kw.pop("noPart", None)
+s18.note = "[교재 18] 둘째 315프레임에 리벳 4개를 꽂고 17번 묶음을 돌려 덮는다."
+s18.kw["bookMark"] = {"type": "rotate", "label": "17 돌리기"}
+s18.cam = (-0.64, 0.83, False, None, None, None); s18.camSrc = "eye"
+p18 = s18.place_next("315프레임", np.eye(3), "홀면 +y 열8·줄2", p17, "홀면 +y 열8·줄2", (0, -4 * _y315, 0))   # 새 바탕판: 17번 묶음(판 밑 너트 포함) 아래에 둔다
+p18.extra["noGuide"] = True; p18.extra["seated"] = True   # 책 18번에 아래 판 화살표 없음(바탕)
+rv18 = mv.rivets(s18, p18, [(4, 1), (4, 3), (12, 1), (12, 3)])
+_Q2 = np.diag([-1.0, 1, -1])
+_g18 = s17.parts + s16.parts   # 17번의 판·리벳·볼트·너트 + 16번 두 벌
+_t = copy.copy(p17); _t.p, _t.R = _Q2 @ p17.p, _Q2 @ p17.R
+_h = _t.hole(faces.resolve_item(partlib.get("315프레임"), "홀면 -y 열12·줄3")[0])   # 돌리면 원래 12열 줄3 이 새 판 4열 줄1 자리
+_sh = rv18[0].p + rv18[0].peg("p2")["dir"] * _h["len"] / 2 - _h["pos"]   # recv 의 리벳 규칙(위)
+s18.move_made(A.group("17번 묶음", _g18), _Q2, pivot=np.zeros(3), shift=_sh, hover=mv.plate_hover(), group="17번 묶음", recv=(p17,))
+for _q in _g18: _q.extra["settleOrder"] = 2
+_m = join_marks(p17, rv18)
+if _m: s18.kw["moveMade"]["%d:%d" % (p17.step.index, p17.step.parts.index(p17))]["marks"] = _m
+
+# ── 19 ── 교재 106쪽 19번 "15+18"(새 부품 없음): 창고 3 의 두 겹 판 묶음(16~18번)을 창고 2 로 불러와 DC모터 2개의 윗돌기 4개에 덮는다(링 4 = 모터마다 2). 자리 = 아래 315프레임 1번째 구멍(가운데 줄) ← 왼쪽 모터 p3
+s19 = SKEL[18]; s19.kw.pop("noPart", None)
+s19.note = "[교재 19] 두 겹 판 묶음을 DC모터 2개의 윗돌기에 덮는다."
+s19.kw["madeNoPart"] = True
+s19.cam = (-0.60, 0.85, False, None, None, None); s19.camSrc = "eye"
+_g19 = s18.parts + s17.parts + s16.parts
+for _q in _g19: _q.extra["settleOrder"] = 2   # 옮기는 묶음은 한 덩어리로 내려온다(18번의 아래 판·리벳은 새 부품이라 18번 재생에는 영향 없음)
+_sh19 = -merge_shift(m13L, "p3", p18, faces.resolve_item(partlib.get("315프레임"), "홀면 -y 열1·줄2")[0])
+s19.move_made(A.group("18번 묶음", _g19), np.eye(3), pivot=np.zeros(3), shift=_sh19, hover=mv.plate_hover(), group="18번 묶음", recv=(p18,))
+_m = join_marks(p18, [m13L, m13R])
+if _m: s19.kw["moveMade"]["%d:%d" % (p18.step.index, p18.step.parts.index(p18))]["marks"] = _m
+
+# ── 20 ── 교재 106쪽 20번: "19 뒤집기"(X 축 90° — 윗면 +Y → 앞 +Z, 모터 빨간 십자 면 -Z → 위) 후 흰 59프레임 2장(긴 축 Z, 폭 5구멍)을 양끝에 덮는다. 판마다 모터 돌기 2(5번째 줄) + 3단블록 끝 돌기 1(8번째 줄 가운데) = 링 3, 앞으로 2칸 나온다
+s20 = SKEL[19]; s20.kw.pop("noPart", None)
+s20.note = "[교재 20] 뒤집은 뒤 흰 59프레임 2장을 모터 돌기 2개와 블록 끝 돌기 1개에 덮는다."
+s20.kw["bookMark"] = {"type": "flip", "label": "19 뒤집기"}
+s20.cam = (-0.55, 0.80, False, None, None, None); s20.camSrc = "eye"
+_F20 = np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])   # X 축 +90°
+_g20 = [q for _s in (s13, s14, s15, s16, s17, s18) for q in _s.parts]
+_low20 = min((_F20 @ q.p)[1] - (np.abs(_F20 @ q.R) @ np.array(partlib.get(q.n)["size"], float))[1] / 2 for q in _g20)   # 뒤집은 뒤 가장 낮은 점을 바닥(y=0)에
+s20.move_made(A.group("19번 묶음", _g20), _F20, pivot=np.zeros(3), shift=(0, -_low20, 0), noGuide=True, hover=0.01, group="19번 묶음")
+_R59 = obb.align_R({(1, 0, 0): (0, 0, 1), (0, 1, 0): (0, 1, 0)})   # 판 긴 축 → +Z, 줄1 → +X
+for _m, _k, _near, _far in ((m13L, s16.parts[1], 5, 1), (m13R, s16.parts[0], 1, 5)):   # 왼쪽(-X)·오른쪽(+X): 모터 p1 = 바깥, p2 = 안쪽
+    s20.recv("59프레임", _R59, {"홀면 -y 열5·줄%d" % _near: (_m, "p1"), "홀면 -y 열5·줄%d" % _far: (_m, "p2"), "홀면 -y 열8·줄3": (_k, "p1")}, faceFromHole=True, hostPose=True, hover=mv.plate_hover())
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+    _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 _lift17 = {k: v for k, v in (A.meta.get("lift") or {}).items() if int(k) < 8}
 floor_lift_all(A)   # 판 아래에 달리는 바퀴가 바닥 아래로 가는 번호부터 화면 전체를 올린다(G24)
