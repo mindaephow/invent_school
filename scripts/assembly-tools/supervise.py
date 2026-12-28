@@ -119,6 +119,9 @@ def approve(name, n, shot, note, a):
     else: print("✓", msg)
     r = subprocess.run([sys.executable, os.path.join(HERE, "record_check.py"), "--감독", name, str(n), shot, note], cwd=HERE, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
     if r.returncode != 0: sys.exit("❌ 감독 증거를 못 남겼다 — 위 출력의 원인을 고친다")
+    rp = asmpath.resolve(name + "_read.json"); rd = json.load(open(rp, encoding="utf-8"))   # 승인 = 9단계 끝. 안 올리면 설명에 "작업 중 8/9단계"가 남는다(racingcar 7~10번, 2026-12-28)
+    if str((rd.get(str(n)) or {}).get("단계") or 9) != "9":
+        rd[str(n)]["단계"] = 9; json.dump(rd, open(rp, "w", encoding="utf-8"), ensure_ascii=False, indent=1); print("읽기 표 단계 → 9 (다음 build --write 때 '작업 중' 표시가 없어진다)")
     d = subprocess.run([sys.executable, os.path.join(HERE, "dbimgcheck.py"), name, str(n)], cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
     miss = [l for l in (d.stdout or "").splitlines() if l.startswith("❌ 안 올림") and "없음" not in l]
     print(("⚠ 판정하며 새로 생긴 그림을 DB 에 올린다(viewer_snippets 3): " + miss[0]) if miss else "그림 DB: 올릴 것 없음")

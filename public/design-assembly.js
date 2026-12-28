@@ -1381,7 +1381,7 @@
     const ph = Array.isArray(pd.phrases) ? pd.phrases : [];   // 문구정리: 진행기록.md "책 문구" 표 → build.py·prep_badge.py 가 prepDone.phrases 로 넣는다(표가 없으면 배지도 없다)
     if (!ph.length) return;
     const pc = document.createElement('button'); pc.type = 'button'; pc.id = 'asmPhraseBadge';
-    pc.textContent = (phraseOpen ? '▼ ' : '▶ ') + '✅ 문구정리 1차 완료';
+    pc.textContent = (phraseOpen ? '▼ ' : '▶ ') + '✅ 문구정리 ' + (ph.every((r) => r[4] === '2차') ? '2차' : '1차') + ' 완료';
     pc.style.cssText = 'padding:2px 8px;border-radius:999px;border:1px solid #86efac;background:#f0fdf4;color:#166534;font-size:12px;font-weight:700;cursor:pointer;';
     pc.onclick = () => { phraseOpen = !phraseOpen; paintPrepBadge(); };
     pb.appendChild(pc);
@@ -2586,15 +2586,35 @@
   });
 
   // 차시 카드에서 카테고리·권·차시를 바꿀 때마다 design.html이 알려준다 — 맞는 조립 데이터가 있을 때만 버튼을 보여준다.
+  window.__ivsAsmId = () => (def && def.id) || '';
   window.__ivsAsmBrand = () => (catAny && catAny.name) || '';
   // 하단 칩(사용자 2026-12-19): 메인보드 조립도의 케이블·완성 화면, 고무줄이 나오는 조립도의 고무줄이 빠졌는지. 해당 없으면 null(칩 안 보임)
   window.__ivsAsmChecked = () => !!(def && (def.prepDone || def.toolPose || def.toolPre || def.violations));   // 빌드가 검사 결과를 담은 조립도인지(하단 칩이 거짓 초록이 안 되게)
+  // 큐보 전용(사용자 2026-12-28): DC모터 색 — 메인보드 쪽 플러그·선 L 빨강·R 파랑, 모터 2개면 돌기도 빨강·파랑(5_부품사전 DC모터 색 규칙). 선 판정은 cubo_finish.motor_color_errors 와 같은 식.
+  // null = 해당 없음, {bad:[글], unsure:글}
+  window.__ivsMotorColor = (d) => {
+    const L = 0xef4444, R = 0x38a3ff, sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((t, v, i) => t + v * b[i], 0), unit = (a) => { const n = Math.hypot(...a) || 1; return a.map((v) => v / n); };
+    const n = d.steps.reduce((t, s) => t + (s.parts || []).filter((p) => p.n === 'DC모터').length, 0);
+    if (!n) return null;
+    const bad = [], lastB = d.finalBands || (d.steps[d.steps.length - 1] || {}).bands || []; let plugs = 0;
+    d.steps.map((s, i) => [i + 1 + '번', s.bands || []]).concat([['완성', lastB]]).forEach(([where, b]) => {
+      const pl = b.map((q, i) => [q, b[i + 1]]).filter(([q, w]) => q.r === 2.3 && q.pts.length === 3 && w && w.r === 1.4);
+      plugs += pl.length;
+      if (pl.some(([q, w]) => (q.color !== L && q.color !== R) || w.color !== q.color)) { bad.push(where + ' 선 색 없음'); return; }
+      if (pl.length !== 2) return;
+      const [q, w] = pl[0], x = unit(sub(q.pts[0], q.pts[1])), dn = sub(w.pts[w.pts.length - 1], w.pts[0]), k = dot(dn, x), y = unit(dn.map((v, i) => k * x[i] - v));
+      const z = dot(sub(q.pts[0], pl[1][0].pts[0]), [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]);
+      if (pl[1][0].color === q.color || (Math.abs(Math.abs(z) - 1) < 0.2 && (z > 0) !== (q.color === L))) bad.push(where + ' 선 L·R 바뀜');
+    });
+    if (n === 2 && ![L, R].every((c) => lastB.some((q) => q.r === 2.75 && q.color === c))) bad.push('모터 돌기 색 없음');
+    return { bad, unsure: plugs ? '' : '선 그림 확인 필요' };
+  };
   window.__ivsAsmMissing = () => {
     if (!def || !def.steps) return null;
     const steps = def.steps, bands = steps.flatMap((s) => s.bands || []).concat(def.finalBands || []);
     const board = steps.some((s) => (s.parts || []).some((p) => String(p.n || '').startsWith('메인보드')));
     const rubber = /고무밴드|고무줄/.test(String(def.listNote || '') + steps.map((s) => s.note || '').join(' '));
-    return { cable: board ? bands.some((b) => b.r === 0.9) : null, band: rubber ? bands.some((b) => b.color === 0xfacc15) : null, finish: board ? !!(def.finalMark || DRIVE[def.id]) : null,
+    return { motor: catAny && catAny.name === '큐보' ? window.__ivsMotorColor(def) : null, cable: board ? bands.some((b) => b.r === 0.9) : null, band: rubber ? bands.some((b) => b.color === 0xfacc15) : null, finish: board ? !!(def.finalMark || DRIVE[def.id]) : null,
       // 처음 정리: 칩을 항목별로 따로(사용자 2026-12-23). [이름, 됐는지] — 모터·센서는 그 부품이 있는 작품만(null = 칩 없음), 화면 표시(MARKS)가 붙는지로 본다
       prep: (() => {
         const pd = def.prepDone || {}, marked = (re) => { const ns = steps.flatMap((s) => s.parts || []).map((p) => p.n || '').filter((n) => re.test(n)); return ns.length ? ns.every((n) => MARKS.some((m) => m[0] === n)) : null; };

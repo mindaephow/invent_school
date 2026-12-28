@@ -1,7 +1,7 @@
 """큐보 케이블 표시·완성 화면 도구(사용자 2026-12-19, 모범 = 3권 autocatapult). 조립도 스크립트는 좌표만 주고 모양은 여기서 만든다.
 wires(길들) 짧은 3선(검정·흰·흰) · ties(점, 색) 짝 색 띠 · plugs(시작, 끝) 듀폰 잭 — step.kw["bands"] 에 더한다. 단자 표시는 cable3.port_mark.
 finish(A, 마지막 step, 메인보드, 모드 번호들, 리모컨 자리) 완성 화면: 모드칸 파랑(카드·3D 리모컨 없음). 먼저 A.meta["finalBands"] 를 채워 둔다."""
-import base64, os
+import base64, os, sys
 import numpy as np
 import cable3
 
@@ -41,9 +41,21 @@ def plugs(pairs):
     return [{"pts": [[a[0] + dx, a[1], a[2]], [b[0] + dx, b[1], b[2]]], "closed": False, "r": 1.3, "color": 0x111111} for a, b in pairs for dx in (2.5, 0.0, -2.5)]
 
 
-def board_cables(board, servo, motors, port="3"):
+def _hand_paints():
+    """부른 조립 스크립트가 `["color"] == 0xffffff` 로 흰 선을 찾아 칠하는가 — 여기서 먼저 칠하면 그 assert 가 깨진다."""
+    f = sys._getframe(1)
+    while f and os.path.basename(f.f_code.co_filename) == "cubo_finish.py": f = f.f_back
+    try:
+        with open(f.f_code.co_filename, encoding="utf-8") as src: return '["color"] == 0xffffff' in src.read()
+    except (AttributeError, OSError):
+        return False
+
+
+def board_cables(board, servo, motors, port="3", paint=None):
     """메인보드 케이블(모범 = 3권 cubobike 55번): 서보 선(검정·흰·흰) → OUTPUT port, DC모터 선(흰 굵은 선) → 옆면 L(빨강)/R(파랑) 소켓, 짝 색 띠.
-    board·servo = (p, R) 화면에 그리는 자세, motors = [((p, R), "L"|"R"), …] — 어느 모터가 L/R 인지는 교재 작동방법 쪽."""
+    board·servo = (p, R) 화면에 그리는 자세, motors = [((p, R), "L"|"R"), …] — 어느 모터가 L/R 인지는 교재 작동방법 쪽.
+    메인보드 쪽 DC모터 플러그·선은 기본으로 L 빨강·R 파랑(5_부품사전, 틀리면 rulecheck 선 색 ❌). paint=True/False 로 강제할 수 있고,
+    안 주면 부른 스크립트가 흰색을 찾아 손으로 칠하는 옛 방식일 때만 흰색을 돌려준다(_hand_paints — 그 손 칠하기를 지우면 저절로 기본색)."""
     mp, mR = board; sp, sR = servo or (None, None)   # servo=None: 서보 없는 작품(모터 선만)
     part_end("메인보드")
     W = lambda p, R, v: [round(float(c), 2) for c in p + R @ np.array(v, float)]
@@ -61,11 +73,31 @@ def board_cables(board, servo, motors, port="3"):
     for (p, R), side in motors:
         part_end("DC모터")
         s, col, z = (-1, 0xef4444, 10) if side == "L" else (1, 0x38a3ff, 9)
-        out += [line([W(mp, mR, (s * 37.25, 13.6, z)), W(mp, mR, (s * 42, 13.6, z)), W(mp, mR, (s * 42, 6, z))], 0xffffff, 2.3),
-                line([W(mp, mR, (s * 42, 6, z)), W(mp, mR, (s * 44, -2, z)), W(mp, mR, (s * 44, -8, z))], 0xffffff, 1.4),
+        wc = col if (paint if paint is not None else not _hand_paints()) else 0xffffff   # 메인보드 쪽 두 줄만(모터 쪽 선은 흰색)
+        out += [line([W(mp, mR, (s * 37.25, 13.6, z)), W(mp, mR, (s * 42, 13.6, z)), W(mp, mR, (s * 42, 6, z))], wc, 2.3),
+                line([W(mp, mR, (s * 42, 6, z)), W(mp, mR, (s * 44, -2, z)), W(mp, mR, (s * 44, -8, z))], wc, 1.4),
                 line([W(p, R, (0, -16.5, 26.5)), W(p, R, (0, -16.5, 33)), W(p, R, (0, -10, 39))], 0xffffff, 1.4)]
         out += ties([(W(mp, mR, (s * 42, 9, z)), col), (W(p, R, (0, -16.5, 30)), col)])
     return out
+
+
+def motor_color_errors(bands):
+    """메인보드 쪽 DC모터 플러그(r 2.3)·선(r 1.4)이 L 0xef4444·R 0x38a3ff 인가 → 틀린 곳 글 목록(rulecheck 가 부른다).
+    board_cables 모양(3점 플러그 + 이어지는 선)이 두 개일 때만 본다 — 모터 하나·다른 방식 케이블은 건너뛴다.
+    어느 쪽이 L 인지는 좌표로 안다: 플러그가 뻗는 방향 = 보드 ±X, 선이 내려가는 쪽 = −Y, L 플러그가 R 보다 로컬 z 로 1 앞(10·9)."""
+    bands = bands or []
+    pl = [(a, b) for a, b in zip(bands, bands[1:]) if a.get("r") == 2.3 and b.get("r") == 1.4 and len(a["pts"]) == 3 and len(b["pts"]) == 3 and a["pts"][-1] == b["pts"][0]]
+    if len(pl) != 2: return []
+    L, R = 0xef4444, 0x38a3ff
+    cols = [(a.get("color"), b.get("color")) for a, b in pl]
+    if sorted(cols) != sorted([(L, L), (R, R)]):
+        return ["색 %s — L 0xef4444·R 0x38a3ff 여야 한다" % " / ".join("#%06x·#%06x" % c for c in cols)]
+    for i, (a, b) in enumerate(pl):   # i 번째 플러그가 L 이라고 놓고 z 차이가 +1 인지
+        x = -(np.array(a["pts"][1], float) - a["pts"][0]); x /= np.linalg.norm(x)
+        down = np.array(b["pts"][-1], float) - b["pts"][0]; y = -(down - x * (down @ x)); y /= np.linalg.norm(y)
+        if abs(float((np.array(a["pts"][0], float) - pl[1 - i][0]["pts"][0]) @ np.cross(x, y)) - 1.0) < 0.2:
+            return [] if cols[i][0] == L else ["L·R 색이 서로 바뀜(메인보드 로컬 −x 쪽이 L 빨강)"]
+    return []
 
 
 def sensor_cable(board, sensor, port, color, name="터치센서"):
@@ -120,7 +152,7 @@ def connect(A, plan, modes):
             assert sorted(s for _, s in motors) == ["L", "R"], "DC모터가 좌우로 안 나뉨"
         out = []
         if spec.get("servo"):   # 센서 선만 먼저 꽂는 번호(4권 cubogun 47번)는 서보 선·OUTPUT 표시 없음
-            out = board_cables(mb, pose(live("서보모터")[0]), motors, spec["servo"])
+            out = board_cables(mb, pose(live("서보모터")[0]), motors, spec["servo"], paint=spec.get("paint"))
         else:
             assert not motors, "DC모터 선은 board_cables 가 서보와 함께 그린다 — servo 없이 motors 는 지원 안 함"
         used = {}
@@ -154,6 +186,22 @@ def finish(A, step, mb, modes, remote_p=None, mode_no=None):
 if __name__ == "__main__":   # 작은 검사: 서보 쪽 선을 덧그리지 않고, 표에 없는 부품은 멈춘다
     pose = (np.zeros(3), np.eye(3))
     far = (np.array([-500.0, 0.0, 0.0]), np.eye(3))   # 메인보드를 멀리 둬서 서보 근처 점과 구분
+    two = [((np.zeros(3), np.eye(3)), "L"), ((np.zeros(3), np.eye(3)), "R")]
+    turned = np.array([[-1.0, 0, 0], [0, 0, 1], [0, 1, 0]])   # 보드가 누운·돌아간 자세에서도 같아야 한다
+    for bd in (far, (far[0], turned)):
+        on, off = board_cables(bd, None, two), board_cables(bd, None, two, paint=False)   # 기본 호출에서 칠해져야 한다
+        assert [b["color"] for b in on if b["r"] == 2.3] == [0xef4444, 0x38a3ff], "L·R 플러그 색"
+        assert motor_color_errors(on) == [], motor_color_errors(on)
+        assert motor_color_errors(off), "흰 선을 못 잡는다"
+        sw = [dict(b, color={0xef4444: 0x38a3ff, 0x38a3ff: 0xef4444}.get(b["color"], b["color"])) for b in on]
+        assert motor_color_errors(sw), "L·R 뒤바뀜을 못 잡는다"
+    assert motor_color_errors(board_cables(far, None, two[:1])) == [], "모터 하나는 건너뛴다"
+    import tempfile   # 흰색을 찾아 손으로 칠하는 옛 스크립트에는 흰색을 돌려준다
+    with tempfile.TemporaryDirectory() as d:
+        old = os.path.join(d, "old.py"); src = 'out = board_cables(far, None, two)  # b["color"] == 0xffffff\n'
+        open(old, "w", encoding="utf-8").write(src); g = {"board_cables": board_cables, "far": far, "two": two}
+        exec(compile(src, old, "exec"), g)
+        assert [b["color"] for b in g["out"] if b["r"] == 2.3] == [0xffffff] * 2, "옛 손 칠하기 스크립트"
     assert board_cables(far, None, []) == [], "서보 없으면 단자 선도 없어야 한다"
     assert not [b for b in board_cables(far, pose, []) for q in b["pts"] if q[0] > -250], "서보 쪽에 덧선이 있다"
     try:

@@ -41,7 +41,7 @@ import numpy as np
 from asmlib import *
 
 A = Asm("cubo-4-racingcar", "레이싱 자동차", "교재 92~100쪽 · 레이싱 자동차 (1~45단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="만드는 중 — 단계가 끝나기 전까지 LIST 개수는 안 맞는 것이 정상", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+        listNote="리모컨·리튬인산철 SET 은 조립 번호에 나오지 않는 부품이라 조립 개수에 없어요", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("racingcar_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("racingcar_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -664,7 +664,7 @@ _c44.p = MB1.p + _sh44
 assert np.linalg.norm((_c44.peg("p1")["pos"] - _P44.hole(_h44(-50.0))["pos"])[[0, 2]]) < 1, "44 p1"
 s44.move_made(Group("메인보드", [MB1]), _R44, pivot=tuple(float(v) for v in MB1.p), shift=tuple(float(v) for v in _sh44), dir=[0, 1, 0],
               hover=round(mv._len_along(MB1, np.array((0.0, 1.0, 0.0))) + mv.auto_hover.__defaults__[0], 1), group="44mb", marks={id(MB1): join_marks(_c44, [_P44])}, recv=(P59_36,))
-s44.cam = (-2.06, 0.88, False, None, None, None); s44.camSrc = "fit"
+s44.cam = (-2.06, 0.88, False, None, None, None); s44.camSrc = "eye"
 _prev44 = next((A.steps[_k].kw["bands"] for _k in range(42, 1, -1) if A.steps[_k].kw.get("bands")), [])
 s44.kw["bands"] = list(_prev44) + _c344.mode_mark(_c44.p, _c44.R, 1) + _c344.mode_mark(_c44.p, _c44.R, 3)   # 9번 모드
 # ── 45 ── 교재 100쪽 45: 케이블 연결(DC모터 → L·R MOTOR, 서보 → OUTPUT 3). 책 시점 = 위에서(모터 쪽이 위).

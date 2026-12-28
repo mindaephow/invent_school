@@ -14,10 +14,47 @@ FIELDS = ["면", "링", "부품", "대조", "방향", "부품방향", "판단과
 def load(p, default=None):
     return json.load(open(p, encoding="utf-8")) if os.path.exists(p) else default
 
+# ── 잠금 대조(규칙 C12, 사용자 2026-12-28): 파일이 다 있는 것과 책과 맞는 것은 다르다. 감독이 번호마다 직접 본 기록이 전부 있어야만 "잠글 수준"이 나온다.
+#   python final_audit.py <이름> --대조 <번호|완성> "방향: … / 뜬 위치: … / 바뀐 규칙: … / 재생: …"   (해당 부품이 없으면 "없음"이라고 적는다)
+#   대조한 뒤 그 번호 내용이나 완성 화면이 바뀌면 기록은 무효가 된다.
+KEYS = ("방향:", "뜬 위치:", "바뀐 규칙:", "재생:")
+
+def digests(name):
+    import hashlib
+    h = lambda x: hashlib.sha256(json.dumps(x, ensure_ascii=False, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+    steps = [{k: v for k, v in s.items() if k != "note"} for s in load(os.path.join(HERE, name + "_asm.json"), {"steps": []})["steps"]]
+    d = {str(i): h(s) for i, s in enumerate(steps, 1)}
+    e = open(asmpath.ap(name, "_entry.js"), encoding="utf-8").read(); i = e.find("finalBands:")
+    d["완성"] = h([steps, json.JSONDecoder().raw_decode(e[e.index("[", i):])[0] if i >= 0 else None])
+    return d
+
+def review_state(digest, rec):   # → 못 본(또는 본 뒤 바뀐) 번호 목록
+    return [k for k in digest if (rec.get(k) or {}).get("digest") != digest[k]]
+
+def review(name, n=None, text=None):
+    import time, rule_status
+    p = os.path.join(HERE, "refs", name, "lock_review.json"); rec = load(p, {}); dg = digests(name)
+    if n is not None:
+        if n not in dg: sys.exit("❌ 그런 번호가 없다: %s" % n)
+        part = [text.split(k, 1)[1].split(" / ")[0].strip() if k in text else "" for k in KEYS]
+        if not all(part): sys.exit("❌ 대조 기록에 %s 이(가) 비었다 — 책과 화면을 나란히 보고 본 것을 적는다" % ", ".join(k for k, v in zip(KEYS, part) if not v))
+        rec[n] = {"digest": dg[n], "본것": text, "때": time.strftime("%Y-%m-%d %H:%M")}
+        json.dump(rec, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    left = review_state(dg, rec)
+    try: allst = json.load(open(rule_status.FILE, encoding="utf-8")).get("lockreview") or {}
+    except (OSError, ValueError): allst = {}
+    allst[name] = {"done": len(dg) - len(left), "total": len(dg), "left": left}
+    rule_status.put("lockreview", allst)   # 화면 하단 '잠금 대조' 칩
+    return left
+
 def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     name = sys.argv[1]; fix = "--fix" in sys.argv
     D = os.path.join(HERE, "refs", name)
+    if "--대조" in sys.argv:
+        a = sys.argv[sys.argv.index("--대조") + 1:]
+        if len(a) < 2: sys.exit("사용: final_audit.py <이름> --대조 <번호|완성> \"방향: … / 뜬 위치: … / 바뀐 규칙: … / 재생: …\"")
+        left = review(name, a[0], a[1]); print("대조 기록 저장: %s번 — 남은 번호 %d개: %s" % (a[0], len(left), ", ".join(left) or "없음")); return
     asm = load(os.path.join(HERE, name + "_asm.json"), {"steps": []})["steps"]
     read = load(os.path.join(HERE, name + "_read.json"), {})
     checks = load(os.path.join(HERE, name + "_checks.json"), {})
@@ -77,7 +114,7 @@ def main():
         for x in w: by.setdefault(x if not x.startswith("카메라 fit 오차") else "카메라 fit 오차 상한 초과", []).append((n, x))
     lines = ["━ 완성 마무리 점검 (만든 번호 %d개: %d~%d번) ━" % (len(made), made[0], made[-1])]
     miss_rows = [(n, m) for n, m, _ in rows if m]
-    lines.append(("☐ 빠진 것 있음 — " + ", ".join("%d번" % n for n, _ in miss_rows)) if miss_rows else "☑ 빠진 것 없음(작업 점검·읽기 표·축·그림·비교 증거·카메라 출처)")
+    lines.append(("☐ 빠진 것 있음 — " + ", ".join("%d번" % n for n, _ in miss_rows)) if miss_rows else "☑ 파일·기록은 빠진 것 없음(작업 점검·읽기 표·축·그림·비교 증거·카메라 출처) — 책과 맞다는 뜻이 아니다")
     for n, m in miss_rows:
         for x in m: lines.append("   ☐ %d번: %s" % (n, x))
     for key, lst in by.items():
@@ -85,6 +122,9 @@ def main():
         detail = "" if not key.startswith("카메라 fit") else " (" + "; ".join("%d번 %s" % (n, x.split("오차 ")[1].split(" ")[0]) for n, x in lst) + ")"
         lines.append("⚠ %s — %s번%s" % (key, ns, detail))
     lines.append("※ 마무리한 번호는 번호판 파랑, 확인 필요(review)는 주황. 완료 버튼을 누르면 주황이 파랑으로 바뀐다.")
+    left = review(name)
+    lines.append("■ 판정: " + ("아직 잠글 수준이 아니다 — " + " · ".join(([("감독이 책과 대조하지 않았거나 대조 뒤 바뀐 번호 %d개: " % len(left)) + ", ".join(left)] if left else []) + (["빠진 파일·기록 있음"] if miss_rows else []))
+                 if left or miss_rows else "번호마다 대조 기록 있음 — 잠글 수준(rulecheck ❌0·위반 0·하단 빨간 칩도 함께 확인)"))
     out = chr(10).join(lines); print(out)
     with open(os.path.join(D, "final_audit.md"), "w", encoding="utf-8") as f: f.write(out)
     print("저장: refs/%s/final_audit.md" % name)
