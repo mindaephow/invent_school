@@ -496,13 +496,18 @@ class Step:
             q = s.place("캐터필러", np.stack([np.array([0.0, 0.0, 1.0]), u, t], axis=1), tuple(c + 25.8 * u + np.array([0.0, 0.0, -9.0]))); q.extra["loose"] = True; q._how = "set"; links.append(q)
         return sp, links
 
-    def copy_to_slot(s, g, slot, store, until, shift=(0, 0, 300)):
+    def copy_to_slot(s, g, slot, store, until, shift=(0, 0, 300), current=False, mirror=None):
         """이미 만든 부품 묶음 g 를 그대로 복사해 다른 창고(slot)에 보관한다(교재 "N~M번 2개 만들기"의 둘째 벌 — 새로 만들지 않고 복사).
         복사본은 이번 단계 부품으로 들어가 이번 단계부터 until−1 단계까지 창고 slot 에 '보관 중'(store 이름, 화면에 안 그려짐)이고 until 단계부터 보인다.
         shift: 원본과 겹침 검사가 안 걸리게 떨어뜨려 두는 거리(보관 중에는 안 보인다). 복사본에는 안내점·화살표가 없고, 부품 개수 검사(읽기 표)에서는 빠진다. 반환: 복사한 부품 묶음(Group)."""
         sh = np.array(shift, float); out = []; hide = list(range(s.index, int(until)))
         for pt in g.parts:
-            p, R = pt._base if pt._base else (pt.p, pt.R)
+            p, R = pt._base if pt._base and not current else (pt.p, pt.R)   # current=True: move_made 로 옮겨 둔 지금 자세를 복사
+            if mirror is not None:   # mirror=(축 0~2, 좌표): 그 평면에 대한 거울상 복사(p'=거울 p, R'=M·R·S, S=부품 로컬 x 반사) — 2026-12-28 apc 둘째 벌
+                ax, c = mirror; M, S = np.eye(3), np.diag([-1.0, 1.0, 1.0]); M[ax, ax] = -1
+                pts = [(k, np.array(q["pos"], float), np.array(q["dir"], float)) for k in ("pegs", "holes") for q in pt.conn.get(k, [])]
+                assert all(any(k == j and np.allclose(S @ a, b, atol=0.2) and np.allclose(S @ d, e, atol=0.01) for j, b, e in pts) for k, a, d in pts), "copy_to_slot mirror: %s 연결점이 로컬 x 대칭이 아니다" % pt.n
+                p = np.array(p, float); p[ax] = 2 * c - p[ax]; R = M @ R @ S
             ex = {"hideAt": hide, "store": store, "slot": int(slot), "noGuide": True, "copyOf": "%d:%d" % (pt.step.index, pt.step.parts.index(pt))}   # noGuide: 복사본은 안내 화살표가 없다
             ex.update({k: pt.extra[k] for k in ("horizontal", "headDown") if k in pt.extra})   # 자세 성격(눕힌 T축 등)은 복사본도 같다 — 안 따라가면 "접시 머리가 위로" 검사가 복사본에서 걸린다(2026-11-15 꼬마기사 12번)
             out.append(s._add(Part(pt.n, R, np.array(p, float) + sh, s, ex), "copy"))
