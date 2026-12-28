@@ -702,7 +702,7 @@ def _prestate(A, k):
     def fl(q):
         e = q.extra or {}; m = mm.get(key(q))
         if m and m.get("dir") and m.get("hover"): u = np.array(m["dir"], float); return u / (np.linalg.norm(u) or 1.0) * float(m["hover"]), float(m.get("order") or m.get("joinOrder") or 1)
-        if q.step.index == k and e.get("dir") and not (e.get("seated") or e.get("noGuide") or e.get("side") or e.get("move") or e.get("settleDir") is not None or str(k) in (e.get("poseAt") or {})):
+        if q.step.index == k and e.get("dir") and not (e.get("seated") or (e.get("noGuide") and not e.get("lifted")) or e.get("side") or e.get("move") or e.get("settleDir") is not None or str(k) in (e.get("poseAt") or {})):   # lifted: 화면은 noGuide+dir 부품도 띄워 그린다
             u = np.array(e["dir"], float); return u / (np.linalg.norm(u) or 1.0) * float(e.get("hover") or (_HOVER_RECV if e.get("recv") else _HOVER)), float(e.get("joinOrder") or 1)
         return np.zeros(3), float(e.get("joinOrder") or 1)
     st = {}

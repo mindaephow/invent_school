@@ -1,0 +1,13 @@
+{
+ "step": 28,
+ "speed": 0.5,
+ "durationMs": 4026,
+ "moverCount": 3,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "39프레임+3단블록 2 동시@2500 이동 60"
+ ],
+ "savedAt": "2026-12-28 16:07:38",
+ "stepHash": "70c4a2ce463a4d29"
+}

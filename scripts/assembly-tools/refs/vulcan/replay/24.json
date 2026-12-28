@@ -1,0 +1,12 @@
+{
+ "step": 24,
+ "speed": 0.5,
+ "durationMs": 9790,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [],
+ "note": "감독이 화면에서 재생, 요약만 저장",
+ "savedAt": "2026-12-28 11:49:56",
+ "stepHash": "63112fcbcdd9c823"
+}

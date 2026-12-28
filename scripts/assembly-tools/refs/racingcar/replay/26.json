@@ -1,0 +1,13 @@
+{
+ "step": 26,
+ "speed": 0.5,
+ "durationMs": 4057,
+ "moverCount": 16,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "두 벌 16개 동시@2516 이동 60"
+ ],
+ "savedAt": "2026-12-28 15:50:08",
+ "stepHash": "cfaebeec00efb29a"
+}
