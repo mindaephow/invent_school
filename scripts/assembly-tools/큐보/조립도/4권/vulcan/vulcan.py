@@ -716,6 +716,25 @@ floor_lift(A, 43)
 for _k in (52, 53, 54):   # 임시: 뒤 번호가 아직 뼈대 — 43번 올림만큼, 그 번호 작업 때 다시
     A.meta["lift"] = {**A.meta["lift"], str(_k): max(float(A.meta["lift"].get(str(_k), 0)), float(A.meta["lift"].get("43", 0)))}
 
+# ── 44 ── (교재 77쪽 44번: 새 713프레임(세움, 긴 쪽 X 13칸·높이 Y 7줄)을 다리 +Z 쪽 3단블록 옆 돌기 4곳(1·13칸 × 3·7줄)에 끼움. 40번 판의 반대 면이라 상자가 된다. 결합 전 화살표 4)
+s44 = SKEL[43]; s44.kw.pop("noPart", None)
+s44.note = "[교재 44] 다리 앞쪽에 713프레임을 대어 상자를 만든다"
+import stepchecks
+_A44 = sorted([q for q in _legA if q.n == "3단블록"], key=lambda q: -stepchecks.pose_at(A, q, 43)[0][1])   # 위 → 아래
+_B44 = sorted([q for q in _legB if q.n == "3단블록"], key=lambda q: -stepchecks.pose_at(A, q, 43)[0][1])
+def _pz44(q):
+    R = stepchecks.pose_at(A, q, 43)[1]
+    return q, [c["id"] for c in q.conn["pegs"] if (R @ np.array(c["dir"], float))[2] > 0.9][0]
+_R44 = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)   # 긴 쪽 X, 두께 Z, 7줄 Y
+pl44 = s44.recv("713프레임", _R44, {_hole40(60, 10): _pz44(_A44[0]), _hole40(60, -30): _pz44(_A44[1]),
+                                    _hole40(-60, 10): _pz44(_B44[0]), _hole40(-60, -30): _pz44(_B44[1])}, hostPose=True)
+s44.cam = (0.68, 1.20, False, None, None, None); s44.camSrc = "fit"   # axes_fit 44_U 91점 평균 0.27px
+mv.auto_hover(A)
+floor_lift(A, 44)
+A.meta["lift"] = {**A.meta["lift"], "44": max(float(A.meta["lift"].get("44", 0)), float(A.meta["lift"].get("43", 0)))}   # 앞 번호 바퀴가 계속 보인다 — 43번 올림을 이어받는다
+for _k in (52, 53, 54):   # 임시: 뒤 번호가 아직 뼈대 — 44번 올림만큼, 그 번호 작업 때 다시
+    A.meta["lift"] = {**A.meta["lift"], str(_k): max(float(A.meta["lift"].get(str(_k), 0)), float(A.meta["lift"].get("44", 0)))}
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
