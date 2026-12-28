@@ -485,6 +485,47 @@ s31.kw["moveMade"]["%d:%d" % (P515_30.step.index, P515_30.step.parts.index(P515_
 mv.auto_hover(A)
 s31.cam = (2.60, 0.88, False, None, None, None); s31.camSrc = "fit"
 
+# ── 32 ── 교재 97쪽 32: 새 창고. 흰 59프레임(긴 쪽 Z 9칸, 5줄 = X, 줄1 = +X)의 515 쪽 끝 줄 3·7번에 리벳 2개, 검은 515프레임(긴 쪽 X 15칸)의 열1·줄1·줄5 를 얹고, 515 열1 줄3 = 59 끝 줄 5번을 8볼트(위)·너트(아래).
+#   초록 링 2(515 열1 줄1·5) + 노랑 1(줄3). 겹치는 것은 515 열1 한 줄.
+_HM32 = {str(j): "다른 창고 조립품" for j in range(1, 32)}
+s32 = SKEL[31]; s32.kw.pop("noPart", None); s32.kw["slot"] = 2; s32.kw["hideMade"] = dict(_HM32)
+s32.note = "[교재 32] 흰 판 끝 줄의 구멍 2개에 리벳을 꽂고, 큰 검은 판의 끝 줄을 얹어 끼워요. 가운데 구멍에 8볼트를 위에서 넣고 판 아래에서 너트로 조여요."
+P59_32 = s32.place("59프레임", _RZ, (0, 2.5, 0))
+RV32, P515_32 = mv.rivet_join(s32, P59_32, [(3, 1), (7, 1)], "515프레임", np.eye(3), [(1, 1), (1, 5)])
+BT32 = s32.attach("8볼트", np.eye(3), {"p1": (P515_32, "홀면 +y 열1·줄3")}, joinOrder=3)
+NT32 = s32.attach("너트", np.eye(3), {"p1": (P59_32, "홀면 -y 열5·줄1")}, joinOrder=4, hover=2 * mv.plate_hover())   # 책처럼 너트가 판 아래로 보이게
+BT32.extra["pegDepth"] = BT32.conn["pegs"][0]["len"]   # 긴 나사 길이(5_부품사전 볼트 ⑤)
+mv.auto_hover(A)
+s32.cam = (-0.45, 0.85, False, [(-100, 0, -70), (200, 200, 70)], None, None); s32.camSrc = "fit"   # focus 2점 = 묶음 전체 상자
+
+# ── 33 ── 교재 98쪽 33: 검은 39프레임(긴 쪽 Z)을 59 의 515 반대쪽(-X)에 맞대어 놓고, 3단블록 2개(긴 축 X)를 양 끝 열(1·9)에 꽂는다. 블록 아래 돌기 3개 = 39 두 줄 + 59 끝 줄 1개(초록 링 6).
+s33 = SKEL[32]; s33.kw.pop("noPart", None); s33.kw["slot"] = 2; s33.kw["hideMade"] = dict(_HM32)
+s33.note = "[교재 33] 검은 프레임을 흰 판 옆에 붙여 놓고, 3단블록 2개를 양 끝에 가로로 꽂아 흰 판과 검은 프레임을 이어요."
+_R33 = orient("3단블록", {"돌기면 +z": "위", "돌기면 +x": "+X"})
+B33 = [s33.attach("3단블록", _R33, {"p7": (P59_32, "h%d" % _h59w)}) for _h59w in (5, 45)]   # 59 끝 줄(-X) 열1(-Z), 열9(+Z)
+# 39 자리는 두 블록의 남은 아래 돌기 2개씩에서 계산한다(3_번호하나 7단계 바탕판 recv — 이미 놓인 판이라 화살표는 블록 것만)
+P39_33 = s33.recv("39프레임", _RZ, {"h%d" % (_c39 + _i): (_b, _pg) for _b, _c39 in zip(B33, (1, 25)) for _i, _pg in enumerate(("p6", "p8"))}, noGuide=True)
+for _k33 in ("recv", "dir", "marks"): P39_33.extra.pop(_k33, None)
+for _b in B33: _b.extra["marks"] = join_marks(_b, [P59_32, P39_33])
+mv.auto_hover(A)
+s33.cam = (-0.43, 0.76, False, [(-100, 0, -70), (190, 100, 70)], None, None); s33.camSrc = "fit"   # focus 2점 = 묶음 전체 상자(넓게 열어 새 부품이 화면 밖으로 안 잘리게)
+
+# ── 34 ── 교재 98쪽 34: 흰 19프레임(긴 쪽 Z, 구멍 축 X)을 세워 1번·9번 구멍을 두 3단블록의 바깥(-X) 끝 돌기에 옆에서 끼운다(초록 링 2).
+s34 = SKEL[33]; s34.kw.pop("noPart", None); s34.kw["slot"] = 2; s34.kw["hideMade"] = dict(_HM32)
+s34.note = "[교재 34] 흰 19프레임의 양 끝 구멍을 두 블록의 옆 돌기에 끼워요."
+_R34 = np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], float)   # 긴 쪽(로컬 x) → +Z, 구멍 축(로컬 y) → +X, 폭(로컬 z) → 위
+P19_34 = s34.recv("19프레임", _R34, {"h1": (B33[0], "p2"), "h9": (B33[1], "p2")})
+mv.auto_hover(A)
+s34.cam = (-1.14, 1.08, False, [(-105, 0, -55), (170, 40, 55)], None, None); s34.camSrc = "fit"   # focus 2점 = 묶음 전체 상자(넓게 열어 새 부품이 화면 밖으로 안 잘리게)
+
+# ── 35 ── 교재 98쪽 35: 검은 39프레임(긴 쪽 Z)을 두 3단블록 윗돌기 3개씩 위에 덮는다. 책 링·화살표는 양 바깥 돌기 4개뿐(가운데 돌기도 들어간다).
+s35 = SKEL[34]; s35.kw.pop("noPart", None); s35.kw["slot"] = 2; s35.kw["hideMade"] = dict(_HM32)
+s35.note = "[교재 35] 검은 39프레임을 두 블록 위에 덮어 끼워요."
+P39T35 = s35.recv("39프레임", _RZ, {"h%d" % (_o + _i): (B33[_b], _pg) for _b, _o in ((0, 1), (1, 25)) for _i, _pg in enumerate(("p3", "p4", "p5"))}, hover=2 * mv.plate_hover())   # 책처럼 높이 띄워 블록이 다 보이게
+P39T35.extra["skipMates"] = ["3단블록.p4"]   # 책 35번은 바깥 돌기에만 링·화살표
+mv.auto_hover(A)
+s35.cam = (-1.09, 0.86, False, [(-65, 0, -55), (170, 140, 55)], None, None); s35.camSrc = "fit"   # focus 2점 = 묶음 전체 상자(넓게 열어 새 부품이 화면 밖으로 안 잘리게)
+
 A.meta["lift"] = {**(A.meta.get("lift") or {}), "3": floor_lift(A, 3)}   # 3번 볼트가 판 아래로 멀리 있어 화면 전체를 올린다(G24)
 for _k in (4, 5, 6): A.meta["lift"] = {**A.meta["lift"], str(_k): floor_lift(A, _k)}
 from asmlib import _view_low
@@ -495,6 +536,7 @@ floor_lift(A, 10)   # 10번 결합 전 띄운 17·너트가 바닥 아래 — �
 floor_lift(A, 18)   # 18번 아래에서 올라오는 너트가 바닥 아래 — 화면 전체를 올린다(G24)
 floor_lift(A, 19)   # 19번 아래로 띄운 서보혼·17프레임·부시가 바닥 아래 — 화면 전체를 올린다(G24)
 floor_lift(A, 23)   # 23번 아래에서 올라오는 515·너트가 바닥 아래 — 화면 전체를 올린다(G24)
+floor_lift(A, 32)   # 32번 아래에서 올라오는 너트가 바닥 아래 — 화면 전체를 올린다(G24)
 import stepchecks; stepchecks.apply(A, "racingcar")
 
 # ── 03 부품 정리 (1차): 번호별 사용 부품(교재 92~100쪽에서 읽음)
