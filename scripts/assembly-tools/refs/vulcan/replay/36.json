@@ -1,0 +1,42 @@
+{
+ "step": 36,
+ "speed": 0.5,
+ "durationMs": 5611,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "1:2단블록@2446",
+  "2:2단블록@3774"
+ ],
+ "movers": [
+  {
+   "idx": 1,
+   "start": [
+    52.5,
+    10,
+    -10
+   ],
+   "final": [
+    2.5,
+    10,
+    -10
+   ]
+  },
+  {
+   "idx": 2,
+   "start": [
+    52.5,
+    10,
+    10
+   ],
+   "final": [
+    2.5,
+    10,
+    10
+   ]
+  }
+ ],
+ "savedAt": "2026-12-28 17:10:23",
+ "stepHash": "4e29cf0668a7b135"
+}

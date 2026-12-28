@@ -1,0 +1,28 @@
+{
+ "step": 35,
+ "speed": 0.5,
+ "durationMs": 4083,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "131:터치센서@2249"
+ ],
+ "movers": [
+  {
+   "idx": 131,
+   "start": [
+    53.787,
+    74,
+    -130
+   ],
+   "final": [
+    14.587,
+    74,
+    -130
+   ]
+  }
+ ],
+ "savedAt": "2026-12-28 16:54:37",
+ "stepHash": "4319f96b056093bb"
+}

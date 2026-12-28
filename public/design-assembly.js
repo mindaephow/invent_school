@@ -998,8 +998,9 @@
         const _ds = def.steps[i - 1], _merge = !!_ds && stepMade(_ds) && !(_ds.parts || []).length && i !== last();   // 새 부품 없이 합치기·연결만 하는 번호(사용자 지시 2026-11-10) — 번호판에 '합' 으로 따로 표시
         b.textContent = tag + (st === 'done' ? ' ✓' : st === 'edit' ? ' 🛠' : '') + (adm ? warnMark(i) + violMark(i) : '') + (_merge ? ' 합' : '');
         // 모터를 끼우는 번호에는 DC·서보 표시(사용자 2026-12-23). 큐보바이크는 다른 작업 중이라 뺐다
-        const _fromGuide = Object.keys((_ds && _ds.moveMade) || {}).map((k) => k.split(':')).filter(([s]) => def.steps[s - 1] && def.steps[s - 1].guideOnly).map(([s, j]) => (def.steps[s - 1].parts || [])[j]).filter(Boolean);   // 영점 안내(guideOnly) 번호에서 옮겨 와 끼우는 부품. copyOf = 둘째 벌 복사본(새로 끼우는 것이 아님)
-        const _mot = !_ds || def.id === 'cubo-3-cubobike' ? [] : MARKS.filter(([m]) => [...(_ds.parts || []).filter((p) => !p.copyOf), ..._fromGuide].some((p) => p.n === m)).map((x) => x[1]);
+        // 영점 안내(guideOnly) 번호의 모터를 처음 옮기는 번호 = 실제로 끼우는 번호라 거기에도 붙인다(사용자 2026-12-28). copyOf = 둘째 벌 복사본(새로 끼우는 것이 아님)
+        const _inst = Object.keys((_ds && _ds.moveMade) || {}).map((k) => { const [m, p] = k.split(':').map(Number), src = def.steps[m - 1]; return src && src.guideOnly && !def.steps.slice(m, i - 1).some((s) => s.moveMade && s.moveMade[k]) ? (src.parts || [])[p] : null; }).filter(Boolean);
+        const _mot = !_ds || def.id === 'cubo-3-cubobike' ? [] : MARKS.filter(([m]) => [...(_ds.parts || []).filter((p) => !p.copyOf), ..._inst].some((p) => p.n === m)).map((x) => x[1]);
         _mot.forEach((t) => { const s = document.createElement('span'); s.textContent = t; s.style.cssText = 'display:inline-block;margin-left:4px;padding:0 4px;border-radius:6px;font-size:11px;font-weight:700;color:#fff;pointer-events:none;background:' + { DC: '#7C3AED', servo: '#16A34A', IR: '#DC2626', touch: '#0284C7', LED: '#EA580C' }[t] + ';'; b.appendChild(s); });   // 눌리는 대상은 단추 그대로
         // 작업 진행 표시(관리자만): 일부 번호만 만든 조립도에서 마무리하고 넘어간 번호는 파랑, 확인 필요(review)는 주황 — 안 만든 번호는 그대로 둔다
         const made = i !== last() && stepMade(def.steps[i - 1]);
