@@ -529,6 +529,60 @@ floor_lift(A, 32)
 _low32 = _al26._view_low(A, 32)[0]
 if _low32 is not None and _low32 < 0: A.meta["lift"] = {**A.meta["lift"], "32": float(np.ceil(-_low32 - 1e-9))}
 
+# ── 33 ── (교재 76쪽 33번: 24번 흰 판 다리의 아래 끝 구멍(책 초록 링 = -X 면 5×9 격자의 -Z 쪽에서 2칸·맨 아래 줄, holefit 점 2.9 = h2)에 축을 통과시키고 -X 쪽 바깥에서 데코바퀴(살 보이는 면 바깥) → 부시(넓은 쪽 바깥). 축은 두 판 가운데(34번 반대쪽 바퀴·부시 자리). 결합 전 화살표 3, 책처럼 한 줄)
+s33 = SKEL[32]; s33.kw.pop("noPart", None)
+s33.note = "[교재 33] 다리 아래 끝 구멍에 축을 통과시키고 데코바퀴와 부시를 끼운다"
+s33.kw["slot"] = 1; s33.kw["hideMade"] = {"17:1": "창고 2 보관"}
+_h33 = "h2"   # 맨 아래 줄, -Z 쪽에서 2칸(f59a·f59b 같은 구멍)
+_ax33 = s33.attach("축", rot_z(-90), {"p1": (f59b, _h33)}, dir=[-1, 0, 0], joinOrder=1, hostPose=True)
+mv.slide_end(_ax33, "+x", float((f59a.p[0] + f59b.p[0]) / 2) + _hz, end="+")   # 축 가운데 = 두 판 가운데
+_ax33.extra["pegDepth"] = round(float(_ax33.p[0] + _hz - _ax33.extra["marks"][0][0]), 2)   # 화살표 끝 = 구멍 입구, 축은 거기서 끝까지 들어가는 길이
+_wh33 = mv.on_shaft(s33, "데코바퀴", _ax33, "-x", R=rot_z(-90), against=f59b, joinOrder=2, hostPose=True)   # 모델 -y(살 보이는 면) = -X 바깥
+_bu33 = mv.on_shaft(s33, "부시", _ax33, "-x", against=_wh33, joinOrder=3, hostPose=True)
+s33.cam = (-2.06, 1.15, False, None, None, None); s33.camSrc = "fit"   # mkfit3d 33_P 10점 평균 2.71px
+mv.auto_hover(A)
+floor_lift(A, 33)
+_low33 = _al26._view_low(A, 33)[0]   # 26번과 같은 이유(25번에서 세운 흰 묶음)
+if _low33 is not None and _low33 < 0: A.meta["lift"] = {**A.meta["lift"], "33": float(np.ceil(-_low33 - 1e-9))}
+for _k in (52, 53, 54):   # 임시: 뒤 번호(52·53·완성)는 아직 뼈대 — 바퀴가 바닥 아래로 안 가게 33번 올림만큼, 그 번호 작업 때 다시
+    A.meta["lift"] = {**A.meta["lift"], str(_k): max(float(A.meta["lift"].get(str(_k), 0)), float(A.meta["lift"].get("33", 0)))}
+
+# ── 34 ── (교재 76쪽 34번: 33번 축의 +X 끝(다리 반대쪽)에 데코바퀴(살 보이는 면 바깥) → 부시(넓은 쪽 바깥). 33번 -X 쪽의 거울 대칭, 결합 전 화살표 2 한 줄)
+s34 = SKEL[33]; s34.kw.pop("noPart", None)
+s34.note = "[교재 34] 축의 반대쪽 끝에 데코바퀴와 부시를 끼운다"
+s34.kw["slot"] = 1; s34.kw["hideMade"] = {"17:1": "창고 2 보관"}
+_wh34 = mv.on_shaft(s34, "데코바퀴", _ax33, "+x", R=rot_z(90), against=f59a, joinOrder=1, hostPose=True)   # 모델 -y(살 보이는 면) = +X 바깥
+_bu34 = mv.on_shaft(s34, "부시", _ax33, "+x", against=_wh34, joinOrder=2, hostPose=True)
+s34.cam = (2.23, 1.22, False, None, None, None); s34.camSrc = "fit"   # mkfit3d 34_P 14점 평균 1.86px
+mv.auto_hover(A)
+floor_lift(A, 34)
+_low34 = _al26._view_low(A, 34)[0]
+if _low34 is not None and _low34 < 0: A.meta["lift"] = {**A.meta["lift"], "34": float(np.ceil(-_low34 - 1e-9))}
+A.meta["lift"] = {**A.meta["lift"], "34": max(float(A.meta["lift"].get("34", 0)), float(A.meta["lift"].get("33", 0)))}   # 33번과 같은 흰 다리 묶음
+
+# ── 35 ── (교재 76쪽 35번: 터치센서를 +X 흰 판(f59a) 바깥면에. 책 초록 링 2 = 위에서 4줄째, +Z 끝에서 1·3칸(h30·h28), 가운데 돌기 p2 는 h29(링 없음). rot_z(-90) = 돌기 −X(판 쪽)·점 3개/단자 +Z(책 왼쪽)·둥근 검은 버튼 −Z)
+s35 = SKEL[34]; s35.kw.pop("noPart", None)
+s35.note = "[교재 35] 터치센서를 흰 판 다리의 바깥면에 끼운다"
+s35.kw["slot"] = 1; s35.kw["hideMade"] = {"17:1": "창고 2 보관"}
+ts35 = s35.attach("터치센서", rot_z(-90), {"p1": (f59a, "h28"), "p3": (f59a, "h30")}, dir=[1, 0, 0], hostPose=True)
+ts35.extra["skipMates"] = ["터치센서.p2"]   # 책은 양 끝 링 2개만 그린다
+s35.cam = (2.10, 1.12, False, None, None, None); s35.camSrc = "fit"   # mkfit3d 35_P 13점 평균 0.56px
+mv.auto_hover(A)
+floor_lift(A, 35)
+_low35 = _al26._view_low(A, 35)[0]
+if _low35 is not None and _low35 < 0: A.meta["lift"] = {**A.meta["lift"], "35": float(np.ceil(-_low35 - 1e-9))}
+A.meta["lift"] = {**A.meta["lift"], "35": max(float(A.meta["lift"].get("35", 0)), float(A.meta["lift"].get("34", 0)))}   # 34번과 같은 흰 다리 묶음
+
+# ── 36 ── (교재 76쪽 36번: 새 작업대(창고 2). 3단블록(긴 축 Z, 위·아래 돌기, 구멍 ±X)의 +X 면 양 끝 구멍(h1·h3, 가운데 빔)에 2단블록 2개(긴 축 X, 3단블록과 직각)의 끝 돌기. 결합 전 화살표 2. 36~39번 다리 2벌 중 한 벌만 — 둘째 벌은 39번에서 copy_to_slot)
+s36 = SKEL[35]; s36.kw.pop("noPart", None)
+s36.note = "[교재 36] 3단블록 옆 구멍 양 끝에 2단블록 2개의 끝 돌기를 끼운다"
+s36.kw["slot"] = 2; s36.kw["hideMade"] = {str(_m): "창고 2 보관" for _m in range(1, 36)}
+bk36 = s36.place("3단블록", orient("3단블록", {"돌기면 +z": "위", "돌기면 +x": "+Z"}), (-12.5, 10, 0))   # 새 창고 첫 부품(A4), 조립 전체가 원점 둘레
+R_B36 = orient("2단블록", {"돌기면 +z": "위", "돌기면 +x": "+X"})
+_bk36 = [s36.attach("2단블록", R_B36, {"p2": (bk36, _h)}, dir=[1, 0, 0]) for _h in ("h1", "h3")]
+s36.cam = (0.93, 1.04, False, None, None, None); s36.camSrc = "fit"   # mkfit3d 36_U 11점 평균 2.26px
+mv.auto_hover(A)
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {

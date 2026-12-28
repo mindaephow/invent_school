@@ -1,0 +1,42 @@
+{
+ "step": 34,
+ "speed": 0.5,
+ "durationMs": 5376,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "129:데코바퀴@2313",
+  "130:부시@3833"
+ ],
+ "movers": [
+  {
+   "idx": 129,
+   "start": [
+    60.5,
+    24,
+    -150
+   ],
+   "final": [
+    18,
+    24,
+    -150
+   ]
+  },
+  {
+   "idx": 130,
+   "start": [
+    97.25,
+    24,
+    -150
+   ],
+   "final": [
+    28.75,
+    24,
+    -150
+   ]
+  }
+ ],
+ "savedAt": "2026-12-28 16:43:27",
+ "stepHash": "3cbdd6a5ba02b906"
+}

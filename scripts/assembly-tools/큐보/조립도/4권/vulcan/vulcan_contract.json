@@ -216,20 +216,32 @@
 "noPart": false
 },
 "33": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 1,
+"데코바퀴": 1,
+"부시": 1
+},
+"noPart": false
 },
 "34": {
-"parts": {},
-"noPart": true
+"parts": {
+"데코바퀴": 1,
+"부시": 1
+},
+"noPart": false
 },
 "35": {
-"parts": {},
-"noPart": true
+"parts": {
+"터치센서": 1
+},
+"noPart": false
 },
 "36": {
-"parts": {},
-"noPart": true
+"parts": {
+"3단블록": 1,
+"2단블록": 2
+},
+"noPart": false
 },
 "37": {
 "parts": {},
