@@ -90,5 +90,51 @@
    "이유": "점검 칩 — verify_step 기록 없음(왼쪽 칩이 회색) — python verify_step.py racingcar 19 (record_check.py 가 자동으로 돌린다)",
    "해결": "python rulecheck.py racingcar 19 로 해결 방법을 보고 먼저 끝낸다(05_조립.md)"
   }
+ ],
+ "39": [
+  {
+   "과정": "앞 번호 그림 DB 업로드",
+   "이유": "DB 에 없는 그림: 38_1, 38_2, 38_4",
+   "해결": "python dbimgcheck.py racingcar 로 확인하고 refs_upload 로 올린 뒤 화면에서 🖼 로 확인한다(큐보 부품결합규칙.md I1)"
+  },
+  {
+   "과정": "앞 번호 38",
+   "이유": "아직 작성 전(부품 없음)",
+   "해결": "앞 번호부터 끝낸다 — 번호는 순서대로"
+  }
+ ],
+ "42": [
+  {
+   "과정": "앞 번호 41",
+   "이유": "사용자 ✓ 도, 지금 내용과 같은 비교 증거(record_check)도 없음",
+   "해결": "화면에서 책과 나란히 비교하고 record_check.py 로 증거를 남긴다(05 5-5)"
+  },
+  {
+   "과정": "규칙 점검 41번",
+   "이유": "증거 — 비교 증거도 사용자 ✓ 도 없음",
+   "해결": "python rulecheck.py racingcar 41 로 해결 방법을 보고 먼저 끝낸다(화면에서 책과 나란히 비교한 뒤 python record_check.py <이름> <번호> <캡처.png> \"<비교 결과>\" 로 증거를 남긴다(내용이 바뀌었으면 다시).)"
+  },
+  {
+   "과정": "규칙 점검 41번",
+   "이유": "점검 칩 — verify_step 기록 없음(왼쪽 칩이 회색) — python verify_step.py racingcar 41 (record_check.py 가 자동으로 돌린다)",
+   "해결": "python rulecheck.py racingcar 41 로 해결 방법을 보고 먼저 끝낸다(05_조립.md)"
+  }
+ ],
+ "43": [
+  {
+   "과정": "앞 번호 42",
+   "이유": "사용자 ✓ 도, 지금 내용과 같은 비교 증거(record_check)도 없음",
+   "해결": "화면에서 책과 나란히 비교하고 record_check.py 로 증거를 남긴다(05 5-5)"
+  },
+  {
+   "과정": "규칙 점검 41번",
+   "이유": "증거 — 비교 증거도 사용자 ✓ 도 없음",
+   "해결": "python rulecheck.py racingcar 41 로 해결 방법을 보고 먼저 끝낸다(화면에서 책과 나란히 비교한 뒤 python record_check.py <이름> <번호> <캡처.png> \"<비교 결과>\" 로 증거를 남긴다(내용이 바뀌었으면 다시).)"
+  },
+  {
+   "과정": "규칙 점검 41번",
+   "이유": "점검 칩 — verify_step 기록 없음(왼쪽 칩이 회색) — python verify_step.py racingcar 41 (record_check.py 가 자동으로 돌린다)",
+   "해결": "python rulecheck.py racingcar 41 로 해결 방법을 보고 먼저 끝낸다(05_조립.md)"
+  }
  ]
 }

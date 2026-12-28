@@ -118,6 +118,7 @@
     const n = String(name || '');
     const sx = dims[0], sy = dims[1], sz = dims[2];
     const eqb = eqBoxes(n, sx, sy, sz); if (eqb) return eqb;
+    if (n === '기어 프레임') { const r = sx / 2 - GEAR_TOOTH; return [{ c: [0, 0, 0], h: [r, sy / 2, r], rd: r }]; }   // 톱니 원판 — 정사각 상자면 빈 모서리가 이웃 블록·프레임을 파고든 것으로 나온다(장갑차 29번, 2026-12-28)
     // 꺾인 프레임은 정사각·직사각 통상자로 보면 빈 모서리까지 몸통으로 계산돼 이웃 부품과 겹친 것으로 나온다 → 팔마다 상자로 나눈다.
     //   90도 프레임(30×5×30): 구멍 열이 x=−10(z 방향 팔)·z=−10(x 방향 팔), 팔 너비 10mm.
     if (/^90도 프레임/.test(n)) return [{ c: [-sx / 2 + 5, 0, 0], h: [5, sy / 2, sz / 2] }, { c: [0, 0, -sz / 2 + 5], h: [sx / 2, sy / 2, 5] }];
