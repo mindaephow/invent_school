@@ -195,11 +195,16 @@
 },
 "29": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "30": {
-"parts": {},
-"noPart": true
+"parts": {
+"스프라켓": 2,
+"캐터필러": 28,
+"축": 2,
+"부시": 2
+},
+"noPart": false
 },
 "31": {
 "parts": {},

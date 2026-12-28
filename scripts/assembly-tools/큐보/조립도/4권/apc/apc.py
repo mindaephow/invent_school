@@ -484,6 +484,43 @@ s28.kw["extraGuides"] = [{"path": [rnd(_gc - _fz * _g28["len"] / 2), rnd(_tip)],
                          _circle28(_base + _fz * 0.3, _sh["r"] + 1.5),
                          _circle28(_gc + _fz * (_g28["len"] / 2 + 0.3), _g28["r"] + 2.0)]
 
+# ── 29 ── 교재 87쪽 29: 24 + 28 합치기. 서보 덩어리(28번)를 창고 1로 가져와 27프레임 1·6칸(2줄씩, h1·h2·h11·h12)을 22번 블록 2개·23번 블록 2개(가까운 쪽 z 쌍)의 윗돌기 p1 4개에 위에서 끼운다(링·화살표 4).
+#   2·7칸은 26번 서보고정볼트(h4·h13)가 있어 못 쓴다. 톱니 원판은 +Z(카메라 -Z 에서 먼 쪽).
+s29 = SKEL[28]; s29.kw.pop("noPart", None)
+s29.kw["madeNoPart"] = True
+s29.note = "[교재 29] 24번과 28번을 합친다. 서보모터 밑 프레임의 구멍을 블록 윗돌기 4개에 끼운다."
+_grp29 = [*_grp26, *_grp27, B28]
+_sh29 = -np.array(merge_shift(_blk23[1], "p1", F26, "h1"))   # 끼우는 돌기 쪽(블록)은 제자리 — 구한 이동량의 반대로 프레임을 옮긴다
+_bx29 = [mv._box(Part(_q.n, _q.R, _q.p + _sh29, s29)) for _q in _grp29]
+_H29 = round(float(max(b[1][1] for b in _bx29) - min(b[0][1] for b in _bx29)) + 20.0, 2)   # G1c: 내려오는 덩어리 높이 + 여유 20
+s29.move_made(A.group("28번 덩어리", _grp29), np.eye(3), pivot=F26.p.copy(), shift=tuple(float(v) for v in _sh29), hover=_H29, group="mm29", marks="auto", recv=(F26,))
+A.steps[28].cam = (-2.60, 0.68, False, None, None, None); A.steps[28].camSrc = "eye"   # 책 29번은 24번과 같은 구도(24번 fit 값)
+
+# ── 30 ── 교재 87쪽 30: 창고 2 새 덩어리 — 궤도바퀴 2개(스프라켓 1 + 캐터필러 14, 기본 조립세트), 각각 아래에서 검은 축을, 위에서 빨간 부시를 끼운다(화살표 2+2).
+#   바퀴 축 = 세로. 허브 관(+y)은 아래(31번에서 축이 나와 몸통으로 들어가는 쪽, G6), 위는 평평한 살대 면.
+from asmlib import floor_lift
+s30 = SKEL[29]; s30.kw.pop("noPart", None)
+s30.note = "[교재 30] 스프라켓에 캐터필러를 14개씩 두른 바퀴 2개를 만들고, 아래에서 축을 넣고 위에서 빨간 부시를 끼운다."
+s30.kw["slot"] = 2; s30.kw["hideMade"] = {str(j): "보관 중" for j in range(1, 30)}; s30.kw["hideMade"]["25:%d" % s25.parts.index(MB25)] = "영점 잡기용(분리)"   # auto_hover 가 다른 창고를 장애물로 읽지 않게(04 창고 정리와 같은 값)
+_hs30, _hb30, _la30 = (partlib.get(n)["size"][1] for n in ("스프라켓", "부시", "축"))
+_cy30 = float(_la30 - _hs30 / 2 - _hb30)   # 첫 바퀴: 축 아래 끝(= 가운데 + 스프라켓 반 + 부시 - 축 길이)이 바닥에 닿는 높이
+_D30 = round(2 * (25.8 + partlib.get("캐터필러")["size"][1] / 2) + 20.0, 2)   # 둘째 바퀴 = 지름 + 20 옆, 책처럼 조금 뒤
+_R30 = np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]])   # 기본 세트(축 Z, 허브 관 +Z)를 X 둘레 90° — 허브 관이 아래(-Y)
+AX30, BU30 = [], []
+for _c30 in (np.array((0.0, _cy30, 0.0)), np.array((_D30, _cy30, -_D30 / 2))):
+    _sp, _lk = s30.sprocket_wheel(tuple(_c30))
+    for _q in [_sp, *_lk]: _q.p = _R30 @ (_q.p - _c30) + _c30; _q.R = _R30 @ _q.R
+    _top = float(_c30[1] + _hs30 / 2)
+    _ax = s30.attach("축", np.eye(3), {"p1": (_sp, "h1")}, dir=[0, -1, 0], joinOrder=1)
+    mv.slide_end(_ax, "+y", _top + _hb30, end="+")   # 부시 바깥 끝 = 축 끝(G21)
+    _ax.extra["pegDepth"] = round(float(_ax.p[1] + _la30 / 2 - _c30[1]), 2)   # 안내점(구멍 가운데)에서 축 끝까지 — 화살표 꼬리가 떠 있는 축 끝에서 시작(G21)
+    _bu = mv.on_shaft(s30, "부시", _ax, "+y", against=_sp, joinOrder=2)
+    _ax.extra["holeMarks"] = [rnd(np.array((_c30[0], _top, _c30[2])))]   # 책 링: 허브 윗면 구멍
+    AX30.append(_ax); BU30.append(_bu)
+mv.auto_hover(A)
+floor_lift(A, 30)
+A.steps[29].cam = (0.0, 0.85, False, None, None, None); A.steps[29].camSrc = "eye"   # 책 30: 격자 없는 바퀴 그림 — 위에서 비스듬히 본 구도
+
 import stepchecks; stepchecks.apply(A, "apc")
 
 # ── 03 부품 정리(1차) — 번호별 사용 부품(책 p82~88 그림). 리튬(35번)은 추정 ──
