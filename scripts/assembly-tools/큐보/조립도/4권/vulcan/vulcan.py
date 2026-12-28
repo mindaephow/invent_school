@@ -759,9 +759,25 @@ floor_lift(A, 46)
 for _k in (46, 52, 53, 54):   # 45번 올림을 이어받는다(52~54 는 뒤 번호가 뼈대라 임시)
     A.meta["lift"] = {**A.meta["lift"], str(_k): max(float(A.meta["lift"].get(str(_k), 0)), float(A.meta["lift"].get("45", 0)))}
 
-import stepchecks; stepchecks.apply(A, "vulcan")
+# ── 47 ── (교재 78쪽 47번: 새 작업대(창고 2), 장전 손잡이 시작. 37프레임(눕힘, 긴 쪽 X 7칸, 폭 3줄 Z)의 1칸·7칸에 3단블록(긴 축 Z, 위·아래 돌기, 옆 구멍 ±X)을 위에서. 링은 1·3줄 4곳, 가운데 줄은 링 없음. 결합 전 화살표 4)
+s47 = SKEL[46]; s47.kw.pop("noPart", None)
+s47.note = "[교재 47] 37프레임 양 끝(1칸·7칸)에 3단블록 2개를 위에서 끼워요."
+s47.kw["slot"] = 2; s47.kw["hideMade"] = {str(_m): "창고 2 보관" for _m in range(1, 47)}
+f37h = s47.place("37프레임", np.eye(3), (0, 2.5, 0))   # 새 작업대 첫 부품(A4)
+R_B47 = orient("3단블록", {"돌기면 +z": "위", "돌기면 +x": "+Z"})   # 아래 돌기 p8(-Z)·p6(가운데)·p7(+Z)
+bk47 = [mv.pegs_into(s47, "3단블록", R_B47, f37h, _h, pegs=["p8", "p7"], hole_face="+y", dir=[0, 1, 0]) for _h in (["h1", "h3"], ["h19", "h21"])]
+f37h.extra["skipMates"] = ["37프레임.h2", "37프레임.h20"]   # 책은 가운데 줄에 링·선을 그리지 않는다
+s47.cam = (-0.81, 0.79, False, None, None, None); s47.camSrc = "fit"   # axes_fit 47_P 21점 평균 0.68px
+mv.auto_hover(A)
+
 import cubo_finish as _cf46   # 46번 선 + 완성 화면(7번 MODE = 모드칸 2·3, design-assembly 의 cubo-4-vulcan)
 _cf46.connect(A, {46: {"servo": "3", "motors": True, "sensors": [("터치센서", "A")]}}, [2, 3])
+import violations as _V46   # DC모터 흰 돌기 색(5_부품사전: 메인보드 로컬 -x 쪽 모터 = L 빨강, +x = R 파랑 — 선 색과 같은 짝)
+_mbp, _mbR = (np.array(v, float) for v in _V46._drawn_pose(A, MB17, 46))
+for _q in [q for q in A.parts if q.n == "DC모터"]:
+    _p, _R = (np.array(v, float) for v in _V46._drawn_pose(A, _q, 46))
+    _peg = {"pts": [[round(float(c), 2) for c in _p + _R @ np.array((0.0, -16.5, z), float)] for z in (25.0, 28.4)], "closed": False, "r": 2.75, "color": 0xef4444 if float((_mbR.T @ (_p - _mbp))[0]) < 0 else 0x38a3ff}
+    A.steps[45].kw["bands"].append(_peg); A.meta["finalBands"].append(dict(_peg))
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
     1: "315프레임 2, DC모터 2", 2: "713프레임 1, 17프레임 2", 3: "2단블록 2, 27프레임 1", 4: "T축 2, 큰기어 2", 5: "축 2, 작은기어 4", 6: "부시 2",
@@ -807,6 +823,7 @@ for _n in range(1, 54):
     if _n in MERGE: _kw["showMade"] = MERGE[_n]
     if 18 <= _n < 45 and "17" not in _kw.get("hideMade", {}): _kw.setdefault("hideMade", {})["17:1"] = "창고 2 보관"   # 18번에서 서보만 본체로, 메인보드(17:1)는 창고 2 (45번에서 메인보드를 옮긴 뒤는 숨기지 않는다)
 
+import stepchecks; stepchecks.apply(A, "vulcan")   # 창고 배정(hideMade) 뒤에 — 다른 창고 부품을 점검 상대로 잡지 않게
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
