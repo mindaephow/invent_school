@@ -1,0 +1,36 @@
+{
+ "step": 21,
+ "speed": 1,
+ "durationMs": 2282,
+ "moverCount": 32,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "38~69 (20번 덩어리 32개)@1363"
+ ],
+ "movers요약": "32개 모두 travel 80mm, startMs 1363, endMs 1669 (감독 2026-12-28 재생 결과 요약)",
+ "frames": [
+  {
+   "t": 0,
+   "left": 80
+  },
+  {
+   "t": 1059,
+   "left": 80
+  },
+  {
+   "t": 1363,
+   "left": 13.9
+  },
+  {
+   "t": 1669,
+   "left": 0
+  },
+  {
+   "t": 2281,
+   "left": 0
+  }
+ ],
+ "savedAt": "2026-12-28 11:20:54",
+ "stepHash": "8c032ebe89d730c6"
+}
