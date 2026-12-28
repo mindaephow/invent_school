@@ -244,8 +244,11 @@
 "noPart": false
 },
 "37": {
-"parts": {},
-"noPart": true
+"parts": {
+"39프레임": 1,
+"3단블록": 1
+},
+"noPart": false
 },
 "38": {
 "parts": {},

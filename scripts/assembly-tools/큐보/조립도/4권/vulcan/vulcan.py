@@ -583,6 +583,22 @@ _bk36 = [s36.attach("2단블록", R_B36, {"p2": (bk36, _h)}, dir=[1, 0, 0]) for 
 s36.cam = (0.93, 1.04, False, None, None, None); s36.camSrc = "fit"   # mkfit3d 36_U 11점 평균 2.26px
 mv.auto_hover(A)
 
+# ── 37 ── (교재 76쪽 37번: 39프레임(눕힘, 긴 쪽 X 9칸, 폭 3줄 Z)에 새 3단블록(긴 축 Z)을 3칸에, 36번 묶음(3단블록 7칸 + 2단블록 2개 8·9칸 앞·뒤 줄)을 함께 위에서. 가운데 줄은 링 없음. 결합 전 화살표 8. 둘째 벌은 39번에서 copy_to_slot)
+s37 = SKEL[36]; s37.kw.pop("noPart", None)
+s37.note = "[교재 37] 39프레임에 3단블록과 36번에서 만든 묶음을 끼운다"
+s37.kw["slot"] = 2; s37.kw["hideMade"] = {str(_m): "창고 2 보관" for _m in range(1, 36)}
+f39a = s37.recv("39프레임", np.eye(3), {"h19": (bk36, "p8"), "h21": (bk36, "p7")})   # 새 바탕판: 36번 묶음 아래 돌기에서 자리만 계산(7칸)
+f39a.extra["noGuide"] = True
+for _k in ("recv", "dir", "marks"): f39a.extra.pop(_k, None)
+bk37 = s37.attach("3단블록", bk36.R.copy(), {"p8": (f39a, "h7"), "p7": (f39a, "h9")}, dir=[0, 1, 0], joinOrder=2, hover=round(mv.plate_hover(), 1))
+f39a.extra["skipMates"] = ["39프레임.h8", "39프레임.h20"]   # 책은 두 3단블록의 가운데 줄(3칸·7칸)에 링·선을 그리지 않는다
+s37.move_made(Group("36번 묶음", [bk36] + _bk36), np.eye(3), pivot=(0.0, 0.0, 0.0), dir=[0, 1, 0], hover=round(mv.plate_hover(), 1), group="mm37leg", marks="auto")
+_mk37 = s37.kw["moveMade"]["%d:%d" % (bk36.step.index, bk36.step.parts.index(bk36))]
+_mk37["marks"] = [m for m in _mk37["marks"] if abs(m[2] - float(bk36.p[2])) > 1]   # 가운데 돌기(p6)는 책에 링 없음
+for _q in [bk36] + _bk36: _q.extra["settleOrder"] = 2
+s37.cam = (0.45, 0.70, False, None, None, None); s37.camSrc = "fit"   # axes_fit 37_U 27점 평균 1.05px
+mv.auto_hover(A)
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
