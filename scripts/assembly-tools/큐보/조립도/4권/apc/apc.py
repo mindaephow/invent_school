@@ -404,14 +404,85 @@ s25.kw["guideOnly"] = True   # 결합 없는 안내 그림(영점 잡기) — �
 for _q in (SV25, MB25): _q.extra["loose"] = True
 import cubo_finish
 s25.kw["bands"] = cubo_finish.board_cables((MB25.p, MB25.R), (SV25.p, SV25.R), [], "3")
-# 안내 그림이라 책처럼 서보 먼 끝 → 메인보드 OUT 3 까지 3선을 잇는다(감독 지시 25번). 검정 = 화살표(▶) 쪽. 양 끝은 부품 선 끝·위 3선 끝에서 받는다.
-for _dx, _dz, _c in ((-2.5, -26.0, 0x111111), (0.0, -23.5, 0xffffff), (2.5, -21.0, 0xffffff)):
-    _q0 = MB25.p + MB25.R @ np.array((-13 + _dx, 34.0, _dz - 14))            # 메인보드 쪽 3선 끝(board_cables)
-    _q3 = SV25.p + SV25.R @ np.array((-_dx, -11.5, 36.0))                     # 서보 부품 선 끝(모델 +z)
-    _q1, _q2 = _q0 + (8, 45, -14), _q3 + (_dx, 55, -20)
-    s25.kw["bands"].append({"pts": [[round(float(v), 2) for v in (1-t)**3*_q0 + 3*(1-t)**2*t*_q1 + 3*(1-t)*t*t*_q2 + t**3*_q3] for t in np.linspace(0, 1, 17)], "closed": False, "r": 0.9, "color": _c})
 s25.kw["bookMark"] = {"type": "caution", "label": "- 케이블의 검정색 선이 화살표 방향에 위치하도록 연결\n- 메인보드 OUT3에 서보모터를 연결한 다음 전원 켜기\n- 영점 조절이 끝나면 메인보드와 분리한 다음 조립 진행"}
 A.steps[24].cam = (0.0, 0.55, False, None, None, None); A.steps[24].camSrc = "eye"   # 책 25번: 앞에서 위로 내려다본 구도(격자 없는 안내 그림)
+
+# ── 26 ── 교재 86쪽 26: 25번에서 영점 잡은 서보를 눕혀 설치(CubO 양각 면 위, 돌기 면 앞, 출력축 뒤, 케이블 -X). 그 위에 27프레임(눕힘 7x2)을 얹고
+#   서보고정볼트 2개를 프레임 위에서 넣는다: 앞줄 2열(h4) → 서보 s12, 뒷줄 7열(h13) → 서보 s4(대각 2곳, 링은 프레임 구멍·서보 구멍).
+s26 = SKEL[25]; s26.kw.pop("noPart", None)
+s26.note = "[교재 26] 서보모터 위에 27프레임을 얹고 서보고정볼트 2개로 고정한다."
+s26.kw["slot"] = 2; s26.kw["hideMade"] = {str(j): "보관 중" for j in range(1, 25)}   # auto_hover 가 다른 창고를 장애물로 읽지 않게(04 창고 정리와 같은 값)
+s26.kw["hideMade"]["25:%d" % s25.parts.index(MB25)] = "영점 잡기용(분리)"
+R_SV26 = orient("서보모터", {"돌기면 -y": "+Z", "홀면 +x": "위"})   # 돌기 앞, CubO 면(+x) 위 → 출력축 뒤(-Z), 케이블(+z) 왼쪽(-X)
+s26.move_made(A.group("서보", [SV25]), R_SV26 @ R_SV25.T, pivot=SV25.p.copy(), shift=tuple(float(v) for v in (np.array((0.0, float(_foot1("서보모터", R_SV26)[1]), 0.0)) - SV25.p)), hover=0.01, noGuide=True)
+F26 = s26.place_rest("27프레임", np.eye(3), "h4", SV25, "s12", (0, 1, 0))
+F26.extra.update({"dir": [0, 1, 0], "joinOrder": 1})
+for _h, _sh in (("h4", "s12"), ("h13", "s4")):
+    _b26 = s26.attach("서보고정볼트", np.eye(3), {"p1": (F26, _h)})
+    _e26 = SV25.hole(_sh)
+    _b26.extra["joinOrder"] = 2
+    _b26.extra["marks"].append([round(float(v), 2) for v in (_e26["pos"] - _e26["dir"] * _e26["len"] / 2)])   # 링·화살표: 볼트마다 프레임 구멍 + 서보 나사 구멍
+mv.auto_hover(A)
+A.steps[25].cam = (-0.22, 0.74, False, None, None, None); A.steps[25].camSrc = "fit"
+
+from asmlib import rnd
+# ── 27 ── 교재 87쪽 27: 눕힌 기어 프레임(가운데 긴 홈 2개, 긴 축 X)에 메타 모터혼을 위에서 넣는다(육각 구멍 위·+X 쪽, 판은 -X 로, 아래 날개 2장이 홈 2곳에).
+s27 = SKEL[26]; s27.kw.pop("noPart", None)
+s27.note = "[교재 27] 기어 프레임의 긴 홈 2곳에 메타 모터혼을 위에서 끼운다."
+s27.kw["slot"] = 3; s27.kw["hideMade"] = {str(j): "보관 중" for j in range(1, 27)}; s27.kw["hideMade"]["25:%d" % s25.parts.index(MB25)] = "영점 잡기용(분리)"   # auto_hover 가 다른 번호를 장애물로 읽지 않게(04 창고 정리와 같은 값)
+F27 = s27.place("기어 프레임", np.eye(3), (0.0, partlib.get("기어 프레임")["size"][1] / 2.0, 0.0))   # 새 창고 첫 부품(A4)
+_h27 = F27.hole("h2")   # 가운데 구멍 — 모터혼 육각 구멍(h2)과 같은 축(28번 5볼트가 둘을 지난다)
+_mh27 = [h for h in partlib.get("메타 모터혼")["holes"] if h["id"] == "h2"][0]
+# 도구한계: 긴 홈(11×1)과 모터혼 날개는 연결점에 없어 place_rest 는 날개를 판 위에 얹는다 → 두 구멍을 포개는(판끼리 맞닿는) 간격을 구멍 길이에서 계산
+H27 = s27.place_next("메타 모터혼", np.eye(3), "h2", F27, "h2", (0.0, (_h27["len"] + _mh27["len"]) / 2.0, 0.0))
+H27.extra.update({"dir": [0, 1, 0], "joinOrder": 1, "skipMates": ["메타 모터혼.h2"]})   # 책은 홈 2곳 화살표뿐 — 구멍↔구멍 자동 안내선은 그리지 않는다
+for _q in (F27, H27): _q.extra["loose"] = True   # 도구한계: 홈·날개 결합은 연결점에 없어 "허공" 검사에서 뺀다
+mv.auto_hover(A)
+A.steps[26].cam = (0.92, 0.85, False, None, None, None); A.steps[26].camSrc = "fit"
+# 책 27번 안내(긴 홈은 연결점이 아니라 화면이 계산 못 한다 → 번호에 extraGuides 로 적는다): 홈 2곳 초록 테두리 + 모터혼 날개 → 홈 화살표 2개. 홈 자리 = 부품 DB 상세내역 "홈"
+_top27 = float(F27.p[1]) + partlib.get("기어 프레임")["size"][1] / 2.0 + 0.3   # 판 윗면
+_wing27 = float(H27.p[1]) - partlib.get("메타 모터혼")["size"][1] / 2.0 + H27.extra.get("hover", 22)   # 떠 있는 모터혼 아랫면(날개 끝), 22 = 화면 기본 띄움(HOVER)
+_eg27 = []
+for _sl in partlib.load_details()["기어 프레임"]["홈"]["목록"]:
+    _cx, _cz = float(F27.p[0]) + _sl["위치"][0], float(F27.p[2]) + _sl["위치"][2]
+    _hx, _hz = _sl["길이_x"] / 2.0 + 0.6, _sl["폭_z"] / 2.0 + 0.6
+    _eg27.append({"path": [rnd([_cx + i * _hx, _top27, _cz + k * _hz]) for i, k in ((-1, -1), (1, -1), (1, 1), (-1, 1))], "closed": True})
+    _ax = float(H27.hole("h2")["pos"][0])
+    _eg27.append({"path": [rnd([_ax, _wing27, _cz]), rnd([_ax, _top27, _cz])], "arrow": True})
+    _eg27.append({"path": [rnd([_ax + i * _sl["길이_x"] / 2.0, _wing27 - 0.3, _cz + k * _hz]) for i, k in ((-1, -1), (1, -1), (1, 1), (-1, 1))], "closed": True})   # 모터혼 아래 날개 끝 테두리(날개가 들어갈 홈 크기)
+s27.kw["extraGuides"] = _eg27
+
+# ── 28 ── 교재 87쪽 28: 26번 덩어리를 뒤집고(X축 180° — 프레임 아래, 출력축 앞 +Z, 케이블 왼쪽), 서보 출력축에 27번 덩어리를 앞에서 끼운 뒤(모터혼 육각 구멍이 축에) 5볼트 1개를 프레임 가운데 구멍으로 넣는다.
+s28 = SKEL[27]; s28.kw.pop("noPart", None)
+s28.note = "[교재 28] 26번을 뒤집고 서보 출력축에 27번의 기어 프레임을 끼운 뒤 5볼트로 고정한다."
+s28.kw["bookMark"] = {"type": "flip", "label": "26 뒤집기"}   # 책 28번 왼쪽 위 분홍 화살표
+s28.kw["slot"] = 2; s28.kw["hideMade"] = {str(j): "보관 중" for j in range(1, 25)}
+s28.kw["hideMade"]["25:%d" % s25.parts.index(MB25)] = "영점 잡기용(분리)"
+_grp26 = [SV25, *s26.parts]
+_Rf = np.diag([1.0, -1.0, -1.0]); _pv = SV25.p.copy()
+_low = min([float(mv._box(Part(_q.n, _Rf @ _q.R, _Rf @ (_q.p - _pv) + _pv, s28))[0][1]) for _q in _grp26]
+           + [float((_Rf @ (SV25.peg("p1")["pos"] - _pv) + _pv)[1]) - float(partlib.get("기어 프레임")["size"][0]) / 2.0])   # 출력축에 끼울 톱니 원판(지름 68)까지 바닥 위(A4)
+s28.move_made(A.group("26번 덩어리", _grp26), _Rf, pivot=_pv, shift=(0.0, -_low, 0.0), hover=0.01, group="mm28a", noGuide=True)
+_sh = SV25.peg("p1")   # 뒤집은 뒤의 서보 출력축
+_base = _sh["pos"] - _sh["dir"] * _sh["len"] / 2   # 축 뿌리(서보 면)
+R28 = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)   # 27번의 위(+y, 모터혼 쪽) → 서보 쪽(-Z), 긴 축 X 그대로
+_tgt = _base - R28 @ np.array((_mh27["pos"][0], partlib.get("메타 모터혼")["size"][1] / 2.0, 0.0))   # 도구한계: 육각 소켓은 돌기 결합이 아니라 — 소켓 축(h2 x)을 출력축에, 보스 끝면을 축 뿌리에
+_sh28 = _tgt - H27.p
+_grp27 = [F27, H27]
+_bx28 = [mv._box(Part(_q.n, R28 @ _q.R, R28 @ (_q.p - H27.p) + H27.p + _sh28, s28)) for _q in _grp27]
+_H28 = max(round(float(max(b[1][2] for b in _bx28) - min(b[0][2] for b in _bx28)) + 20.0, 2), float(partlib.get("기어 프레임")["size"][0]))   # G1c: 덩어리 두께 + 20 이상, 책처럼 노란 선이 톱니에 가려지지 않게 톱니 지름만큼
+s28.move_made(A.group("27번 덩어리", _grp27), R28, pivot=H27.p.copy(), shift=tuple(float(v) for v in _sh28), dir=(0, 0, 1), hover=_H28, group="mm28b")   # 책의 톱니→출력축 노란 선은 연결점 결합이 아니라 화면(mates)이 못 그린다
+B28 = s28.attach("5볼트", np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float), {"p1": (F27, "h2")}, hostPose=True)
+B28.extra["joinOrder"] = 2
+mv.auto_hover(A)
+A.steps[27].cam = (-0.6, 1.09, False, None, None, None); A.steps[27].camSrc = "fit"
+# 책 28번 안내: 노란 선(톱니 가운데 → 서보 출력축)과 링 2개(출력축 뿌리, 톱니 가운데). 5볼트 → 톱니 선은 화면(mates)이 결합에서 그린다
+_g28 = F27.hole("h2"); _fz = np.array((0.0, 0.0, 1.0)); _gc = _g28["pos"] + _fz * _H28   # 떠 있는 톱니 가운데 구멍
+_tip = _sh["pos"] + _sh["dir"] * _sh["len"] / 2
+def _circle28(c, r): return {"path": [rnd(c + r * np.array((np.cos(a), np.sin(a), 0.0))) for a in np.linspace(0, 2 * np.pi, 24, endpoint=False)], "closed": True, "color": 0xfacc15}
+s28.kw["extraGuides"] = [{"path": [rnd(_gc - _fz * _g28["len"] / 2), rnd(_tip)], "arrow": True, "color": 0xfacc15},
+                         _circle28(_base + _fz * 0.3, _sh["r"] + 1.5),
+                         _circle28(_gc + _fz * (_g28["len"] / 2 + 0.3), _g28["r"] + 2.0)]
 
 import stepchecks; stepchecks.apply(A, "apc")
 
@@ -439,7 +510,8 @@ _VIS = {n: set(range(1, n + 1)) for n in range(1, 37)}
 for _n in (5, 12, 14, 17, 23, 25, 26, 27, 30): _VIS[_n] = {_n}
 _VIS[13] = {12, 13}
 for _n in (15, 16, 18, 19, 20): _VIS[_n] = set(range(12, _n + 1))
-_VIS[28] = {26, 27, 28}
+_VIS[26] = {25, 26}   # 25번의 서보를 그대로 설치(보드는 아래에서 숨김)
+_VIS[28] = {25, 26, 27, 28}
 _HIST = {5: "창고 2에서 새로 조립 → 그룹 2 (그룹 1 보관)", 6: "창고 2의 그룹 2를 창고 1로 가져와 합침", 12: "창고 2에서 새로 조립 → 그룹 2 (그룹 1 보관)", 14: "창고 3에서 새로 조립 → 그룹 3", 15: "창고 3의 그룹 3을 창고 2로 가져와 합침",
          17: "창고 3에서 새로 조립 → 그룹 3", 18: "창고 3의 그룹 3을 창고 2로 가져와 합침", 21: "창고 2의 그룹 2를 창고 1로 가져와 합침",
          23: "창고 2에서 새로 조립 → 그룹 2", 24: "창고 2의 그룹 2를 창고 1로 가져와 합침", 25: "창고 2에서 서보모터 영점 잡기",

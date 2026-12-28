@@ -7814,6 +7814,7 @@
     guides(list){
       clearAssemblyGuides();
       if (!list || !list.length) return;
+      const paths = list.filter(e => e.path); list = list.filter(e => !e.path);   // step.extraGuides: 적은 점 그대로 잇는 선·테두리(화살촉 선택) — 아래 연결점 안내와 별개
       const g = new THREE.Group();
       const mat = () => new THREE.MeshBasicMaterial({ color: 0x22c55e, depthTest: true, transparent: true }); // 화살표는 부품에 가려져야 한다(물리적으로 안 보이는 곳까지 보이면 구멍 위치가 오히려 헷갈린다 — 사용자 지적)
       const paint = () => new THREE.MeshBasicMaterial({ color: 0x22c55e, transparent: true, opacity: 0.95, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
@@ -8011,6 +8012,14 @@
         arrowGroup.add(shaft); arrowGroup.add(head);
         arrowGroup.userData.update();
         g.add(arrowGroup);
+      });
+      paths.forEach(({ path, closed, arrow, color }) => {
+        const m = () => new THREE.MeshBasicMaterial({ color: color || 0x22c55e, transparent: true });
+        const tube = (A, B, r) => { const d = B.clone().sub(A), c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), m()); c.position.copy(A).addScaledVector(d, 0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); c.renderOrder = 11; g.add(c); };
+        const P = path.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+        for (let i = 1; i < P.length; i++) tube(P[i - 1], P[i], 0.4);
+        if (closed) tube(P[P.length - 1], P[0], 0.4);
+        if (arrow) { const B = P[P.length - 1], d = B.clone().sub(P[P.length - 2]).normalize(), side = new THREE.Vector3(0, 1, 0).cross(d); if (side.length() < 0.1) side.set(0, 0, 1); side.normalize(); [1, -1].forEach(s => tube(B.clone().addScaledVector(d, -4).addScaledVector(side, s * 2), B, 0.6)); }
       });
       scene.add(g);
       assemblyGuideGroup = g;

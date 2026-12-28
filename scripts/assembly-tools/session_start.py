@@ -37,6 +37,10 @@ else:
 
 _, last = git("log", "-1", "--format=%h %s")
 print("[git] 현재:", last)
+try:
+    import git_watch; git_watch.rules_changed()
+except Exception as e:
+    print("⚠ 바뀐 규칙 확인 실패 — git log -p 로 직접 본다:", e)
 
 # 환경이 다른 PC 면 포니테일 스킬·사다리 훅을 받아 맞춘다(.claude/ 는 git 에 없다)
 _r = subprocess.run([sys.executable, os.path.join(HERE, "setup_new_pc.py"), "--only-ponytail"], capture_output=True, text=True, encoding="utf-8", errors="replace")
