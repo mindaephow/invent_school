@@ -599,6 +599,17 @@ for _q in [bk36] + _bk36: _q.extra["settleOrder"] = 2
 s37.cam = (0.45, 0.70, False, None, None, None); s37.camSrc = "fit"   # axes_fit 37_U 27점 평균 1.05px
 mv.auto_hover(A)
 
+# ── 38 ── (교재 76쪽 38번: 37번에서 세운 블록들의 위 돌기 위에 39프레임(아래판과 같은 방향)을 덮는다. 링 3·7·8·9칸 × 앞·뒤 줄 8, 가운데 줄 없음, 결합 전 화살표 8. 둘째 벌은 39번에서 copy_to_slot)
+s38 = SKEL[37]; s38.kw.pop("noPart", None)
+s38.note = "[교재 38] 블록 위 돌기에 39프레임을 덮는다"
+s38.kw["slot"] = 2; s38.kw["hideMade"] = {str(_m): "창고 2 보관" for _m in range(1, 36)}
+_bm38, _bp38 = sorted(_bk36, key=lambda q: float(q.p[2]))   # 2단블록 뒤(-Z) 줄, 앞(+Z) 줄
+f39b = s38.recv("39프레임", np.eye(3), {"h7": (bk37, "p5"), "h9": (bk37, "p3"), "h19": (bk36, "p5"), "h21": (bk36, "p3"),
+                "h22": (_bm38, "p3"), "h24": (_bp38, "p3"), "h25": (_bm38, "p4"), "h27": (_bp38, "p4")}, dir=[0, 1, 0], joinOrder=3)
+f39b.extra["skipMates"] = ["39프레임.h8", "39프레임.h20"]   # 책은 3단블록 가운데 줄에 링·선을 그리지 않는다
+s38.cam = (0.43, 0.89, False, None, None, None); s38.camSrc = "fit"   # axes_fit 38_U 27점 평균 1.48px
+mv.auto_hover(A)
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
