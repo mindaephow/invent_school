@@ -1,0 +1,11 @@
+{
+ "step": 30,
+ "speed": 1,
+ "durationMs": 5952,
+ "moverCount": 6,
+ "startFloating": true,
+ "finalSeated": true,
+ "note": "요약 기록(부품별 위치는 남기지 않음)",
+ "savedAt": "2026-12-28 05:54:24",
+ "stepHash": "4d6cbb32025b0256"
+}
