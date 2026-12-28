@@ -466,6 +466,69 @@ s29.kw["slot"] = 2; s29.kw["hideMade"] = {str(_m): "창고 2 보관" for _m in r
 s29.cam = (-1.98, 0.99, False, None, None, None); s29.camSrc = "fit"   # mkfit3d 29_U 9점 평균 2.04px
 mv.auto_hover(A)
 
+# ── 30 ── (교재 75쪽 30번 "27번에 29번 끼워넣기": 29번 묶음(창고 2)을 돌리지 않고 창고 1 로 평행이동. 115프레임이 515 팔 위 29프레임 2장 사이 가운데 줄(25프레임 아래)에 들어가는 슬라이더 — 115 아랫면 = 515 윗면, 블록 쪽 +Z 끝 = 515 -Z 끝. 결합 전 = -Z 로 빼 놓음, 책에 화살표 없음)
+s30 = SKEL[29]; s30.kw.pop("noPart", None); s30.kw["madeNoPart"] = True
+s30.note = "[교재 30] 29번 묶음의 115프레임을 27번 팔의 29프레임 2장 사이에 끼워 넣는다"
+_set29 = Group("29번 묶음", s28.parts + s29.parts)
+_half = lambda q: np.abs(q.R) @ (np.array(q.conn["size"], float) / 2)
+_blockZ = max(q.p[2] + _half(q)[2] for q in _set29.parts if q is not f115)   # 묶음의 블록 쪽 +Z 끝
+_sh30 = (f515.p[0] - f115.p[0], f515.p[1] + _half(f515)[1] - (f115.p[1] - _half(f115)[1]), f515.p[2] - _half(f515)[2] - _blockZ)
+for _b in _bk28: _b.extra.update(moveGuide=True, noGuide=True)   # G1d: 28번에서 끼운 채(seated)인 블록도 함께 옮긴다
+s30.move_made(_set29, np.eye(3), pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in _sh30), dir=[0, 0, -1], hover=round(float(f115.p[2] + _half(f115)[2] - _blockZ), 1), group="mm30slide", noGuide=True)   # 빼 놓는 거리 = 블록 앞으로 나온 115 길이(책: 막대 끝이 팔 끝)
+for _q in _set29.parts: _q.extra["settleOrder"] = 2
+s30.cam = (-2.74, 0.99, False, None, None, None); s30.camSrc = "fit"   # mkfit3d 30_P 12점 평균 1.70px
+mv.auto_hover(A)
+floor_lift(A, 30)
+_low30 = _al26._view_low(A, 30)[0]   # 26번과 같은 이유(25번에서 세운 흰 묶음)
+if _low30 is not None and _low30 < 0: A.meta["lift"] = {**A.meta["lift"], "30": float(np.ceil(-_low30 - 1e-9))}
+
+# ── 31 ── (교재 75쪽 31번: 새 작업대(창고 2). 눕힌 19프레임의 +X 끝 구멍(h9)에 리벳을 위에서 꽂고, 서보혼(돌기 위, 둥근 허브가 반대쪽)의 허브 반대쪽 끝 구멍(h1)을 얹는다. 서보혼 긴 축은 19프레임과 42도(리벳 축으로 도는 링크, 링 점 13개를 함께 풀어 평균 1.9px). 결합 전 화살표 2)
+s31 = SKEL[30]; s31.kw.pop("noPart", None)
+s31.note = "[교재 31] 19프레임 끝 구멍에 리벳을 꽂고 서보혼의 끝 구멍(둥근 쪽 반대)을 얹는다. 서보혼은 비스듬히 둔다"
+s31.kw["slot"] = 2; s31.kw["hideMade"] = {str(_m): "창고 2 보관" for _m in range(1, 31)}
+f19 = s31.place("19프레임", np.eye(3), (0, 2.5, 0))   # 새 창고 첫 부품(A4)
+_rv31 = mv.rivets(s31, f19, ["h9"], face="+y")
+HN31 = mv.plate_on_rivets(s31, "서보혼", rot_y(-42) @ rot_x(180), _rv31, ["h1"])   # rot_x(180) = 돌기(p3·p4) 위
+s31.cam = (-0.50, 0.73, False, None, None, None); s31.camSrc = "fit"   # mkfit3d 31_U 13점
+mv.auto_hover(A)
+
+# ── 32 ── (교재 75쪽 32번 "※ 45도 각도로 서보혼 체결": 31번 링크(창고 2)를 창고 1로. 서보혼 육각 구멍(둥근 쪽)을 18번 서보 출력축에, 긴 축은 서보 몸통 긴 축(Z)과 45도(허브→끝 구멍 = +X·-Z). 19프레임 반대 끝은 29번 17프레임 가운데 칸(h4, 새 리벳)으로. 5볼트를 위에서. 결합 전: 리벳 → 링크 → 5볼트)
+# 슬라이더(29번 묶음)의 z 는 링크가 정한다: 45도 서보혼 끝 ↔ 17프레임 h4 리벳 = 19프레임 80mm 가 되는 자리(30번의 '블록 = 팔 끝' 자리에서 +Z, 블록은 29프레임 윗면을 타고 들어감 — 감독 판정 2026-12-28)
+s32 = SKEL[31]; s32.kw.pop("noPart", None)
+s32.note = "[교재 32] 17프레임 가운데 구멍에 리벳을 꽂고, 31번 링크를 가져와 서보혼을 서보모터에 45도로 끼운 뒤 5볼트로 조인다. ※ 45도 각도로 서보혼 체결"
+s32.kw["slot"] = 1; s32.kw["hideMade"] = {"17:1": "창고 2 보관"}
+_f17 = next(q for q in s29.parts if q.n == "17프레임")
+_Rh32 = rot_y(-135) @ rot_x(180)   # 45도: 육각 구멍 → h1 = (+X, -Z), 돌기 위
+_th = Part("서보혼", _Rh32, HN31.p, s32, {})
+_sh_h = recv_shift(_th, "hex", SV17, "p1"); _th.p = _th.p + _sh_h
+_h1w = np.array(_th.hole("h1")["pos"], float)   # 옮긴 서보혼 끝 구멍
+_h4w = np.array(_f17.hole("h4")["pos"], float)
+_link = float(np.linalg.norm(np.array(f19.hole("h9")["pos"], float) - np.array(f19.hole("h1")["pos"], float)))
+_dz32 = float(_h1w[2] - np.sqrt(_link ** 2 - (_h1w[0] - _h4w[0]) ** 2) - _h4w[2])
+s32.move_made(Group("29번 묶음", s28.parts + s29.parts), np.eye(3), pivot=(0.0, 0.0, 0.0), shift=(0.0, 0.0, _dz32), dir=[0, 0, -1], hover=0.01, noGuide=True)
+_rv32 = mv.rivets(s32, _f17, ["h4"], face="+y")
+_h4w = np.array(_f17.hole("h4")["pos"], float)
+_v = _h1w - _h4w; _psi = np.degrees(np.arctan2(-_v[2], _v[0]))   # 19프레임 h1→h9 가 h4 → 서보혼 끝 방향
+_Rf = rot_y(_psi)
+_e9 = np.array(f19.hole("h9")["pos"], float)
+_shf = np.array([_h1w[0], _h4w[1] + float(f19.hole("h9")["len"]), _h1w[2]]) - _e9   # 19프레임이 17프레임 위에 얹힘
+s32.move_made(Group("31번 서보혼", [HN31]), _Rh32 @ HN31.R.T, pivot=HN31.p.copy(), shift=tuple(float(v) for v in _th.p - HN31.p), dir=[0, 1, 0], hover=round(2 * mv.plate_hover(), 1), group="mm32link")
+s32.move_made(Group("31번 19프레임", [f19] + _rv31), _Rf @ f19.R.T, pivot=_e9, shift=tuple(float(v) for v in _shf), dir=[0, 1, 0], hover=round(2 * mv.plate_hover(), 1), group="mm32link")
+for _q in [HN31, f19] + _rv31: _q.extra["settleOrder"] = 2
+_mm32 = s32.kw["moveMade"]; _key = lambda q: "%d:%d" % (q.step.index, q.step.parts.index(q))
+_mm32[_key(HN31)].update(recv=True, marks=[rnd(HN31.hole("hex")["pos"])])   # 초록 링 = 서보 축이 들어오는 육각 구멍
+_mm32[_key(f19)].update(recv=True, marks=[rnd(f19.hole("h1")["pos"])])      # 초록 링 = 17프레임 리벳이 들어갈 끝 구멍
+_bt32 = s32.attach("5볼트", np.eye(3), {"p1": (SV17, "s1")}, dir=[0, 1, 0], joinOrder=3, hostPose=True)   # 출력축 윗끝 나사 구멍
+_top32 = max(c["pos"][1] + c["len"] / 2 for c in (HN31.hole("h1"),))   # 서보혼 윗면
+_bt32.p = _bt32.p + np.array([0.0, _top32 - (float(_bt32.p[1]) + float(_bt32.conn["size"][1]) / 2), 0.0])   # 머리 윗면 = 서보혼 윗면(steercar 19번 방식)
+_bt32.extra["pegDepth"] = _bt32.conn["pegs"][0]["len"]
+s32.cam = (-2.03, 0.88, False, None, None, None); s32.camSrc = "fit"   # mkfit3d 32_P 7점 평균 2.35px
+mv.auto_hover(A)
+_bt32.extra["hover"] = round(float(_mm32[_key(HN31)]["hover"] + mv.plate_hover()), 1)   # 뜬 서보혼보다 위에 떠 있다가 마지막에 내려온다
+floor_lift(A, 32)
+_low32 = _al26._view_low(A, 32)[0]
+if _low32 is not None and _low32 < 0: A.meta["lift"] = {**A.meta["lift"], "32": float(np.ceil(-_low32 - 1e-9))}
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
