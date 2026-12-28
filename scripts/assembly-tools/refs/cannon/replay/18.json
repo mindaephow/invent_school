@@ -1,0 +1,17 @@
+{
+ "step": 18,
+ "speed": 0.5,
+ "durationMs": 11712,
+ "moverCount": 19,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "0-14(17번 묶음)@606",
+  "16:af9d6d08@4611",
+  "17:af9d6d08@5871",
+  "18:af9d6d08@7406",
+  "19:af9d6d08@8630"
+ ],
+ "savedAt": "2026-12-28 23:13:31",
+ "stepHash": "595e2f57bdcce7cf"
+}

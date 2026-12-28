@@ -1,0 +1,14 @@
+{
+ "step": 1,
+ "speed": 1,
+ "durationMs": 8615,
+ "moverCount": 9,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "rivet x8 one by one @1247-6131ms",
+  "315 frame @7698ms"
+ ],
+ "savedAt": "2026-12-28 18:04:53",
+ "stepHash": "5c5e04df92364632"
+}
