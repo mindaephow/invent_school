@@ -402,6 +402,70 @@ s24.cam = (-0.65, 0.77, False, None, None, None); s24.camSrc = "eye"   # axes_fi
 mv.auto_hover(A)
 floor_lift(A, 24)
 
+# ── 25 ── (교재 74쪽 25번: 24번 흰 샌드위치(창고 2)를 창고 1 로. 판 긴 축을 세워(위 = 24번 +X 끝), 위 끝 블록 2개(1줄·5줄)의 끝돌기를 515 팔 끝 가운데 열 z=-120·-160 (515 아래 37프레임 구멍 h14·h2)에 아래에서. 초록 링 2, 새 부품 없음)
+s25 = SKEL[24]; s25.kw.pop("noPart", None); s25.kw["madeNoPart"] = True
+s25.kw["slot"] = 1
+s25.note = "[교재 25] 24번에서 만든 흰 판 묶음을 세워 검정 515프레임 끝 아래에 끼운다"
+_set25 = Group("24번 흰 판 묶음", list(s24.parts))
+_R25 = obb.align_R({(1, 0, 0): (0, 1, 0), (0, 1, 0): (-1, 0, 0)})   # 24번의 +X(긴 축) → 위, 판 면 = ±X, 폭 5줄 = Z
+_top25 = BK24[2:]   # x=+35 끝의 블록 [1줄, 5줄] — 바깥 끝돌기 p1 이 위로
+_t25 = Part("2단블록", _R25 @ _top25[0].R, _R25 @ _top25[0].p, s25, {})
+_h37 = next(c["id"] for c in f37.conn["holes"] if np.allclose(f37.world("hole", c)["pos"][[0, 2]], (0.0, -160.0), atol=0.5))
+_sh25 = merge_shift(_t25, "p1", f37, _h37)
+_mk25 = {id(q): [] for q in _set25.parts}
+for _q in _top25: _mk25[id(_q)] = join_marks(Part(_q.n, _R25 @ _q.R, _R25 @ _q.p + _sh25, s25, {}), [f37])
+for _b in BK24: _b.extra.update(moveGuide=True, noGuide=True)   # G1d: 24번에서 끼운 채(seated)인 블록도 함께 옮긴다
+s25.move_made(_set25, _R25, pivot=(0.0, 0.0, 0.0), shift=tuple(float(v) for v in _sh25), dir=[0, -1, 0], hover=round(2 * mv.plate_hover(), 1), group="mm25side", marks=_mk25)
+for _q in _set25.parts: _q.extra["settleOrder"] = 2
+s25.cam = (2.25, 0.93, False, None, None, None); s25.camSrc = "fit"   # mkfit3d 25_P 8점 0.93px, 롤 0.2
+mv.auto_hover(A)
+floor_lift(A, 25)
+
+# ── 26 ── (교재 74쪽 26번: 검정 515 팔 윗면에 29프레임 2장을 긴 축 나란히(515 폭 -20·-10 줄과 +10·+20 줄, 가운데 너트 줄은 비움, 515 -X 끝 1~9칸). 장마다 리벳 4개 = 양끝 2칸씩 비스듬히(1칸 바깥 줄+2칸 안쪽 줄, 8칸 안쪽 줄+9칸 바깥 줄). 초록 링 8, 결합 전 화살표 8. 리벳 자리는 책 링 8개를 515 윗면 기존 리벳·너트에 맞춘 평면 투영으로 읽음: 1칸1줄·2칸2줄·1칸5줄·2칸4줄·9칸1줄·8칸2줄·9칸5줄·8칸4줄)
+s26 = SKEL[25]; s26.kw.pop("noPart", None)
+s26.note = "[교재 26] 515프레임 팔 윗면에 리벳 8개를 꽂고 29프레임 2장을 얹는다"
+_R29 = np.array([[0, 0, 1], [0, -1, 0], [1, 0, 0]], float)   # 515 와 같은 자세(칸 = 세계 +Z, 줄 = +X)
+_f29 = []   # 27번 리벳 받침
+for _h515s, _h29s in ((("h61", "h47", "h53", "h69"), ("h2", "h3", "h15", "h18")), (("h1", "h17", "h23", "h9"), ("h1", "h4", "h16", "h17"))):
+    _rv26 = mv.rivets(s26, f515, list(_h515s), face="-y", hostPose=True)
+    _f29.append(mv.plate_on_rivets(s26, "29프레임", _R29, _rv26, list(_h29s), face="+y", hover=round(2 * mv.plate_hover(), 1)))   # 책처럼 판을 리벳 위로 넓게
+s26.cam = (-2.11, 0.56, False, None, None, None); s26.camSrc = "fit"   # mkfit3d 26_P 9점 평균 0.68px
+mv.auto_hover(A)
+floor_lift(A, 26)
+import asmlib as _al26
+_low26 = _al26._view_low(A, 26)[0]   # 25번에서 세운 흰 묶음은 새 부품이 아니라 floor_lift 가 못 본다
+if _low26 is not None and _low26 < 0: A.meta["lift"] = {**A.meta["lift"], "26": float(np.ceil(-_low26 - 1e-9))}
+
+# ── 27 ── (교재 75쪽 27번: 29프레임 2장의 515 -X 끝 8·9칸(세운 판 바로 앞)에 리벳 4개(장마다 2개, 26번 리벳과 반대 대각)를 꽂고 25프레임 1장을 두 장을 가로질러 얹는다. 결합 전 화살표 4. 칸은 26번 515 격자를 27 그림(26번과 평행이동 -49,-52)에 맞춰 링 4개를 투영해 읽음: x=+20 8칸, x=±10 9칸, x=-20 8칸)
+s27 = SKEL[26]; s27.kw.pop("noPart", None)
+s27.note = "[교재 27] 29프레임 2장에 리벳 4개를 꽂고 25프레임을 가로질러 얹는다"
+_rv27 = mv.rivets(s27, _f29[0], ["h16", "h17"], face="-y", hostPose=True) + mv.rivets(s27, _f29[1], ["h18", "h15"], face="-y", hostPose=True)
+mv.plate_on_rivets(s27, "25프레임", np.eye(3), _rv27, ["h9", "h8", "h4", "h1"], hover=round(2 * mv.plate_hover(), 1))
+s27.cam = (-2.08, 0.54, False, None, None, None); s27.camSrc = "fit"   # mkfit3d 27_P 9점 평균 0.25px
+mv.auto_hover(A)
+floor_lift(A, 27)
+_low27 = _al26._view_low(A, 27)[0]   # 26번과 같은 이유(25번에서 세운 흰 묶음)
+if _low27 is not None and _low27 < 0: A.meta["lift"] = {**A.meta["lift"], "27": float(np.ceil(-_low27 - 1e-9))}
+
+# ── 28 ── (교재 75쪽 28번: 새 작업대(창고 2). 115프레임(눕힘, 긴 쪽 Z)의 -Z 끝 1칸과 7칸에 2단블록 2개(긴 축 세로, 구멍 ±Z, 책에 이미 끼운 모양)를 세우고, 27프레임 2장(긴 쪽 Z, 마주 보게)을 블록 양옆 돌기 8개에. 결합 전 화살표 8)
+s28 = SKEL[27]; s28.kw.pop("noPart", None)
+s28.note = "[교재 28] 115프레임의 2단블록 2개 양옆에 27프레임 2장을 끼운다"
+f115 = s28.place("115프레임", rot_y(-90), (0, 2.5, 0))   # 새 창고 첫 부품(A4): 로컬 x(긴 쪽) → +Z, 1칸 = -Z 끝
+_bk28 = [s28.attach("2단블록", R_B, {"p2": (f115, _h)}, seated=True) for _h in ("h1", "h7")]
+for _x, _pl, _pu in ((1, "p3", "p4"), (-1, "p6", "p5")):   # +X 면 돌기 p3(아래)·p4, -X 면 p6(아래)·p5
+    s28.recv("27프레임", R_F27, {"h1": (_bk28[0], _pl), "h2": (_bk28[0], _pu), "h13": (_bk28[1], _pl), "h14": (_bk28[1], _pu)}, dir=[_x, 0, 0], joinOrder=2, hover=mv.plate_hover())   # 책처럼 판이 블록을 가리지 않게(자동 25 는 앞 판이 블록을 덮음)
+s28.kw["slot"] = 2; s28.kw["hideMade"] = {str(_m): "창고 2 보관" for _m in range(1, 28)}   # auto_hover 가 앞 부품을 장애물로 보지 않게(아래 03·04 묶음이 같은 값으로 다시 적는다)
+s28.cam = (-2.31, 0.98, False, None, None, None); s28.camSrc = "fit"   # mkfit3d 28_U 11점 평균 1.99px
+mv.auto_hover(A)
+
+# ── 29 ── (교재 75쪽 29번: 28번 묶음(창고 2) 위에 빨간 17프레임(눕힘, 긴 쪽 Z = 115 방향) 1·7칸을 2단블록 2개의 윗돌기(p1)에. 결합 전 화살표 2)
+s29 = SKEL[28]; s29.kw.pop("noPart", None)
+s29.note = "[교재 29] 2단블록 2개의 윗돌기에 17프레임을 얹는다"
+s29.recv("17프레임", rot_y(-90), {"h1": (_bk28[0], "p1"), "h7": (_bk28[1], "p1")}, hover=mv.plate_hover())   # 책처럼 블록에서 크게 띄움(자동 25 는 책보다 낮음)
+s29.kw["slot"] = 2; s29.kw["hideMade"] = {str(_m): "창고 2 보관" for _m in range(1, 28)}
+s29.cam = (-1.98, 0.99, False, None, None, None); s29.camSrc = "fit"   # mkfit3d 29_U 9점 평균 2.04px
+mv.auto_hover(A)
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
