@@ -247,6 +247,70 @@ RV16 = mv.rivets(s16, P59B14, [_h59(1, 4), _h59(1, 5), _h59(9, 4), _h59(9, 5)], 
 P29 = mv.plate_on_rivets(s16, "29프레임", _R9, RV16, ["h1", "h2", "h17", "h18"], hostPose=True, dir=[0, 0, 1], hover=mv._len_along(P59B14, np.array((0.0, 0.0, 1.0))))   # 띄움 = 59프레임 5줄 높이
 mv.auto_hover(A)
 s16.cam = (0.54, 1.14, False, None, None, None); s16.camSrc = "fit"
+# ── 17 ── 교재 95쪽 17: 새 창고. 아래 빨간 15프레임(긴 쪽 X, 눕힘)의 2·4번 구멍에 리벳 2개, 같은 방향의 15프레임을 위에서 내려 2·4번 구멍에 받는다(초록 링 2). 18번 17프레임이 이 두 겹 위에 온다.
+s17 = SKEL[16]; s17.kw.pop("noPart", None); s17.kw["slot"] = 2; s17.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, 17)}
+s17.note = "[교재 17] 빨간 15프레임의 두 번째·네 번째 구멍에 리벳을 꽂고, 같은 15프레임을 위에서 덮어요."
+P15A17 = s17.place("15프레임", np.eye(3), (0, 2.5, 0))
+RV17, P15B17 = mv.rivet_join(s17, P15A17, ["h2", "h4"], "15프레임", np.eye(3), ["h2", "h4"])
+mv.auto_hover(A)
+s17.cam = (-0.38, 0.83, False, None, None, None); s17.camSrc = "fit"
+# ── 18 ── 교재 95쪽 18: 17번 두 겹(15+15)의 1·5번 구멍에 리벳 2개, 그 위에 빨간 17프레임(1~5번 구멍을 맞춰 6·7번이 +X 로 뻗음), 3번 구멍에 12볼트(위)·너트(아래). 링 초록 2 + 노랑 1.
+s18 = SKEL[17]; s18.kw.pop("noPart", None); s18.kw["slot"] = 2; s18.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, 17)}
+s18.note = "[교재 18] 17번에서 만든 프레임의 첫 번째·다섯 번째 구멍에 리벳을 꽂고 17프레임을 덮어요. 세 번째 구멍에 12볼트를 위에서 넣고 아래에서 너트로 조여요."
+RV18, P17_18 = mv.rivet_join(s18, P15B17, ["h1", "h5"], "17프레임", np.eye(3), ["h1", "h5"])
+BT18 = s18.attach("12볼트", np.eye(3), {"p1": (P17_18, "h3")}, joinOrder=3)
+BT18.extra["pegDepth"] = BT18.conn["pegs"][0]["len"]   # 긴 나사 길이(5_부품사전 볼트 ⑤)
+NT18 = s18.attach("너트", np.eye(3), {"p1": (P15A17, "h3")}, joinOrder=4, hover=2 * mv.plate_hover())
+mv.auto_hover(A)
+s18.cam = (-0.44, 0.63, False, None, None, None); s18.camSrc = "fit"
+# 19 재생 순서: 팔(서보혼·17프레임) → T축 → 부시 2개(손으로 끼우는 순서)
+# ── 19 ── 교재 95쪽 19: T축(머리 위)이 위에서부터 ① 18번 묶음의 17프레임 끝(h7) ② 서보혼 끝(h1) ③ 새 17프레임 끝(h1) ④·⑤ 부시 순으로 지난다. 벌어진 방향은 책 19: 묶음 -X, 새 17프레임 +X, 서보혼 +Z(돌기 위). 움직이는 관절(T축).
+s19 = SKEL[18]; s19.kw.pop("noPart", None); s19.kw["slot"] = 2; s19.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, 17)}
+s19.note = "[교재 19] T축을 18번 묶음의 끝 구멍, 서보혼 끝 구멍, 17프레임 끝 구멍에 차례로 꿰고 아래에서 부시 2개를 끼워요."
+T19 = s19.attach("T축", np.diag([1.0, -1.0, -1.0]), {"p1": (P17_18, "h7")}, dir=[0, 1, 0], joinOrder=3)
+mv.slide_end(T19, "+y", float(P17_18.hole("h7")["pos"][1]) + P17_18.hole("h7")["len"] / 2, end="+")   # 머리 윗면 = 17프레임 윗면(K0)
+_RH19 = np.column_stack([(0, 0, 1), (0, -1, 0), (1, 0, 0)]).astype(float)   # 뒤집어 돌기 위, 긴 쪽(h1→육각)이 +Z
+HN19 = s19.recv("서보혼", _RH19, {"h1": (T19, "p1")}, dir=[0, -1, 0], against=P17_18, holeThick=True, joinOrder=1)
+F17_19 = s19.recv("17프레임", np.eye(3), {"h1": (T19, "p1")}, dir=[0, -1, 0], against=HN19, holeThick=True, joinOrder=2)
+BU19A = mv.on_shaft(s19, "부시", T19, "-y", against=F17_19, joinOrder=4)
+BU19B = mv.on_shaft(s19, "부시", T19, "-y", against=BU19A, joinOrder=5)
+mv.auto_hover(A)
+s19.cam = (0.88, 0.90, False, None, None, None); s19.camSrc = "fit"
+# ── 20 ── 교재 95쪽 20: 조향 링크(17~19번)를 본체로 옮긴다. 링: 뒤-왼쪽(-X)·앞-오른쪽(+X) 35프레임의 뒤쪽 끝(-Z) 가운데 열(h2, x=±60)에 리벳(초록 2), 서보혼 육각 → 서보 축 + 5볼트(노랑 1).
+#   격자 P(mkfit3d 2.25px): 리벳 = (±60, 110). 얇은 팔(17프레임) → -X 리벳, 두꺼운 팔(18번 묶음) → +X 리벳, 서보혼 = T축에서 서보 쪽(-Z). 팔 V 각도는 T축 둘레로 리벳을 향하게(길이·DB 그대로).
+s20 = SKEL[19]; s20.kw.pop("noPart", None)
+s20.note = "[교재 20] 모터 위 검은 판 2장의 뒤쪽 가운데 구멍에 리벳을 1개씩 꽂고, 17~19번에서 만든 조향 링크를 내려요. 얇은 팔은 왼쪽 리벳, 두꺼운 팔은 오른쪽 리벳에 끼우고, 서보혼을 서보모터 축에 끼운 뒤 5볼트로 조여요."
+RV20L = mv.rivets(s20, T35R, ["h2"])[0]   # 뒤-왼쪽(-X)
+RV20R = mv.rivets(s20, T35L, ["h2"])[0]   # 앞-오른쪽(+X)
+_pv20 = np.array(T19.p, float)   # T축 = 관절 중심
+_R180 = np.diag([-1.0, 1.0, -1.0])   # 위에서 본 반 바퀴: 서보혼이 서보 쪽(-Z), 17프레임이 -X
+_tmp20 = Part("서보혼", _R180 @ HN19.R, _R180 @ (HN19.p - _pv20) + _pv20, s20)
+_sh20 = SV1.peg("p1")["pos"] - _tmp20.hole("hex")["pos"]   # 육각 구멍 ↔ 서보 축
+_T20 = _pv20 + _sh20
+def _toward(d0, rv):
+    """T축 둘레 회전: 지금 팔 방향 d0(수평)를 리벳 쪽으로."""
+    d1 = np.array(rv.p, float) - _T20; d1[1] = 0; d1 /= np.linalg.norm(d1)
+    a = np.arctan2(d0[2] * d1[0] - d0[0] * d1[2], d0[0] * d1[0] + d0[2] * d1[2])
+    return np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
+_thick20 = [P15A17] + RV17 + [P15B17] + RV18 + [P17_18, BT18, NT18]
+_hv20 = mv.plate_hover()
+def _play(end, rv, R):
+    """팔 h1↔h7(60mm)보다 T축↔리벳이 조금 멀다(0.8mm) — 구멍 여유를 T축 쪽과 리벳 쪽이 반씩 나눈다."""
+    d = np.array(rv.p, float) - (R @ (end - _pv20) + _pv20 + _sh20); d[1] = 0
+    return d / 2
+_RT = _toward(np.array((1.0, 0, 0)), RV20R) @ _R180
+_RF = _toward(np.array((-1.0, 0, 0)), RV20L) @ _R180
+for _ps, _R, _d in ((_thick20, _RT, _play(P15A17.hole("h1")["pos"], RV20R, _RT)), ([F17_19], _RF, _play(F17_19.hole("h7")["pos"], RV20L, _RF)), ([HN19, T19, BU19A, BU19B], _R180, 0.0)):
+    for _q in _ps: _q.extra["settleOrder"] = 2   # 재생 순서: 리벳(1) → 조향 링크(2) → 5볼트(3)
+    s20.move_made(Group("조향 링크", _ps), _R, pivot=tuple(float(v) for v in _pv20), shift=tuple(float(v) for v in _sh20 + _d), dir=[0, 1, 0], hover=_hv20, group="20link")
+for _q in (P15A17, F17_19, HN19):
+    _k = "%d:%d" % (_q.step.index, _q.step.parts.index(_q))
+    s20.kw["moveMade"][_k]["marks"] = join_marks(_q, [RV20L, RV20R, SV1]); s20.kw["moveMade"][_k]["recv"] = True
+BT20 = s20.attach("5볼트", np.eye(3), {"p1": (SV1, "s1")}, joinOrder=3, hover=2 * mv.plate_hover())
+mv.slide_end(BT20, "+y", float(HN19.hole("h1")["pos"][1]) + HN19.hole("h1")["len"] / 2, end="+")   # 머리 윗면 = 서보혼 윗면(K0)
+BT20.extra["pegDepth"] = BT20.conn["pegs"][0]["len"]
+mv.auto_hover(A)
+s20.cam = (1.17, 0.72, False, None, None, None); s20.camSrc = "fit"
 A.meta["lift"] = {**(A.meta.get("lift") or {}), "3": floor_lift(A, 3)}   # 3번 볼트가 판 아래로 멀리 있어 화면 전체를 올린다(G24)
 for _k in (4, 5, 6): A.meta["lift"] = {**A.meta["lift"], str(_k): floor_lift(A, _k)}
 from asmlib import _view_low
@@ -254,6 +318,8 @@ for _k in range(7, 47):   # 5번 115·리벳·너트가 515 아래(y<0)라 뒤 �
     _low = _view_low(A, _k)[0]
     if _low is not None and _low < 0: A.meta["lift"][str(_k)] = float(np.ceil(-_low))
 floor_lift(A, 10)   # 10번 결합 전 띄운 17·너트가 바닥 아래 — 화면 전체를 올린다(G24)
+floor_lift(A, 18)   # 18번 아래에서 올라오는 너트가 바닥 아래 — 화면 전체를 올린다(G24)
+floor_lift(A, 19)   # 19번 아래로 띄운 서보혼·17프레임·부시가 바닥 아래 — 화면 전체를 올린다(G24)
 import stepchecks; stepchecks.apply(A, "racingcar")
 
 # ── 03 부품 정리 (1차): 번호별 사용 부품(교재 92~100쪽에서 읽음)

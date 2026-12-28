@@ -1,0 +1,16 @@
+{
+ "step": 20,
+ "speed": 0.5,
+ "durationMs": 8263,
+ "moverCount": 17,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "78:rivet@2479",
+  "79:rivet@3686",
+  "64-77:linkage@5207",
+  "80:5bolt@6735"
+ ],
+ "savedAt": "2026-12-28 14:24:18",
+ "stepHash": "ee92795c950dfa45"
+}
