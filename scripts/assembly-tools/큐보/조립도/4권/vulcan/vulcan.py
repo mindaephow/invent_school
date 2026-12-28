@@ -610,6 +610,25 @@ f39b.extra["skipMates"] = ["39프레임.h8", "39프레임.h20"]   # 책은 3단�
 s38.cam = (0.43, 0.89, False, None, None, None); s38.camSrc = "fit"   # axes_fit 38_U 27점 평균 1.48px
 mv.auto_hover(A)
 
+# ── 39 ── (교재 77쪽 39번: 37·38번 다리 상자를 세워(위 = 3단블록 긴 축, 앞 = 아래 39프레임 f39a 면) 1칸 가운데 줄 h2 두 구멍에 축을 앞에서 통과시키고 두 판 바깥면에 부시 1개씩. 결합 전 화살표 3. 축 앞 끝은 앞 부시 바깥면과 나란히(40번 그림의 십자 끝), 뒤로 길게. 36~39번 둘째 벌은 판 가운데 면(z=0) 거울 복사 — 40번 그림에서 두 다리의 축이 바깥쪽으로 서로 반대)
+s39 = SKEL[38]; s39.kw.pop("noPart", None)
+s39.note = "[교재 39] 다리 끝 구멍에 축을 통과시키고 두 판 바깥에 부시를 끼운다. 36~39번을 2개 만든다"
+s39.kw["slot"] = 2; s39.kw["hideMade"] = {str(_m): "창고 2 보관" for _m in range(1, 36)}
+_leg39 = Group("39번 다리 상자", [q for _s in (s36, s37, s38) for q in _s.parts])
+_R39 = rot_x(-90)   # 옛 +Z → 위, 아래 39프레임 면(-Y) → +Z(앞)
+_low39 = min(float((_R39 @ q.p)[1] - np.abs((_R39 @ q.R)[1]) @ (np.array(q.conn["size"], float) / 2)) for q in _leg39.parts)
+s39.move_made(_leg39, _R39, pivot=(0.0, 0.0, 0.0), shift=(0.0, -_low39, -float((_R39 @ (f39a.p + f39b.p))[2]) / 2), hover=0.01, noGuide=True)   # 앞뒤 가운데 = z 0
+_ax39 = s39.attach("축", rot_x(-90), {"p1": (f39a, "h2")}, dir=[0, 0, 1], joinOrder=1)
+_face39 = float(f39a.p[2]) + float(partlib.get("39프레임")["size"][1]) / 2   # 앞판 바깥면
+mv.slide_end(_ax39, "+z", _face39 + float(partlib.get("부시")["size"][1]), end="+")   # 축 앞 끝 = 앞 부시 바깥면
+_ax39.extra["pegDepth"] = round(float(_ax39.extra["marks"][0][2] - (_ax39.p[2] - _hz)), 2)   # 화살표 끝 = 구멍 입구
+_bb39 = mv.on_shaft(s39, "부시", _ax39, "-z", against=f39b, joinOrder=2)
+_bf39 = mv.on_shaft(s39, "부시", _ax39, "+z", against=f39a, joinOrder=3)
+_cp39 = s39.copy_to_slot(Group("36~39번 다리 한 벌", _leg39.parts + [_ax39, _bb39, _bf39]), 4, "36~39번 둘째 벌", until=40, shift=(0.0, 0.0, 100.0), current=True, mirror=(2, 0.0))
+s39.cam = (-0.79, 1.10, False, None, None, None); s39.camSrc = "fit"   # mkfit3d 39_F 10점 평균 1.79px
+mv.auto_hover(A)
+floor_lift(A, 39)
+
 import stepchecks; stepchecks.apply(A, "vulcan")
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
