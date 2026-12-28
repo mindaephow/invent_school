@@ -750,11 +750,18 @@ floor_lift(A, 45)
 A.meta["lift"] = {**A.meta["lift"], "45": max(float(A.meta["lift"].get("45", 0)), float(A.meta["lift"].get("44", 0)))}   # 앞 번호 올림을 이어받는다
 for _k in (52, 53, 54):   # 임시: 뒤 번호가 아직 뼈대 — 45번 올림만큼, 그 번호 작업 때 다시
     A.meta["lift"] = {**A.meta["lift"], str(_k): max(float(A.meta["lift"].get(str(_k), 0)), float(A.meta["lift"].get("45", 0)))}
-import cable3
-_mbp45, _mbR45 = stepchecks.pose_at(A, MB17, 45)   # 완성 화면 모드 불: 7번 MODE = 모드칸 2·3 (design-assembly 의 cubo-4-vulcan)
-for _n45 in (2, 3): A.meta.setdefault("finalBands", []).extend(cable3.mode_mark(_mbp45, _mbR45, _n45))
+# ── 46 ── (교재 78쪽 46번 "※ 케이블 연결": 서보 → OUTPUT 3, 터치센서 → INPUT A, DC모터 2 → 메인보드 양옆 L·R MOTOR(화면 왼쪽 = L). 결합 부품 없음)
+s46 = SKEL[45]   # 새 부품 없는 번호: noPart 는 그대로 둔다(빌드 검사 "부품이 하나도 없음" 통과)
+s46.kw["slot"] = 1; s46.kw["madeNoPart"] = True
+s46.note = "[교재 46] 케이블을 연결해요. 서보모터는 OUTPUT 3, 터치센서는 INPUT A, DC모터는 메인보드 양옆(L·R MOTOR)에 꽂아요."
+s46.cam = (0.39, 1.38, False, None, None, None); s46.camSrc = "fit"   # mkfit3d 46_P 10점 평균 2.01px
+floor_lift(A, 46)
+for _k in (46, 52, 53, 54):   # 45번 올림을 이어받는다(52~54 는 뒤 번호가 뼈대라 임시)
+    A.meta["lift"] = {**A.meta["lift"], str(_k): max(float(A.meta["lift"].get(str(_k), 0)), float(A.meta["lift"].get("45", 0)))}
 
 import stepchecks; stepchecks.apply(A, "vulcan")
+import cubo_finish as _cf46   # 46번 선 + 완성 화면(7번 MODE = 모드칸 2·3, design-assembly 의 cubo-4-vulcan)
+_cf46.connect(A, {46: {"servo": "3", "motors": True, "sensors": [("터치센서", "A")]}}, [2, 3])
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
     1: "315프레임 2, DC모터 2", 2: "713프레임 1, 17프레임 2", 3: "2단블록 2, 27프레임 1", 4: "T축 2, 큰기어 2", 5: "축 2, 작은기어 4", 6: "부시 2",
