@@ -15,6 +15,7 @@ def bad(pre, k, pen=None):
     out = []
     for i, (a, (pa, Ra, ha, *_r)) in enumerate(new):
         for b, (pb, Rb, hb, *_s) in new[i + 1:]:
+            if getattr(a, "extra", {}).get("seated") and getattr(b, "extra", {}).get("seated"): continue   # 둘 다 꽂힌 모습 = 결합 전이 아니다(책대로 맞닿는다)
             if a.n == b.n and pen(pa, Ra, ha + GAP / 2, pb, Rb, hb + GAP / 2) > 0:
                 out.append(([key(a), key(b)], "같은 부품 %s 2개가 결합 전에 맞닿아 한 부품처럼 보임 — 10mm 이상 띄운다(dir·hover)" % a.n))
     return out
@@ -26,4 +27,6 @@ if __name__ == "__main__":
     st = lambda z: {id(a): (np.zeros(3), None, np.array((40, 2, 10.0)), 0), id(b): (np.array((0, 0, z)), None, np.array((40, 2, 10.0)), 0)}
     run = lambda z: bad(([a, b], st(z), lambda q: "x", {}), 1, pen)
     assert len(run(20.0)) == 1 and run(30.0) == []
+    a.extra = b.extra = {"seated": True}
+    assert run(20.0) == []
     print("ok")
