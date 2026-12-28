@@ -655,7 +655,7 @@ for _q in _legA + _legB:
     _m40 = join_marks(_q, [pl40])
     if _m40: s40.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["marks"] = _m40
     s40.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["order"] = 1   # 37번 settleOrder=2 가 남은 36번 블록이 같은 다리와 함께 내려오게
-s40.cam = (-1.05, 0.85, False, None, None, None); s40.camSrc = "eye"
+s40.cam = (-0.90, 0.74, False, None, None, None); s40.camSrc = "fit"   # axes_fit 40_P 91점 평균 0.54px
 mv.auto_hover(A)
 floor_lift(A, 40)
 
