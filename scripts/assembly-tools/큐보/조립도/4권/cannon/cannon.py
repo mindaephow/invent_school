@@ -327,7 +327,48 @@ for _f, _row in ((s20.parts[0], 2), (s20.parts[1], 4)):
     _g.extra.update({"dir": [0, 1, 0], "joinOrder": 2})   # 기어 안내는 T축 돌기가 h3·판 구멍을 지나는 맞물림에서 나온다
     s21.attach("T축", _RT, {"p1": (_g, "h3")}, dir=[0, 1, 0], joinOrder=3)
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 22 ── 교재 107쪽 22번 "21 돌리기"(부품은 그대로, 보는 방향만 돌림): 판마다 긴 축을 큰기어 중심에서 뒤(-Z) 3칸 구멍에 위에서 꽂고, 판 아래에서 부시(좁은 쪽이 판), 위에서 작은기어 2개. 큰기어와 맞물림
+s22 = SKEL[21]; s22.kw.pop("noPart", None)
+s22.note = "[교재 22] 판에 긴 축을 꽂고 아래에서 부시로 잡은 뒤 작은기어를 2개씩 겹쳐 끼운다."
+s22.kw["bookMark"] = {"type": "rotate", "label": "21 돌리기"}
+s22.cam = (-2.38, 0.90, False, None, None, None); s22.camSrc = "fit"
+_bot22 = lambda f: float(f.p[1]) - partlib.get(f.n)["size"][1] / 2   # 판 아랫면 높이
+for _f, _row, _big in ((s20.parts[0], 2, s21.parts[0]), (s20.parts[1], 4, s21.parts[2])):
+    _hp = _f.hole(faces.resolve_item(partlib.get("59프레임"), "홀면 +y 열2·줄%d" % _row)[0])["pos"]
+    _Rg, _deg = mv.mesh_gear(np.eye(3), (_hp[0], _big.p[1], _hp[2]), _big.R, _big.p)   # 큰기어 이끝-골 엇갈림(5_부품사전 기어)
+    _ax = s22.attach("축", euler_to_R([0, _deg, 0]) @ _RT, {"p1": (_f, "홀면 +y 열2·줄%d" % _row)}, dir=[0, 1, 0], joinOrder=1, hostPose=True)
+    mv.slide_end(_ax, (0, -1, 0), -(_bot22(_f) - partlib.get("부시")["size"][1]))   # 축 아래 끝 = 부시 바깥 면(G21)
+    _top = float(_f.p[1]) + partlib.get(_f.n)["size"][1] / 2   # 화살표 끝 = 판 윗면 구멍(책 22번 링), 화살표 시작 = 떠 있는 축 아래 끝(G12)
+    _ax.extra["marks"] = [[round(float(_ax.p[0]), 2), round(_top, 2), round(float(_ax.p[2]), 2)]]
+    _ax.extra["pegDepth"] = round(_top - (float(_ax.p[1]) - partlib.get("축")["size"][1] / 2), 2)
+    mv.on_shaft(s22, "부시", _ax, "-y", against=_f, joinOrder=2)
+    _g1 = mv.on_shaft(s22, "작은기어", _ax, "+y", R=_Rg, against=_f, joinOrder=3)
+    mv.on_shaft(s22, "작은기어", _ax, "+y", R=_Rg, against=_g1, joinOrder=4)
+
+# ── 23 ── 교재 107쪽 23번: 2단블록 4개를 판 안쪽 줄 구멍(앞 1번째·뒤 9번째 열)에 세워 끼운다. 앞 것은 옆 돌기 ±X, 뒤 것은 옆 돌기 ±Z(책 "조립 모양 주의")
+s23 = SKEL[22]; s23.kw.pop("noPart", None)
+s23.note = "[교재 23] 2단블록 4개를 판에 세워 끼운다. 앞쪽 2개와 뒤쪽 2개는 옆 돌기 방향이 다르다."
+s23.cam = (-2.80, 0.75, False, [(sx * 90, y, z) for sx in (-1, 1) for y, z in ((80, -40), (80, 75), (170, 20))], None, None); s23.camSrc = "fit"   # 처음 화면 잘림 방지(focus)
+_RBx = obb.align_R({(1, 0, 0): (0, 1, 0), (0, 0, 1): (1, 0, 0)})   # 긴 축 세움, 옆 돌기 ±X
+_RBz = obb.align_R({(1, 0, 0): (0, 1, 0), (0, 0, 1): (0, 0, 1)})   # 긴 축 세움, 옆 돌기 ±Z
+for _f, _row in ((s20.parts[0], 1), (s20.parts[1], 5)):
+    for _col, _R in ((1, _RBx), (9, _RBz)):
+        mv.pegs_into(s23, "2단블록", _R, _f, [(_col, _row)], pegs=["p2"], hole_face="+y", hostPose=True)
+
+# ── 24 ── 교재 107쪽 24번(새 창고 3): 검정 29프레임 2장(긴 축 Z, 폭 2줄), 장마다 양 끝에 2단블록(긴 축 = 프레임 폭)의 옆 돌기 2개를 끝 구멍 2개에 꽂는다(링 8)
+s24 = SKEL[23]; s24.kw.pop("noPart", None)
+s24.note = "[교재 24] 29프레임 2장의 양 끝에 2단블록을 1개씩 끼운다."
+s24.cam = (-2.45, 0.76, False, [(sx * 90, y, sz * 55) for sx in (-1, 1) for y in (0, 60) for sz in (-1, 1)], None, None); s24.camSrc = "fit"
+_RF24 = obb.align_R({(1, 0, 0): (0, 0, 1), (0, 1, 0): (0, 1, 0)})
+_RB24 = obb.align_R({(1, 0, 0): (1, 0, 0), (0, 0, 1): (0, 1, 0)})   # 긴 축 X, 옆 돌기 위아래
+_fa = s24.place("29프레임", _RF24, (30, partlib.get("29프레임")["size"][1] / 2, 0))
+_fb = s24.place_next("29프레임", _RF24, "h1", _fa, "h1", (-60, 0, 0))
+for _f in (_fa, _fb):
+    _f.extra.update({"noGuide": True, "seated": True})   # 책 24번에 프레임 화살표 없음(바탕)
+    for _holes in (["h1", "h2"], ["h17", "h18"]):
+        mv.pegs_into(s24, "2단블록", _RB24, _f, _holes, pegs=["p5", "p6"], hole_face="+y")
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ())):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 _lift17 = {k: v for k, v in (A.meta.get("lift") or {}).items() if int(k) < 8}

@@ -136,16 +136,25 @@
 "noPart": false
 },
 "22": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 2,
+"부시": 2,
+"작은기어": 4
+},
+"noPart": false
 },
 "23": {
-"parts": {},
-"noPart": true
+"parts": {
+"2단블록": 4
+},
+"noPart": false
 },
 "24": {
-"parts": {},
-"noPart": true
+"parts": {
+"29프레임": 2,
+"2단블록": 4
+},
+"noPart": false
 },
 "25": {
 "parts": {},
