@@ -20,10 +20,21 @@ def _alive(pid):
 def _append(row):
     open(LOG, "a", encoding="utf-8").write(json.dumps(row, ensure_ascii=False) + "\n")
 
+def load():
+    """(CPU 누적 (일한 시간, 전체 시간), 남은 메모리 GB). 못 재면 None."""
+    try:
+        import ctypes
+        k = ctypes.windll.kernel32; t = [ctypes.c_ulonglong() for _ in range(3)]   # idle, kernel(idle 포함), user
+        class M(ctypes.Structure): _fields_ = [("n", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [(x, ctypes.c_ulonglong) for x in "abcdefg"]
+        m = M(); m.n = ctypes.sizeof(M)
+        cpu = (t[1].value + t[2].value - t[0].value, t[1].value + t[2].value) if k.GetSystemTimes(*map(ctypes.byref, t)) else None
+        return cpu, (round(m.b / 2**30, 2) if k.GlobalMemoryStatusEx(ctypes.byref(m)) else None)
+    except Exception: return None, None
+
 def start(name):
     """이미 돌고 있던 빌드 수를 세고, 끝날 때 걸린 초를 남긴다. 기록 실패가 빌드를 막지 않는다."""
     try:
-        t0 = time.time(); others = 0; os.makedirs(RUN, exist_ok=True)
+        t0 = time.time(); c0, m0 = load(); others = 0; os.makedirs(RUN, exist_ok=True)
         for f in os.listdir(RUN):
             if f.isdigit() and int(f) != os.getpid() and _alive(int(f)): others += 1
             else:
@@ -31,14 +42,17 @@ def start(name):
                 except OSError: pass
         mark = os.path.join(RUN, str(os.getpid())); open(mark, "w").close()
         def end():
-            try: _append({"name": name, "end": time.time(), "sec": round(time.time() - t0, 1), "동시": others}); os.remove(mark)
+            try:
+                c1, m1 = load()
+                cpu = round(100 * (c1[0] - c0[0]) / (c1[1] - c0[1])) if c0 and c1 and c1[1] > c0[1] else None
+                _append({"name": name, "end": time.time(), "sec": round(time.time() - t0, 1), "동시": others, "cpu": cpu, "남은GB": min((v for v in (m0, m1) if v is not None), default=None)}); os.remove(mark)
             except Exception: pass
         atexit.register(end)
     except Exception: pass
 
 def take(name, minutes=None):
     """지난 감독 기록 뒤(그리고 작업 분+30분 안, 분이 없으면 12시간 안)의 이 조립도 빌드를 합치고 '썼음' 표시를 남긴다."""
-    empty = {"빌드초": None, "빌드회": None, "동시작업": None}
+    empty = {"빌드초": None, "빌드회": None, "동시작업": None, "CPU": None, "남은GB": None}
     try:
         rows = []
         for l in open(LOG, encoding="utf-8"):
@@ -51,7 +65,10 @@ def take(name, minutes=None):
         rows = [r for r in rows if r["end"] >= since]
         if not rows: return empty
         _append({"name": name, "used": True})
-        return {"빌드초": round(sum(r["sec"] for r in rows), 1), "빌드회": len(rows), "동시작업": max(r["동시"] for r in rows)}
+        cpu = [(r["cpu"], r["sec"] or 0.1) for r in rows if r.get("cpu") is not None]   # 걸린 시간으로 가중 평균
+        return {"빌드초": round(sum(r["sec"] for r in rows), 1), "빌드회": len(rows), "동시작업": max(r["동시"] for r in rows),
+                "CPU": round(sum(c * s for c, s in cpu) / sum(s for _, s in cpu)) if cpu else None,
+                "남은GB": min((r["남은GB"] for r in rows if r.get("남은GB") is not None), default=None)}
     except Exception: return empty
 
 def spec():
@@ -85,6 +102,7 @@ if __name__ == "__main__":   # 자체 검사: 임시 폴더에서만 쓴다
         os.makedirs(os.path.join(d, "run")); open(os.path.join(d, "run", str(os.getpid())), "w").close()   # 돌고 있는 빌드 하나
         for _ in range(2): subprocess.run([sys.executable, "-c", code], check=True)
         r = take("x", 5); assert r["빌드회"] == 2 and r["동시작업"] == 1 and r["빌드초"] >= 0, r
+        assert r["남은GB"] is None or r["남은GB"] > 0, r
         assert take("x")["빌드초"] is None and take("없음")["빌드회"] is None
         assert _alive(os.getpid()) and spec()
     print("OK buildlog", spec())
