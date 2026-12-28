@@ -579,7 +579,7 @@
           pos = add(base, dirH, hv); // 끼우기 직전: 제자리에서 끼우는 방향으로 띄운다
           const targets = moving ? (mvSrc.marks || []) : settling ? (pt.settleMarks || []) : (pt.marks && pt.marks.length ? pt.marks : (pt.recv ? [] : [base]));   // 안내점(연결점)이 없는 recv 는 부품 중심으로 대신 그리지 않는다 — 중심은 연결점이 아니다(2026-11-08)
           // 화살표는 띄워 놓은 부품의 돌기 끝(구멍에 들어갈 깊이만큼 아래)에서 시작해 구멍 위 원으로 들어간다
-          const myOrder = settling ? (pt.settleOrder || 1) : (pt.joinOrder || 1); // settleOrder: 합쳐지는 묶음이 같은 단계의 다른 부품(리벳)보다 나중에 내려올 때 2
+          const myOrder = settling ? ((moving && mvSrc.order) || pt.settleOrder || 1) : (pt.joinOrder || 1); // settleOrder: 합쳐지는 묶음이 같은 단계의 다른 부품(리벳)보다 나중에 내려올 때 2. mvSrc.order: 이 이동 하나에만 덮어쓰기(앞 번호의 settleOrder 가 남은 부품, vulcan 40번)
           // 받는 부품(호스트)이 이 점 근처인지(구멍을 받는 recv 부품의 안내점은 '끼워질 돌기 끝'이지 자기가 들고 온 돌기가 아니라서 호스트의 안내점(hmk)으로는 인정하지 않는다 — 14번 큰기어의 T축 끝 때문에 부시 화살표 시작점이 기어 hover 만큼 올라가 허공에 찍혔다, 2026-11-08): 끼우는 방향 축 위로 14 이내이고, 축에서 옆으로 4 이내(옆 구멍의 돌기를 잘못 잡지 않게) — 부품 중심이 아니어도 그 부품의 안내점(제자리 돌기 끝 자리)이 같은 조건이면 호스트다(65mm 긴 축은 끝이 중심에서 32mm 떨어져 있다, 양팔저울 12번 부시)
           const near = (f, m) => { const d = [f[0] - m[0], f[1] - m[1], f[2] - m[2]]; const u = dirH || [0, 1, 0]; const ul = Math.hypot(u[0], u[1], u[2]) || 1; const al = (d[0] * u[0] + d[1] * u[1] + d[2] * u[2]) / ul; return Math.abs(al) < 14 && Math.hypot(d[0] - al * u[0] / ul, d[1] - al * u[1] / ul, d[2] - al * u[2] / ul) < 4; };
           const hostShift = pt.guideShift ? () => pt.guideShift : (m) => { const h = list.find((q) => q.isNew && q.final && (q.order || 1) < myOrder && (near(q.final, m) || (!q.recvHost && q.hmk && q.hmk.some((k) => near(k, m))))); return h ? [h.pos[0] - h.final[0], h.pos[1] - h.final[1], h.pos[2] - h.final[2]] : null; };
@@ -598,7 +598,7 @@
         if (sw) pos = add(pos, [sw.p[0] - base[0], sw.p[1] - base[1], sw.p[2] - base[2]], 1);
         // holeMarks: 프레임 구멍에 고정된 결합 위치 원(교재처럼 판 구멍에 표시, 부품이 움직여도 그 자리)
         if (isNew && !moving && pt.holeMarks) pt.holeMarks.forEach((m) => guides.push({ from: m, to: m, dir: dirH || [0, 1, 0], idx: list.length, ringOnly: true }));
-        list.push({ together: settling ? 'g|' + String(dirH) + '|' + ((moving && ((mvE && mvE.moveGroup) || pt.moveGroup)) || '') : null, rides: !!pt.noGuide, playDir: String(dirH), recvHost: !!pt.recv, key: (si + 1) + ':' + (s.parts || []).indexOf(pt0), step: si + 1, eff: effStepOf(pt, si + 1, upTo), noFreeze: !!(pt.noFreeze && pt.noFreeze.includes(upTo)), name: pt.n, label: pt.n + ' ' + numOf.get(pt0) + '번', type, mount: 'floor', pos: pos.slice(), quat: b.quat(sw ? sw.r : rot), swing: sw ? { off: [sw.pivot[0] - base[0], sw.pivot[1] - base[1], sw.pivot[2] - base[2]], axis: sw.axis, deg: sw.deg, q: b.quat(rot) } : null, rot: rot.slice(), isNew, hmk: (isNew && pt.marks && pt.marks.length) ? pt.marks.map((k) => k.slice()) : null, final: (isNew && dirH) || ex ? base.slice() : null, pre: (isNew && dirH && pt.preJoin) ? { order: pt.preJoin.order || 1, then: pt.preJoin.then || null, t: add(base, dirH, pt.preJoin.hover || HOVER) } : null, order: settling ? (pt.settleOrder || 1) : (pt.joinOrder || (ex && ex.order) || 1), moveGroup: (moving && ((mvE && mvE.moveGroup) || pt.moveGroup)) || null, arrowFrom: pt.arrowFrom || null, skipMates: pt.skipMates || null, sideUntil: pt.side ? pt.side.until : null, fin: moved ? (pt.move.p || add(pt.p, pt.move.by || [0, 0, 0], 1)) : pt.p, finRot: (moved && pt.move.r) ? pt.move.r : pt.r }); // 합쳐지는 묶음(settle)은 모두 한꺼번에 내려온다 // ex: 14단계처럼 "결합 전"으로 띄운 부품도 제자리(결합 후)가 있다
+        list.push({ together: settling ? 'g|' + String(dirH) + '|' + ((moving && ((mvE && mvE.moveGroup) || pt.moveGroup)) || '') : null, rides: !!pt.noGuide, playDir: String(dirH), recvHost: !!pt.recv, key: (si + 1) + ':' + (s.parts || []).indexOf(pt0), step: si + 1, eff: effStepOf(pt, si + 1, upTo), noFreeze: !!(pt.noFreeze && pt.noFreeze.includes(upTo)), name: pt.n, label: pt.n + ' ' + numOf.get(pt0) + '번', type, mount: 'floor', pos: pos.slice(), quat: b.quat(sw ? sw.r : rot), swing: sw ? { off: [sw.pivot[0] - base[0], sw.pivot[1] - base[1], sw.pivot[2] - base[2]], axis: sw.axis, deg: sw.deg, q: b.quat(rot) } : null, rot: rot.slice(), isNew, hmk: (isNew && pt.marks && pt.marks.length) ? pt.marks.map((k) => k.slice()) : null, final: (isNew && dirH) || ex ? base.slice() : null, pre: (isNew && dirH && pt.preJoin) ? { order: pt.preJoin.order || 1, then: pt.preJoin.then || null, t: add(base, dirH, pt.preJoin.hover || HOVER) } : null, order: settling ? ((moving && mvSrc.order) || pt.settleOrder || 1) : (pt.joinOrder || (ex && ex.order) || 1), moveGroup: (moving && ((mvE && mvE.moveGroup) || pt.moveGroup)) || null, arrowFrom: pt.arrowFrom || null, skipMates: pt.skipMates || null, sideUntil: pt.side ? pt.side.until : null, fin: moved ? (pt.move.p || add(pt.p, pt.move.by || [0, 0, 0], 1)) : pt.p, finRot: (moved && pt.move.r) ? pt.move.r : pt.r }); // 합쳐지는 묶음(settle)은 모두 한꺼번에 내려온다 // ex: 14단계처럼 "결합 전"으로 띄운 부품도 제자리(결합 후)가 있다
       });
     });
     deferredShift.forEach((fn) => fn());
@@ -1381,7 +1381,7 @@
     const ph = Array.isArray(pd.phrases) ? pd.phrases : [];   // 문구정리: 진행기록.md "책 문구" 표 → build.py·prep_badge.py 가 prepDone.phrases 로 넣는다(표가 없으면 배지도 없다)
     if (!ph.length) return;
     const pc = document.createElement('button'); pc.type = 'button'; pc.id = 'asmPhraseBadge';
-    pc.textContent = (phraseOpen ? '▼ ' : '▶ ') + '✅ 문구정리 1차 완료';
+    pc.textContent = (phraseOpen ? '▼ ' : '▶ ') + '✅ 문구정리 ' + (ph.every((r) => r[4] === '2차') ? '2차' : '1차') + ' 완료';
     pc.style.cssText = 'padding:2px 8px;border-radius:999px;border:1px solid #86efac;background:#f0fdf4;color:#166534;font-size:12px;font-weight:700;cursor:pointer;';
     pc.onclick = () => { phraseOpen = !phraseOpen; paintPrepBadge(); };
     pb.appendChild(pc);
@@ -1716,14 +1716,31 @@
     + pairSteps([['', '예) <b>3</b> → <b>OK</b>' + mtRow(mtRemote(['3', 'OK']).replace('width="108" height="65"', 'width="100%"'))], ['', '예) <b>A + 3</b> 함께 → <b>OK</b>' + mtRow(mtRemote(['A', '3', 'OK']).replace('width="108" height="65"', 'width="100%"'))]])
     + '<div style="margin-top:6px;font-weight:700;color:#C0261C;">두 번 깜빡이고 꺼지면 완료!</div>';
   Object.keys(DRIVE).filter((k) => /^(cubo|met)-/.test(k) && DRIVE[k].tabs.some((t) => t[0] === 'pair')).forEach((k) => { DRIVE[k].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']); DRIVE[k].page.set = setPage; });
-  const TAB_ORDER = ['mode', 'set', 'pair', 'move', 'fix', 'wrong']; Object.values(DRIVE).forEach((d) => d.tabs && d.tabs.sort((a, b) => TAB_ORDER.indexOf(a[0]) - TAB_ORDER.indexOf(b[0])));   // 모든 작품 같은 순서
+  // 작품마다의 특이사항 버튼(사용자 2026-12-28). 큐보 4권 9차시 장갑차 = 고무밴드 장전방법(교재 89쪽 그대로)
+  { const d = DRIVE['cubo-4-apc'];
+    // 톱니판(교재 89쪽의 톱니 20개·구멍·긴 홈·▼·번호) + 오른쪽 포신. 고무줄은 포신 앞끝에서 톱니판까지 길게(사용자 2026-12-28)
+    const gear = (n) => '<svg viewBox="-305 -305 1220 610" style="display:block;width:100%;">'
+      + '<rect x="200" y="-55" width="690" height="190" fill="#2b2b2b"/><rect x="200" y="-55" width="690" height="34" fill="#C9CCD1"/><rect x="500" y="45" width="330" height="44" fill="#D32F2F"/>'
+      + Array.from({ length: 14 }, (_, i) => [8, 108].map((y) => `<circle cx="${280 + i * 44}" cy="${y}" r="12" fill="#fff"/>`).join('') + `<circle cx="${280 + i * 44}" cy="-38" r="10" fill="#555"/>`).join('')
+      + Array.from({ length: 20 }, (_, i) => `<path d="M-34 -235 L-27 -288 Q-26 -296 -18 -296 L18 -296 Q26 -296 27 -288 L34 -235 Z" fill="#232323" transform="rotate(${i * 18})"/>`).join('') + '<circle r="248" fill="#232323"/>'
+      + [[-42, -172], [0, -172], [42, -172], [-42, -85], [0, -85], [42, -85], [-86, 0], [0, 0], [85, 0], [-42, 83], [0, 83], [42, 83], [-42, 164], [0, 164], [42, 164], [-172, -42], [-172, 0], [-172, 42], [170, -42], [170, 0], [170, 42]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="13" fill="#fff"/>`).join('')
+      + '<rect x="-47" y="-48" width="94" height="14" fill="#fff"/><rect x="-47" y="33" width="94" height="14" fill="#fff"/><path d="M-13 -283 L13 -283 L0 -259 Z" fill="#FFE234"/>'
+      + [1, 2, 3].slice(n - 1).map((k) => `<text transform="rotate(${-72 + 18 * k}) translate(0 -252)" font-size="40" font-weight="700" text-anchor="middle" style="fill:#FFE234">${k}</text>`).join('')
+      + [-122, -172, -218].slice(0, n).map((y) => { const x = Math.round(Math.sqrt(262 * 262 - y * y)); return `<polyline points="${-x},${y} ${x},${y} 895,-52" fill="none" stroke="#B9803F" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('') + '</svg>';
+    d.tabs.push(['band', '🪢 고무밴드 장전방법']);
+    d.page.band = () => cHead('장전 준비') + pairSteps([['1', '메인보드 <b>전원</b>을 켜요.'], ['2', '<b>8번 모드</b>를 고른 다음 <b>START</b>를 눌러요.'], ['3', '리모컨의 <b>R</b>을 <b>한 번</b> 눌러요.<br>서보모터가 장전 위치로 돌아가요.<br>' + cRemote('R')], ['4', '순서대로 고무밴드를 걸어요.']])
+      + [1, 2, 3].map((n) => `<div style="padding:5px 0;border-top:1px solid #eee;"><b>${n}발 장전</b>${gear(n)}</div>`).join('')
+      + '<div style="margin-top:6px;font-weight:700;">원하는 곳을 조준한 다음 리모컨의 <b>R</b>을 누르면 발사돼요.</div>'
+      + '<div style="margin-top:6px;color:#C0261C;font-weight:700;">⚠ 사람이나 동물을 향해 절대 발사하지 않아요.</div>';
+  }
+  const TAB_ORDER = ['mode', 'set', 'pair', 'move', 'band', 'fix', 'wrong']; Object.values(DRIVE).forEach((d) => d.tabs && d.tabs.sort((a, b) => TAB_ORDER.indexOf(a[0]) - TAB_ORDER.indexOf(b[0])));   // 모든 작품 같은 순서
   function openDrive(tab) {
     const end = document.querySelector('#asmSteps button[data-step="' + last() + '"]'); if (end && step !== last()) end.click();
     closeDrive();
     const cv = $('sceneCanvas'), d = DRIVE[def.id]; if (!cv || !d) return; const host = cv.parentElement;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     const o = document.createElement('div'); o.id = 'asmDrive'; o.dataset.asm = def.id;
-    o.style.cssText = 'position:absolute;top:8px;right:8px;max-height:calc(100% - 16px);width:min(300px,70%);overflow:auto;z-index:60;background:#fff;color:#111;border:2px solid #FF6B3D;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;';
+    o.style.cssText = 'position:absolute;top:8px;right:8px;max-height:calc(100% - 16px);width:' + (tab === 'band' ? 'min(460px,85%)' : 'min(300px,70%)') + ';overflow:auto;z-index:60;background:#fff;color:#111;border:2px solid #FF6B3D;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45;';
     const head = (s) => `<div style="margin-top:8px;font-weight:700;">${s}</div>`;
     const page = d.page || {
       wrong: () => cWrong('왼쪽 <b>가운데 빨간 불</b>(리모컨 모드)이어야 해요. 아니면 <b>모드 설정방법</b>대로 해요.', '왼쪽 모터선 → <b>L-M</b>, 오른쪽 모터선 → <b>R-M</b>'),
@@ -1762,7 +1779,7 @@
       const m0 = window.IVS_moveAt ? window.IVS_moveAt(pt, step - 1) : null, q0 = b.quat((m0 && m0.r) ? m0.r : (pt.r || [0, 0, 0])), q1 = d.quat;
       if (q1 && Math.abs(q0[0] * q1[0] + q0[1] * q1[1] + q0[2] * q1[2] + q0[3] * q1[3]) < 0.99999) out.push(i);
     });
-    return out;
+    const inc = out.filter((i) => mm[list[i].key].noGuide); return inc.length ? inc : out;   // 뒤집는 덩어리(noGuide)가 있으면 그것만 — 같은 번호에 새로 끼우러 오는 부품(화살표 있는 것)은 자세가 달라도 함께 돌리지 않는다(사용자 2026-12-28 31번 바퀴)
   }
   // 돌리는 표시: 돌아가는 묶음(only 가 있으면 그 부품, 없으면 moveMade 전부)의 중심 위쪽에서 회전축 둘레를 도는 호의 점들. 축·각도는 bmPrepare 와 같은 방식(앞 번호 자세 대비 첫 부품의 회전)으로 구한다.
   function bmArrow(list, only) {
@@ -2569,15 +2586,35 @@
   });
 
   // 차시 카드에서 카테고리·권·차시를 바꿀 때마다 design.html이 알려준다 — 맞는 조립 데이터가 있을 때만 버튼을 보여준다.
+  window.__ivsAsmId = () => (def && def.id) || '';
   window.__ivsAsmBrand = () => (catAny && catAny.name) || '';
   // 하단 칩(사용자 2026-12-19): 메인보드 조립도의 케이블·완성 화면, 고무줄이 나오는 조립도의 고무줄이 빠졌는지. 해당 없으면 null(칩 안 보임)
   window.__ivsAsmChecked = () => !!(def && (def.prepDone || def.toolPose || def.toolPre || def.violations));   // 빌드가 검사 결과를 담은 조립도인지(하단 칩이 거짓 초록이 안 되게)
+  // 큐보 전용(사용자 2026-12-28): DC모터 색 — 메인보드 쪽 플러그·선 L 빨강·R 파랑, 모터 2개면 돌기도 빨강·파랑(5_부품사전 DC모터 색 규칙). 선 판정은 cubo_finish.motor_color_errors 와 같은 식.
+  // null = 해당 없음, {bad:[글], unsure:글}
+  window.__ivsMotorColor = (d) => {
+    const L = 0xef4444, R = 0x38a3ff, sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((t, v, i) => t + v * b[i], 0), unit = (a) => { const n = Math.hypot(...a) || 1; return a.map((v) => v / n); };
+    const n = d.steps.reduce((t, s) => t + (s.parts || []).filter((p) => p.n === 'DC모터').length, 0);
+    if (!n) return null;
+    const bad = [], lastB = d.finalBands || (d.steps[d.steps.length - 1] || {}).bands || []; let plugs = 0;
+    d.steps.map((s, i) => [i + 1 + '번', s.bands || []]).concat([['완성', lastB]]).forEach(([where, b]) => {
+      const pl = b.map((q, i) => [q, b[i + 1]]).filter(([q, w]) => q.r === 2.3 && q.pts.length === 3 && w && w.r === 1.4);
+      plugs += pl.length;
+      if (pl.some(([q, w]) => (q.color !== L && q.color !== R) || w.color !== q.color)) { bad.push(where + ' 선 색 없음'); return; }
+      if (pl.length !== 2) return;
+      const [q, w] = pl[0], x = unit(sub(q.pts[0], q.pts[1])), dn = sub(w.pts[w.pts.length - 1], w.pts[0]), k = dot(dn, x), y = unit(dn.map((v, i) => k * x[i] - v));
+      const z = dot(sub(q.pts[0], pl[1][0].pts[0]), [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]]);
+      if (pl[1][0].color === q.color || (Math.abs(Math.abs(z) - 1) < 0.2 && (z > 0) !== (q.color === L))) bad.push(where + ' 선 L·R 바뀜');
+    });
+    if (n === 2 && ![L, R].every((c) => lastB.some((q) => q.r === 2.75 && q.color === c))) bad.push('모터 돌기 색 없음');
+    return { bad, unsure: plugs ? '' : '선 그림 확인 필요' };
+  };
   window.__ivsAsmMissing = () => {
     if (!def || !def.steps) return null;
     const steps = def.steps, bands = steps.flatMap((s) => s.bands || []).concat(def.finalBands || []);
     const board = steps.some((s) => (s.parts || []).some((p) => String(p.n || '').startsWith('메인보드')));
     const rubber = /고무밴드|고무줄/.test(String(def.listNote || '') + steps.map((s) => s.note || '').join(' '));
-    return { cable: board ? bands.some((b) => b.r === 0.9) : null, band: rubber ? bands.some((b) => b.color === 0xfacc15) : null, finish: board ? !!(def.finalMark || DRIVE[def.id]) : null,
+    return { motor: catAny && catAny.name === '큐보' ? window.__ivsMotorColor(def) : null, cable: board ? bands.some((b) => b.r === 0.9) : null, band: rubber ? bands.some((b) => b.color === 0xfacc15) : null, finish: board ? !!(def.finalMark || DRIVE[def.id]) : null,
       // 처음 정리: 칩을 항목별로 따로(사용자 2026-12-23). [이름, 됐는지] — 모터·센서는 그 부품이 있는 작품만(null = 칩 없음), 화면 표시(MARKS)가 붙는지로 본다
       prep: (() => {
         const pd = def.prepDone || {}, marked = (re) => { const ns = steps.flatMap((s) => s.parts || []).map((p) => p.n || '').filter((n) => re.test(n)); return ns.length ? ns.every((n) => MARKS.some((m) => m[0] === n)) : null; };

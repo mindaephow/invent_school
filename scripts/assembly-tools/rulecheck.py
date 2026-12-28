@@ -19,6 +19,7 @@ FIX = {
     "카메라": "python axes_fit.py <이름> <번호> <라벨> <칸> <줄> <칸방향> <줄방향> 로 그 번호 격자에서 계산한다(오차 ≤2px, 점 4개 이상). 격자가 ❌ 면 격자부터 해결한다.",
     "증거": "화면에서 책과 나란히 비교한 뒤 python record_check.py <이름> <번호> <캡처.png> \"<비교 결과>\" 로 증거를 남긴다(내용이 바뀌었으면 다시).",
     "증명": "python overlay_check.py <이름> <번호> 로 모델을 책 그림 위에 같은 카메라로 겹쳐 NN_3.jpg 를 만들고(점 오차 px), 부품 상자가 책 부품 위에 올라갔는지 눈으로 본 뒤 읽기 표 판단과정에 한 줄 적고 DB 에 올린다.",
+    "선": "cubo_finish.board_cables·connect 가 기본으로 L 빨강·R 파랑을 칠한다 — 조립 스크립트의 색 덮어쓰기·paint=False·손으로 그린 선을 지우고 다시 빌드한다(5_부품사전 3P 케이블).",
     "읽기": "<이름>_read.json 의 그 번호 면·링·부품을 책에서 읽은 값으로 채운다.",
 }
 
@@ -93,12 +94,24 @@ def check(name, only=None):
         for _k, _v in hidecheck.stray_prev(asm): _hide.setdefault(_k, []).append(("⚠", "새 창고에서 만드는 번호인데 앞 창고 %s번 부품이 hideMade 에 없음 — 책 그림에 없으면 숨긴다(A3a)" % ",".join(str(x) for x in _v)))
         for _k, _m, _pis in hidecheck.stray_loc(asm): _hide.setdefault(_k, []).append(("⚠", "다른 창고에 있는 %d번의 부품 %d개가 이 번호 화면에 같이 보임 — 책 그림과 비교해 숨긴다(A3a)" % (_m, len(_pis))))
     except Exception: pass
+    _wire = {}   # 번호 → DC모터 선 색 문제(cubo_finish.motor_color_errors). 완성 화면 선(finalBands)은 마지막 번호에 붙인다
+    try:
+        import cubo_finish
+        _final = []
+        _ef = os.path.join(here, name + "_entry.js")
+        if os.path.exists(_ef):
+            _es = open(_ef, encoding="utf-8").read(); _i = _es.find("finalBands:")
+            if _i >= 0: _final = json.JSONDecoder().raw_decode(_es[_es.index("[", _i):])[0]
+        for _k, _bs, _where in [(i, s.get("bands"), "%d번" % i) for i, s in enumerate(asm, 1)] + [(len(asm), _final, "완성 화면")]:
+            for _m in cubo_finish.motor_color_errors(_bs): _wire.setdefault(_k, []).append(_where + " " + _m)
+    except Exception as _e: _wire[len(asm)] = ["점검 실패: %s" % _e]
     for k, st in enumerate(asm, 1):
         if only and k not in only: continue
         parts = st.get("parts") or []
         _worked = bool(st.get("madeNoPart")) and (str(k) in evid or any(re.match(r"%02d_[A-Za-z0-9]+\.json$" % k, x) for x in (os.listdir(os.path.join(R, "fits")) if os.path.isdir(os.path.join(R, "fits")) else [])))   # 합치는 번호(새 부품 없음)도 작업을 시작했으면(격자·증거 있음) 같은 점검 대상 — 안 시작한 번호는 새로 막지 않는다(2026-11-09 3륜바이크 4·7번 증거 ❌ 가 verify_step 에서 안 풀림)
         if (st.get("noPart") and not _worked) or not (parts or st.get("moveMade") or _worked): continue   # 합치는 번호는 noPart 도 함께 붙는다 — 작업했으면(_worked) 점검한다(2026-11-22 speedbike 12번이 '점검한 번호 0개'로 빠짐)
         items = []   # (기호, 항목, 이유)
+        for _m in _wire.get(k, []): items.append((bad, "선 색", _m))
         ap = approvals.get(str(k), {}) if isinstance(approvals.get(str(k), {}), dict) else {}
         if len(str(ap.get("사용자 말씀", "")).strip()) < 5: ap = {}   # 사용자 말씀(인용) 없는 승인은 인정하지 않는다
         # F 격자 ───────────────

@@ -3049,6 +3049,8 @@
   // 칩에 마우스를 올리면 무슨 검사인지 보여 주는 설명(사용자 지시 2026-11-09). [이름, 하는 일, 걸리면 화면에서]
   const RULE_DESC = {
     miss_prep: ['처음 정리', '조립 시작 때 하는 부품·창고·문구 정리가 됐는지, 모터·센서를 끼우는 번호에 영어 표시가 붙는지 봐요.', '빨간 칩이면 적힌 항목을 채워요(정리는 다시 빌드, 표시는 MARKS 에 부품 이름 추가).'],
+    lockreview: ['잠금 대조', '잠그기 전에 감독이 번호마다 책 그림과 화면을 나란히 봤는지 세요. 본 뒤에 조립이 바뀐 번호는 다시 세지 않아요.', '빨간 칩이면 아직 안 본 번호가 있어 잠글 수준이 아니에요. 회색 = 이 PC 에 기록이 없어요.'],
+    miss_motor: ['모터 색(큐보)', 'DC모터 돌기와 메인보드에 꽂은 모터 선이 L 빨강·R 파랑인지 봐요.', '빨간 칩에 적힌 번호를 고쳐요. 회색 = 모터 선을 다르게 그렸거나 안 그려서 눈으로 확인해야 해요.'],
     miss_cable: ['케이블', '메인보드를 쓰는 조립도에 케이블 표시(듀폰 잭·짧은 3선)가 있는지 봐요.', '없으면 빨간 칩 — cubo_finish.wires·ties·plugs 로 넣어요.'],
     miss_band: ['고무줄', '고무밴드가 나오는 조립도에 고무줄이 그려져 있는지 봐요.', '없으면 빨간 칩 — rubberband.loop 로 넣어요.'],
     miss_finish: ['완성 화면', '메인보드를 쓰는 조립도의 완성 화면에 모드·리모컨 표시가 있는지 봐요.', '없으면 빨간 칩 — cubo_finish.finish 로 넣어요.'],
@@ -3128,6 +3130,9 @@
     const am = (window.__ivsAsmMissing && window.__ivsAsmMissing()) || {}, miss = own && !meta ? { prep: am.prep } : am;   // 처음 정리 칩은 모든 브랜드(사용자 2026-12-23)
     const mc = [['cable', '케이블'], ['band', '고무줄'], ['finish', '완성 화면']].filter(([k]) => miss[k] != null).map(([k, nm]) => '<button type="button" class="' + (miss[k] ? '' : 'bad') + '" data-status="1" data-tip="miss_' + k + '">' + (miss[k] ? '<span style="color:#16a34a">●</span> ' + nm : '● ' + nm + ' 없음') + '</button>');
     (miss.prep || []).slice().reverse().forEach(([nm, ok]) => mc.unshift('<button type="button" class="' + (ok ? '' : 'bad') + '" data-status="1" data-tip="miss_prep">' + (ok ? '<span style="color:#16a34a">●</span> ' + nm : '● ' + nm + ' 빠짐') + '</button>'));
+    if (miss.motor) { const m = miss.motor, b = m.bad; mc.unshift('<button type="button" class="' + (b.length ? 'bad' : (m.unsure ? 'off' : '')) + '" data-status="1" data-tip="miss_motor">' + (b.length ? '● 모터 색: ' + b.join(' · ') : (m.unsure ? '○ 모터 색: ' + m.unsure : '<span style="color:#16a34a">●</span> 모터 색')) + '</button>'); }   // 큐보만(사용자 2026-12-28)
+    { const d = window.__ivsAsmMissing && ruleBrand() === '큐보' && window.__ivsAsmId && window.__ivsAsmId(), r = d && (ruleStatus.lockreview || {})[String(d).split('-').slice(2).join('-')];   // 감독이 번호마다 책과 대조한 기록(규칙 C12, 사용자 2026-12-28)
+      if (d) mc.unshift('<button type="button" class="' + (r ? (r.left.length ? 'bad' : '') : 'off') + '" data-status="1" data-tip="lockreview">' + (r ? (r.left.length ? '● 잠금 대조 ' + r.done + '/' + r.total : '<span style="color:#16a34a">●</span> 잠금 대조 ' + r.total + '/' + r.total) : '○ 잠금 대조 기록 없음') + '</button>'); }
     const sts = [st.pt].concat(mc, own && !meta ? [] : [st.ac, st.wl], [st.pc]).map(h => ({ bad: h.indexOf('class="bad"') >= 0, html: h }));
     const all = sts.slice(0, 1).concat(chips, sts.slice(1));   // 펼친 순서: 포니테일 · 규칙 칩 · 상시검사 · 빌드 쓰기 · 부품 바뀜
     const fold = '<button type="button" data-fold="1" title="' + (ruleFold ? '규칙 칩 펼치기' : '규칙 칩 접기') + '">' + (ruleFold ? '▲' : '▼') + '</button>';
@@ -3153,7 +3158,7 @@
       wl: (() => { const w = ruleStatus.writelock_meta; return !w ? chip('off', '○ 빌드 쓰기 확인 전', 'writelock') : (w.n > 0 ? chip('bad', '● 빌드 쓰기 잠김 ' + w.n + '건', 'writelock') : chip('', '<span style="color:#16a34a">●</span> 빌드 쓰기 정상', 'writelock')); })(),
       pc: !pc ? chip('', '○ ' + pcName + ' 확인 전', 'partchange') : (pc.n > 0 ? chip('bad', '● ' + pcName + ': 옛 좌표 조립도 ' + pc.n + '개', 'partchange') : chip('', '<span style="color:#16a34a">●</span> ' + pcName + ': 옛 좌표 조립도 0개', 'partchange')) };
     return { pt: chip(left > 0 ? '' : 'bad', (left > 0 ? '<span style="color:#16a34a">●</span> 포니테일 ' + left + '분' : '○ 포니테일 기록 없음'), 'ponytail'),
-      ac: chip(ac ? (ac.ok ? '' : 'bad') : (ruleStatus.autocheckHook ? '' : 'bad'), ac ? (ac.ok ? '<span style="color:#16a34a">●</span> 상시검사 이상 없음' : '● 상시검사 ' + String(ac.msg).slice(0, 24)) : (ruleStatus.autocheckHook ? '<span style="color:#16a34a">●</span> 상시검사 감시 중' : '○ 상시검사 훅 없음'), 'autocheck'),
+      ac: chip(ac ? (ac.ok ? '' : 'bad') : (ruleStatus.autocheckHook ? '' : 'bad'), ac ? (ac.ok ? '<span style="color:#16a34a">●</span> 상시검사 ❌ 0' + (ac.warn ? ' · 안내 ⚠ ' + ac.warn + '번' : '') : '● 상시검사 ' + String(ac.msg).slice(0, 24)) : (ruleStatus.autocheckHook ? '<span style="color:#16a34a">●</span> 상시검사 감시 중' : '○ 상시검사 훅 없음'), 'autocheck'),
       wl: (() => { const w = brand === '메타' ? ruleStatus.writelock_meta : ruleStatus.writelock; return w && w.n > 0 ? chip('bad', '● 빌드 쓰기 잠김 ' + w.n + '건' + (w.fail ? '(실패 ' + w.fail + ')' : ''), 'writelock') : chip('', '<span style="color:#16a34a">●</span> 빌드 쓰기 정상', 'writelock'); })(),
       pc: !pc ? chip('', '○ ' + pcName + ' 확인 전', 'partchange') : (pc.n > 0 ? chip('bad', '● ' + pcName + ': 옛 좌표 조립도 ' + pc.n + '개', 'partchange') : chip('', '<span style="color:#16a34a">●</span> ' + pcName + ': 옛 좌표 조립도 0개', 'partchange')) };
   }
@@ -7444,6 +7449,11 @@
     if (assemblyGuideGroup) assemblyGuideGroup.remove(c);
     c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   }
+  // 방금 결합한 부품(idxs)의 안내를 지운다. 화살표 주인이 이미 놓인 판이어도 양쪽이 다 제자리에 왔으면 함께 지운다 — 안 그러면 초록 점이 남아 리벳을 가린다(레이싱 자동차 4·36번, 2026-12-28)
+  function dropJoinedGuides(idxs){
+    const wait = (k) => !!(assemblyTargets && assemblyTargets[k]);
+    assemblyGuideGroup.children.filter(c => { const i = c.userData.info, ix = c.userData.idx; return idxs.includes(ix) || (i && !wait(ix) && !wait(i.pegIdx) && !wait(i.holeIdx) && (idxs.includes(i.pegIdx) || idxs.includes(i.holeIdx))); }).forEach(dropGuideArrow);
+  }
   function clearAssemblyGuides(){
     clearMarkMoves();
     const aim = document.getElementById('arrowInfoModal'); if (aim) aim.remove(); // 화살표가 새로 그려지면 지난 화살표 정보 창은 닫는다
@@ -7576,7 +7586,7 @@
         if (k < 1) requestAnimationFrame(step);
       })(t0);
       if (assemblyGuideGroup) {
-        assemblyGuideGroup.children.filter(c => c.userData.idx === idx).forEach(dropGuideArrow);
+        dropJoinedGuides([idx]);
       }
       return 'ok';
     },
@@ -7602,7 +7612,7 @@
         if (k < 1) requestAnimationFrame(step);
       })(t0);
       if (assemblyGuideGroup) {
-        assemblyGuideGroup.children.filter(c => idxs.includes(c.userData.idx)).forEach(dropGuideArrow);
+        dropJoinedGuides(idxs);
       }
       return 'ok';
     },
@@ -7644,7 +7654,7 @@
       });
       // 결합하는 부품의 안내(화살표·점)만 지운다 — 아직 남은 부품의 안내는 그대로 둔다
       if (assemblyGuideGroup) {
-        assemblyGuideGroup.children.filter(c => idxs.includes(c.userData.idx)).forEach(dropGuideArrow);
+        dropJoinedGuides(idxs);
       }
       const total = moves.some((m) => m.t.swing) ? DUR * 2.4 : DUR; // 끼우고 돌리는 부품은 두 동작이라 더 오래
       const snapMs = total > DUR ? total * 0.85 : DUR * SNAP_AT; let snapped = false;

@@ -33,6 +33,7 @@ window.__ivsReplayCheck = async function (N, speed = 0.5) {
   movers.sort((a, c) => (a.startMs ?? 1e9) - (c.startMs ?? 1e9));
   const last2 = frames.slice(-2);
   if (sp && oldSpeed != null) { sp.value = oldSpeed; sp.dispatchEvent(new Event('input', { bubbles: true })); }
+  setTimeout(() => location.assign("/index.html"), 1500);   // 재생을 읽으면 3D 화면을 닫는다(켜 두면 CPU 를 계속 쓴다, 2026-12-28)
   return {
     step: N, speed, durationMs, moverCount: movers.length,
     startFloating: movers.length > 0 && movers.every((m) => m.travel >= 2),
