@@ -129,7 +129,7 @@ def docs(k, F, D, pre, desc):
 3. 다르면 같은 작업자에게 `SendMessage` 로 센 값을 보내 고치게 한다(감독이 스크립트를 직접 고치지 않는다). 두 번 고쳐도 안 맞으면 ⚠ 로 남기고 마지막 보고에 넣는다.
 4. 막힘은 사실 확인 후 문서를 덮어쓰거나 도구·동작 묶음으로 만든다.
 5. 판정: `python supervise.py approve <이름> <번호> <스크린샷> "<센 값 비교>" --뒤 "<다음 번호 책에서 이어지는 모습>"`.
-6. 기록: `python supervise.py add …`. 7. 다음 번호는 같은 작업자에게 `SendMessage`.
+6. 기록: `python supervise.py add …`. PC·사양·빌드 시간·CPU·남은 메모리는 자동으로 남는다 — PC 비교용이니 `--분`·`--호출` 을 빼지 않는다(사용자 2026-12-28). 7. 다음 번호는 같은 작업자에게 `SendMessage`.
 - 작업자가 안전장치로 죽으면 `python worker_log.py add --agent {k}-worker …` 로 기록하고 6줄 안팎 짧은 지시로 다시 부른다.
 
 ## 범위를 끝냈을 때

@@ -391,6 +391,28 @@ _H24 = round(float(max(b[1][1] for b in _bx24) - min(b[0][1] for b in _bx24)) + 
 s24.move_made(A.group("23번 덩어리", _grp24), M24, pivot=P23.p.copy(), shift=tuple(float(v) for v in _sh24), hover=_H24, group="mm24", marks="auto")
 A.steps[23].cam = (-2.60, 0.68, False, None, None, None); A.steps[23].camSrc = "fit"
 
+# ── 25 ── 교재 86쪽 25 (별도 장면, 서보모터 영점 잡기 — 조립 아님): 메인보드(왼쪽, 윗면 위·OUT 단자 줄이 먼 쪽)와
+#   서보모터(오른쪽, 눕힘: MS-800 글자 면·출력축 위, 출력축·케이블 쪽이 먼 쪽)를 나란히. 케이블은 검정·흰·흰 3선(서보 먼 끝 → OUT 3) + OUT 3 표시.
+def _foot1(n, R): return np.abs(np.array(R, float)) @ (np.array(partlib.get(n)["size"], float) / 2)
+s25 = SKEL[24]; s25.kw.pop("noPart", None)
+s25.note = "[교재 25] 서보모터 영점 잡기: 메인보드 OUT3에 서보모터를 연결하고 전원을 켜요. 영점 조절이 끝나면 메인보드와 분리한 다음 조립해요."
+R_SV25 = orient("서보모터", {"돌기면 -y": "아래", "홀면 +x": "-X"})   # 출력축(+y) 위, 케이블(모델 +z) 먼 쪽(-Z)
+SV25 = s25.place("서보모터", R_SV25, (0.0, float(_foot1("서보모터", R_SV25)[1]), 8.0))   # 책: 서보가 메인보드보다 살짝 앞(+Z)
+_fm25 = _foot1("메인보드", np.eye(3)); _fs25 = _foot1("서보모터", R_SV25)
+MB25 = s25.place("메인보드", np.eye(3), (-float(_fm25[0] + _fs25[0]) - 25.0, float(_fm25[1]), 0.0))   # 서보 왼쪽, 책 간격 약 25mm
+s25.kw["guideOnly"] = True   # 결합 없는 안내 그림(영점 잡기) — 선도 이 번호에서만
+for _q in (SV25, MB25): _q.extra["loose"] = True
+import cubo_finish
+s25.kw["bands"] = cubo_finish.board_cables((MB25.p, MB25.R), (SV25.p, SV25.R), [], "3")
+# 안내 그림이라 책처럼 서보 먼 끝 → 메인보드 OUT 3 까지 3선을 잇는다(감독 지시 25번). 검정 = 화살표(▶) 쪽. 양 끝은 부품 선 끝·위 3선 끝에서 받는다.
+for _dx, _dz, _c in ((-2.5, -26.0, 0x111111), (0.0, -23.5, 0xffffff), (2.5, -21.0, 0xffffff)):
+    _q0 = MB25.p + MB25.R @ np.array((-13 + _dx, 34.0, _dz - 14))            # 메인보드 쪽 3선 끝(board_cables)
+    _q3 = SV25.p + SV25.R @ np.array((-_dx, -11.5, 36.0))                     # 서보 부품 선 끝(모델 +z)
+    _q1, _q2 = _q0 + (8, 45, -14), _q3 + (_dx, 55, -20)
+    s25.kw["bands"].append({"pts": [[round(float(v), 2) for v in (1-t)**3*_q0 + 3*(1-t)**2*t*_q1 + 3*(1-t)*t*t*_q2 + t**3*_q3] for t in np.linspace(0, 1, 17)], "closed": False, "r": 0.9, "color": _c})
+s25.kw["bookMark"] = {"type": "caution", "label": "- 케이블의 검정색 선이 화살표 방향에 위치하도록 연결\n- 메인보드 OUT3에 서보모터를 연결한 다음 전원 켜기\n- 영점 조절이 끝나면 메인보드와 분리한 다음 조립 진행"}
+A.steps[24].cam = (0.0, 0.55, False, None, None, None); A.steps[24].camSrc = "eye"   # 책 25번: 앞에서 위로 내려다본 구도(격자 없는 안내 그림)
+
 import stepchecks; stepchecks.apply(A, "apc")
 
 # ── 03 부품 정리(1차) — 번호별 사용 부품(책 p82~88 그림). 리튬(35번)은 추정 ──
@@ -400,9 +422,9 @@ USED = {1: "315프레임 2, 3단블록 4, 35프레임 2 (1~7번 2개 만들기)"
         12: "515프레임 1, 17프레임 1, 2열브라켓 1, 리벳 4, 8볼트 1, 너트 1", 13: "713프레임 1, 리벳 2, 8볼트 1, 너트 1",
         14: "2단블록 2", 15: "2단블록 1", 16: "2단블록 2, 3단블록 1", 17: "515프레임 1, 17프레임 1, 2열브라켓 1, 리벳 4, 8볼트 1, 너트 1",
         18: "없음(합치는 단계)", 19: "8볼트 1, 너트 1", 20: "115프레임 1", 21: "없음(합치는 단계)", 22: "2단블록 2",
-        23: "27프레임 1, 2단블록 4", 24: "없음(합치는 단계)", 25: "없음(서보모터 영점 잡기)", 26: "서보모터 1, 27프레임 1, 서보고정볼트 2",
+        23: "27프레임 1, 2단블록 4", 24: "없음(합치는 단계)", 25: "서보모터 1, 메인보드 1", 26: "27프레임 1, 서보고정볼트 2",
         27: "기어 프레임 1, 메타 모터혼 1", 28: "5볼트 1", 29: "없음(합치는 단계)", 30: "스프라켓 2, 캐터필러 28, 축 2, 부시 2",
-        31: "부시 1", 32: "부시 1", 33: "중간바퀴 1, 부시 1", 34: "중간바퀴 1, 부시 1", 35: "메인보드 1, 리튬인산철 SET 1 (3D 모델 없음)",
+        31: "부시 1", 32: "부시 1", 33: "중간바퀴 1, 부시 1", 34: "중간바퀴 1, 부시 1", 35: "리튬인산철 SET 1 (3D 모델 없음)",
         36: "없음(케이블 연결 단계)"}
 for _i, _u in USED.items():
     _pp = A.steps[_i - 1].note.split("\n▣ 사용 부품:")
@@ -430,6 +452,8 @@ for _n in range(1, 37):
     if _hide: _kw["hideMade"] = _hide
     _show = [j for j in sorted(_VIS[_n]) if j < _n and _SLOT[j] != _SLOT[_n]]
     if _show: _kw["showMade"] = _show
+for _k in range(26, 37):   # 25번 영점용 메인보드는 잠깐 연결한 것 — 뒤 번호에서 숨긴다(35번에서 같은 보드를 가져와 붙일 때 35번부터 이 키를 뺀다)
+    A.steps[_k - 1].kw.setdefault("hideMade", {})["25:%d" % s25.parts.index(MB25)] = "영점 잡기용(분리)"
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

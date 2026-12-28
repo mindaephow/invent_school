@@ -75,7 +75,8 @@ def add(name, n, a):
     num = lambda k: (float(opt(a, k)) if opt(a, k) not in (None, "") else None)
     r = {"t": time.strftime("%Y-%m-%d %H:%M"), "조립도": name, "번호": int(n), "판정": j, "분": num("--분"), "호출": num("--호출"),
          "저장": num("--저장"), "막힘": num("--막힘"), "고침": opt(a, "--고침", ""), "메모": opt(a, "--메모", "")}
-    import buildlog; r.update(buildlog.stamp(name, r["분"]))   # PC·사양·빌드초·빌드회·동시작업(못 재면 null)
+    buildlog = __import__({"met": "buildlog_meta", "prt": "buildlog_technic"}.get(name[:3], "buildlog"))   # 그 브랜드 빌드가 남긴 기록을 읽는다
+    r.update(buildlog.stamp(name, r["분"]))   # PC·사양·빌드초·빌드회·동시작업(못 재면 null)
     os.makedirs(os.path.dirname(logpath(name)), exist_ok=True)
     open(logpath(name), "a", encoding="utf-8").write(json.dumps(r, ensure_ascii=False) + "\n")
     print("기록:", json.dumps(r, ensure_ascii=False))
@@ -121,9 +122,11 @@ def pc_compare(rows):   # PC 별 번호당 중앙값. 같은 번호를 여러 �
         cell = pcs.setdefault(r["PC"], {}).setdefault((r["조립도"], r["번호"]), {})
         for k in ("분", "빌드초"):
             if r.get(k) is not None: cell[k] = cell.get(k, 0) + r[k]
+        for k, f in (("CPU", max), ("남은GB", min)):   # 가장 바빴던 값·가장 적게 남은 값
+            if r.get(k) is not None: cell[k] = f(cell.get(k, r[k]), r[k])
     def med(cells, k):
         v = [c[k] for c in cells if k in c]; return ("%.1f(%d번호)" % (st.median(v), len(v))) if v else "-"
-    out = ["  %s: 분 %s · 빌드초 %s · %s" % (pc, med(c.values(), "분"), med(c.values(), "빌드초"), specs[pc]) for pc, c in sorted(pcs.items())]
+    out = ["  %s: 분 %s · 빌드초 %s · 빌드 CPU%% %s · 남은GB %s · %s" % (pc, med(c.values(), "분"), med(c.values(), "빌드초"), med(c.values(), "CPU"), med(c.values(), "남은GB"), specs[pc]) for pc, c in sorted(pcs.items())]
     return ["\nPC별 번호당 중앙값:"] + out if out else []
 
 def show(name):
