@@ -1721,6 +1721,11 @@
     + pairSteps([['', '예) <b>3</b> → <b>OK</b>' + mtRow(mtRemote(['3', 'OK']).replace('width="108" height="65"', 'width="100%"'))], ['', '예) <b>A + 3</b> 함께 → <b>OK</b>' + mtRow(mtRemote(['A', '3', 'OK']).replace('width="108" height="65"', 'width="100%"'))]])
     + '<div style="margin-top:6px;font-weight:700;color:#C0261C;">두 번 깜빡이고 꺼지면 완료!</div>';
   Object.keys(DRIVE).filter((k) => /^(cubo|met)-/.test(k) && DRIVE[k].tabs.some((t) => t[0] === 'pair')).forEach((k) => { DRIVE[k].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']); DRIVE[k].page.set = DRIVE[k].noRemote ? DRIVE[k].page.pair : setPage; });
+  // 발칸포 발사방법(교재 4권 80쪽 '작동방법', 사용자 2026-12-29 "발사방법이 안보이네")
+  { const d = DRIVE['cubo-4-vulcan'];
+    d.tabs.splice(d.tabs.findIndex((t) => t[0] === 'special') + 1, 0, ['shoot', '🎯 발사방법']);
+    d.page.shoot = () => cHead('🎯 발사방법') + pairSteps([['1', '<b>발사체</b>를 먼저 장전해요(발사체 장전방법).'], ['2', '<b>POWER</b>를 눌러 전원을 켜요.'], ['3', '<b>MODE</b>를 눌러 <b>7번</b> 모드(2번 + 3번 불)를 골라요.'], ['4', '<b>START</b>를 눌러요.'], ['▶', '<b>터치센서</b>를 누르면 발사돼요!']])
+      + '<div style="margin-top:6px;font-size:13px;">친구들과 <b>타깃 맞히기</b> 게임을 해 봐요.</div><div style="margin-top:6px;color:#C0261C;font-weight:700;">⚠ 사람이나 동물을 향해 절대 발사하지 않아요.</div>'; }
   // 작품마다의 특이사항 버튼(사용자 2026-12-28). 큐보 4권 9차시 장갑차 = 고무밴드 장전방법(교재 89쪽 그대로)
   { const d = DRIVE['cubo-4-apc'];
     // 톱니판(교재 89쪽의 톱니 20개·구멍·긴 홈·▼·번호) + 오른쪽 포신. 고무줄은 포신 앞끝에서 톱니판까지 길게(사용자 2026-12-28)

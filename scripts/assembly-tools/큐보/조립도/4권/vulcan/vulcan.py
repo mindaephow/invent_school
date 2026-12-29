@@ -537,7 +537,7 @@ _h33 = "h2"   # 맨 아래 줄, -Z 쪽에서 2칸(f59a·f59b 같은 구멍)
 _ax33 = s33.attach("축", rot_z(-90), {"p1": (f59b, _h33)}, dir=[-1, 0, 0], joinOrder=1, hostPose=True)
 mv.slide_end(_ax33, "+x", float((f59a.p[0] + f59b.p[0]) / 2) + _hz, end="+")   # 축 가운데 = 두 판 가운데
 _ax33.extra["pegDepth"] = round(float(_ax33.p[0] + _hz - _ax33.extra["marks"][0][0]), 2)   # 화살표 끝 = 구멍 입구, 축은 거기서 끝까지 들어가는 길이
-_wh33 = mv.on_shaft(s33, "데코바퀴", _ax33, "-x", R=rot_z(-90), against=f59b, joinOrder=2, hostPose=True)   # 모델 -y(살 보이는 면) = -X 바깥
+_wh33 = mv.on_shaft(s33, "데코바퀴", _ax33, "-x", R=rot_z(90), against=f59b, joinOrder=2, hostPose=True)   # 살 보이는 면(모델 +y) = -X 바깥. -y 는 보스 있는 뒷면(사용자 2026-12-29 뒤집힘 지적)
 _bu33 = mv.on_shaft(s33, "부시", _ax33, "-x", against=_wh33, joinOrder=3, hostPose=True)
 s33.cam = (-2.06, 1.15, False, None, None, None); s33.camSrc = "fit"   # mkfit3d 33_P 10점 평균 2.71px
 mv.auto_hover(A)
@@ -551,7 +551,7 @@ for _k in (52, 53, 54):   # 임시: 뒤 번호(52·53·완성)는 아직 뼈대 
 s34 = SKEL[33]; s34.kw.pop("noPart", None)
 s34.note = "[교재 34] 축의 반대쪽 끝에 데코바퀴와 부시를 끼운다"
 s34.kw["slot"] = 1; s34.kw["hideMade"] = {"17:1": "창고 2 보관"}
-_wh34 = mv.on_shaft(s34, "데코바퀴", _ax33, "+x", R=rot_z(90), against=f59a, joinOrder=1, hostPose=True)   # 모델 -y(살 보이는 면) = +X 바깥
+_wh34 = mv.on_shaft(s34, "데코바퀴", _ax33, "+x", R=rot_z(-90), against=f59a, joinOrder=1, hostPose=True)   # 살 보이는 면(모델 +y) = +X 바깥
 _bu34 = mv.on_shaft(s34, "부시", _ax33, "+x", against=_wh34, joinOrder=2, hostPose=True)
 s34.cam = (2.23, 1.22, False, None, None, None); s34.camSrc = "fit"   # mkfit3d 34_P 14점 평균 1.86px
 mv.auto_hover(A)
