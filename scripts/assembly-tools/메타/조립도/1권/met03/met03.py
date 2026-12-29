@@ -142,6 +142,18 @@ for h45, h55 in (("h12", "h13"), ("h116", "h117")):            # 뒤집힌 판�
         bl = s6.attach("8볼트", np.eye(3), {"p1": (pl, hp)}, hostPose=True, joinOrder=2)
         s6.recv("너트", cols(X, -Y, -Z), {"h1": (bl, "p1")}, dir=[0, -1, 0], against=(k, hk), holeThick=True, joinOrder=3)
 s6.cam = (-0.5, 0.81, False, None, None, None); s6.camSrc = "fit"
+# ── 7 ── 교재 36쪽: 315프레임(3줄×15칸)을 23브라켓 2개의 세운 날개 바깥(+X) 면에 세워 붙인다. 앞면 +X, A줄이 위, C줄이 아래, 1칸이 +Z(+X 에서 볼 때 왼쪽).
+#        8볼트 2개는 +X 에서 C줄 1·15칸 → 브라켓 맨 아래 구멍(h5, 간격 70), 너트 2개는 브라켓 뒤(-X, 넓은 면이 브라켓 쪽).
+s7 = A.steps[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 315프레임을 두 23브라켓의 세운 날개 앞에 세우고, C줄 1칸·15칸에 8볼트 2개를 넣어 뒤에서 너트 2개로 조여요."
+br7 = sorted([q for q in s6.parts if q.n == "23브라켓"], key=lambda q: -float(q.p[2]))   # [+Z, -Z]
+R_fr = cols(-Z, X, -Y)                                          # 앞면(+y) → +X, 칸 1(로컬 -x) → +Z, C줄(로컬 z=+5 = h1…h15) → 아래
+t7 = (br7[0].hole("h5")["len"] + partlib.get("315프레임")["holes"][0]["len"]) / 2
+fr = s7.place_next("315프레임", R_fr, "h1", br7[0], "h5", offset=(t7, 0, 0), dir=[1, 0, 0], joinOrder=1)
+for hf, k in (("h1", br7[0]), ("h15", br7[1])):
+    bl = s7.attach("8볼트", cols(-Y, X, Z), {"p1": (fr, hf)}, joinOrder=2)   # 머리 +X, 나사 -X
+    s7.recv("너트", cols(Y, -X, Z), {"h1": (bl, "p1")}, dir=[-1, 0, 0], against=(k, "h5"), holeThick=True, joinOrder=3)
+s7.cam = (1.66, 0.89, False, None, None, None); s7.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
