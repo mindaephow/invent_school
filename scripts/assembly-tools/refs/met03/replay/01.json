@@ -1,0 +1,16 @@
+{
+ "step": 1,
+ "speed": 0.5,
+ "moverCount": 16,
+ "startFloating": true,
+ "finalSeated": true,
+ "durationMs": 25195,
+ "order": [
+  "8볼트x4",
+  "브라켓x4",
+  "너트x4",
+  "5볼트x4"
+ ],
+ "savedAt": "2026-12-30 03:35:15",
+ "stepHash": "90b5ee512398655c"
+}
