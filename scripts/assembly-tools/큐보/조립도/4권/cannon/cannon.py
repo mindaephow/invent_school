@@ -382,7 +382,41 @@ for _ids, _f, _row, _deg, _peg, _name in (((1, 4, 5), s20.parts[0], 5, -90, "p1"
     for _b in _g[1:]:
         s25.kw["moveMade"]["%d:%d" % (s24.index, s24.parts.index(_b))]["marks"] = join_marks(_b, [_f])
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ())):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 26 ── 교재 107쪽 26번(새 창고 3): 흰 59프레임(긴 축 Z, 폭 5)과 검정 35프레임(긴 5칸 X, +Z 끝에 이어 붙음)의 -X 가장자리 줄에 리벳 4, 검정 713(긴 축 Z, 폭 7)을 그 줄에 한 줄 겹쳐 덮고 8볼트·너트로 조인다. 713 은 +Z 끝 한 칸(13번째)이 비어 있다(29번 벽 블록 = 713 1·9번째 칸)
+s26 = SKEL[25]; s26.kw.pop("noPart", None)
+s26.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, 26)}   # 새 작업대: 같은 원점의 다른 창고 부품을 결합·장애물로 읽지 않게
+s26.note = "[교재 26] 59프레임과 35프레임에 리벳 4개를 꽂고 713프레임을 한 줄 겹쳐 올린 뒤 8볼트와 너트로 조인다."
+s26.cam = (0.93, 0.80, False, None, None, None); s26.camSrc = "fit"
+p59_26 = s26.place("59프레임", _R59, (0, partlib.get("59프레임")["size"][1] / 2, 0))
+p35_26 = s26.place_next("35프레임", np.eye(3), "h8", p59_26, "h23", (0, 0, 60))   # 35 는 59 의 +Z 끝에 이어 놓는다(5칸이 X)
+for _f in (p59_26, p35_26):
+    _f.extra.update({"noGuide": True, "seated": True})   # 책 26번에 아래 두 판 화살표 없음(바탕)
+rv26 = mv.rivets(s26, p35_26, [(1, 1), (1, 3)]) + mv.rivets(s26, p59_26, [(1, 5), (9, 5)])
+p713L = mv.plate_on_rivets(s26, "713프레임", _R59, rv26, [(10, 1), (12, 1), (1, 1), (9, 1)])
+_v26 = s26.attach("8볼트", np.eye(3), {"p1": (p713L, "홀면 +y 열5·줄1")}, joinOrder=3)
+_v26.extra["pegDepth"] = _v26.conn["pegs"][0]["len"]
+s26.attach("너트", np.eye(3), {"p1": (p59_26, "홀면 -y 열5·줄5")}, joinOrder=3)
+
+# ── 27 ── 교재 108쪽 27번: 둘째 713(긴 축 Z)을 +X 쪽에 거울 자리로 — 59 줄1(+X) 1·9번째, 35 5번째 칸 1·3줄에 리벳 4, 713 안쪽 줄(줄7)을 덮고 8볼트·너트
+s27 = SKEL[26]; s27.kw.pop("noPart", None)
+s27.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, 26)}
+s27.note = "[교재 27] 반대쪽에 리벳 4개를 꽂고 둘째 713프레임을 올린 뒤 8볼트와 너트로 조인다."
+s27.cam = (-0.42, 0.69, False, None, None, None); s27.camSrc = "fit"
+rv27 = mv.rivets(s27, p35_26, [(5, 1), (5, 3)]) + mv.rivets(s27, p59_26, [(1, 1), (9, 1)])
+p713R = mv.plate_on_rivets(s27, "713프레임", _R59, rv27, [(10, 7), (12, 7), (1, 7), (9, 7)])
+_v27 = s27.attach("8볼트", np.eye(3), {"p1": (p713R, "홀면 +y 열5·줄7")}, joinOrder=3)
+_v27.extra["pegDepth"] = _v27.conn["pegs"][0]["len"]
+s27.attach("너트", np.eye(3), {"p1": (p59_26, "홀면 -y 열5·줄1")}, joinOrder=3)
+
+# ── 28 ── 교재 108쪽 28번: 두 713 사이로 드러난 35프레임 위에 90도 프레임(ㄱ자 모서리 +X·-Z, 팔 끝 -X 와 +Z)을 리벳 3개로
+s28 = SKEL[27]; s28.kw.pop("noPart", None)
+s28.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, 26)}
+s28.note = "[교재 28] 두 판 사이 35프레임에 리벳 3개를 꽂고 90도 프레임을 끼운다."
+s28.cam = (-0.26, 0.83, False, None, None, None); s28.camSrc = "fit"
+rv28 = mv.rivets(s28, p35_26, [(2, 1), (4, 1), (4, 3)])
+mv.plate_on_rivets(s28, "90도 프레임", _R59, rv28, ["h3", "h1", "h5"])
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 _lift17 = {k: v for k, v in (A.meta.get("lift") or {}).items() if int(k) < 8}
