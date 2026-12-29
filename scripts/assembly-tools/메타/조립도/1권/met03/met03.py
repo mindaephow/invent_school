@@ -107,6 +107,16 @@ for front in (True, False):
     s3.attach("5볼트", R_b, {"p1": (mo, "h6")}, joinOrder=2)
     s3.recv("너트", cols(X, -O, np.cross(X, -O)), {"h1": (bl, "p1")}, dir=[float(v) for v in -O], against=(drawn(br["23브라켓"]), "h2"), holeThick=True, joinOrder=3)
 s3.cam = (0.0, 1.2, False, None, None, None); s3.camSrc = "eye"
+# ── 4 ── 교재 35쪽: 앞뒤 DC모터 육각 축에 작은바퀴 2개(살 3·구멍 6 면이 바깥)를 끼우고 바깥에서 5볼트로 모터 축 나사 구멍에 조인다.
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 앞뒤 DC모터 축에 작은바퀴를 끼우고 5볼트 2개로 고정해요."
+for mo in [q for q in s3.parts if q.n == "DC모터"]:
+    ax = mo.R[:, 1]                                            # 모터 육각 축이 나가는 쪽
+    R_w = cols(X, ax, np.cross(X, ax))                          # 작은 구멍 6개 원판(+y)이 바깥
+    # 바퀴 가운데 구멍 ← 모터 육각 돌기(안내점·화살표는 결합에서)
+    s4.recv("작은바퀴", R_w, {"h1": (mo, "p1")}, dir=[float(v) for v in ax], joinOrder=1)
+    s4.attach("5볼트", cols(X, ax, np.cross(X, ax)), {"p1": (mo, "h1")}, joinOrder=2)
+s4.cam = (0.0, 0.75, False, None, None, None); s4.camSrc = "eye"
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

@@ -27,8 +27,11 @@
 "noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은바퀴": 2,
+"5볼트": 2
+},
+"noPart": false
 },
 "5": {
 "parts": {},
