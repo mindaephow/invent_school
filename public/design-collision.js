@@ -347,7 +347,7 @@
         if (!gp && pinSkip(a, wa, posA, axA, b, wb, posB, axB)) return;
         if (gp) { if (gp.hit && (!best || gp.depth > best.depth)) best = { ia, ib, depth: gp.depth, axis: gp.axis, at: gp.at }; return; }
         if (!obbOverlap(wa, wb, tol)) return;
-        if (!!a.rd !== !!b.rd && !cylinderHit(a.rd ? wa : wb, a.rd ? a.rd : b.rd, a.rd ? wb : wa, tol)) return;
+        if (!!a.rd !== !!b.rd && !cylinderHit(a.rd ? wa : wb, solidR(a.rd ? a : b), a.rd ? wb : wa, tol)) return;
         const pn = obbPenetration(wa, wb);
         if (!best || pn.depth > best.depth) best = { ia, ib, depth: pn.depth, axis: pn.axis, at: [(wa.c[0] + wb.c[0]) / 2, (wa.c[1] + wb.c[1]) / 2, (wa.c[2] + wb.c[2]) / 2] };
       });
@@ -366,12 +366,15 @@
         if (!gp && pinSkip(a, wa, posA, axA, b, wb, posB, axB)) continue;
         if (gp) { if (gp.hit) return true; continue; }
         if (!obbOverlap(wa, wb, tol)) continue;
-        if (!!a.rd !== !!b.rd && !cylinderHit(a.rd ? wa : wb, a.rd ? a.rd : b.rd, a.rd ? wb : wa, tol)) continue;   // 둥근 부품(기어·부시·눈블록)은 상자 모서리가 비어 있다 — 상대 상자가 원기둥 안에 들어와야 겹침(2026-11-08 로봇팽이 33번)
+        if (!!a.rd !== !!b.rd && !cylinderHit(a.rd ? wa : wb, solidR(a.rd ? a : b), a.rd ? wb : wa, tol)) continue;   // 둥근 부품(기어·부시·눈블록)은 상자 모서리가 비어 있다 — 상대 상자가 원기둥 안에 들어와야 겹침(2026-11-08 로봇팽이 33번)
         return true;
       }
     }
     return false;
   }
+
+  // 둥근 부품을 상대 상자와 볼 때의 속 찬 반지름. 이 윤곽을 아는 큐보 기어는 이 골까지 — 이 끝까지 잡으면 책대로 놓은 대각선 옆칸 블록(축에서 7.1mm)이 늘 겹침이 된다(캐논 23번). 바로 옆칸(5mm)은 계속 겹침.
+  const solidR = (x) => (x.prof ? Math.min(...x.prof) : x.rd);
 
   // 원기둥(상자 wc 의 중심·모델 y축, 반지름 R, 반길이 wc.h[1])과 상자 wo 가 tol(mm)보다 깊이 겹치는가 — wo 를 1mm 격자로 훑어 원기둥 안에 드는 점이 있으면 겹침
   function cylinderHit(wc, R, wo, tol) {
