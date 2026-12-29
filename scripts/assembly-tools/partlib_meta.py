@@ -29,7 +29,7 @@ def load_connectors(brand):
         c = r.get("c") or {}
         if not c.get("size"): continue
         out[r["name"]] = {"size": c["size"], "pegs": [{k: p[k] for k in ("id", "pos", "dir", "len", "r")} for p in c.get("pegs", [])],
-                          "holes": [{**{k: h[k] for k in ("id", "pos", "dir", "len", "r")}, "through": bool(h.get("through", True)), **({"notch": True} if h.get("notch") else {})} for h in c.get("holes", [])]}   # 홈 연결점(EQ 규칙 E5)도 남긴다
+                          "holes": [{**{k: h[k] for k in ("id", "pos", "dir", "r")}, "len": h["len"] if h.get("len") else sum(abs(a) * b for a, b in zip(h["dir"], c["size"])), "through": bool(h.get("through", True)), **({"notch": True} if h.get("notch") else {})} for h in c.get("holes", [])]}   # 홈 연결점(EQ 규칙 E5)도 남긴다. len 이 없는 관통 구멍(스프라켓)은 그 방향 부품 두께
     return out
 
 def load_details():

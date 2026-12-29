@@ -1,0 +1,9 @@
+[
+{"name": "met50", "lesson": 1, "title": "헥사레이서", "pdf_pages": [3, 14], "n_steps": 31, "photo_page": 3, "howto_pages": [15]},
+{"name": "met51", "lesson": 2, "title": "진공 청소로봇", "pdf_pages": [16, 35], "n_steps": 54, "photo_page": 16, "howto_pages": [36]},
+{"name": "met52", "lesson": 3, "title": "배틀로봇", "pdf_pages": [37, 54], "n_steps": 47, "photo_page": 37, "howto_pages": [55]},
+{"name": "met53", "lesson": 4, "title": "집게 운반선", "pdf_pages": [56, 71], "n_steps": 45, "photo_page": 56, "howto_pages": [72]},
+{"name": "met54", "lesson": 5, "title": "측면 이동로봇", "pdf_pages": [73, 84], "n_steps": 30, "photo_page": 73, "howto_pages": [85]},
+{"name": "met55", "lesson": 6, "title": "포트리스", "pdf_pages": [86, 105], "n_steps": 56, "photo_page": 86, "howto_pages": [106]},
+{"name": "met56", "lesson": 7, "title": "모선과 탐사선", "pdf_pages": [107, 120], "n_steps": 39, "photo_page": 107, "howto_pages": [121]}
+]

@@ -1,0 +1,10 @@
+[
+{"name": "met42", "lesson": 1, "title": "자동차로봇 오뚝이", "pdf_pages": [3, 12], "n_steps": 25, "photo_page": 3, "howto_pages": [13, 14, 15]},
+{"name": "met43", "lesson": 2, "title": "청소로봇 쓱싹이", "pdf_pages": [16, 28], "n_steps": 33, "photo_page": 16, "howto_pages": [29, 30, 31]},
+{"name": "met44", "lesson": 3, "title": "바이크로봇 메가바이크", "pdf_pages": [32, 45], "n_steps": 36, "photo_page": 32, "howto_pages": [46, 47, 48]},
+{"name": "met45", "lesson": 4, "title": "특수목적로봇 오르미", "pdf_pages": [49, 60], "n_steps": 31, "photo_page": 49, "howto_pages": [61, 62, 63]},
+{"name": "met46", "lesson": 6, "title": "자동차로봇 슈퍼레이싱카", "pdf_pages": [65, 79], "n_steps": 41, "photo_page": 65, "howto_pages": [80, 81, 82]},
+{"name": "met47", "lesson": 7, "title": "배틀로봇 허리케인", "pdf_pages": [83, 94], "n_steps": 31, "photo_page": 83, "howto_pages": [95, 96, 97]},
+{"name": "met48", "lesson": 8, "title": "중장비로봇 포크레인저", "pdf_pages": [98, 115], "n_steps": 50, "photo_page": 98, "howto_pages": [116, 117, 118]},
+{"name": "met49", "lesson": 9, "title": "특수목적로봇 파워그리퍼", "pdf_pages": [119, 132], "n_steps": 37, "photo_page": 119, "howto_pages": [133, 134, 135]}
+]
