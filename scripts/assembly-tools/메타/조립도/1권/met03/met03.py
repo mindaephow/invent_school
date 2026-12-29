@@ -53,9 +53,33 @@ for _n in range(1, 16):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# 창고 1차: 책 8~13번 그림 — 8~10번(창고 2 바퀴 지지대)·11번(창고 3 T자 틀)에는 몸체가 안 보이고, 12번은 T자 틀(11)을, 13번은 뒷바퀴 묶음(8~12)을 가져와 보인다.
+HIDE = {**{n: range(1, 8) for n in (8, 9, 10, 12)}, 11: range(1, 11)}
+SHOW = {12: [11], 13: [8, 9, 10, 11, 12]}
+for _i, _v in HIDE.items(): A.steps[_i - 1].kw["hideMade"] = {str(k): "%d번(다른 창고)" % k for k in _v}
+for _i, _v in SHOW.items(): A.steps[_i - 1].kw["showMade"] = _v
+# ── 1 ── 교재 34쪽: 메인프레임 검은 면(+y)에 브라켓 4개. 왼쪽 3번 칸 = 23브라켓(8볼트를 아래에서, 위에서 너트), 오른쪽 8번 칸 = 22브라켓(나사산, 5볼트를 아래에서).
+#        칸·줄 = 책 분홍 링: 위 B·C 줄, 아래 F·G 줄. 세운 날개는 A·H 쪽 끝.
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 메인프레임 3번 칸에 23브라켓 2개를 8볼트 4개와 너트 4개로, 8번 칸에 22브라켓 2개를 5볼트 4개로 조립해요."
+pl = s1.place("메인프레임", np.eye(3), (0, 1, 0))
+X = np.array([1.0, 0, 0]); Y = np.array([0, 1.0, 0]); Z = np.array([0, 0, 1.0])
+def cols(x, y, z): return np.column_stack([x, y, z]).astype(float)
+R_up = cols(X, -Y, -Z)                                   # 볼트 머리 아래(프레임 뒷면), 나사산 위
+R_top, R_bot = cols(-Y, Z, -X), cols(-Y, -Z, X)          # 브라켓: 평평한 날개가 판 위, 세운 날개가 A(−z)·H(+z) 쪽
+for br, bolt, R, h3, h2, hole2 in (("23브라켓", "8볼트", R_top, "h94", "h81", "h5"), ("23브라켓", "8볼트", R_bot, "h16", "h29", "h5"),
+                                   ("22브라켓", "5볼트", R_top, "h100", "h87", "h4"), ("22브라켓", "5볼트", R_bot, "h22", "h35", "h4")):
+    jo = 1 if bolt == "8볼트" else 3   # 22브라켓은 나사산 — 브라켓을 먼저 대고 5볼트를 아래에서 돌려 넣는다
+    b_a = s1.attach(bolt, R_up, {"p1": (pl, h3)}, joinOrder=jo); b_b = s1.attach(bolt, R_up, {"p1": (pl, h2)}, joinOrder=jo)
+    k = s1.recv(br, R, {"h3": (b_a, "p1"), hole2: (b_b, "p1")}, dir=[0, 1, 0], against=(pl, h3), holeThick=True, joinOrder=2)
+    if bolt == "8볼트":
+        for b_ in (b_a, b_b): s1.recv("너트", np.eye(3), {"h1": (b_, "p1")}, dir=[0, 1, 0], against=(k, "h3"), holeThick=True, joinOrder=3)
+s1.cam = (0.0, 0.55, False, None, None, None); s1.camSrc = "eye"
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
