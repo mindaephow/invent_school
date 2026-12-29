@@ -8,12 +8,8 @@
 **선생님 로그인(`http://localhost:<포트>/index.html`)이 된 것을 확인하기 전에는 아래 `design.html` 을 열지 않는다 — 안 된 채 열면 학생 로그인이 뜬다(`CLAUDE.md` 세션 시작 3번, 사용자 2026-12-12).** 로그인이 확인되면 `navigate` 로 **`http://localhost:<포트>/design.html?subject=robot&view=assembly`** 를 연다 — `design.html` 만 열면 권·차시 select 가 없어 아래 코드가 못 찾는다.
 ```js
 await new Promise(r=>setTimeout(r,2500));
-const rb=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='메타'); rb&&rb.click(); await new Promise(r=>setTimeout(r,1000));   // 로봇 종류 = 메타 (고르는 화면 요소는 확인 필요)
-const sel=[...document.querySelectorAll('select')];
-const vol=sel.find(s=>[...s.options].some(o=>o.textContent==='1권')); vol.value='1'; vol.dispatchEvent(new Event('change',{bubbles:true}));
-await new Promise(r=>setTimeout(r,1500));
-const les=sel.find(s=>[...s.options].some(o=>o.textContent==='2차시')); les.value='2'; les.dispatchEvent(new Event('change',{bubbles:true}));
-await new Promise(r=>setTimeout(r,3500));
+const pick=async(f)=>{const s=[...document.querySelectorAll('select')].find(s=>[...s.options].some(o=>f(o.textContent.trim()))),o=[...s.options].find(o=>f(o.textContent.trim())); s.value=o.value; s.dispatchEvent(new Event('change',{bubbles:true})); await new Promise(r=>setTimeout(r,2500));};
+await pick(t=>t==='메타'); await pick(t=>t==='1권'); await pick(t=>t.startsWith('3차시'));   // 로봇 종류·권·차시는 모두 선택 칸(select) — 권·차시는 조립도에 맞게 바꾼다
 const N=4; const b=[...document.querySelectorAll('button')].find(x=>new RegExp('^'+N+'(?!\\d)').test(x.textContent.trim())&&x.textContent.trim().length<8); b&&b.click();   // 번호 버튼 글자는 "26 ✓" 또는 "26 🛠" 처럼 뒤에 표시가 붙는다
 await new Promise(r=>setTimeout(r,3500));
 document.querySelector('canvas').scrollIntoView({block:'center'});   // 화면이 좁아(창 높이 ~560) 3D 가 아래에 있다 — 스크롤해야 보인다

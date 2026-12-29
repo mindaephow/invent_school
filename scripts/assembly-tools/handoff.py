@@ -12,6 +12,13 @@ HEADER = [
     "큐보 조립도·로봇이론·부품·설계 화면 등 **모든 작업**의 마지막 상태를 작업 이름별 블록(`## 작업 이름`)으로 적는다 — 어느 PC·아이디가 언제 어디까지 했고 다음에 뭘 하는지. 여러 PC에서 동시에 작업하니 다른 작업의 블록은 건드리지 않는다. `handoff.py` 가 같은 작업 이름 블록만 덮어쓴다(이력은 git). 조립도별 진행 내용은 `큐보/조립도/<권>권/<이름>/진행기록.md`. 쓰는 법은 `큐보/규칙/큐보 부품결합규칙.md` I4.", ""]
 
 
+def own(tool, name):
+    """브랜드 전용 사본(release_start_meta.py …)이 있으면 그것, 없으면 공용(큐보) 도구."""
+    import brands
+    p = os.path.join(HERE, "%s_%s.py" % (tool[:-3], brands.brand_of(name)))
+    return p if os.path.exists(p) else os.path.join(HERE, tool)
+
+
 def arg(k):
     return sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
 
@@ -62,9 +69,9 @@ def main():
         subprocess.run([sys.executable, os.path.join(HERE, "set_active.py"), sys.argv[1]])
         if arg("--끝"): subprocess.run([sys.executable, os.path.join(HERE, "finish_guard.py"), "until", arg("--끝")])   # "N번까지" 지시면 --끝 N (finish_guard 가 N번까지 안 가면 멈추지 못하게 한다)
         # 규칙 00-1: 작업을 시작할 때 📷·❄·✓ 를 백업하고 모두 푼다(사용자 지시 2026-11-13)
-        subprocess.run([sys.executable, os.path.join(HERE, "release_start.py"), sys.argv[1]])
+        subprocess.run([sys.executable, own("release_start.py", sys.argv[1]), sys.argv[1]])
         # 그다음 1번 게이트(02·03·04 앞 과정)에 막히는지 바로 보여 준다 — 막히면 멈추지 않고 원인을 고쳐 푼다(00-1 ②)
-        r = subprocess.run([sys.executable, os.path.join(HERE, "number_start.py"), sys.argv[1], "1"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        r = subprocess.run([sys.executable, own("number_start.py", sys.argv[1]), sys.argv[1], "1"], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
         print("1번 시작 게이트:", "통과" if "❌ 앞 과정" not in r.stdout else "❌ 막힘 — number_start.py %s 1 로 원인을 보고 고친다(규칙 00-1 ②)" % sys.argv[1])
         return
     if len(sys.argv) < 2 or sys.argv[1].startswith("--") or not (arg("--아이디") and arg("--어디까지") and arg("--다음")):

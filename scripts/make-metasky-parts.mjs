@@ -168,9 +168,11 @@ function metaMain() {
 // 메타 금속 브라켓
 // 날개 규칙(사용자 2026-12-23): 구멍 2개 = 간격 10, 3개 = 간격 5. 구멍 지름 3 = 프레임과 같음(추정)
 // 메타 브라켓 규격(사용자 2026-12-23): 두께 1, 날개 폭 9(프레임 8 + 두께 1), 날개 길이 = 9 + 피치×(구멍-1), 구멍은 날개 끝에서 4 부터 피치대로(꺾인 모서리에서 5)
-const mArm = (n, p, w = 9, ys = [0]) => { const L = 9 + p * (n - 1); return plate(R(L, w, L / 2, 0, 2), Array.from({ length: n }, (_, i) => ys.map((y) => [5 + i * p, y, 1.5])).flat(), 1) }
-const mHoles = (n, p, deg, ys = [0]) => Array.from({ length: n }, (_, i) => ys.map((y) => { const x = 5 + i * p, v = [x, y, 0.5]; return { pos: deg === null ? [-x, y, 0.5] : rotY(v, deg), dir: deg === null ? [0, 0, 1] : rotY([0, 0, 1], deg), len: 1, r: 1.5 } })).flat()
-const mL = (na, pa, nb, pb, color = '은색') => Object.assign(P(U(mArm(na, pa).mirror([1, 0, 0]), mArm(nb, pb).rotate([0, -90, 0])), color), { holes: [...mHoles(na, pa, null), ...mHoles(nb, pb, -90)] })
+// 메타 브라켓: 꺾임에서 첫 구멍까지 BEND = 프레임 끝~구멍 4 + 여유 1.5(사용자 2026-12-30), 구멍에서 날개 끝까지 4. 테크닉은 5 그대로(e 인자)
+const BEND = 5.5
+const mArm = (n, p, w = 9, ys = [0], e = BEND) => { const L = 4 + e + p * (n - 1); return plate(R(L, w, L / 2, 0, 2), Array.from({ length: n }, (_, i) => ys.map((y) => [e + i * p, y, 1.5])).flat(), 1) }
+const mHoles = (n, p, deg, ys = [0], e = BEND) => Array.from({ length: n }, (_, i) => ys.map((y) => { const x = e + i * p, v = [x, y, 0.5]; return { pos: deg === null ? [-x, y, 0.5] : rotY(v, deg), dir: deg === null ? [0, 0, 1] : rotY([0, 0, 1], deg), len: 1, r: 1.5 } })).flat()
+const mL = (na, pa, nb, pb, color = '은색', e = BEND) => Object.assign(P(U(mArm(na, pa, 9, [0], e).mirror([1, 0, 0]), mArm(nb, pb, 9, [0], e).rotate([0, -90, 0])), color), { holes: [...mHoles(na, pa, null, [0], e), ...mHoles(nb, pb, -90, [0], e)] })
 
 // ── 블록(돌기 끼움) ──
 const peg = (x, y, z, dir) => { // dir: [dx,dy]
@@ -286,6 +288,14 @@ const plus = (w, t) => CS([R(w, t), R(t, w)])
 // 메타: 바퀴·톱니바퀴는 서보모터 육각 돌기에 끼운다(사용자 2026-12-22). 크기 = 큐보 서보혼 육각(꼭짓점 2.5)
 const META_HEX = () => hexCS(2.5 * Math.sqrt(3))
 const metaHole = (p, z, len) => { p.lines = '#9a9da1'; p.holes = [hz(0, 0, z, len, 2.5), ...p.holes]; return p }
+// 메타 모터 혼(1권 7·8·15쪽 그림, 사용자 2026-12-30 "책대로"): 구멍 간격 10 은 확정, 나머지 치수는 추정. z 작은 쪽 = 프레임이 얹히는 면, z 큰 쪽 = 모터 쪽
+function metaHorn() {
+  const flat = E(R(22, 12.2).subtract(CS([C(1.5, -5.3, 0), C(1.5, 4.7, 0)])), 3, 3)
+  const lips = E(R(22, 12.2).intersect(R(11, 20, 5.5)).subtract(R(30, 9.2)), 3)   // 축 쪽 절반의 양옆 턱(폭 1.5, 안쪽 사이 9.2). 판과 같은 윤곽에서 잘라 옆면이 어긋나지 않게
+  // 육각 주머니(깊이 5 = 축 길이)는 90° 돌린다: 혼의 긴 축(x)은 모터의 긴 축(x)과 직각으로 끼워진다
+  const body = U(flat, lips, cyl(6, 4, 6, 4.7, 0)).subtract(E(META_HEX().rotate(90).translate([4.7, 0]), 5.1, 5))
+  return skyC(P(body, '검정'), { holes: [hz(-5.3, 0, 4.5, 3, 1.5), hz(4.7, 0, 4, 2, 1.5), { ...hz(4.7, 0, 7.5, 5, 2.5), through: false }] })
+}
 // 메타 작은바퀴(1권 13·16쪽): 살 3개 + 바깥 면 원판에 작은 구멍 6(60° 간격) + 안쪽 육각 보스. 치수는 그림 비율 추정(타이어 반지름 21 기준)
 function metaSmallWheel() {
   const w = 9, p = wheel(21, w, 17, '검정', '#2a2c30', 0, 0, true)
@@ -559,7 +569,7 @@ function technic(name) {
   if (name === '5mm볼트') return bolt(5, 1.5, 2.5, '금색', false, 1.2)
   if (name === '8mm볼트') return bolt(8, 1.5, 2.5, '은색', false, 1.2)
   return ({
-    'L2X2': () => mL(2, 10, 2, 10), 'L2X6': () => mL(6, 10, 2, 10), 'L탭2X3': () => mL(2, 10, 3, 10),   // 책 그림: 두 날개 구멍 간격이 같다(메타 23브라켓은 3구 쪽이 5 라 다름)
+    'L2X2': () => mL(2, 10, 2, 10, '은색', 5), 'L2X6': () => mL(6, 10, 2, 10, '은색', 5), 'L탭2X3': () => mL(2, 10, 3, 10, '은색', 5),   // 책 그림: 두 날개 구멍 간격이 같다(메타 23브라켓은 3구 쪽이 5 라 다름)
     '모터혼': () => make('meta', '모터 혼'), '3핀 케이블': () => cable3(), '3핀 연장핀': () => make('cubo', '3P 연장핀'),
     '플랜지너트': technicFlangeNut, 'DC모터(R-120)': technicMotor, '타이어': technicTire, '휠': () => technicRim(true), '바퀴': technicWheel,
     'CPU보드': technicCpu, '배터리 케이스': technicBatteryCase,
@@ -590,18 +600,18 @@ function make(cat, name) {
       const ys = [-5, 0, 5], body = U(mArm(3, 5, 19, ys).mirror([1, 0, 0]), mArm(1, 5, 19, ys).rotate([0, -90, 0]))
       return Object.assign(P(body, '은색'), { holes: [...mHoles(3, 5, null, ys), ...mHoles(1, 5, -90, ys)] })
     }
-    if (name === '135브라켓') { // 두 날개 모두 20: 눕힌 날개 2구(간격 10), 꺾인 날개 3구(간격 5, 첫↔셋째 10) — 사용자 2026-12-23
-      const t = 1, w = 9, r = 1.5, arm = (xs) => plate(R(19, w, 9.5, 0, 2), xs.map((x) => [x, 0, r]), t)
-      const flat = arm([5, 15]).mirror([1, 0, 0]), up = arm([5, 10, 15]).rotate([0, -45, 0]), body = U(flat, up, along(cyl(t / 2, w, -w / 2, 0, -t / 2, 8), 'y')).rotate([0, 0, 180])
+    if (name === '135브라켓') { // 두 날개 모두 19.5(꺾임~구멍 5.5): 눕힌 날개 2구(간격 10), 꺾인 날개 3구(간격 5, 첫↔셋째 10) — 사용자 2026-12-23·12-30
+      const t = 1, w = 9, r = 1.5, L = 14 + BEND, a = BEND, b = BEND + 5, c = BEND + 10, arm = (xs) => plate(R(L, w, L / 2, 0, 2), xs.map((x) => [x, 0, r]), t)
+      const flat = arm([a, c]).mirror([1, 0, 0]), up = arm([a, b, c]).rotate([0, -45, 0]), body = U(flat, up, along(cyl(t / 2, w, -w / 2, 0, -t / 2, 8), 'y')).rotate([0, 0, 180])
       const flip = (h) => ({ pos: [-h.pos[0], -h.pos[1], h.pos[2]], dir: [-h.dir[0], -h.dir[1], h.dir[2]], len: t, r })
-      return Object.assign(P(body, '은색'), { holes: [...[5, 15].map((x) => ({ pos: [-x, 0, t / 2], dir: [0, 0, 1] })), ...[5, 10, 15].map((x) => ({ pos: rotY([x, 0, t / 2], -45), dir: rotY([0, 0, 1], -45) }))].map(flip) })
+      return Object.assign(P(body, '은색'), { holes: [...[a, c].map((x) => ({ pos: [-x, 0, t / 2], dir: [0, 0, 1] })), ...[a, b, c].map((x) => ({ pos: rotY([x, 0, t / 2], -45), dir: rotY([0, 0, 1], -45) }))].map(flip) })
     }
     const t = {
       '너트': () => skyC(nut(4.3, 2, '검정', false, 1.5), { holes: [hz(0, 0, 1, 2, 1.5)] }), '링크너트': () => skyC(nut(4.3, 3, '은색', true, 1.5), { holes: [hz(0, 0, 2.35, 4.7, 1.5)] }), '와셔': () => skyC(washer(2.5, 1.6, '은색'), { holes: [hz(0, 0, 0.5, 1, 1.6)] }), '서포트 와셔': () => skyC(washer(2.5, 1.6, '금색'), { holes: [hz(0, 0, 0.5, 1, 1.6)] }),
       '작은기어': () => metaHole(gear(12, '검정', 0, 0, true), 2, 6), '큰기어': () => skyC(metaHole(gear(34, '검정', 4, 0, true), 2, 6), { holes: [0, 1, 2, 3].map((i) => hz(+(15.51 * Math.cos(i * Math.PI / 2)).toFixed(2), +(15.51 * Math.sin(i * Math.PI / 2)).toFixed(2), 2, 4, 2.6)) }),
       '작은바퀴': metaSmallWheel, '데코바퀴': () => metaHole(wheel(23, 8, 18, '검정', '#3a3d42', 5, 0, true), 4, 7), '중간바퀴': () => metaHole(wheel(32, 24, 21, '검정', '#2a2c30', 6, 36, true), 12, 23),
       'DC모터': () => metaMotor('#c8202c', ['#111214', '#c8202a'], 'DC-300'), '서보모터': () => metaMotor('#2458b8', ['#111214', '#eee3c0', '#eee3c0']),
-      '모터 혼': () => skyC(P(U(plate(R(24, 15, 0, 0, 1), [[-7, 0, 1.5]], 3), ring(6, 3, 7, 0, 5, 0).subtract(E(hexCS(6, 5, 0), 9, -1))), '검정'), { holes: [hz(-7, 0, 1.5, 3, 1.5), hz(5, 0, 3.5, 7, 3)] }),
+      '모터 혼': () => metaHorn(),
       '메인보드1': () => metaMainboard(),
       '메인보드2': () => metaMainboard2(), '검정 구멍판': () => metaHolePlate(), '1단 부싱': () => metaBush(1), '3단 부싱': () => metaBush(3), '긴 축': () => metaLongAxle(),
       '건전지 케이스': () => metaBattery(),

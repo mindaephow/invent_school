@@ -643,7 +643,69 @@ s48.move_made(A.group("47번 묶음", s47.parts), _R48, pivot=np.zeros(3), shift
 for _b in b47:
     s48.kw["moveMade"]["%d:%d" % (s47.index, s47.parts.index(_b))]["marks"] = join_marks(_b, [p37_46])
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35}), (s41, 2, set(range(13, 41)) - {35}), (s42, 2, set(range(13, 42)) - {35}), (s43, 2, set(range(13, 43)) - {35}), (s44, 3, ()), (s45, 2, set(range(13, 45)) - {35}), (s46, 3, ()), (s47, 4, ()), (s48, 3, (46, 47))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 49 ── 교재 111쪽 49번(새 부품 없음, 큰 분홍 화살표): 창고 3 의 46~48번 묶음을 창고 2 로 불러와 315프레임 빈 끝이 바퀴 쪽(−Z)을 향하게 긴 축 Z 로 돌려, +Z 쪽에서 17프레임 2장 사이·25/37프레임 다리 밑으로 밀어 넣는다(515 윗면에 얹힘). 앞뒤 위치 = 17프레임 중심과 같은 z(50번 책 점으로 카메라를 풀어 되투영: 빈 끝 구멍 z=50·옆 리벳 z=130·190)
+s49 = SKEL[48]; s49.kw.pop("noPart", None)
+s49.note = "[교재 49] 46~48번 묶음을 315프레임 빈 끝부터 본체의 다리 밑으로 밀어 넣는다."
+s49.kw["madeNoPart"] = True
+s49.kw["bookMark"] = {"type": "push", "label": "46~48번 묶음 밀어 넣기"}
+s49.cam = (-0.77, 0.88, False, None, None, None); s49.camSrc = "fit"
+_R49 = np.array([[0.0, 0, -1], [0, 1, 0], [1, 0, 0]])   # Y 축: 315 긴 축 +X(37프레임 쪽) → +Z
+_t315 = np.array([0.0, p515_34.p[1] + (partlib.get("515프레임")["size"][1] + partlib.get("315프레임")["size"][1]) / 2, _f17a.p[2]])
+_front49 = p215_41.p[2] + (np.abs(p215_41.R) @ np.array(partlib.get("215프레임")["size"], float))[2] / 2   # 본체 +Z 끝면
+_h49 = float(_front49 - (_t315[2] - partlib.get("315프레임")["size"][0] / 2) + mv.plate_hover())   # 빈 끝이 본체 밖에서 시작
+s49.move_made(A.group("46~48번 묶음", s46.parts + s47.parts), _R49, pivot=np.zeros(3), shift=_t315 - _R49 @ p315_46.p, dir=[0, 0, 1], noGuide=True, hover=_h49, group="46~48번 묶음")
+
+# ── 50 ── 교재 111쪽 50번: 다리 앞(바퀴 쪽)으로 나온 315프레임 빈 끝 구멍(끝 칸 가운데 줄)에 리벳 1을 위에서 꽂는다(315 가 빠지지 않는 걸림)
+s50 = SKEL[49]; s50.kw.pop("noPart", None)
+s50.note = "[교재 50] 다리 앞으로 나온 315프레임 끝 구멍에 리벳을 꽂는다."
+s50.cam = (-0.93, 0.76, False, None, None, None); s50.camSrc = "fit"
+mv.rivets(s50, p315_46, [(1, 2)], hostPose=True)
+
+# ── 51 ── 교재 112쪽 51번(새 창고 3): 빨간 17프레임(긴 축 X) 끝 구멍(h7)에 리벳 1, 그 위에 서보혼의 돌기 없는 끝 구멍(h1, 초록 링)을 끼운다. 서보혼은 돌기 3개가 위(뒤집음), 책 그림처럼 17 과 45° 벌어진 방향으로 놓는다(리벳 하나라 도는 결합)
+s51 = SKEL[50]; s51.kw.pop("noPart", None)
+s51.note = "[교재 51] 17프레임 끝 구멍에 리벳을 꽂고 서보혼의 돌기 없는 끝 구멍을 올린다(서보혼은 돌기가 위)."
+s51.cam = (-0.79, 0.65, False, None, None, None); s51.camSrc = "eye"   # ⚠ 카메라: 17프레임·서보혼뿐이라 책 그림에서 읽은 눈 카메라
+f17_51 = s51.place("17프레임", np.eye(3), (0, float(partlib.get("17프레임")["size"][1]) / 2, 0))
+f17_51.extra.update({"noGuide": True, "seated": True})
+rv51 = mv.rivets(s51, f17_51, ["h7"])
+h51 = s51.recv("서보혼", Ry(-45.0) @ Rx(180.0), {"h1": (rv51[0], "p2")}, faceFromHole=True, hover=mv.plate_hover(), joinOrder=2)
+
+# ── 52 ── 교재 112쪽 52번(창고 2): 51번 묶음을 불러와 서보혼의 육각 구멍을 서보 출력축(p1)에 씌워 5볼트로 조이고(5볼트 → 서보 s1), 17프레임 반대쪽 끝 구멍을 리벳 1개로 탑 위 15프레임 가운데 구멍(h3)에 잇는다. 서보혼은 책 글자대로 45°(-X·+Z 쪽).
+# 탑(46~48번 묶음 + 50번 리벳)은 바닥판 위를 앞뒤로 미끄러지는 슬라이더 — 서보혼 45° 에서 17(양끝 구멍 60mm)이 닿는 앞뒤 위치를 연결점으로 계산해 옮긴다(책에 이 이동 화살표 없음; 완성 사진의 탑 위치와 일치)
+s52 = SKEL[51]; s52.kw.pop("noPart", None)
+s52.note = "[교재 52] 서보혼을 서보모터 축에 45도로 씌워 5볼트로 조이고, 17프레임 끝을 리벳으로 탑 위 15프레임에 잇는다."
+s52.cam = (0.68, 0.66, False, None, None, None); s52.camSrc = "eye"   # ⚠ 카메라: 책 52번 점 5개 PnP(θ0.68 φ0.66, 평균 4.8px — 기준 3px 미달)
+s52.kw["bookMark"] = {"type": "caution", "label": "※ 45도 각도로 조립"}
+def _hw(q, hid): return q.p + q.R @ np.array([h for h in partlib.get(q.n)["holes"] if h["id"] == hid][0]["pos"], float)   # 구멍 id 의 현재 세계 좌표
+_f15 = next(q for q in s47.parts if q.n == "15프레임")
+_A52 = np.radians(45.0)
+_u52 = np.array([-np.cos(_A52), 0.0, np.sin(_A52)])   # 서보혼 축(hex) → 끝 구멍(h1) 방향
+_hex52 = SV35.p + SV35.R @ np.array([c for c in partlib.get("서보모터")["pegs"] if c["id"] == "p1"][0]["pos"], float)
+_L52 = float(np.linalg.norm(_hw(f17_51, "h7") - _hw(f17_51, "h1")))   # 17 양끝 구멍 거리 60
+_D52 = float(np.linalg.norm(_hw(h51, "hex") - _hw(h51, "h1")))   # 서보혼 hex↔h1 40
+_e1 = _hex52 + _D52 * _u52   # 서보혼 끝 구멍(x,z)
+_h3 = _hw(_f15, "h3")
+_dz52 = float(_e1[2] + np.sqrt(_L52 ** 2 - (_e1[0] - _h3[0]) ** 2) - _h3[2])   # 탑이 미끄러진 거리(+Z)
+s52.move_made(A.group("탑(46~48번 묶음)", s46.parts + s47.parts + s50.parts), np.eye(3), pivot=np.zeros(3), shift=(0, 0, _dz52), noGuide=True, hover=0.01, group="탑(46~48번 묶음)")
+rv52 = mv.rivets(s52, _f15, ["h3"], hostPose=True)
+_end1 = _hw(_f15, "h3"); _end7 = np.array([_e1[0], 0.0, _e1[2]])
+_d = _end7 - np.array([_end1[0], 0.0, _end1[2]])
+_R17_52 = Ry(float(np.degrees(np.arctan2(-_d[2], _d[0]))))   # 17 긴 축(h1→h7)이 탑 구멍 → 서보혼 끝 구멍
+_c17 = (_end7 + np.array([_end1[0], 0.0, _end1[2]])) / 2
+_c17[1] = _f15.p[1] + (partlib.get("15프레임")["size"][1] + partlib.get("17프레임")["size"][1]) / 2
+_G = _R17_52 @ f17_51.R.T
+for _q in (f17_51, rv51[0]): _q.extra["settleOrder"] = 2
+s52.move_made(A.group("51번 17프레임", [f17_51, rv51[0]]), _G, pivot=f17_51.p.copy(), shift=_c17 - f17_51.p, dir=[0, 1, 0], hover=mv.plate_hover(), group="51번 17프레임", recv=(f17_51,))
+s52.kw["moveMade"]["%d:%d" % (s51.index, s51.parts.index(f17_51))]["marks"] = join_marks(f17_51, [rv52[0]])
+_Rh52 = Ry(45.0) @ Rx(180.0)   # 뒤집어(돌기 위) 육각 구멍이 아래, h1→hex = (+X,-Z) 45°
+_ch52 = _hex52 - _Rh52 @ np.array([c for c in partlib.get("서보혼")["holes"] if c["id"] == "hex"][0]["pos"], float)
+h51.extra["settleOrder"] = 3
+s52.move_made(A.group("51번 서보혼", [h51]), _Rh52 @ h51.R.T, pivot=h51.p.copy(), shift=_ch52 - h51.p, dir=[0, 1, 0], hover=mv.plate_hover(), group="51번 서보혼", recv=(h51,))
+s52.kw["moveMade"]["%d:%d" % (s51.index, s51.parts.index(h51))]["marks"] = join_marks(h51, [SV35, rv51[0]])
+_bt52 = s52.attach("5볼트", np.eye(3), {"p1": (SV35, "s1")}, dir=[0, 1, 0], joinOrder=4, hostPose=True)
+_bt52.extra["pegDepth"] = _bt52.conn["pegs"][0]["len"]
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35}), (s41, 2, set(range(13, 41)) - {35}), (s42, 2, set(range(13, 42)) - {35}), (s43, 2, set(range(13, 43)) - {35}), (s44, 3, ()), (s45, 2, set(range(13, 45)) - {35}), (s46, 3, ()), (s47, 4, ()), (s48, 3, (46, 47)), (s49, 2, set(range(13, 49)) - {35}), (s50, 2, set(range(13, 50)) - {35}), (s51, 3, ()), (s52, 2, set(range(13, 52)) - {35})):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 for _q in s34.parts:
