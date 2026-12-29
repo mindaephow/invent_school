@@ -1,0 +1,16 @@
+{
+ "step": 53,
+ "speed": 0.5,
+ "durationMs": 9613,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "T축@5246",
+  "부시@8070"
+ ],
+ "frames": [],
+ "movers": [],
+ "savedAt": "2026-12-30 04:45:54",
+ "stepHash": "2a8a0d3203e53bb6"
+}

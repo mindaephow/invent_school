@@ -705,7 +705,31 @@ s52.kw["moveMade"]["%d:%d" % (s51.index, s51.parts.index(h51))]["marks"] = join_
 _bt52 = s52.attach("5볼트", np.eye(3), {"p1": (SV35, "s1")}, dir=[0, 1, 0], joinOrder=4, hostPose=True)
 _bt52.extra["pegDepth"] = _bt52.conn["pegs"][0]["len"]
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35}), (s41, 2, set(range(13, 41)) - {35}), (s42, 2, set(range(13, 42)) - {35}), (s43, 2, set(range(13, 43)) - {35}), (s44, 3, ()), (s45, 2, set(range(13, 45)) - {35}), (s46, 3, ()), (s47, 4, ()), (s48, 3, (46, 47)), (s49, 2, set(range(13, 49)) - {35}), (s50, 2, set(range(13, 50)) - {35}), (s51, 3, ()), (s52, 2, set(range(13, 52)) - {35})):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 53 ── 교재 112쪽 53번(창고 1): 13~52번 윗몸통을 Y축 180° 돌려(바퀴가 +Z, 손잡이가 -Z — 완성 사진) 90도 프레임 두 장 사이에 탑이 들어가게 앉힌다. 바퀴 쪽 아래 팔 끝 구멍(h3)이 탑 위 2단블록 구멍(h1)과 한 줄(dy=0).
+# +X 쪽에서 T축(머리 바깥)이 바깥 90도 프레임 → 탑 구멍 → 안쪽 90도 프레임을 지나고, 탑 안쪽에서 부시를 끝에 끼운다(좁은 쪽이 프레임 쪽, G5). 책에 윗몸통 이동 화살표 없음
+s53 = SKEL[52]; s53.kw.pop("noPart", None)
+s53.note = "[교재 53] 윗몸통을 본체 탑에 얹고 T축을 바깥에서 끼운 뒤 안쪽에서 부시를 끼운다."
+s53.cam = (2.10, 1.21, False, None, None, None); s53.camSrc = "eye"   # ⚠ 카메라: 책 53번 점 6개 PnP(θ2.12 φ1.21, 평균 9px — 기준 3px 미달, 격자 판 없음)
+_tw53 = s5.parts[2]   # +X 탑 꼭대기 2단블록(7번에서 세움)
+_fo53, _fi53, _fo54, _fi54 = (s16.parts[i] for i in (5, 4, 2, 3))   # 윗몸통 90도 프레임: 돌린 뒤 +X 바깥·안, -X 바깥·안
+_R53 = np.diag([-1.0, 1, -1])   # Y축 180°
+_sh53 = _hw(_tw53, "h1") - _R53 @ _hw(_fo53, "h3"); _sh53[0] = 0.0
+_up53 = [q for _i in range(13, 53) for q in A.steps[_i - 1].parts if q is not MB35]
+s53.move_made(A.group("윗몸통(13~52번)", _up53), _R53, pivot=np.zeros(3), shift=_sh53, noGuide=True, hover=0.01, group="윗몸통")
+t53 = s53.attach("T축", Rz(90.0), {"p1": (_fo53, "h3")}, dir=[1, 0, 0], joinOrder=2, hostPose=True)
+t53.extra["headDown"] = True   # 눕힌 T축(머리 바깥) — "접시 머리 위" 검사 대상 아님
+mv.on_shaft(s53, "부시", t53, "-x", against=_fi53, joinOrder=3, hostPose=True)
+
+# ── 54 ── 교재 112쪽 54번: '53 돌리기' — 반대쪽(-X) 탑에 T축 1 + 부시 1(53의 거울)
+s54 = SKEL[53]; s54.kw.pop("noPart", None)
+s54.note = "[교재 54] 돌려서 반대쪽 탑에 T축을 끼우고 안쪽에서 부시를 끼운다."
+s54.kw["bookMark"] = {"type": "rotate", "label": "53 돌리기"}
+s54.cam = (-2.10, 1.21, False, None, None, None); s54.camSrc = "eye"   # ⚠ 카메라: 53번 시점의 거울(책 54번 돌리기)
+t54 = s54.attach("T축", Rz(-90.0), {"p1": (_fo54, "h3")}, dir=[-1, 0, 0], joinOrder=1, hostPose=True)
+t54.extra["headDown"] = True
+mv.on_shaft(s54, "부시", t54, "+x", against=_fi54, joinOrder=2, hostPose=True)
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35}), (s41, 2, set(range(13, 41)) - {35}), (s42, 2, set(range(13, 42)) - {35}), (s43, 2, set(range(13, 43)) - {35}), (s44, 3, ()), (s45, 2, set(range(13, 45)) - {35}), (s46, 3, ()), (s47, 4, ()), (s48, 3, (46, 47)), (s49, 2, set(range(13, 49)) - {35}), (s50, 2, set(range(13, 50)) - {35}), (s51, 3, ()), (s52, 2, set(range(13, 52)) - {35}), (s53, 1, set(range(1, 53)) - {35}), (s54, 1, set(range(1, 54)) - {35})):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 for _q in s34.parts:
