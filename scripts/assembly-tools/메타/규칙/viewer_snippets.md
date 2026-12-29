@@ -1,5 +1,3 @@
-> **큐보 문서에서 복사(2026-12-23).** 아래에 남은 큐보 전용 사실(리벳·블록·큐보 부품 값)은 메타에 맞는지 확인하고 쓴다. 어긋나면 이 문서 맨 위의 메타 문장과 `5_부품사전.md` 의 메타 사실이 우선이고, 확인한 곳은 문장을 메타 것으로 덮어쓴다. 원문 = `큐보원문/`.
-
 # 화면(조립 보기) 조작 코드 모음 — 브라우저 패널의 `javascript_tool` 에 그대로 붙여 실행한다 (2026-10-13)
 
 화면을 접거나 카메라를 바꿔 확인했으면 끝난 뒤 기본 모습(왼쪽 패널 펼침·번호판 보임·카메라/패널/관절 표시 손대지 않은 상태)으로 되돌리고, 사용자가 시키지 않으면 화면을 조작하지 않는다 → `메타 부품결합규칙.md` J1·J2.
@@ -7,15 +5,16 @@
 전제: 개발 서버·로그인은 `CLAUDE.md` "세션을 시작할 때" 2~3번대로 되어 있다. 브라우저 패널은 `mcp__Claude_Browser__navigate` 로 그 개발 서버 주소를 연다. 화면은 오래 열어 둔 채로 두지 말고 **데이터를 고친 뒤에는 새로 불러온다**(navigate 다시).
 
 ## 1. 번호 N 을 연다 (권·차시는 조립도마다 다르다 — `list_assemblies` 로 읽는다)
-**선생님 로그인(`http://localhost:<포트>/index.html`)이 된 것을 확인하기 전에는 아래 `design.html` 을 열지 않는다 — 안 된 채 열면 학생 로그인이 뜬다(`CLAUDE.md` 세션 시작 3번, 사용자 2026-12-12).** 로그인이 확인되면 `navigate` 로 **`http://localhost:<포트>/design.html?subject=robot&view=assembly`** 를 연다 — `design.html` 만 열면 권·차시 select 가 없어 아래 코드가 못 찾는다(해머배틀 16번).
+**선생님 로그인(`http://localhost:<포트>/index.html`)이 된 것을 확인하기 전에는 아래 `design.html` 을 열지 않는다 — 안 된 채 열면 학생 로그인이 뜬다(`CLAUDE.md` 세션 시작 3번, 사용자 2026-12-12).** 로그인이 확인되면 `navigate` 로 **`http://localhost:<포트>/design.html?subject=robot&view=assembly`** 를 연다 — `design.html` 만 열면 권·차시 select 가 없어 아래 코드가 못 찾는다.
 ```js
 await new Promise(r=>setTimeout(r,2500));
+const rb=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='메타'); rb&&rb.click(); await new Promise(r=>setTimeout(r,1000));   // 로봇 종류 = 메타 (고르는 화면 요소는 확인 필요)
 const sel=[...document.querySelectorAll('select')];
-const vol=sel.find(s=>[...s.options].some(o=>o.textContent==='2권')); vol.value='2'; vol.dispatchEvent(new Event('change',{bubbles:true}));
+const vol=sel.find(s=>[...s.options].some(o=>o.textContent==='1권')); vol.value='1'; vol.dispatchEvent(new Event('change',{bubbles:true}));
 await new Promise(r=>setTimeout(r,1500));
-const les=sel.find(s=>[...s.options].some(o=>o.textContent==='3차시')); les.value='3'; les.dispatchEvent(new Event('change',{bubbles:true}));
+const les=sel.find(s=>[...s.options].some(o=>o.textContent==='2차시')); les.value='2'; les.dispatchEvent(new Event('change',{bubbles:true}));
 await new Promise(r=>setTimeout(r,3500));
-const N=26; const b=[...document.querySelectorAll('button')].find(x=>new RegExp('^'+N+'(?!\\d)').test(x.textContent.trim())&&x.textContent.trim().length<8); b&&b.click();   // 번호 버튼 글자는 "26 ✓" 또는 "26 🛠" 처럼 뒤에 표시가 붙는다
+const N=4; const b=[...document.querySelectorAll('button')].find(x=>new RegExp('^'+N+'(?!\\d)').test(x.textContent.trim())&&x.textContent.trim().length<8); b&&b.click();   // 번호 버튼 글자는 "26 ✓" 또는 "26 🛠" 처럼 뒤에 표시가 붙는다
 await new Promise(r=>setTimeout(r,3500));
 document.querySelector('canvas').scrollIntoView({block:'center'});   // 화면이 좁아(창 높이 ~560) 3D 가 아래에 있다 — 스크롤해야 보인다
 JSON.stringify({clicked:!!b, cam:window.__ivsAssemblyBridge.camState()})
@@ -41,10 +40,10 @@ cp scripts/assembly-tools/refs/<이름>/index.json scripts/assembly-tools/refs/<
 const b = window.__ivsAssemblyBridge;   // 조립 보기 화면에서 (차시를 연 뒤)
 const index = await (await fetch('/_refs_tmp/<이름>/index.json', { cache: 'no-store' })).json();
 const out=[];
-for (const r of index.filter(r => Number(r.step)===26)) {          // 올릴 번호들
+for (const r of index.filter(r => Number(r.step)===4)) {          // 올릴 번호들
   const blob = await (await fetch('/_refs_tmp/<이름>/' + r.file, { cache: 'no-store' })).blob();
   const img = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(blob); });
-  await b.refStore.save('cubo-2-dropchecker',   // ← 예시 id. 실제 id 는 <이름>.py 맨 위 Asm("cubo-…") 의 첫 글자열, 위 26 은 올릴 번호
+  await b.refStore.save('met-1-met01',   // ← 예시 id. 실제 id 는 <이름>.py 맨 위 Asm("met-…") 의 첫 글자열, 위 4 는 올릴 번호
    Number(r.step), Number(r.idx), img, r.note);   // (조립도 id, 번호, idx, 그림, 설명) — 같은 (번호, idx) 는 덮어쓴다
   out.push([r.step, r.idx, r.file, blob.size]);
 }
@@ -53,7 +52,7 @@ JSON.stringify(out)
 ```bash
 rm -rf public/_refs_tmp/<이름>; rmdir public/_refs_tmp 2>/dev/null     # 올린 뒤 지운다
 ```
-확인: MCP `get_rows` table `ivs_assembly_refs` select `step,idx,note` filter `{"assembly_id":"cubo-2-dropchecker","step":"26"}` order_by `idx` (이 표엔 `created_at` 이 없어서 order_by 를 안 주면 오류), 화면 새로고침 후 번호의 `🖼N` 버튼 숫자. 삭제는 MCP `delete_row`(id 는 `select id` 로 먼저 읽는다). 번호를 다시 만들며 로컬 index 에서 뺀 옛 그림(`dbimgcheck` 'DB 에만 있음' = 스토리지에만 있음)은 묻지 않고 그 자리에서 지운다(사용자 2026-11-27).
+확인: MCP `get_rows` table `ivs_assembly_refs` select `step,idx,note` filter `{"assembly_id":"met-1-met01","step":"4"}` order_by `idx` (이 표엔 `created_at` 이 없어서 order_by 를 안 주면 오류), 화면 새로고침 후 번호의 `🖼N` 버튼 숫자. 삭제는 MCP `delete_row`(id 는 `select id` 로 먼저 읽는다). 번호를 다시 만들며 로컬 index 에서 뺀 옛 그림(`dbimgcheck` 'DB 에만 있음' = 스토리지에만 있음)은 묻지 않고 그 자리에서 지운다(사용자 2026-11-27).
 
 **3-1. 올린 뒤에는 화면을 `navigate` 로 새로 불러와 🖼 배지로 확인한다(규칙 I1·J2).** 번호 버튼 옆 🖼N 배지는 차시를 열 때 읽으므로 그 번호를 눌러 배지 숫자(그림 장수)가 올린 장수와 같은지 본다. 안 뜨면 올린 것이 아니다.
 
@@ -66,7 +65,7 @@ rm -rf public/_refs_tmp/<이름>; rmdir public/_refs_tmp 2>/dev/null     # 올�
 ```bash
 python - <<'EOF'
 import json
-a=json.load(open('scripts/assembly-tools/<이름>_asm.json',encoding='utf-8'))['steps'][25]   # 번호-1
+a=json.load(open('scripts/assembly-tools/메타/조립도/<권>권/<이름>/<이름>_asm.json',encoding='utf-8'))['steps'][3]   # 번호-1
 for p in a['parts']: print(p.get('n') or p.get('name'), 'hover',p.get('hover'), 'marks',len(p.get('marks') or []))
 EOF
 ```
@@ -83,7 +82,7 @@ window.__measure=function(){const sc=window.__sc;sc.updateMatrixWorld(true);cons
 window.__go=async function(ks){const bt=[...document.querySelectorAll('button')].filter(b=>/^\d+$/.test(b.textContent.trim()));const out={};for(const k of ks){bt.find(x=>x.textContent.trim()==String(k)).click();await new Promise(r=>setTimeout(r,2000));const m=window.__measure();out[k]=m.n+' dots, far '+m.far.length+(m.far.length?' '+JSON.stringify(m.far[0]):'')}return out};
 // 사용: JSON.stringify(await window.__go([1,2,3,4,5,6,7,8,9,10,11,12]))
 ```
-원인 찾는 법: 점이 부품 가장자리에서 떨어져 있으면 `guide` 공식(design-assembly.js 536~575줄)의 받는 쪽(recv) `to = faceMarks(없으면 marks) + dir×hover` 가 떠 있는 부품 구멍과 같은지 본다. 옆자리(`side`)에서 새로 놓이는 묶음(풍차 11·16·17번)은 `hover`·`joinOrder`(보통 모드)가 쓰이고 `settleHover`·`settleOrder` 는 합치는 번호(side.until)에서만 쓰인다.
+원인 찾는 법: 점이 부품 가장자리에서 떨어져 있으면 `guide` 공식(design-assembly.js)의 받는 쪽(recv) `to = faceMarks(없으면 marks) + dir×hover` 가 떠 있는 부품 구멍과 같은지 본다. 옆자리(`side`)에서 새로 놓이는 묶음은 `hover`·`joinOrder`(보통 모드)가 쓰이고 `settleHover`·`settleOrder` 는 합치는 번호(side.until)에서만 쓰인다.
 
 
 ## 7. 시계판 한 장 — 방향(시계 12방향)·높이(φ)를 스크린샷 한 번으로 고른다 (사용자 2026-11-19 "시계방향 돌려보기 + 카메라 높이")
