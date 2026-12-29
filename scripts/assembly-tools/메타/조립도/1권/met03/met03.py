@@ -130,6 +130,18 @@ for hIn in ("h51", "h77"):                                     # 뒤집힌 판�
         bl = s5.attach("8볼트", np.eye(3), {"p1": (k, hk)}, joinOrder=2)
         s5.recv("너트", cols(X, -Y, -Z), {"h1": (bl, "p1")}, dir=[0, -1, 0], against=(plate, hp), holeThick=True, joinOrder=3)
 s5.cam = (0.0, 0.7, False, None, None, None); s5.camSrc = "eye"
+# ── 6 ── 교재 35쪽: 프레임 +X 끝 두 모서리(가장 바깥 줄 z=±35, 칸 x 45·55)의 아랫면에 23브라켓 2개. 평평한 날개(h1 x55·h2 x45)가 판 아래, 세운 날개(구멍 3)는 +X 끝에서 아래로.
+#        8볼트 4개는 위에서, 너트 4개는 아래(브라켓 쪽). 책 분홍 링 = 격자 P 11·12열 × 1·8줄. 7번 315프레임 C줄 1↔15칸 간격 70 = 두 브라켓 간격 70.
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 메인프레임 오른쪽 끝 두 모서리 아래에 23브라켓 2개를 대고, 위에서 8볼트 4개를 넣어 아래에서 너트 4개로 조여요."
+plate6 = copy.copy(pl); plate6.p, plate6.R = (np.array(v, float) for v in violations._drawn_pose(A, pl, 6))
+R_23u = cols(X, -Y, -Z)                                        # 평평한 날개가 판 아래, 세운 날개는 +X 에서 아래로
+for h45, h55 in (("h12", "h13"), ("h116", "h117")):            # 뒤집힌 판의 로컬 z = -세계 z: h12·h13 = 세계 z -35, h116·h117 = z +35
+    k = s6.place_next("23브라켓", R_23u, "h1", plate6, h55, offset=(0, -(plate6.hole(h55)["len"] + 1) / 2, 0), dir=[1, 0, 0], joinOrder=1)
+    for hk, hp in (("h1", h55), ("h2", h45)):
+        bl = s6.attach("8볼트", np.eye(3), {"p1": (pl, hp)}, hostPose=True, joinOrder=2)
+        s6.recv("너트", cols(X, -Y, -Z), {"h1": (bl, "p1")}, dir=[0, -1, 0], against=(k, hk), holeThick=True, joinOrder=3)
+s6.cam = (-0.5, 0.81, False, None, None, None); s6.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
