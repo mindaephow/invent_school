@@ -1,0 +1,21 @@
+{
+ "step": 50,
+ "speed": 1,
+ "durationMs": 2342,
+ "moverCount": 1,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "144:rivet@1410"
+ ],
+ "movers": [
+  {
+   "idx": 144,
+   "travel": 22,
+   "startMs": 1410,
+   "endMs": 1727
+  }
+ ],
+ "savedAt": "2026-12-30 02:02:58",
+ "stepHash": "9e1be3ba7d599924"
+}

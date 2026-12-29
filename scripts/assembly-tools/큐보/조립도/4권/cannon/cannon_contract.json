@@ -319,11 +319,13 @@
 },
 "49": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "50": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 1
+},
+"noPart": false
 },
 "51": {
 "parts": {},
