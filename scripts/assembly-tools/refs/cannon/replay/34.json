@@ -1,0 +1,71 @@
+{
+ "step": 34,
+ "speed": 0.5,
+ "durationMs": 12582,
+ "moverCount": 7,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "88:리벳@2235",
+  "89:리벳@3679",
+  "90:515프레임@5202",
+  "91:8볼트@6750",
+  "92:너트@7999",
+  "93:8볼트@9513",
+  "94:너트@10730"
+ ],
+ "movers": [
+  {
+   "idx": 88,
+   "type": "리벳",
+   "travel": 22,
+   "startMs": 2235,
+   "endMs": 3369
+  },
+  {
+   "idx": 89,
+   "type": "리벳",
+   "travel": 22,
+   "startMs": 3679,
+   "endMs": 4595
+  },
+  {
+   "idx": 90,
+   "type": "515프레임",
+   "travel": 42,
+   "startMs": 5202,
+   "endMs": 6144
+  },
+  {
+   "idx": 91,
+   "type": "8볼트",
+   "travel": 29.8,
+   "startMs": 6750,
+   "endMs": 7682
+  },
+  {
+   "idx": 92,
+   "type": "너트",
+   "travel": 106,
+   "startMs": 7999,
+   "endMs": 8910
+  },
+  {
+   "idx": 93,
+   "type": "8볼트",
+   "travel": 29.8,
+   "startMs": 9513,
+   "endMs": 10426
+  },
+  {
+   "idx": 94,
+   "type": "너트",
+   "travel": 106,
+   "startMs": 10730,
+   "endMs": 11964
+  }
+ ],
+ "note": "감독 재생 결과 요약(프레임 생략)",
+ "savedAt": "2026-12-29 17:51:45",
+ "stepHash": "4b6d2b187e007ee0"
+}

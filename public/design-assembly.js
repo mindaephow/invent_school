@@ -1660,7 +1660,7 @@
       'cubo-4-vulcan': own(7, [2, 3], { servo: 3, motor: SIDE, text: '<b>터치센서</b>를 누르면 발사체가 발사돼요.', extra: '터치센서 → <b>INPUT A</b>', warn: NOSHOOT }),
       'cubo-4-apc': drive(8, [3, 4], { servo: 3, motor: SIDE, text: '<b>고무밴드 장전</b>: <b>R</b>을 한 번 눌러 서보모터를 장전 위치로 돌린 다음, 차례대로 고무밴드를 걸어요(3발).', moves: fine([['발사', 'R']]), warn: NOSHOOT }),
       'cubo-4-racingcar': drive(9, [1, 3], { servo: 3, motor: SIDE, moves: [...WAY, ...CBOTH] }),
-      'cubo-4-cannon': own(10, [2, 4], { servo: 3, motor: SIDE, text: '캐논에 <b>탁구공</b>을 넣어요.<br><b>손잡이</b>를 내리면 <b>적외선 센서</b>가 알아채 탁구공이 발사돼요.', extra: '적외선 센서 → <b>INPUT A</b>', warn: NOSHOOT }),
+      'cubo-4-cannon': own(10, [2, 4], { servo: 3, motor: SIDE, text: '캐논에 <b>탁구공</b>을 넣어요.<br><b>손잡이</b>를 아래로 내리면 <b>적외선 센서</b>가 알아채 탁구공이 발사돼요.', extra: '적외선 센서 → <b>INPUT A</b>', warn: NOSHOOT }),
     };
   }
   Object.assign(DRIVE, cuboAll(), {
@@ -1734,7 +1734,13 @@
       + '<div style="margin-top:6px;font-weight:700;">원하는 곳을 조준한 다음 리모컨의 <b>R</b>을 누르면 발사돼요.</div>'
       + '<div style="margin-top:6px;color:#C0261C;font-weight:700;">⚠ 사람이나 동물을 향해 절대 발사하지 않아요.</div>';
   }
-  const TAB_ORDER = ['mode', 'set', 'pair', 'move', 'band', 'fix', 'wrong']; Object.values(DRIVE).forEach((d) => d.tabs && d.tabs.sort((a, b) => TAB_ORDER.indexOf(a[0]) - TAB_ORDER.indexOf(b[0])));   // 모든 작품 같은 순서
+  // 큐보 4권 11차시 캐논 = 탁구공 장전·발사방법(교재 113쪽 글 순서 그대로)
+  { const d = DRIVE['cubo-4-cannon'];
+    d.tabs.push(['ball', '🏓 탁구공 장전·발사방법']);
+    d.page.ball = () => cHead('발사 순서') + pairSteps([['1', '메인보드 <b>전원</b>을 켜요.'], ['2', '<b>10번 모드</b>를 고른 다음 <b>START</b>를 눌러요.'], ['3', '<b>탁구공</b>을 장전해요.<br>앞쪽 두 바퀴 사이에 올려요.'], ['4', '<b>손잡이</b>(양옆 막대)를 <b>아래로</b> 내리면 발사돼요.']])
+      + '<div style="margin-top:6px;color:#C0261C;font-weight:700;">⚠ 사람이나 동물을 향해 절대 발사하지 않아요.</div>';
+  }
+  const TAB_ORDER = ['mode', 'set', 'pair', 'move', 'band', 'ball', 'fix', 'wrong']; Object.values(DRIVE).forEach((d) => d.tabs && d.tabs.sort((a, b) => TAB_ORDER.indexOf(a[0]) - TAB_ORDER.indexOf(b[0])));   // 모든 작품 같은 순서
   function openDrive(tab) {
     const end = document.querySelector('#asmSteps button[data-step="' + last() + '"]'); if (end && step !== last()) end.click();
     closeDrive();

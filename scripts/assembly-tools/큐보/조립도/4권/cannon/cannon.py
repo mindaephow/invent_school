@@ -65,7 +65,7 @@ _PAGE = {1: 103, 2: 103, 3: 104, 4: 104, 5: 104, 6: 104, 7: 104, 8: 104, 9: 105,
 SKEL = [A.step("[교재 %d] (작성 전) 교재 %d쪽 — 번호만 등록한 뼈대. 번호 작업 때 채운다." % (_n, _PAGE[_n]), noPart=True) for _n in range(1, 57)]
 for _k in range(1, 57): A.steps[_k - 1].cam = (-0.79, 0.95, False, None, None, None); A.steps[_k - 1].camSrc = "guess"
 
-import moves as mv
+import moves as mv, hovercheck
 
 # ── 1 ── 교재 103쪽 1번: 검정 515 두 장(긴 축 Z, 앞=+Z=책 위왼쪽 끝) + 회색 315 1장(긴 축 X)을 리벳 8로. 리벳은 검정 판의 앞에서 6·8번째 줄(책 6칸/8칸), 폭 바깥 두 줄(줄1·줄5), 회색 판 1·5·11·15번째·바깥 줄
 _R515 = np.array([[0.0, 0, 1], [0, 1, 0], [-1, 0, 0]])   # 판 긴 축(로컬 x) → 세계 -Z (열1 = 앞 +Z), 줄1 → -X
@@ -448,9 +448,71 @@ s32.cam = (-0.66, 0.72, False, None, None, None); s32.camSrc = "fit"
 for _ax, _bu in ((s22.parts[0], bu30[0]), (s22.parts[4], bu30[1])):
     mv.on_shaft(s32, "중간바퀴", _ax, "+y", R=np.eye(3), against=_bu, hostPose=True)
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 33 ── 교재 109쪽 33번 "32 뒤집기"(F8): 32번 묶음을 Z축으로 180° 뒤집어(바퀴가 아래, 713 이 아래쪽 판) 713 +Z 끝 줄(13번째 칸) 안쪽 줄 x=±20 에 리벳 2, 39프레임(긴 축 X)을 덮고 x=±40 에 8볼트·너트 2벌(링 4)
+s33 = SKEL[32]; s33.kw.pop("noPart", None)
+s33.note = "[교재 33] 뒤집은 뒤 리벳 2개를 꽂고 39프레임을 올려 8볼트와 너트로 조인다."
+s33.kw["bookMark"] = {"type": "flip", "label": "32 뒤집기"}
+s33.cam = (-0.44, 0.91, False, None, None, None); s33.camSrc = "fit"
+_F33 = np.diag([-1.0, -1, 1])   # Z 축 180°(가까운 쪽 +Z 는 그대로)
+_g33 = [q for _s in (s13, s14, s15, s16, s17, s18, s20, s21, s22, s23, s24, s26, s27, s28, s30, s31, s32) for q in _s.parts]
+_low33 = min((_F33 @ q.p)[1] - (np.abs(_F33 @ q.R) @ np.array(partlib.get(q.n)["size"], float))[1] / 2 for q in _g33)
+s33.move_made(A.group("32번 묶음", _g33), _F33, pivot=np.zeros(3), shift=(0, -_low33, 0), noGuide=True, hover=0.01, group="32번 묶음")
+rv33 = mv.rivets(s33, p713R, [(13, 7)], face="-y", hostPose=True) + mv.rivets(s33, p713L, [(13, 1)], face="-y", hostPose=True)
+p39_33 = mv.plate_on_rivets(s33, "39프레임", np.eye(3), rv33, [(3, 1), (7, 1)], hostPose=True)
+for _col, _f, _row in ((1, p713R, 5), (9, p713L, 3)):
+    _v33 = s33.attach("8볼트", np.eye(3), {"p1": (p39_33, "홀면 +y 열%d·줄1" % _col)}, joinOrder=3, hostPose=True)
+    _v33.extra["pegDepth"] = _v33.conn["pegs"][0]["len"]
+    s33.attach("너트", np.eye(3), {"p1": (_f, "홀면 +y 열13·줄%d" % _row)}, joinOrder=3, hostPose=True)
+
+# ── 34 ── 교재 109쪽 34번: 39프레임 앞 줄(줄3, z=120) 아랫면에 리벳 2(x=±20)를 끼우고 515프레임(긴 축 X)을 아래에서 붙인 뒤 x=±40 에 8볼트(위)·너트(515 밑) 2벌(링 4 = 515 줄2)
+s34 = SKEL[33]; s34.kw.pop("noPart", None)
+s34.note = "[교재 34] 515프레임을 리벳 2개로 39프레임 아래에 붙이고 8볼트와 너트로 조인다."
+s34.cam = (-0.47, 1.02, False, None, None, None); s34.camSrc = "fit"
+rv34 = mv.rivets(s34, p39_33, [(3, 3), (7, 3)], face="-y", R=np.diag([1.0, -1, -1]), hostPose=True)
+p515_34 = mv.plate_on_rivets(s34, "515프레임", np.eye(3), rv34, [(6, 2), (10, 2)], face="+y", hostPose=True)
+for _col39, _col515 in ((1, 4), (9, 12)):
+    _v34 = s34.attach("8볼트", np.eye(3), {"p1": (p39_33, "홀면 +y 열%d·줄3" % _col39)}, joinOrder=3, hostPose=True)
+    _v34.extra["pegDepth"] = _v34.conn["pegs"][0]["len"]
+    s34.attach("너트", np.eye(3), {"p1": (p515_34, "홀면 -y 열%d·줄2" % _col515)}, joinOrder=3, hostPose=True)
+
+# ── 35 ── 교재 110쪽 35번(안내 그림, 창고 3): 서보모터 영점 잡기. 메인보드(왼쪽, 윗면 위·OUT 단자 먼 쪽)와 서보모터(오른쪽, 출력축·글자 면 위, 케이블 끝 먼 쪽)를 나란히 보여 준다(3권 서보 영점 장면과 같은 방식)
+def _foot(n, R): return np.abs(np.array(R, float)) @ (np.array(partlib.get(n)["size"], float) / 2)   # 부품 상자 반치수(세계 축) — 바닥에 닿게·옆에 나란히 놓는 계산(손 좌표 아님)
+s35 = SKEL[34]; s35.kw.pop("noPart", None)
+s35.note = "[교재 35] ※ 서보모터 영점 잡기" + chr(10) + "- 케이블의 검정색 선이 화살표 방향에 위치하도록 연결" + chr(10) + "- 메인보드 OUT3에 서보모터를 연결한 다음 전원 켜기" + chr(10) + "- 영점 조절이 끝나면 메인보드와 분리한 다음 조립 진행"
+s35.kw["guideOnly"] = True   # 결합 없는 안내 그림
+_R_SV35 = np.diag([-1.0, 1.0, -1.0])   # 출력축(+y) 위, 케이블(모델 +z) 먼 쪽(−Z)
+SV35 = s35.place("서보모터", _R_SV35, (0, float(_foot("서보모터", _R_SV35)[1]), 0))
+_fm35 = _foot("메인보드", np.eye(3))
+MB35 = s35.place("메인보드", np.eye(3), (-float(_fm35[0] + _foot("서보모터", _R_SV35)[0]) - 40.0, float(_fm35[1]), 0))   # 서보 왼쪽에 상자 폭 + 간격 40
+for _q in (SV35, MB35): _q.extra["loose"] = True   # 아직 아무것에도 끼우지 않음(서보는 36번, 메인보드는 55번에서 다시 가져와 끼운다)
+def _cable35():   # 3P 케이블(5_부품사전): 메인보드 OUTPUT 3 에 꽂힌 잭 + 짧은 검정·흰·흰(긴 중간 선 없음). 핀 자리는 메인보드 부품 금색 핀 값
+    import cable3 as _c3
+    base = np.array(MB35.p, float) + np.array([-13.0, 17.0, -23.5]); r_ = lambda v: [round(float(c), 2) for c in v]
+    rows = ((-2.5, 0x111111), (0.0, 0xffffff), (2.5, 0xffffff))
+    out = [{"pts": [r_(base + [0, 0, dz]), r_(base + [0, 7, dz])], "closed": False, "r": 1.1, "color": 0x111111} for dz, _c in rows]
+    out += [{"pts": [r_(base + [x, y, dz]) for x, y in ((0, 7), (0, 15), (3, 21), (10, 24))], "closed": False, "r": 0.9, "color": c} for dz, c in rows]
+    return out + _c3.port_mark(MB35.p, MB35.R, "3", 0xf59e0b)
+s35.kw["bands"] = _cable35()
+s35.kw["bookMark"] = {"type": "caution", "label": "검정색 선이 화살표 방향 · OUT3에 연결해 전원 켜기 · 영점 조절 후 분리"}
+s35.cam = (0.0, 0.45, False, None, None, None); s35.camSrc = "eye"   # ⚠ 카메라: 판이 없어 책에서 읽은 눈 카메라(앞에서 위로 내려다봄)
+
+# ── 36 ── 교재 110쪽 36번: 35번에서 영점 맞춘 서보를 -X 가장자리 줄(x=-70) 판 아래에서 올려 붙인다. 출력축 아래, 돌기 면 위, 긴 축 Z, 케이블 끝 +Z. 초록 2 = 돌기 p4(713 h25, z=90)·p2(515 h1, z=110), 노랑 = 713 h26(z=100) 에 위에서 서보고정볼트 → 서보 s2
+s36 = SKEL[35]; s36.kw.pop("noPart", None)
+s36.note = "[교재 36] 영점을 맞춘 서보모터를 판 아래에서 올려 돌기 2개를 판 구멍에 끼우고, 위에서 서보고정볼트로 조인다. 케이블은 책 방향(+Z)으로 나간다."
+s36.cam = (-0.93, 1.10, False, None, None, None); s36.camSrc = "fit"
+_R_SV36 = np.diag([-1.0, -1.0, 1.0])
+_sh36 = merge_shift(Part(SV35.n, _R_SV36, SV35.p, s36, {}), "p4", p713R, "h25")
+s36.move_made(Group("서보모터", [SV35]), _R_SV36 @ SV35.R.T, pivot=tuple(float(v) for v in SV35.p), shift=tuple(float(v) for v in _sh36), dir=[0, -1, 0], hover=mv.plate_hover(), group="36servo")
+s36.kw["moveMade"]["%d:%d" % (s35.index, s35.parts.index(SV35))]["marks"] = join_marks(SV35, [p713R, p515_34])
+_bt36 = s36.attach("서보고정볼트", np.eye(3), {"p1": (p713R, "h26")}, dir=[0, 1, 0], joinOrder=2, hostPose=True)
+_bt36.extra["pegDepth"] = _bt36.conn["pegs"][0]["len"]
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
+for _q in s34.parts:
+    if _q.n == "너트": _q.extra["hover"] = 2 * mv.plate_hover() + hovercheck.HOVER   # 책 34번: 너트가 515 아래에 떨어져 보이고 노란 선이 보인다(도구 값 합 — 2배만이면 책 시점에서 515 앞 가장자리에 걸림)
+_bt36.extra["hover"] = mv.plate_hover() + hovercheck.HOVER   # 책 36번: 볼트가 판 위로 멀리 떠 있다(도구 값 둘의 합)
 _lift17 = {k: v for k, v in (A.meta.get("lift") or {}).items() if int(k) < 8}
 floor_lift_all(A)   # 판 아래에 달리는 바퀴가 바닥 아래로 가는 번호부터 화면 전체를 올린다(G24)
 A.meta["lift"] = {**{k: v for k, v in A.meta["lift"].items() if int(k) >= 8}, **_lift17}   # 1~7번(승인분)의 올림은 그대로 둔다
@@ -503,6 +565,12 @@ for _n in range(1, 57):
     _sm = [j for j in sorted(_see) if _P[j][0] != _slot]
     if _sm: _kw["showMade"] = _sm
     if _n in _HIST: _kw["history"] = _HIST[_n]
+# 35번(창고 3)의 서보는 36번에서 가져와 끼우므로 36번이 보이는 번호에서는 같이 보이고, 35번 메인보드는 55번 전까지 숨긴다
+_sv35, _mb35 = "35:%d" % s35.parts.index(SV35), "35:%d" % s35.parts.index(MB35)
+for _n in range(36, 57):
+    _kw = A.steps[_n - 1].kw; _hm = _kw.get("hideMade") or {}
+    if (_n == 36 or "36" not in _hm) and "35" in _hm: _hm.pop("35"); _hm[_mb35] = "35번 영점 메인보드(55번에서 다시 씀)"
+    if _n > 36 and "36" not in _hm and _kw["slot"] != 3: _kw["showMade"] = list(_kw.get("showMade") or []) + [_sv35]
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
