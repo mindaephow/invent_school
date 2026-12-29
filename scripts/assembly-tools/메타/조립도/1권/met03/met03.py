@@ -75,6 +75,17 @@ for br, bolt, R, h3, h2, hole2 in (("23브라켓", "8볼트", R_top, "h94", "h81
     if bolt == "8볼트":
         for b_ in (b_a, b_b): s1.recv("너트", np.eye(3), {"h1": (b_, "p1")}, dir=[0, 1, 0], against=(k, "h3"), holeThick=True, joinOrder=3)
 s1.cam = (0.0, 0.55, False, None, None, None); s1.camSrc = "eye"
+# ── 2 ── 교재 34쪽: 1번 조립을 앞뒤(X축)로 뒤집어 브라켓이 아래(볼트 머리가 위). 책 분홍 링 = 1번·7번 칸의 A줄·H줄 네 곳.
+#        20서포트 4개의 수나사를 위에서 프레임에 넣고, 아래에서 너트 4개(넓은 면이 프레임 쪽)로 조인다.
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 1번 조립을 뒤집고, 메인프레임 1번·7번 칸의 A줄과 H줄에 20서포트 4개를 세우고 아래에서 너트 4개로 조여요."
+s2.move_made(Group("1번 조립", list(s1.parts)), np.diag([1, -1, -1]), pivot=(0, 1, 0), dir=[0, 1, 0], hover=0.01, group="1번 조립 뒤집기", noGuide=True)
+s2.kw["bookMark"] = {"type": "flip", "label": "1 뒤집기"}
+for h in ("h1", "h105", "h8", "h112"):   # x −55(1번 칸)·x 5(7번 칸), 줄 A·H
+    sp = s2.attach("20서포트", np.eye(3), {"p1": (pl, h)}, hostPose=True, joinOrder=2)
+    # 너트: 서포트 수나사에 꿴 너트는 recv 의 against 가 판 면에 앉히지 않는다 → 몸통 면이 프레임 구멍 아랫면에 닿는 place_rest 로 계산(안내점 = 서포트 돌기 끝)
+    s2.place_rest("너트", cols(X, -Y, -Z), "h1", pl, h, (0, -1, 0), via=(sp, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3)
+s2.cam = (0.0, 0.75, False, None, None, None); s2.camSrc = "eye"
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
