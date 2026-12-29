@@ -1,0 +1,17 @@
+{
+ "count": [],
+ "view": [],
+ "camera": [],
+ "parts_sum": true,
+ "mate_marks": true,
+ "magnet": true,
+ "strict": true,
+ "orient_check": true,
+ "placecheck": true,
+ "img_db": true,
+ "holeline_img": true,
+ "chips_verify": true,
+ "ring_cells": true,
+ "both_holelines": true,
+ "rulecheck": true
+}
