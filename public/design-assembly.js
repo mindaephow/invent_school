@@ -1602,10 +1602,10 @@
     const modeSay = `<b>${o.leds.join('번 + ')}번</b> 불을 켜고 <b>START</b>를 눌러요.`;
     const servo = o.servo ? `서보모터 → <b>OUT ${o.servo}</b>` : '', wires = [o.motor, servo].filter(Boolean).join('<br>');
     // o.special: 작품만의 준비·사용 방법 [버튼 이름, [[순번, 글]…]] — 기본 버튼 뒤에 따로 둔다(CLAUDE.md '조종 안내 버튼')
-    return { tabs: [...DRIVE_TABS.filter((x) => o.remote || x[0] !== 'pair'), ...(o.special ? [['special', o.special[0]]] : [])], page: {
+    return { noRemote: !o.remote, tabs: [...DRIVE_TABS, ...(o.special ? [['special', o.special[0]]] : [])], page: {
       special: () => cHead(o.special[0]) + pairSteps(o.special[1]) + warn,
       move:() => (o.text ? `<div style="margin-top:8px;">${o.text}</div>` : '') + (o.moves ? '<div style="font-size:12px;color:#555;margin:6px 0;">빨간 동그라미 버튼을 눌러요.</div>' + cMove(o.moves) : '') + warn,
-      pair: () => cHead('메인보드와 연결하기') + pairSteps(o.pair || cPair()) + '<div style="margin-top:6px;font-size:13px;">친구들과 <b>한 명씩 차례로</b> 해요.</div>',
+      pair: () => !o.remote ? '<div style="margin-top:8px;font-weight:700;">이 작품은 <b>리모컨을 사용하지 않아요.</b></div>' : cHead('메인보드와 연결하기') + pairSteps(o.pair || cPair()) + '<div style="margin-top:6px;font-size:13px;">친구들과 <b>한 명씩 차례로</b> 해요.</div>',
       mode: () => cHead(o.mode) + (o.board || cBoard)(o.leds) + pairSteps([...(wires ? [['선', wires]] : []),['1', '<b>POWER</b>를 눌러 전원을 켜요.'], ['2', `<b>MODE</b>를 눌러 <b>${o.leds.join('번 + ')}번</b> 불을 켜요.`], ['3', '<b>START</b>를 눌러요.'], ...(o.extra ? [['4', o.extra]] : [])]) + warn,
       fix: () => cChecks([
         ['전원을 켰나요?', '<b>POWER</b>를 눌러 불이 들어오는지 봐요.'],
@@ -1720,9 +1720,7 @@
   const setPage = () => '<div style="margin-top:8px;font-weight:700;">번호 누르고 <b>OK</b></div>'
     + pairSteps([['', '예) <b>3</b> → <b>OK</b>' + mtRow(mtRemote(['3', 'OK']).replace('width="108" height="65"', 'width="100%"'))], ['', '예) <b>A + 3</b> 함께 → <b>OK</b>' + mtRow(mtRemote(['A', '3', 'OK']).replace('width="108" height="65"', 'width="100%"'))]])
     + '<div style="margin-top:6px;font-weight:700;color:#C0261C;">두 번 깜빡이고 꺼지면 완료!</div>';
-  Object.keys(DRIVE).filter((k) => /^(cubo|met)-/.test(k) && DRIVE[k].tabs.some((t) => t[0] === 'pair')).forEach((k) => { DRIVE[k].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']); DRIVE[k].page.set = setPage; });
-  // 발칸포는 리모컨 연결방법만 빼고 설정방법은 둔다(CLAUDE.md '리모컨을 안 쓰는 작품은 연결방법만', 사용자 2026-12-29 "필요한건 넣어야지")
-  DRIVE['cubo-4-vulcan'].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']); DRIVE['cubo-4-vulcan'].page.set = setPage;
+  Object.keys(DRIVE).filter((k) => /^(cubo|met)-/.test(k) && DRIVE[k].tabs.some((t) => t[0] === 'pair')).forEach((k) => { DRIVE[k].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']); DRIVE[k].page.set = DRIVE[k].noRemote ? DRIVE[k].page.pair : setPage; });
   // 작품마다의 특이사항 버튼(사용자 2026-12-28). 큐보 4권 9차시 장갑차 = 고무밴드 장전방법(교재 89쪽 그대로)
   { const d = DRIVE['cubo-4-apc'];
     // 톱니판(교재 89쪽의 톱니 20개·구멍·긴 홈·▼·번호) + 오른쪽 포신. 고무줄은 포신 앞끝에서 톱니판까지 길게(사용자 2026-12-28)
