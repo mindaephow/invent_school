@@ -557,7 +557,31 @@ rv40 = mv.rivets(s40, p115_40, ["h4", "h8", "h12"])
 for _r in rv40: _r.extra["joinOrder"] = 2
 mv.plate_on_rivets(s40, "19프레임", np.eye(3), rv40, ["h1", "h5", "h9"], joinOrder=3, faceFromHole=True)
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35})):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 41 ── 교재 110쪽 41번: 앞 빔(블록 묶음+115+19)의 앞면 블록 구멍에 리벳 2(x=±50)를 꽂고, 215프레임(긴 축 X, 2줄)을 세워 덮는다(링 4 = 215 아래 줄 1·3·13·15번째 ← 블록 돌기 x=±70, 리벳 x=±50)
+s41 = SKEL[40]; s41.kw.pop("noPart", None)
+s41.note = "[교재 41] 리벳 2개를 앞 옆면에 꽂고 215프레임을 세워 덮는다."
+s41.cam = (-0.71, 0.68, False, None, None, None); s41.camSrc = "fit"
+_RZ41 = np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])   # 로컬 +y → +Z (리벳 축·판 두께가 앞을 향함, 판 줄 h16~ 은 아래)
+rv41 = [s41.attach("리벳", _RZ41, {"돌기면 -y 1": (_b, _h)}, rivet=True, hostPose=True, joinOrder=1) for _b, _h in ((b37, "h1"), (d37, "h2"))]
+p215_41 = s41.recv("215프레임", _RZ41, {"h18": (rv41[0], "p2"), "h28": (rv41[1], "p2"), "h16": (a37, "p2"), "h30": (c37, "p2")}, faceFromHole=True, hostPose=True, hover=mv.plate_hover(), joinOrder=2)
+
+# ── 42 ── 교재 110쪽 42번 "41 뒤집기"(F8): 41번 묶음을 Z축 180° 뒤집어(바퀴가 위, 앞 빔은 그대로 +Z) 아랫면이던 판 위에
+s42 = SKEL[41]; s42.kw.pop("noPart", None)
+s42.note = "[교재 42] 뒤집은 뒤 리벳 6개를 꽂고 17프레임 2개를 올린다."
+s42.kw["bookMark"] = {"type": "flip", "label": "41 뒤집기"}
+s42.cam = (-1.00, 0.83, False, None, None, None); s42.camSrc = "fit"
+_F42 = np.diag([-1.0, -1, 1])   # Z 축 180°
+_g42 = [q for _s in SKEL[12:41] if _s is not s35 for q in _s.parts] + [SV35]
+_low42 = min((_F42 @ q.p)[1] - (np.abs(_F42 @ q.R) @ np.array(partlib.get(q.n)["size"], float))[1] / 2 for q in _g42)
+s42.move_made(A.group("41번 묶음", _g42), _F42, pivot=np.zeros(3), shift=(0, -_low42, 0), noGuide=True, hover=0.01, group="41번 묶음")
+
+# 17프레임 2장(긴 축 Z, x=±20): 515 판 윗면(뒤집은 뒤) 구멍 z=110·130·150 에 리벳 3개씩 — 책 링 = 17 의 3·5·7번째(카메라 점 7개 PnP 평균 1px 로 바닥 리벳 4점을 되읽음)
+_R17 = np.array([[0.0, 0, -1], [0, 1, 0], [1, 0, 0]])   # 로컬 +x → +Z
+for _ids in (("h10", "h40", "h70"), ("h6", "h36", "h66")):   # x = -20, +20 (515 자체 홀 이름, z = 110·130·150)
+    _rv = [s42.attach("리벳", np.eye(3), {"돌기면 -y 1": (p515_34, _h)}, rivet=True, hostPose=True, joinOrder=1) for _h in _ids]
+    s42.recv("17프레임", _R17, {h: (_r, "p2") for h, _r in zip(("h3", "h5", "h7"), _rv)}, faceFromHole=True, hostPose=True, hover=mv.plate_hover(), joinOrder=2)
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35}), (s41, 2, set(range(13, 41)) - {35}), (s42, 2, set(range(13, 42)) - {35})):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 for _q in s34.parts:
