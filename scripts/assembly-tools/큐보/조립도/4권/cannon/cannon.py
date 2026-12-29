@@ -581,7 +581,25 @@ for _ids in (("h10", "h40", "h70"), ("h6", "h36", "h66")):   # x = -20, +20 (515
     _rv = [s42.attach("리벳", np.eye(3), {"돌기면 -y 1": (p515_34, _h)}, rivet=True, hostPose=True, joinOrder=1) for _h in _ids]
     s42.recv("17프레임", _R17, {h: (_r, "p2") for h, _r in zip(("h3", "h5", "h7"), _rv)}, faceFromHole=True, hostPose=True, hover=mv.plate_hover(), joinOrder=2)
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35}), (s41, 2, set(range(13, 41)) - {35}), (s42, 2, set(range(13, 42)) - {35})):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 43 ── 교재 110쪽 43번: 17프레임 2장의 비어 있는 바퀴 쪽 두 구멍(h1·h2, z=90·100)에 리벳 4개를 꽂고 25프레임(긴 축 X)을 덮는다(링 4 = 25 의 1·5번째 칸 두 줄)
+s43 = SKEL[42]; s43.kw.pop("noPart", None)
+s43.note = "[교재 43] 17프레임 2장의 바퀴 쪽 구멍에 리벳 4개를 꽂고 25프레임을 덮는다."
+s43.cam = (-0.78, 0.69, False, None, None, None); s43.camSrc = "fit"
+_f17a, _f17b = [q for q in s42.parts if q.n == "17프레임"]   # x = -20, +20
+rv43 = mv.rivets(s43, _f17a, ["h1", "h2"], hostPose=True) + mv.rivets(s43, _f17b, ["h1", "h2"], hostPose=True)
+mv.plate_on_rivets(s43, "25프레임", np.eye(3), rv43, ["h1", "h2", "h9", "h10"], faceFromHole=True, hostPose=True)
+
+# ── 44 ── 교재 110쪽 44번(새 창고 3): 3단블록 2(긴 축 Z, 돌기 위아래·끝)를 60mm 벌려 두고 37프레임(긴 축 X, 폭 3)을 덮는다(링 4 = 블록마다 양끝 윗돌기 2, 가운데 돌기는 책에 링 없음)
+s44 = SKEL[43]; s44.kw.pop("noPart", None)
+s44.note = "[교재 44] 3단블록 2개를 벌려 놓고 37프레임을 덮는다."
+s44.cam = (-0.61, 0.73, False, None, None, None); s44.camSrc = "fit"
+_R44 = orient("3단블록", {"돌기면 +z": "위", "홀면 +y": "+X"})   # 로컬 x → +Z (긴 축 앞뒤), 로컬 z → 위
+a44 = s44.place("3단블록", _R44, (0, 10, 0))
+c44 = s44.place_next("3단블록", _R44, "h1", a44, "h1", (60, 0, 0))
+for _q in (a44, c44): _q.extra.update({"noGuide": True, "seated": True, "skipMates": ["3단블록.p4"]})   # 블록은 책에 화살표 없는 바탕, 가운데 돌기는 링 없음
+s44.recv("37프레임", np.eye(3), {"h1": (a44, "p5"), "h3": (a44, "p3"), "h19": (c44, "p5"), "h21": (c44, "p3")}, faceFromHole=True, hover=mv.plate_hover(), joinOrder=2)
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35}), (s41, 2, set(range(13, 41)) - {35}), (s42, 2, set(range(13, 42)) - {35}), (s43, 2, set(range(13, 43)) - {35}), (s44, 3, ())):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 for _q in s34.parts:

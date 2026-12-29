@@ -280,12 +280,18 @@
 "noPart": false
 },
 "43": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 4,
+"25프레임": 1
+},
+"noPart": false
 },
 "44": {
-"parts": {},
-"noPart": true
+"parts": {
+"3단블록": 2,
+"37프레임": 1
+},
+"noPart": false
 },
 "45": {
 "parts": {},
