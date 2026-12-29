@@ -138,7 +138,7 @@ def floor_check(A, tol=FLOOR_TOL, keys=False):
         if xf:   # xform(16번부터 전체를 세워 놓는 변환, 목록이면 그 단계에 맞는 항목)이 걸린 단계는 변환한 서 있는 세계 좌표로 잰다
             Mx = np.array(xf["m"], float); p = Mx @ p + np.array(xf["t"], float); R = Mx @ R; off = Mx @ off
         sz = np.array(size, float) / 2
-        if pt.n in ("중간바퀴", "작은바퀴", "큰바퀴", "보조바퀴"):   # 둥근 부품: 축(모델 y)에 수직인 원판 — 기울여도 가장 낮은 점은 반지름(x·z 최대)·두께 방향의 원통 값(상자 모서리로 재면 기울인 바퀴가 바닥 아래로 잘못 나온다, 사용자 지시 2026-10-29 배틀바이크 35번 기울이기)
+        if pt.n in ("중간바퀴", "작은바퀴", "큰바퀴", "보조바퀴", "데코바퀴"):   # 둥근 부품: 축(모델 y)에 수직인 원판 — 기울여도 가장 낮은 점은 반지름(x·z 최대)·두께 방향의 원통 값(상자 모서리로 재면 기울인 바퀴가 바닥 아래로 잘못 나온다, 사용자 지시 2026-10-29 배틀바이크 35번 기울이기)
             _ax = R[:, 1]; half = float(sz[1] * abs(_ax[1]) + max(sz[0], sz[2]) * float(np.sqrt(max(0.0, 1.0 - _ax[1] ** 2))))
         else:
             half = np.abs(R[1]) @ sz
@@ -209,7 +209,7 @@ def _view_low(A, k):
             p, R = (np.array(v, float) for v in stepchecks.pose_at(A, q, kk))
             if xf: Mx = np.array(xf["m"], float); p = Mx @ p + np.array(xf["t"], float); R = Mx @ R
             sz = np.array(size, float) / 2
-            if q.n in ("중간바퀴", "작은바퀴"): ax = R[:, 1]; half = float(sz[1] * abs(ax[1]) + max(sz[0], sz[2]) * float(np.sqrt(max(0.0, 1.0 - ax[1] ** 2))))
+            if q.n in ("중간바퀴", "작은바퀴", "데코바퀴"): ax = R[:, 1]; half = float(sz[1] * abs(ax[1]) + max(sz[0], sz[2]) * float(np.sqrt(max(0.0, 1.0 - ax[1] ** 2))))
             else: half = float(np.abs(R[1]) @ sz)
             y = float(p[1] - half + float(A.meta.get("floorDy") or 0))
             if low_y is None or y < low_y: low_y = y
