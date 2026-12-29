@@ -70,12 +70,20 @@
 "noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인보드1": 1,
+"8볼트": 2,
+"315프레임": 2,
+"너트": 2
+},
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "11": {
 "parts": {},

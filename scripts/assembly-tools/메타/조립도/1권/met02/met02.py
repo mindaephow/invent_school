@@ -213,6 +213,44 @@ for _hs in (("h1", "h2"), ("h105", "h106")):   # 왼쪽(+X)·오른쪽(-X): (앞
         s8.recv("너트", R_nup, {"h1": (_b, "p1")}, joinOrder=3)
 s8.cam = (3.14, 0.8, False, None, None, None); s8.camSrc = "eye"
 
+# ── 9 ── 교재 24쪽 9번(정면에서 본 그림, 창고 4 "얼굴"): 메인보드1(핀 커넥터 위·버튼 아래·앞 +Z) 날개 뒷면에 315프레임 2개(귀)를 대고 8볼트(앞)·너트(뒤)
+s9 = SKEL[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 메인보드 날개 뒤에 315프레임 2개를 귀처럼 아래가 벌어지게 대고, 맨 위 구멍에 8볼트를 앞에서 넣어 뒤에서 너트(넓은 면이 프레임 쪽)로 조여요."
+R_mb = cols(XL, Zf, -Y)
+_tilt = np.arctan(293 / 921)   # 책 09.jpg 오른쪽 칸 오른쪽 귀 바깥 구멍 줄(4배 확대 픽셀 (328,152)→(621,1073)) = 17.6도, 왼쪽 귀(410,152)→(118,1073) 17.6도
+def _Rz(t): return np.array([[np.cos(t), -np.sin(t), 0], [np.sin(t), np.cos(t), 0], [0, 0, 1.0]])
+def R_ear(X): return _Rz(_tilt * X[0]) @ cols(-Y, Zf, -XL)   # 1번 열이 위, 아래 끝이 바깥(+X 귀는 +X)
+_EARS = ((XL, "h26", "h1"), (-XL, "h13", "h31"))             # (쪽, 보드 날개 맨 위 구멍, 귀 1번 열의 안쪽 구멍)
+def _low(n, R, p): return float(p[1] - np.abs(R[1]) @ (np.array(partlib.get(n)["size"], float) / 2))
+def _mb_y():   # 보드 원점 높이: 보드와 두 귀 중 가장 낮은 점이 바닥(y=0)
+    lows = [_low("메인보드1", R_mb, (0, 0, 0))]
+    for X, hb, he in _EARS:
+        R = R_ear(X); lows.append(_low("315프레임", R, R_mb @ np.array(_h("메인보드1", hb)["pos"], float) - R @ np.array(_h("315프레임", he)["pos"], float)))
+    return -min(lows)
+mb = s9.place("메인보드1", R_mb, (0, _mb_y(), 0))
+R_bf = cols(XL, Zf, np.cross(XL, Zf))      # 볼트: 머리 앞(+Z)
+R_nr = cols(XL, -Zf, np.cross(XL, -Zf))    # 너트: 넓은 면이 앞(귀 쪽)
+for X, hb, he in _EARS:
+    _b = s9.attach("8볼트", R_bf, {"p1": (mb, hb)}, joinOrder=2)
+    s9.place_next("315프레임", R_ear(X), he, mb, hb, offset=(0, 0, -(_h("메인보드1", hb)["len"] + _h("315프레임", he)["len"]) / 2), dir=[float(v) for v in X], joinOrder=1)
+    s9.recv("너트", R_nr, {"h1": (_b, "p1")}, joinOrder=3)
+s9.cam = (0.0, 1.57, False, None, None, None); s9.camSrc = "eye"
+
+# ── 10 ── 교재 25쪽 10번(정면): 창고 4의 얼굴 묶음을 불러와 8번 23브라켓 2개의 앞면(+Z)에 보드 날개 뒷면을 대고, 보드 아래에서 두 번째 구멍(h15·h2) ↔ 브라켓 맨 위 h5, 8볼트(앞)·너트(뒤)
+s10 = SKEL[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 얼굴 묶음을 불러와 앞쪽 23브라켓 2개의 앞면에 메인보드 날개를 대고, 보드 아래에서 두 번째 구멍에 8볼트를 앞에서 넣어 뒤에서 너트(넓은 면이 브라켓 쪽)로 조여요."
+_brf = [q for q in s8.parts if q.n == "23브라켓"]       # 8번에서 올린 순서: 왼쪽(+X), 오른쪽(-X)
+_P10 = (("h15", _brf[0]), ("h2", _brf[1]))
+_d10 = [br.hole("h5")["pos"] + Zf * (br.hole("h5")["len"] + mb.hole(h)["len"]) / 2 - mb.hole(h)["pos"] for h, br in _P10]
+_sh10 = np.mean(_d10, axis=0)
+print("10번 보드↔브라켓 구멍 2곳 어긋남(mm):", [round(float(np.linalg.norm(d - _sh10)), 2) for d in _d10])
+s10.move_made(Group("얼굴", list(s9.parts)), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh10), dir=[0, 1, 0], group="얼굴",
+              marks={id(mb): [[float(v) for v in br.hole("h5")["pos"]] for _h_, br in _P10]}, recv=(mb,))
+for h, _br_ in _P10:
+    _b = s10.attach("8볼트", R_bf, {"p1": (mb, h)}, joinOrder=1)
+    s10.recv("너트", R_nr, {"h1": (_b, "p1")}, joinOrder=2)
+s10.cam = (0.0, 1.45, False, None, None, None); s10.camSrc = "eye"
+
 _HIDE = {3: [1, 2], 5: [1, 2, 3, 4], 6: [1, 2, 3, 4], 9: [1, 2, 3, 4, 5, 6, 7, 8], **{n: list(range(1, 11)) for n in (11, 12, 13)}}   # 04 창고 정리: 안 보이는 앞 번호
 _SHOW = {4: [3], 7: [5, 6], 10: [9], 14: [11, 12, 13]}   # 불러와 합치는 번호
 for _i, _v in _HIDE.items(): A.steps[_i - 1].kw["hideMade"] = {str(k): "%d번(다른 창고)" % k for k in _v}
