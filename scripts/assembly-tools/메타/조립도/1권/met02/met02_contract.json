@@ -1,19 +1,37 @@
 {
 "1": {
-"parts": {},
-"noPart": true
+"parts": {
+"DC모터": 2,
+"5볼트": 4,
+"8볼트": 4,
+"22브라켓": 2,
+"23브라켓": 2,
+"너트": 4
+},
+"noPart": false
 },
 "2": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 6,
+"너트": 2
+},
+"noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인프레임": 1,
+"8볼트": 4,
+"135브라켓": 1,
+"너트": 4,
+"111프레임": 1
+},
+"noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 6
+},
+"noPart": false
 },
 "5": {
 "parts": {},
