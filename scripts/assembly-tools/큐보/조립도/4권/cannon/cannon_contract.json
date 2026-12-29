@@ -306,12 +306,16 @@
 "noPart": false
 },
 "47": {
-"parts": {},
-"noPart": true
+"parts": {
+"25프레임": 2,
+"2단블록": 2,
+"15프레임": 1
+},
+"noPart": false
 },
 "48": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "49": {
 "parts": {},

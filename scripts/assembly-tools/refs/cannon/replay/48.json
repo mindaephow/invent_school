@@ -1,0 +1,80 @@
+{
+ "step": 48,
+ "speed": 0.5,
+ "durationMs": 4002,
+ "moverCount": 5,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "47번 묶음 5개 함께@2462"
+ ],
+ "movers": [
+  {
+   "start": [
+    40,
+    62,
+    -7
+   ],
+   "final": [
+    40,
+    20,
+    -7
+   ],
+   "travel": 42
+  },
+  {
+   "start": [
+    20,
+    62,
+    0
+   ],
+   "final": [
+    20,
+    20,
+    0
+   ],
+   "travel": 42
+  },
+  {
+   "start": [
+    60,
+    62,
+    0
+   ],
+   "final": [
+    60,
+    20,
+    0
+   ],
+   "travel": 42
+  },
+  {
+   "start": [
+    40,
+    62,
+    8
+   ],
+   "final": [
+    40,
+    20,
+    8
+   ],
+   "travel": 42
+  },
+  {
+   "start": [
+    40,
+    75,
+    0
+   ],
+   "final": [
+    40,
+    33,
+    0
+   ],
+   "travel": 42
+  }
+ ],
+ "savedAt": "2026-12-30 00:45:38",
+ "stepHash": "3e6cc375791d7456"
+}

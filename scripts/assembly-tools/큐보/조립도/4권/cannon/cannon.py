@@ -617,7 +617,33 @@ p315_46 = s46.place("315프레임", np.eye(3), (0, float(partlib.get("315프레�
 p315_46.extra.update({"noGuide": True, "seated": True})   # 책 46번: 바탕판
 mv.rivet_join(s46, p315_46, [(9, 1), (9, 3), (15, 1), (15, 3)], "37프레임", np.eye(3), [(1, 1), (1, 3), (7, 1), (7, 3)], faceFromHole=True)
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35}), (s41, 2, set(range(13, 41)) - {35}), (s42, 2, set(range(13, 42)) - {35}), (s43, 2, set(range(13, 43)) - {35}), (s44, 3, ()), (s45, 2, set(range(13, 45)) - {35}), (s46, 3, ())):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 47 ── 교재 111쪽 47번(새 창고 4): 아래 25프레임(긴 축 X) 양끝 줄에 2단블록 2(긴 축 Z=폭, 윗돌기 위아래·끝 돌기 ±Z)가 이미 앉아 있고(책에 화살표 없는 바탕), 위 25프레임을 블록 윗돌기 4개에, 15프레임(세움)의 양끝 구멍을 블록 −Z 끝 돌기 2개에 끼운다(링 6, 블록 간격 40mm)
+s47 = SKEL[46]; s47.kw.pop("noPart", None)
+s47.note = "[교재 47] 블록 위에 25프레임을 덮고 블록 옆 돌기에 15프레임을 끼운다."
+s47.cam = (-1.03, 0.86, False, None, None, None); s47.camSrc = "fit"
+_R47 = orient("2단블록", {"돌기면 +z": "위", "홀면 +y": "+X"})   # 로컬 x → +Z(끝 돌기), 로컬 z → 위
+f47 = s47.place("25프레임", np.eye(3), (0, partlib.get("25프레임")["size"][1] / 2, 0))
+f47.extra.update({"noGuide": True, "seated": True})
+b47 = [s47.attach("2단블록", _R47, {"p6": (f47, _h), "p5": (f47, _g)}, hover=0.01) for _h, _g in (("h1", "h2"), ("h9", "h10"))]
+for _b in b47: _b.extra.update({"noGuide": True, "seated": True, "joinOrder": 1})
+s47.recv("25프레임", np.eye(3), {"h1": (b47[0], "p3"), "h2": (b47[0], "p4"), "h9": (b47[1], "p3"), "h10": (b47[1], "p4")}, faceFromHole=True, hover=2 * mv.plate_hover(), joinOrder=2)
+_R15_47 = np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]])   # 로컬 +y(구멍 축) → +Z, 긴 축 X
+s47.recv("15프레임", _R15_47, {"h1": (b47[0], "p2"), "h5": (b47[1], "p2")}, faceFromHole=True, joinOrder=2)
+
+# ── 48 ── 교재 111쪽 48번(새 부품 없음): 창고 4 의 47번 묶음을 창고 3 으로 불러와 X 축 +90° 돌려(15프레임이 위, 25프레임 면이 앞뒤) 아래쪽 블록 끝 돌기 2개를 46번 37프레임 가운데 줄 2열(h5)·6열(h17)에 꽂는다(링 2)
+s48 = SKEL[47]; s48.kw.pop("noPart", None)
+s48.note = "[교재 48] 47번 묶음을 돌려 판에 꽂는다."
+s48.kw["madeNoPart"] = True
+s48.cam = (-0.41, 0.68, False, None, None, None); s48.camSrc = "fit"
+p37_46 = next(q for q in s46.parts if q.n == "37프레임")
+_R48 = Rx(90.0)   # -Z(15프레임) → +Y, +Z(끝 돌기 p1) → -Y
+_t = copy.copy(b47[0]); _t.p, _t.R = _R48 @ b47[0].p, _R48 @ b47[0].R
+_sh48 = merge_shift(_t, "p1", p37_46, "h5")
+s48.move_made(A.group("47번 묶음", s47.parts), _R48, pivot=np.zeros(3), shift=_sh48, hover=mv.plate_hover(), group="47번 묶음", recv=(p37_46,))
+for _b in b47:
+    s48.kw["moveMade"]["%d:%d" % (s47.index, s47.parts.index(_b))]["marks"] = join_marks(_b, [p37_46])
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35}), (s41, 2, set(range(13, 41)) - {35}), (s42, 2, set(range(13, 42)) - {35}), (s43, 2, set(range(13, 43)) - {35}), (s44, 3, ()), (s45, 2, set(range(13, 45)) - {35}), (s46, 3, ()), (s47, 4, ()), (s48, 3, (46, 47))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 for _q in s34.parts:
