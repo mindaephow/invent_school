@@ -476,6 +476,9 @@ class Asm:
         have = sorted(num[id(p)] for p in (q for st in s.steps for q in st.parts) if p.n == n)
         raise KeyError(f"{name}: 아직 없는 부품이다. {n} 은(는) 지금까지 {len(have)}개 만들었다")
 
+# 볼트 머리가 구멍 연결점 끝이 아니라 안쪽 오목한 바닥에 앉는 구멍 {(부품, 구멍): 바닥 로컬 y(+y 쪽에서 넣을 때)} — 메타 작은바퀴 가운데 오목 바닥 2.3 (make-metasky-parts.mjs metaSmallWheel: 원판 y 1.5~3.5, 오목 1.2)
+_HEAD_SEAT = {("작은바퀴", "h1"): 2.3}
+
 class Step:
     def __init__(s, A, note, cam, camSrc, kw):
         s.A, s.note, s.cam, s.camSrc, s.kw, s.parts = A, note, cam, camSrc, kw, []
@@ -737,6 +740,8 @@ class Step:
                 key, pt = pts[pid]
                 s.A.rec["attach"][key] = {"host": host.name, "hole": faces.name_of(host.conn, "홀", h["id"]), "point": pt}
             d = mypeg["dir"]; surf = h["pos"] - d * ((h["len"] or 0.0) / 2)   # 돌기가 들어가는 면(구멍 입구) 가운데 — 길이 없는 구멍(모터 십자 구멍 등 len=None)은 중심만 쓴다(배틀로봇 16번)
+            _hs = _HEAD_SEAT.get((host.n, h["id"])) if s.A.brand == "메타" and n.endswith("볼트") else None
+            if _hs is not None and float(np.dot(host.R[:, 1], d)) < -0.98: surf = h["pos"] + host.R[:, 1] * (_hs - next(c["pos"][1] for c in host.conn["holes"] if c["id"] == h["id"]))
             if p is None:
                 p = surf if rivet else (surf + d * mypeg["len"] / 2) - mypeg["pos"]   # tmp 는 p=0 이라 mypeg["pos"] 가 곧 R·(로컬 위치)
                 d0 = d

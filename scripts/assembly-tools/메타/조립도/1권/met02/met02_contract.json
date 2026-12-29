@@ -34,16 +34,32 @@
 "noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"17프레임": 1,
+"10서포트": 1,
+"너트": 2,
+"8볼트": 1,
+"모터 혼": 1
+},
+"noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은바퀴": 2,
+"5볼트": 2,
+"17프레임": 1,
+"10서포트": 1,
+"너트": 2,
+"8볼트": 1,
+"모터 혼": 1
+},
+"noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 2
+},
+"noPart": false
 },
 "8": {
 "parts": {},

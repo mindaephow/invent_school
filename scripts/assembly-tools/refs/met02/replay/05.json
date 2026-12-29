@@ -1,0 +1,50 @@
+{
+ "step": 5,
+ "speed": 1,
+ "durationMs": 5224,
+ "moverCount": 5,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "1:10서포트@1234",
+  "3:8볼트@1853",
+  "2:너트@2781",
+  "4:모터 혼@3391",
+  "5:너트@4001"
+ ],
+ "movers": [
+  {
+   "idx": 1,
+   "travel": 34.9,
+   "startMs": 1234,
+   "endMs": 1541
+  },
+  {
+   "idx": 3,
+   "travel": 29.2,
+   "startMs": 1853,
+   "endMs": 2469
+  },
+  {
+   "idx": 2,
+   "travel": 22,
+   "startMs": 2781,
+   "endMs": 3089
+  },
+  {
+   "idx": 4,
+   "travel": 30,
+   "startMs": 3391,
+   "endMs": 3699
+  },
+  {
+   "idx": 5,
+   "travel": 50,
+   "startMs": 4001,
+   "endMs": 4609
+  }
+ ],
+ "요약": "화면 결과에서 프레임별 위치는 뺀 요약",
+ "savedAt": "2026-12-30 04:13:55",
+ "stepHash": "497efab7b5304c64"
+}
