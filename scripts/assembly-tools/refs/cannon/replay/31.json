@@ -1,0 +1,28 @@
+{
+ "step": 31,
+ "speed": 1,
+ "durationMs": 4401,
+ "moverCount": 4,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "type": "리벳",
+   "startMs": 1343
+  },
+  {
+   "type": "리벳",
+   "startMs": 1962
+  },
+  {
+   "type": "리벳",
+   "startMs": 2567
+  },
+  {
+   "type": "리벳",
+   "startMs": 3488
+  }
+ ],
+ "savedAt": "2026-12-29 15:13:02",
+ "stepHash": "bc2263fe8b82c0ac"
+}

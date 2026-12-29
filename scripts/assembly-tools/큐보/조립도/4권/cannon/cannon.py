@@ -416,7 +416,39 @@ s28.cam = (-0.26, 0.83, False, None, None, None); s28.camSrc = "fit"
 rv28 = mv.rivets(s28, p35_26, [(2, 1), (4, 1), (4, 3)])
 mv.plate_on_rivets(s28, "90도 프레임", _R59, rv28, ["h3", "h1", "h5"])
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 29 ── 교재 108쪽 29번 "25+28"(새 부품 없음): 창고 3 의 26~28번 묶음(713 두 장)을 창고 2 로 불러와 블록 윗돌기 8개(2단블록 4 + 벽 블록 4)와 긴 축 2개 위에 덮는다(링 10). 자리 = 벽 블록 윗돌기 ← +X 713 끝 구멍 h1
+s29 = SKEL[28]; s29.kw.pop("noPart", None)
+s29.note = "[교재 29] 판 묶음을 블록 윗돌기와 축 위에 덮는다."
+s29.kw["madeNoPart"] = True
+s29.cam = (-2.25, 0.83, False, None, None, None); s29.camSrc = "fit"
+_g29 = s26.parts + s27.parts + s28.parts
+for _q in _g29: _q.extra["settleOrder"] = 2
+_sh29 = -merge_shift(s24.parts[2], "p1", p713R, "h1")
+s29.move_made(A.group("28번 묶음", _g29), np.eye(3), pivot=np.zeros(3), shift=_sh29, hover=mv.plate_hover(), group="28번 묶음", recv=(p713L, p713R))
+for _p, _hosts in ((p713L, [s24.parts[4], s24.parts[5], s23.parts[0], s23.parts[1], s22.parts[0]]), (p713R, [s24.parts[2], s24.parts[3], s23.parts[2], s23.parts[3], s22.parts[4]])):
+    _m = join_marks(_p, _hosts)
+    if _m: s29.kw["moveMade"]["%d:%d" % (_p.step.index, _p.step.parts.index(_p))]["marks"] = _m
+
+# ── 30 ── 교재 108쪽 30번: 713 위로 올라온 긴 축 2개에 부시를 1개씩 위에서 끼운다(좁은 쪽이 판)
+s30 = SKEL[29]; s30.kw.pop("noPart", None)
+s30.note = "[교재 30] 판 위로 올라온 긴 축 2개에 부시를 끼운다."
+s30.cam = (-0.64, 0.83, False, None, None, None); s30.camSrc = "fit"
+bu30 = [mv.on_shaft(s30, "부시", _ax, "+y", against=_pl, hostPose=True) for _ax, _pl in ((s22.parts[0], p713L), (s22.parts[4], p713R))]
+
+# ── 31 ── 교재 108쪽 31번: 두 713 의 안쪽 가장자리 줄(흰 판 쪽) 6·8번째 칸 윗면에 리벳 2개씩 꽂는다(링 4)
+s31 = SKEL[30]; s31.kw.pop("noPart", None)
+s31.note = "[교재 31] 두 713프레임 안쪽 가장자리에 리벳을 2개씩 꽂는다."
+s31.cam = (-0.59, 0.86, False, None, None, None); s31.camSrc = "fit"
+rv31 = mv.rivets(s31, p713L, [(6, 1), (8, 1)], hostPose=True) + mv.rivets(s31, p713R, [(6, 7), (8, 7)], hostPose=True)
+
+# ── 32 ── 교재 108쪽 32번: 부시 위 긴 축 2개에 중간바퀴를 위에서 끼운다(바퀴살 면이 위 = 바깥, 링 2)
+s32 = SKEL[31]; s32.kw.pop("noPart", None)
+s32.note = "[교재 32] 긴 축 2개에 중간바퀴를 끼운다."
+s32.cam = (-0.66, 0.72, False, None, None, None); s32.camSrc = "fit"
+for _ax, _bu in ((s22.parts[0], bu30[0]), (s22.parts[4], bu30[1])):
+    mv.on_shaft(s32, "중간바퀴", _ax, "+y", R=np.eye(3), against=_bu, hostPose=True)
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 _lift17 = {k: v for k, v in (A.meta.get("lift") or {}).items() if int(k) < 8}

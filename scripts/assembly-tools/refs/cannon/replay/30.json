@@ -1,0 +1,20 @@
+{
+ "step": 30,
+ "speed": 1,
+ "durationMs": 2884,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "type": "부시",
+   "startMs": 1350
+  },
+  {
+   "type": "부시",
+   "startMs": 1954
+  }
+ ],
+ "savedAt": "2026-12-29 15:13:01",
+ "stepHash": "9e7f6dc1a9d08917"
+}

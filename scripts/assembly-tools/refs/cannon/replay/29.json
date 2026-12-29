@@ -1,0 +1,92 @@
+{
+ "step": 29,
+ "speed": 1,
+ "durationMs": 2245,
+ "moverCount": 20,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  },
+  {
+   "type": "(28번 묶음)",
+   "startMs": 1327
+  }
+ ],
+ "savedAt": "2026-12-29 15:13:01",
+ "stepHash": "b59ab307624ac1a7"
+}

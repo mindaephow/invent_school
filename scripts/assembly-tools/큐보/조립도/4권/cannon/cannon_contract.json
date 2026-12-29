@@ -189,19 +189,25 @@
 },
 "29": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "30": {
-"parts": {},
-"noPart": true
+"parts": {
+"부시": 2
+},
+"noPart": false
 },
 "31": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 4
+},
+"noPart": false
 },
 "32": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 2
+},
+"noPart": false
 },
 "33": {
 "parts": {},

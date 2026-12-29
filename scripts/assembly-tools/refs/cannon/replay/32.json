@@ -1,0 +1,20 @@
+{
+ "step": 32,
+ "speed": 1,
+ "durationMs": 2873,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "type": "중간바퀴",
+   "startMs": 1318
+  },
+  {
+   "type": "중간바퀴",
+   "startMs": 1935
+  }
+ ],
+ "savedAt": "2026-12-29 15:13:02",
+ "stepHash": "8d412b6e2cd849d6"
+}

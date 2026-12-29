@@ -1,19 +1,15 @@
 {
  "step": 27,
- "speed": 0.5,
- "durationMs": 12626,
+ "speed": 1,
+ "durationMs": 6420,
  "moverCount": 7,
  "startFloating": true,
  "finalSeated": true,
- "order": [
-  "9:리벳@2513",
-  "10:리벳@3743",
-  "11:리벳@5293",
-  "12:리벳@6509",
-  "13:713프레임@8041",
-  "14:8볼트@9562",
-  "15:너트@10793"
+ "movers": [
+  {
+   "note": "감독이 재생 결과 요약만 저장"
+  }
  ],
- "savedAt": "2026-12-29 14:11:59",
- "stepHash": "3bae32115e463822"
+ "savedAt": "2026-12-29 15:33:46",
+ "stepHash": "cea70528383221b9"
 }
