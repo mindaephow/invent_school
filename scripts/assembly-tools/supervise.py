@@ -1,7 +1,7 @@
 # 감독 모드 도구(2026-11-18) — Sonnet 작업자(cubo-worker)에게 줄 지시문을 만들고, 번호마다 감독 결과를 기록하고, 좋아지는지 추세를 본다. 규칙은 큐보/규칙/감독.md.
 #   python supervise.py brief <이름> <번호> [--포트 N] [--아이디 계정] [--메모 "…" 필수] [--칩확인 필수]   (생략하면 pcenv 가 이 PC 의 포트·계정·저장소를 찾는다)   작업자 지시문(감독이 Agent 호출에 그대로 넣는다)
 #   python supervise.py add <이름> <번호> --판정 맞음|다름|못함 [--분 24] [--호출 90] [--저장 3] [--막힘 9] [--고침 "…"] [--메모 "…"]
-#   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"] [--재생못봄 "<사유 30자 이상>"] [--기울임사유 "<30자 이상>"]   재생 기록(replay_log.py) 없으면 막힘. 감독 판정 = 증거(record_check --감독)
+#   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"] [--재생못봄 "<사유 30자 이상>"] [--기울임사유 "<30자 이상>"] [--관절없음 "<이유 15자 이상>"]   재생 기록(replay_log.py) 없으면 막힘. 감독 판정 = 증거(record_check --감독)
 #   python supervise.py show [<이름>]                                         번호별 기록과 추세(최근 5번호 vs 그 전)
 # 기록은 저장소 큐보/규칙/감독기록.jsonl 에 쌓인다(git 으로 모든 PC 가 같이 본다). EQ로봇 이름(eqlib.EQ 접두어)은 EQ/규칙/감독기록.jsonl 에 따로 쌓인다.
 import json, os, sys, time, statistics as st
@@ -96,6 +96,23 @@ def long_cables(name, n, steps=None):
         if b.get("color") in (0x111111, 0xffffff) and d > 60: out.append(round(d))
     return out
 
+ROTARY = ("모터 혼", "중간바퀴", "작은바퀴", "큰기어", "작은기어", "스프라켓", "축", "T축", "서보혼")
+def missing_joint(name, n, asm=None, joints=None):
+    """메타: 모터가 나온 뒤 도는 부품을 놓거나 옮긴 번호인데 그 번호에 등록된 관절이 없으면 그 부품 이름들(G11). 다른 브랜드는 빈 목록."""
+    if name[:3] != "met": return []
+    import asmpath
+    if asm is None: asm = json.load(open(asmpath.resolve(name + "_asm.json"), encoding="utf-8"))["steps"]
+    n = int(n); st_ = asm[n - 1]
+    if not any(p["n"] in ("DC모터", "서보모터") for s_ in asm[:n] for p in s_.get("parts") or []): return []
+    names = [p["n"] for p in st_.get("parts") or []] + [asm[int(a_) - 1]["parts"][int(b_)]["n"] for a_, b_ in (k.split(":") for k in st_.get("moveMade") or {})]
+    rot = sorted({x for x in names if x in ROTARY})
+    if not rot: return []
+    if joints is None:
+        import re, _jq_meta
+        aid = re.search(r'id: "(met-[^"]+)"', open(asmpath.resolve(name + "_entry.js"), encoding="utf-8").read()).group(1)
+        joints = [j["step"] for j in _jq_meta.get("ivs_assembly_joints", "assembly_id=eq.%s&select=step" % aid)]
+    return [] if n in [int(x) for x in joints] else rot
+
 def approve(name, n, shot, note, a):
     """감독 판정 = 증거: 감독이 책과 같은 시점 화면(shot)을 직접 보고 맞다고 판정했을 때 record_check --감독 으로 증거를 남긴다.
     --뒤 "…" 를 주면 다음 번호 책(N+1)에서 이 조립을 확인한 것을 <이름>_via.json 에 적는다(뒤 번호 확인 칩)."""
@@ -110,6 +127,10 @@ def approve(name, n, shot, note, a):
     long = long_cables(name, n); ok = opt(a, "--중간선지시", "")   # 긴 케이블 중간 선은 지시가 있을 때만(5_부품사전, apc 25번 사고 2026-12-28)
     if long and len(ok.strip()) < 10:
         sys.exit("❌ 승인 막힘: %s번에 긴 케이블 선 %d개(가장 긴 것 %dmm) — 양 끝 잭과 짧은 선만 둔다. 사용자 지시로 그린 것이면 --중간선지시 \"<누가 언제>\"" % (n, len(long), max(long)))
+    rot = missing_joint(name, n); nj = opt(a, "--관절없음", "")   # 관절을 뒤로 미루고 승인한 사고(퍼피 7번, 2026-12-30)
+    if rot and (nj.startswith("--") or len(nj.strip()) < 15):
+        sys.exit("❌ 승인 막힘: %s번에 도는 부품(%s)이 있는데 이 번호의 관절이 등록되지 않았다 — 지금 등록한다(5_부품사전 G11). 이 번호에서 아직 돌지 않으면 --관절없음 \"<이유 15자 이상>\"" % (n, ", ".join(rot)))
+    if rot: note = note + " [관절 없음: %s]" % nj.strip()
     why = opt(a, "--재생못봄")   # 재생 기록(replay_log.py save)이 없으면 막는다. 못 봤으면 사유 30자 이상으로 통과하고 승인 기록에 "재생 못 봄: 사유"를 남긴다
     code, msg = replay_log.check(name, n)
     if code != 0:
