@@ -241,7 +241,7 @@ def apply(A, name):
         if any(p.n == "리벳" for p in st.parts):   # 리벳으로 프레임과 프레임을 이으면 딱 붙는다(기본 규칙, 사용자 2026-10-24): 틈 0.3 초과(떠 있음)·겹침 1.0 초과면 막는다
             _rg = rivet_gaps(A, k)
             items.append((k not in _done, not _rg, "리벳 결합 프레임이 딱 붙음(틈 0)" + ("" if not _rg else " — 틈 %s" % ", ".join("%s(%s↔%s) %.1fmm" % x for x in _rg[:3]))))
-        if any(p.n in ("8볼트", "12볼트", "너트", "서보고정볼트") for p in st.parts):   # 볼트·너트의 가장 큰 부분은 프레임 구멍 안에 묻혀 프레임 면 밖으로 안 나온다(기본 규칙, 사용자 2026-10-24)
+        if A.brand != "메타" and any(p.n in ("8볼트", "12볼트", "너트", "서보고정볼트") for p in st.parts):   # (메타는 머리가 판 면 위에 앉는다 — asmlib_meta 와 같은 면제, 2026-12-30) 볼트·너트의 가장 큰 부분은 프레임 구멍 안에 묻혀 프레임 면 밖으로 안 나온다(기본 규칙, 사용자 2026-10-24)
             _fp = fastener_protrusion(A, k)
             items.append((k not in _done, not _fp, "볼트·너트 머리·몸이 프레임 면 밖으로 안 나옴" + ("" if not _fp else " — 나옴 %s" % ", ".join("%s(%s) %.1fmm" % x for x in _fp[:3]))))
         if rl.get("bolt_nut_check") and any(p.n == "너트" for p in st.parts) and any(p.n in ("8볼트", "12볼트") for p in st.parts):   # 볼트·너트 물리 결합(조립도별 켬: _rules.json "bolt_nut_check": true)(사용자 2026-11-03): 볼트가 프레임을 지나쳐 깊이 놓이면 막는다

@@ -441,16 +441,16 @@ const wire = (pts, r = 0.8) => U(pts.slice(1).map((p, i) => Manifold.hull([Manif
 const loopPts = (rx, ry, z, from = 0, to = 360, pinch = 0) => Array.from({ length: Math.round((to - from) / 12) + 1 }, (_, i) => { const a = (from + i * 12) * Math.PI / 180; return [rx * Math.cos(a), ry * Math.sin(a) * (1 - pinch * Math.cos(a) ** 2 * 0 - pinch * (1 - Math.abs(Math.cos(a)))), z] })
 // 메타 모터 선: 스카이 케이블처럼 선 + 끝 암(구멍) 플러그(사용자 2026-12-22 DC 2핀·서보 3핀). 접점 막대는 5mm 넘게(작으면 뷰어가 키움)
 const SEAM = '#7d7666'   // 같은 색 선 두 가닥 사이 경계선(사용자 2026-12-22)
-function pinWire(p, colors) { // 선은 짧게 잘라 토막만(끝 플러그 없음) — 모터선 표시 규칙(사용자 2026-12-23). 플러그는 조립도의 메인보드 쪽에서 그린다
+function pinWire(p, colors, sx = 1, x0 = 20) {   // x0 = 몸통 끝 // 선은 짧게 잘라 토막만(끝 플러그 없음) — 모터선 표시 규칙(사용자 2026-12-23). 플러그는 조립도의 메인보드 쪽에서 그린다
   const n = colors.length
   colors.forEach((c, i) => {
-    const o = (i - (n - 1) / 2) * 1.6, pts = [[-20, o, 6], [-27, o, 4.5], [-31, o * 1.8, 3]]
+    const o = (i - (n - 1) / 2) * 1.6, pts = [[-x0 * sx, o, 6], [-27 * sx, o, 4.5], [-31 * sx, o * 1.8, 3]]
     p.paints.push(['선' + i, wire(pts, 0.7), c])
     if (c === colors[i - 1]) p.paints.push(['경계선' + i, wire(pts.map(([x, y, z]) => [x, y - 0.8, z + 0.65]), 0.22), SEAM])
   })
   return p
 }
-const metaMotor = (label, colors, name) => skyC(pinWire(axleLabel(motor(label, false, true, name === 'DC-300' ? 37 : 40, name === 'DC-300' ? 25 : 23.5, 1.5), name, label), colors), { holes: [{ ...hz(9, 0, 39.9, 4, 1.1), through: false }, ...(name === 'DC-300' ? [-25, 25] : [-23.5, 23.5]).flatMap((x) => [-5, 5].map((y) => hz(x, y, 25.5, 3, 1.5)))], pegs: [hz(9, 0, 39.4, 5, 2.5)] })   // 메타 모터 돌기 = 은색 육각(사용자 2026-12-22)
+const metaMotor = (label, colors, name) => skyC(pinWire(axleLabel(motor(label, false, true, name === 'DC-300' ? 37 : 40, name === 'DC-300' ? 25 : 23.5, 1.5, name === 'DC-300' ? [-5, 0, 5] : [-5, 5]), name, label), colors, name === 'DC-300' ? -1 : 1, name === 'DC-300' ? 18.5 : 20), { holes: [{ ...hz(9, 0, 39.9, 4, 1.1), through: false }, ...(name === 'DC-300' ? [-25, 25] : [-23.5, 23.5]).flatMap((x) => [-5, 5].map((y) => hz(x, y, 25.5, 3, 1.5))), ...(name === 'DC-300' ? [-25, 25].map((x) => hz(x, 0, 25.5, 3, 1.5)) : [])], pegs: [hz(9, 0, 39.4, 5, 2.5)] })   // 메타 모터 돌기 = 은색 육각(사용자 2026-12-22)
 // 책 1단계 p13: 라벨은 옆면이 아니라 육각 돌기가 있는 면 — 빨간 띠에 흰 글자, 양옆에 META·ROSSI, 글자 윗부분이 돌기 쪽
 function axleLabel(p, name, color) {
   p.paints = p.paints.filter(([n]) => n !== '라벨')   // 옆면 색 판은 메타 모터에 없다(사용자 2026-12-22)
@@ -459,8 +459,8 @@ function axleLabel(p, name, color) {
   p.paints.push(['라벨', box(5.6, 18.6, 0.4, -7, 0, 33.9), color], ['라벨 글자', E(txt.offset(0.01, 'Miter').simplify(0.02), 0.3, 34.2), '#ffffff'])
   return p
 }
-function motor(label, withWire = true, hexAxle = false, len = 40, ear = 23.5, earR = 2) {   // len = 몸통 길이(귀 사이)
-  const body = U(box(len, 20, 34), box(2 * ear + 7, 20, 3, 0, 0, 24).subtract(U([-ear, ear].flatMap((x) => [-5, 5].map((y) => cyl(earR, 6, 22, x, y))))), cyl(6, 3, 34, 9, 0))
+function motor(label, withWire = true, hexAxle = false, len = 40, ear = 23.5, earR = 2, earY = [-5, 5]) {   // len = 몸통 길이(귀 사이)
+  const body = U(box(len, 20, 34), box(2 * ear + 7, 20, 3, 0, 0, 24).subtract(U([-ear, ear].flatMap((x) => earY.map((y) => cyl(earR, 6, 22, x, y))))), cyl(6, 3, 34, 9, 0))
   const p = P(body, '검정')
   p.paints.push(['축', U((hexAxle ? E(META_HEX(), 5, 36.9).translate([9, 0, 0]) : cyl(3, 5, 36.9, 9, 0)).subtract(hexAxle ? cyl(1.1, 5, 37.9, 9, 0) : cross(3.5, 39, 4))), hexAxle ? HEX.은색 : '#eeeae0'], ['라벨', box(22, 0.3, 14, -4, 10.1, 6), label])
   if (hexAxle) p.paints.push(['나사홀', cyl(1.05, 5.3, 32.9, 9, 0), '#141518'])
@@ -610,7 +610,7 @@ function make(cat, name) {
       '너트': () => skyC(nut(4.3, 2, '검정', false, 1.5), { holes: [hz(0, 0, 1, 2, 1.5)] }), '링크너트': () => skyC(nut(4.3, 3, '은색', true, 1.5), { holes: [hz(0, 0, 2.35, 4.7, 1.5)] }), '와셔': () => skyC(washer(2.5, 1.6, '은색'), { holes: [hz(0, 0, 0.5, 1, 1.6)] }), '서포트 와셔': () => skyC(washer(2.5, 1.6, '금색'), { holes: [hz(0, 0, 0.5, 1, 1.6)] }),
       '작은기어': () => metaHole(gear(12, '검정', 0, 0, true), 2, 6), '큰기어': () => skyC(metaHole(gear(34, '검정', 4, 0, true), 2, 6), { holes: [0, 1, 2, 3].map((i) => hz(+(15.51 * Math.cos(i * Math.PI / 2)).toFixed(2), +(15.51 * Math.sin(i * Math.PI / 2)).toFixed(2), 2, 4, 2.6)) }),
       '작은바퀴': metaSmallWheel, '데코바퀴': () => metaHole(wheel(23, 8, 18, '검정', '#3a3d42', 5, 0, true), 4, 7), '중간바퀴': () => metaHole(wheel(32, 24, 21, '검정', '#2a2c30', 6, 36, true), 12, 23),
-      'DC모터': () => metaMotor('#c8202c', ['#111214', '#c8202a'], 'DC-300'), '서보모터': () => metaMotor('#2458b8', ['#111214', '#eee3c0', '#eee3c0']),
+      'DC모터': () => metaMotor('#c8202c', ['#111214', '#ffffff'], 'DC-300'), '서보모터': () => metaMotor('#2458b8', ['#111214', '#eee3c0', '#eee3c0']),
       '모터 혼': () => metaHorn(),
       '메인보드1': () => metaMainboard(),
       '메인보드2': () => metaMainboard2(), '검정 구멍판': () => metaHolePlate(), '1단 부싱': () => metaBush(1), '3단 부싱': () => metaBush(3), '긴 축': () => metaLongAxle(),
