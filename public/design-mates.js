@@ -57,7 +57,7 @@
             const tip = along + (peg.len || 0) / 2, base = along - (peg.len || 0) / 2;
             // 돌기 끝이 구멍 안으로 최소 minIn(mm)은 들어가 있어야 결합이다(입구에 닿기만 한 것·떠 있는 것은 제외)
             // 뿌리 쪽도 같다: 돌기가 구멍 반대쪽 끝(+half)을 지나 밖에 있으면 결합이 아니다 — 겹침이 minIn 이상이어야 한다(옛 기준 half+0.5 는 T축 머리 면이 구멍 입구에 닿기만 한 긴 돌기를 결합으로 셌다, mantis 13번 TA12F ↔ 515 h23)
-            if (tip < -half + minIn || base > half - minIn) return;
+            if (tip < -half + minIn - 1e-6 || base > half - minIn + 1e-6) return; // 1e-6: 두께 1 구멍에 머리가 딱 앉은 볼트가 소수 오차로 빠지지 않게(met02 8번)
             hits.push({ part: a.pt.key || a.pt.n, peg: peg.id, into: b.pt.key || b.pt.n, hole: hole.id, lateral: Math.round(lateral * 10) / 10 });
           });
         });

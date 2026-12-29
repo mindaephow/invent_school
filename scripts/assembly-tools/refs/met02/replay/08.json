@@ -1,0 +1,85 @@
+{
+ "step": 8,
+ "speed": 1,
+ "durationMs": 8640,
+ "moverCount": 10,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "61:23브라켓@1254",
+  "66:23브라켓@1868",
+  "62:8볼트@2779",
+  "64:8볼트@3406",
+  "67:8볼트@4023",
+  "69:8볼트@4950",
+  "63:너트@5570",
+  "65:너트@6174",
+  "68:너트@7095",
+  "70:너트@7722"
+ ],
+ "movers": [
+  {
+   "idx": 61,
+   "travel": 39.5,
+   "startMs": 1254,
+   "endMs": 1557
+  },
+  {
+   "idx": 66,
+   "travel": 39.5,
+   "startMs": 1868,
+   "endMs": 2473
+  },
+  {
+   "idx": 62,
+   "travel": 69,
+   "startMs": 2779,
+   "endMs": 3088
+  },
+  {
+   "idx": 64,
+   "travel": 69,
+   "startMs": 3406,
+   "endMs": 3719
+  },
+  {
+   "idx": 67,
+   "travel": 69,
+   "startMs": 4023,
+   "endMs": 4640
+  },
+  {
+   "idx": 69,
+   "travel": 69,
+   "startMs": 4950,
+   "endMs": 5251
+  },
+  {
+   "idx": 63,
+   "travel": 22,
+   "startMs": 5570,
+   "endMs": 5872
+  },
+  {
+   "idx": 65,
+   "travel": 22,
+   "startMs": 6174,
+   "endMs": 6476
+  },
+  {
+   "idx": 68,
+   "travel": 22,
+   "startMs": 7095,
+   "endMs": 7405
+  },
+  {
+   "idx": 70,
+   "travel": 22,
+   "startMs": 7722,
+   "endMs": 8029
+  }
+ ],
+ "요약": "화면 결과에서 프레임별 위치는 뺀 요약",
+ "savedAt": "2026-12-30 04:22:55",
+ "stepHash": "23808cc65a154164"
+}

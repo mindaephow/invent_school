@@ -31,7 +31,7 @@ from asmlib_meta import *
 
 import moves_meta as mv
 A = Asm("met-1-met02", "강아지로봇 퍼피", "교재 22~27쪽 · 강아지로봇 퍼피 (1~15단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 1~7번까지 조립했어요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+        listNote="리모컨은 조립하지 않는 부품이에요. 1~8번까지 조립했어요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met02_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met02_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -199,6 +199,19 @@ for _X, _leg in ((XL, _leg2.parts), (-XL, _leg1)):
     _in7 = float(_b.p @ _X - mv._len_along(_b, _X) / 2)
     _b.extra["hover"] = round(max(_out7(q) for q in _leg) + _g - _in7 + _hc.MIN_GAP, 1)
 s7.cam = (3.14, 1.15, False, None, None, None); s7.camSrc = "eye"
+
+# ── 8 ── 교재 24쪽 8번(뒤에서 봄): 23브라켓 2개의 2구 날개를 메인프레임 윗면 앞쪽 양 끝(맨 끝 열의 앞 두 줄)에 얹고 3구 날개는 앞 끝에서 위로. 8볼트 4(위)·너트 4(밑)
+s8 = SKEL[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 메인프레임 앞쪽 양 끝에 23브라켓을 3구 날개가 위로 서게 올리고, 8볼트 4개를 위에서 꽂아 밑에서 너트(넓은 면 위)로 조여요."
+R8 = cols(Zf, Y, -XL)          # 2구 날개 h1 = 앞줄(+Z)·h2 = 둘째 줄, 3구 날개는 앞에서 위로
+_dz = (_h("메인프레임", "h1")["len"] + _h("23브라켓", "h1")["len"]) / 2      # 2구 날개 밑면 = 판 윗면
+for _hs in (("h1", "h2"), ("h105", "h106")):   # 왼쪽(+X)·오른쪽(-X): (앞줄, 둘째 줄)
+    # 볼트 머리가 브라켓 윗면에 앉아야 해서 브라켓을 먼저 판 구멍 위에 놓고 볼트를 브라켓 구멍에 꽂는다
+    _br = s8.place_next("23브라켓", R8, "h1", pl, _hs[0], offset=tuple(float(v) for v in Y * _dz), dir=[0, 1, 0], joinOrder=1)
+    for _bh in ("h1", "h2"):
+        _b = s8.attach("8볼트", np.eye(3), {"p1": (_br, _bh)}, joinOrder=2)
+        s8.recv("너트", R_nup, {"h1": (_b, "p1")}, joinOrder=3)
+s8.cam = (3.14, 0.8, False, None, None, None); s8.camSrc = "eye"
 
 _HIDE = {3: [1, 2], 5: [1, 2, 3, 4], 6: [1, 2, 3, 4], 9: [1, 2, 3, 4, 5, 6, 7, 8], **{n: list(range(1, 11)) for n in (11, 12, 13)}}   # 04 창고 정리: 안 보이는 앞 번호
 _SHOW = {4: [3], 7: [5, 6], 10: [9], 14: [11, 12, 13]}   # 불러와 합치는 번호
