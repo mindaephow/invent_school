@@ -1721,6 +1721,8 @@
     + pairSteps([['', '예) <b>3</b> → <b>OK</b>' + mtRow(mtRemote(['3', 'OK']).replace('width="108" height="65"', 'width="100%"'))], ['', '예) <b>A + 3</b> 함께 → <b>OK</b>' + mtRow(mtRemote(['A', '3', 'OK']).replace('width="108" height="65"', 'width="100%"'))]])
     + '<div style="margin-top:6px;font-weight:700;color:#C0261C;">두 번 깜빡이고 꺼지면 완료!</div>';
   Object.keys(DRIVE).filter((k) => /^(cubo|met)-/.test(k) && DRIVE[k].tabs.some((t) => t[0] === 'pair')).forEach((k) => { DRIVE[k].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']); DRIVE[k].page.set = setPage; });
+  // 발칸포는 리모컨 연결방법만 빼고 설정방법은 둔다(CLAUDE.md '리모컨을 안 쓰는 작품은 연결방법만', 사용자 2026-12-29 "필요한건 넣어야지")
+  DRIVE['cubo-4-vulcan'].tabs.splice(1, 0, ['set', '⚙ 리모컨 설정방법']); DRIVE['cubo-4-vulcan'].page.set = setPage;
   // 작품마다의 특이사항 버튼(사용자 2026-12-28). 큐보 4권 9차시 장갑차 = 고무밴드 장전방법(교재 89쪽 그대로)
   { const d = DRIVE['cubo-4-apc'];
     // 톱니판(교재 89쪽의 톱니 20개·구멍·긴 홈·▼·번호) + 오른쪽 포신. 고무줄은 포신 앞끝에서 톱니판까지 길게(사용자 2026-12-28)

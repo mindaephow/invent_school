@@ -896,19 +896,19 @@ def collect(name):
     except Exception as e_:
         print("violations: 겹침·틈·방향 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 몸통 겹침(node check_local.js 의 '겹침 k.i 이름 <> k.i 이름'): 부품이 서로 뚫고 들어간 것 — 터미널 숫자로만 끝나던 것을 화면 ✕ 로 보이게(사용자 지적 2026-11-08 로봇팽이 15번 큰기어가 판을 뚫음)
-        import subprocess, json as _j
+        import subprocess, json as _j, overlap_step
         _ap = str(asmpath.resolve(name + "_asm.json")); _st = _j.load(open(_ap, encoding="utf-8"))["steps"]
         _o = subprocess.run(["node", "check_local.js", _ap], capture_output=True, text=True, encoding="utf-8", cwd=HERE).stdout
-        def _at(k_, i_):   # 그 부품이 마지막으로 놓이거나 옮겨지는 번호
-            key_ = "%d:%d" % (k_, i_); return max([k_] + [n_ + 1 for n_, s_ in enumerate(_st) if key_ in (s_.get("moveMade") or {})])
         for m_ in re.finditer(r"겹침\s+(\d+)\.(\d+)\s+([^\n]+?)\s+<>\s+(\d+)\.(\d+)\s+([^\r\n]+)", _o):
             ka, ia, na, kb, ib, nb = int(m_.group(1)), int(m_.group(2)), m_.group(3), int(m_.group(4)), int(m_.group(5)), m_.group(6)
             gear = ("기어" in na) or ("기어" in nb)
             gear2 = ("기어" in na) and ("기어" in nb)   # 기어끼리 = 톱니 칩(사용자 지시 2026-12-15)
-            _kk = max(_at(ka, ia), _at(kb, ib))
+            # 생긴 번호에 적는다(옮긴 번호 아님). 그 번호에 창고에 숨겨져 있으면 둘 다 보이는 다음 번호
+            _kk = next((k_ for k_ in range(overlap_step.first_step(_st, ka, ia, kb, ib), len(_st) + 1)
+                        if not (_hidden_at(A.steps[ka - 1].parts[ia], k_) or _hidden_at(A.steps[kb - 1].parts[ib], k_))), None)
             # 그 번호 화면에서 창고에 보관 중(hideAt)인 부품은 안 보이는 부품이라 겹침으로 세지 않는다(배틀로봇 5번: 보관 중인 315프레임이 다른 창고의 135도 프레임과 겹친다고 나왔다, 2026-11-13)
-            if _hidden_at(A.steps[ka - 1].parts[ia], _kk) or _hidden_at(A.steps[kb - 1].parts[ib], _kk): continue
-            _d = re.search(r"겹침상세\s+%d\.%d\s+%d\.%d\s+깊이=(\S+)\s+위치=(\S+)\s+A중심=(\S+)\s+B중심=(\S+)" % (ka, ia, kb, ib), _o)   # check_local.js 가 같이 내는 상세(2026-11-17: 어느 부품·어디서·얼마나 겹쳤는지 없던 설명을 채운다)
+            if _kk is None: continue
+            _d =re.search(r"겹침상세\s+%d\.%d\s+%d\.%d\s+깊이=(\S+)\s+위치=(\S+)\s+A중심=(\S+)\s+B중심=(\S+)" % (ka, ia, kb, ib), _o)   # check_local.js 가 같이 내는 상세(2026-11-17: 어느 부품·어디서·얼마나 겹쳤는지 없던 설명을 채운다)
             _det = (" — %d번에서 만든 %d번째 %s(중심 %s) ↔ %d번에서 만든 %d번째 %s(중심 %s), 가장 깊은 곳 (%s)에서 %smm 들어감 — 그만큼 떼면 닿기만 한다" % (ka, ia + 1, na, _d.group(3), kb, ib + 1, nb, _d.group(4), _d.group(2), _d.group(1))) if _d else (" — %d번에서 만든 %d번째 %s ↔ %d번에서 만든 %d번째 %s" % (ka, ia + 1, na, kb, ib + 1, nb))
             if gear2:
                 add(_kk, "gear", ["%d:%d" % (ka, ia), "%d:%d" % (kb, ib)], "%s ↔ %s 톱니가 엇갈리지 않고 겹침(이끝이 마주 서거나 중심이 너무 가까움)%s — 작은기어(와 꿴 T축)를 자기 축으로 반 피치 돌려 엇갈리게(mv.mesh_gear)" % (na, nb, _det)); continue
