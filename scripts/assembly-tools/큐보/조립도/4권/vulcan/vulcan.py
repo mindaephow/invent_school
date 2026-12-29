@@ -877,6 +877,24 @@ A.meta["lift"] = {**A.meta["lift"], "53": max(float(A.meta["lift"].get("53", 0))
 for _q in [f37h] + bk47 + ax48 + bu48 + [f35h] + rv49 + [f37t]: _q.extra["finalHide"] = True   # 교재 53번 "장전 후 장전손잡이를 분리합니다" — 완성 사진(00.jpg)에 손잡이가 없다
 A.meta["finalSlot"] = 0
 
+# 완성 = 바닥에 세운 모습: 큰 바퀴와 작은 바퀴가 함께 바닥에 닿게 큰 바퀴 축 기준으로 전체를 기울인다(사용자 2026-12-29 "완성에서 바퀴들이 수평이 맞아야지"). 선 계산(cubo_finish)보다 먼저.
+import violations as _Vg, asmlib as _al
+_end = len(A.steps)
+_at = lambda q: tuple(np.array(v, float) for v in _Vg._drawn_pose(A, q, _end))
+_bw = min((q for q in A.parts if q.n == "중간바퀴"), key=lambda q: _at(q)[0][1])
+_sw = min((q for q in A.parts if q.n == "데코바퀴"), key=lambda q: _at(q)[0][1])
+_pv = _at(_bw)[0]; _d = _at(_sw)[0] - _pv
+_dr = float(max(_sw.conn["size"][0], _sw.conn["size"][2]) - max(_bw.conn["size"][0], _bw.conn["size"][2])) / 2   # 두 축 높이 차 = 반지름 차
+_L = float(np.hypot(_d[1], _d[2]))
+_tilt = float(np.degrees(np.arctan2(_d[1], _d[2]) - np.arctan2(_dr, np.copysign(np.sqrt(_L ** 2 - _dr ** 2), _d[2]))))
+_tilt = (_tilt + 180) % 360 - 180
+_Rg = _al.euler_to_R((_tilt, 0, 0))
+def _ground(p):
+    return [round(float(v), 2) for v in _pv + _Rg @ (np.array(p, float) - _pv)]
+for _q in A.parts:
+    _p, _R = _at(_q)
+    _q.extra.setdefault("poseAt", {})[str(_end + 1)] = {"p": _ground(_p), "r": _al.R_to_euler(_Rg @ _R)}
+print("완성 기울기 %.1f도" % _tilt)
 import cubo_finish as _cf46   # 46번 선 + 완성 화면(7번 MODE = 모드칸 2·3, design-assembly 의 cubo-4-vulcan)
 _cf46.connect(A, {46: {"servo": "3", "motors": True, "sensors": [("터치센서", "A")]}}, [2, 3])
 import violations as _V46   # DC모터 흰 돌기 색(5_부품사전: 메인보드 로컬 -x 쪽 모터 = L 빨강, +x = R 파랑 — 선 색과 같은 짝)
@@ -884,7 +902,7 @@ _mbp, _mbR = (np.array(v, float) for v in _V46._drawn_pose(A, MB17, 46))
 for _q in [q for q in A.parts if q.n == "DC모터"]:
     _p, _R = (np.array(v, float) for v in _V46._drawn_pose(A, _q, 46))
     _peg = {"pts": [[round(float(c), 2) for c in _p + _R @ np.array((0.0, -16.5, z), float)] for z in (25.0, 28.4)], "closed": False, "r": 2.75, "color": 0xef4444 if float((_mbR.T @ (_p - _mbp))[0]) < 0 else 0x38a3ff}
-    A.steps[45].kw["bands"].append(_peg); A.meta["finalBands"].append(dict(_peg))
+    A.steps[45].kw["bands"].append(_peg); A.meta["finalBands"].append(dict(_peg, pts=[_ground(v) for v in _peg["pts"]]))
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
     1: "315프레임 2, DC모터 2", 2: "713프레임 1, 17프레임 2", 3: "2단블록 2, 27프레임 1", 4: "T축 2, 큰기어 2", 5: "축 2, 작은기어 4", 6: "부시 2",
