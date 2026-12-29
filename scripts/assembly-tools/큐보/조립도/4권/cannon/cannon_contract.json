@@ -328,12 +328,19 @@
 "noPart": false
 },
 "51": {
-"parts": {},
-"noPart": true
+"parts": {
+"17프레임": 1,
+"리벳": 1,
+"서보혼": 1
+},
+"noPart": false
 },
 "52": {
-"parts": {},
-"noPart": true
+"parts": {
+"리벳": 1,
+"5볼트": 1
+},
+"noPart": false
 },
 "53": {
 "parts": {},
