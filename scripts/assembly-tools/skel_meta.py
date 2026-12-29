@@ -1,9 +1,15 @@
 # 메타: 작업자 읽기 결과(메타/읽기/<이름>.json) → 번호 뼈대·진행기록. 사용: python skel_meta.py <이름> [--write]
-# T 표(이름→차시·작품)는 2권용이다. 다른 권은 T 와 권 번호를 바꿔 쓴다.
+# 2권은 T 표, 3·4권은 메타/읽기/<권>권_차시.json 에서 차시·작품을 읽는다.
 import io,json,sys,os,subprocess,collections,re
 SP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'메타')
 T={"met12":(1,'레이싱카 스피드레이서',0), "met13":(2,'중장비로봇 트레일러',0), "met14":(3,'축구로봇 드리블',0), "met15":(4,'배틀로봇 더블샷건',0), "met16":(5,'덤프로봇 스카니아',0), "met17":(6,'로봇팔 메탈 글러브',0), "met18":(7,'악어로봇 크로커',0), "met19":(8,'투석기로봇 캐터',0), "met20":(9,'레이싱로봇 포뮬러',0), "met21":(10,'배틀로봇 파워봇',0), "met22":(11,'바이크로봇 스쿠터',0)}
-name=sys.argv[1]; les,title,p0=T[name]
+name=sys.argv[1]; vol='2'
+if name not in T:
+    for v in ('3','4'):
+        for c in json.load(io.open(os.path.join(SP,'읽기',v+'권_차시.json'),encoding='utf-8')):
+            T[c['name']]=(c['lesson'],c['title'],0)
+            if c['name']==name: vol=v
+les,title,p0=T[name]
 d=json.load(io.open(os.path.join(SP,'읽기',name+'.json'),encoding='utf-8')); S=d['steps']; n=len(S)
 assert [s['n'] for s in S]==list(range(1,n+1))
 tot=collections.Counter()
@@ -13,12 +19,12 @@ over=[]
 lst=dict(tot); lst['리모컨']=1
 last=p0+(n-1)//3   # 참고용
 sys.path.insert(0, os.getcwd()); import refs_make_meta as rm
-PG={st:pg-2 for pg,items in rm.BOOKS[name]['pages'].items() for st,_,_ in items if 1<=st<=n}
+PG={st:pg-(0 if vol=='4' else 2) for pg,items in rm.BOOKS[name]['pages'].items() for st,_,_ in items if 1<=st<=n}
 pages='교재 %d~%d쪽' % (PG[1], PG[n])
 env=dict(os.environ,PYTHONIOENCODING='utf-8')
 subprocess.run([sys.executable,'set_active.py',name],env=env,capture_output=True)
-r=subprocess.run([sys.executable,'new_assembly_meta.py',name,title,'2','--list',json.dumps(lst,ensure_ascii=False)],env=env,capture_output=True)
-base=os.path.join('메타','조립도','2권',name); py=os.path.join(base,name+'.py')
+r=subprocess.run([sys.executable,'new_assembly_meta.py',name,title,vol,'--list',json.dumps(lst,ensure_ascii=False)],env=env,capture_output=True)
+base=os.path.join('메타','조립도',vol+'권',name); py=os.path.join(base,name+'.py')
 s=io.open(py,encoding='utf-8').read()
 NOTE='리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.'
 s=s.replace('교재 ?~?쪽',pages).replace('(1~?단계)','(1~%d단계)'%n)
@@ -44,14 +50,27 @@ s=re.sub(r'_PAGE = .*', lambda m: '_PAGE = %r'%PG, s); s=re.sub(r'교재 \d+~\d+
 io.open(py,'w',encoding='utf-8').write(s)
 # 진행기록.md
 esc=lambda x:str(x).replace('|','/').replace('\n',' ')
-md=['# %s — 메타 2권 %d차시 %s (%s, PDF 쪽 %s부터, 번호 1~%d)'%(name,les,title,pages,PG[1]+2,n),'','## 모터·센서','| 번호 | 부품 | 단자 | 화면 표시 |','|---|---|---|---|',
- '| %s | DC모터 %d | %s | DC |'%('·'.join(str(s_['n']) for s_ in S if s_['used'].get('DC모터')) or '-',tot.get('DC모터',0),esc(d.get('wire',''))),'','서보모터: %s · 센서: %s'%(('OUT %s'%d['servo']) if d.get('servo') else '없음', ', '.join('%s → %s'%tuple(x[:2]) for x in d.get('sensors') or []) or '없음'),'',
+sv=d.get('servo'); sv=[] if not sv else (sv if isinstance(sv,list) else [sv]); svt=', '.join('OUT %s'%x for x in sv)
+sens=d.get('sensors') or []
+TERM={'DC모터':('메인보드 왼쪽·오른쪽 DC모터 커넥터','DC'),'서보모터':(svt or '-','servo')}
+for part,mark in (('LED','LED'),('터치센서','touch')):
+    TERM[part]=(', '.join(x[1] for x in sens if x[0].startswith(part)) or '-',mark)
+def outs(s_):   # 그 번호의 책 글에 적힌 서보 출력(없으면 작품 전체 값)
+    f=sorted({x for g in re.finditer(r'OUT ?(\d)(?: ?[,·] ?(?:OUT)? ?(\d))?', ' '.join(str(p) for p in s_.get('phrases',[]))) for x in g.groups() if x})
+    return ', '.join('OUT %s'%x for x in f) or svt or '-'
+if vol=='4':   # 4권은 DC 커넥터가 L.M1/L.M2·R.M1/R.M2 로 나뉜다(케이블 연결 번호 글)
+    TERM['DC모터']=({'met35':'R.M1','met37':'앞쪽 L.M1, 캐터필러 L.M2·R.M2','met33':'L.M1·R.M1','met40':'L.M1·R.M1'}.get(name,'L.M1·R.M1·L.M2·R.M2'),'DC')
+NOMODEL=[]   # 4권 새 부품은 2026-12-30 3D 등록 끝
+rows=['| %d | %s %d | %s | %s |'%(s_['n'],part,int(s_['used'][part]),outs(s_) if part=='서보모터' else t,mk) for s_ in S for part,(t,mk) in TERM.items() if s_['used'].get(part)]
+md=['# %s — 메타 %s권 %d차시 %s (%s, PDF 쪽 %s부터, 번호 1~%d)'%(name,vol,les,title,pages,PG[1]+(0 if vol=='4' else 2),n),'','## 모터·센서','| 번호 | 부품 | 단자 | 화면 표시 |','|---|---|---|---|']+rows+['',
+ '선 연결: '+esc(d.get('wire','')),'','서보모터: %s · 센서: %s'%(svt or '없음', ', '.join('%s → %s'%tuple(x[:2]) for x in sens) or '없음'),'',
  '## 대칭','- %s (작업자 눈 읽기, 추정). 방향선도 추정.'%esc(d.get('symmetry','')),'','## 책 문구','| 번호 | 원문 | 위치 | 뜻 | 확인 |','|---|---|---|---|---|']
 for s_ in S:
     for ph in s_.get('phrases',[]):
         ph=(list(ph)+['','',''])[:3]; md.append('| %d | %s | %s | %s | 1차 |'%(s_['n'],esc(ph[0]),esc(ph[1]),esc(ph[2])))
 md+=['','## 상태','- 2026-12-29: 시작 셋팅(번호 뼈대·책 그림·완성 사진·방향선·부품/창고/문구 1차·조종 안내). 조립은 시작 전. 리모컨 모드 = %s번.'%d.get('mode'),
  '- ⚠ 부품 수는 작업자 1회 읽기(감독 재검 안 함). 불확실: %s'%(esc('; '.join(d.get('unsure',[]))) or '없음'),
+ *(['- ⚠ 3D 모델 없음(부품 DB에 없음, 규칙 A2): '+', '.join('%s %d'%(x,tot[x]) for x in NOMODEL)] if NOMODEL else []),
  '- ⚠ hideMade·showMade 는 번호 조립을 시작할 때 채운다(지금은 slot·history 만).','']
 io.open(os.path.join(base,'진행기록.md'),'w',encoding='utf-8').write('\n'.join(md))
 print(name,n,'번호',sum(tot.values()),'부품','초과/이름오류',over,'불확실',len(d.get('unsure',[])))

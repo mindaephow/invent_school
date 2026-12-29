@@ -1,0 +1,11 @@
+[
+{"name": "met33", "lesson": 1, "title": "자동차로봇 파워레이서", "pdf_pages": [3, 14], "n_steps": 29, "photo_page": 14, "howto_pages": [15, 16, 17]},
+{"name": "met34", "lesson": 2, "title": "배틀로봇 배틀 드럼", "pdf_pages": [18, 28], "n_steps": 28, "photo_page": 28, "howto_pages": [29, 30, 31]},
+{"name": "met35", "lesson": 3, "title": "가정용로봇 토네이도", "pdf_pages": [32, 41], "n_steps": 25, "photo_page": 41, "howto_pages": [42, 43, 44]},
+{"name": "met36", "lesson": 4, "title": "생체모방로봇 캐터피", "pdf_pages": [45, 52], "n_steps": 19, "photo_page": 52, "howto_pages": [53, 54, 55, 56]},
+{"name": "met37", "lesson": 5, "title": "배틀로봇 블레이드", "pdf_pages": [57, 66], "n_steps": 25, "photo_page": 66, "howto_pages": [67, 68, 69]},
+{"name": "met38", "lesson": 7, "title": "배틀로봇 파워 발칸", "pdf_pages": [71, 82], "n_steps": 30, "photo_page": 82, "howto_pages": [83, 84, 85, 86]},
+{"name": "met39", "lesson": 8, "title": "중장비로봇 파워 포크", "pdf_pages": [87, 100], "n_steps": 37, "photo_page": 100, "howto_pages": [101, 102, 103]},
+{"name": "met40", "lesson": 9, "title": "중장비로봇 도져", "pdf_pages": [104, 117], "n_steps": 36, "photo_page": 117, "howto_pages": [118, 119, 120]},
+{"name": "met41", "lesson": 10, "title": "가정용로봇 파워 클리니", "pdf_pages": [121, 135], "n_steps": 40, "photo_page": 135, "howto_pages": [136, 137, 138]}
+]
