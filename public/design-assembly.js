@@ -534,6 +534,7 @@
         const pt = flipOn && !pt0.noflip ? flipPt(pt0, target) : pt0; // 뒤집기 전 방향으로 보여 주는 단계(noflip: 로봇과 따로 만드는 손잡이는 그대로)
         const type = b.resolve(pt.n, catId);
         if (!type) { if (!missing.includes(pt.n)) missing.push(pt.n); return; }
+        if (pt.finalHide && target > n) return; // finalHide: 완성 화면에서만 숨기는 부품(교재가 마지막에 분리하라고 한 도구 — 발칸포 장전 손잡이)
         if (pt.finalOnly && target <= n) return; // finalOnly: 완성 화면에서만 보이는 부품(예: 롤링봇 장전한 작은바퀴)
         if (hidHere(pt, si + 1, pi) && /안내 장면$/.test(storeOf(pt, si + 1, pi))) return; // '…안내 장면'은 영점 조절 설명용 부품: 창고에도 사용 부품에도 넣지 않는다
         if (viewS !== null) { // 창고 화면 보기: 보관 중이던 묶음 중 이 창고에 있는 것만 보이고, 지금 작업하던 부품은 숨긴다

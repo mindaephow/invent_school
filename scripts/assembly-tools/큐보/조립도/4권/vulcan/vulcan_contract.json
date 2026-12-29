@@ -305,24 +305,37 @@
 "noPart": true
 },
 "47": {
-"parts": {},
-"noPart": true
+"parts": {
+"37프레임": 1,
+"3단블록": 2
+},
+"noPart": false
 },
 "48": {
-"parts": {},
-"noPart": true
+"parts": {
+"축": 2,
+"부시": 4
+},
+"noPart": false
 },
 "49": {
-"parts": {},
-"noPart": true
+"parts": {
+"35프레임": 1,
+"리벳": 2,
+"37프레임": 1
+},
+"noPart": false
 },
 "50": {
 "parts": {},
 "noPart": true
 },
 "51": {
-"parts": {},
-"noPart": true
+"parts": {
+"15프레임": 8,
+"리벳": 8
+},
+"noPart": false
 },
 "52": {
 "parts": {},
