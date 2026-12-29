@@ -1,0 +1,12 @@
+[
+{"name": "met23", "lesson": 1, "title": "바이크로봇 트리시티", "pdf_pages": [5, 13], "n_steps": 22, "photo_page": 13, "howto_pages": [14, 15, 16, 17]},
+{"name": "met24", "lesson": 2, "title": "배틀로봇 터치배틀", "pdf_pages": [18, 26], "n_steps": 23, "photo_page": 26, "howto_pages": [27, 28, 29, 30]},
+{"name": "met25", "lesson": 3, "title": "바이크로봇 메타바이크", "pdf_pages": [31, 41], "n_steps": 27, "photo_page": 41, "howto_pages": [42, 43, 44, 45]},
+{"name": "met26", "lesson": 4, "title": "배틀로봇 무빙샷건", "pdf_pages": [46, 57], "n_steps": 31, "photo_page": 57, "howto_pages": [58, 59, 60, 61, 62]},
+{"name": "met27", "lesson": 5, "title": "자동차로봇 스티어", "pdf_pages": [63, 70], "n_steps": 18, "photo_page": 70, "howto_pages": [71, 72, 73, 74]},
+{"name": "met28", "lesson": 7, "title": "중장비로봇 포터", "pdf_pages": [76, 85], "n_steps": 25, "photo_page": 85, "howto_pages": [86, 87, 88, 89]},
+{"name": "met29", "lesson": 8, "title": "축구로봇 슈터", "pdf_pages": [90, 101], "n_steps": 32, "photo_page": 101, "howto_pages": [102, 103, 104, 105]},
+{"name": "met30", "lesson": 9, "title": "중장비로봇 그리퍼", "pdf_pages": [106, 116], "n_steps": 28, "photo_page": 116, "howto_pages": [117, 118, 119, 120]},
+{"name": "met31", "lesson": 10, "title": "볼링로봇 더블스트라이크", "pdf_pages": [121, 132], "n_steps": 31, "photo_page": 132, "howto_pages": [133, 134, 135, 136]},
+{"name": "met32", "lesson": 11, "title": "배틀로봇 바바리안", "pdf_pages": [137, 147], "n_steps": 30, "photo_page": 147, "howto_pages": [148, 149, 150, 151]}
+]
