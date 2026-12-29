@@ -1,0 +1,57 @@
+{
+ "step": 45,
+ "speed": 0.5,
+ "durationMs": 3938,
+ "moverCount": 3,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "130:3단블록@2359",
+  "131:3단블록@2359",
+  "132:37프레임@2359"
+ ],
+ "movers": [
+  {
+   "start": [
+    -30,
+    226,
+    100
+   ],
+   "final": [
+    -30,
+    184,
+    100
+   ],
+   "travel": 42
+  },
+  {
+   "start": [
+    30,
+    226,
+    100
+   ],
+   "final": [
+    30,
+    184,
+    100
+   ],
+   "travel": 42
+  },
+  {
+   "start": [
+    0,
+    234,
+    100
+   ],
+   "final": [
+    0,
+    192,
+    100
+   ],
+   "travel": 42
+  }
+ ],
+ "note": "frames 는 감독이 줄여 적음",
+ "savedAt": "2026-12-29 23:56:33",
+ "stepHash": "74ab40ac8eb11840"
+}
