@@ -29,7 +29,7 @@ import numpy as np
 from asmlib_meta import *
 
 A = Asm("met-1-met03", "바이크로봇 할리할리", "교재 34~39쪽 · 바이크로봇 할리할리 (1~15단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+        listNote="리모컨은 조립하지 않는 부품이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met03_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met03_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -86,10 +86,58 @@ for h in ("h1", "h105", "h8", "h112"):   # x −55(1번 칸)·x 5(7번 칸), 줄
     # 너트: 서포트 수나사에 꿴 너트는 recv 의 against 가 판 면에 앉히지 않는다 → 몸통 면이 프레임 구멍 아랫면에 닿는 place_rest 로 계산(안내점 = 서포트 돌기 끝)
     s2.place_rest("너트", cols(X, -Y, -Z), "h1", pl, h, (0, -1, 0), via=(sp, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3)
 s2.cam = (0.0, 0.75, False, None, None, None); s2.camSrc = "eye"
+# ── 3 ── 교재 34쪽: DC모터 2개를 프레임 아래 브라켓에 단다(앞 +Z 1, 뒤 -Z 1, 육각 축은 둘 다 왼쪽 -X). 모터 귀 왼쪽 = 8볼트+너트(23브라켓), 오른쪽 = 5볼트(22브라켓 나사산).
+#        책 분홍 링 = 귀 가운데 구멍(h7 왼쪽·h6 오른쪽) ↔ 브라켓 세운 날개 아래 구멍(h2). 모터는 앞뒤 X축 180° 관계(축 높이 같음).
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 프레임 아래 앞뒤 브라켓에 DC모터 2개를 대고, 왼쪽 귀는 8볼트와 너트로, 오른쪽 귀는 5볼트로 고정해요."
+import copy, violations_meta as violations, partlib_meta as partlib
+def drawn(q):   # 2번에서 뒤집어 놓은 뒤의 자세(3번 화면)
+    c = copy.copy(q); c.p, c.R = (np.array(v, float) for v in violations._drawn_pose(A, q, 3)); return c
+for front in (True, False):
+    O = Z if front else -Z                                     # O = 모터가 바깥으로 나가는 쪽
+    br = {n: next(q for q in s1.parts if q.n == n and float(drawn(q).p @ O) > 0) for n in ("23브라켓", "22브라켓")}
+    R_m = cols(-X, O, np.cross(-X, O))                          # 모터: 육각 축 바깥·왼쪽(-X)
+    hL, hR = drawn(br["23브라켓"]).hole("h2"), drawn(br["22브라켓"]).hole("h2")
+    # 모터 귀 가운데 구멍 h7(로컬 +x = 왼쪽 -X)의 뒷면이 23브라켓 날개 바깥 면에 닿는다(위치 = 두 구멍 연결점 + 두 두께의 절반). 책처럼 모터 화살표는 없고 볼트·너트 화살표만
+    ear = next(h for h in partlib.get("DC모터")["holes"] if h["id"] == "h7")["len"]
+    mo = s3.place_next("DC모터", R_m, "h7", drawn(br["23브라켓"]), "h2", offset=tuple(float(v) for v in O * (hL["len"] + ear) / 2),
+                       dir=[float(v) for v in O], joinOrder=1)
+    R_b = cols(X, O, np.cross(X, O))                            # 볼트: 머리 바깥
+    bl = s3.attach("8볼트", R_b, {"p1": (mo, "h7")}, joinOrder=2)
+    s3.attach("5볼트", R_b, {"p1": (mo, "h6")}, joinOrder=2)
+    s3.recv("너트", cols(X, -O, np.cross(X, -O)), {"h1": (bl, "p1")}, dir=[float(v) for v in -O], against=(drawn(br["23브라켓"]), "h2"), holeThick=True, joinOrder=3)
+s3.cam = (0.0, 1.2, False, None, None, None); s3.camSrc = "eye"
+# ── 4 ── 교재 35쪽: 앞뒤 DC모터 육각 축에 작은바퀴 2개(살 3·구멍 6 면이 바깥)를 끼우고 바깥에서 5볼트로 모터 축 나사 구멍에 조인다.
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 앞뒤 DC모터 축에 작은바퀴를 끼우고 5볼트 2개로 고정해요."
+for mo in [q for q in s3.parts if q.n == "DC모터"]:
+    ax = mo.R[:, 1]                                            # 모터 육각 축이 나가는 쪽
+    R_w = cols(X, ax, np.cross(X, ax))                          # 작은 구멍 6개 원판(+y)이 바깥
+    # 바퀴 가운데 구멍 ← 모터 육각 돌기(안내점·화살표는 결합에서)
+    s4.recv("작은바퀴", R_w, {"h1": (mo, "p1")}, dir=[float(v) for v in ax], joinOrder=1)
+    s4.attach("5볼트", cols(X, ax, np.cross(X, ax)), {"p1": (mo, "h1")}, joinOrder=2)
+s4.cam = (0.0, 0.75, False, None, None, None); s4.camSrc = "eye"
+# ── 5 ── 교재 35쪽: 프레임 +X 끝(12·13번째 칸) 가운데 줄 z=±5 윗면에 135브라켓 2개. 평평한 날개(h1 바깥·h2 안쪽) 구멍 2개씩, 꺾인 날개는 +X 바깥에서 위로.
+#        8볼트 4개는 위에서, 너트 4개는 아래에서(넓은 면이 판 쪽). 책 분홍 링 = 프레임 구멍 4곳(10mm 간격 2칸 x 5mm 건너 두 줄) ↔ 브라켓 구멍 4곳.
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 메인프레임 오른쪽 끝 가운데 줄에 135브라켓 2개를 올리고, 위에서 8볼트 4개를 넣어 아래에서 너트 4개로 조여요."
+plate = copy.copy(pl); plate.p, plate.R = (np.array(v, float) for v in violations._drawn_pose(A, pl, 5))
+R_135 = cols(-X, Y, -Z)                                        # 평평한 날개는 판 위, 꺾인 날개는 +X 로 위를 향한다
+for hIn in ("h51", "h77"):                                     # 뒤집힌 판의 로컬 z = -세계 z: h51·h52 = 세계 z -5 줄, h77·h78 = z +5 줄 (칸 x 45·55)
+    hOut = "h%d" % (int(hIn[1:]) + 1)
+    k = s5.place_next("135브라켓", R_135, "h2", plate, hIn, offset=(0, (plate.hole(hIn)["len"] + 1) / 2, 0), dir=[1, 0, 0], joinOrder=1)
+    for hk, hp in (("h2", hIn), ("h1", hOut)):
+        bl = s5.attach("8볼트", np.eye(3), {"p1": (k, hk)}, joinOrder=2)
+        s5.recv("너트", cols(X, -Y, -Z), {"h1": (bl, "p1")}, dir=[0, -1, 0], against=(plate, hp), holeThick=True, joinOrder=3)
+s5.cam = (0.0, 0.7, False, None, None, None); s5.camSrc = "eye"
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+# 도구한계: auto_hover 의 '순서 쌓기'가 마주 보는 반대쪽 모터(-Z/+Z)를 같은 길의 먼저 끼우는 부품으로 읽어 3번 너트를 123mm 띄운다(반대쪽 모터를 뚫고 온다) → 받는 부품 기본 띄움(hovercheck.HOVER_RECV)으로 되돌린다
+import hovercheck
+for _q in A.steps[2].parts:
+    if _q.n == "너트": _q.extra["hover"] = hovercheck.HOVER_RECV
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
