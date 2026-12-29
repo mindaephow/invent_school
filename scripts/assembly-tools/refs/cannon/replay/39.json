@@ -1,0 +1,13 @@
+{
+ "step": 39,
+ "speed": 0.5,
+ "durationMs": 4165,
+ "moverCount": 12,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "97~108 두 묶음이 함께 2307ms에 위에서 42mm 내려옴"
+ ],
+ "savedAt": "2026-12-29 20:19:25",
+ "stepHash": "057bcf7fed11197e"
+}

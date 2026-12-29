@@ -534,7 +534,30 @@ for _f, _s in ((a37, 1.0), (c37, -1.0)):   # _s = 긴 쪽 방향(+X / -X)
     _g = mv.on_shaft(s38, "부시", _ax, _short, against=_f, joinOrder=1)
     _bu38.append((mv.on_shaft(s38, "부시", _ax, _short, against=_g, joinOrder=2), _g, mv.on_shaft(s38, "부시", _ax, _long, against=_f, joinOrder=1)))
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 39 ── 교재 110쪽 39번 "※ 조립 방향 주의"(새 부품 없음): 창고 3 의 37~38번 두 묶음을 Y축 180° 돌려 515 앞 끝 줄(줄5, z=150)에 아랫돌기로 꽂는다. 긴 축의 긴 쪽이 좌우 바깥, ㄴ의 튀어나온 돌기는 바깥 끝의 뒤 줄. 링 = 묶음마다 4
+s39 = SKEL[38]; s39.kw.pop("noPart", None)
+s39.note = "[교재 39] ※ 조립 방향 주의 — 블록·축 묶음 2개를 판 앞 끝에 아랫돌기로 꽂는다(긴 축의 긴 쪽이 좌우 바깥)."
+s39.kw["madeNoPart"] = True
+s39.cam = (-0.50, 0.62, False, None, None, None); s39.camSrc = "fit"
+_F39 = np.diag([-1.0, 1.0, -1.0])   # Y 축 180°
+for _name, _g, _f, _col in (("37~38번 왼쪽 묶음", s37.parts[0:1] + s37.parts[2:3] + s38.parts[:4], a37, 1), ("37~38번 오른쪽 묶음", s37.parts[1:2] + s37.parts[3:4] + s38.parts[4:], c37, 15)):
+    _t = Part(_f.n, _F39 @ _f.R, _F39 @ _f.p, s39, {})   # 돌린 뒤 아직 옮기기 전 자세(이동량 계산용)
+    _sh = merge_shift(_t, "p6", p515_34, faces.resolve_item(partlib.get("515프레임"), "홀면 +y 열%d·줄5" % _col)[0])
+    s39.move_made(A.group(_name, _g), _F39, pivot=np.zeros(3), shift=_sh, dir=[0, 1, 0], hover=mv.plate_hover(), group=_name)
+    for _q in _g:
+        _m = join_marks(_q, [p515_34])
+        if _m: s39.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["marks"] = _m
+
+# ── 40 ── 교재 110쪽 40번: 두 묶음의 윗돌기(앞 줄 z=150, 묶음마다 3개)에 115프레임(긴 축 X)을 덮고(링 6), 115 의 4·8·12번째 구멍에 리벳 3, 19프레임을 리벳에 끼운다(링 3 = 19 의 1·5·9번째)
+s40 = SKEL[39]; s40.kw.pop("noPart", None)
+s40.note = "[교재 40] 115프레임을 블록 윗돌기에 덮고 리벳 3개를 꽂아 19프레임을 끼운다."
+s40.cam = (-0.50, 0.60, False, None, None, None); s40.camSrc = "fit"
+p115_40 = s40.recv("115프레임", np.eye(3), {"h1": (a37, "p3"), "h15": (c37, "p3")}, faceFromHole=True, hostPose=True, hover=mv.plate_hover(), joinOrder=1)
+rv40 = mv.rivets(s40, p115_40, ["h4", "h8", "h12"])
+for _r in rv40: _r.extra["joinOrder"] = 2
+mv.plate_on_rivets(s40, "19프레임", np.eye(3), rv40, ["h1", "h5", "h9"], joinOrder=3, faceFromHole=True)
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35})):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 for _q in s34.parts:

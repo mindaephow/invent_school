@@ -255,11 +255,15 @@
 },
 "39": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "40": {
-"parts": {},
-"noPart": true
+"parts": {
+"115프레임": 1,
+"리벳": 3,
+"19프레임": 1
+},
+"noPart": false
 },
 "41": {
 "parts": {},
