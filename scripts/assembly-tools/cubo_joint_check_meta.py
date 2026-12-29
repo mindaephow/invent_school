@@ -103,11 +103,11 @@ def check(A, k):
         for b in frs:
             if b is a or (b.new and id(b) < id(a)): continue
             na = a.R @ np.array((0, 1, 0), float); nb = b.R @ np.array((0, 1, 0), float)
-            if abs(abs(float(na @ nb)) - 1) > 1e-3 or abs(float((b.p - a.p) @ na)) >= 4.5: continue   # 나란하고 판 두께 구간이 0.5mm 넘게 겹치는 두 프레임만
+            if abs(abs(float(na @ nb)) - 1) > 1e-3 or abs(float((b.p - a.p) @ na)) >= (hf[id(a)][0].get("len", 2) if hf[id(a)] else 2) - 0.5: continue   # 나란하고 판 두께 구간이 0.5mm 넘게 겹치는 두 프레임만(메타 판 두께 = 구멍 len 2mm)
             ha = [h["pos"] for h in hf[id(a)]]; hb = [h["pos"] for h in hf[id(b)]]
             if not ha or not hb: continue
             d_ = min(float(np.linalg.norm(x - y)) for x in ha for y in hb)
-            if d_ < 9.0: _em(out, "규칙3 %s↔%s 겹침: 구멍 중심 간격 %.1fmm (프레임은 겹칠 수 없음 — 이어지면 10)" % (a.n, b.n, d_), a, b)
+            if d_ < 4.5: _em(out, "규칙3 %s↔%s 겹침: 구멍 중심 간격 %.1fmm (프레임은 겹칠 수 없음 — 메타 피치 5)" % (a.n, b.n, d_), a, b)
     # 규칙 16 (프레임과 프레임이 옆에 같은 판 높이로 이어질 때는 방향이 어떻든 맞닿은 구멍 사이 피치가 10mm — 사용자 확정 2026-11-03)
     for a in [o for o in frs if o.new]:
         for b in frs:
