@@ -78,9 +78,9 @@ mv.auto_hover(A)
 # ── 2 ── (교재 70쪽 2번: 713프레임(검정 7×13) 1장 + 17프레임(빨강 1×7) 2장을 위에서. 713 은 315 의 2~14칸, 모터 안쪽 윗돌기 2개(x=±30)가 가운데 줄 4·10칸(링). 17프레임은 1·15칸(x=±70)에서 폭 방향, 가운데 4번째 구멍에 모터 바깥 윗돌기)
 s2 = SKEL[1]; s2.kw.pop("noPart", None)
 s2.note = "[교재 2] 713프레임과 17프레임 2개를 모터 윗돌기에 끼운다"
-top = s2.recv("713프레임", np.eye(3), {"h43": (mL, "p2"), "h49": (mR, "p2")})
-f17L = s2.recv("17프레임", rot_y(90), {"h4": (mL, "p1")})
-f17R = s2.recv("17프레임", rot_y(90), {"h4": (mR, "p1")})
+top = s2.recv("713프레임", np.eye(3), {"h43": (mL, "p2"), "h49": (mR, "p2")}, hover=68.0)   # 책처럼 모터 윗면이 보이게 띄움
+f17L = s2.recv("17프레임", rot_y(90), {"h4": (mL, "p1")}, hover=68.0)
+f17R = s2.recv("17프레임", rot_y(90), {"h4": (mR, "p1")}, hover=68.0)
 s2.cam = (-0.36, 0.83, False, None, None, None); s2.camSrc = "fit"
 
 # ── 3 ── (교재 71쪽 3번: 713 판의 끝 열(315 의 14칸 = 끝에서 2칸), 폭 양 끝 줄(1·7줄, h13·h91)에 2단블록 2개 — 링 2곳 13칸 1줄·13칸 7줄. 27프레임은 블록 바깥(+X) 옆 돌기에 붙인 채(책 그림: 이미 붙어 있음) 함께 내린다)
@@ -463,7 +463,7 @@ s29 = SKEL[28]; s29.kw.pop("noPart", None)
 s29.note = "[교재 29] 2단블록 2개의 윗돌기에 17프레임을 얹는다"
 s29.recv("17프레임", rot_y(-90), {"h1": (_bk28[0], "p1"), "h7": (_bk28[1], "p1")}, hover=mv.plate_hover())   # 책처럼 블록에서 크게 띄움(자동 25 는 책보다 낮음)
 s29.kw["slot"] = 2; s29.kw["hideMade"] = {str(_m): "창고 2 보관" for _m in range(1, 28)}
-s29.cam = (-1.98, 0.99, False, None, None, None); s29.camSrc = "fit"   # mkfit3d 29_U 9점 평균 2.04px
+s29.cam = (-1.98, 0.99, False, [(0, 0, 60), (0, 75, -75)], None, None); s29.camSrc = "fit"   # mkfit3d 29_U 9점 평균 2.04px   # focus: 띄운 17프레임까지 화면 안
 mv.auto_hover(A)
 
 # ── 30 ── (교재 75쪽 30번 "27번에 29번 끼워넣기": 29번 묶음(창고 2)을 돌리지 않고 창고 1 로 평행이동. 115프레임이 515 팔 위 29프레임 2장 사이 가운데 줄(25프레임 아래)에 들어가는 슬라이더 — 115 아랫면 = 515 윗면, 블록 쪽 +Z 끝 = 515 -Z 끝. 결합 전 = -Z 로 빼 놓음, 책에 화살표 없음)
@@ -537,7 +537,7 @@ _h33 = "h2"   # 맨 아래 줄, -Z 쪽에서 2칸(f59a·f59b 같은 구멍)
 _ax33 = s33.attach("축", rot_z(-90), {"p1": (f59b, _h33)}, dir=[-1, 0, 0], joinOrder=1, hostPose=True)
 mv.slide_end(_ax33, "+x", float((f59a.p[0] + f59b.p[0]) / 2) + _hz, end="+")   # 축 가운데 = 두 판 가운데
 _ax33.extra["pegDepth"] = round(float(_ax33.p[0] + _hz - _ax33.extra["marks"][0][0]), 2)   # 화살표 끝 = 구멍 입구, 축은 거기서 끝까지 들어가는 길이
-_wh33 = mv.on_shaft(s33, "데코바퀴", _ax33, "-x", R=rot_z(-90), against=f59b, joinOrder=2, hostPose=True)   # 모델 -y(살 보이는 면) = -X 바깥
+_wh33 = mv.on_shaft(s33, "데코바퀴", _ax33, "-x", R=rot_z(90), against=f59b, joinOrder=2, hostPose=True)   # 살 보이는 면(모델 +y) = -X 바깥. -y 는 보스 있는 뒷면(사용자 2026-12-29 뒤집힘 지적)
 _bu33 = mv.on_shaft(s33, "부시", _ax33, "-x", against=_wh33, joinOrder=3, hostPose=True)
 s33.cam = (-2.06, 1.15, False, None, None, None); s33.camSrc = "fit"   # mkfit3d 33_P 10점 평균 2.71px
 mv.auto_hover(A)
@@ -551,7 +551,7 @@ for _k in (52, 53, 54):   # 임시: 뒤 번호(52·53·완성)는 아직 뼈대 
 s34 = SKEL[33]; s34.kw.pop("noPart", None)
 s34.note = "[교재 34] 축의 반대쪽 끝에 데코바퀴와 부시를 끼운다"
 s34.kw["slot"] = 1; s34.kw["hideMade"] = {"17:1": "창고 2 보관"}
-_wh34 = mv.on_shaft(s34, "데코바퀴", _ax33, "+x", R=rot_z(90), against=f59a, joinOrder=1, hostPose=True)   # 모델 -y(살 보이는 면) = +X 바깥
+_wh34 = mv.on_shaft(s34, "데코바퀴", _ax33, "+x", R=rot_z(-90), against=f59a, joinOrder=1, hostPose=True)   # 살 보이는 면(모델 +y) = +X 바깥
 _bu34 = mv.on_shaft(s34, "부시", _ax33, "+x", against=_wh34, joinOrder=2, hostPose=True)
 s34.cam = (2.23, 1.22, False, None, None, None); s34.camSrc = "fit"   # mkfit3d 34_P 14점 평균 1.86px
 mv.auto_hover(A)
@@ -877,6 +877,24 @@ A.meta["lift"] = {**A.meta["lift"], "53": max(float(A.meta["lift"].get("53", 0))
 for _q in [f37h] + bk47 + ax48 + bu48 + [f35h] + rv49 + [f37t]: _q.extra["finalHide"] = True   # 교재 53번 "장전 후 장전손잡이를 분리합니다" — 완성 사진(00.jpg)에 손잡이가 없다
 A.meta["finalSlot"] = 0
 
+# 완성 = 바닥에 세운 모습: 큰 바퀴와 작은 바퀴가 함께 바닥에 닿게 큰 바퀴 축 기준으로 전체를 기울인다(사용자 2026-12-29 "완성에서 바퀴들이 수평이 맞아야지"). 선 계산(cubo_finish)보다 먼저.
+import violations as _Vg, asmlib as _al
+_end = len(A.steps)
+_at = lambda q: tuple(np.array(v, float) for v in _Vg._drawn_pose(A, q, _end))
+_bw = min((q for q in A.parts if q.n == "중간바퀴"), key=lambda q: _at(q)[0][1])
+_sw = min((q for q in A.parts if q.n == "데코바퀴"), key=lambda q: _at(q)[0][1])
+_pv = _at(_bw)[0]; _d = _at(_sw)[0] - _pv
+_dr = float(max(_sw.conn["size"][0], _sw.conn["size"][2]) - max(_bw.conn["size"][0], _bw.conn["size"][2])) / 2   # 두 축 높이 차 = 반지름 차
+_L = float(np.hypot(_d[1], _d[2]))
+_tilt = float(np.degrees(np.arctan2(_d[1], _d[2]) - np.arctan2(_dr, np.copysign(np.sqrt(_L ** 2 - _dr ** 2), _d[2]))))
+_tilt = (_tilt + 180) % 360 - 180
+_Rg = _al.euler_to_R((_tilt, 0, 0))
+def _ground(p):
+    return [round(float(v), 2) for v in _pv + _Rg @ (np.array(p, float) - _pv)]
+for _q in A.parts:
+    _p, _R = _at(_q)
+    _q.extra.setdefault("poseAt", {})[str(_end + 1)] = {"p": _ground(_p), "r": _al.R_to_euler(_Rg @ _R)}
+print("완성 기울기 %.1f도" % _tilt)
 import cubo_finish as _cf46   # 46번 선 + 완성 화면(7번 MODE = 모드칸 2·3, design-assembly 의 cubo-4-vulcan)
 _cf46.connect(A, {46: {"servo": "3", "motors": True, "sensors": [("터치센서", "A")]}}, [2, 3])
 import violations as _V46   # DC모터 흰 돌기 색(5_부품사전: 메인보드 로컬 -x 쪽 모터 = L 빨강, +x = R 파랑 — 선 색과 같은 짝)
@@ -884,7 +902,7 @@ _mbp, _mbR = (np.array(v, float) for v in _V46._drawn_pose(A, MB17, 46))
 for _q in [q for q in A.parts if q.n == "DC모터"]:
     _p, _R = (np.array(v, float) for v in _V46._drawn_pose(A, _q, 46))
     _peg = {"pts": [[round(float(c), 2) for c in _p + _R @ np.array((0.0, -16.5, z), float)] for z in (25.0, 28.4)], "closed": False, "r": 2.75, "color": 0xef4444 if float((_mbR.T @ (_p - _mbp))[0]) < 0 else 0x38a3ff}
-    A.steps[45].kw["bands"].append(_peg); A.meta["finalBands"].append(dict(_peg))
+    A.steps[45].kw["bands"].append(_peg); A.meta["finalBands"].append(dict(_peg, pts=[_ground(v) for v in _peg["pts"]]))
 # ── 03·04 1차(2026-12-27, 교재 70~79쪽) — 번호별 사용 부품·창고·숨김 ──
 USED = {
     1: "315프레임 2, DC모터 2", 2: "713프레임 1, 17프레임 2", 3: "2단블록 2, 27프레임 1", 4: "T축 2, 큰기어 2", 5: "축 2, 작은기어 4", 6: "부시 2",

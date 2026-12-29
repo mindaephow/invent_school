@@ -12,6 +12,7 @@ BUSH_ID = 'b0a436b3-2ef5-4da6-b33d-a39d67d8f2c1'   # 큐보 · 부시 행
 HOLE_R = 3.6                                          # 이보다 안쪽 점은 구멍(열십자) — 크기를 바꾸지 않는다
 args = [a for a in sys.argv[1:] if not a.startswith('--')]
 WRITE = '--write' in sys.argv
+TH = next((float(a.split('=')[1]) for a in sys.argv if a.startswith('--두께=')), None)   # 사용자 2026-12-29: 5.5 → 5 (대가리 1.5 는 두고 몸통만 줄인다)
 if len(args) != 2: sys.exit(__doc__)
 BIG, SMALL = float(args[0]) / 2, float(args[1]) / 2   # 목표 반지름(대가리, 몸통)
 
@@ -41,6 +42,10 @@ rn = np.interp(r, [0, HOLE_R, r_small, r_big], [0, HOLE_R, SMALL, BIG])
 sc = np.where(r > 1e-9, rn / np.maximum(r, 1e-9), 1.0)
 V[:, :, 0] = cx + (V[:, :, 0] - cx) * sc
 V[:, :, 1] = cy + (V[:, :, 1] - cy) * sc
+if TH:
+    z0, z1, head = z.min(), z.max(), 1.5   # z 최소 끝 = 대가리(넓은 쪽)
+    assert float(r[np.abs(z - z0) < 0.01].max()) > float(r[np.abs(z - z1) < 0.01].max()) - 0.01
+    zn = V[:, :, 2].copy(); V[:, :, 2] = np.where(zn > z0 + head, z0 + head + (zn - z0 - head) * (TH - head) / (z1 - z0 - head), zn)
 a['v'] = V.astype(np.float32)
 N = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]); L = np.linalg.norm(N, axis=1); L[L == 0] = 1
 a['n'] = (N / L[:, None]).astype(np.float32)
@@ -61,7 +66,13 @@ d = json.loads(json.dumps(row))
 d['spec']['shapes'][0]['fileDataUrl'] = 'data:application/octet-stream;base64,' + base64.b64encode(stl).decode()
 t = d['connectors']['size'][1]
 d['size'] = '%g×%g×%gmm' % (BIG * 2, BIG * 2, t)
-d['connectors']['size'] = [BIG * 2, t, BIG * 2]
+d['connectors']['size'] = [BIG * 2, TH or t, BIG * 2]
+if TH and TH != t:
+    d['size'] = '%g×%g×%gmm' % (BIG * 2, BIG * 2, TH)
+    for h in d['connectors']['holes']:   # 구멍은 대가리 쪽 끝 위치를 두고 길이만 줄인다
+        h['len'] = round(h['len'] - (t - TH), 3); h['pos'] = [h['pos'][0], h['pos'][1], h['pos'][2]]
+    det0 = d.setdefault('detail', {}); det0.setdefault('크기_mm', {}).update({'높이(y)': TH, '출처': '[사용자 2026-12-29] 두께 %g(넓은 쪽 1.5) · 큰 쪽 지름 10 · 작은 쪽 9' % TH})
+    for h in det0.get('구멍', {}).get('목록', []): h['길이'] = round(h['길이'] - (t - TH), 3)
 det = d.setdefault('detail', {})
 det.setdefault('크기_mm', {}).update({'가로(x)': BIG * 2, '세로(z)': BIG * 2, '큰 쪽 지름': BIG * 2, '작은 쪽 지름': SMALL * 2})
 det.setdefault('대가리_몸통', {}).update({'대가리 지름_mm': BIG * 2, '몸통 지름_mm': SMALL * 2})

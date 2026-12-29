@@ -1,17 +1,18 @@
 {
  "step": 34,
  "speed": 0.5,
- "durationMs": 5376,
+ "durationMs": 2106,
  "moverCount": 2,
  "startFloating": true,
- "finalSeated": true,
  "order": [
-  "129:데코바퀴@2313",
-  "130:부시@3833"
+  "129:c329ef7f@1804",
+  "130:b0a436b3@1804"
  ],
+ "finalSeated": true,
  "movers": [
   {
    "idx": 129,
+   "type": "robot:c329ef7f-19ef-4284-a52e-551db3150c20",
    "start": [
     60.5,
     24,
@@ -21,22 +22,80 @@
     18,
     24,
     -150
-   ]
+   ],
+   "travel": 42.5,
+   "startMs": 1804,
+   "endMs": 1804
   },
   {
    "idx": 130,
+   "type": "robot:b0a436b3-2ef5-4da6-b33d-a39d67d8f2c1",
    "start": [
-    97.25,
+    97,
     24,
     -150
    ],
    "final": [
-    28.75,
+    28.5,
     24,
     -150
+   ],
+   "travel": 68.5,
+   "startMs": 1804,
+   "endMs": 1804
+  }
+ ],
+ "frames": [
+  {
+   "t": 0,
+   "left": [
+    42.5,
+    68.5
+   ]
+  },
+  {
+   "t": 333,
+   "left": [
+    42.5,
+    68.5
+   ]
+  },
+  {
+   "t": 637,
+   "left": [
+    42.5,
+    68.5
+   ]
+  },
+  {
+   "t": 1131,
+   "left": [
+    42.5,
+    68.5
+   ]
+  },
+  {
+   "t": 1447,
+   "left": [
+    42.5,
+    68.5
+   ]
+  },
+  {
+   "t": 1804,
+   "left": [
+    0,
+    0
+   ]
+  },
+  {
+   "t": 2105,
+   "left": [
+    0,
+    0
    ]
   }
  ],
- "savedAt": "2026-12-28 16:43:27",
- "stepHash": "3cbdd6a5ba02b906"
+ "savedAt": "2026-12-29 19:08:44",
+ "stepHash": "636cfd2f7581f775"
 }
