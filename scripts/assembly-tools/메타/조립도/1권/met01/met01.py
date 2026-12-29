@@ -197,7 +197,7 @@ for wx in (35, -35):
         s12.attach("8볼트", T, {"p1": (mb, hid(mb, -wx, -wz))}, joinOrder=3)
 s13 = SKEL[12]; s13.note = "[교재 13] 전원 케이블을 연결하고, 왼쪽·오른쪽 DC모터 케이블을 메인보드의 같은 쪽 커넥터에 검정 선이 아래로 오게 꽂아요."
 s13.cam = (3.14, 0.35, False, None, None, None); s13.camSrc = "eye"
-# 13번 케이블(줄 bands, 큐보 _cables 와 같은 형식): 모터선 검정(아래)·빨강 2가닥 — 모터에서 나온 토막 끝 → 메인보드 L·R 커넥터, 전원선 = 케이스 → 메인보드 BAT
+# 13번 케이블(줄 bands, 큐보 _cables 와 같은 형식): 모터선 검정(아래)·흰색 2가닥 — 모터에서 나온 토막 끝 → 메인보드 L·R 커넥터, 전원선 = 케이스 → 메인보드 BAT
 def _smooth(P, n=7):
     P = [np.array(a, float) for a in P]; Q = [P[0]] + P + [P[-1]]; out = []
     for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]):
@@ -207,20 +207,19 @@ def _smooth(P, n=7):
 def _band(P, r, color): return {"pts": P, "closed": False, "r": r, "color": color}
 on_mb = lambda x, y, z: mb.p + R_mb @ np.array([x, y, z], float)
 cables = []
-# 메타 모터선 = 검정·빨강 2선 + 2핀(부품규격.md). 표시 형식은 스카이(cubo_finish_sky motor_leads·motor_mb_ends): 양쪽 토막선 + 좌우 색 띠 + 단자 테두리. 큐보 3선·흰 선을 쓰지 않는다.
-BLK, RED = 0x111214, 0xc8202a
+# 메타 DC모터선 = 검정·흰색 2선 + 2핀(부품규격.md). 표시 형식은 스카이(cubo_finish_sky motor_leads·motor_mb_ends): 양쪽 토막선 + 좌우 색 띠 + 단자 테두리. 큐보 3선·흰 선을 쓰지 않는다.
+BLK, WHT = 0x111214, 0xffffff
 seg = lambda P, r, c: [_band([[round(float(v), 2) for v in a_], [round(float(v), 2) for v in b_]], r, c) for a_, b_ in zip(P, P[1:])]
 for st_, sg, col in ((st1, 1, 0xe0182d), (st2, -1, 0x2563eb)):     # 왼쪽 모터 = L(빨강 띠), 오른쪽 = R(파랑 띠)
-    mo = part(st_, "DC모터"); lx = -21.5 * sg
-    for dz, o, wc in ((1.3, -1.0, BLK), (-1.3, 1.0, RED)):         # 책 13번: 검정색 선이 아래(버튼 쪽)
+    mo = part(st_, "DC모터"); lx = -21.5 * sg; out = mo.R @ np.array([1.0, 0, 0])   # out = 선이 모터에서 나가는 쪽(뒤)
+    for dz, o, wc in ((1.3, -1.0, BLK), (-1.3, 1.0, WHT)):         # 책 13번: 검정색 선이 아래(버튼 쪽)
         w = [on_mb(lx, 9, -7.5 + dz), on_mb(lx, 15, -7.5 + dz), on_mb(lx - 9 * sg, 17, -7.5 + dz), on_mb(lx - 20 * sg, 14, -7.5 + dz)]
         cables += seg([on_mb(lx, 4, -7.5 + dz), w[0]], 1.2, 0x161616) + seg(w, 0.9, wc)           # 꽂힌 2핀 플러그 + 짧은 선
-        e = mo.p + mo.R @ np.array([-31.0, 1.44 * o, 3.0])                                        # 모터 부품의 선 토막 끝
-        f = np.array([e[0], e[1], e[2] + 7.0])
-        cables += seg([e, f, (sg * 46 + o, e[1], f[2] + 2), (sg * 58 + o, e[1], f[2] + 2)], 0.9, wc)
+        e = mo.p + mo.R @ np.array([31.0, -15.5, -1.44 * o])                                      # 모터 부품의 선 토막 끝(축 쪽 끝·아랫면, make-metasky-parts pinWire)
+        cables += seg([e, e + out * 16], 0.9, wc)
     cables += seg([on_mb(lx - 11 * sg, 16.6, -7.5), on_mb(lx - 15 * sg, 15.6, -7.5)], 2.6, col)     # 색 띠(보드 쪽)
-    z_ = (mo.p + mo.R @ np.array([-31.0, 0, 3.0]))
-    cables += seg([(sg * 49, z_[1], z_[2] + 9), (sg * 53, z_[1], z_[2] + 9)], 2.6, col)             # 색 띠(모터 쪽)
+    z_ = mo.p + mo.R @ np.array([31.0, -15.5, 0])
+    cables += seg([z_ + out * 6, z_ + out * 10], 2.6, col)                                         # 색 띠(모터 쪽)
     c_ = [on_mb(lx + dx, 6.3, -7.5 + dz) for dx, dz in ((-3.4, -3.0), (3.4, -3.0), (3.4, 3.0), (-3.4, 3.0))]
     cables += seg(c_ + c_[:1], 0.45, col)                                                          # 단자 테두리
 j = on_mb(-8, 0, 36)                                                              # BAT 잭(버튼 쪽 옆면)
