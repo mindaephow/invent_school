@@ -288,6 +288,14 @@ const plus = (w, t) => CS([R(w, t), R(t, w)])
 // 메타: 바퀴·톱니바퀴는 서보모터 육각 돌기에 끼운다(사용자 2026-12-22). 크기 = 큐보 서보혼 육각(꼭짓점 2.5)
 const META_HEX = () => hexCS(2.5 * Math.sqrt(3))
 const metaHole = (p, z, len) => { p.lines = '#9a9da1'; p.holes = [hz(0, 0, z, len, 2.5), ...p.holes]; return p }
+// 메타 모터 혼(1권 7·8·15쪽 그림, 사용자 2026-12-30 "책대로"): 구멍 간격 10 은 확정, 나머지 치수는 추정. z 작은 쪽 = 프레임이 얹히는 면, z 큰 쪽 = 모터 쪽
+function metaHorn() {
+  const flat = E(R(22, 12.2).subtract(CS([C(1.5, -5.3, 0), C(1.5, 4.7, 0)])), 3, 3)
+  const lips = E(R(22, 12.2).intersect(R(11, 20, 5.5)).subtract(R(30, 9.2)), 3)   // 축 쪽 절반의 양옆 턱(폭 1.5, 안쪽 사이 9.2). 판과 같은 윤곽에서 잘라 옆면이 어긋나지 않게
+  // 육각 주머니(깊이 5 = 축 길이)는 90° 돌린다: 혼의 긴 축(x)은 모터의 긴 축(x)과 직각으로 끼워진다
+  const body = U(flat, lips, cyl(6, 4, 6, 4.7, 0)).subtract(E(META_HEX().rotate(90).translate([4.7, 0]), 5.1, 5))
+  return skyC(P(body, '검정'), { holes: [hz(-5.3, 0, 4.5, 3, 1.5), hz(4.7, 0, 4, 2, 1.5), { ...hz(4.7, 0, 7.5, 5, 2.5), through: false }] })
+}
 // 메타 작은바퀴(1권 13·16쪽): 살 3개 + 바깥 면 원판에 작은 구멍 6(60° 간격) + 안쪽 육각 보스. 치수는 그림 비율 추정(타이어 반지름 21 기준)
 function metaSmallWheel() {
   const w = 9, p = wheel(21, w, 17, '검정', '#2a2c30', 0, 0, true)
@@ -603,7 +611,7 @@ function make(cat, name) {
       '작은기어': () => metaHole(gear(12, '검정', 0, 0, true), 2, 6), '큰기어': () => skyC(metaHole(gear(34, '검정', 4, 0, true), 2, 6), { holes: [0, 1, 2, 3].map((i) => hz(+(15.51 * Math.cos(i * Math.PI / 2)).toFixed(2), +(15.51 * Math.sin(i * Math.PI / 2)).toFixed(2), 2, 4, 2.6)) }),
       '작은바퀴': metaSmallWheel, '데코바퀴': () => metaHole(wheel(23, 8, 18, '검정', '#3a3d42', 5, 0, true), 4, 7), '중간바퀴': () => metaHole(wheel(32, 24, 21, '검정', '#2a2c30', 6, 36, true), 12, 23),
       'DC모터': () => metaMotor('#c8202c', ['#111214', '#c8202a'], 'DC-300'), '서보모터': () => metaMotor('#2458b8', ['#111214', '#eee3c0', '#eee3c0']),
-      '모터 혼': () => skyC(P(U(plate(R(24, 15, 0, 0, 1), [[-7, 0, 1.5]], 3), ring(6, 3, 7, 0, 5, 0).subtract(E(hexCS(6, 5, 0), 9, -1))), '검정'), { holes: [hz(-7, 0, 1.5, 3, 1.5), hz(5, 0, 3.5, 7, 3)] }),
+      '모터 혼': () => metaHorn(),
       '메인보드1': () => metaMainboard(),
       '메인보드2': () => metaMainboard2(), '검정 구멍판': () => metaHolePlate(), '1단 부싱': () => metaBush(1), '3단 부싱': () => metaBush(3), '긴 축': () => metaLongAxle(),
       '건전지 케이스': () => metaBattery(),
