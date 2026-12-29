@@ -18,16 +18,28 @@
 "noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"DC모터": 2,
+"8볼트": 2,
+"5볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은바퀴": 2,
+"5볼트": 2
+},
+"noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"135브라켓": 2,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "6": {
 "parts": {},
