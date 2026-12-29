@@ -86,10 +86,35 @@ for h in ("h1", "h105", "h8", "h112"):   # x −55(1번 칸)·x 5(7번 칸), 줄
     # 너트: 서포트 수나사에 꿴 너트는 recv 의 against 가 판 면에 앉히지 않는다 → 몸통 면이 프레임 구멍 아랫면에 닿는 place_rest 로 계산(안내점 = 서포트 돌기 끝)
     s2.place_rest("너트", cols(X, -Y, -Z), "h1", pl, h, (0, -1, 0), via=(sp, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3)
 s2.cam = (0.0, 0.75, False, None, None, None); s2.camSrc = "eye"
+# ── 3 ── 교재 34쪽: DC모터 2개를 프레임 아래 브라켓에 단다(앞 +Z 1, 뒤 -Z 1, 육각 축은 둘 다 왼쪽 -X). 모터 귀 왼쪽 = 8볼트+너트(23브라켓), 오른쪽 = 5볼트(22브라켓 나사산).
+#        책 분홍 링 = 귀 가운데 구멍(h7 왼쪽·h6 오른쪽) ↔ 브라켓 세운 날개 아래 구멍(h2). 모터는 앞뒤 X축 180° 관계(축 높이 같음).
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 프레임 아래 앞뒤 브라켓에 DC모터 2개를 대고, 왼쪽 귀는 8볼트와 너트로, 오른쪽 귀는 5볼트로 고정해요."
+import copy, violations_meta as violations, partlib_meta as partlib
+def drawn(q):   # 2번에서 뒤집어 놓은 뒤의 자세(3번 화면)
+    c = copy.copy(q); c.p, c.R = (np.array(v, float) for v in violations._drawn_pose(A, q, 3)); return c
+for front in (True, False):
+    O = Z if front else -Z                                     # O = 모터가 바깥으로 나가는 쪽
+    br = {n: next(q for q in s1.parts if q.n == n and float(drawn(q).p @ O) > 0) for n in ("23브라켓", "22브라켓")}
+    R_m = cols(-X, O, np.cross(-X, O))                          # 모터: 육각 축 바깥·왼쪽(-X)
+    hL, hR = drawn(br["23브라켓"]).hole("h2"), drawn(br["22브라켓"]).hole("h2")
+    # 모터 귀 가운데 구멍 h7(로컬 +x = 왼쪽 -X)의 뒷면이 23브라켓 날개 바깥 면에 닿는다(위치 = 두 구멍 연결점 + 두 두께의 절반). 책처럼 모터 화살표는 없고 볼트·너트 화살표만
+    ear = next(h for h in partlib.get("DC모터")["holes"] if h["id"] == "h7")["len"]
+    mo = s3.place_next("DC모터", R_m, "h7", drawn(br["23브라켓"]), "h2", offset=tuple(float(v) for v in O * (hL["len"] + ear) / 2),
+                       dir=[float(v) for v in O], joinOrder=1)
+    R_b = cols(X, O, np.cross(X, O))                            # 볼트: 머리 바깥
+    bl = s3.attach("8볼트", R_b, {"p1": (mo, "h7")}, joinOrder=2)
+    s3.attach("5볼트", R_b, {"p1": (mo, "h6")}, joinOrder=2)
+    s3.recv("너트", cols(X, -O, np.cross(X, -O)), {"h1": (bl, "p1")}, dir=[float(v) for v in -O], against=(drawn(br["23브라켓"]), "h2"), holeThick=True, joinOrder=3)
+s3.cam = (0.0, 1.2, False, None, None, None); s3.camSrc = "eye"
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+# 도구한계: auto_hover 의 '순서 쌓기'가 마주 보는 반대쪽 모터(-Z/+Z)를 같은 길의 먼저 끼우는 부품으로 읽어 3번 너트를 123mm 띄운다(반대쪽 모터를 뚫고 온다) → 받는 부품 기본 띄움(hovercheck.HOVER_RECV)으로 되돌린다
+import hovercheck
+for _q in A.steps[2].parts:
+    if _q.n == "너트": _q.extra["hover"] = hovercheck.HOVER_RECV
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
