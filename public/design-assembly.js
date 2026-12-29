@@ -1601,8 +1601,10 @@
     const warn = o.warn ? `<div style="margin-top:6px;color:#C0261C;font-weight:700;">⚠ ${o.warn}</div>` : '';
     const modeSay = `<b>${o.leds.join('번 + ')}번</b> 불을 켜고 <b>START</b>를 눌러요.`;
     const servo = o.servo ? `서보모터 → <b>OUT ${o.servo}</b>` : '', wires = [o.motor, servo].filter(Boolean).join('<br>');
-    return { tabs: DRIVE_TABS.filter((x) => o.remote || x[0] !== 'pair'), page: {
-      move: () => (o.text ? `<div style="margin-top:8px;">${o.text}</div>` : '') + (o.moves ? '<div style="font-size:12px;color:#555;margin:6px 0;">빨간 동그라미 버튼을 눌러요.</div>' + cMove(o.moves) : '') + warn,
+    // o.special: 작품만의 준비·사용 방법 [버튼 이름, [[순번, 글]…]] — 기본 버튼 뒤에 따로 둔다(CLAUDE.md '조종 안내 버튼')
+    return { tabs: [...DRIVE_TABS.filter((x) => o.remote || x[0] !== 'pair'), ...(o.special ? [['special', o.special[0]]] : [])], page: {
+      special: () => cHead(o.special[0]) + pairSteps(o.special[1]) + warn,
+      move:() => (o.text ? `<div style="margin-top:8px;">${o.text}</div>` : '') + (o.moves ? '<div style="font-size:12px;color:#555;margin:6px 0;">빨간 동그라미 버튼을 눌러요.</div>' + cMove(o.moves) : '') + warn,
       pair: () => cHead('메인보드와 연결하기') + pairSteps(o.pair || cPair()) + '<div style="margin-top:6px;font-size:13px;">친구들과 <b>한 명씩 차례로</b> 해요.</div>',
       mode: () => cHead(o.mode) + (o.board || cBoard)(o.leds) + pairSteps([...(wires ? [['선', wires]] : []),['1', '<b>POWER</b>를 눌러 전원을 켜요.'], ['2', `<b>MODE</b>를 눌러 <b>${o.leds.join('번 + ')}번</b> 불을 켜요.`], ['3', '<b>START</b>를 눌러요.'], ...(o.extra ? [['4', o.extra]] : [])]) + warn,
       fix: () => cChecks([
@@ -1657,7 +1659,9 @@
       'cubo-4-bladebattle': drive(1, [1], { servo: 3, motor: '회전 모터(블레이드) → 왼쪽 <b>L MOTOR</b>, 구동 모터 → 오른쪽 <b>R MOTOR</b>', text: '친구들과 배틀 게임을 해 봐요. 버튼에서 손을 떼면 멈춰요.', moves: [...WAY, ['블레이드 회전', 'F1']] }),
       // 교재 4권 68·80·89~90·101·114쪽 '작동방법'
       'cubo-4-bulldozer': drive(6, [1, 2], { servo: 3, motor: SIDE, moves: fine([['도저 올리기', 'F1'], ['도저 내리기', 'F3']]) }),
-      'cubo-4-vulcan': own(7, [2, 3], { servo: 3, motor: SIDE, text: '<b>터치센서</b>를 누르면 발사체가 발사돼요.', extra: '터치센서 → <b>INPUT A</b>', warn: NOSHOOT }),
+      'cubo-4-vulcan': own(7, [2, 3], { servo: 3, motor: SIDE, text: '<b>터치센서</b>를 누르면 발사체가 발사돼요.', extra: '터치센서 → <b>INPUT A</b>', warn: NOSHOOT,
+        // 교재 4권 79쪽 51~53번
+        special: ['🧺 발사체 장전방법', [['1', '<b>발사체</b>를 만들어요(빨간 프레임 2장씩 4개).'], ['2', '장전손잡이의 긴 축 2개에 발사체를 <b>위에서</b> 끼워요.'], ['3', '손잡이를 <b>뒤집어</b> 바퀴 뒤 상자에 <b>위에서</b> 넣어요.'], ['4', '<b>장전손잡이를 분리</b>해요.']]] }),
       'cubo-4-apc': drive(8, [3, 4], { servo: 3, motor: SIDE, text: '<b>고무밴드 장전</b>: <b>R</b>을 한 번 눌러 서보모터를 장전 위치로 돌린 다음, 차례대로 고무밴드를 걸어요(3발).', moves: fine([['발사', 'R']]), warn: NOSHOOT }),
       'cubo-4-racingcar': drive(9, [1, 3], { servo: 3, motor: SIDE, moves: [...WAY, ...CBOTH] }),
       'cubo-4-cannon': own(10, [2, 4], { servo: 3, motor: SIDE, text: '캐논에 <b>탁구공</b>을 넣어요.<br><b>손잡이</b>를 내리면 <b>적외선 센서</b>가 알아채 탁구공이 발사돼요.', extra: '적외선 센서 → <b>INPUT A</b>', warn: NOSHOOT }),
