@@ -168,9 +168,11 @@ function metaMain() {
 // 메타 금속 브라켓
 // 날개 규칙(사용자 2026-12-23): 구멍 2개 = 간격 10, 3개 = 간격 5. 구멍 지름 3 = 프레임과 같음(추정)
 // 메타 브라켓 규격(사용자 2026-12-23): 두께 1, 날개 폭 9(프레임 8 + 두께 1), 날개 길이 = 9 + 피치×(구멍-1), 구멍은 날개 끝에서 4 부터 피치대로(꺾인 모서리에서 5)
-const mArm = (n, p, w = 9, ys = [0]) => { const L = 9 + p * (n - 1); return plate(R(L, w, L / 2, 0, 2), Array.from({ length: n }, (_, i) => ys.map((y) => [5 + i * p, y, 1.5])).flat(), 1) }
-const mHoles = (n, p, deg, ys = [0]) => Array.from({ length: n }, (_, i) => ys.map((y) => { const x = 5 + i * p, v = [x, y, 0.5]; return { pos: deg === null ? [-x, y, 0.5] : rotY(v, deg), dir: deg === null ? [0, 0, 1] : rotY([0, 0, 1], deg), len: 1, r: 1.5 } })).flat()
-const mL = (na, pa, nb, pb, color = '은색') => Object.assign(P(U(mArm(na, pa).mirror([1, 0, 0]), mArm(nb, pb).rotate([0, -90, 0])), color), { holes: [...mHoles(na, pa, null), ...mHoles(nb, pb, -90)] })
+// 메타 브라켓: 꺾임에서 첫 구멍까지 BEND = 프레임 끝~구멍 4 + 여유 1.5(사용자 2026-12-30), 구멍에서 날개 끝까지 4. 테크닉은 5 그대로(e 인자)
+const BEND = 5.5
+const mArm = (n, p, w = 9, ys = [0], e = BEND) => { const L = 4 + e + p * (n - 1); return plate(R(L, w, L / 2, 0, 2), Array.from({ length: n }, (_, i) => ys.map((y) => [e + i * p, y, 1.5])).flat(), 1) }
+const mHoles = (n, p, deg, ys = [0], e = BEND) => Array.from({ length: n }, (_, i) => ys.map((y) => { const x = e + i * p, v = [x, y, 0.5]; return { pos: deg === null ? [-x, y, 0.5] : rotY(v, deg), dir: deg === null ? [0, 0, 1] : rotY([0, 0, 1], deg), len: 1, r: 1.5 } })).flat()
+const mL = (na, pa, nb, pb, color = '은색', e = BEND) => Object.assign(P(U(mArm(na, pa, 9, [0], e).mirror([1, 0, 0]), mArm(nb, pb, 9, [0], e).rotate([0, -90, 0])), color), { holes: [...mHoles(na, pa, null, [0], e), ...mHoles(nb, pb, -90, [0], e)] })
 
 // ── 블록(돌기 끼움) ──
 const peg = (x, y, z, dir) => { // dir: [dx,dy]
@@ -559,7 +561,7 @@ function technic(name) {
   if (name === '5mm볼트') return bolt(5, 1.5, 2.5, '금색', false, 1.2)
   if (name === '8mm볼트') return bolt(8, 1.5, 2.5, '은색', false, 1.2)
   return ({
-    'L2X2': () => mL(2, 10, 2, 10), 'L2X6': () => mL(6, 10, 2, 10), 'L탭2X3': () => mL(2, 10, 3, 10),   // 책 그림: 두 날개 구멍 간격이 같다(메타 23브라켓은 3구 쪽이 5 라 다름)
+    'L2X2': () => mL(2, 10, 2, 10, '은색', 5), 'L2X6': () => mL(6, 10, 2, 10, '은색', 5), 'L탭2X3': () => mL(2, 10, 3, 10, '은색', 5),   // 책 그림: 두 날개 구멍 간격이 같다(메타 23브라켓은 3구 쪽이 5 라 다름)
     '모터혼': () => make('meta', '모터 혼'), '3핀 케이블': () => cable3(), '3핀 연장핀': () => make('cubo', '3P 연장핀'),
     '플랜지너트': technicFlangeNut, 'DC모터(R-120)': technicMotor, '타이어': technicTire, '휠': () => technicRim(true), '바퀴': technicWheel,
     'CPU보드': technicCpu, '배터리 케이스': technicBatteryCase,
@@ -590,11 +592,11 @@ function make(cat, name) {
       const ys = [-5, 0, 5], body = U(mArm(3, 5, 19, ys).mirror([1, 0, 0]), mArm(1, 5, 19, ys).rotate([0, -90, 0]))
       return Object.assign(P(body, '은색'), { holes: [...mHoles(3, 5, null, ys), ...mHoles(1, 5, -90, ys)] })
     }
-    if (name === '135브라켓') { // 두 날개 모두 20: 눕힌 날개 2구(간격 10), 꺾인 날개 3구(간격 5, 첫↔셋째 10) — 사용자 2026-12-23
-      const t = 1, w = 9, r = 1.5, arm = (xs) => plate(R(19, w, 9.5, 0, 2), xs.map((x) => [x, 0, r]), t)
-      const flat = arm([5, 15]).mirror([1, 0, 0]), up = arm([5, 10, 15]).rotate([0, -45, 0]), body = U(flat, up, along(cyl(t / 2, w, -w / 2, 0, -t / 2, 8), 'y')).rotate([0, 0, 180])
+    if (name === '135브라켓') { // 두 날개 모두 19.5(꺾임~구멍 5.5): 눕힌 날개 2구(간격 10), 꺾인 날개 3구(간격 5, 첫↔셋째 10) — 사용자 2026-12-23·12-30
+      const t = 1, w = 9, r = 1.5, L = 14 + BEND, a = BEND, b = BEND + 5, c = BEND + 10, arm = (xs) => plate(R(L, w, L / 2, 0, 2), xs.map((x) => [x, 0, r]), t)
+      const flat = arm([a, c]).mirror([1, 0, 0]), up = arm([a, b, c]).rotate([0, -45, 0]), body = U(flat, up, along(cyl(t / 2, w, -w / 2, 0, -t / 2, 8), 'y')).rotate([0, 0, 180])
       const flip = (h) => ({ pos: [-h.pos[0], -h.pos[1], h.pos[2]], dir: [-h.dir[0], -h.dir[1], h.dir[2]], len: t, r })
-      return Object.assign(P(body, '은색'), { holes: [...[5, 15].map((x) => ({ pos: [-x, 0, t / 2], dir: [0, 0, 1] })), ...[5, 10, 15].map((x) => ({ pos: rotY([x, 0, t / 2], -45), dir: rotY([0, 0, 1], -45) }))].map(flip) })
+      return Object.assign(P(body, '은색'), { holes: [...[a, c].map((x) => ({ pos: [-x, 0, t / 2], dir: [0, 0, 1] })), ...[a, b, c].map((x) => ({ pos: rotY([x, 0, t / 2], -45), dir: rotY([0, 0, 1], -45) }))].map(flip) })
     }
     const t = {
       '너트': () => skyC(nut(4.3, 2, '검정', false, 1.5), { holes: [hz(0, 0, 1, 2, 1.5)] }), '링크너트': () => skyC(nut(4.3, 3, '은색', true, 1.5), { holes: [hz(0, 0, 2.35, 4.7, 1.5)] }), '와셔': () => skyC(washer(2.5, 1.6, '은색'), { holes: [hz(0, 0, 0.5, 1, 1.6)] }), '서포트 와셔': () => skyC(washer(2.5, 1.6, '금색'), { holes: [hz(0, 0, 0.5, 1, 1.6)] }),
