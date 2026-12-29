@@ -383,13 +383,10 @@ try:
     print("규칙 점검(rulecheck): ❌ %d번 %s — 자세한 해결 방법: python rulecheck_meta.py %s" % (len(_badn), _badn[:20], name) if _badn else "규칙 점검(rulecheck): ❌ 없음")
 except Exception as _e_:
     print("규칙 점검(rulecheck) 을 실행하지 못함:", str(_e_)[:100])
-# 도는 부품(축·T축·바퀴·기어·서보혼·DC모터)이 있는데 DB 에 관절이 하나도 없으면 경고 — 번호를 만들 때 바로 등록하는 규칙(사용자 지적 2026-11-01 조향자동차: 완성 직전까지 0개)
+# 모터에 도는 부품을 끼운 번호인데 그 번호의 관절이 DB 에 없으면 번호마다 경고(예전엔 조립도 전체가 0개일 때만 봐서 놓쳤다, 2026-12-30)
 try:
-    import _jq_meta as _jqq
-    _rot = sorted({_n for _st in asm for _p in _st.get("parts", []) for _n in [_p.get("n", "")] if _n in ("축", "T축", "중간바퀴", "작은바퀴", "큰기어", "작은기어", "서보혼", "스프라켓")})
-    _aid = re.search(r'id: "((?:met|cubo|eq[a-z]+)-[^"]+)"', open(name + "_entry.js", encoding="utf-8").read())
-    if _rot and _aid and not _jqq.get("ivs_assembly_joints", "assembly_id=eq.%s&select=joint_id&limit=1" % _aid.group(1)):
-        print("[경고] 도는 부품(%s)이 있는데 관절이 0개 — 번호를 만들 때 바로 관절·움직이는 묶음을 등록한다(메타/규칙/05_조립.md, CLAUDE.md '회전하는 곳은 항상 관절')" % ", ".join(_rot))
+    import joint_gate_meta
+    for _n_, _r_ in joint_gate_meta.missing(name).items(): print("[경고] ❌ %d번: 도는 부품(%s)의 관절이 없다 — 지금 등록한다(5_부품사전 G11). 등록 전에는 승인·완료 잠금이 막힌다" % (_n_, ", ".join(_r_)))
 except Exception as _e_:
     print("관절 점검을 실행하지 못함:", str(_e_)[:100])
 # 화면 "부품정리·창고정리" 표시(관리자 지시 2026-11-02): 평소 미완, 1차(모든 번호 기록)가 끝났을 때만 완료. 손으로 완료로 적지 않는다. parts_sum 을 켠 조립도만 표시한다.
