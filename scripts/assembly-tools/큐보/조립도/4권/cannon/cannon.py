@@ -507,7 +507,34 @@ s36.kw["moveMade"]["%d:%d" % (s35.index, s35.parts.index(SV35))]["marks"] = join
 _bt36 = s36.attach("서보고정볼트", np.eye(3), {"p1": (p713R, "h26")}, dir=[0, 1, 0], joinOrder=2, hostPose=True)
 _bt36.extra["pegDepth"] = _bt36.conn["pegs"][0]["len"]
 
-for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
+# ── 37 ── 교재 110쪽 37번(새 창고 3): 2단블록 4개를 윗돌기 위로 두 벌(서로 X 거울). 벌마다 받는 블록(긴 축 Z)의 -Z 옆 구멍에 끼우는 블록(긴 축 X)의 끝 돌기 — 벌1은 -X 쪽에서, 벌2는 +X 쪽에서
+s37 = SKEL[36]; s37.kw.pop("noPart", None)
+s37.note = "[교재 37] 2단블록의 끝 돌기를 다른 2단블록의 옆 구멍에 꽂아 ㄴ자 묶음 2개를 거울 모양으로 만든다."
+s37.cam = (-0.96, 0.97, False, None, None, None); s37.camSrc = "eye"
+_RA37 = orient("2단블록", {"돌기면 +z": "위", "홀면 +y": "+X"})   # 받는 블록: 긴 축 Z
+a37 = s37.place("2단블록", _RA37, (0, 10, 0))
+c37 = s37.place_next("2단블록", _RA37, "h1", a37, "h1", (-50, 0, 50))   # 둘째 벌의 받는 블록은 화면 오른쪽(+Z)에 나란히
+for _q in (a37, c37): _q.extra.update({"noGuide": True, "seated": True})   # 책 37번: 받는 블록은 화살표 없음(바탕)
+b37 = s37.attach("2단블록", _R2, {"p1": (a37, "h1")}, dir=[-1, 0, 0])
+d37 = s37.attach("2단블록", _R2, {"p2": (c37, "h1")}, dir=[1, 0, 0])
+
+# ── 38 ── 교재 110쪽 38번: 받는 블록의 +Z 옆 구멍에 긴 축 1개씩(긴 쪽이 벌1은 +X, 벌2는 -X), 축마다 부시 3개(짧은 쪽 2, 긴 쪽 1)
+s38 = SKEL[37]; s38.kw.pop("noPart", None)
+s38.note = "[교재 38] 묶음 2개의 옆 구멍에 긴 축 2개를 끼우고 부시 6개를 낀다(축마다 짧게 나온 쪽이 긴 쪽보다 하나 많다)."
+s38.cam = (-0.96, 0.97, False, None, None, None); s38.camSrc = "eye"
+_RAX38 = np.column_stack([(0.0, -1, 0), (1.0, 0, 0), (0, 0, 1)])   # 축 길이(로컬 y) → +X
+_bu38 = []
+for _f, _s in ((a37, 1.0), (c37, -1.0)):   # _s = 긴 쪽 방향(+X / -X)
+    _ax = s38.attach("축", _RAX38, {"p1": (_f, "h2")})
+    _ax.extra["seated"] = True   # 책 38번: 축은 이미 끼운 모양(화살표 없음) — dir 을 지우지 않으면 화살표가 중심에서 생긴다(G1b), 안내점은 남긴다
+    _ax.extra.pop("dir", None)
+    _face = float(_f.p[0]) - _s * partlib.get("2단블록")["size"][2] / 4   # 짧은 쪽 블록 옆면(몸통 폭 10 의 반)
+    mv.slide_end(_ax, (-_s, 0, 0), -_s * _face + 3 * partlib.get("부시")["size"][1])   # 짧은 쪽 끝 = 옆면에서 부시 3개 두께(15mm) 밖
+    _short, _long = ("-x", "+x") if _s > 0 else ("+x", "-x")
+    _g = mv.on_shaft(s38, "부시", _ax, _short, against=_f, joinOrder=1)
+    _bu38.append((mv.on_shaft(s38, "부시", _ax, _short, against=_g, joinOrder=2), _g, mv.on_shaft(s38, "부시", _ax, _long, against=_f, joinOrder=1)))
+
+for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,))):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
 for _q in s34.parts:
