@@ -368,6 +368,20 @@ for _f in (_fa, _fb):
     for _holes in (["h1", "h2"], ["h17", "h18"]):
         mv.pegs_into(s24, "2단블록", _RB24, _f, _holes, pegs=["p5", "p6"], hole_face="+y")
 
+# ── 25 ── 교재 107쪽 25번(새 부품 없음): 창고 3 의 24번 두 벌을 창고 2 로 불러와 벽 2장으로 세워(긴 축 Z 그대로, Z축 90° — 블록이 안쪽) 59프레임 바깥 끝 줄의 1·9번째 열에 블록 끝 돌기를 꽂는다(링 4 = 판마다 2)
+s25 = SKEL[24]; s25.kw.pop("noPart", None)
+s25.note = "[교재 25] 프레임과 블록 묶음 2개를 세워 판 바깥쪽 끝 구멍에 블록 끝 돌기를 꽂는다."
+s25.kw["madeNoPart"] = True
+s25.cam = (-2.45, 0.95, False, [(sx * 100, y, z) for sx in (-1, 1) for y, z in ((10, -40), (125, -30), (125, 75))], None, None); s25.camSrc = "eye"   # 책처럼 두 벽 면이 다 보이는 시점
+for _ids, _f, _row, _deg, _peg, _name in (((1, 4, 5), s20.parts[0], 5, -90, "p1", "24번 왼쪽 벽"), ((0, 2, 3), s20.parts[1], 1, 90, "p2", "24번 오른쪽 벽")):
+    _g = [s24.parts[i] for i in _ids]
+    _Rw = euler_to_R([0, 0, _deg])
+    _q = copy.copy(_g[1]); _q.p, _q.R = _Rw @ _q.p, _Rw @ _q.R   # 세운 뒤 자세의 아래 블록(-z) 끝 돌기 → 판 1열 구멍
+    _sh = merge_shift(_q, _peg, _f, faces.resolve_item(partlib.get("59프레임"), "홀면 +y 열1·줄%d" % _row)[0])
+    s25.move_made(A.group(_name, _g), _Rw, pivot=np.zeros(3), shift=_sh, hover=mv.plate_hover(), group=_name)
+    for _b in _g[1:]:
+        s25.kw["moveMade"]["%d:%d" % (s24.index, s24.parts.index(_b))]["marks"] = join_marks(_b, [_f])
+
 for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ())):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
