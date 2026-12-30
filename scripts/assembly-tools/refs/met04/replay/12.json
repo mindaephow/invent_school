@@ -1,0 +1,17 @@
+{
+ "step": 12,
+ "speed": 1,
+ "durationMs": 4472,
+ "moverCount": 4,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "데코바퀴@1337",
+  "데코바퀴@1954",
+  "5볼트@2572",
+  "5볼트@3521"
+ ],
+ "note": "감독이 읽은 재생 결과의 요약",
+ "savedAt": "2026-12-30 21:14:37",
+ "stepHash": "7492bd94fa8a0f7a"
+}

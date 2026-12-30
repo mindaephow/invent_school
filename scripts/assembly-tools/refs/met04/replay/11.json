@@ -1,0 +1,15 @@
+{
+ "step": 11,
+ "speed": 1,
+ "durationMs": 6277,
+ "moverCount": 30,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "왼팔·오른팔(13+13개)@2100~2700",
+  "5볼트 4개 하나씩@3300~5400"
+ ],
+ "note": "감독이 화면에서 읽은 재생 요약. 끝 화면은 책 11 오른쪽과 대조",
+ "savedAt": "2026-12-30 21:06:34",
+ "stepHash": "2c3edb0c74ab645b"
+}

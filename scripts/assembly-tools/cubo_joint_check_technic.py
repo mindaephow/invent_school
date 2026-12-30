@@ -8,9 +8,9 @@
 #   규칙 5~7  돌기 하나는 프레임 한 장의 구멍에만 든다(구멍 안에 완전히 든 구멍이 서로 다른 프레임 둘 이상이면 위반)
 #   규칙 10   방향 있는 부품(메인보드…): 책에서 읽은 특징 방향(<이름>_orient.json)과 모델이 같아야 하고, 기록이 없으면 위반
 #   규칙 13   블록·모터·메인보드 돌기를 프레임에 바로 꽂을 때 몸체와 프레임 면 사이 틈 0
-#   규칙 14·15 8볼트=프레임 2장(두께 합 10), 12볼트=프레임 3장(15)이 틈 없이 딱 붙어야 함
+#   규칙 14·15 (큐보 고정 두께 합은 이 브랜드에 안 맞아 뺌 — 규칙 9 가 실제 판 두께로 잰다)
 #   규칙 17   서보혼 hex(육각 구멍)는 서보모터 출력축 돌기에만 결합(8볼트·T축·핀·리벳 등 다른 부품은 불가, 사용자 2026-12-11) — T축·핀·리벳 등 다른 부품이 hex 에 끼면 위반(T축은 h1 관통 구멍으로)
-#   규칙 9    볼트·너트: 머리·너트가 판에서 떠 있거나(틈) 볼트 끝이 판 밖으로 나오면 위반
+#   규칙 9    볼트·너트: 머리는 판 면 위, 판끼리·너트는 틈·겹침 0, 볼트가 너트를 다 지나야 함(끝이 너트 밖으로 남는 것은 정상)
 # 앞 번호 부품이 같은 자리에 겹쳐 잡히는 중복(새 부품과 같은 이름·같은 자세)은 지우고 잰다.
 import asmpath  # 조립도 파일 자리(프로보테크닉/조립도/<권>/<이름>/) 연결
 import sys, os, glob, runpy
@@ -181,15 +181,10 @@ def check(A, k):
                     rel = pg["pos"] - ho["pos"]; al = float(rel @ ho["dir"]); lat = float(np.linalg.norm(rel - al * ho["dir"]))
                     if lat < 0.5 and abs(al) <= (ho.get("len", 4) or 4) / 2 + (pg.get("len", 0) or 0) / 2:
                         _em(out, "규칙17 %s %s 가 서보혼 육각 구멍(hex)에 걸림 — hex 는 서보모터 출력축 돌기 전용, %s 는 h1·h2 관통 구멍으로 지나야 함" % (P.n, pg["id"], P.n), P, H)
-    # 규칙 9 (볼트·너트)
-    rows = []; fast = []; cc.scan(A, k, dims, rows, fast)
-    for x in fast:
-        if x.get("kind") in ("8볼트", "12볼트"):
-            if not (-0.3 <= x["head_off"] <= 0.3): out.append("규칙9 %s 머리 %+.1fmm (머리는 홀라인에 딱 끼워져 프레임·브라켓 면 밖으로 넘치면 안 됨 — 사용자 2026-11-03. 넘치거나 떠 있으면 위반)" % (x["kind"], x["head_off"]))
-            if x["tip_off"] > (0.05 if x.get("nut") else 5.0): out.append("규칙9 %s 끝이 판 밖으로 %+.1fmm" % (x["kind"], x["tip_off"]))
-            want = {"8볼트": 10.0, "12볼트": 15.0}[x["kind"]]   # 규칙 14·15: 8볼트=프레임 2장, 12볼트=프레임 3장 — 틈 없이 딱 붙으면 판 두께 합이 10·15
-            if x.get("nut") and not x.get("gear") and abs(x["stack"] - want) > 0.3: out.append("규칙14·15 %s 가 지나는 판 두께 합 %.1fmm (프레임 %d장 = %.0fmm 이어야 함 — 틈이 있거나 판 수가 다름, 블록이 낀 번호는 확인)" % (x["kind"], x["stack"], 2 if x["kind"] == "8볼트" else 3, want))
-        elif "nut_off" in x and not (-1.2 <= x["nut_off"] <= 0.3): out.append("규칙9 너트가 판에서 %+.1fmm (너트 아래 턱은 프레임 홀 테두리에 1mm 들어가는 게 정상 — 사용자 2026-11-03. 떠 있거나 더 깊이 파묻히면 위반)" % x["nut_off"])
+    # 규칙 9 (볼트·너트): 큐보 고정값(두께 합 10·15, 머리 묻힘) 대신 부품 실제 치수로 잰다(stepchecks.bolt_fit, 2026-12-30)
+    for kind, b_, q, g in stepchecks.bolt_fit(vs, dims):
+        if kind == "short": _em(out, "규칙9 %s 가 짧아 %s 를 %.1fmm 못 지남" % (b_.n, q.n, g), b_, q)
+        else: _em(out, "규칙9 %s %s↔%s %s %+.1fmm" % (b_.n, {"head": "머리", "plate": "판", "nut": "너트·서포트"}[kind], q.n, "틈" if g > 0 else "겹침", g), b_, q)
     return sorted(set(out))
 
 STORED_JS = os.path.join(HERE, "..", "..", "public", "design-assemblies.js")

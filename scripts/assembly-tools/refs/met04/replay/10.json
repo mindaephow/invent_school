@@ -1,0 +1,16 @@
+{
+ "step": 10,
+ "speed": 0.5,
+ "durationMs": 8259,
+ "moverCount": 10,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "3~10(9번 받침 8개 함께)@3684",
+  "11:02c21505 너트@5212",
+  "12:02c21505 너트@6727"
+ ],
+ "note": "감독이 읽은 재생 결과의 요약(프레임 시계열 생략)",
+ "savedAt": "2026-12-30 20:58:06",
+ "stepHash": "bd1ec01a87c64c2e"
+}
