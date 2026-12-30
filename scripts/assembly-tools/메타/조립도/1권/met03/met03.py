@@ -223,6 +223,29 @@ for _name, _parts, _org, _R, _h3 in (("왼쪽 지지대", _unit, np.zeros(3), co
 for _h in ("h35", "h37", "h39", "h41"):
     s12.attach("5볼트", np.eye(3), {"p1": (fh, _h)}, joinOrder=2)
 s12.cam = (-2.51, 0.66, False, None, None, None); s12.camSrc = "eye"
+# ── 13 ── 교재 38쪽: 12번 T 묶음(T 틀+뒷바퀴 지지대)을 본체 +X 끝 135브라켓 2개의 꺾인 날개 위에 올린다. 책 분홍 링 = 세로 315 끝에서 둘째 칸(14칸)의 가운데 빈 줄 양옆 2곳(h14·h44) ↔ 브라켓 날개 가운데 구멍(h4).
+#        T 가 위·브라켓이 아래, 8볼트 2는 위에서·너트 2는 아래. 자세는 브라켓 날개 방향(h3→h5)과 날개 구멍 축에서 계산한다(각도 손값 없음).
+s13 = A.steps[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 뒷바퀴 묶음의 긴 프레임 끝을 메인프레임 오른쪽 끝 135브라켓 위에 올리고, 위에서 8볼트 2개를 넣어 아래에서 너트 2개로 조여요."
+brs = sorted([q for q in s5.parts if q.n == "135브라켓"], key=lambda q: float(q.p[2]))   # [-Z, +Z]
+_unitv = lambda v: np.array(v, float) / np.linalg.norm(v)
+u13 = _unitv(brs[0].hole("h5")["pos"] - brs[0].hole("h3")["pos"])                         # 날개가 뻗는 방향(위·바깥)
+n13 = _unitv(brs[0].R @ np.array(next(h for h in partlib.get("135브라켓")["holes"] if h["id"] == "h4")["dir"], float))   # 날개 구멍 축(위쪽 면)
+d_now = _unitv(fv.hole("h15")["pos"] - fv.hole("h1")["pos"]); n_now = fv.R[:, 1]         # T: 가로 프레임 → 세로 끝, 윗면
+_basis = lambda a, b: np.column_stack([a, b, np.cross(a, b)])
+R13 = _basis(-u13, n13) @ _basis(d_now, n_now).T
+tips = sorted([fv.hole(h) for h in ("h14", "h44")], key=lambda h: float((R13 @ h["pos"])[2]))   # [-Z, +Z]
+_hw = brs[0].hole("h4")
+target = _hw["pos"] + n13 * (_hw["len"] + _t) / 2                                       # T 구멍 가운데 = 날개 위에 닿는 자리
+_tgroup = [q for st_ in (s8, s9, s10, s11, s12) for q in st_.parts]                     # s10.parts 안에 둘째 벌 복사본(copy10)이 들어 있다
+_tgroup += [q for q in copy10.parts if q not in _tgroup]
+s13.move_made(Group("12번 T 묶음", _tgroup), R13, pivot=tips[0]["pos"], shift=tuple(float(v) for v in target - tips[0]["pos"]),
+              dir=[float(v) for v in n13], hover=hovercheck.HOVER, group="T 묶음", noGuide=True)
+for br_ in brs:
+    hv = min(("h14", "h44"), key=lambda h: float(np.linalg.norm(fv.hole(h)["pos"] - br_.hole("h4")["pos"])))
+    bl = s13.attach("8볼트", R13, {"p1": (fv, hv)}, joinOrder=2)
+    s13.recv("너트", R13 @ cols(X, -Y, -Z), {"h1": (bl, "p1")}, dir=[float(v) for v in -n13], against=(br_, "h4"), holeThick=True, joinOrder=3)
+s13.cam = (-1.02, 0.85, False, [[-130.0, 0.0, -90.0], [-130.0, 0.0, 70.0], [240.0, 0.0, 0.0], [150.0, 110.0, -45.0]], None, None); s13.camSrc = "fit"
 import hovercheck
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
@@ -232,6 +255,9 @@ import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 �
 import hovercheck
 for _q in A.steps[2].parts:
     if _q.n == "너트": _q.extra["hover"] = hovercheck.HOVER_RECV
+# 도구한계: auto_hover 가 45° 로 들린 T 묶음 위 13번 8볼트를 89mm 까지 띄운다 → T 띄움 + 받는 부품 기본 띄움
+for _q in s13.parts:
+    if _q.n == "8볼트": _q.extra["hover"] = hovercheck.HOVER + hovercheck.HOVER_RECV
 for _q in copy10.parts: _q.extra["hover"] = 0.01   # 둘째 벌은 이미 만든 모습(책 10번 오른쪽)이라 띄우지 않는다
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
