@@ -292,6 +292,7 @@ def tips_over(blocks):
 
 # 허브 오목 바닥의 바퀴 로컬 y(mm) — design-collision.js 176행 중간바퀴 ringBoxes(사용자 측정): 허브 관 y 4~15.17 안쪽이 비어 있고 그 바닥이 y=4
 RECESS_FLOOR_Y = {("중간바퀴", "h1"): 4.0}
+SEAT_UP = {("데코바퀴", "h1"): 4.0}   # attach(seat=…): 책에서 볼트 머리가 허브 안에 앉는 부품(3D 에 오목이 없다) — 머리 밑면을 받는 암나사 면에서 이만큼 올린다(mm)
 
 def _host(A, h):
     """받는/고정 부품: Part 객체이거나 '315프레임 3번' 같은 부품 번호 이름."""
@@ -753,6 +754,9 @@ class Step:
             _ht = head_thickness(n)
             if _ht is None: s.A.log(f"{s.index}단계 {n}: 머리 두께가 부품 상세내역에 없어 머리가 밖으로 남는 위치를 못 정했다(partlib_meta.py 로 heads_meta.json 을 만든다)")
             else: p = p - d0 * _ht
+        _seat = extra.pop("seat", None)   # ("데코바퀴", "h1") 처럼: 머리가 그 부품 허브 안에 앉는다(SEAT_UP) — 안내점도 같이 올린다
+        if _seat and p is not None and d0 is not None:
+            p = p - d0 * SEAT_UP[_seat]; marks = [rnd(np.array(m, float) - d0 * SEAT_UP[_seat]) for m in marks]
         part = Part(n, R, p if p is not None else (0, 0, 0), s, extra)
         for pid, (host, tgt) in items[1:]:
             pg = part.peg(pid); h = target(host, tgt, pg)

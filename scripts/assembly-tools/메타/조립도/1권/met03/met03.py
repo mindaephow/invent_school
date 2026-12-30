@@ -176,6 +176,16 @@ bt13 = s9.attach("5볼트", np.eye(3), {"p1": (fb, "h13")}, joinOrder=3)   # 브
 bt15 = s9.attach("5볼트", np.eye(3), {"p1": (fb, "h15")}, joinOrder=3)
 s9.recv("22브라켓", np.eye(3), {"h2": (bt13, "p1"), "h1": (bt15, "p1")}, dir=[0, -1, 0], against=(fb, "h13"), holeThick=True, joinOrder=2)
 s9.cam = (-0.17, 0.82, False, None, None, None); s9.camSrc = "eye"
+# ── 10 ── 교재 37쪽: 데코바퀴를 a 1칸 10서포트 위 끝에 올리고(바퀴 축 = 서포트 축 = +Y) 위에서 5볼트 1개를 서포트 암나사에 돌려 넣는다(머리는 바퀴 가운데 구멍 안).
+#        책 10번 오른쪽 = 두 벌이 나란히("8번부터 10번까지 한번 더"). 둘째 벌은 새로 만들지 않고 복사해 화면 가까운 쪽(+Z, 책의 아래쪽)에 바로 보이게 둔다(until=10 = 숨김 없음).
+s10 = A.steps[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 10서포트 위에 데코바퀴를 올리고 5볼트로 고정해요. 8번부터 10번까지 한번 더 만들어 똑같은 지지대를 2개 준비해요."
+_hs = sp8.hole("h1"); _top = _hs["pos"] + np.array((0.0, _hs["len"] / 2, 0.0))   # 10서포트 위 끝 구멍 입구
+bt10 = s10.attach("5볼트", np.eye(3), {"p1": (sp8, "h1")}, seat=("데코바퀴", "h1"), joinOrder=2)   # 머리는 바퀴 가운데(허브) 안에 앉는다 — 돌기가 바퀴 구멍과 서포트 암나사에 함께 들어간다
+s10.place_rest("데코바퀴", np.eye(3), "h1", sp8, "h1", (0, 1, 0), dir=[0, 1, 0], joinOrder=1)   # 바퀴 구멍은 뒤에 들어오는 5볼트 돌기가 꿴다(책에 화살표 없음 — 링만)
+_wd = partlib.get("데코바퀴")["size"][0]                          # 둘째 벌 간격 = 바퀴 지름의 1.5배(책 10번 오른쪽 위·아래 간격)
+copy10 = s10.copy_to_slot(Group("8~10번 한 벌", list(s8.parts) + list(s9.parts) + list(s10.parts)), 2, "뒷바퀴 지지대 둘째 벌", until=10, shift=(0, 0, 1.5 * _wd))
+s10.cam = (0.17, 0.97, False, [[-130.0, 0.0, -25.0], [70.0, 0.0, 100.0], [-62.5, 70.0, 0.0]], None, None); s10.camSrc = "fit"   # 4번째 = 화면에 담을 상자(둘째 벌이 왼쪽 부품 패널 뒤로 안 들어가게)
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
@@ -184,6 +194,7 @@ import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 �
 import hovercheck
 for _q in A.steps[2].parts:
     if _q.n == "너트": _q.extra["hover"] = hovercheck.HOVER_RECV
+for _q in copy10.parts: _q.extra["hover"] = 0.01   # 둘째 벌은 이미 만든 모습(책 10번 오른쪽)이라 띄우지 않는다
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
