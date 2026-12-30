@@ -45,12 +45,18 @@
 "noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4
+},
+"noPart": false
 },
 "8": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"10서포트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "9": {
 "parts": {},
