@@ -305,6 +305,25 @@ for _sup in _sps14:
     s16.attach("5볼트", _Rw, {"p1": (_wl, "h1")}, joinOrder=3)
 s16.cam = (3.14, 0.6, False, [(-215, 40, -30), (215, 40, -30)], None, None); s16.camSrc = "fit"
 
+# ── 17 ── 교재 52쪽: 건전지 케이스(날개가 위, 몸통은 아래)를 20서포트 4개(2번) 위에 놓고 그 날개 위에 메인보드1 날개를 겹쳐, 위에서 8볼트 4(너트 없음 = 서포트 암나사).
+#        방향(책 17 오른쪽 칸·18·완성): 메인보드 버튼 쪽(로컬 +z)과 케이스 전원선 면(로컬 +z) 모두 뒤(-Z). 겹친 날개 2+2 라 8볼트
+s17 = A.steps[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 건전지 케이스를 날개가 위로 가게 20서포트 4개 위에 놓고, 그 위에 메인보드를 겹친 뒤 8볼트 4개를 위에서 조여요. 전원선과 버튼 쪽은 뒤를 향해요. 리모컨 모드는 1번이에요."
+_sup17 = []
+for _q in [q for q in s2.parts if q.n == "20서포트"]:
+    _h = _cp.copy(_q); _h.p, _h.R = (np.array(v, float) for v in stepchecks.pose_at(A, _q, 17)); _sup17.append(_h)   # 도구한계: place_next 에 hostPose 가 없어 pose_at 으로 읽는다
+_sup17.sort(key=lambda q: (round(float(q.p[0])), float(q.p[2])))   # [0] = -X 뒤
+_hl = lambda n, i: next(h["len"] for h in partlib.get(n)["holes"] if h["id"] == i)
+_case = s17.place_next("건전지 케이스", rot_x(180), "h1", _sup17[0], "h1", (0, (_sup17[0].hole("h1")["len"] + _hl("건전지 케이스", "h1")) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+_mb = s17.place_next("메인보드1", rot_y(180), "h1", _case, "h14", (0, (_hl("건전지 케이스", "h14") + _hl("메인보드1", "h1")) / 2, 0), dir=[0, 1, 0], joinOrder=2)
+for _h in ("h1", "h13", "h14", "h26"): s17.attach("8볼트", np.eye(3), {"p1": (_mb, _h)}, joinOrder=3)
+# 전원선 = 짧은 토막만(케이스 뒤 면). 모드 불(리모컨 모드 1번) = 메타 메인보드 1번 칸(부품사전: x -15.5, z -15.5, 높이 6.3 — cable3_meta.mode_mark 는 큐보 좌표)
+_on17 = lambda q, v: [round(float(a), 2) for a in q.p + q.R @ np.array(v, float)]
+s17.kw["bands"] = [
+    {"pts": [_on17(_case, v) for v in ((0, 0, 35.5), (0, 0.5, 41.0), (1.0, 2.0, 46.0))], "closed": False, "r": 1.2, "color": 0x111111, "follow": "17:%d" % s17.parts.index(_case)},
+    {"pts": [_on17(_mb, (-15.5 + d, 6.3, -15.5)) for d in (-1.6, 1.6)], "closed": False, "r": 1.45, "color": 0x29a9e0, "follow": "17:%d" % s17.parts.index(_mb)}]
+s17.cam = (2.72, 0.67, False, None, None, None); s17.camSrc = "fit"
+
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
 for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),
                      (9, range(1, 9), "1~8번 조립"), (10, range(1, 8), "1~7번 몸체"), (14, range(1, 14), "1~13번 몸체")):
