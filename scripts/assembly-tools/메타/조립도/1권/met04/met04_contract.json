@@ -102,12 +102,19 @@
 "noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"15서포트": 2,
+"큰기어": 2,
+"39브라켓": 2,
+"링크너트": 2
+},
+"noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4
+},
+"noPart": false
 },
 "16": {
 "parts": {},

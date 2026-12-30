@@ -23,6 +23,13 @@ for no, side, ax in (("1", "오른쪽", 1), ("2", "왼쪽", 2)):   # DC모터 1�
         note=NOTE + "[모터직결] " + side + " DC모터 축에 끼운 작은기어(고정 볼트 없음)."))
     G.append(dict(assembly_id=A, group_id="gear" + no, name=side + " 작은기어", parent_group_id=None, kind="body", link_length=None, root_joint_id="gear" + no,
         members=[{"name": "작은기어 %s번" % no}], note="모터 축과 함께 돈다(13번)."))
+# 14번 큰기어: 15서포트(육각 몸통에 큰기어)가 39브라켓 구멍에서 링크너트(약간 풀어 둠)와 함께 돈다. 16번에서 와셔·작은바퀴·5볼트를 members 에 더한다
+for no, side in (("1", "왼쪽"), ("2", "오른쪽")):
+    J.append(dict(assembly_id=A, joint_id="biggear" + no, name=side + " 큰기어 축", step=14, group_id="biggear" + no, kind="axis", rides_group_id=None, is_driver=False,
+        part_a="15서포트 %s번" % no, part_b="39브라켓 %s번" % no, pivot_x=0, pivot_y=-5.5, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note=NOTE + side + " 큰기어 축. 서포트 수나사가 브라켓 구멍에서 돈다(링크너트는 조였다가 약간 풂)."))
+    G.append(dict(assembly_id=A, group_id="biggear" + no, name=side + " 큰기어 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="biggear" + no,
+        members=[{"name": n} for n in ("15서포트 %s번" % no, "큰기어 %s번" % no, "링크너트 %s번" % no)], note="큰기어는 육각 서포트에 물려 함께 돈다(14번)."))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if not J: sys.exit("이미 등록됨")
 post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)
