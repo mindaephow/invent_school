@@ -159,6 +159,20 @@ for _h, _sp in _sps:
     s6.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", base, _h, toward=(0, -1, 0), via=(_sp, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
 s6.cam = (-0.68, 1.02, False, None, None, None); s6.camSrc = "fit"
 
+# ── 7 ── 교재 89쪽 7번: 메인프레임 네 귀퉁이 밑에 23브라켓 4개. 2구 면이 판 밑, 3구 날개는 판의 좌우 끝(±X) 바깥에서 아래로. 8볼트는 위에서, 너트는 브라켓 밑.
+#   링: 좌우 끝 2칸(x=±45·±55). 뒷줄 z=-15(h27·h28·h38·h39), 앞줄 z=+35(h105·h106·h116·h117). 앞뒤 비대칭 — 링 8개를 z=-15 로 카메라를 풀면 12점 평균 1.06px(-25 는 4.7px).
+s7 = A.steps[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 메인프레임 네 귀퉁이 밑에 23브라켓을 대고, 위에서 8볼트를 넣어 브라켓 밑에서 너트로 조여요."
+_t23 = [h for h in partlib.get("23브라켓")["holes"] if h["id"] == "h1"][0]["len"]   # 2구 면 두께
+_R23R = np.diag([1.0, -1.0, -1.0])    # 2구 면이 위(판 밑), 3구 날개가 +X 끝에서 아래로
+_R23L = np.diag([-1.0, -1.0, 1.0])    # 같은 모양, 날개가 -X 끝
+for _R, _out, _inn, _dx in ((_R23L, "h27", "h28", -1), (_R23R, "h39", "h38", 1), (_R23L, "h105", "h106", -1), (_R23R, "h117", "h116", 1)):   # (날개, 바깥 구멍, 안쪽 구멍) — 브라켓 h1 은 어느 쪽이든 바깥 구멍
+    s7.place_next("23브라켓", _R, "h1", base, _out, offset=(0, -(base.hole(_out)["len"] + _t23) / 2, 0), dir=[_dx, 0, 0], joinOrder=1)
+    for _h in (_out, _inn):
+        _b = s7.attach("8볼트", np.eye(3), {"p1": (base, _h)}, joinOrder=2)
+        s7.recv("너트", _NUTUP, {"h1": (_b, "p1")}, joinOrder=3)
+s7.cam = (0.02, 0.72, False, None, None, None); s7.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met07")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
