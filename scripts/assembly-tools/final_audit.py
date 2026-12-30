@@ -93,7 +93,8 @@ def main():
         if s.get("camSrc") not in ("eye", "fit"): miss.append("카메라를 책에 맞추지 않음(%s)" % s.get("camSrc"))
         if s.get("review"): warn.append("확인 필요(마무리 안 됨) 표시")
         why = str((rd or {}).get("판단과정", ""))   # D14(rulecheck 와 같은 기준): 격자·카메라를 못 만든 사유를 판단과정에 적었으면 빠진 것이 아니라 ⚠
-        for tag, keys in (("⚠ 격자", ("점검 미충족 — 책 그림 격자", "점검 미충족 — 책 그림 원본")), ("⚠ 카메라", ("축 파일(_axes.json) 없음",))):
+        fits = [f for f in os.listdir(os.path.join(D, "fits")) if f.startswith("%02d_" % n)] if os.path.isdir(os.path.join(D, "fits")) else []   # 1·2번 그림은 격자가 있는 번호만 필수(D14, rulecheck holeline_img 와 같은 기준)
+        for tag, keys in (("⚠ 격자", ("점검 미충족 — 책 그림 격자", "점검 미충족 — 책 그림 원본") + (() if fits else ("그림 idx1", "그림 idx2"))), ("⚠ 카메라", ("축 파일(_axes.json) 없음",))):
             hit = [x for x in miss if x.startswith(keys)]
             if tag in why and hit:
                 miss = [x for x in miss if x not in hit]; warn.append(tag[2:] + " 못 만듦(사유는 읽기 표 판단과정)")

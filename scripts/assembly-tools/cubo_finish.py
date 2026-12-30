@@ -70,7 +70,7 @@ def board_cables(board, servo, motors, port="3", paint=None):
         out.append(line([W(mp, mR, (pin, 24, dz)), W(mp, mR, (pin, 31, dz)), W(mp, mR, (pin + dx, 34, dz - 8)), W(mp, mR, (pin + dx, 34, dz - 14))], c, 0.9))
     if servo:
         out += ties(([(W(sp, sR, (0, -11.5, 40)), ORANGE)] if part_end("서보모터") else []) + [(W(mp, mR, (pin, 27, -23.5)), ORANGE, mR[:, 2])]) + cable3.port_mark(mp, mR, port, ORANGE)
-    for (p, R), side in motors:
+    for (p, R), side in sorted(motors, key=lambda m: m[1]):   # L 먼저 — 선 색 검사(motor_color_errors·화면 칩)가 첫 플러그를 L 로 보고 앞뒤를 정한다
         part_end("DC모터")
         s, col, z = (-1, 0xef4444, 10) if side == "L" else (1, 0x38a3ff, 9)
         wc = col if (paint if paint is not None else not _hand_paints()) else 0xffffff   # 메인보드 쪽 두 줄만(모터 쪽 선은 흰색)
@@ -193,6 +193,7 @@ if __name__ == "__main__":   # 작은 검사: 서보 쪽 선을 덧그리지 않
         assert [b["color"] for b in on if b["r"] == 2.3] == [0xef4444, 0x38a3ff], "L·R 플러그 색"
         assert motor_color_errors(on) == [], motor_color_errors(on)
         assert motor_color_errors(off), "흰 선을 못 잡는다"
+        assert motor_color_errors(board_cables(bd, None, two[::-1])) == [], "R 을 먼저 줘도 같아야 한다"
         sw = [dict(b, color={0xef4444: 0x38a3ff, 0x38a3ff: 0xef4444}.get(b["color"], b["color"])) for b in on]
         assert motor_color_errors(sw), "L·R 뒤바뀜을 못 잡는다"
     assert motor_color_errors(board_cables(far, None, two[:1])) == [], "모터 하나는 건너뛴다"
