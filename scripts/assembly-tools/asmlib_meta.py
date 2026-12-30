@@ -139,7 +139,7 @@ def floor_check(A, tol=FLOOR_TOL, keys=False):
         if xf:   # xform(16번부터 전체를 세워 놓는 변환, 목록이면 그 단계에 맞는 항목)이 걸린 단계는 변환한 서 있는 세계 좌표로 잰다
             Mx = np.array(xf["m"], float); p = Mx @ p + np.array(xf["t"], float); R = Mx @ R; off = Mx @ off
         sz = np.array(size, float) / 2
-        if pt.n in ("중간바퀴", "작은바퀴", "큰바퀴", "보조바퀴"):   # 둥근 부품: 축(모델 y)에 수직인 원판 — 기울여도 가장 낮은 점은 반지름(x·z 최대)·두께 방향의 원통 값(상자 모서리로 재면 기울인 바퀴가 바닥 아래로 잘못 나온다, 사용자 지시 2026-10-29 배틀바이크 35번 기울이기)
+        if pt.n in ("중간바퀴", "작은바퀴", "데코바퀴", "큰바퀴", "보조바퀴"):   # 둥근 부품: 축(모델 y)에 수직인 원판 — 기울여도 가장 낮은 점은 반지름(x·z 최대)·두께 방향의 원통 값(상자 모서리로 재면 기울인 바퀴가 바닥 아래로 잘못 나온다, 사용자 지시 2026-10-29 배틀바이크 35번 기울이기)
             _ax = R[:, 1]; half = float(sz[1] * abs(_ax[1]) + max(sz[0], sz[2]) * float(np.sqrt(max(0.0, 1.0 - _ax[1] ** 2))))
         else:
             half = np.abs(R[1]) @ sz
@@ -210,7 +210,7 @@ def _view_low(A, k):
             p, R = (np.array(v, float) for v in stepchecks.pose_at(A, q, kk))
             if xf: Mx = np.array(xf["m"], float); p = Mx @ p + np.array(xf["t"], float); R = Mx @ R
             sz = np.array(size, float) / 2
-            if q.n in ("중간바퀴", "작은바퀴"): ax = R[:, 1]; half = float(sz[1] * abs(ax[1]) + max(sz[0], sz[2]) * float(np.sqrt(max(0.0, 1.0 - ax[1] ** 2))))
+            if q.n in ("중간바퀴", "작은바퀴", "데코바퀴"): ax = R[:, 1]; half = float(sz[1] * abs(ax[1]) + max(sz[0], sz[2]) * float(np.sqrt(max(0.0, 1.0 - ax[1] ** 2))))
             else: half = float(np.abs(R[1]) @ sz)
             y = float(p[1] - half + float(A.meta.get("floorDy") or 0))
             if low_y is None or y < low_y: low_y = y
@@ -292,7 +292,6 @@ def tips_over(blocks):
 
 # 허브 오목 바닥의 바퀴 로컬 y(mm) — design-collision.js 176행 중간바퀴 ringBoxes(사용자 측정): 허브 관 y 4~15.17 안쪽이 비어 있고 그 바닥이 y=4
 RECESS_FLOOR_Y = {("중간바퀴", "h1"): 4.0}
-SEAT_UP = {("데코바퀴", "h1"): 4.0}   # attach(seat=…): 책에서 볼트 머리가 허브 안에 앉는 부품(3D 에 오목이 없다) — 머리 밑면을 받는 암나사 면에서 이만큼 올린다(mm)
 
 def _host(A, h):
     """받는/고정 부품: Part 객체이거나 '315프레임 3번' 같은 부품 번호 이름."""
@@ -754,9 +753,6 @@ class Step:
             _ht = head_thickness(n)
             if _ht is None: s.A.log(f"{s.index}단계 {n}: 머리 두께가 부품 상세내역에 없어 머리가 밖으로 남는 위치를 못 정했다(partlib_meta.py 로 heads_meta.json 을 만든다)")
             else: p = p - d0 * _ht
-        _seat = extra.pop("seat", None)   # ("데코바퀴", "h1") 처럼: 머리가 그 부품 허브 안에 앉는다(SEAT_UP) — 안내점도 같이 올린다
-        if _seat and p is not None and d0 is not None:
-            p = p - d0 * SEAT_UP[_seat]; marks = [rnd(np.array(m, float) - d0 * SEAT_UP[_seat]) for m in marks]
         part = Part(n, R, p if p is not None else (0, 0, 0), s, extra)
         for pid, (host, tgt) in items[1:]:
             pg = part.peg(pid); h = target(host, tgt, pg)

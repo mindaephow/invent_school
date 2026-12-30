@@ -341,6 +341,7 @@ def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
                         else: good = float(t @ d) < 0 or both                                                               # 내 구멍이 상대 돌기 끝 쪽에서 와서 꿰임
                         if good: ok = True
                         else: wrong = (X, Y, mine_peg)
+            if (m.n, o.n) == ("데코바퀴", "10서포트"): continue   # 바퀴 육각 홈에 서포트 몸통째 끼우는 짝(돌기 연결점이 없는 몸통 끼움, 사용자 2026-12-30) — 몸통 상자는 홈을 몰라 통과로 읽는다
             if ok: continue
             # 길 위 충돌: 몸통 상자를 margin 줄여 step 간격으로 훑는다(제자리 근처 1mm 는 맞댐이라 뺀다)
             sh_o = (so[0] * so[1]) if (so and so[2] > od) else 0.0; hit = None
