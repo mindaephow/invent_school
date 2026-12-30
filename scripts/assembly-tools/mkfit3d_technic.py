@@ -4,6 +4,7 @@
 #   spec.json = {"pts": [[[x,y,z],[px,py]], ...](모델 3D ↔ 책 픽셀 8개 내외, 평면 아닌 점이 섞여야 안정), "fov": 25,
 #                "grid": {"origin":[x,y,z] 칸1줄1 구멍 위치, "col":[dx,dy,dz] 칸 +1, "row":[dx,dy,dz] 줄 +1}  (구멍 격자는 10mm 간격),
 #                "axes_target":[x,y,z](축선 원점, 기본 격자 가운데), "note":"근거"}
+#   "center":[x,y] = 렌즈 중심 픽셀. 책 그림이 두 칸이면 그 칸의 가운데를 준다 — 안 주면 그림 전체 가운데라 가짜 기울기(roll)가 나온다(퍼피 14번 10.7도 → 2.2도, 2026-12-30)
 #   선택: --허용 <평균 px>  (기본 3 — 올리면 거친 값, 근거에 적을 것)
 #   거울 해: pts 가 전부 한 평면(누운 판이든 서 있는 판이든) 위면 평면 앞·뒤 두 해가 같은 오차로 맞는다. spec 에 "check": [[[x,y,z],[px,py]], …]
 #           (평면에서 5mm 넘게 떨어진 단서 점 — T축 끝·블록 돌기 끝·앞 번호 부품 구멍. 풀이에는 안 쓰고 두 해를 가르는 데만 쓴다)를 주면 단서 오차가 작은 해를 쓴다.
@@ -19,9 +20,11 @@ name, N, lab, cols, rows, spec = sys.argv[1], int(sys.argv[2]), sys.argv[3], int
 D = os.path.join(HERE, "refs", name) + os.sep
 im = cv2.imread(D + "%02d.jpg" % N); H, W = im.shape[:2]
 obj = [p for p, q in spec["pts"]]; img = [q for p, q in spec["pts"]]
+cen = spec.get("center") or [W / 2, H / 2]
+if not spec.get("center") and W > 2 * H and (max(q[0] for q in img) < W * 0.52 or min(q[0] for q in img) > W * 0.48): print("⚠ 점이 모두 그림 한쪽 칸에 있다 — spec 에 \"center\":[그 칸 가운데 x, y] 를 준다. 안 주면 가짜 기울기가 나올 수 있다")
 best = None
 for fv in ([spec["fov"]] if spec.get("fov") else range(15, 71, 5)):
-    r = fit(obj, img, W, H, fv)
+    r = fit(obj, img, W, H, fv, *cen)
     if r and (best is None or r[0] < best[0][0]): best = (r, fv)
 if not best: sys.exit("풀이 실패")
 (e, rv, tv, K), fv = best

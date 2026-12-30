@@ -9,7 +9,9 @@ def rotary(steps, n):
     """그 번호에서 모터와 만나는 도는 부품 이름들. 모터가 다른 창고라 가려진 번호(바퀴만 따로 만드는 번호)는 빈 목록."""
     st, hide = steps[n - 1], set(steps[n - 1].get("hideMade") or {})
     if not any(p["n"] in MOTORS and str(i) not in hide and "%d:%d" % (i, k) not in hide for i, s in enumerate(steps[:n], 1) for k, p in enumerate(s.get("parts") or [])): return []
-    names = [p["n"] for p in st.get("parts") or []] + [steps[int(a) - 1]["parts"][int(b)]["n"] for a, b in (k.split(":") for k in st.get("moveMade") or {})]
+    mv = [(steps[int(k.split(":")[0]) - 1]["parts"][int(k.split(":")[1])]["n"], (v or {}).get("moveGroup")) for k, v in (st.get("moveMade") or {}).items()]
+    same = {g for m, g in mv if g and m in MOTORS}   # 모터와 한 덩어리로 옮긴 도는 부품은 새로 끼운 것이 아니다 — 관절은 부품에 붙어 따라간다(퍼피 14번, 2026-12-30)
+    names = [p["n"] for p in st.get("parts") or []] + [m for m, g in mv if g not in same]
     return sorted({x for x in names if x in ROTARY})
 
 def joint_steps(name):
@@ -29,5 +31,7 @@ if __name__ == "__main__":
     import sys
     A = [{"parts": [{"n": "DC모터(R-120)"}]}, {"parts": [{"n": "바퀴"}], "hideMade": {"1": "다른 창고"}}, {"parts": [{"n": "8볼트"}], "moveMade": {"2:0": {}}}, {"parts": [{"n": "너트"}]}]
     assert [rotary(A, i) for i in (1, 2, 3, 4)] == [[], [], ["바퀴"], []]
+    B = lambda g: A[:3] + [{"moveMade": {"1:0": {"moveGroup": "몸통"}, "2:0": {"moveGroup": g}}}]
+    assert rotary(B("몸통"), 4) == [] and rotary(B("바퀴1"), 4) == ["바퀴"] and rotary(B(None), 4) == ["바퀴"]
     print("시험 통과")
     for a in sys.argv[1:]: print(a, missing(a) or "빠진 관절 없음")

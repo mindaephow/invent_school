@@ -31,7 +31,7 @@ from asmlib_meta import *
 
 import moves_meta as mv
 A = Asm("met-1-met02", "강아지로봇 퍼피", "교재 22~27쪽 · 강아지로봇 퍼피 (1~15단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 1~13번까지 조립했어요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+        listNote="리모컨은 조립하지 않는 부품이에요. 1~14번까지 조립했어요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met02_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met02_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -299,6 +299,25 @@ for h in ("h7", "h1", "h20", "h14"):
     s13.attach("5볼트", R_bu, {"p1": (case, h)}, dir=[0, -1, 0], joinOrder=2)
 s13.cam = (2.3, 0.8, False, None, None, None); s13.camSrc = "eye"
 
+# ── 14 ── 교재 26쪽 14번(뒤에서 +X 쪽·위): 몸통(1~10번 부품 전부)을 위에서 내려 다리의 20서포트 돌기 4개를 메인프레임 구멍에 지나게 하고 윗면에서 너트(넓은 면 아래)
+#   케이스 h7 의 서포트 → 메인프레임 h3, h1 → h6, h20 → h107, h14 → h110. 서포트 몸통 윗면(돌기 뿌리) = 메인프레임 밑면.
+s14 = SKEL[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 몸통을 위에서 내려 다리 위 20서포트 돌기 4개를 메인프레임 구멍에 끼우고, 위에서 너트(넓은 면이 판 쪽) 4개로 조여요."
+_sp14 = [q for q in s13.parts if q.n == "20서포트"]          # 13번에서 세운 순서 = 케이스 h7, h1, h20, h14
+_H14 = ("h3", "h6", "h107", "h110")
+_peg = [sp.peg("p1") for sp in _sp14]
+_root = [p["pos"] - Y * p["len"] / 2 for p in _peg]           # 서포트 몸통 윗면
+_d14 = [r - (pl.hole(h)["pos"] - Y * pl.hole(h)["len"] / 2) for r, h in zip(_root, _H14)]
+_sh14 = np.mean(_d14, axis=0)
+print("14번 서포트↔메인프레임 구멍 4곳 어긋남(mm):", {h: round(float(np.linalg.norm(d - _sh14)), 2) for h, d in zip(_H14, _d14)})
+s14.move_made(Group("몸통", [q for st in A.steps[:10] for q in st.parts]), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh14), dir=[0, 1, 0], group="몸통",
+              marks={id(pl): [[float(v) for v in p["pos"] + Y * p["len"] / 2] for p in _peg]}, recv=(pl,))
+for h, sp in zip(_H14, _sp14): s14.place_rest("너트", np.eye(3), "h1", pl, h, toward=(0, 1, 0), via=(sp, "p1"), dir=[0, 1, 0], recv=True, joinOrder=2)   # 너트는 판 윗면에 — 면 규칙으로 계산(recv 는 서포트 돌기 뿌리(판 속)에 앉힌다)
+# 너트는 몸통 다음에 — 뜬 메인프레임보다 위에서 시작한다(auto_hover 는 옮기는 묶음이 제자리에서 겹칠 때만 비켜 주는데 너트는 판 윗면에 닿기만 해서, 같은 식(묶음 띄움 + 길이 + MIN_GAP)으로 여기서 계산)
+_g14 = next(iter(s14.kw["moveMade"].values()))["hover"]
+for q in s14.parts: q.extra["hover"] = round(_g14 + mv._len_along(q, Y) + _hc.MIN_GAP, 1)
+s14.cam = (2.18, 0.78, False, None, None, None); s14.camSrc = "fit"
+
 _HIDE = {3: [1, 2], 5: [1, 2, 3, 4], 6: [1, 2, 3, 4], 9: [1, 2, 3, 4, 5, 6, 7, 8], **{n: list(range(1, 11)) for n in (11, 12, 13)}}   # 04 창고 정리: 안 보이는 앞 번호
 _SHOW = {4: [3], 7: [5, 6], 10: [9], 14: [11, 12, 13]}   # 불러와 합치는 번호
 for _i, _v in _HIDE.items(): A.steps[_i - 1].kw["hideMade"] = {str(k): "%d번(다른 창고)" % k for k in _v}
@@ -307,7 +326,24 @@ import stepchecks_meta; stepchecks_meta.apply(A, "met02")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+# 완성 화면만: 앞발과 뒷바퀴가 같이 바닥에 닿게 X 축으로 기울인다 — 책 완성 사진의 로봇이 뒤로 13도쯤 기울어 서 있다(카메라 풀이, 2026-12-30). 14번 그림은 기울지 않았다(roll 2.2도). 계산은 met01 과 같다
+import stepchecks_meta as sc_
+def _low(th):   # (바퀴 가장 낮은 y, 나머지 가장 낮은 y)
+    M_ = np.array([[1, 0, 0], [0, np.cos(th), -np.sin(th)], [0, np.sin(th), np.cos(th)]]); w_, o_ = [], []
+    for q in A.parts:
+        if not q.conn or not q.conn.get("size"): continue
+        p_, R_ = (np.array(v, float) for v in sc_.pose_at(A, q, len(A.steps)))
+        R_ = M_ @ R_; p_ = M_ @ p_; sz = np.array(q.conn["size"], float) / 2
+        if q.n == "작은바퀴": ax = R_[:, 1]; w_.append(p_[1] - (sz[1] * abs(ax[1]) + max(sz[0], sz[2]) * np.sqrt(max(0.0, 1 - ax[1] ** 2))))
+        else: o_.append(p_[1] - np.abs(R_[1]) @ sz)
+    return min(w_), min(o_), M_
+_d = lambda th: _low(th)[0] - _low(th)[1]
+_th = min((t for t in np.radians(np.arange(-45, 45.05, 0.1)) if abs(_d(t)) < 0.3), key=abs)
+_w, _o, _Mx = _low(_th)
+A.meta["xform"] = [{"at": len(A.steps) + 1, "m": [[round(float(v), 6) for v in r] for r in _Mx], "t": [0.0, round(float(-min(_w, _o)), 2), 0.0]}]
+print("완성 기울임(도):", round(float(np.degrees(_th)), 1), "t", A.meta["xform"][0]["t"])
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+A.meta["lift"] = {k: v for k, v in A.meta["lift"].items() if not 14 <= int(k) <= len(A.steps)}   # 14번부터는 다리로 바닥에 선다 — 다리가 없던 10번의 올림(41mm)을 이어받지 않는다
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
