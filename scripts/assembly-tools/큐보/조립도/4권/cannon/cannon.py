@@ -48,7 +48,7 @@ import numpy as np
 import partlib, faces
 from asmlib import *
 
-A = Asm("cubo-4-cannon", "캐논", "교재 103~113쪽 · 캐논 (1~56단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+A = Asm("cubo-4-cannon", "캐논", "교재 103~113쪽 · 캐논 (1~56단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 3.1416, "phi": 0.5},
         listNote="만드는 중 — 단계가 끝나기 전까지 LIST 개수는 안 맞는 것이 정상", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("cannon_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
@@ -345,14 +345,14 @@ for _f, _row, _big in ((s20.parts[0], 2, s21.parts[0]), (s20.parts[1], 4, s21.pa
     _g1 = mv.on_shaft(s22, "작은기어", _ax, "+y", R=_Rg, against=_f, joinOrder=3)
     mv.on_shaft(s22, "작은기어", _ax, "+y", R=_Rg, against=_g1, joinOrder=4)
 
-# ── 23 ── 교재 107쪽 23번: 2단블록 4개를 판 안쪽 줄 구멍(앞 1번째·뒤 9번째 열)에 세워 끼운다. 앞 것은 옆 돌기 ±X, 뒤 것은 옆 돌기 ±Z(책 "조립 모양 주의")
+# ── 23 ── 교재 107쪽 23번: 2단블록 4개를 판 안쪽 줄 구멍(앞 1번째·뒤 9번째 열)에 세워 끼운다. 앞 것은 세로축 둘레 45° 돌려 끼운다(좌우 거울: +X 옆 돌기 (1,0,-1), -X 옆 돌기 (1,0,1)), 뒤 것은 옆 돌기 ±Z(책 "조립 모양 주의")
 s23 = SKEL[22]; s23.kw.pop("noPart", None)
-s23.note = "[교재 23] 2단블록 4개를 판에 세워 끼운다. 앞쪽 2개와 뒤쪽 2개는 옆 돌기 방향이 다르다."
+s23.note = "[교재 23] 2단블록 4개를 판에 세워 끼운다. 앞쪽 2개는 45° 비스듬히(좌우 거울), 뒤쪽 2개는 옆 돌기가 앞뒤를 향하게 끼운다."
 s23.cam = (-2.80, 0.75, False, [(sx * 90, y, z) for sx in (-1, 1) for y, z in ((80, -40), (80, 75), (170, 20))], None, None); s23.camSrc = "fit"   # 처음 화면 잘림 방지(focus)
-_RBx = obb.align_R({(1, 0, 0): (0, 1, 0), (0, 0, 1): (1, 0, 0)})   # 긴 축 세움, 옆 돌기 ±X
+_RBx = obb.align_R({(1, 0, 0): (0, 1, 0), (0, 0, 1): (1, 0, 0)})   # 긴 축 세움, 옆 돌기 ±X(앞 블록은 여기서 세로축 ±45°)
 _RBz = obb.align_R({(1, 0, 0): (0, 1, 0), (0, 0, 1): (0, 0, 1)})   # 긴 축 세움, 옆 돌기 ±Z
-for _f, _row in ((s20.parts[0], 1), (s20.parts[1], 5)):
-    for _col, _R in ((1, _RBx), (9, _RBz)):
+for _f, _row, _yaw in ((s20.parts[0], 1, -45.0), (s20.parts[1], 5, 45.0)):   # parts[0] = -X 판, parts[1] = +X 판
+    for _col, _R in ((1, euler_to_R([0, _yaw, 0]) @ _RBx), (9, _RBz)):
         mv.pegs_into(s23, "2단블록", _R, _f, [(_col, _row)], pegs=["p2"], hole_face="+y", hostPose=True)
 
 # ── 24 ── 교재 107쪽 24번(새 창고 3): 검정 29프레임 2장(긴 축 Z, 폭 2줄), 장마다 양 끝에 2단블록(긴 축 = 프레임 폭)의 옆 돌기 2개를 끝 구멍 2개에 꽂는다(링 8)
@@ -775,6 +775,7 @@ s56.cam = (0.0, 1.50, False, None, None, None); s56.camSrc = "eye"   # ⚠ 카�
 for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35}), (s41, 2, set(range(13, 41)) - {35}), (s42, 2, set(range(13, 42)) - {35}), (s43, 2, set(range(13, 43)) - {35}), (s44, 3, ()), (s45, 2, set(range(13, 45)) - {35}), (s46, 3, ()), (s47, 4, ()), (s48, 3, (46, 47)), (s49, 2, set(range(13, 49)) - {35}), (s50, 2, set(range(13, 50)) - {35}), (s51, 3, ()), (s52, 2, set(range(13, 52)) - {35}), (s53, 1, set(range(1, 53)) - {35}), (s54, 1, set(range(1, 54)) - {35})):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
+for _q in (s23.parts[0], s23.parts[2]): _q.extra["hover"] = s23.parts[1].extra["hover"]   # 45° 돌린 앞 블록의 상자가 커져 도구가 기어 위까지 올린다 — 책 23번은 앞뒤 블록이 비슷한 높이
 for _q in s34.parts:
     if _q.n == "너트": _q.extra["hover"] = 2 * mv.plate_hover() + hovercheck.HOVER   # 책 34번: 너트가 515 아래에 떨어져 보이고 노란 선이 보인다(도구 값 합 — 2배만이면 책 시점에서 515 앞 가장자리에 걸림)
 _bt36.extra["hover"] = mv.plate_hover() + hovercheck.HOVER   # 책 36번: 볼트가 판 위로 멀리 떠 있다(도구 값 둘의 합)
@@ -782,6 +783,7 @@ _lift17 = {k: v for k, v in (A.meta.get("lift") or {}).items() if int(k) < 8}
 floor_lift_all(A)   # 판 아래에 달리는 바퀴가 바닥 아래로 가는 번호부터 화면 전체를 올린다(G24)
 A.meta["lift"] = {**{k: v for k, v in A.meta["lift"].items() if int(k) >= 8}, **_lift17}   # 1~7번(승인분)의 올림은 그대로 둔다
 A.meta["lift"][str(len(A.steps) + 1)] = A.meta["lift"][str(len(A.steps))]   # 완성 화면도 마지막 번호와 같은 값(floor_lift_all 은 큐보 완성 번호를 안 채운다)
+A.meta["finalSlot"] = 0   # 완성 화면 = 작업대 전체(감독.md "마지막 번호 뒤")
 import stepchecks; stepchecks.apply(A, "cannon")
 
 # ── 03 부품 정리 (1차): 번호별 사용 부품(교재 103~112쪽에서 읽음). 합계는 LIST 36종 중 리튬인산철 SET(조립 번호 없음)만 빼고 일치
