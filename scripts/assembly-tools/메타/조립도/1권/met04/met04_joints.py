@@ -38,6 +38,12 @@ for no, bolt in (("1", 27), ("2", 28)):
     if "biggear" + no in HAVE:
         urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/ivs_assembly_joint_groups?assembly_id=eq.%s&group_id=eq.biggear%s" % (A, no), data=json.dumps({"members": ms}).encode("utf-8"), method="PATCH",
             headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print("biggear" + no, "members", len(ms))
+# 16번 작은바퀴: 큰기어와 같은 축·같은 묶음(biggear)이고, 끼운 번호의 관절 표시는 바퀴를 고정하는 5볼트에 둔다(도는 부품은 part_a 금지)
+for no, side, bolt in (("1", "왼쪽", 27), ("2", "오른쪽", 28)):
+    J.append(dict(assembly_id=A, joint_id="wheel" + no, name=side + " 작은바퀴 축", step=16, group_id="biggear" + no, kind="axis", rides_group_id=None, is_driver=False,
+        part_a="5볼트 %d번" % bolt, part_b="15서포트 %s번" % no, pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note=NOTE + side + " 작은바퀴 축(큰기어와 같은 축). 5볼트가 서포트 암나사에 조여져 바퀴·큰기어와 함께 돈다(16번)."))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if not J: sys.exit("이미 등록됨")
-post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)
+if G: post("ivs_assembly_joint_groups", G)
+post("ivs_assembly_joints", J)
