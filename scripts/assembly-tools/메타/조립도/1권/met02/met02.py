@@ -31,7 +31,7 @@ from asmlib_meta import *
 
 import moves_meta as mv
 A = Asm("met-1-met02", "강아지로봇 퍼피", "교재 22~27쪽 · 강아지로봇 퍼피 (1~15단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 1~8번까지 조립했어요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+        listNote="리모컨은 조립하지 않는 부품이에요. 1~11번까지 조립했어요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met02_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met02_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -250,6 +250,23 @@ for h, _br_ in _P10:
     _b = s10.attach("8볼트", R_bf, {"p1": (mb, h)}, joinOrder=1)
     s10.recv("너트", R_nr, {"h1": (_b, "p1")}, joinOrder=2)
 s10.cam = (0.0, 1.45, False, None, None, None); s10.camSrc = "eye"
+
+# ── 11 ── 교재 25쪽 11번(창고 5, 다리 2개를 눕혀 나란히): X = 1번 열 → 15번 열, Z = 책에서 가까운 쪽. 먼 다리(-Z)는 A줄, 가까운 다리(+Z)는 C줄에 22브라켓(거울).
+#   39브라켓 3구 날개(h10·h12)를 프레임 밑면 1번 열 C·A(h1·h31)에, 22브라켓 h1·h2 를 15번·13번 열 밑면에. 5볼트 8개 모두 위에서, 너트 없음.
+s11 = SKEL[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 315프레임 2개를 눕혀 놓아요. 1번 열 밑에 39브라켓의 3구 날개를, 13·15번 열 밑에 22브라켓을 대고(두 다리는 거울) 위에서 5볼트 8개로 조여요."
+_t = lambda n, h: _h(n, h)["len"]
+_fz = partlib.get("315프레임")["size"][2] / 2 + float(_h("315프레임", "h2")["pos"][0] - _h("315프레임", "h1")["pos"][0])   # 두 다리 중심 ±(프레임 반폭 + 구멍 1칸)
+_fy = partlib.get("22브라켓")["size"][1] + partlib.get("315프레임")["size"][1] / 2   # 22브라켓 아래 날개 끝이 바닥
+fr_f = s11.place("315프레임", np.eye(3), (0, float(_fy), -float(_fz)))
+fr_n = s11.place_next("315프레임", np.eye(3), "h1", fr_f, "h1", offset=(0, 0, 2 * float(_fz)))
+R39 = cols(-Y, XL, Zf)          # 9구 면은 프레임 끝 바깥에서 위로, 3구 날개는 프레임 밑
+R22b = cols(XL, -Y, -Zf)        # 수평 날개가 프레임 밑, 다른 날개는 15번 끝에서 아래로
+for fr, h13, h15 in ((fr_f, "h43", "h45"), (fr_n, "h13", "h15")):
+    s11.place_next("39브라켓", R39, "h10", fr, "h1", offset=tuple(float(v) for v in -Y * (_t("315프레임", "h1") + _t("39브라켓", "h10")) / 2), dir=[-1, 0, 0], joinOrder=1)
+    s11.place_next("22브라켓", R22b, "h1", fr, h15, offset=tuple(float(v) for v in -Y * (_t("315프레임", h15) + _t("22브라켓", "h1")) / 2), dir=[1, 0, 0], joinOrder=1)
+    for h in ("h31", "h1", h15, h13): s11.attach("5볼트", np.eye(3), {"p1": (fr, h)}, joinOrder=2)
+s11.cam = (0.06, 0.65, False, None, None, None); s11.camSrc = "fit"
 
 _HIDE = {3: [1, 2], 5: [1, 2, 3, 4], 6: [1, 2, 3, 4], 9: [1, 2, 3, 4, 5, 6, 7, 8], **{n: list(range(1, 11)) for n in (11, 12, 13)}}   # 04 창고 정리: 안 보이는 앞 번호
 _SHOW = {4: [3], 7: [5, 6], 10: [9], 14: [11, 12, 13]}   # 불러와 합치는 번호
