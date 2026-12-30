@@ -246,6 +246,19 @@ for br_ in brs:
     bl = s13.attach("8볼트", R13, {"p1": (fv, hv)}, joinOrder=2)
     s13.recv("너트", R13 @ cols(X, -Y, -Z), {"h1": (bl, "p1")}, dir=[float(v) for v in -n13], against=(br_, "h4"), holeThick=True, joinOrder=3)
 s13.cam = (-1.02, 0.85, False, [[-130.0, 0.0, -90.0], [-130.0, 0.0, 70.0], [240.0, 0.0, 0.0], [150.0, 110.0, -45.0]], None, None); s13.camSrc = "fit"
+# ── 14 ── 교재 38쪽: 2번 20서포트 4개 위에 건전지 케이스(날개 위·몸통 아래) → 메인보드1(날개 아래·몸통 위) → 8볼트 4(위에서 메인보드 날개 → 케이스 날개 → 서포트 윗구멍).
+#        모서리 구멍(±35, ±30)을 Y 90°로 돌리면 세계 x -55·5, z ±35 = 서포트 4곳. 메인보드 노란 버튼(로컬 +z) = -X, 검은 핀 단자 = +X(T 쪽).
+s14 = A.steps[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 서포트 4개 위에 건전지 케이스를 날개가 위로 가게 올리고, 그 위에 메인보드를 겹친 뒤 8볼트 4개로 네 귀퉁이를 조여요."
+sups = [q for q in s2.parts if q.n == "20서포트"]
+sup = min(sups, key=lambda q: (float(q.p[0]), -float(q.p[2])))      # x 가 작은 쪽, z +35
+sh = sup.hole("h1")
+R_case = cols(-Z, -Y, -X)                                          # 뒤집어서 날개가 위, 몸통이 아래
+case = s14.place_next("건전지 케이스", R_case, "h1", sup, "h1", offset=(0, (sh["len"] + 2) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+mb = s14.place_next("메인보드1", cols(Z, Y, -X), "h1", case, "h14", offset=(0, case.hole("h14")["len"], 0), dir=[0, 1, 0], joinOrder=2)
+for _h in ("h1", "h13", "h14", "h26"):
+    s14.attach("8볼트", np.eye(3), {"p1": (mb, _h)}, joinOrder=3)
+s14.cam = (-1.05, 0.85, False, None, None, None); s14.camSrc = "eye"
 import hovercheck
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
