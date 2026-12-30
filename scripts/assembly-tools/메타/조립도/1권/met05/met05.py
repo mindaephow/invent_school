@@ -183,8 +183,26 @@ for _q, _hid in zip(_sup6, ("h108", "h114")):
     print("7번", _hid, "서포트 xz 어긋남", float(np.linalg.norm((_q.p - _b7.p)[[0, 2]])), "서포트 윗면", float(_q.p[1] + _boxh(_q)[1]), "판 밑", _under)
 s7.cam = (3.14, 0.77, False, None, None, None); s7.camSrc = "fit"   # mkfit3d 07_P: 점 10개 평균 0.94px
 
+# ── 8 ── 교재 63쪽 8번(창고 1): DC모터 1개를 -X 쪽 22브라켓 2개의 아래 다리 바깥면에 플랜지를 대고 5볼트 2(머리 바깥). 육각 축 -X, 축이 치우친 쪽·케이블 +Z, 라벨 면 -X
+s8 = A.steps[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] DC모터의 육각 축이 바깥을 보고 축이 치우친 쪽이 H줄 쪽이 되게 해서, 양쪽 귀의 윗구멍을 22브라켓 2개의 아래 구멍에 대고 5볼트 2개로 고정해요. DC모터 방향에 주의해요."
+_br8 = sorted((q for q in s3.parts if q.n == "22브라켓" and float(q.p[0]) < 0), key=lambda q: float(q.p[2]))   # -X 쪽 두 브라켓(-Z, +Z 순)
+R_m8 = cols(Z, -X, -Y)                      # 모터 로컬: 긴 축 +x → +Z(축 치우침·케이블), 육각 축 +y → -X, 귀 가운데 줄 +z → 아래
+R_b8 = cols(Y, -X, Z)                       # 5볼트: 머리(+y) -X 바깥
+_ear8 = next(h for h in partlib.get("DC모터")["holes"] if h["id"] == "h3")["len"]
+_h3 = np.array(next(h for h in partlib.get("DC모터")["holes"] if h["id"] == "h3")["pos"], float)
+_low8 = float(_br8[0].hole("h4")["pos"][1] - (R_m8 @ _h3)[1] - (np.abs(R_m8)[1] @ np.array(partlib.get("DC모터")["size"], float)) / 2)   # 달았을 때 모터 밑면 높이
+_up8 = max(0.0, -_low8)                      # 모터가 가장 낮은 부품이 되므로 7번까지 만든 것을 그만큼 올린다(바닥 y=0)
+s8.move_made(Group("7번까지 몸", _body4 + s5.parts + s6.parts + s7.parts), np.eye(3), pivot=mf.p.copy(), shift=(0, _up8, 0), group="몸판", noGuide=True, hover=0.01)
+_hb = _br8[0].hole("h4")                    # 다리 아래 구멍
+mo8 = s8.place_next("DC모터", R_m8, "h3", _br8[0], "h4", offset=tuple(float(v) for v in -X * (_hb["len"] + _ear8) / 2), dir=[-1, 0, 0], joinOrder=1)
+for _mh in ("h3", "h5"):   # 플랜지 윗줄 구멍(-Z, +Z)
+    s8.attach("5볼트", R_b8, {"p1": (mo8, _mh)}, joinOrder=2)
+s8.cam = (-1.57, 1.32, False, None, None, None); s8.camSrc = "eye"
+
 mv.auto_hover(A)
 floor_lift(A, 7)   # 6번 묶음을 띄운 자리(판 아래)가 바닥 아래 — 7번 화면 전체를 올린다
+_a8 = floor_lift(A, 8); A.meta["lift"]["8"] = max(_a8, A.meta["lift"].get("7", 0) - _up8)   # 8번 화면 높이를 7번과 같게 이어받는다(몸을 _up8 만큼 올린 것을 뺀다)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
