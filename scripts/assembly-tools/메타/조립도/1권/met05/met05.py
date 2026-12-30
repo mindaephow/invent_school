@@ -30,7 +30,7 @@ import numpy as np
 from asmlib_meta import *
 
 A = Asm("met-1-met05", "축구로봇 스트라이커", "교재 61~67쪽 · 축구로봇 스트라이커 (1~18단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+        listNote="리모컨은 조립하지 않는 부품이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met05_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met05_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -54,6 +54,34 @@ for _n in range(1, 19):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# ── 창고 정리 — 책 그림에서 번호마다 다른 창고 부품을 숨기거나(hideMade) 합쳐 보인다(showMade) ──
+A.steps[2].kw["hideMade"] = {"1": "창고 1", "2": "창고 1"}                                        # 3: 새 창고 2(서포트·22브라켓)만
+A.steps[3].kw["showMade"] = ["3"]                                                                  # 4: 창고 2 묶음이 메인프레임에 합쳐진다
+A.steps[5].kw["hideMade"] = {str(j): "창고 1" for j in range(1, 6)}                                # 6: 새 창고 3(115프레임·30서포트)만
+A.steps[6].kw["showMade"] = ["6"]                                                                  # 7: 창고 3 묶음이 메인프레임에 합쳐진다
+A.steps[11].kw["hideMade"] = {str(j): "창고 1" for j in range(1, 12)}                             # 12: 새 창고 4(315프레임 팔 2개)만
+A.steps[12].kw["showMade"] = ["12"]                                                                # 13: 창고 4 팔이 메인프레임에 합쳐진다
+
+# ── 1 ── 교재 61쪽 1번: 17프레임 2개의 5·7번 칸 위에 23브라켓 3구 날개의 양끝 구멍(가운데 비움)을 얹고 8볼트 4(위)·너트 4(밑). 2구 날개는 +X 끝(7번 칸 쪽)에서 위로
+X, Y, Z = np.eye(3)
+def cols(a, b, c): return np.column_stack([a, b, c])
+import moves_meta as mv
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 17프레임 2개의 5번·7번 칸 위에 23브라켓의 구멍 3개 쪽 양끝 구멍을 얹고(가운데 구멍은 비움), 8볼트를 위에서 넣어 밑에서 너트(넓은 면 위)로 조여요. 브라켓의 구멍 2개 쪽은 7번 칸 끝에서 위로 세워요. 같은 모양 2개를 만들어요."
+R_br = cols(-Y, -X, -Z)        # 3구 날개 h3 = 7번 칸(+X)·h5 = 5번 칸, 2구 날개는 +X 끝에서 위로
+R_nup = cols(X, -Y, -Z)        # 너트 넓은 면 위(프레임 밑면에 닿게)
+_y0 = (partlib.get("8볼트")["pegs"][0]["len"] - partlib.get("23브라켓")["holes"][2]["len"]
+       - partlib.get("17프레임")["holes"][0]["len"] / 2)          # 작업대 높이: 아래로 나온 8볼트 끝이 바닥(y=0)에 닿는 프레임 가운데
+for _z in (-17.5, 17.5):       # 책 그림의 위(뒤)·아래(앞) 두 벌 — 같은 모양 나란히
+    fr = s1.place("17프레임", np.eye(3), (0, _y0, _z))
+    _dz = (fr.hole("h7")["len"] + partlib.get("23브라켓")["holes"][2]["len"]) / 2   # 3구 날개 밑면 = 프레임 윗면
+    br = s1.place_next("23브라켓", R_br, "h3", fr, "h7", offset=tuple(float(v) for v in Y * _dz), dir=[0, 1, 0], joinOrder=1)
+    for _bh in ("h3", "h5"):
+        bt = s1.attach("8볼트", np.eye(3), {"p1": (br, _bh)}, joinOrder=2)
+        s1.recv("너트", R_nup, {"h1": (bt, "p1")}, joinOrder=3)
+s1.cam = (-0.06, 0.82, False, None, None, None); s1.camSrc = "fit"   # mkfit3d 01_P: 점 10개 평균 1.6px
+mv.auto_hover(A)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
