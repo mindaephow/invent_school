@@ -249,6 +249,66 @@ for _fr in (_fr0, _fr1):
         print("12번", _bh, _fh, "어긋남", float(np.linalg.norm(_k12.hole(_bh)["pos"][[0, 2]] - _fr.hole(_fh)["pos"][[0, 2]])))
 s12.cam = (0.25, 0.56, False, [[x, y, z] for x in (-75, 75) for y in (0, 15) for z in (-30, 30)], None, None); s12.camSrc = "fit"   # holefit 12_P 45점 1.17px
 
+# ── 13·14 ── 교재 65쪽: 315프레임 팔의 1번 열 쪽 바깥 줄(A 또는 C) 구멍 1·3열을 135브라켓 3구 날개 1·3번째 구멍(h3·h5) 위에 45도로 얹고 8볼트(날개 밑)·너트(팔 위). 13 = -Z(A·B줄 쪽, 창고 4 팔 2개를 옮김), 14 = +Z(H·I줄 쪽, 새 315프레임 2개)
+_S = float(np.sqrt(0.5))
+def _arm(sg):   # sg = -1(-Z 쪽)·+1(+Z 쪽): n = 날개 윗면(바깥·위), d = 팔이 뻗는 쪽(바깥·아래) → 프레임 로컬 x = d, y = n
+    n = np.array([0.0, _S, sg * _S]); d = np.array([0.0, -_S, sg * _S])
+    return n, d, cols(d, n, np.cross(d, n))
+_aw = float(partlib.get("315프레임")["size"][2])   # 결합 전에는 팔 폭만큼 몸 안쪽으로 띄운다(책 그림처럼 브라켓 링 2곳이 보이게)
+def _outer(R, sx):   # 로봇 바깥쪽 줄의 1열·3열 구멍
+    return ("h1", "h3") if float(R[0, 2]) * sx > 0 else ("h31", "h33")
+_DROP = round(float(partlib.get("135브라켓")["size"][0] + partlib.get("315프레임")["size"][2]), 1)   # 팔은 위(+Y)에서 곧게 내려온다(사용자 지시 2026-12-30). 띄움 = 브라켓 길이 + 팔 폭: 비스듬히 봐도 떨어져 보인다
+def _arm_bolts(st, k, n):   # 8볼트 머리 날개 밑, 너트는 팔 위(넓은 면이 팔 쪽). 너트는 내려오는 팔보다 높이(n 방향 세로 성분이 _DROP 보다 크게) 띄운다
+    for _wh in ("h3", "h5"):
+        _b = st.attach("8볼트", cols(X, -n, np.cross(X, -n)), {"p1": (k, _wh)}, joinOrder=2,
+                       skipMates=["315프레임.%s" % h for h in ("h1", "h3", "h31", "h33")])   # 뜬 팔 구멍으로 가는 화살표는 길게 가로질러 뺀다(볼트→너트 화살표는 남는다)
+        st.recv("너트", cols(X, n, np.cross(X, n)), {"h1": (_b, "p1")}, joinOrder=3, hover=round(_DROP / _S + 22, 1))
+def _brk(no, sx): return next(q for q in A.steps[no - 1].parts if q.n == "135브라켓" and float(q.p[0]) * sx > 0)
+def _chk(tag, fr, hs, k):
+    for _ah, _wh in zip(hs, ("h3", "h5")):
+        _v = fr.hole(_ah)["pos"] - k.hole(_wh)["pos"]; _ax = k.hole(_wh)["dir"]
+        print(tag, _ah, "↔", _wh, "축 어긋남", round(float(np.linalg.norm(_v - np.dot(_v, _ax) * _ax)), 3), "구멍 가운데 간격", round(float(np.linalg.norm(_v)), 3))
+
+s13 = A.steps[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 12번에서 만든 팔 2개의 1번 열 쪽을 A줄 쪽 135브라켓의 구멍 3개 날개 위에 45도로 얹어요. 팔의 바깥쪽 줄 1번·3번 열을 날개의 첫째·셋째 구멍에 맞추고, 8볼트 4개를 날개 밑에서 넣어 팔 위에서 너트(넓은 면이 팔 쪽)로 조여요. 39브라켓은 아래 끝에 남아요."
+_n, _d, _R = _arm(-1)
+_arms = [[q for q in s12.parts if (q.p[2] < 0) == _b] for _b in (True, False)]   # 옮기기 전에 두 팔을 나눈다
+for _parts, _sx, _nm in zip(_arms, (-1, 1), ("팔 하나", "팔 둘")):
+    _fr = next(q for q in _parts if q.n == "315프레임"); _k = _brk(10, _sx); _hs = _outer(_R, _sx)
+    _pv = np.array(_fr.hole(_hs[0])["pos"], float)
+    _to = _k.hole("h3")["pos"] + _n * (_k.hole("h3")["len"] + _fr.hole(_hs[0])["len"]) / 2
+    s13.move_made(Group(_nm, _parts), _R, pivot=_pv, shift=tuple(float(v) for v in _to - _pv), dir=[0, 1, 0], hover=_DROP, group=_nm,
+                  marks={id(_fr): [[float(v) for v in _k.hole(h)["pos"]] for h in ("h3", "h5")]})
+    _chk("13번", _fr, _hs, _k)
+    for _q in _parts: s13.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["order"] = 1   # 팔(프레임·39브라켓·5볼트)이 한 번에 내려온다
+    _arm_bolts(s13, _k, _n)
+s13.cam = (3.13, 0.77, False, None, None, None); s13.camSrc = "fit"
+
+s14 = A.steps[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 새 315프레임 2개를 반대쪽(H·I줄 쪽) 135브라켓에 13번과 같은 방법으로 조립해요. 바깥쪽 줄 1번·3번 열을 날개의 첫째·셋째 구멍에 맞추고, 8볼트 4개를 날개 밑에서 넣어 팔 위에서 너트로 조여요. 이 팔에는 39브라켓이 없어요."
+_n, _d, _R = _arm(1)
+for _sx in (-1, 1):
+    _k = _brk(11, _sx); _hs = _outer(_R, _sx)
+    _fr = s14.place_next("315프레임", _R, _hs[0], _k, "h3", offset=tuple(float(v) for v in _n * (_k.hole("h3")["len"] + partlib.get("315프레임")["holes"][0]["len"]) / 2),
+                         dir=[0.0, 1.0, 0.0], hover=_DROP, joinOrder=1)
+    _chk("14번", _fr, _hs, _k)
+    _arm_bolts(s14, _k, _n)
+s14.cam = (0.03, 0.78, False, None, None, None); s14.camSrc = "fit"
+
+# ── 15 ── 교재 65쪽 15번(창고 1): 작은바퀴 2개를 8·9번 DC모터의 육각 축에 바깥에서 끼우고(허브 보스가 모터 쪽) 5볼트 2 를 바깥에서 축에 조인다
+s15 = A.steps[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 작은바퀴 2개를 튀어나온 가운데가 모터 쪽이 되게 해서 양쪽 DC모터의 육각 축에 끼우고, 바깥에서 5볼트 2개를 하나씩 넣어 조여요."
+for _mo in (mo8, mo9):
+    _out = _mo.R @ Y                                  # 축이 뻗는 바깥 방향(8번 -X, 9번 +X)
+    _g = _mo.peg("p1"); _face = _g["pos"] - _out * _g["len"] / 2      # 모터 몸통의 축 쪽 면
+    _w = s15.recv("작은바퀴", _mo.R, {"h1": (_mo, "p1")}, dir=[float(v) for v in _out], hostPose=False, joinOrder=1)   # 육각 꼭짓점 방향 = 모터 긴 축(같은 자세)
+    _h = {x["id"]: x for x in partlib.get("작은바퀴")["holes"]}
+    _boss = _h["h2"]["pos"][1] - _h["h1"]["len"]       # 허브 보스 끝(로컬 y) = 원판 가운데 − 축 구멍 길이. 도구한계: h1 연결점 가운데가 보스 가운데보다 바깥이라 recv 자리는 보스가 모터 몸통에 파고든다
+    _w.p = _face - _out * _boss
+    s15.attach("5볼트", _mo.R, {"p1": (_w, "h1")}, joinOrder=2)
+    print("15번 바퀴 가운데", [round(float(v), 2) for v in _w.p], "모터 면", [round(float(v), 2) for v in _face], "보스 끝", round(float(_boss), 2))
+s15.cam = (-1.10, 0.88, False, None, None, None); s15.camSrc = "fit"   # mkfit3d 15_P: 점 9개 평균 2.6px
+
 mv.auto_hover(A)
 floor_lift(A, 7)   # 6번 묶음을 띄운 자리(판 아래)가 바닥 아래 — 7번 화면 전체를 올린다
 _a8 = floor_lift(A, 8); A.meta["lift"]["8"] = max(_a8, A.meta["lift"].get("7", 0) - _up8)   # 8번 화면 높이를 7번과 같게 이어받는다(몸을 _up8 만큼 올린 것을 뺀다)
@@ -256,6 +316,10 @@ _a9 = floor_lift(A, 9); A.meta["lift"]["9"] = max(_a9, A.meta["lift"]["8"])   # 
 
 A.meta["lift"]["10"] = max(floor_lift(A, 10), A.meta["lift"]["9"])   # 몸은 그대로라 9번 화면 높이를 이어받는다
 A.meta["lift"]["11"] = max(floor_lift(A, 11), A.meta["lift"]["10"])
+A.meta["lift"]["13"] = max(floor_lift(A, 13), A.meta["lift"]["11"])   # 팔이 45도로 내려간다 — 화면 전체를 올린다
+A.meta["lift"]["14"] = max(floor_lift(A, 14), A.meta["lift"]["13"])
+_a15 = floor_lift(A, 15); A.meta["lift"]["15"] = max(_a15, A.meta["lift"]["14"]); print("lift 14", A.meta["lift"]["14"], "15 필요", _a15)   # 바퀴·팔 가운데 가장 낮은 것이 바닥
+for _k in range(16, 20): A.meta["lift"][str(_k)] = A.meta["lift"]["15"]   # 임시: 16~18번·완성 작업 때 다시 계산
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u

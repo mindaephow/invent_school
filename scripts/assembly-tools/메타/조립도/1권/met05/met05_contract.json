@@ -89,16 +89,26 @@
 "noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 2,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은바퀴": 2,
+"5볼트": 2
+},
+"noPart": false
 },
 "16": {
 "parts": {},
