@@ -206,6 +206,24 @@ for hp, hv in (("h7", "h1"), ("h9", "h31")):                     # 가로 판 C�
     bl = s11.attach("8볼트", np.eye(3), {"p1": (fh, hp)}, joinOrder=3)
     s11.recv("너트", cols(X, -Y, -Z), {"h1": (bl, "p1")}, dir=[0, -1, 0], against=(fv, hv), holeThick=True, joinOrder=4)
 s11.cam = (0.0, 0.12, False, None, None, None); s11.camSrc = "eye"
+# ── 12 ── 교재 37쪽: 8~10번 두 벌을 T자 틀 아래에 세로로 세워 22브라켓 세운 날개를 가로 315 아랫면에 대고 5볼트 4개(머리 위)를 브라켓 나사구멍에 돌려 넣는다.
+#        책 분홍 링 = 가로 판 A줄(세로 판 반대쪽 바깥 끝줄) 5·7·9·11칸(h35·h37·h39·h41) ↔ 브라켓 세운 날개 구멍(h3·h4). 두 벌은 날개·바퀴가 가운데를 향해 마주 본다(세로축 180°).
+import hovercheck
+s12 = A.steps[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 뒷바퀴 지지대 2개를 T자 틀 가로 프레임 아래에 대고, 위에서 5볼트 4개를 22브라켓 나사구멍에 조여요."
+s12.move_made(Group("11번 T자 틀", list(s11.parts)), np.eye(3), pivot=(0, 0, 0), dir=[0, 1, 0], hover=0.01, group="T자 틀", noGuide=True)
+_unit = [q for st_ in (s8, s9, s10) for q in st_.parts if q not in copy10.parts]   # s10.parts 에는 둘째 벌 복사본도 들어 있다 — 왼쪽 벌에서 뺀다
+# 벌 = (부품, 원점, 자세, 브라켓 구멍 → 가로 판 A줄 구멍). 로컬 +x(브라켓 쪽) → 위, 로컬 +y(서포트·바퀴 쪽) → 가운데
+for _name, _parts, _org, _R, _h3 in (("왼쪽 지지대", _unit, np.zeros(3), cols(Y, X, -Z), "h35"),
+                                     ("오른쪽 지지대", list(copy10.parts), copy10.parts[0].p - s8.parts[0].p, cols(Y, -X, Z), "h41")):
+    br_ = next(q for q in _parts if q.n == "22브라켓"); g3 = br_.hole("h3")
+    under = fh.hole(_h3)["pos"] - Y * (fh.hole(_h3)["len"] + g3["len"]) / 2       # 날개 구멍 가운데 = 가로 판 아랫면 바로 아래
+    s12.move_made(Group(_name, _parts), _R, pivot=_org, shift=tuple(float(v) for v in under - _R @ (g3["pos"] - _org) - _org),
+                  dir=[0, -1, 0], hover=hovercheck.HOVER, group=_name, noGuide=True)
+for _h in ("h35", "h37", "h39", "h41"):
+    s12.attach("5볼트", np.eye(3), {"p1": (fh, _h)}, joinOrder=2)
+s12.cam = (-2.51, 0.66, False, None, None, None); s12.camSrc = "eye"
+import hovercheck
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
