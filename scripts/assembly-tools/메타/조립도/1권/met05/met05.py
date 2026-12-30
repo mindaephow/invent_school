@@ -200,9 +200,23 @@ for _mh in ("h3", "h5"):   # 플랜지 윗줄 구멍(-Z, +Z)
     s8.attach("5볼트", R_b8, {"p1": (mo8, _mh)}, joinOrder=2)
 s8.cam = (-1.57, 1.32, False, None, None, None); s8.camSrc = "eye"
 
+# ── 9 ── 교재 63쪽 9번(창고 1): 8번의 거울 자리 — +X 쪽 22브라켓 2개의 아래 다리 바깥면에 DC모터 플랜지를 대고 5볼트 2(머리 +X 바깥). 육각 축 +X, 축이 치우친 쪽·케이블 +Z, 라벨 면 +X
+s9 = A.steps[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 다른 DC모터도 육각 축이 바깥을 보고 축이 치우친 쪽이 H줄 쪽이 되게 해서, 양쪽 귀의 윗구멍을 반대쪽 22브라켓 2개의 아래 구멍에 대고 5볼트 2개로 고정해요. DC모터 방향에 주의해요."
+_br9 = sorted((q for q in s3.parts if q.n == "22브라켓" and float(q.p[0]) > 0), key=lambda q: float(q.p[2]))   # +X 쪽 두 브라켓(-Z, +Z 순)
+R_m9 = cols(Z, X, Y)                        # 모터 로컬: 긴 축 +x → +Z, 육각 축 +y → +X, 로컬 +z → 위(8번과 반대라 윗줄 구멍은 h2·h4)
+R_b9 = cols(-Y, X, Z)                       # 5볼트: 머리(+y) +X 바깥
+_ear9 = next(h for h in partlib.get("DC모터")["holes"] if h["id"] == "h2")["len"]
+_hb9 = _br9[0].hole("h4")                   # 다리 아래 구멍
+mo9 = s9.place_next("DC모터", R_m9, "h2", _br9[0], "h4", offset=tuple(float(v) for v in X * (_hb9["len"] + _ear9) / 2), dir=[1, 0, 0], joinOrder=1)
+for _mh in ("h2", "h4"):   # 플랜지 윗줄 구멍(-Z, +Z)
+    s9.attach("5볼트", R_b9, {"p1": (mo9, _mh)}, joinOrder=2)
+s9.cam = (1.57, 1.32, False, None, None, None); s9.camSrc = "eye"
+
 mv.auto_hover(A)
 floor_lift(A, 7)   # 6번 묶음을 띄운 자리(판 아래)가 바닥 아래 — 7번 화면 전체를 올린다
 _a8 = floor_lift(A, 8); A.meta["lift"]["8"] = max(_a8, A.meta["lift"].get("7", 0) - _up8)   # 8번 화면 높이를 7번과 같게 이어받는다(몸을 _up8 만큼 올린 것을 뺀다)
+_a9 = floor_lift(A, 9); A.meta["lift"]["9"] = max(_a9, A.meta["lift"]["8"])   # 몸은 그대로라 8번 화면 높이를 이어받는다
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
