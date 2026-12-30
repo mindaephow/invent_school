@@ -715,7 +715,26 @@ _fo53, _fi53, _fo54, _fi54 = (s16.parts[i] for i in (5, 4, 2, 3))   # 윗몸통 
 _R53 = np.diag([-1.0, 1, -1])   # Y축 180°
 _sh53 = _hw(_tw53, "h1") - _R53 @ _hw(_fo53, "h3"); _sh53[0] = 0.0
 _up53 = [q for _i in range(13, 53) for q in A.steps[_i - 1].parts if q is not MB35]
-s53.move_made(A.group("윗몸통(13~52번)", _up53), _R53, pivot=np.zeros(3), shift=_sh53, noGuide=True, hover=0.01, group="윗몸통")
+# 수평이면 14번 3단블록 아래 돌기가 12번 리벳에 파묻힌다 → T축(탑 h1) 둘레로 바퀴 쪽(+Z)을 들어 돌기 밑면 가장자리(축에 가까운 쪽)가 리벳 윗면에 막 얹히는 각
+_c53 = _hw(_tw53, "h1")
+def _lift53():
+    got = [0.0]
+    rivets = [q for st in A.steps[:12] for q in st.parts if q.n == "리벳"]
+    for q in [q for q in s14.parts if q.n == "3단블록"]:
+        for c in q.conn["pegs"]:
+            g = q.world("peg", c)
+            tip, d = _R53 @ (g["pos"] + g["dir"] * g["len"] / 2) + _sh53, _R53 @ g["dir"]
+            if d[1] > -0.9: continue
+            dy, dz = tip[1] - _c53[1], tip[2] - c["r"] - _c53[2]
+            for rv in rivets:
+                top = rv.p[1] + _foot(rv.n, rv.R)[1]
+                if abs(rv.p[0] - tip[0]) < c["r"] and abs(rv.p[2] - tip[2]) < c["r"] and top > tip[1]:
+                    got.append(np.degrees(np.arctan2(-dy, dz) - np.arcsin((_c53[1] - top) / np.hypot(dy, dz))))
+    return float(max(got))
+TILT53 = _lift53()
+assert 4.0 < TILT53 < 6.0, "윗몸통 기울기 %.2f도" % TILT53
+_T53 = Rx(-TILT53)
+s53.move_made(A.group("윗몸통(13~52번)", _up53), _T53 @ _R53, pivot=np.zeros(3), shift=_T53 @ (_sh53 - _c53) + _c53, noGuide=True, hover=0.01, group="윗몸통")
 t53 = s53.attach("T축", Rz(90.0), {"p1": (_fo53, "h3")}, dir=[1, 0, 0], joinOrder=2, hostPose=True)
 t53.extra["headDown"] = True   # 눕힌 T축(머리 바깥) — "접시 머리 위" 검사 대상 아님
 mv.on_shaft(s53, "부시", t53, "-x", against=_fi53, joinOrder=3, hostPose=True)
@@ -737,11 +756,11 @@ s55.kw["madeNoPart"] = True
 s55.cam = (-0.78, 1.40, False, None, None, None); s55.camSrc = "eye"   # ⚠ 카메라: 책 55번 점 6개 PnP(θ-0.78 φ1.40, 평균 6~8px — 기준 2.5px 미달)
 _p515_55, _p39_55 = s13.parts[0], s14.parts[0]
 assert (_p515_55.n, _p39_55.n) == ("515프레임", "39프레임")
-_R55 = Rx(90.0)
+_R55 = _T53 @ Rx(90.0)   # 윗몸통과 같이 기운 면
 _t = copy.copy(MB35); _t.p, _t.R = _R55 @ MB35.p, _R55 @ MB35.R
 _sh55 = merge_shift(_t, "p1", _p515_55, "h53")
 assert np.linalg.norm(merge_shift(_t, "p2", _p39_55, "h13") - _sh55) < 0.01, "메인보드 둘째 돌기가 39프레임 h13 에 안 맞는다"
-s55.move_made(A.group("35번 메인보드", [MB35]), _R55, pivot=np.zeros(3), shift=_sh55, dir=[0, 0, 1], hover=mv.plate_hover(), group="메인보드", recv=(_p515_55, _p39_55))
+s55.move_made(A.group("35번 메인보드", [MB35]), _R55, pivot=np.zeros(3), shift=_sh55, dir=rnd(_T53 @ (0, 0, 1)), hover=mv.plate_hover(), group="메인보드", recv=(_p515_55, _p39_55))
 _mbk = "35:%d" % s35.parts.index(MB35)
 s55.kw["moveMade"][_mbk]["marks"] = join_marks(MB35, [_p515_55, _p39_55])
 assert len(s55.kw["moveMade"][_mbk]["marks"]) == 2
