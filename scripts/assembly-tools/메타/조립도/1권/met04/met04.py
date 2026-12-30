@@ -205,6 +205,24 @@ _copy = s10.copy_to_slot(Group("8~10번 한 벌", _arm), 4, "팔 둘째 벌", un
 for _c, _o in zip(_copy.parts, _arm): _c.p, _c.R = _o.p + _sh, _o.R.copy()   # copy_to_slot 은 옮기기 전 자세(_base)를 복사한다 → 합친 자세로
 s10.cam = (0.0, 0.9, False, None, None, None); s10.camSrc = "fit"
 
+# ── 11 ── 교재 50쪽: 팔 2벌(창고 4)을 앞 프레임 양 끝 22브라켓의 앞 팔 위에 얹고 위에서 5볼트 4(팔마다 2개, 너트 없음 = 브라켓 나사산).
+#        팔 315프레임은 앞뒤축으로 눕혀 10서포트가 앞쪽 끝, 뒤쪽 끝 가운데 줄 구멍 2개(분홍 링, h16·h18)가 브라켓 h3·h4 에 맞는다. 팔이 브라켓 위(볼트는 위에서, 나사산이 아래)
+s11 = A.steps[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 팔 2벌을 서포트가 앞쪽 끝에 오게 놓고, 뒤쪽 끝 구멍 2개를 앞 프레임 양 끝 브라켓에 맞춘 뒤 위에서 5볼트를 2개씩 조여요."
+_br11 = sorted([q for q in A.steps[5].parts if q.n == "22브라켓"], key=lambda q: q.p[0])      # 앞 프레임 양 끝(왼, 오)
+_dy = _arm[0].p[1] - (_br11[0].hole("h3")["pos"][1] + (_br11[0].hole("h3")["len"] + _arm[0].hole("h16")["len"]) / 2)
+# 팔 바닥이 y=0 이므로 팔을 내리지 않고 몸체를 팔 높이까지 올린다(10번과 같은 방식, G24)
+s11.move_made(Group("몸체", [q for _s in A.steps[:7] for q in _s.parts]), np.eye(3), pivot=(0, 0, 0), shift=(0, float(_dy), 0), dir=[0, 1, 0], hover=0.01, group="몸체", noGuide=True)
+for _set, _br, _side, _nm in ((_arm, _br11[0], -1, "왼팔"), (list(_copy.parts), _br11[1], 1, "오른팔")):
+    _f = [q for q in _set if q.n == "315프레임"][0]
+    _pv11 = _f.hole("h16")["pos"]                                  # 뒤쪽 끝이 될 가운데 줄 첫 구멍
+    _h = _br.hole("h3")
+    _to11 = _h["pos"] + np.array((0, (_h["len"] + _f.hole("h16")["len"]) / 2, 0))
+    s11.move_made(Group(_nm, _set), rot_y(90), pivot=_pv11, shift=tuple(float(v) for v in (_to11 - _pv11)), dir=[_side, 0, 0],
+                  group=_nm, marks="auto", recv=[_br])
+    for _hid in ("h16", "h18"): s11.attach("5볼트", np.eye(3), {"p1": (_f, _hid)}, hostPose=True, joinOrder=2)
+s11.cam = (0.0, 0.75, False, None, None, None); s11.camSrc = "eye"
+
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
 for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),
                      (9, range(1, 9), "1~8번 조립"), (10, range(1, 8), "1~7번 몸체"), (14, range(1, 14), "1~13번 몸체")):

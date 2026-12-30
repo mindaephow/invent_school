@@ -1,0 +1,9 @@
+{
+ "11": [
+  {
+   "과정": "규칙 점검",
+   "이유": "rulecheck 를 실행하지 못함: [Errno 22] Invalid argument",
+   "해결": "python rulecheck.py met04 를 돌려 오류를 본다"
+  }
+ ]
+}
