@@ -5,11 +5,11 @@ import json, re   # DB 읽기는 _jq_meta(브랜드와 상관없이 조립도 id
 ROTARY = ("모터 혼", "작은바퀴", "중간바퀴", "큰바퀴", "데코바퀴", "휠커넥터", "작은기어", "큰기어", "스프라켓", "긴 축", "80샤프트", "프로펠러")
 MOTORS = ("DC모터", "서보모터", "양축서보모터", "130모터",)
 
-def rotary(steps, n):
+def rotary(steps, n, done=()):
     """그 번호에서 모터와 만나는 도는 부품 이름들. 모터가 다른 창고라 가려진 번호(바퀴만 따로 만드는 번호)는 빈 목록."""
     st, hide = steps[n - 1], set(steps[n - 1].get("hideMade") or {})
     if not any(p["n"] in MOTORS and str(i) not in hide and "%d:%d" % (i, k) not in hide for i, s in enumerate(steps[:n], 1) for k, p in enumerate(s.get("parts") or [])): return []
-    mv = [(steps[int(k.split(":")[0]) - 1]["parts"][int(k.split(":")[1])]["n"], (v or {}).get("moveGroup")) for k, v in (st.get("moveMade") or {}).items()]
+    mv = [(steps[int(k.split(":")[0]) - 1]["parts"][int(k.split(":")[1])]["n"], (v or {}).get("moveGroup")) for k, v in (st.get("moveMade") or {}).items() if int(k.split(":")[0]) not in done]   # done = 관절이 등록된 번호. 거기서 만든 것을 옮기기만 하면 관절이 따라간다(met03 13번, 2026-12-30)
     same = {g for m, g in mv if g and m in MOTORS}   # 모터와 한 덩어리로 옮긴 도는 부품은 새로 끼운 것이 아니다 — 관절은 부품에 붙어 따라간다(퍼피 14번, 2026-12-30)
     names = [p["n"] for p in st.get("parts") or []] + [m for m, g in mv if g not in same]
     return sorted({x for x in names if x in ROTARY})
@@ -25,7 +25,7 @@ def missing(name, n=None):
     steps = json.load(open(asmpath.resolve(name + "_asm.json"), encoding="utf-8"))["steps"]
     cand = {i: r for i in ([int(n)] if n else range(1, len(steps) + 1)) for r in [rotary(steps, i)] if r}
     have = joint_steps(name) if cand else set()
-    return {i: r for i, r in cand.items() if i not in have}
+    return {i: r for i in cand if i not in have for r in [rotary(steps, i, have)] if r}
 
 if __name__ == "__main__":
     import sys
@@ -33,5 +33,6 @@ if __name__ == "__main__":
     assert [rotary(A, i) for i in (1, 2, 3, 4)] == [[], [], ["작은바퀴"], []]
     B = lambda g: A[:3] + [{"moveMade": {"1:0": {"moveGroup": "몸통"}, "2:0": {"moveGroup": g}}}]
     assert rotary(B("몸통"), 4) == [] and rotary(B("바퀴1"), 4) == ["작은바퀴"] and rotary(B(None), 4) == ["작은바퀴"]
+    assert rotary(A, 3, {2}) == [] and rotary(A, 3, {1}) == ["작은바퀴"]
     print("시험 통과")
     for a in sys.argv[1:]: print(a, missing(a) or "빠진 관절 없음")
