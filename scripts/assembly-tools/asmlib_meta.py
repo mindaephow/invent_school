@@ -849,6 +849,7 @@ class Step:
             g = _hw(host).peg(gid); d = g["dir"]; tip = g["pos"] + d * g["len"] / 2
             if calc:
                 myh = tmp.hole(pid); base = g["pos"] - d * g["len"] / 2
+                if against is not None and not (against is not None and (host.n.endswith("축") or (s.A.brand == "메타" and host.n.endswith("볼트"))) and dir is not None): s.A.warn.append("recv %s: against= 가 무시됨(받침 %s) — 부품이 면에 파묻힐 수 있다. place_rest(via=…) 를 쓴다" % (n, host.n))
                 if against is not None and (host.n.endswith("축") or (s.A.brand == "메타" and host.n.endswith("볼트"))) and dir is not None:   # 메타: 볼트에 꿰는 브라켓이 모터 귀·판 면(against)에 닿는다   # 통과 부품(축)에 끼우는 받는 부품이 다른 부품(against)의 면에 닿을 때까지 밀어 넣는다(부시가 블록 바깥면에 붙는 자리, 2026-11-09). 값은 against 부품의 크기·내 두께에서 계산한다 — 손값 p= 아님(C6)
                     import obb_meta as obb
                     _a = -np.array(dir, float); _a = _a / np.linalg.norm(_a)   # dir = 결합 전에 띄우는 방향(뷰어·guidecheck 와 같다) → 밀어 넣는 방향은 그 반대

@@ -70,6 +70,17 @@ for _R, _h1, _h2 in ((_RBm, "h99", "h86"), (_RBp, "h21", "h34"), (_RBm, "h104", 
     s1.recv("22브라켓", _R, {"h1": (_b1, "p1"), "h2": (_b2, "p1")}, dir=[0, 1, 0], against=(base, _h1), holeThick=True, joinOrder=1)
 s1.cam = (0.80, 0.57, False, None, None, None); s1.camSrc = "fit"
 
+# ── 2 ── 교재 75쪽 2번: 1번 묶음을 긴 축(X) 둘레로 180° 뒤집어 금색 면이 위·볼트 머리가 위, 브라켓은 아래. 20서포트 4개를 위에서 판 구멍에 세우고(수나사가 아래로 지나감) 판 아래에서 너트 4개.
+#   링 4곳 = 볼트 8개와 함께 mkfit3d(02_P, 1.12px)로 읽은 자리: 뒤집은 판의 x -5·+45, z ±35(판 구멍 h6·h12·h110·h116). 책에는 뒤집기 화살표 표시가 없지만 그림이 뒤집혀 있어 뒤집기 장면을 둔다.
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 뒤집어서 금색 면이 위로 오게 놓아요. 20서포트 4개를 판 구멍에 위에서 끼우고, 판 아래에서 너트 4개로 조여요."
+s2.move_made(Group("1번", s1.parts), np.diag([1.0, -1.0, -1.0]), pivot=base.p, hover=0.01, noGuide=True)
+s2.kw["bookMark"] = {"type": "flip", "label": "1 뒤집기"}
+for _h in ("h6", "h12", "h110", "h116"):
+    _sp = s2.attach("20서포트", np.eye(3), {"p1": (base, _h)}, hostPose=True, joinOrder=1)
+    s2.place_rest("너트", np.eye(3), "h1", base, _h, toward=(0, -1, 0), via=(_sp, "p1"), recv=True, dir=[0, -1, 0], joinOrder=2)   # 판 아랫면에 닿게(recv 의 against 는 서포트 돌기에서는 안 먹는다)
+s2.cam = (0.59, 0.84, False, None, None, None); s2.camSrc = "fit"
+
 # ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
 _HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
 _SHOW = {9: [8], 13: [12], 15: [14]}   # 9·13·15 책 그림 = 새 묶음을 본체에 합침
