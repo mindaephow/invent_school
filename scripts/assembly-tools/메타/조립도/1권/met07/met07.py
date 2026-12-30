@@ -54,9 +54,31 @@ for _n in range(1, 17):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# ── 04 창고 정리: 책 그림에서 읽은 숨김·합침(안 만든 번호까지) ──
+for _k, _ms in ((2, [1]), (4, [1, 2, 3]), (10, range(1, 10)), (11, range(1, 10)), (12, range(1, 10)), (13, range(1, 10))):
+    A.steps[_k - 1].kw["hideMade"] = {str(_m): "%d번(다른 창고)" % _m for _m in _ms}
+for _k, _ms in ((3, [2]), (5, [4]), (14, [10, 11, 12, 13])): A.steps[_k - 1].kw["showMade"] = _ms
+
+# ── 1 ── 교재 89쪽 1번: 메인프레임(금색 면 위) 위에 22브라켓 4개, 5볼트 8개는 판 아래에서 판 구멍을 지나 브라켓 나사 구멍으로(너트 없음, 오른쪽 완료 그림의 브라켓 위 은색은 나사 끝).
+#   링: 앞(A 가장자리, +Z) = 4·9번 칸 A·B / 뒤(H 가장자리, -Z) = 1·12번 칸 G·H. 1번 칸이 +X. 세운 날개는 긴 가장자리 바깥쪽에서 위로.
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 메인프레임 위에 22브라켓 4개를 올리고, 아래에서 5볼트 8개를 조여요(브라켓 구멍에 나사산이 있어 너트는 쓰지 않아요)."
+base = s1.place("메인프레임", np.diag([-1.0, 1.0, -1.0]), (0, 1, 0))   # A 글자 가장자리가 +Z(앞)
+_UPB = np.diag([1.0, -1.0, -1.0])   # 볼트 돌기가 위를 보게(머리는 판 아래)
+_RBm = np.array([[0.0, 0, 1], [0, 1, 0], [-1, 0, 0]])   # 브라켓 세운 날개(로컬 +x)가 -Z
+_RBp = np.array([[0.0, 0, -1], [0, 1, 0], [1, 0, 0]])   # 세운 날개가 +Z
+# 재생 = 손 조립 순서: 브라켓이 먼저 판에 앉고(joinOrder 1) 볼트가 아래에서 나중에 들어간다(2)
+for _R, _h1, _h2 in ((_RBp, "h114", "h101"), (_RBp, "h108", "h95"), (_RBm, "h1", "h14"), (_RBm, "h13", "h26")):   # (바깥 구멍, 안쪽 구멍)
+    _b1 = s1.attach("5볼트", _UPB, {"p1": (base, _h1)}, joinOrder=2)
+    _b2 = s1.attach("5볼트", _UPB, {"p1": (base, _h2)}, joinOrder=2)
+    s1.recv("22브라켓", _R, {"h1": (_b1, "p1"), "h2": (_b2, "p1")}, dir=[0, 1, 0], against=(base, _h1), holeThick=True, joinOrder=1)
+s1.cam = (0.86, 0.80, False, None, None, None); s1.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met07")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
