@@ -1,7 +1,7 @@
 # 감독 모드 도구(2026-11-18) — Sonnet 작업자(cubo-worker)에게 줄 지시문을 만들고, 번호마다 감독 결과를 기록하고, 좋아지는지 추세를 본다. 규칙은 큐보/규칙/감독.md.
 #   python supervise.py brief <이름> <번호> [--포트 N] [--아이디 계정] [--메모 "…" 필수] [--칩확인 필수]   (생략하면 pcenv 가 이 PC 의 포트·계정·저장소를 찾는다)   작업자 지시문(감독이 Agent 호출에 그대로 넣는다)
 #   python supervise.py add <이름> <번호> --판정 맞음|다름|못함 [--분 24] [--호출 90] [--저장 3] [--막힘 9] [--고침 "…"] [--메모 "…"]
-#   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"] [--재생못봄 "<사유 30자 이상>"] [--기울임사유 "<30자 이상>"]   재생 기록(replay_log.py) 없으면 막힘. 감독 판정 = 증거(record_check --감독)
+#   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"] [--재생못봄 "<사유 30자 이상>"] [--기울임사유 "<30자 이상>"] [--관절없음 "<이유 15자 이상>"]   재생 기록(replay_log.py) 없으면 막힘. 감독 판정 = 증거(record_check --감독)
 #   python supervise.py show [<이름>]                                         번호별 기록과 추세(최근 5번호 vs 그 전)
 # 기록은 저장소 큐보/규칙/감독기록.jsonl 에 쌓인다(git 으로 모든 PC 가 같이 본다). EQ로봇 이름(eqlib.EQ 접두어)은 EQ/규칙/감독기록.jsonl 에 따로 쌓인다.
 import json, os, sys, time, statistics as st
@@ -96,10 +96,15 @@ def long_cables(name, n, steps=None):
         if b.get("color") in (0x111111, 0xffffff) and d > 60: out.append(round(d))
     return out
 
+def brand_tool(name, base):
+    """승인이 부르는 점검 도구 이름 — 메타·프로보 테크닉은 전용 사본. 공용을 부르면 큐보 부품 이름표로 지문을 내 '건전지 케이스'가 든 번호의 증거가 어긋났다(퍼피 12번, 2026-12-30)."""
+    return base + {"met": "_meta", "prt": "_technic"}.get(name[:3], "")
+
 def approve(name, n, shot, note, a):
     """감독 판정 = 증거: 감독이 책과 같은 시점 화면(shot)을 직접 보고 맞다고 판정했을 때 record_check --감독 으로 증거를 남긴다.
     --뒤 "…" 를 주면 다음 번호 책(N+1)에서 이 조립을 확인한 것을 <이름>_via.json 에 적는다(뒤 번호 확인 칩)."""
-    import subprocess, asmpath, replay_log
+    import subprocess, asmpath
+    replay_log = __import__(brand_tool(name, "replay_log"))
     try: roll = float(json.load(open(os.path.join(HERE, "refs", name, "%02d_axes.json" % int(n)), encoding="utf-8"))["fit"]["roll"])
     except (OSError, KeyError, ValueError): roll = 0.0
     tilt = opt(a, "--기울임사유")   # 책 그림이 모델보다 기울어 있으면 카메라로 넘기지 않는다(큐보바이크 38번을 -37도인 채 승인한 사고 2026-12-22)
@@ -110,6 +115,12 @@ def approve(name, n, shot, note, a):
     long = long_cables(name, n); ok = opt(a, "--중간선지시", "")   # 긴 케이블 중간 선은 지시가 있을 때만(5_부품사전, apc 25번 사고 2026-12-28)
     if long and len(ok.strip()) < 10:
         sys.exit("❌ 승인 막힘: %s번에 긴 케이블 선 %d개(가장 긴 것 %dmm) — 양 끝 잭과 짧은 선만 둔다. 사용자 지시로 그린 것이면 --중간선지시 \"<누가 언제>\"" % (n, len(long), max(long)))
+    jg = {"met": "joint_gate_meta", "prt": "joint_gate_technic"}.get(name[:3])   # 브랜드 전용 관절 점검(부품명이 달라 따로 둔다)
+    rot = __import__(jg).missing(name, n).get(int(n), []) if jg else []
+    nj = opt(a, "--관절없음", "")   # 관절을 뒤로 미루고 승인한 사고(퍼피 7번, 2026-12-30)
+    if rot and (nj.startswith("--") or len(nj.strip()) < 15):
+        sys.exit("❌ 승인 막힘: %s번에 도는 부품(%s)이 있는데 이 번호의 관절이 등록되지 않았다 — 지금 등록한다(5_부품사전 G11). 이 번호에서 아직 돌지 않으면 --관절없음 \"<이유 15자 이상>\"" % (n, ", ".join(rot)))
+    if rot: note = note + " [관절 없음: %s]" % nj.strip()
     why = opt(a, "--재생못봄")   # 재생 기록(replay_log.py save)이 없으면 막는다. 못 봤으면 사유 30자 이상으로 통과하고 승인 기록에 "재생 못 봄: 사유"를 남긴다
     code, msg = replay_log.check(name, n)
     if code != 0:
@@ -117,14 +128,12 @@ def approve(name, n, shot, note, a):
             sys.exit("❌ %s — replay_snippet.js 를 javascript_tool 로 돌려 JSON 을 `python replay_log.py save %s %s <json 파일>` 로 저장한다. 못 봤으면 --재생못봄 \"<사유 30자 이상>\"" % (msg, name, n))
         note = note + " [재생 못 봄: %s]" % why.strip()
     else: print("✓", msg)
-    import brands; rc = os.path.join(HERE, "record_check_%s.py" % brands.brand_of(name))   # 브랜드 사본이 있으면 그것 — 큐보용은 지문(stepfp)이 달라 기록 직후 "바뀜"으로 뜬다(met03 14번, 2026-12-30)
-    if not os.path.exists(rc): rc = os.path.join(HERE, "record_check.py")
-    r = subprocess.run([sys.executable, rc, "--감독", name, str(n), shot, note], cwd=HERE, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    r = subprocess.run([sys.executable, os.path.join(HERE, brand_tool(name, "record_check") + ".py"), "--감독", name, str(n), shot, note], cwd=HERE, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
     if r.returncode != 0: sys.exit("❌ 감독 증거를 못 남겼다 — 위 출력의 원인을 고친다")
     rp = asmpath.resolve(name + "_read.json"); rd = json.load(open(rp, encoding="utf-8"))   # 승인 = 9단계 끝. 안 올리면 설명에 "작업 중 8/9단계"가 남는다(racingcar 7~10번, 2026-12-28)
     if str((rd.get(str(n)) or {}).get("단계") or 9) != "9":
         rd[str(n)]["단계"] = 9; json.dump(rd, open(rp, "w", encoding="utf-8"), ensure_ascii=False, indent=1); print("읽기 표 단계 → 9 (다음 build --write 때 '작업 중' 표시가 없어진다)")
-    d = subprocess.run([sys.executable, os.path.join(HERE, "dbimgcheck.py"), name, str(n)], cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    d = subprocess.run([sys.executable, os.path.join(HERE, brand_tool(name, "dbimgcheck") + ".py"), name, str(n)], cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
     miss = [l for l in (d.stdout or "").splitlines() if l.startswith("❌ 안 올림") and "없음" not in l]
     print(("⚠ 판정하며 새로 생긴 그림을 DB 에 올린다(viewer_snippets 3): " + miss[0]) if miss else "그림 DB: 올릴 것 없음")
     nxt = opt(a, "--뒤")
@@ -134,7 +143,7 @@ def approve(name, n, shot, note, a):
         rows = [x for x in via.get(str(n), []) if x.get("image") != img]
         rows.append({"step": int(n) + 1, "image": img, "book_only": True, "what": "감독: " + nxt})
         via[str(n)] = rows; json.dump(via, open(vp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        subprocess.run([sys.executable, os.path.join(HERE, "verify_step.py"), name, str(n)], cwd=HERE, capture_output=True, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        subprocess.run([sys.executable, os.path.join(HERE, brand_tool(name, "verify_step") + ".py"), name, str(n)], cwd=HERE, capture_output=True, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
         print("뒤 번호 확인 기록:", vp, "→", rows[-1]["what"])
 
 def pc_compare(rows):   # PC 별 번호당 중앙값. 같은 번호를 여러 번 기록했으면(재확인) 그 PC 안에서 더해 번호 하나로 센다

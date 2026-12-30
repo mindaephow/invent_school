@@ -57,7 +57,7 @@
             const tip = along + (peg.len || 0) / 2, base = along - (peg.len || 0) / 2;
             // 돌기 끝이 구멍 안으로 최소 minIn(mm)은 들어가 있어야 결합이다(입구에 닿기만 한 것·떠 있는 것은 제외)
             // 뿌리 쪽도 같다: 돌기가 구멍 반대쪽 끝(+half)을 지나 밖에 있으면 결합이 아니다 — 겹침이 minIn 이상이어야 한다(옛 기준 half+0.5 는 T축 머리 면이 구멍 입구에 닿기만 한 긴 돌기를 결합으로 셌다, mantis 13번 TA12F ↔ 515 h23)
-            if (tip < -half + minIn || base > half - minIn) return;
+            if (tip < -half + minIn - 1e-6 || base > half - minIn + 1e-6) return; // 1e-6: 두께 1 구멍에 머리가 딱 앉은 볼트가 소수 오차로 빠지지 않게(met02 8번)
             hits.push({ part: a.pt.key || a.pt.n, peg: peg.id, into: b.pt.key || b.pt.n, hole: hole.id, lateral: Math.round(lateral * 10) / 10 });
           });
         });
@@ -96,7 +96,7 @@
       if (pt.dir && pt.marks && !pt.side && !pt.explode && !pt.noMarkCheck) { // noMarkCheck: 안내점이 '화면에 보이는 자리'(올려 둔 자리)에 있는 부품 — 검사용 자리(옮긴 뒤 자리)와 달라 위치 검사를 건너뛴다(롤링봇 22번 축)
         pt.marks.forEach((m) => {
           const ok = (worldsPa ? [worlds, worldsPa] : [worlds]).some((wl) => wl.some(({ u, w }) => w && u.ref !== pt && ((pt.recv || pt.pegTarget)
-            ? w.pegs.some((pg) => { const tip = [pg.pos[0] + pg.dir[0] * pg.len / 2, pg.pos[1] + pg.dir[1] * pg.len / 2, pg.pos[2] + pg.dir[2] * pg.len / 2]; if (Math.hypot(...sub(tip, m)) <= 3) return true; const base = [pg.pos[0] - pg.dir[0] * pg.len / 2, pg.pos[1] - pg.dir[1] * pg.len / 2, pg.pos[2] - pg.dir[2] * pg.len / 2]; return pg.len >= 30 && Math.hypot(...sub(base, m)) <= 3 }) // 축처럼 길게 꽂히는 돌기는 양 끝 어느 쪽에서도 끼울 수 있다(부시는 아래 끝에서)
+            ? w.pegs.some((pg) => { const tip = [pg.pos[0] + pg.dir[0] * pg.len / 2, pg.pos[1] + pg.dir[1] * pg.len / 2, pg.pos[2] + pg.dir[2] * pg.len / 2]; if (Math.hypot(...sub(tip, m)) <= 3) return true; const base = [pg.pos[0] - pg.dir[0] * pg.len / 2, pg.pos[1] - pg.dir[1] * pg.len / 2, pg.pos[2] - pg.dir[2] * pg.len / 2]; return pg.len >= 30 && Math.hypot(...sub(base, m)) <= 3 }) || (pt.pegTarget && !pt.recv && w.holes.some((h) => { const rel = sub(m, h.pos), along = dot(rel, h.dir); return Math.abs(dot(h.dir, pt.dir)) > 0.98 * Math.hypot(...pt.dir) && Math.hypot(...sub(rel, h.dir.map((x) => x * along))) <= 1.5 && Math.abs(Math.abs(along) - h.len / 2) <= 1.5 })) // pegTarget 만 있으면 고정된 부품의 끝 면(서포트 위 끝 = 그 구멍의 입구)도 인정 — guidecheck_meta.py 와 같은 기준(met02 6번). 축처럼 길게 꽂히는 돌기는 양 끝 어느 쪽에서도 끼울 수 있다(부시는 아래 끝에서)
             : w.holes.some((h) => { const rel = sub(m, h.pos); const along = dot(rel, h.dir); return Math.hypot(...sub(rel, h.dir.map((x) => x * along))) <= 1.8 && Math.abs(along) <= h.len / 2 + 3 }))))
           if (!ok) issues.push(`${si + 1}단계 ${pt.n}: 안내 위치 [${m}]에 ${(pt.recv || pt.pegTarget) ? '고정된 돌기 끝' : '받는 구멍'}이 없음(위치 어긋남)`)
         })

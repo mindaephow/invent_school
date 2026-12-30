@@ -131,6 +131,15 @@ def _run_calc(name, only=None):
             for i_, m in enumerate(m_):
                 m = np.array(m, float); n += 1
                 sh, host = host_shift(m)
+                if ex.get("pegTarget") and not recv:   # 고정된 부품의 끝 면(서포트 위 끝 등, 돌기 연결점이 없음)에 구멍이 얹힘: 안내점 = 그 끝 면 가운데(그 부품 구멍의 입구) 이고 내 구멍이 같은 축이어야 한다(met02 6번, 2026-12-30)
+                    def _on(o, end):
+                        for c in o.conn["holes"]:
+                            w = o.world("hole", c); d_ = unit(w["dir"]); r = m - np.array(w["pos"]); al = float(r @ d_)
+                            if abs(float(d_ @ u)) > 0.98 and np.linalg.norm(r - d_ * al) <= 1.5 and (abs(abs(al) - _hlen(o, c, w) / 2) <= 1.5 if end else abs(al) <= _hlen(o, c, w) / 2 + 1.5): return True
+                        return False
+                    if not _on(q, False): bad.append((k, "%s 안내점 %s 가 자기 구멍 축 위에 없음(pegTarget)" % (q.n, np.round(m, 1).tolist())))
+                    if not any(o is not q and o.step.index <= k and o.conn and _on(o, True) for o in A.parts): bad.append((k, "%s 안내점 %s 에 고정된 부품의 끝 면이 없음(pegTarget)" % (q.n, np.round(m, 1).tolist())))
+                    continue
                 if not recv:
                     frm = m + u * (hv - dep); to = m + (sh if sh is not None else 0)
                     tips = [np.array(w["pos"]) + u * hv - u * w["len"] / 2 for w in (q.world("peg", c) for c in q.conn["pegs"]) if abs(float(np.dot(w["dir"], u))) > 0.9]   # 끼울 때 앞서 들어가는 끝 = 돌기 중심 − 띄움방향×길이/2 (리벳 p1·긴 축 모두)

@@ -392,9 +392,12 @@ def tool_pose(A):
                 if last.get(key) != v: last[key] = v; out.setdefault(str(k), {})[key] = v
     fin = len(A.steps) + 1   # 완성 화면에만 따로 준 자세(poseAt[len+1], minidump 적재함) — 화면이 그것을 그리므로 도구도 같은 값을 본다
     if xform_at(A.meta, fin) != xform_at(A.meta, len(A.steps)):   # 완성 화면만 기울이는 xform(prt01) — 도구도 같은 자세를 적는다
+        import stepchecks_technic as stepchecks
         for j, st in enumerate(A.steps, 1):
             for i, q in enumerate(st.parts):
-                p, R = screen_pose(A, q, fin)
+                p, R = (np.array(v, float) for v in stepchecks.pose_at(A, q, len(A.steps)))   # 완성은 번호가 아니라 pose_at(fin) 이 없다 — 끝 번호 자세에 완성 변환을 건다(IndexError 로 자세 대조가 통째로 꺼졌다, 디펜더·퍼피 2026-12-30)
+                if not (q.extra or {}).get("noXform"): M = np.array((xform_at(A.meta, fin) or {}).get("m", np.eye(3)), float); p = M @ p + np.array((xform_at(A.meta, fin) or {}).get("t", (0, 0, 0)), float); R = M @ R
+                p = p + np.array([0.0, float(((A.meta.get("lift") or {}).get(str(fin))) or 0), 0.0])
                 out.setdefault(str(fin), {})["%d:%d" % (j, i)] = [round(float(x), 1) for x in p] + [round(float(x), 1) for x in R_to_euler(R)]
     for n, st in enumerate(A.steps, 1):
         for i, q in enumerate(st.parts):

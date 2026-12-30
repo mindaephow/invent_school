@@ -1,0 +1,158 @@
+{
+ "step": 7,
+ "speed": 1,
+ "durationMs": 4352,
+ "moverCount": 18,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "43:3eae3be6@1235",
+  "44:4189f181@1235",
+  "45:02c21505@1235",
+  "46:bc668649@1235",
+  "47:4c652f80@1235",
+  "48:02c21505@1235",
+  "49:af04dd8c@1235",
+  "50:e955e5d8@1235",
+  "51:3eae3be6@1881",
+  "52:4189f181@1881",
+  "53:02c21505@1881",
+  "54:bc668649@1881",
+  "55:4c652f80@1881",
+  "56:02c21505@1881",
+  "57:af04dd8c@1881",
+  "58:e955e5d8@1881",
+  "59:bc668649@2815",
+  "60:bc668649@3424"
+ ],
+ "movers": [
+  {
+   "idx": 43,
+   "type": "3eae3be6",
+   "travel": 30,
+   "startMs": 1235,
+   "endMs": 1566
+  },
+  {
+   "idx": 44,
+   "type": "4189f181",
+   "travel": 30,
+   "startMs": 1235,
+   "endMs": 1566
+  },
+  {
+   "idx": 45,
+   "type": "02c21505",
+   "travel": 30,
+   "startMs": 1235,
+   "endMs": 1566
+  },
+  {
+   "idx": 46,
+   "type": "bc668649",
+   "travel": 30,
+   "startMs": 1235,
+   "endMs": 1566
+  },
+  {
+   "idx": 47,
+   "type": "4c652f80",
+   "travel": 30,
+   "startMs": 1235,
+   "endMs": 1566
+  },
+  {
+   "idx": 48,
+   "type": "02c21505",
+   "travel": 30,
+   "startMs": 1235,
+   "endMs": 1566
+  },
+  {
+   "idx": 49,
+   "type": "af04dd8c",
+   "travel": 30,
+   "startMs": 1235,
+   "endMs": 1566
+  },
+  {
+   "idx": 50,
+   "type": "e955e5d8",
+   "travel": 30,
+   "startMs": 1235,
+   "endMs": 1566
+  },
+  {
+   "idx": 51,
+   "type": "3eae3be6",
+   "travel": 30,
+   "startMs": 1881,
+   "endMs": 2500
+  },
+  {
+   "idx": 52,
+   "type": "4189f181",
+   "travel": 30,
+   "startMs": 1881,
+   "endMs": 2500
+  },
+  {
+   "idx": 53,
+   "type": "02c21505",
+   "travel": 30,
+   "startMs": 1881,
+   "endMs": 2500
+  },
+  {
+   "idx": 54,
+   "type": "bc668649",
+   "travel": 30,
+   "startMs": 1881,
+   "endMs": 2500
+  },
+  {
+   "idx": 55,
+   "type": "4c652f80",
+   "travel": 30,
+   "startMs": 1881,
+   "endMs": 2500
+  },
+  {
+   "idx": 56,
+   "type": "02c21505",
+   "travel": 30,
+   "startMs": 1881,
+   "endMs": 2500
+  },
+  {
+   "idx": 57,
+   "type": "af04dd8c",
+   "travel": 30,
+   "startMs": 1881,
+   "endMs": 2500
+  },
+  {
+   "idx": 58,
+   "type": "e955e5d8",
+   "travel": 30,
+   "startMs": 1881,
+   "endMs": 2500
+  },
+  {
+   "idx": 59,
+   "type": "bc668649",
+   "travel": 60.9,
+   "startMs": 2815,
+   "endMs": 3122
+  },
+  {
+   "idx": 60,
+   "type": "bc668649",
+   "travel": 60.9,
+   "startMs": 3424,
+   "endMs": 3730
+  }
+ ],
+ "savedAt": "2026-12-30 04:54:09",
+ "stepHash": "46ad69157ba015d3"
+}

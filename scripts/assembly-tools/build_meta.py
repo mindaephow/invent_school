@@ -40,8 +40,9 @@ def _end_summary():   # 끝 요약(D14·B3-4): 출력이 길어 중간을 걸러
     try:   # 메인보드를 쓰는 큐보 조립도는 완성 화면(cubo_finish.finish)이 있어야 한다(사용자 2026-12-19) — 알림만
         import asmpath
         src_ = open(asmpath.resolve(g["name"] + ".py"), encoding="utf-8").read()
-        if "메인보드" in src_ and "mode_mark(" not in src_: L.append("⚠ 완성 화면에 모드 불 표시 없음 → mode_mark (5_부품사전 '메인보드 연결·모드·작동방법 표시')")
-        if "메인보드" in src_ and not ("cubo_finish" in src_ and ".wires(" in src_): L.append("⚠ 케이블 표시 없음(교재에 케이블 연결이 있으면) → cubo_finish.wires·ties·plugs + cable3.port_mark")
+        if "메인보드" in src_ and "mode_mark(" not in src_ and "0x29a9e0" not in src_:   # 메타 보드는 큐보와 칸 자리가 달라 같은 파랑 줄로 직접 덧그린다(met01·met02)
+            L.append("⚠ 완성 화면에 모드 불 표시 없음 → mode_mark (5_부품사전 '메인보드 연결·모드·작동방법 표시')")
+        if "메인보드" in src_ and not (("cubo_finish" in src_ and ".wires(" in src_) or "finalBands" in src_): L.append("⚠ 케이블 표시 없음(교재에 케이블 연결이 있으면) → cubo_finish.wires·ties·plugs + cable3.port_mark")
         if ("고무밴드" in src_ or "고무줄" in src_) and "rubberband" not in src_: L.append("⚠ 고무줄을 도구 없이 그림(또는 안 그림) → rubberband.loop")
     except Exception: pass
     if g.get("_n_"): L.append("규칙 위반 표시 %d번 (%s) — python violations_meta.py %s" % (g["_n_"], ", ".join(g.get("_ts_") or []), g.get("name", "")))
@@ -383,13 +384,10 @@ try:
     print("규칙 점검(rulecheck): ❌ %d번 %s — 자세한 해결 방법: python rulecheck_meta.py %s" % (len(_badn), _badn[:20], name) if _badn else "규칙 점검(rulecheck): ❌ 없음")
 except Exception as _e_:
     print("규칙 점검(rulecheck) 을 실행하지 못함:", str(_e_)[:100])
-# 도는 부품(축·T축·바퀴·기어·서보혼·DC모터)이 있는데 DB 에 관절이 하나도 없으면 경고 — 번호를 만들 때 바로 등록하는 규칙(사용자 지적 2026-11-01 조향자동차: 완성 직전까지 0개)
+# 모터에 도는 부품을 끼운 번호인데 그 번호의 관절이 DB 에 없으면 번호마다 경고(예전엔 조립도 전체가 0개일 때만 봐서 놓쳤다, 2026-12-30)
 try:
-    import _jq_meta as _jqq
-    _rot = sorted({_n for _st in asm for _p in _st.get("parts", []) for _n in [_p.get("n", "")] if _n in ("축", "T축", "중간바퀴", "작은바퀴", "큰기어", "작은기어", "서보혼", "스프라켓")})
-    _aid = re.search(r'id: "((?:met|cubo|eq[a-z]+)-[^"]+)"', open(name + "_entry.js", encoding="utf-8").read())
-    if _rot and _aid and not _jqq.get("ivs_assembly_joints", "assembly_id=eq.%s&select=joint_id&limit=1" % _aid.group(1)):
-        print("[경고] 도는 부품(%s)이 있는데 관절이 0개 — 번호를 만들 때 바로 관절·움직이는 묶음을 등록한다(메타/규칙/05_조립.md, CLAUDE.md '회전하는 곳은 항상 관절')" % ", ".join(_rot))
+    import joint_gate_meta
+    for _n_, _r_ in joint_gate_meta.missing(name).items(): print("[경고] ❌ %d번: 도는 부품(%s)의 관절이 없다 — 지금 등록한다(5_부품사전 G11). 등록 전에는 승인·완료 잠금이 막힌다" % (_n_, ", ".join(_r_)))
 except Exception as _e_:
     print("관절 점검을 실행하지 못함:", str(_e_)[:100])
 # 화면 "부품정리·창고정리" 표시(관리자 지시 2026-11-02): 평소 미완, 1차(모든 번호 기록)가 끝났을 때만 완료. 손으로 완료로 적지 않는다. parts_sum 을 켠 조립도만 표시한다.

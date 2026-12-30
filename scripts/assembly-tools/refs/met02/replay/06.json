@@ -1,0 +1,29 @@
+{
+ "step": 6,
+ "speed": 1,
+ "durationMs": 2834,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "6:작은바퀴@1283",
+  "7:5볼트@1909"
+ ],
+ "movers": [
+  {
+   "idx": 6,
+   "travel": 29,
+   "startMs": 1283,
+   "endMs": 1592
+  },
+  {
+   "idx": 7,
+   "travel": 48,
+   "startMs": 1909,
+   "endMs": 2530
+  }
+ ],
+ "요약": "화면 결과에서 프레임별 위치는 뺀 요약",
+ "savedAt": "2026-12-30 04:13:55",
+ "stepHash": "a64f618d925191b6"
+}

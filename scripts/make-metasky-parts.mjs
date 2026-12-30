@@ -294,7 +294,7 @@ function metaHorn() {
   const lips = E(R(22, 12.2).intersect(R(11, 20, 5.5)).subtract(R(30, 9.2)), 3)   // 축 쪽 절반의 양옆 턱(폭 1.5, 안쪽 사이 9.2). 판과 같은 윤곽에서 잘라 옆면이 어긋나지 않게
   // 육각 주머니(깊이 5 = 축 길이)는 90° 돌린다: 혼의 긴 축(x)은 모터의 긴 축(x)과 직각으로 끼워진다
   const body = U(flat, lips, cyl(6, 4, 6, 4.7, 0)).subtract(E(META_HEX().rotate(90).translate([4.7, 0]), 5.1, 5))
-  return skyC(P(body, '검정'), { holes: [hz(-5.3, 0, 4.5, 3, 1.5), hz(4.7, 0, 4, 2, 1.5), { ...hz(4.7, 0, 7.5, 5, 2.5), through: false }] })
+  return skyC(P(body, '검정'), { holes: [hz(-5.3, 0, 4.5, 3, 1.5), hz(4.7, 0, 4, 2, 1.5), { ...hz(4.7, 0, 7.5, 5, 2.5, [0, 0, -1]), through: false }] })
 }
 // 메타 데코바퀴 = 큐보 데코바퀴 모양 그대로(사용자 2026-12-30), 결합부만 육각: 한쪽 면에서 깊이 10 육각 홈(DC모터 축·10서포트, 큐보 서보혼 hex 와 같은 꼭짓점 2.5, 꼭짓점은 모터축 방향),
 // 반대쪽 5.5 는 큐보의 둥근 구멍(반지름 3.2) = 5볼트 머리 자리. 원본 = 큐보 데코바퀴 행의 3D 파일(Z = 바퀴 축). 두께만 16 → 15.5(두 바퀴가 met03 지지대 사이 31 에 나란히 — 추정). h1 은 두께 전체(15.5)로 적는다 — 조립도 recv(against=) 가 바퀴 옆면을 프레임 면에 붙인다
@@ -461,7 +461,7 @@ function pinWire(p, colors, sx = 1, x0 = 20) {   // x0 = 몸통 끝 // 선은 �
   })
   return p
 }
-const metaMotor = (label, colors, name) => skyC(pinWire(axleLabel(motor(label, false, true, name === 'DC-300' ? 37 : 40, name === 'DC-300' ? 25 : 23.5, 1.5, name === 'DC-300' ? [-5, 0, 5] : [-5, 5]), name, label), colors, name === 'DC-300' ? -1 : 1, name === 'DC-300' ? 18.5 : 20), { holes: [{ ...hz(9, 0, 39.9, 4, 1.1), through: false }, ...(name === 'DC-300' ? [-25, 25] : [-23.5, 23.5]).flatMap((x) => [-5, 5].map((y) => hz(x, y, 25.5, 3, 1.5))), ...(name === 'DC-300' ? [-25, 25].map((x) => hz(x, 0, 25.5, 3, 1.5)) : [])], pegs: [hz(9, 0, 39.4, 5, 2.5)] })   // 메타 모터 돌기 = 은색 육각(사용자 2026-12-22)
+const metaMotor = (label, colors, name) => skyC(pinWire(axleLabel(motor(label, false, true, name === 'DC-300' ? 37 : 40, name === 'DC-300' ? 25 : 23.5, 1.5, name === 'DC-300' ? [-5, 0, 5] : [-5, 5]), name, label), colors, name === 'DC-300' ? -1 : 1, name === 'DC-300' ? 18.5 : 20), { holes: [{ ...hz(9, 0, 39.9, 4, 1.1, name === 'DC-300' ? [0, 0, -1] : [0, 0, 1]), through: false }, ...(name === 'DC-300' ? [-25, 25] : [-23.5, 23.5]).flatMap((x) => [-5, 5].map((y) => hz(x, y, 25.5, 3, 1.5))), ...(name === 'DC-300' ? [-25, 25].map((x) => hz(x, 0, 25.5, 3, 1.5)) : [])], pegs: [hz(9, 0, 39.4, 5, 2.5)] })   // 메타 모터 돌기 = 은색 육각(사용자 2026-12-22)
 // 책 1단계 p13: 라벨은 옆면이 아니라 육각 돌기가 있는 면 — 빨간 띠에 흰 글자, 양옆에 META·ROSSI, 글자 윗부분이 돌기 쪽
 function axleLabel(p, name, color) {
   p.paints = p.paints.filter(([n]) => n !== '라벨')   // 옆면 색 판은 메타 모터에 없다(사용자 2026-12-22)
@@ -968,7 +968,7 @@ for (const [cat, id] of Object.entries(CATS)) {
     if (memo) { data.size += ' · ' + memo.short; data.detail = { ...r.data.detail, ...memo.detail } }
     if (isDeepStrictEqual(r.data.spec?.shapes, spec.shapes) && isDeepStrictEqual(r.data.connectors?.holes, out.holes) && isDeepStrictEqual(r.data.connectors?.pegs, out.pegs) && (!memo || (r.data.size === data.size && isDeepStrictEqual(r.data.detail, data.detail)))) continue   // 모양·연결점이 같으면 썸네일을 지우지 않는다
     console.log('  바뀜', cat, name, out.size.join('×'))
-    delete data.thumbnail3d; delete data.thumbKey
+    if (!isDeepStrictEqual(r.data.spec?.shapes, spec.shapes)) { delete data.thumbnail3d; delete data.thumbKey }   // 연결점만 바뀌면 썸네일은 그대로 둔다
     backup.push(r)
     fs.writeFileSync(new URL(`./DB백업/metasky_${process.env.RUN || 'run'}.json`, import.meta.url), JSON.stringify(backup))
     const w = await fetch(`${url}?id=eq.${r.id}`, { method: 'PATCH', headers: { ...H, Prefer: 'return=minimal' }, body: JSON.stringify({ data }) })

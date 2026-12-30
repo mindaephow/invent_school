@@ -1,0 +1,4 @@
+{
+ "robot": {"back_ref": "111프레임", "back_no": 1, "bottom_ref": "작은바퀴", "bottom_no": 1},
+ "9": {"메인보드1": {"ref": "315프레임", "ref_no": 1, "relation": "toward", "evidence": "책 9번 정면 그림: 핀 커넥터가 위, 버튼 줄이 아래(귀가 내려오는 쪽). 앞면 +Z"}}
+}

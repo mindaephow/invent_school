@@ -843,7 +843,23 @@
     return idx.length ? [{ type: 'mismatch', msg: '도구가 잰 자세와 화면 자세가 다른 부품 ' + idx.length + '개(가장 큰 차 ' + worst.mm.toFixed(0) + 'mm · ' + worst.deg.toFixed(0) + '°) — 이 번호의 겹침·바닥·중심 검사 결과를 믿기 전에 도구를 본다', idx }] : [];
   }
   const VIOL_ICON = { floor: '▼', overlap: '✕', bond: '⧉', gap: '↔', link: '◎', orient: '↻', hand: '✋', center: '⊕', cam: '◉', split: '⛓', mismatch: '≠' };
-  function violMark(i) { const V = (def.violations && def.violations[i]) || []; return V.length ? ' ' + [...new Set(V.map((v) => VIOL_ICON[v.type] || '!'))].join('') : ''; }   // 위반이 있는 번호 버튼에 종류 기호를 붙인다
+  // 관절 빠짐(2026-12-30): 모터가 보이는 번호에 도는 부품을 놓거나 옮겼는데 그 번호의 관절이 없으면 그 부품 이름들. 부품명이 달라 브랜드마다 전용 목록을 둔다(joint_gate_meta.py·joint_gate_technic.py 와 같은 이름)
+  const JOINT_NAMES = {
+    '메타': { motors: ['DC모터', '서보모터', '양축서보모터', '130모터'], rotary: ['모터 혼', '작은바퀴', '중간바퀴', '큰바퀴', '데코바퀴', '휠커넥터', '작은기어', '큰기어', '스프라켓', '긴 축', '80샤프트', '프로펠러'] },
+    '프로보 테크닉': { motors: ['DC모터(R-120)', 'DC모터(R-300)', '서보모터(MS-780)', '서보모터(MS-1000)'], rotary: ['모터혼', '메탈혼', '바퀴혼', '바퀴', '휠', '오프로드 바퀴', '몬스터바퀴', '메카넘 휠', '작은 톱니', '큰 톱니', '80mm축', '200mm축'] },
+  };
+  function jointMissing(i) {
+    const S = (def && def.steps) || [], s = S[i - 1]; const NM = def && JOINT_NAMES[def.category]; if (!s || !NM) return [];
+    const hide = s.hideMade || {}, motor = S.slice(0, i).some((t, a) => !((a + 1) in hide) && (t.parts || []).some((p, k) => NM.motors.includes(p.n) && !(((a + 1) + ':' + k) in hide))); if (!motor) return [];
+    const mv = Object.entries(s.moveMade || {}).map(([k, v]) => { const [a, b] = k.split(':').map(Number); return { n: (((S[a - 1] || {}).parts || [])[b] || {}).n, g: v && v.moveGroup }; });
+    const same = new Set(mv.filter((m) => m.g && NM.motors.includes(m.n)).map((m) => m.g));   // 모터와 한 덩어리로 옮긴 도는 부품은 새로 끼운 것이 아니다(관절은 부품에 붙어 따라간다, 퍼피 14번 2026-12-30)
+    const names = (s.parts || []).map((p) => p.n).concat(mv.filter((m) => !same.has(m.g)).map((m) => m.n));
+    const rot = [...new Set(names.filter((n) => NM.rotary.includes(n)))];
+    return rot.length && !jointsDB.joints.some((j) => Number(j.step) === i) ? rot : [];
+  }
+  const jointsReady = () => !!(jointsDB.loaded && def && jointsDB.id === def.id);   // 앞 조립도의 관절로 판단하지 않는다(퍼피 7번에 🔩❌ 가 잘못 떴다, 2026-12-30)
+  const jointBlock = (i) => { const r = jointMissing(i); return !r.length ? '' : jointsReady() ? i + '번: 도는 부품(' + r.join(', ') + ')의 관절이 없어요' : '관절 정보를 아직 못 읽었어요'; };   // 완료 잠금을 막는 사유
+  function violMark(i) { const V = (def.violations && def.violations[i]) || [], jm = jointsReady() && jointMissing(i).length ? ' 🔩❌' : ''; return jm + (V.length ? ' ' + [...new Set(V.map((v) => VIOL_ICON[v.type] || '!'))].join('') : ''); }   // 위반이 있는 번호 버튼에 종류 기호를 붙인다
   function warnMark(i) {
     const w = warnsOf(i); if (!w.length) return (((def.violations && def.violations[i]) || []).some((x) => x.type === 'overlap')) ? ' ⚠' : '';   // 열어 보지 않은 번호도 하단 '겹침' 칩과 같은 저장 데이터(def.violations)로 ⚠ 를 보인다(사용자 지시 2026-11-13)
     const v = w.map((x) => checkVerdicts[i + '|' + x.key]);
@@ -991,7 +1007,7 @@
       box.appendChild(chip);
     });
   }
-  const MARKS = [['DC모터', 'DC'], ['서보모터', 'servo'], ['IR센서', 'IR'], ['터치센서', 'touch'], ['LED센서', 'LED'], ['DC모터(R-120)', 'DC'], ['파랑LED센서', 'LED'], ['빨강LED센서', 'LED'], ['적외선센서', 'IR'], ['스위치 센서', 'touch'], ['LED', 'LED'], ['양축서보모터', 'servo'], ['130모터', 'DC'], ['레이저 모듈', 'laser']];   // 모터·센서 부품 이름 → 번호 칸의 영어 표시. 새 브랜드의 부품은 여기에 더한다
+  const MARKS = [['DC모터', 'DC'], ['서보모터', 'servo'], ['IR센서', 'IR'], ['터치센서', 'touch'], ['LED센서', 'LED'], ['DC모터(R-120)', 'DC'], ['파랑LED센서', 'LED'], ['빨강LED센서', 'LED'], ['적외선센서', 'IR'], ['스위치 센서', 'touch'], ['LED', 'LED'], ['양축서보모터', 'servo'], ['130모터', 'DC'], ['레이저 모듈', 'laser'], ['DC모터(R-300)', 'DC'], ['서보모터(MS-780)', 'servo'], ['서보모터(MS-1000)', 'servo'], ['RGB LED센서', 'LED'], ['사운드센서', 'sound']];   // 모터·센서 부품 이름 → 번호 칸의 영어 표시. 새 브랜드의 부품은 여기에 더한다
   // 번호의 부품 이름. 뼈대 번호(3D 부품이 아직 없음)는 note 의 '▣ 사용 부품: 이름 개수, …' 줄에서 읽는다 — 표시·처음 정리 칩이 같이 쓴다(사용자 2026-12-29)
   const stepNames = (s) => (s.parts || []).length ? s.parts.filter((p) => !p.copyOf).map((p) => p.n || '') : (((s.note || '').match(/▣ 사용 부품:(.*)/) || [])[1] || '').split(',').map((x) => x.trim().replace(/\s+\d+개?$/, ''));
   function paintStatus() {
@@ -1057,7 +1073,7 @@
   function loadJoints() {
     const b = bridge(); jointsDB = { joints: [], groups: [] }; jointSel = null; jointDraft = null; jointSel2 = null; grpDraft = null;
     if (!isAdm() || !b || !b.jointStore || !def) { paintJoints(); return; }
-    const mine = def.id; b.jointStore.load(mine).then((m) => { if (!def || def.id !== mine) return; jointsDB = Object.assign({ joints: [], groups: [] }, m || {}, { loaded: true }); paintJoints(); paintJointPanel(); if (viewing && step === last()) render(); });   // 완성 화면이면 마무리 점검의 관절 줄을 다시 그린다
+    const mine = def.id; b.jointStore.load(mine).then((m) => { if (!def || def.id !== mine) return; jointsDB = Object.assign({ joints: [], groups: [] }, m || {}, { loaded: true, id: mine }); paintStatus(); paintJoints(); paintJointPanel(); if (viewing && step === last()) render(); });   // 완성 화면이면 마무리 점검의 관절 줄을 다시 그린다
   }
   function jointOptions(list, key, cur, blank) { return (blank ? '<option value="">' + jesc(blank) + '</option>' : '') + list.map((g) => '<option value="' + jesc(g[key]) + '"' + (g[key] === cur ? ' selected' : '') + '>' + jesc(g.name ? g.name + ' (' + g[key] + ')' : g[key]) + '</option>').join(''); }
   function paintJointPanel() {
@@ -1316,13 +1332,14 @@
         try {
           for (let i = 1; i <= end && def === d0; i++) {
             if (status && ((d0.violations && d0.violations[i]) || []).length) { skip.push(i); continue; }
+            if (status && jointBlock(i)) { skip.push(i + '(관절 없음)'); continue; }
             if (!status && stepStatus[i] !== 'done') continue;
             lb.textContent = icon + ' ' + verb + ' 중 ' + i + '/' + end;
             await b2.statusStore.set(d0.id, i, status); if (def === d0) { if (status) stepStatus[i] = status; else delete stepStatus[i]; } n++;
             // 전체 완료도 번호별 완료처럼 위치를 저장한다(사용자 지시 2026-12-18): 저장해 둔 📷 가 없는 번호만 열어, 자동 중심 맞춤(1초)이 끝난 뒤 저장
             if (status && !savedCams[i] && def === d0) { go(i); await new Promise((r) => setTimeout(r, 1800)); if (step === i && def === d0) { if (b2.fitCenter) b2.fitCenter(true); await saveView(i); } }
           }
-          notice(n + '개 번호를 ' + (status ? '완료로 잠갔어요.' : '완료 해제했어요.') + (skip.length ? ' 규칙 위반이 있어 안 잠근 번호: ' + skip.join(', ') : ''));
+          notice(n + '개 번호를 ' + (status ? '완료로 잠갔어요.' : '완료 해제했어요.') + (skip.length ? ' 규칙 위반·관절 빠짐이 있어 안 잠근 번호: ' + skip.join(', ') : ''));
         } catch (e) { notice('전체 ' + verb + ' 중에 실패했어요(' + n + '개까지 저장): ' + e.message); }
         if (status && def === d0) go(back);
         lb.disabled = false; lb.textContent = icon + ' ' + label; paintStatus(); paintDone();
@@ -1340,7 +1357,8 @@
       const b2 = bridge(); if (!b2 || !b2.statusStore || !def) return;
       const cur = stepStatus[step], next = !cur ? 'edit' : cur === 'edit' ? 'done' : null, mine = step;
       { const vio = ((def.violations && def.violations[mine]) || []);
-       if (next === 'done' && vio.length) { notice(mine + '단계에 규칙 위반이 ' + vio.length + '건 있어서 완료로 잠글 수 없어요. 화면의 빨간 표시를 먼저 고쳐 주세요.'); return; } }   // 규칙 위반이 있으면 완료(잠금)로 못 넘어간다(사용자 지시 2026-11-08)
+       if (next === 'done' && vio.length) { notice(mine + '단계에 규칙 위반이 ' + vio.length + '건 있어서 완료로 잠글 수 없어요. 화면의 빨간 표시를 먼저 고쳐 주세요.'); return; }
+       if (next === 'done' && jointBlock(mine)) { notice(jointBlock(mine) + '. 완료로 잠그기 전에 🔩 관절에서 먼저 등록해 주세요.'); return; } }   // 규칙 위반이 있으면 완료(잠금)로 못 넘어간다(사용자 지시 2026-11-08)
       try { await b2.statusStore.set(def.id, mine, next); if (next) stepStatus[mine] = next; else delete stepStatus[mine]; paintStatus(); paintDone();
         if (next === 'done') await saveView(mine); }
       catch (e) { b2.status('상태 저장 실패: ' + e.message + ' (supabase/assembly_status.sql 을 실행했는지 확인)', 'error'); notice('상태 저장에 실패했습니다: ' + e.message); }
@@ -2765,7 +2783,7 @@
       // 처음 정리: 칩을 항목별로 따로(사용자 2026-12-23). [이름, 됐는지] — 모터·센서는 그 부품이 있는 작품만(null = 칩 없음), 화면 표시(MARKS)가 붙는지로 본다
       prep: (() => {
         const pd = def.prepDone || {}, marked = (re) => { const ns = steps.flatMap(stepNames).filter((n) => re.test(n)); return ns.length ? ns.every((n) => MARKS.some((m) => m[0] === n)) : null; };
-        return [['부품', !!pd.parts], ['창고', !!pd.slots], ['문구', !!(pd.phrases || []).length], ['모터', marked(catAny && catAny.name === '메타' ? /^(DC|서보)모터$/ : /모터(?!혼)/)], ['센서', marked(/센서/)]].filter((x) => x[1] !== null);
+        return [['부품', !!pd.parts], ['창고', !!pd.slots], ['문구', !!(pd.phrases || []).length], ['모터', marked(catAny && catAny.name === '메타' ? /^(DC|서보)모터$/ : /모터(?!혼|선)/)], ['센서', marked(/센서/)]].filter((x) => x[1] !== null);
       })() };
   };
   window.__ivsAssembly = {

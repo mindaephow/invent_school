@@ -275,6 +275,14 @@ _BENT_LEGS["8볼트"] = [(np.array((0.0, -0.6, 0.0)), np.array((1.5, 4.0, 1.5)),
 
 _BENT_LEGS["건전지 케이스"] = [(np.array((0.0, -5.5, 0.0)), np.array((37.5, 1.0, 32.5)), np.eye(3)), (np.array((0.0, 1.0, 0.0)), np.array((32.0, 5.5, 35.5)), np.eye(3))]   # 메타: 구멍 날개 + 몸통(폭 64) — 꽉 찬 상자면 날개 밑 지지대를 몸통이 지나는 것으로 오탐
 
+# 메타 모터 혼·작은바퀴(치수 = scripts/make-metasky-parts.mjs metaHorn·metaSmallWheel, 로컬 = 부품 가운데 기준) — 꽉 찬 상자면 턱 사이에 앉는 프레임·보스 옆 너트·육각 보스에 들어가는 서포트가 "통과 못 함"으로 오탐(met02 5·6번, 2026-12-30)
+_BENT_LEGS["모터 혼"] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in (
+    ((0, -0.5, 0), (11, 1.5, 6.1)), ((5.5, -3.5, 5.35), (5.5, 1.5, 0.75)), ((5.5, -3.5, -5.35), (5.5, 1.5, 0.75)), ((4.7, 3, 0), (6, 2, 6)))]   # 판 · 양옆 턱 · 원통 보스
+_WHEEL_SEGS["작은바퀴"] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in (
+    [((0, 2.5, 0), (15, 1.0, 15))]                                                                                                    # 원판·살 y 1.5~3.5
+    + [((s * 18, 0, 0), (3, 4.5, 21)) for s in (1, -1)] + [((0, 0, s * 18), (15, 4.5, 3)) for s in (1, -1)]                             # 타이어 테 r 15~21
+    + [((s * 3.55, -2.0, 0), (1.05, 3.5, 4.6)) for s in (1, -1)] + [((0, -2.0, s * 3.55), (2.5, 3.5, 1.05)) for s in (1, -1)])]          # 육각 보스 벽(안 반폭 2.5) y −5.5~1.5
+
 def _body_segs(q, dims):
     """이동 길 검사용 몸통 상자 목록 [(로컬 중심, 반치수, 로컬 회전)] — 굽은 프레임은 팔마다, 나머지는 _body_obb 한 상자."""
     if q.n in _BENT_LEGS: return _BENT_LEGS[q.n]
@@ -386,9 +394,12 @@ def tool_pose(A):
                 if last.get(key) != v: last[key] = v; out.setdefault(str(k), {})[key] = v
     fin = len(A.steps) + 1   # 완성 화면에만 따로 준 자세(poseAt[len+1], minidump 적재함) — 화면이 그것을 그리므로 도구도 같은 값을 본다
     if xform_at(A.meta, fin) != xform_at(A.meta, len(A.steps)):   # 완성 화면만 기울이는 xform(met01) — 도구도 같은 자세를 적는다
+        import stepchecks_meta as stepchecks
         for j, st in enumerate(A.steps, 1):
             for i, q in enumerate(st.parts):
-                p, R = screen_pose(A, q, fin)
+                p, R = (np.array(v, float) for v in stepchecks.pose_at(A, q, len(A.steps)))   # 완성은 번호가 아니라 pose_at(fin) 이 없다 — 끝 번호 자세에 완성 변환을 건다(IndexError 로 자세 대조가 통째로 꺼졌다, 디펜더·퍼피 2026-12-30)
+                if not (q.extra or {}).get("noXform"): M = np.array((xform_at(A.meta, fin) or {}).get("m", np.eye(3)), float); p = M @ p + np.array((xform_at(A.meta, fin) or {}).get("t", (0, 0, 0)), float); R = M @ R
+                p = p + np.array([0.0, float(((A.meta.get("lift") or {}).get(str(fin))) or 0), 0.0])
                 out.setdefault(str(fin), {})["%d:%d" % (j, i)] = [round(float(x), 1) for x in p] + [round(float(x), 1) for x in R_to_euler(R)]
     for n, st in enumerate(A.steps, 1):
         for i, q in enumerate(st.parts):
