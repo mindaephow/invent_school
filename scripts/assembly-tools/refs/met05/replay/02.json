@@ -1,0 +1,16 @@
+{
+ "step": 2,
+ "speed": 0.5,
+ "durationMs": 16689,
+ "moverCount": 20,
+ "startFloating": true,
+ "order": [
+  "assembly1@2442",
+  "assembly2@3858",
+  "bolts@5091-9371",
+  "nuts@10891-15158"
+ ],
+ "finalSeated": true,
+ "savedAt": "2026-12-30 12:40:50",
+ "stepHash": "2a0818bb0cf0f772"
+}

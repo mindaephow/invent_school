@@ -80,6 +80,45 @@ for _z in (-17.5, 17.5):       # 책 그림의 위(뒤)·아래(앞) 두 벌 —
         bt = s1.attach("8볼트", np.eye(3), {"p1": (br, _bh)}, joinOrder=2)
         s1.recv("너트", R_nup, {"h1": (bt, "p1")}, joinOrder=3)
 s1.cam = (-0.06, 0.82, False, None, None, None); s1.camSrc = "fit"   # mkfit3d 01_P: 점 10개 평균 1.6px
+
+# ── 2 ── 교재 61쪽 2번: 1번 두 벌을 세워(17프레임 위로·브라켓 2구 날개가 아래에서 앞으로) 메인프레임 3열·10열의 뒤에서 2·3번째 줄에 8볼트 4(위)·너트 4(밑)
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 1번에서 만든 2개를 17프레임이 위로 서게 돌려, 브라켓의 구멍 2개 날개를 메인프레임 3번·10번 열의 뒤에서 2·3번째 줄에 얹어요. 8볼트를 위에서 넣고 밑에서 너트(넓은 면 위)로 조여요."
+_ym = (partlib.get("8볼트")["pegs"][0]["len"] - partlib.get("23브라켓")["holes"][0]["len"]
+       - partlib.get("메인프레임")["holes"][0]["len"] / 2)          # 작업대 높이: 아래로 나온 8볼트 끝이 바닥
+G2 = cols(-Y, Z, -X)          # 1번 자세 → 세우기: 프레임 h1 이 위, 8볼트 머리(윗면)가 앞(+Z), 2구 날개가 아래에서 앞으로
+_mfh = {h["id"]: np.array(h["pos"], float) for h in partlib.get("메인프레임")["holes"]}   # 메인프레임 구멍(부품 연결점)
+_dz = (partlib.get("메인프레임")["holes"][0]["len"] + partlib.get("23브라켓")["holes"][0]["len"]) / 2   # 2구 날개 밑면 = 판 윗면
+_sets = [[q for q in s1.parts if (q.p[2] > 0) == _front] for _front in (True, False)]   # 옮기기 전에 두 벌을 나눈다
+_brs = []
+for _parts, _holes, _nm in zip(_sets, (("h94", "h81"), ("h102", "h89")), ("왼쪽 기둥", "오른쪽 기둥")):
+    _br = next(q for q in _parts if q.n == "23브라켓"); _brs.append(_br)
+    _tops = [_mfh[h] + Y * (_ym + partlib.get("메인프레임")["holes"][0]["len"] / 2) for h in _holes]
+    _piv = _br.hole("h1")["pos"].copy()
+    s2.move_made(Group(_nm, _parts), G2, pivot=_piv, shift=tuple(float(v) for v in (_mfh[_holes[0]] + Y * (_ym + _dz) - _piv)), dir=[0, 1, 0], group=_nm,
+                 marks={id(_br): [[float(v) for v in t] for t in _tops]})
+mf = s2.place_next("메인프레임", np.eye(3), "h94", _brs[0], "h1", offset=tuple(float(v) for v in -Y * _dz), seated=True)   # 판은 작업대 밑판(책에서 제자리, 기둥이 내려온다)
+for _br, _holes, _nm in zip(_brs, (("h94", "h81"), ("h102", "h89")), ("왼쪽 기둥", "오른쪽 기둥")):
+    for _bh in ("h1", "h2"):
+        _b = s2.attach("8볼트", np.eye(3), {"p1": (_br, _bh)}, hostPose=True, joinOrder=1)
+        s2.recv("너트", R_nup, {"h1": (_b, "p1")}, joinOrder=2)
+    print("2번", _nm, "h2 ↔", _holes[1], "어긋남", float(np.linalg.norm((_br.hole("h2")["pos"] - mf.hole(_holes[1])["pos"])[[0, 2]])))
+s2.cam = (-0.03, 0.77, False, None, None, None); s2.camSrc = "fit"   # mkfit3d 02_P: 점 10개 평균 2.4px
+
+# ── 3 ── 교재 61쪽 3번(창고 2): 22브라켓 4개의 2구 날개에 위에서 10서포트 2개씩(나사가 아래로 나옴) — 책에 4벌이 모두 그려져 있다
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 22브라켓 4개를 다른 날개가 아래로 가게 놓고, 위쪽 날개 구멍 2곳에 10서포트를 위에서 꽂아요. 같은 모양 4개를 만들어요."
+R22 = np.diag([-1.0, -1.0, 1.0])          # 구멍 날개(h1·h2) 위, 다른 날개(h3·h4)는 -X 끝에서 아래로
+_sz = partlib.get("22브라켓")["size"]
+_br0 = s3.place("22브라켓", R22, (0, _sz[1] / 2, 0))          # 새 창고 첫 부품: 아래 날개 끝이 바닥
+_brs3 = [_br0]
+_a, _b3 = np.array([20.4, 0, 17.1]), np.array([-22.2, 0, 37.8])   # 책 03 의 2×2 간격 — 서포트 윗면 8점·브라켓 구멍 8점을 카메라와 함께 풀어 얻은 값
+for _d in (_a, _b3, _a + _b3):
+    _brs3.append(s3.place_next("22브라켓", R22, "h1", _br0, "h1", offset=tuple(float(v) for v in _d)))
+for _br in _brs3:
+    for _h in ("h1", "h2"): s3.attach("10서포트", np.eye(3), {"p1": (_br, _h)}, joinOrder=1)
+s3.cam = (-0.68, 0.91, False, None, None, None); s3.camSrc = "eye"
+
 mv.auto_hover(A)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
