@@ -112,6 +112,26 @@ for _leg, _h1, _h3, _nm, _sh, _p0 in _plan:
     for _h in (_h1, _h3): s3.attach("5볼트", _RL, {"p1": (_leg[0], _h)}, dir=[0, 0, -1], joinOrder=2)
 s3.cam = (3.00, 1.08, False, None, None, None); s3.camSrc = "fit"
 
+# ── 4 ── 교재 88쪽 4번(창고 3): 115프레임 2개(1줄 15칸)의 13·15번 칸에 23브라켓을 8볼트 2개(위→아래)로, 너트는 브라켓 밑. 2벌.
+#   링: 13·15번 칸. 브라켓 2구 팔(h1·h2)은 프레임 밑, 3구 날개는 15번 끝에서 위로. 1번 칸 -X. 책 위 프레임 = 뒤(-Z), 아래 = 앞(+Z).
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 115프레임 13·15번 칸에 23브라켓을 달아요. 위에서 8볼트를 넣고 브라켓 밑에서 너트로 조여요(2개 만들기)."
+_sz115 = partlib.get("115프레임")["size"]
+_gap4 = 5 * _sz115[2]   # 두 벌 사이(프레임 폭의 5배 — 책 그림 비율)
+_NUTUP = np.diag([1.0, -1.0, -1.0])   # 너트 넓은 면(-y)이 위(브라켓 쪽)
+_legs4 = []
+_y4 = partlib.get("8볼트")["pegs"][0]["len"] - _sz115[1] / 2   # 프레임 가운데 높이: 8볼트 끝이 바닥(y=0)에 오게
+for _i in range(2):
+    if _i == 0: _fr = s4.place("115프레임", np.eye(3), (0, _y4, -_gap4 / 2))
+    else: _fr = s4.place_next("115프레임", np.eye(3), "h1", _legs4[0][0], "h1", offset=(0, 0, _gap4))
+    _b13 = s4.attach("8볼트", np.eye(3), {"p1": (_fr, "h13")}, joinOrder=2)
+    _b15 = s4.attach("8볼트", np.eye(3), {"p1": (_fr, "h15")}, joinOrder=2)
+    _br = s4.recv("23브라켓", np.eye(3), {"h1": (_b15, "p1"), "h2": (_b13, "p1")}, dir=[0, -1, 0], against=(_fr, "h15"), holeThick=True, joinOrder=1)
+    _n13 = s4.recv("너트", _NUTUP, {"h1": (_b13, "p1")}, joinOrder=3)
+    _n15 = s4.recv("너트", _NUTUP, {"h1": (_b15, "p1")}, joinOrder=3)
+    _legs4.append((_fr, _br, _b13, _b15, _n13, _n15))
+s4.cam = (0.01, 0.75, False, None, None, None); s4.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met07")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
