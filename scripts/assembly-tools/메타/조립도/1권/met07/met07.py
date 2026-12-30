@@ -132,6 +132,24 @@ for _i in range(2):
     _legs4.append((_fr, _br, _b13, _b15, _n13, _n15))
 s4.cam = (0.01, 0.75, False, None, None, None); s4.camSrc = "fit"
 
+# ── 5 ── 교재 88쪽 5번: 4번 다리 2개(창고 3)를 세워 A 가장자리(+Z) 22브라켓 팔(4·9번 칸)에 앞에서 5볼트 4개. 3번과 같은 방식.
+#   다리 = 1번 칸이 위(15번 끝의 23브라켓 발이 아래), 8볼트 머리(4번의 +Y 면)가 +Z(책 앞), 발(3구 날개)은 +Z 로 나감. 115프레임 1·3번 칸(h1·h3) ↔ 브라켓 팔 h3·h4.
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 4번에서 만든 다리 2개를 세워 22브라켓 팔에 달아요. 앞에서 5볼트 4개를 조여요. 볼트 머리는 다리 바깥쪽이에요."
+_RL5 = np.array([[0.0, 0, -1], [-1, 0, 0], [0, 1, 0]])   # 프레임 1번 칸 위, 볼트 머리 면 +Z
+_front = sorted([q for q in s1.parts if q.n == "22브라켓" and q.p[2] > 0], key=lambda q: q.p[0])   # x 작은 것 = 왼쪽
+_plan5 = []
+for _br, _leg, _nm in zip(_front, _legs4, ("왼쪽 앞다리", "오른쪽 앞다리")):
+    _fr = _leg[0]; _hb = _br.hole("h3")
+    _tgt = _hb["pos"] + np.array([0, 0, (_hb["len"] + _fr.hole("h1")["len"]) / 2])   # 다리 뒷면이 브라켓 팔 바깥면에 닿는 자리
+    _p0 = _fr.hole("h1")["pos"].copy()
+    _plan5.append((_leg, _nm, _tgt - _p0, _p0))
+for _leg, _nm, _sh, _p0 in _plan5:
+    s5.move_made(Group(_nm, list(_leg)), _RL5, pivot=_p0, shift=tuple(float(v) for v in _sh), dir=[0, 0, 1], group=_nm, marks="auto", recv=(_leg[0],))
+for _leg, _nm, _sh, _p0 in _plan5:
+    for _h in ("h1", "h3"): s5.attach("5볼트", _RL5, {"p1": (_leg[0], _h)}, dir=[0, 0, 1], joinOrder=2)
+s5.cam = (0.00, 0.93, False, None, None, None); s5.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met07")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
