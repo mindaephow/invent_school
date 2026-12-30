@@ -119,6 +119,31 @@ for _br in _brs3:
     for _h in ("h1", "h2"): s3.attach("10서포트", np.eye(3), {"p1": (_br, _h)}, joinOrder=1)
 s3.cam = (-0.68, 0.91, False, None, None, None); s3.camSrc = "eye"
 
+# ── 4 ── 교재 62쪽 4번(창고 1): 1·2번 묶음을 앞뒤 축(Z)으로 뒤집고(너트 위·기둥 밑, 책에 뒤집기 화살표 없음 — 5번 "04번 뒤집기"), 3번 4벌을 뒤집어 10서포트 밑면을 메인프레임 4·5열/8·9열 C·H줄에 앉혀 판 밑에서 5볼트 8
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 1·2번에서 만든 것을 뒤집어 너트가 위로 오게 놓아요. 3번의 4개도 뒤집어 10서포트가 아래, 22브라켓이 위가 되게 해서 메인프레임의 4·5번, 8·9번 열의 C줄과 H줄에 올리고, 판 밑에서 5볼트 8개로 조여요."
+_boxh = lambda q: (np.abs(q.R) @ (np.array(q.conn.get("size") or partlib.get(q.n)["size"], float) / 2))
+_FZ, _FX = np.diag([-1.0, -1.0, 1.0]), np.diag([1.0, -1.0, -1.0])
+_body = s1.parts + s2.parts
+_piv = mf.p.copy()
+_ylo = min(float((_FZ @ (q.p - _piv))[1] + _piv[1] - _boxh(q)[1]) for q in _body)   # 뒤집었을 때 가장 낮은 면(기둥 끝) → 바닥 y=0
+s4.move_made(Group("1·2번 묶음", _body), _FZ, pivot=_piv, shift=(0, -_ylo, 0), group="몸판", noGuide=True, hover=0.01)   # 몸판은 뜨지 않는다(책 왼쪽 그림: 3번 4벌만 판 위에 떠 있음)
+_top = float(mf.p[1] + mf.hole("h1")["len"] / 2)
+_brs4 = s3.parts[:4]; _sups = [s3.parts[4 + 2 * i:6 + 2 * i] for i in range(4)]
+_bolt4 = []
+for _br, _sp, _F, (_x, _x2, _z), _nm in zip(_brs4, _sups, (_FX, _FZ, _FX, _FZ),
+        ((-25, -15, -15), (25, 15, -15), (-25, -15, 35), (25, 15, 35)), ("뒤 왼쪽", "뒤 오른쪽", "앞 왼쪽", "앞 오른쪽")):
+    _pv = np.array(_br.hole("h1")["pos"], float)
+    _low = min(float((_F @ (q.p - _pv))[1] + _pv[1] - _boxh(q)[1]) for q in _sp)
+    _sh = np.array([mf.p[0] + _x - _pv[0], _top - _low, mf.p[2] + _z - _pv[2]])
+    s4.move_made(Group(_nm, [_br] + _sp), _F, pivot=_pv, shift=tuple(float(v) for v in _sh), dir=[0, 1, 0], group=_nm,
+                 marks={id(q): [[float(mf.p[0] + xx), _top, float(mf.p[2] + _z)]] for q, xx in zip(_sp, (_x, _x2))})
+    for _q, _xx in zip(_sp, (_x, _x2)):
+        _hid = min((h["id"] for h in mf.conn["holes"]), key=lambda i: float(np.linalg.norm((mf.hole(i)["pos"] - mf.p - np.array([_xx, 0, _z]))[[0, 2]])))
+        _b = s4.attach("5볼트", _FX, {"p1": (mf, _hid)}, hostPose=True, joinOrder=2)
+        print("4번", _nm, _hid, "서포트 xz 어긋남", float(np.linalg.norm((_q.p - _b.p)[[0, 2]])), "서포트 밑 y", float(_q.p[1] - _boxh(_q)[1]), "판 위", _top, "볼트 끝", float(_b.peg("p1")["pos"][1] + _b.peg("p1")["len"] / 2))
+s4.cam = (-0.47, 0.85, False, None, None, None); s4.camSrc = "fit"   # mkfit3d 04_P: 판 링 8점 평균 0.5px
+
 mv.auto_hover(A)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
