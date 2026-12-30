@@ -30,4 +30,11 @@ bad2 = run({"T축": (1, 1, 125), "서보혼": (2, 1, 90), "17프레임": (3, 1, 
 assert any("17프레임" in m and "서보혼" in m for _, m in bad2), bad2
 good = run({"T축": (1, 1, 125), "17프레임": (2, 1, 90), "서보혼": (3, 1, 105)})      # 아래부터, 끝 쪽에서
 assert good == [], good
+far = build({"T축": (1, 1, 125), "17프레임": (2, 1, 90), "서보혼": (3, 1, 105)})   # ④ 돌기가 구멍 깊이에 끝까지 안 닿으면(축 위쪽 멀리) 거꾸로 끼움이 아니다
+far.steps[0].parts[:] = [q for q in far.steps[0].parts if q.n == "17프레임"]
+_s = NS(n="서보혼", extra={"dir": [0, 1, 0], "hover": 20, "joinOrder": 3}, conn={"pegs": [{"pos": [0, 40, 0], "dir": [0, 1, 0], "len": 5}], "holes": []}, _pose=(np.array([40.0, 2.5, 0]), np.eye(3)), step=far.steps[0].parts[0].step)
+far.steps[0].parts.append(_s)
+_old = V._drawn_pose; V._drawn_pose = lambda A_, q, k: q._pose
+try: assert not any("거꾸로" in m for _, m in V.sweep_bad(far, 1))
+finally: V._drawn_pose = _old
 print("OK 이동 길 통과 시험: 머리 쪽 %d · 순서 거꾸로 %d · 아래부터 0" % (len(bad1), len(bad2)))

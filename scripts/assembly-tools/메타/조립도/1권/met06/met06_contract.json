@@ -84,12 +84,19 @@
 "noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"건전지 케이스": 1,
+"8볼트": 2,
+"메인보드1": 1,
+"30서포트": 2
+},
+"noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 4
+},
+"noPart": false
 },
 "14": {
 "parts": {},
