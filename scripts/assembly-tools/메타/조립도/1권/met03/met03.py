@@ -186,6 +186,26 @@ s10.place_rest("데코바퀴", np.eye(3), "h1", sp8, "h1", (0, 1, 0), dir=[0, 1,
 _wd = partlib.get("데코바퀴")["size"][0]                          # 둘째 벌 간격 = 바퀴 지름의 1.5배(책 10번 오른쪽 위·아래 간격)
 copy10 = s10.copy_to_slot(Group("8~10번 한 벌", list(s8.parts) + list(s9.parts) + list(s10.parts)), 2, "뒷바퀴 지지대 둘째 벌", until=10, shift=(0, 0, 1.5 * _wd))
 s10.cam = (0.17, 0.97, False, [[-130.0, 0.0, -25.0], [70.0, 0.0, 100.0], [-62.5, 70.0, 0.0]], None, None); s10.camSrc = "fit"   # 4번째 = 화면에 담을 상자(둘째 벌이 왼쪽 부품 패널 뒤로 안 들어가게)
+# ── 11 ── 교재 37쪽: 창고 3 T자 틀. 책 분홍 링 = 가로 315프레임 1·15칸의 A·C줄, C줄 7·9칸 / 17프레임 1·3칸 / 세로 315프레임 1칸 C·A줄.
+#        층은 아래부터 세로 315 → 가로 315(세로 1칸을 덮음) → 양 끝 17 2장(가로 1·15칸을 덮음). 8볼트 6(머리 위), 너트 6(아래).
+s11 = A.steps[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 가로 315프레임 아래에 세로 315프레임을, 가로 프레임 양 끝 위에 17프레임 2개를 대고 8볼트 6개를 위에서 넣어 아래에서 너트 6개로 조여요."
+R_long = cols(Z, Y, -X)                                        # 긴 방향 +Z(1칸이 먼 쪽), C줄이 -X(왼쪽)
+_h315 = partlib.get("315프레임"); _t = _h315["holes"][0]["len"]
+# 새 창고 첫 부품(세로 315)만 place — T 전체(가로 판 끝 ~ 세로 판 끝)의 앞뒤 가운데가 원점이 되게
+_hz = {h["id"]: h["pos"] for h in _h315["holes"]}
+_zmin = _hz["h1"][0] - _hz["h7"][2] - _h315["size"][2] / 2
+fv = s11.place("315프레임", R_long, (0, _t / 2, -(_zmin + _h315["size"][0] / 2) / 2))
+fh = s11.place_next("315프레임", np.eye(3), "h7", fv, "h1", offset=(0, _t, 0), dir=[0, 1, 0], joinOrder=1)
+ends = [(s11.place_next("17프레임", R_long, "h1", fh, ha, offset=(0, _t, 0), dir=[0, 1, 0], joinOrder=2), ha, hc) for ha, hc in (("h31", "h1"), ("h45", "h15"))]
+for k, ha, hc in ends:                                          # 17프레임 1·3칸 ↔ 가로 판 A·C줄
+    for hk, hp in (("h1", ha), ("h3", hc)):
+        bl = s11.attach("8볼트", np.eye(3), {"p1": (k, hk)}, joinOrder=3)
+        s11.recv("너트", cols(X, -Y, -Z), {"h1": (bl, "p1")}, dir=[0, -1, 0], against=(fh, hp), holeThick=True, joinOrder=4)
+for hp, hv in (("h7", "h1"), ("h9", "h31")):                     # 가로 판 C줄 7·9칸 ↔ 세로 판 1칸 C·A줄
+    bl = s11.attach("8볼트", np.eye(3), {"p1": (fh, hp)}, joinOrder=3)
+    s11.recv("너트", cols(X, -Y, -Z), {"h1": (bl, "p1")}, dir=[0, -1, 0], against=(fv, hv), holeThick=True, joinOrder=4)
+s11.cam = (0.0, 0.12, False, None, None, None); s11.camSrc = "eye"
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
