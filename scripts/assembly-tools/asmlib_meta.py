@@ -529,7 +529,7 @@ class Step:
     def move_made(s, g, R, pivot=None, shift=(0, 0, 0), dir=None, hover=60, group=None, marks=None, recv=(), noGuide=False):
         """이미 ✓ 한 앞 번호에서 만든 부품 묶음을 이번 번호에서 옮긴다(투석기 17번). move_group 은 앞 번호 부품 데이터에 move 를 써서 ✓ 단계 지문이 바뀌어 빌드가 막히므로,
         이동은 이번 단계 데이터(kw["moveMade"] = {"만든번호:부품순서": {p, r, dir, hover, moveGroup, marks}})에만 적는다. 화면·도구는 design-assemblies.js 끝의 합치기 코드로 part.move 를 본다.
-        marks 는 {부품: [안내점…]} (부품 하나당 한 번). 부품마다 한 번만 옮길 수 있다(여러 번 옮기려면 poseAt).
+        marks 는 {부품: [안내점…]} (부품 하나당 한 번). 이미 옮긴 부품도 뒤 번호에서 다시 옮길 수 있다(화면은 그 번호까지의 마지막 이동을 읽는다).
         recv=(부품…): 구멍을 받는 쪽으로 움직이는 부품(프레임) — 초록 링을 그 부품의 구멍 중심에 붙이고 화살표는 고정된 돌기 끝에서 시작한다(G23). 안 주면 링이 고정된 돌기 끝에 찍힌다.
         noGuide=True: 책에 이 이동의 화살표가 없다 — 이동 항목에만 noGuide 를 적어 이 이동 단계에서만 화살표·안내점 검사를 뺀다(그 부품이 처음 놓인 번호의 띄움·화살표는 그대로). 묶음은 이 이동의 hover 로 같이 뜬다."""
         if hover == 0: print("[경고] %s단계 move_made hover=0 — 0 은 화면 코드의 `hover || HOVER` 에서 기본 띄움이 되어 옮기는 묶음만 위로 뜬다. 띄움이 필요 없으면 hover=0.01 을 쓴다(큐보 부품결합규칙.md C6)" % getattr(s, "index", "?"))
