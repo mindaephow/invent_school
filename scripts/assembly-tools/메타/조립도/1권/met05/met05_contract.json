@@ -111,8 +111,12 @@
 "noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인보드1": 1,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "17": {
 "parts": {},

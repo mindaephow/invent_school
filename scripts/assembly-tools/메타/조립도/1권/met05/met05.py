@@ -305,9 +305,29 @@ for _mo in (mo8, mo9):
     _h = {x["id"]: x for x in partlib.get("작은바퀴")["holes"]}
     _boss = _h["h2"]["pos"][1] - _h["h1"]["len"]       # 허브 보스 끝(로컬 y) = 원판 가운데 − 축 구멍 길이. 도구한계: h1 연결점 가운데가 보스 가운데보다 바깥이라 recv 자리는 보스가 모터 몸통에 파고든다
     _w.p = _face - _out * _boss
-    s15.attach("5볼트", _mo.R, {"p1": (_w, "h1")}, joinOrder=2)
+    _b15 = s15.attach("5볼트", _mo.R, {"p1": (_w, "h1")}, joinOrder=2)
+    _hw = float(partlib.get("작은바퀴")["size"][0] + partlib.get("315프레임")["size"][2]) if _out[0] < 0 else float(partlib.get("메인프레임")["size"][0])   # 먼 쪽(+X)은 메인프레임 길이만큼(72 로는 아직 팔·몸에 겹쳐 보임)   # 먼 쪽 바퀴가 팔·몸과 겹쳐 보이지 않게: 띄움 = 바퀴 지름 + 팔 폭
+    _w.extra["hover"] = round(_hw, 1); _b15.extra["hover"] = round(_hw + _boss * -1 + float(partlib.get("5볼트")["size"][1]) * 2, 1)   # 5볼트는 바퀴보다 보스 길이 + 볼트 두 개 길이만큼 더 바깥
     print("15번 바퀴 가운데", [round(float(v), 2) for v in _w.p], "모터 면", [round(float(v), 2) for v in _face], "보스 끝", round(float(_boss), 2))
 s15.cam = (-1.10, 0.88, False, None, None, None); s15.camSrc = "fit"   # mkfit3d 15_P: 점 9개 평균 2.6px
+
+# ── 16 ── 교재 66쪽 16번(창고 1): 메인보드1 을 세워 2번 기둥 두 개의 앞(-Z, A줄 쪽) 면에 대고(보드 양옆 구멍 줄의 맨 아래·세 번째 칸 ↔ 기둥 위 1·3번 칸) 8볼트 4(머리 앞)·너트 4(기둥 뒤). 메인보드는 앞에서 뒤로 들어온다
+s16 = A.steps[15]; s16.kw.pop("noPart", None)
+s16.note = "[교재 16] 메인보드를 세워 버튼이 아래, 단자 면이 A줄 쪽 바깥을 보게 하고 두 기둥 앞에서 뒤로 곧게 밀어 대요. 보드 양옆 구멍의 맨 아래 칸과 세 번째 칸을 기둥의 1번·3번 칸에 맞추고, 8볼트 4개를 앞에서 넣어 뒤에서 너트(넓은 면이 기둥 쪽)로 조여요."
+R_mb = cols(-X, -Z, -Y)                      # 보드 로컬: +y(단자·버튼 면) → -Z, +z(버튼 쪽) → 아래
+_pil = {sx: next(q for q in s1.parts if q.n == "17프레임" and float(q.p[0]) * sx > 0) for sx in (-1, 1)}
+_dmb = (partlib.get("17프레임")["holes"][0]["len"] + partlib.get("메인보드1")["holes"][0]["len"]) / 2
+mb = s16.place_next("메인보드1", R_mb, "h14", _pil[-1], "h3", offset=(0, 0, -_dmb), dir=[0, 0, -1], joinOrder=1, hover=float(partlib.get("17프레임")["size"][0]))   # 앞(-Z)에서 뒤(+Z)로 곧게 들어온다(사용자 지시 2026-12-30). 띄움 = 기둥 길이
+for _sx, _hs in ((-1, ("h14", "h16")), (1, ("h1", "h3"))):
+    for _bh, _ph in zip(_hs, ("h3", "h1")):
+        _v = mb.hole(_bh)["pos"] - _pil[_sx].hole(_ph)["pos"]; print("16번", _bh, "↔ 기둥", _sx, _ph, "xy 어긋남", round(float(np.linalg.norm(_v[[0, 1]])), 3))
+        _b = s16.attach("8볼트", R_mb, {"p1": (mb, _bh)}, joinOrder=2)
+        s16.recv("너트", cols(X, Z, -Y), {"h1": (_b, "p1")}, joinOrder=3)
+_on = lambda q, x, y, z: [round(float(v), 2) for v in q.p + q.R @ np.array([x, y, z], float)]
+mode2 = {"pts": [_on(mb, -5.5 + d, 6.3, -15.5) for d in (-1.6, 1.6)], "closed": False, "r": 1.45, "color": 0x29a9e0}   # 리모컨 모드 2번 칸(5_부품사전 메인보드 연결·모드 3)
+s16.kw["bands"] = [dict(mode2, follow="16:0")]
+A.meta["finalBands"] = [mode2]               # 18번·완성 작업 때 케이블을 더한다
+s16.cam = (3.12, 1.35, False, None, None, None); s16.camSrc = "fit"   # mkfit3d 16_P: 점 10개 평균 0.66px
 
 mv.auto_hover(A)
 floor_lift(A, 7)   # 6번 묶음을 띄운 자리(판 아래)가 바닥 아래 — 7번 화면 전체를 올린다
@@ -319,7 +339,8 @@ A.meta["lift"]["11"] = max(floor_lift(A, 11), A.meta["lift"]["10"])
 A.meta["lift"]["13"] = max(floor_lift(A, 13), A.meta["lift"]["11"])   # 팔이 45도로 내려간다 — 화면 전체를 올린다
 A.meta["lift"]["14"] = max(floor_lift(A, 14), A.meta["lift"]["13"])
 _a15 = floor_lift(A, 15); A.meta["lift"]["15"] = max(_a15, A.meta["lift"]["14"]); print("lift 14", A.meta["lift"]["14"], "15 필요", _a15)   # 바퀴·팔 가운데 가장 낮은 것이 바닥
-for _k in range(16, 20): A.meta["lift"][str(_k)] = A.meta["lift"]["15"]   # 임시: 16~18번·완성 작업 때 다시 계산
+A.meta["lift"]["16"] = max(floor_lift(A, 16), A.meta["lift"]["15"])
+for _k in range(17, 20): A.meta["lift"][str(_k)] = A.meta["lift"]["16"]   # 임시: 17·18번·완성 작업 때 다시 계산
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
