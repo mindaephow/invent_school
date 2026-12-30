@@ -11,7 +11,7 @@ J, G = [], []
 for no, side, k, bolt in (("1", "+Z", 1, 13), ("2", "-Z", 2, 14)):
     wheel = ["작은바퀴 %d번" % k, "5볼트 %d번" % bolt]
     J.append(dict(assembly_id=A, joint_id="wheel_axis" + no, name=side + " 작은바퀴 축(모터 구동)", step=4, group_id="wheel" + no, kind="axis", rides_group_id=None, is_driver=True,
-        part_a=wheel[0], part_b="DC모터 %d번" % k, pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        part_a=wheel[1], part_b="DC모터 %d번" % k, pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
         note=NOTE + side + " DC모터 육각 축에 끼운 작은바퀴와 고정 볼트."))
     G.append(dict(assembly_id=A, group_id="wheel" + no, name=side + " 작은바퀴 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="wheel_axis" + no,
         members=[{"name": n} for n in wheel], note="바퀴와 5볼트가 모터 축과 함께 돈다(4번)."))

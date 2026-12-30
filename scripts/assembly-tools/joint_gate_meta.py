@@ -4,6 +4,7 @@
 import json, re   # DB 읽기는 _jq_meta(브랜드와 상관없이 조립도 id 로 읽는다)
 ROTARY = ("모터 혼", "작은바퀴", "중간바퀴", "큰바퀴", "데코바퀴", "휠커넥터", "작은기어", "큰기어", "스프라켓", "긴 축", "80샤프트", "프로펠러")
 MOTORS = ("DC모터", "서보모터", "양축서보모터", "130모터",)
+SPIN = ("작은바퀴", "중간바퀴", "큰바퀴", "데코바퀴", "작은기어", "큰기어", "스프라켓", "프로펠러")   # part_a(색칠 부품) 금지 — 도는 부품은 묶음 members 에만 넣고 part_a 는 고정 볼트·축이다(2026-12-30). 화면 JOINT_NAMES.spin 과 같게
 
 def rotary(steps, n, done=()):
     """그 번호에서 모터와 만나는 도는 부품 이름들. 모터가 다른 창고라 가려진 번호(바퀴만 따로 만드는 번호)는 빈 목록."""
@@ -14,17 +15,26 @@ def rotary(steps, n, done=()):
     names = [p["n"] for p in st.get("parts") or []] + [m for m, g in mv if g not in same]
     return sorted({x for x in names if x in ROTARY})
 
-def joint_steps(name):
+def joint_rows(name):
     import asmpath, _jq_meta
     aid = re.search(r'id: "(met-[^"]+)"', open(asmpath.resolve(name + "_entry.js"), encoding="utf-8").read()).group(1)
-    return {int(j["step"]) for j in _jq_meta.get("ivs_assembly_joints", "assembly_id=eq.%s&select=step" % aid)}
+    return _jq_meta.get("ivs_assembly_joints", "assembly_id=eq.%s&select=step,joint_id,part_a" % aid)
+
+def spinning(rows, n=None):
+    """{번호: ["관절이름표=part_a"]} — part_a 가 도는 부품인 관절."""
+    out = {}
+    for j in rows:
+        if re.sub(r" \d+번$", "", j["part_a"] or "") in SPIN and (n is None or int(j["step"]) == int(n)): out.setdefault(int(j["step"]), []).append("%s=%s" % (j["joint_id"], j["part_a"]))
+    return out
+
+def bad_a(name, n=None): return spinning(joint_rows(name), n)
 
 def missing(name, n=None):
     """{번호: [도는 부품]} — 관절이 없는 번호만. n 을 주면 그 번호만 본다."""
     import asmpath
     steps = json.load(open(asmpath.resolve(name + "_asm.json"), encoding="utf-8"))["steps"]
     cand = {i: r for i in ([int(n)] if n else range(1, len(steps) + 1)) for r in [rotary(steps, i)] if r}
-    have = joint_steps(name) if cand else set()
+    have = {int(j["step"]) for j in joint_rows(name)} if cand else set()
     return {i: r for i in cand if i not in have for r in [rotary(steps, i, have)] if r}
 
 if __name__ == "__main__":
@@ -34,5 +44,7 @@ if __name__ == "__main__":
     B = lambda g: A[:3] + [{"moveMade": {"1:0": {"moveGroup": "몸통"}, "2:0": {"moveGroup": g}}}]
     assert rotary(B("몸통"), 4) == [] and rotary(B("바퀴1"), 4) == ["작은바퀴"] and rotary(B(None), 4) == ["작은바퀴"]
     assert rotary(A, 3, {2}) == [] and rotary(A, 3, {1}) == ["작은바퀴"]
+    R = [{"step": 4, "joint_id": "a", "part_a": "작은바퀴 1번"}, {"step": 4, "joint_id": "b", "part_a": "5볼트 13번"}]
+    assert spinning(R) == {4: ["a=작은바퀴 1번"]} and spinning(R, 5) == {}
     print("시험 통과")
-    for a in sys.argv[1:]: print(a, missing(a) or "빠진 관절 없음")
+    for a in sys.argv[1:]: print(a, missing(a) or "빠진 관절 없음", "| part_a 위반:", bad_a(a) or "없음")

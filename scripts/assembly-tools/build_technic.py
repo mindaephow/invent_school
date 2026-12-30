@@ -387,6 +387,7 @@ except Exception as _e_:
 try:
     import joint_gate_technic
     for _n_, _r_ in joint_gate_technic.missing(name).items(): print("[경고] ❌ %d번: 도는 부품(%s)의 관절이 없다 — 지금 등록한다(5_부품사전 G11). 등록 전에는 승인·완료 잠금이 막힌다" % (_n_, ", ".join(_r_)))
+    for _n_, _r_ in joint_gate_technic.bad_a(name).items(): print("[경고] ❌ %d번: 관절 색칠 부품(part_a)이 도는 부품이다(%s) — 고정 볼트·축으로 바꾼다. 바꾸기 전에는 승인·완료 잠금이 막힌다" % (_n_, ", ".join(_r_)))
 except Exception as _e_:
     print("관절 점검을 실행하지 못함:", str(_e_)[:100])
 # 화면 "부품정리·창고정리" 표시(관리자 지시 2026-11-02): 평소 미완, 1차(모든 번호 기록)가 끝났을 때만 완료. 손으로 완료로 적지 않는다. parts_sum 을 켠 조립도만 표시한다.
