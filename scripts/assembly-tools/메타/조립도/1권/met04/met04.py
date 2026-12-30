@@ -72,6 +72,18 @@ for _R, _h1, _h2 in ((_RL, "h80", "h81"), (_RR, "h90", "h89"), (_RL, "h2", "h3")
     for _b in _bs: s1.recv("너트", np.eye(3), {"h1": (_b, "p1")}, joinOrder=3)
 s1.cam = (0.0, 0.73, False, None, None, None); s1.camSrc = "fit"
 
+# ── 2 ── 교재 47쪽: 1번 조립을 뒤집어(검정 면 위, 브라켓 아래, 볼트 머리 위) 3·10칸의 A줄·G줄에 20서포트 4개, 아래에서 너트 4개.
+#        좌우(x) 뒤집기 — 뒤집은 뒤에도 책 2번의 볼트 머리가 C줄·H줄에 보인다(앞뒤(z)로 뒤집으면 줄이 달라진다). 칸·줄은 holefit P 격자(3.1·10.1·3.7·10.7)
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 1번 조립을 뒤집고, 메인프레임 3번 칸과 10번 칸의 A줄과 G줄에 20서포트 4개를 세우고 아래에서 너트 4개로 조여요."
+s2.move_made(Group("1번 조립", list(s1.parts)), np.diag([-1, -1, 1]), pivot=(0, 2.2, 0), dir=[0, 1, 0], hover=0.01, group="2번 조립 뒤집기", noGuide=True)
+s2.kw["bookMark"] = {"type": "flip", "label": "1 뒤집기"}
+for _h in ("h107", "h115", "h16", "h24"):   # x −35(3칸)·x 35(10칸), 줄 A(z −35)·G(z 25)
+    _sp = s2.attach("20서포트", np.eye(3), {"p1": (_pl, _h)}, hostPose=True, joinOrder=2)
+    # 너트: 넓은 면이 판 아랫면에 닿게(place_rest), 안내점 = 서포트 수나사
+    s2.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", _pl, _h, (0, -1, 0), via=(_sp, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3, hostPose=True)
+s2.cam = (0.02, 0.76, False, None, None, None); s2.camSrc = "fit"
+
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
 for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),
                      (9, range(1, 8), "1~7번 몸체"), (10, range(1, 8), "1~7번 몸체"), (14, range(1, 14), "1~13번 몸체")):

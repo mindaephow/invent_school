@@ -210,3 +210,5 @@
 {"name": "met04", "used": true}
 {"name": "met04", "end": 1798607167.473976, "sec": 7.1, "동시": 0, "cpu": 23, "남은GB": 3.15}
 {"name": "met04", "used": true}
+{"name": "met04", "end": 1798607353.7714944, "sec": 5.7, "동시": 0, "cpu": 32, "남은GB": 2.82}
+{"name": "met04", "used": true}
