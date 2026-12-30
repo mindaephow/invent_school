@@ -17,4 +17,6 @@ for sc, bn, nn in ((stepchecks_meta, "8볼트", "너트"), (stepchecks_technic, 
     assert run(1.5, 3.0, 4.5) == [("head", 0.5)]                           # 머리가 뜸
     assert run(0.0, 1.5, 3.0) == [("head", -1.0)]                          # 머리가 파묻힘
     assert ("short", 1.0) in run(nut_y=8.0)                                # 볼트가 짧음
+    shaft = part("DC모터", 4.5, pegs=[{"id": "p1", "pos": [0, -2, 0], "dir": [0, 1, 0], "len": 8}], holes=[4])   # 앞 구멍에 끼운 축 + 축 끝 나사 구멍
+    assert [k for k, _, _, _ in sc.bolt_fit([bolt, part("작은바퀴", 3.5, holes=[7]), shaft], dims)] == []
 print("OK")

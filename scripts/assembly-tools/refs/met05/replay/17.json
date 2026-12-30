@@ -1,0 +1,24 @@
+{
+ "step": 17,
+ "speed": 0.5,
+ "durationMs": 9677,
+ "moverCount": 5,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "121:case@2263",
+  "122:bolt@3808",
+  "123:bolt@5341",
+  "124:bolt@6577",
+  "125:bolt@8141"
+ ],
+ "travel": [
+  48,
+  74,
+  74,
+  74,
+  74
+ ],
+ "savedAt": "2026-12-30 23:50:37",
+ "stepHash": "a3fb9a20d0bcec47"
+}

@@ -89,6 +89,9 @@ def bolt_fit(vs, dims):
         hits.sort(key=lambda x: x[0])
         end = None
         for near, far, q, hid in hits:
+            # 축(돌기)이 앞 구멍에 끼워진 부품의 끝 나사 구멍은 겹쳐 쌓인 판이 아니다(바퀴 축 구멍 속 DC모터 축)
+            if end is not None and any(abs(float((q.R @ np.array(p["dir"], float)) @ dw)) > 0.98 and float(np.linalg.norm(np.cross(q.p + q.R @ np.array(p["pos"], float) - base, dw))) < 0.8
+                                       and float((q.p + q.R @ np.array(p["pos"], float) - base) @ dw) - p["len"] / 2 < end - 0.3 for p in q.conn["pegs"]): continue
             nut = "너트" in q.n and "서포트" not in q.n
             g = near if end is None else near - end
             kind = "head" if end is None else ("nut" if "너트" in q.n or ("서포트" in q.n and "와셔" not in q.n) else "plate")

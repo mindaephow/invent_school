@@ -29,7 +29,7 @@ import json, sys
 import numpy as np
 from asmlib_meta import *
 
-A = Asm("met-1-met05", "축구로봇 스트라이커", "교재 61~67쪽 · 축구로봇 스트라이커 (1~18단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+A = Asm("met-1-met05", "축구로봇 스트라이커", "교재 61~67쪽 · 축구로봇 스트라이커 (1~18단계)", camera={"target": [0, 45, -20], "radius": 420, "theta": -2.55, "phi": 1.0},
         listNote="리모컨은 조립하지 않는 부품이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met05_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
@@ -329,6 +329,49 @@ s16.kw["bands"] = [dict(mode2, follow="16:0")]
 A.meta["finalBands"] = [mode2]               # 18번·완성 작업 때 케이블을 더한다
 s16.cam = (3.12, 1.35, False, None, None, None); s16.camSrc = "fit"   # mkfit3d 16_P: 점 10개 평균 0.66px
 
+# ── 17 ── 교재 66쪽 17번(창고 1): 건전지 케이스를 20서포트 4개(5번, 3·10열 D·H줄) 윗면에 위에서 내려놓고(귀 구멍 = 책 분홍 링: 보드 쪽에서 5번째·13번째) 5볼트 4 를 위에서 조인다(너트 없음). 전원선 면은 뒤(+Z)
+s17 = A.steps[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 건전지 케이스를 메인보드 뒤에서 20서포트 4개 위에 곧게 내려 놓아요. 전원선이 나오는 쪽은 뒤를 향해요. 케이스 양옆 구멍의 5번째·13번째를 서포트 윗구멍에 맞추고 5볼트 4개를 위에서 넣어 조여요."
+_sup = sorted((q for q in s5.parts if q.n == "20서포트"), key=lambda q: (float(q.p[0]), float(q.p[2])))   # -X 앞(D)·뒤(H), +X 앞·뒤
+_cl = {h["id"]: h for h in partlib.get("건전지 케이스")["holes"]}
+_dcase = (partlib.get("20서포트")["holes"][0]["len"] + _cl["h1"]["len"]) / 2       # 귀 밑면 = 서포트 윗면
+bc = s17.place_next("건전지 케이스", np.eye(3), "h1", _sup[1], "h1", offset=(0, _dcase, 0), dir=[0, 1, 0], joinOrder=1)
+for _ch, _sp in zip(("h9", "h1", "h22", "h14"), _sup):
+    _v = bc.hole(_ch)["pos"] - _sp.hole("h1")["pos"]
+    print("17번", _ch, "↔ 서포트 xz 어긋남", round(float(np.linalg.norm(_v[[0, 2]])), 3), "틈", round(float(_v[1]) - _dcase, 3))
+    s17.attach("5볼트", np.eye(3), {"p1": (bc, _ch)}, joinOrder=2)
+s17.cam = (-0.81, 0.76, False, None, None, None); s17.camSrc = "fit"   # mkfit3d 17_P: 점 7개 평균 1.87px
+
+# ── 18 ── 교재 66쪽 18번: 새 부품 없이 케이블만. 양 끝 잭 + 짧은 선(긴 중간 선은 그리지 않는다), 같은 짝은 같은 색. 보드 면은 -Z(앞)이라 화면 왼쪽 = +X = L(왼쪽 모터 mo9), 오른쪽 = -X = R(mo8). 검정 선이 아래
+_line = lambda P, r, c: {"pts": [[round(float(v), 2) for v in p] for p in P], "closed": False, "r": r, "color": c}
+def _round(P, n=6):                                                # 꺾은 점을 부드럽게
+    Q = [P[0]] + P + [P[-1]]
+    return [0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+            for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]) for t in np.linspace(0, 1, n, endpoint=False)] + [P[-1]]
+BLK, WHT, L_C, R_C, PW_C = 0x111214, 0xeee3c0, 0xef4444, 0x38a3ff, 0xff2d75   # 짝 띠 색: 왼쪽 모터 빨강 · 오른쪽 모터 파랑 · 전원(선·잭은 메타 모양)
+_v = lambda q, x, y, z: q.p + q.R @ np.array((x, y, z), float)
+_tie = lambda c, u, h, r, col: _line([c - u * h, c + u * h], r, col)   # 색 띠 = 핀 줄 방향 u 로, 핀 수만큼만(모든 브랜드)
+cables = [mode2]
+for _lx, _mo, _col in ((-21.5, mo9, L_C), (21.5, mo8, R_C)):
+    _s = 1 if _lx > 0 else -1                                      # 선은 보드 바깥쪽으로 휜다
+    for _z, _c, _d in ((-6.4, BLK, 0.0), (-8.6, WHT, 2.0)):       # 로컬 +z = 아래 → 검정이 아래
+        cables.append(_line(_round([_v(mb, _lx + _s * x, y, _z - dz) for x, y, dz in ((0, 11.5, 0), (5 + _d, 15.5 + _d, 0), (12 + _d, 16 + _d, 1), (18 + _d, 12 + _d, 4))]), 0.9, _c))
+    cables.append(_line([_v(mb, _lx, 6.4, -7.5), _v(mb, _lx, 11.5, -7.5)], 2.4, BLK))   # 꽂힌 2핀 플러그
+    cables.append(_tie(_v(mb, _lx + _s * 1.8, 13, -7.5), mb.R[:, 2], 2.4, 1.8, _col))   # 2핀 줄(보드 z = 세로)만 덮는다
+    _e = _v(_mo, 27.0, -14.0, 0.0)                                  # 모터 부품에 있는 선 토막 끝에 같은 색 띠
+    cables.append(_tie(_e, _mo.R[:, 2], 2.6, 1.8, _col))             # 모터 쪽 두 가닥이 늘어선 방향(세로)
+for _q, _loc, _way in ((mb, (-16.5, 1.5, 35.5), ((0, 0), (4, 1), (6, 7), (6, 13))), (bc, (0, 0, 35.5), ((0, 0), (4, -1), (6, -6), (6, -11)))):   # 전원: 건전지 케이스 뒤 면 ↔ 메인보드 아래 BAT 잭
+    _j = _v(_q, *_loc); _out = _q.R @ np.array((0.0, 0.0, 1.0)); _end = _j + _out * 6
+    _P = [_end + _out * a + np.array((0.0, b, 0.0)) for a, b in _way]
+    cables += [_line([_j, _end], 2.4, BLK), _line(_round(_P), 1.2, BLK)]
+    cables.append(_tie(_P[-1] - (_P[-1] - _P[-2]) * 0.6, _q.R[:, 0], 1.1, 1.7, PW_C))   # 잭 핀 줄(가로) 폭만
+s18 = A.steps[17]                                                   # 새 부품이 없는 번호 — noPart 는 그대로 둔다
+s18.note = "[교재 18] 전원 케이블을 연결하고, 왼쪽 DC모터 선은 메인보드 왼쪽(L), 오른쪽 선은 오른쪽(R) 커넥터에 검정색 선이 아래로 오게 꽂아요."
+s18.kw["bands"] = cables; s18.kw["madeNoPart"] = True
+s18.cam = (-2.62, 1.12, False, [[x, y, z] for x in (-42, 42) for y in (35, 140) for z in (-40, 30)], None, None); s18.camSrc = "eye"
+A.meta["finalBands"] = list(cables)
+A.meta["finalSlot"] = 0
+
 mv.auto_hover(A)
 floor_lift(A, 7)   # 6번 묶음을 띄운 자리(판 아래)가 바닥 아래 — 7번 화면 전체를 올린다
 _a8 = floor_lift(A, 8); A.meta["lift"]["8"] = max(_a8, A.meta["lift"].get("7", 0) - _up8)   # 8번 화면 높이를 7번과 같게 이어받는다(몸을 _up8 만큼 올린 것을 뺀다)
@@ -340,10 +383,15 @@ A.meta["lift"]["13"] = max(floor_lift(A, 13), A.meta["lift"]["11"])   # 팔이 4
 A.meta["lift"]["14"] = max(floor_lift(A, 14), A.meta["lift"]["13"])
 _a15 = floor_lift(A, 15); A.meta["lift"]["15"] = max(_a15, A.meta["lift"]["14"]); print("lift 14", A.meta["lift"]["14"], "15 필요", _a15)   # 바퀴·팔 가운데 가장 낮은 것이 바닥
 A.meta["lift"]["16"] = max(floor_lift(A, 16), A.meta["lift"]["15"])
-for _k in range(17, 20): A.meta["lift"][str(_k)] = A.meta["lift"]["16"]   # 임시: 17·18번·완성 작업 때 다시 계산
+A.meta["lift"]["17"] = max(floor_lift(A, 17), A.meta["lift"]["16"])
+import asmlib_meta as _al
+_low18 = _al._view_low(A, 18)[0]                     # 18번·완성 = 띄운 부품이 없으므로 다 붙은 로봇이 바닥에 서는 높이(보이는 부품 가운데 가장 낮은 점)
+A.meta["lift"]["18"] = A.meta["lift"]["19"] = float(np.ceil(-_low18 - 1e-9))
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
+_df = json.load(open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "met05_def.json"), encoding="utf-8"))
+_df["lift"] = A.meta["lift"]; json.dump(_df, open(_o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "met05_def.json"), "w", encoding="utf-8"), ensure_ascii=False)   # 검증(design-verify 바닥 기준)은 def.json 의 lift 를 읽는다
 
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
