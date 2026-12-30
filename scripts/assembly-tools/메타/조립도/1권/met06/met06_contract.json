@@ -108,8 +108,10 @@
 "noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 2
+},
+"noPart": false
 },
 "16": {
 "parts": {},

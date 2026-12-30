@@ -277,6 +277,23 @@ for _top, _hs in ((_wb, ("h32", "h2")), (_ends[0], ("h1", "h3")), (_ends[1], ("h
         s14.recv("너트", _RNu, {"h1": (_b, "p1")}, joinOrder=4)
 s14.cam = (1.32, 0.67, False, None, None, None); s14.camSrc = "fit"
 
+# ── 15 ── 교재 79쪽 15번: 14번 뒤 날개(창고 4)를 본체 30서포트 2 수나사 위에 얹고 위에서 너트 2.
+#   링 = 30서포트 수나사 2(z=±35) ↔ 날개 앞 줄(-X 줄) A 열7(h37)·B 열9(h39). 17프레임은 뒤(+X). A(아래층)가 서포트 윗면에 닿고 B 쪽은 프레임 두께만큼 뜬다.
+s15 = A.steps[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 뒤 날개를 30서포트 2개의 수나사에 끼우고, 위에서 너트 2개로 조여요."
+_sp15 = sorted((q for q in s12.parts if q.n == "30서포트"), key=lambda q: -q.p[2])   # +Z, -Z
+_pg = _sp15[0].peg("p1")
+_hA = _wa.hole("h37")
+_sh15 = _pg["pos"] - _pg["dir"] * _pg["len"] / 2 + np.array([0, _hA["len"] / 2, 0]) - _hA["pos"]   # A 구멍 아랫면 = 수나사 밑동(서포트 윗면)
+s15.move_made(Group("14번", list(s14.parts)), np.eye(3), pivot=_wa.p.copy(), shift=tuple(float(v) for v in _sh15), dir=[0, 1, 0],
+              hover=float(_pg["len"]) + mv.auto_hover.__defaults__[0], group="뒤날개", recv=[_wa, _wb],
+              marks={id(_f): [[float(v) for v in _q.peg("p1")["pos"] + _q.peg("p1")["dir"] * _q.peg("p1")["len"] / 2]] for _f, _q in ((_wa, _sp15[0]), (_wb, _sp15[1]))})
+for _s, _fr, _h in ((_sp15[0], _wa, "h37"), (_sp15[1], _wb, "h39")):
+    _nh = partlib.get("너트")["holes"][0]
+    s15.place_next("너트", np.eye(3), "h1", _fr, _h, offset=(0, (_fr.hole(_h)["len"] + _nh["len"]) / 2, 0), recv=True, dir=[0, 1, 0],
+                   marks=[[float(v) for v in _s.peg("p1")["pos"] + _s.peg("p1")["dir"] * _s.peg("p1")["len"] / 2]], joinOrder=2)
+s15.cam = (1.57, 0.3, False, None, None, None); s15.camSrc = "eye"
+
 # ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
 _HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
 _SHOW = {9: [8], 13: [12], 15: [14]}   # 9·13·15 책 그림 = 새 묶음을 본체에 합침
