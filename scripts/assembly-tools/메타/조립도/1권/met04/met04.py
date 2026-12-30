@@ -114,6 +114,20 @@ for _br in _br4:
         s4.attach("10서포트", rot_x(-90), {"p1": (_br, _h)}, dir=[0, 0, -1], joinOrder=2)
 s4.cam = (_T4, 1.1, False, None, None, None); s4.camSrc = "fit"
 
+# ── 5 ── 교재 48쪽: 4번의 22브라켓 묶음 2개를 판 아래에서 5칸·8칸의 G·H줄에 대고, 위에서 5볼트 4개로 10서포트 암나사에 조여요(격자 P: 링 5·8칸, 아래 두 줄).
+#        자세 = 서포트 세로(암나사 위, 수나사 아래), 브라켓 다른 팔은 앞(+Z) 끝에서 아래로.
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 4번의 브라켓 묶음 2개를 메인프레임 아래 5번 칸과 8번 칸의 G줄·H줄에 대고, 위에서 5볼트 4개로 조여요."
+_R5 = rot_y(-90) @ rot_x(90)
+for _k, _holes in enumerate((("h22", "h9"), ("h18", "h5"))):   # 0 = 화면 왼쪽(5칸, x −15), 1 = 오른쪽(8칸, x +15) — 뒤집힌 판이라 판 부품 번호는 좌우 반대, (G줄, H줄)
+    _br = _br4[_k]; _sps = [q for q in s4.parts if q.n == "10서포트"][2 * _k:2 * _k + 2]   # h1(앞 = H줄), h2(G줄) 순
+    for _h in _holes: s5.attach("5볼트", np.eye(3), {"p1": (_pl, _h)}, hostPose=True, joinOrder=2)
+    _top = _sps[0].hole("h1"); _pv = _top["pos"] + _top["dir"] * _top["len"] / 2   # 앞(H줄) 서포트 암나사 면
+    _to = _pl.hole(_holes[1])["pos"] - np.array((0, _pl.hole(_holes[1])["len"] / 2, 0))   # 판 아랫면
+    s5.move_made(Group("브라켓 묶음 %d" % (_k + 1), [_br] + _sps), _R5, pivot=_pv, shift=tuple(float(v) for v in (_to - _pv)), dir=[0, -1, 0],
+                 group="브라켓 묶음 %d" % (_k + 1), marks="auto", recv=_sps)
+s5.cam = (0.0, 0.88, False, None, None, None); s5.camSrc = "fit"
+
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
 for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),
                      (9, range(1, 8), "1~7번 몸체"), (10, range(1, 8), "1~7번 몸체"), (14, range(1, 14), "1~13번 몸체")):
