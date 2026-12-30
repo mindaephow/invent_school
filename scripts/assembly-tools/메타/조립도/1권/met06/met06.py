@@ -54,9 +54,32 @@ for _n in range(1, 17):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+
+# ── 1 ── 교재 75쪽 1번: 메인프레임(책 = 검은 면이 위) 위에 22브라켓 4개, 5볼트 8개는 판 아래에서 판 구멍을 지나 브라켓 나사 구멍으로(너트 없음).
+#   holefit(fits/01_P.json 0.16px) + 판 구멍 95점 사영(0.22px)으로 읽은 자리: 브라켓 구멍 = 판 x +5·+55 줄의 z ±15·±25. 세운 날개(구멍 2개)는 판 긴 변 바깥쪽.
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 메인프레임 위에 22브라켓 4개를 올리고, 아래에서 5볼트 8개를 조여요(브라켓 구멍에 나사산이 있어 너트는 쓰지 않아요)."
+base = s1.place("메인프레임", np.eye(3), (0, 1, 0))
+_UPB = np.diag([1.0, -1.0, -1.0])   # 볼트 돌기가 위를 보게(머리는 판 아래)
+_RBm = np.array([[0.0, 0, 1], [0, 1, 0], [-1, 0, 0]])   # 브라켓 세운 날개(로컬 +x)가 -Z
+_RBp = np.array([[0.0, 0, -1], [0, 1, 0], [1, 0, 0]])   # 세운 날개가 +Z
+# 재생 = 손 조립 순서: 브라켓이 먼저 판에 앉고(joinOrder 1) 볼트가 아래에서 나중에 들어간다(2)
+for _R, _h1, _h2 in ((_RBm, "h99", "h86"), (_RBp, "h21", "h34"), (_RBm, "h104", "h91"), (_RBp, "h26", "h39")):   # (바깥 구멍, 안쪽 구멍)
+    _b1 = s1.attach("5볼트", _UPB, {"p1": (base, _h1)}, joinOrder=2)
+    _b2 = s1.attach("5볼트", _UPB, {"p1": (base, _h2)}, joinOrder=2)
+    s1.recv("22브라켓", _R, {"h1": (_b1, "p1"), "h2": (_b2, "p1")}, dir=[0, 1, 0], against=(base, _h1), holeThick=True, joinOrder=1)
+s1.cam = (0.80, 0.57, False, None, None, None); s1.camSrc = "fit"
+
+# ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
+_HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
+_SHOW = {9: [8], 13: [12], 15: [14]}   # 9·13·15 책 그림 = 새 묶음을 본체에 합침
+for _n, _v in _HIDE.items(): A.steps[_n - 1].kw["hideMade"] = {str(_k): 1 for _k in _v}
+for _n, _v in _SHOW.items(): A.steps[_n - 1].kw["showMade"] = [str(_k) for _k in _v]
 import stepchecks_meta; stepchecks_meta.apply(A, "met06")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
