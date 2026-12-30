@@ -81,7 +81,7 @@ def bolt_fit(vs, dims):
         base = b.p + b.R @ (np.array(c["pos"], float) - ld * L / 2)
         hits = []
         for q in vs:
-            if q is b: continue
+            if q is b or q.n == "데코바퀴": continue   # 데코바퀴는 판이 아니다: 육각 홈에 서포트가 들어가고 볼트 머리는 그 안 바닥에 앉는다(5_부품사전)
             for h in q.conn["holes"]:
                 ln = h.get("len") or 0; rel = q.p + q.R @ np.array(h["pos"], float) - base; al = float(rel @ dw)
                 if ln and abs(float((q.R @ np.array(h["dir"], float)) @ dw)) > 0.98 and float(np.linalg.norm(rel - al * dw)) < 0.8 and al + ln / 2 > 0.3 - head and al - ln / 2 < L + 0.5:

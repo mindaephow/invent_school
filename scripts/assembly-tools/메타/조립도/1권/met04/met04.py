@@ -223,6 +223,16 @@ for _set, _br, _side, _nm in ((_arm, _br11[0], -1, "왼팔"), (list(_copy.parts)
     for _hid in ("h16", "h18"): s11.attach("5볼트", np.eye(3), {"p1": (_f, _hid)}, hostPose=True, joinOrder=2)
 s11.cam = (0.0, 0.75, False, None, None, None); s11.camSrc = "eye"
 
+# ── 12 ── 교재 50쪽: 데코바퀴 2개를 눕혀(축 세로) 양쪽 팔 앞 끝 10서포트에 씌우고 위에서 5볼트 2(너트 없음 = 서포트 암나사).
+#        아래 = 육각 홈(서포트), 위 = 볼트 머리 구멍. 바퀴 자세 = 서포트 자세(육각 각도 맞춤)
+s12 = A.steps[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 데코바퀴 2개를 양쪽 팔 앞 끝의 10서포트에 씌우고, 위에서 5볼트를 1개씩 조여요."
+for _set in (_arm, list(_copy.parts)):
+    _sp, _f = _set[_arm.index(_sp8)], _set[_arm.index(_f8)]
+    _bt = s12.attach("5볼트", np.eye(3), {"p1": (_sp, "h1")}, hostPose=True, joinOrder=2)
+    s12.recv("데코바퀴", _sp.R, {"h1": (_bt, "p1")}, dir=[0, 1, 0], against=(_f, "h29"), holeThick=True, joinOrder=1)
+s12.cam = (1.0, 0.85, False, None, None, None); s12.camSrc = "eye"
+
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
 for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),
                      (9, range(1, 9), "1~8번 조립"), (10, range(1, 8), "1~7번 몸체"), (14, range(1, 14), "1~13번 몸체")):
