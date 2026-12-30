@@ -30,8 +30,8 @@ import numpy as np
 from asmlib_meta import *
 
 import moves_meta as mv
-A = Asm("met-1-met02", "강아지로봇 퍼피", "교재 22~27쪽 · 강아지로봇 퍼피 (1~15단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 1~14번까지 조립했어요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+A = Asm("met-1-met02", "강아지로봇 퍼피", "교재 22~27쪽 · 강아지로봇 퍼피 (1~15단계)", camera={"target": [0, 85, -20], "radius": 430, "theta": 0.55, "phi": 1.17},
+        listNote="리모컨은 조립하지 않는 부품이에요. 조립 부품은 모두 맞아요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met02_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met02_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -115,11 +115,13 @@ _th = lambda q, h: q.hole(h)["len"]
 f111 = s3.place_next("111프레임", R111, "h11", br135, "h3", offset=tuple(nv * (_th(br135, "h3") + _h("111프레임", "h11")["len"]) / 2), dir=[0, 1, 0], joinOrder=4)
 R_bt = cols(XL, nv, np.cross(XL, nv))
 b_t = [s3.attach("8볼트", R_bt, {"p1": (f111, h)}, joinOrder=5) for h in ("h11", "h9")]
-# 꼬리는 수직으로, 꼬리 볼트는 날개 법선으로 떠서 auto_hover(같은 방향만 비교)가 볼트를 떠 있는 꼬리 바깥으로 못 민다 → 같은 식(길이+20·MIN_GAP)으로 여기서 계산
 import moves_meta as _mv, hovercheck_meta as _hc
-f111.extra["hover"] = round(_mv._len_along(f111, Y) + 20.0, 1)
-for b_ in b_t: b_.extra["hover"] = round(f111.extra["hover"] * float(nv @ Y) + _mv._len_along(f111, nv) + _mv._len_along(b_, nv) + _hc.MIN_GAP, 1)
-for b_ in b_t: s3.recv("너트", cols(XL, -nv, np.cross(XL, -nv)), {"h1": (b_, "p1")}, joinOrder=6)
+f111.extra["hover"] = 28.0   # 꼬리는 책처럼 위로 조금 띄우고, 꼬리 볼트·너트는 그 앞·브라켓 밑에서 시작한다(끼우는 방향과 25도 안 — guidecheck)
+def _ride(q, base, u, gap):   # 떠 있는 상대(base 만큼 옮겨 간 꼬리·브라켓) 앞에 u 방향으로 gap 만큼 더 떨어져 시작 — 볼트가 꼬리 앞이 아니라 판 위에 뜨던 것 고침(감독 2026-12-30)
+    v = np.asarray(base, float) + np.asarray(u, float) * gap; q.extra["hover"] = round(float(np.linalg.norm(v)), 1); q.extra["dir"] = [round(float(x), 4) for x in v / np.linalg.norm(v)]
+    return v / np.linalg.norm(v)
+for b_ in b_t: b_.extra["pegDepth"] = round(8.0 * float(_ride(b_, Y * 28.0, nv, 32.0) @ nv), 2)
+for b_ in b_t: _ride(s3.recv("너트", cols(XL, -nv, np.cross(XL, -nv)), {"h1": (b_, "p1")}, joinOrder=6), -Y * (br135.extra.get("hover") or 34.5), -nv, 36.0)
 s3.cam = (1.57, 0.7, False, None, None, None); s3.camSrc = "eye"
 
 # ── 4 ── 교재 23쪽 4번: 3번 묶음을 10서포트 6개 위에 얹고 5볼트 6개
@@ -318,6 +320,47 @@ _g14 = next(iter(s14.kw["moveMade"].values()))["hover"]
 for q in s14.parts: q.extra["hover"] = round(_g14 + mv._len_along(q, Y) + _hc.MIN_GAP, 1)
 s14.cam = (2.18, 0.78, False, None, None, None); s14.camSrc = "fit"
 
+# ── 15 ── 교재 27쪽 15번: 케이블 연결(새 부품 없음). 케이블 줄은 met01 13번과 같은 형식(bands: 짧은 토막선·좌우 색 띠·단자 테두리·모드 불).
+#   로봇 왼쪽 = +X. 메인보드는 앞(+Z)을 보므로 L 커넥터(부품 x -21.5)는 -X 쪽 — 왼쪽 모터(+X) = L(빨강), 오른쪽 모터(-X) = R(파랑). 검정 선이 아래(버튼 쪽).
+s15 = SKEL[14]   # noPart 뼈대 그대로(새 부품 없음)
+s15.note = "[교재 15] 전원 케이블을 연결하고, 왼쪽·오른쪽 DC모터 케이블을 메인보드의 같은 쪽 커넥터(L·R)에 검정 선이 아래로 오게 꽂아요."
+s15.cam = (0.55, 1.17, False, None, None, None); s15.camSrc = "eye"
+def _smooth(P, n=7):
+    P = [np.array(a, float) for a in P]; Q = [P[0]] + P + [P[-1]]; out = []
+    for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]):
+        for t in np.linspace(0, 1, n, endpoint=False):
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return [[round(float(v), 2) for v in q] for q in out + [P[-1]]]
+def _band(P, r, color): return {"pts": P, "closed": False, "r": r, "color": color}
+on_mb = lambda x, y, z: mb.p + R_mb @ np.array([x, y, z], float)
+cables = []
+BLK, WHT = 0x111214, 0xffffff                                   # 메타 DC모터선 = 검정·흰색 2선 + 2핀(부품규격.md)
+seg = lambda P, r, c: [_band([[round(float(v), 2) for v in a_], [round(float(v), 2) for v in b_]], r, c) for a_, b_ in zip(P, P[1:])]
+for mo, lx, col in ((moL, -21.5, 0xe0182d), (moR, 21.5, 0x2563eb)):      # 왼쪽 모터 = L(빨강 띠), 오른쪽 = R(파랑 띠)
+    out = mo.R @ np.array([1.0, 0, 0])                                   # 선이 모터에서 나가는 쪽(뒤)
+    for dz, o, wc in ((1.3, -1.0, BLK), (-1.3, 1.0, WHT)):               # 검정 선이 아래(부품 +z = 버튼 쪽)
+        z = -7.5 + dz
+        w = [on_mb(lx, 9, z), on_mb(lx, 13, z), on_mb(lx - 4, 15, z + 6), on_mb(lx - 7, 14, z + 16)]
+        cables += seg([on_mb(lx, 4, z), w[0]], 1.2, 0x161616) + seg(w, 0.9, wc)       # 꽂힌 2핀 플러그 + 짧은 선
+        e = mo.p + mo.R @ np.array([31.0, -15.5, -1.44 * o])             # 모터 부품의 선 토막 끝(make-metasky-parts pinWire)
+        cables += seg([e, e + out * 16], 0.9, wc)
+    cables += seg([on_mb(lx - 1.6, 13.8, -7.5 + 2.4), on_mb(lx - 3.2, 14.6, -7.5 + 4.8)], 2.6, col)   # 색 띠(보드 쪽)
+    z_ = mo.p + mo.R @ np.array([31.0, -15.5, 0])
+    cables += seg([z_ + out * 6, z_ + out * 10], 2.6, col)               # 색 띠(모터 쪽)
+    c_ = [on_mb(lx + dx, 6.3, -7.5 + dz) for dx, dz in ((-3.4, -3.0), (3.4, -3.0), (3.4, 3.0), (-3.4, 3.0))]
+    cables += seg(c_ + c_[:1], 0.45, col)                                # 단자 테두리
+j = on_mb(-9.5, 1.5, 35.5)                                               # BAT 구멍(버튼 쪽 옆면) → 건전지 케이스 뒤쪽
+# 양 끝 짧은 선만(긴 중간 선은 그리지 않는다): 메인보드 쪽 = 플러그에서 케이스 위까지, 케이스 쪽 = 케이스 뒤에서 나온 토막
+for w_ in ([j + (0, -6, 4), j + (0, -11, 7), j + (1, -13, 4), j + (4, -12, -6)], [j + (9.5, -11, -66), j + (9.5, -13, -73), j + (9.5, -19, -73), j + (9.5, -23, -69)]):
+    cables.append(_band(_smooth(w_), 1.4, 0x111111))
+for a_, b_ in ((j + (0, 1, 0), j + (0, -6, 0)), (j + (0, -6, 0), j + (0, -6, 4))):   # ㄱ자 플러그(앞에서 보이게 앞으로 꺾임)
+    cables += seg([a_, b_], 2.2, 0x111111)
+# 작동방법 = 2번 모드(교재 28쪽) — 메인보드 모드칸 왼쪽에서 두 번째 회색 칸(부품 x -5.5·z -15.5) 파랑
+cables += seg([on_mb(-5.5 - 1.6, 6.3, -15.5), on_mb(-5.5 + 1.6, 6.3, -15.5)], 1.45, 0x29a9e0)
+s15.kw["bands"] = cables; s15.kw["madeNoPart"] = True
+s15.kw["bookMark"] = {"type": "caution", "label": "모터선 왼쪽 L(빨강) · 오른쪽 R(파랑) · 검정 선 아래"}
+A.meta["finalBands"] = list(cables); A.meta["finalSlot"] = 0
+
 _HIDE = {3: [1, 2], 5: [1, 2, 3, 4], 6: [1, 2, 3, 4], 9: [1, 2, 3, 4, 5, 6, 7, 8], **{n: list(range(1, 11)) for n in (11, 12, 13)}}   # 04 창고 정리: 안 보이는 앞 번호
 _SHOW = {4: [3], 7: [5, 6], 10: [9], 14: [11, 12, 13]}   # 불러와 합치는 번호
 for _i, _v in _HIDE.items(): A.steps[_i - 1].kw["hideMade"] = {str(k): "%d번(다른 창고)" % k for k in _v}
@@ -326,7 +369,7 @@ import stepchecks_meta; stepchecks_meta.apply(A, "met02")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
-# 완성 화면만: 앞발과 뒷바퀴가 같이 바닥에 닿게 X 축으로 기울인다 — 책 완성 사진의 로봇이 뒤로 13도쯤 기울어 서 있다(카메라 풀이, 2026-12-30). 14번 그림은 기울지 않았다(roll 2.2도). 계산은 met01 과 같다
+# 15번과 완성 화면: 앞발과 뒷바퀴가 같이 바닥에 닿게 X 축으로 기울인다 — 책 완성 사진의 로봇이 뒤로 13도쯤 기울어 서 있다(카메라 풀이, 2026-12-30). 15번 그림은 완성 사진을 1.84배 확대한 같은 그림이다. 14번 그림은 기울지 않았다(roll 2.2도). 계산은 met01 과 같다
 import stepchecks_meta as sc_
 def _low(th):   # (바퀴 가장 낮은 y, 나머지 가장 낮은 y)
     M_ = np.array([[1, 0, 0], [0, np.cos(th), -np.sin(th)], [0, np.sin(th), np.cos(th)]]); w_, o_ = [], []
@@ -340,7 +383,7 @@ def _low(th):   # (바퀴 가장 낮은 y, 나머지 가장 낮은 y)
 _d = lambda th: _low(th)[0] - _low(th)[1]
 _th = min((t for t in np.radians(np.arange(-45, 45.05, 0.1)) if abs(_d(t)) < 0.3), key=abs)
 _w, _o, _Mx = _low(_th)
-A.meta["xform"] = [{"at": len(A.steps) + 1, "m": [[round(float(v), 6) for v in r] for r in _Mx], "t": [0.0, round(float(-min(_w, _o)), 2), 0.0]}]
+A.meta["xform"] = [{"at": len(A.steps), "m": [[round(float(v), 6) for v in r] for r in _Mx], "t": [0.0, round(float(-min(_w, _o)), 2), 0.0]}]
 print("완성 기울임(도):", round(float(np.degrees(_th)), 1), "t", A.meta["xform"][0]["t"])
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.meta["lift"] = {k: v for k, v in A.meta["lift"].items() if not 14 <= int(k) <= len(A.steps)}   # 14번부터는 다리로 바닥에 선다 — 다리가 없던 10번의 올림(41mm)을 이어받지 않는다
