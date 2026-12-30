@@ -729,6 +729,30 @@ t54 = s54.attach("T축", Rz(-90.0), {"p1": (_fo54, "h3")}, dir=[-1, 0, 0], joinO
 t54.extra["headDown"] = True
 mv.on_shaft(s54, "부시", t54, "+x", against=_fi54, joinOrder=2, hostPose=True)
 
+# ── 55 ── 교재 112쪽 55번(새 부품 없음): 35번 영점 안내의 메인보드(MB35)를 창고에서 가져와 +Z 쪽에서 끼운다. 윗면(버튼) +Z, 노란 버튼 줄 아래, 핀 단자 위(X 축 +90°).
+# 돌기 p1 → 13번 515프레임 h53(y=45), p2 → 14번 39프레임 h13(y=25): 책 링 2개 = 두 판에 하나씩, 가로 가운데 열
+s55 = SKEL[54]; s55.kw.pop("noPart", None)
+s55.note = "[교재 55] 메인보드를 본체 바퀴 쪽 면에 끼운다(노란 버튼이 아래)."
+s55.kw["madeNoPart"] = True
+s55.cam = (-0.78, 1.40, False, None, None, None); s55.camSrc = "eye"   # ⚠ 카메라: 책 55번 점 6개 PnP(θ-0.78 φ1.40, 평균 6~8px — 기준 2.5px 미달)
+_p515_55, _p39_55 = s13.parts[0], s14.parts[0]
+assert (_p515_55.n, _p39_55.n) == ("515프레임", "39프레임")
+_R55 = Rx(90.0)
+_t = copy.copy(MB35); _t.p, _t.R = _R55 @ MB35.p, _R55 @ MB35.R
+_sh55 = merge_shift(_t, "p1", _p515_55, "h53")
+assert np.linalg.norm(merge_shift(_t, "p2", _p39_55, "h13") - _sh55) < 0.01, "메인보드 둘째 돌기가 39프레임 h13 에 안 맞는다"
+s55.move_made(A.group("35번 메인보드", [MB35]), _R55, pivot=np.zeros(3), shift=_sh55, dir=[0, 0, 1], hover=mv.plate_hover(), group="메인보드", recv=(_p515_55, _p39_55))
+_mbk = "35:%d" % s35.parts.index(MB35)
+s55.kw["moveMade"][_mbk]["marks"] = join_marks(MB35, [_p515_55, _p39_55])
+assert len(s55.kw["moveMade"][_mbk]["marks"]) == 2
+
+# ── 56 ── 교재 113쪽 56번: ※ 케이블 연결(선·색·모드 불은 04 블록 뒤 cubo_finish)
+s56 = SKEL[55]   # 새 부품 없음: noPart 는 그대로 둔다(검사 "부품이 하나도 없음" 통과)
+s56.note = "[교재 56] ※ 케이블 연결" + chr(10) + "- 서보모터 → OUTPUT 3" + chr(10) + "- 적외선 센서 → INPUT A" + chr(10) + "- DC모터 → 메인보드 양옆 L(빨강)·R(파랑)"
+s56.kw["madeNoPart"] = True
+s56.kw["bookMark"] = {"type": "caution", "label": "※ 케이블 연결 · 서보모터 OUTPUT 3 · 적외선 센서 INPUT A"}
+s56.cam = (0.0, 1.50, False, None, None, None); s56.camSrc = "eye"   # ⚠ 카메라: 판 격자 없는 정면 그림 — 책에서 읽은 눈 카메라
+
 for _s, _slot, _see in ((s13, 2, ()), (s14, 2, (13,)), (s15, 2, (13, 14)), (s16, 3, ()), (s17, 3, (16,)), (s18, 3, (16, 17)), (s19, 2, range(13, 19)), (s20, 2, range(13, 20)), (s21, 2, range(13, 21)), (s22, 2, range(13, 22)), (s23, 2, range(13, 23)), (s24, 3, ()), (s26, 3, ()), (s27, 3, (26,)), (s28, 3, (26, 27)), (s29, 2, range(13, 29)), (s30, 2, range(13, 30)), (s31, 2, range(13, 31)), (s32, 2, range(13, 32)), (s33, 2, range(13, 33)), (s34, 2, range(13, 34)), (s35, 3, ()), (s36, 2, range(13, 35)), (s37, 3, ()), (s38, 3, (37,)), (s39, 2, set(range(13, 39)) - {35}), (s40, 2, set(range(13, 40)) - {35}), (s41, 2, set(range(13, 41)) - {35}), (s42, 2, set(range(13, 42)) - {35}), (s43, 2, set(range(13, 43)) - {35}), (s44, 3, ()), (s45, 2, set(range(13, 45)) - {35}), (s46, 3, ()), (s47, 4, ()), (s48, 3, (46, 47)), (s49, 2, set(range(13, 49)) - {35}), (s50, 2, set(range(13, 50)) - {35}), (s51, 3, ()), (s52, 2, set(range(13, 52)) - {35}), (s53, 1, set(range(1, 53)) - {35}), (s54, 1, set(range(1, 54)) - {35})):   # 작업대 번호: 띄움 계산이 다른 창고 부품을 장애물로 읽지 않게(04 블록과 같은 값)
     _s.kw["slot"] = _slot; _s.kw["hideMade"] = {str(j): "다른 창고 조립품" for j in range(1, _s.index) if j not in _see}
 mv.auto_hover(A)
@@ -793,6 +817,25 @@ for _n in range(36, 57):
     _kw = A.steps[_n - 1].kw; _hm = _kw.get("hideMade") or {}
     if (_n == 36 or "36" not in _hm) and "35" in _hm: _hm.pop("35"); _hm[_mb35] = "35번 영점 메인보드(55번에서 다시 씀)"
     if _n > 36 and "36" not in _hm and _kw["slot"] != 3: _kw["showMade"] = list(_kw.get("showMade") or []) + [_sv35]
+    if _n >= 55: _hm.pop(_mb35, None); _kw["showMade"] = list(_kw.get("showMade") or []) + [_mb35]   # 55번부터 그 메인보드를 쓴다
+# ── 56 케이블 · 55번부터 모드 불(모드 10번 = 칸 2·4) · DC모터 돌기 색(L 빨강 = -X 모터, R 파랑 = +X 모터)
+import cubo_finish, cable3, violations as _V
+cubo_finish.connect(A, {56: {"servo": "3", "motors": True, "sensors": [("IR센서", "A")]}}, (2, 4))
+_mp, _mR = _V._drawn_pose(A, MB35, 55)
+_lamps = [b for _m in (2, 4) for b in cable3.mode_mark(_mp, _mR, _m)]
+for _s in (s55, s56): _s.kw["bands"] = list(_s.kw.get("bands") or []) + _lamps
+def _motor_peg_colors():
+    """DC모터 선 출구의 흰 돌기(부품 도형의 흰 원통, 로컬 (0, -16.5, 25) 반지름 2.45·길이 3.1)에 색을 덧입힌다(반지름 2.75)."""
+    out = []
+    for q in [q for q in A.parts if q.n == "DC모터"]:
+        p, R = _V._drawn_pose(A, q, 56)
+        col = 0xef4444 if p[0] < _mp[0] else 0x38a3ff
+        out.append({"pts": [[round(float(x), 2) for x in p + R @ np.array((0.0, -16.5, z))] for z in (23.3, 26.7)], "closed": False, "r": 2.75, "color": col})
+    return out
+_pegs = _motor_peg_colors()
+assert sorted(b["color"] for b in _pegs) == sorted([0xef4444, 0x38a3ff])
+s56.kw["bands"] += _pegs
+A.meta["finalBands"] += _pegs
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
