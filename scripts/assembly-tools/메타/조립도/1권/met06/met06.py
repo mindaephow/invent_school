@@ -81,6 +81,37 @@ for _h in ("h6", "h12", "h110", "h116"):
     s2.place_rest("너트", np.eye(3), "h1", base, _h, toward=(0, -1, 0), via=(_sp, "p1"), recv=True, dir=[0, -1, 0], joinOrder=2)   # 판 아랫면에 닿게(recv 의 against 는 서포트 돌기에서는 안 먹는다)
 s2.cam = (0.59, 0.84, False, None, None, None); s2.camSrc = "fit"
 
+# ── 3 ── 교재 75쪽 3번: DC모터 2개를 판 아래 22브라켓 날개 바깥 면에 귀를 대고, 바깥에서 5볼트 4개(모터당 2개, 귀 가운데 구멍 → 날개의 판에서 먼 구멍)로 고정. 축은 바깥(±Z), 선은 두 모터 모두 +X 끝.
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] DC모터 2개를 브라켓 바깥에 대고, 바깥에서 5볼트를 2개씩 조여요. 육각 축은 바깥을 향하고 선은 두 모터 모두 같은 쪽(오른쪽)으로 나와요."
+import copy, violations_meta as _vio
+def _drawn(h, i):   # 앞 번호에서 옮긴(뒤집은) 자세
+    c = copy.copy(h); c.p, c.R = (np.array(v, float) for v in _vio._drawn_pose(A, h, i)); return c
+_brk = [_drawn(q, s3.index) for q in s1.parts if q.n == "22브라켓"]
+for _sg in (1, -1):   # +Z 모터, -Z 모터
+    _Rm = np.column_stack([(1, 0, 0), (0, 0, _sg), (0, -_sg, 0)]).astype(float)
+    _Rb = np.column_stack([(1, 0, 0), (0, 0, _sg), (0, -_sg, 0)]).astype(float)   # 볼트 머리 바깥
+    _pair = sorted((q for q in _brk if q.p[2] * _sg > 0), key=lambda q: q.p[0])   # x 작은 것 = 귀 h6, 큰 것 = h7
+    _hb, _hm = _pair[1].hole("h4"), partlib.get("DC모터")
+    _ear = [h for h in _hm["holes"] if h["id"] == "h7"][0]
+    _mo = s3.place_next("DC모터", _Rm, "h7", _pair[1], "h4", offset=(0, 0, _sg * (_hb["len"] + _ear["len"]) / 2), dir=[0, 0, _sg], joinOrder=1)
+    for _h in ("h6", "h7"):
+        s3.attach("5볼트", _Rb, {"p1": (_mo, _h)}, joinOrder=2)
+s3.cam = (0.0, 1.05, False, None, None, None); s3.camSrc = "fit"
+
+# ── 4 ── 교재 76쪽 4번: 작은바퀴를 양쪽 모터 축에 육각 보스로 끼우고(살·구멍 6개 면이 바깥) 바깥에서 5볼트 1개씩. 바퀴 보스 끝이 모터 앞 돌출면에 닿는다.
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 작은바퀴를 양쪽 DC모터의 육각 축에 끼우고, 바깥에서 5볼트를 1개씩 조여요."
+for _mo, _sg in zip([q for q in s3.parts if q.n == "DC모터"], (1, -1)):
+    _Rw = np.column_stack([(1, 0, 0), (0, 0, _sg), (0, -_sg, 0)]).astype(float)   # 바퀴 +y(원판 면) = 바깥
+    _pg, _sh = _mo.peg("p1"), [h for h in partlib.get("DC모터")["holes"] if h["id"] == "h1"][0]
+    _boss = partlib.get("작은바퀴")["size"][1] / 2 + 1.0   # 도구한계: 보스 끝(로컬 y -5.5 = 타이어 반폭 4.5 + 보스 1, make-metasky-parts.mjs metaSmallWheel)은 연결점에 없다
+    _c = _pg["pos"] + _pg["dir"] * (_boss - _pg["len"] / 2)   # 바퀴 가운데 = 모터 축 밑동 + 보스
+    _wh = s4.place_next("작은바퀴", _Rw, "h1", _mo, "h1", offset=tuple(float(v) for v in _c - _mo.hole("h1")["pos"]), dir=[0, 0, _sg],
+                        marks=[[float(v) for v in _pg["pos"] + _pg["dir"] * _pg["len"] / 2]], recv=True, joinOrder=1)
+    s4.attach("5볼트", _Rw, {"p1": (_wh, "h1")}, joinOrder=2)
+s4.cam = (1.58, 0.84, False, None, None, None); s4.camSrc = "fit"
+
 # ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
 _HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
 _SHOW = {9: [8], 13: [12], 15: [14]}   # 9·13·15 책 그림 = 새 묶음을 본체에 합침
