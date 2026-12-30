@@ -100,6 +100,20 @@ for _side in (1, -1):   # +1 = +X 쪽 모터, -1 = -X 쪽
         s3.recv("너트", Rz(90 * _side), {"h1": (_bt, "p1")}, joinOrder=3)
 s3.cam = (1.07, 1.27, False, None, None, None); s3.camSrc = "fit"
 
+# ── 4 ── 교재 48쪽(새 창고 2): 22브라켓 2개의 한쪽 팔 구멍 2개(분홍 링)에 10서포트 2개씩, 수나사를 뒤(-Z)에서 앞(+Z)으로. 너트·볼트 없음.
+#        자세: 구멍 팔은 앞을 보고 세로로 서고, 다른 팔은 +X 끝에서 앞(+Z = 나사 끝 쪽)으로 꺾인다(5번 그림에서 서포트 아래 세로 팔이 나사 끝 쪽)
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 22브라켓 2개의 구멍 2개에 10서포트를 2개씩 뒤에서 끼워 조여요. 수나사 끝이 브라켓 앞으로 나와요. 같은 것을 2개 만들어요."
+_Rb4 = np.column_stack([(1, 0, 0), (0, 0, 1), (0, -1, 0)])   # 브라켓 로컬 x(모서리 쪽) → +X, 로컬 y(다른 팔) → +Z
+_T4 = -0.83                                                  # 책 시점 theta(mkfit3d 22브라켓 점 7개, 평균 2.3px)
+_gap = 3 * partlib.get("22브라켓")["size"][0] * np.array([np.sin(_T4), 0.0, np.cos(_T4)])   # 둘째 묶음 = 책 그림 아래 → 바닥에서 앞쪽(띄우지 않는다)
+_br4 = [s4.place("22브라켓", _Rb4, rnd(-_gap / 2 + (0, 4.5, 0)), joinOrder=1)]
+_br4.append(s4.place_next("22브라켓", _Rb4, "h1", _br4[0], "h1", _gap, joinOrder=1))
+for _br in _br4:
+    for _h in ("h1", "h2"):
+        s4.attach("10서포트", rot_x(-90), {"p1": (_br, _h)}, dir=[0, 0, -1], joinOrder=2)
+s4.cam = (_T4, 1.1, False, None, None, None); s4.camSrc = "fit"
+
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
 for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),
                      (9, range(1, 8), "1~7번 몸체"), (10, range(1, 8), "1~7번 몸체"), (14, range(1, 14), "1~13번 몸체")):

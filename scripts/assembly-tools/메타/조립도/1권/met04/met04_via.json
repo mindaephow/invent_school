@@ -22,5 +22,13 @@
    "book_only": true,
    "what": "감독: 4번: 10서포트 4, 22브라켓 2 (다음에 만든다, refs/met04/04.jpg)"
   }
+ ],
+ "4": [
+  {
+   "step": 5,
+   "image": "05.jpg",
+   "book_only": true,
+   "what": "감독: 5번 (다음에 만든다, refs/met04/05.jpg)"
+  }
  ]
 }
