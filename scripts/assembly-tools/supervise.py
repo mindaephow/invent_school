@@ -96,10 +96,15 @@ def long_cables(name, n, steps=None):
         if b.get("color") in (0x111111, 0xffffff) and d > 60: out.append(round(d))
     return out
 
+def brand_tool(name, base):
+    """승인이 부르는 점검 도구 이름 — 메타·프로보 테크닉은 전용 사본. 공용을 부르면 큐보 부품 이름표로 지문을 내 '건전지 케이스'가 든 번호의 증거가 어긋났다(퍼피 12번, 2026-12-30)."""
+    return base + {"met": "_meta", "prt": "_technic"}.get(name[:3], "")
+
 def approve(name, n, shot, note, a):
     """감독 판정 = 증거: 감독이 책과 같은 시점 화면(shot)을 직접 보고 맞다고 판정했을 때 record_check --감독 으로 증거를 남긴다.
     --뒤 "…" 를 주면 다음 번호 책(N+1)에서 이 조립을 확인한 것을 <이름>_via.json 에 적는다(뒤 번호 확인 칩)."""
-    import subprocess, asmpath, replay_log
+    import subprocess, asmpath
+    replay_log = __import__(brand_tool(name, "replay_log"))
     try: roll = float(json.load(open(os.path.join(HERE, "refs", name, "%02d_axes.json" % int(n)), encoding="utf-8"))["fit"]["roll"])
     except (OSError, KeyError, ValueError): roll = 0.0
     tilt = opt(a, "--기울임사유")   # 책 그림이 모델보다 기울어 있으면 카메라로 넘기지 않는다(큐보바이크 38번을 -37도인 채 승인한 사고 2026-12-22)
@@ -123,12 +128,12 @@ def approve(name, n, shot, note, a):
             sys.exit("❌ %s — replay_snippet.js 를 javascript_tool 로 돌려 JSON 을 `python replay_log.py save %s %s <json 파일>` 로 저장한다. 못 봤으면 --재생못봄 \"<사유 30자 이상>\"" % (msg, name, n))
         note = note + " [재생 못 봄: %s]" % why.strip()
     else: print("✓", msg)
-    r = subprocess.run([sys.executable, os.path.join(HERE, "record_check.py"), "--감독", name, str(n), shot, note], cwd=HERE, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    r = subprocess.run([sys.executable, os.path.join(HERE, brand_tool(name, "record_check") + ".py"), "--감독", name, str(n), shot, note], cwd=HERE, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
     if r.returncode != 0: sys.exit("❌ 감독 증거를 못 남겼다 — 위 출력의 원인을 고친다")
     rp = asmpath.resolve(name + "_read.json"); rd = json.load(open(rp, encoding="utf-8"))   # 승인 = 9단계 끝. 안 올리면 설명에 "작업 중 8/9단계"가 남는다(racingcar 7~10번, 2026-12-28)
     if str((rd.get(str(n)) or {}).get("단계") or 9) != "9":
         rd[str(n)]["단계"] = 9; json.dump(rd, open(rp, "w", encoding="utf-8"), ensure_ascii=False, indent=1); print("읽기 표 단계 → 9 (다음 build --write 때 '작업 중' 표시가 없어진다)")
-    d = subprocess.run([sys.executable, os.path.join(HERE, "dbimgcheck.py"), name, str(n)], cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    d = subprocess.run([sys.executable, os.path.join(HERE, brand_tool(name, "dbimgcheck") + ".py"), name, str(n)], cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
     miss = [l for l in (d.stdout or "").splitlines() if l.startswith("❌ 안 올림") and "없음" not in l]
     print(("⚠ 판정하며 새로 생긴 그림을 DB 에 올린다(viewer_snippets 3): " + miss[0]) if miss else "그림 DB: 올릴 것 없음")
     nxt = opt(a, "--뒤")
@@ -138,7 +143,7 @@ def approve(name, n, shot, note, a):
         rows = [x for x in via.get(str(n), []) if x.get("image") != img]
         rows.append({"step": int(n) + 1, "image": img, "book_only": True, "what": "감독: " + nxt})
         via[str(n)] = rows; json.dump(via, open(vp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        subprocess.run([sys.executable, os.path.join(HERE, "verify_step.py"), name, str(n)], cwd=HERE, capture_output=True, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        subprocess.run([sys.executable, os.path.join(HERE, brand_tool(name, "verify_step") + ".py"), name, str(n)], cwd=HERE, capture_output=True, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
         print("뒤 번호 확인 기록:", vp, "→", rows[-1]["what"])
 
 def pc_compare(rows):   # PC 별 번호당 중앙값. 같은 번호를 여러 번 기록했으면(재확인) 그 PC 안에서 더해 번호 하나로 센다
