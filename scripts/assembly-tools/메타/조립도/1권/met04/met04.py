@@ -184,6 +184,27 @@ for _b, _h in ((_b1, "h1"), (_b7, "h7")):
 s9.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", _f17, "h3", (0, -1, 0), via=(_b3, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3)
 s9.cam = (0.01, 0.96, False, None, None, None); s9.camSrc = "fit"
 
+# ── 10 ── 교재 50쪽: 9번 받침(창고 6)을 앞뒤축(z)으로 180도 돌려(서포트 수나사 위, 브라켓 왼쪽 위) 8번 315프레임 아래에서 B줄 11칸(h26)·5칸(h20)에 끼우고 위에서 너트 2.
+#        "8~10번 한번 더" = 여기서 copy_to_slot(책 오른쪽 칸처럼 두 벌이 앞뒤로 보임)
+s10 = A.steps[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 9번 받침을 뒤집어 서포트 수나사가 위로 가게 하고, 315프레임 아래에서 가운데 줄 11칸과 5칸에 끼운 뒤 위에서 너트를 조여요. 8번부터 10번까지 똑같이 2개 만들어요."
+s10.kw["bookMark"] = {"type": "twice", "label": "8~10 2개 만들기"}
+_sp9 = [q for q in s9.parts if q.n == "30서포트"]                       # 17프레임 1번(돌리면 왼쪽 = 11칸), 7번(5칸)
+_g = _sp9[0].peg("p1"); _h = _f8.hole("h26")
+_to = _h["pos"] + np.array((0, (_g["len"] - _h["len"]) / 2, 0))          # 돌린 뒤 돌기(+Y) 밑동 = 판 아랫면
+_sub = Group("9번 받침", list(s9.parts))
+s10.move_made(_sub, rot_z(180), pivot=_g["pos"], shift=tuple(float(v) for v in (_to - _g["pos"])))
+_up = (0.0, -float(_sub.lowest()), 0.0)                                   # 받침 바닥이 y=0 이 되게 팔 전체를 올린다(G24)
+s10.move_made(Group("8번 팔", list(s8.parts)), np.eye(3), pivot=(0, 0, 0), shift=_up, dir=[0, 1, 0], hover=0.01, group="8번 팔", noGuide=True)
+s10.move_made(_sub, np.eye(3), pivot=(0, 0, 0), shift=_up, dir=[0, -1, 0], group="9번 받침", marks="auto")
+for _sp, _hid in zip(_sp9, ("h26", "h20")):
+    s10.place_rest("너트", np.eye(3), "h1", _f8, _hid, (0, 1, 0), via=(_sp, "p1"), recv=True, dir=[0, 1, 0], joinOrder=3, hostPose=True)
+_arm = list(s8.parts) + list(s9.parts) + list(s10.parts)
+_sh = np.array((0.0, 0.0, -4 * partlib.get("315프레임")["size"][2]))      # 둘째 벌 = 뒤쪽(책 오른쪽 칸의 위) — 앞에 두면 아래에서 올라오는 받침이 가려진다
+_copy = s10.copy_to_slot(Group("8~10번 한 벌", _arm), 4, "팔 둘째 벌", until=10, shift=tuple(float(v) for v in _sh))
+for _c, _o in zip(_copy.parts, _arm): _c.p, _c.R = _o.p + _sh, _o.R.copy()   # copy_to_slot 은 옮기기 전 자세(_base)를 복사한다 → 합친 자세로
+s10.cam = (0.0, 0.9, False, None, None, None); s10.camSrc = "fit"
+
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
 for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),
                      (9, range(1, 9), "1~8번 조립"), (10, range(1, 8), "1~7번 몸체"), (14, range(1, 14), "1~13번 몸체")):
