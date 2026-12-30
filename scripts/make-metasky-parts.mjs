@@ -150,18 +150,17 @@ function technicFrame(n, rows) {
   return p
 }
 // 메타 메인프레임(교재 1단계 2쪽 부품리스트 그림, 짧은 쪽 78 = 115프레임 길이, 사용자 2026-12-23): 긴 쪽 118 = 구멍 줄 110 + 가장자리 4(책 그림 비율과 323프레임 길이에 맞음, 추정).
-// 구멍 세로줄 13(10 간격 + 가운데) × 가로줄 9, 지름 3(추정). 검은 면, 가운데 금색 띠(번호 없음), 네 칸 금색 선, 위아래 1~12, 양옆 A~H. 뒷면은 좌우 대칭. META 글씨는 넣지 않음
+// 구멍 세로줄 13(10 간격 + 가운데) × 가로줄 9, 지름 3(추정). 양면 모두 금색(사용자 2026-12-30, 교재 met06 2번): 검은 바깥 테두리(2)·가운데 검은 띠·네 칸 검은 둥근 사각 선, 테두리 위에 금색 번호 위아래 1~12·양옆 A~H. 뒷면은 좌우 대칭. META 글씨는 넣지 않음
 function metaMain() {
   const xs = [-55, -45, -35, -25, -15, -5, 0, 5, 15, 25, 35, 45, 55], ys = [-35, -25, -15, -5, 0, 5, 15, 25, 35]
   const holes = ys.flatMap((y) => xs.map((x) => [x, y, 1.5]))
   const p = P(plate(R(118, 78, 0, 0, 1.5), holes, 2), '금색', { holes: holeInfo(holes, 2) })
   const cut = CS(holes.map(([x, y]) => C(1.5, x, y)))
   const lines = [-1, 1].flatMap((sx) => [-1, 1].map((sy) => R(43.5, 23.6, sx * 29.8, sy * 20.5, 3).subtract(R(42.7, 22.8, sx * 29.8, sy * 20.5, 2.6))))
-  const face = R(113.4, 74, 0, 0, 0.8).subtract(cut).subtract(R(3.4, 80, 0, 0, 0))
+  const black = U(E(CS([R(118, 78, 0, 0, 1.5).subtract(R(114, 74, 0, 0, 0.8)), R(3.4, 78, 0, 0, 0), ...lines]).subtract(cut), 0.2, 2), E(CS([R(118, 78, 0, 0, 1.5).subtract(R(114, 74, 0, 0, 0.8)), R(3.4, 78, 0, 0, 0), ...lines]).subtract(cut), 0.2, -0.2))
   const marks = [...xs.filter((x) => x).flatMap((x, i) => [[i + 1, x, 38], [i + 1, x, -38]]), ...ys.filter((y) => y).reverse().flatMap((y, i) => [-57.9, 57.9].map((x) => ['ABCDEFGH'[i], x, y]))]
   const front = CS(marks.map(([t, x, y]) => glyphs(t, x, y))), back = CS(marks.map(([t, x, y]) => glyphs(t, 0, 0).mirror([1, 0]).translate([-x, y])))
-  const gold = CS(lines)
-  p.paints.push(['검은면', U(E(face, 0.2, 2), E(face, 0.2, -0.2)), '#1d1e22'], ['금색선', U(E(gold, 0.3, 2), E(gold.mirror([1, 0]), 0.3, -0.3)), '#d8c27e'], ['글자', U(E(front, 0.2, 2), E(back, 0.2, -0.2)), '#3a3428'])
+  p.paints.push(['검은선', black, '#1d1e22'], ['글자', U(E(front, 0.3, 2), E(back, 0.3, -0.3)), '#d8c27e'])
   p.pitch = 5
   return p
 }

@@ -1,0 +1,158 @@
+{
+ "step": 2,
+ "speed": 0.5,
+ "durationMs": 15246,
+ "moverCount": 8,
+ "startFloating": true,
+ "order": [
+  "13:499aa41c@3647",
+  "15:499aa41c@5194",
+  "17:499aa41c@6713",
+  "19:499aa41c@7931",
+  "14:02c21505@9446",
+  "16:02c21505@10679",
+  "18:02c21505@12201",
+  "20:02c21505@13721"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 13,
+   "type": "robot:499aa41c-76db-42c3-9e1c-aba8fb5e8414",
+   "start": [
+    -5,
+    82.4,
+    -35
+   ],
+   "final": [
+    -5,
+    37.5,
+    -35
+   ],
+   "travel": 44.9,
+   "startMs": 3647,
+   "endMs": 4881
+  },
+  {
+   "idx": 15,
+   "type": "robot:499aa41c-76db-42c3-9e1c-aba8fb5e8414",
+   "start": [
+    45,
+    82.4,
+    -35
+   ],
+   "final": [
+    45,
+    37.5,
+    -35
+   ],
+   "travel": 44.9,
+   "startMs": 5194,
+   "endMs": 6111
+  },
+  {
+   "idx": 17,
+   "type": "robot:499aa41c-76db-42c3-9e1c-aba8fb5e8414",
+   "start": [
+    -5,
+    82.4,
+    35
+   ],
+   "final": [
+    -5,
+    37.5,
+    35
+   ],
+   "travel": 44.9,
+   "startMs": 6713,
+   "endMs": 7629
+  },
+  {
+   "idx": 19,
+   "type": "robot:499aa41c-76db-42c3-9e1c-aba8fb5e8414",
+   "start": [
+    45,
+    82.4,
+    35
+   ],
+   "final": [
+    45,
+    37.5,
+    35
+   ],
+   "travel": 44.9,
+   "startMs": 7931,
+   "endMs": 8843
+  },
+  {
+   "idx": 14,
+   "type": "robot:02c21505-55c6-4308-a838-0cceca49d84a",
+   "start": [
+    -5,
+    5,
+    -35
+   ],
+   "final": [
+    -5,
+    27,
+    -35
+   ],
+   "travel": 22,
+   "startMs": 9446,
+   "endMs": 10378
+  },
+  {
+   "idx": 16,
+   "type": "robot:02c21505-55c6-4308-a838-0cceca49d84a",
+   "start": [
+    45,
+    5,
+    -35
+   ],
+   "final": [
+    45,
+    27,
+    -35
+   ],
+   "travel": 22,
+   "startMs": 10679,
+   "endMs": 11593
+  },
+  {
+   "idx": 18,
+   "type": "robot:02c21505-55c6-4308-a838-0cceca49d84a",
+   "start": [
+    -5,
+    5,
+    35
+   ],
+   "final": [
+    -5,
+    27,
+    35
+   ],
+   "travel": 22,
+   "startMs": 12201,
+   "endMs": 13111
+  },
+  {
+   "idx": 20,
+   "type": "robot:02c21505-55c6-4308-a838-0cceca49d84a",
+   "start": [
+    45,
+    5,
+    35
+   ],
+   "final": [
+    45,
+    27,
+    35
+   ],
+   "travel": 22,
+   "startMs": 13721,
+   "endMs": 14630
+  }
+ ],
+ "savedAt": "2026-12-30 12:26:02",
+ "stepHash": "3e32194027be84de"
+}

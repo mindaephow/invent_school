@@ -117,6 +117,8 @@ def approve(name, n, shot, note, a):
         sys.exit("❌ 승인 막힘: %s번에 긴 케이블 선 %d개(가장 긴 것 %dmm) — 양 끝 잭과 짧은 선만 둔다. 사용자 지시로 그린 것이면 --중간선지시 \"<누가 언제>\"" % (n, len(long), max(long)))
     jg = {"met": "joint_gate_meta", "prt": "joint_gate_technic"}.get(name[:3])   # 브랜드 전용 관절 점검(부품명이 달라 따로 둔다)
     rot = __import__(jg).missing(name, n).get(int(n), []) if jg else []
+    bad = __import__(jg).bad_a(name, n).get(int(n), []) if jg else []
+    if bad: sys.exit("❌ 승인 막힘: %s번 관절의 색칠 부품(part_a)이 도는 부품이다(%s) — part_a 는 고정 볼트·축, 도는 부품은 묶음 members 에만(5_부품사전 G11)" % (n, ", ".join(bad)))
     nj = opt(a, "--관절없음", "")   # 관절을 뒤로 미루고 승인한 사고(퍼피 7번, 2026-12-30)
     if rot and (nj.startswith("--") or len(nj.strip()) < 15):
         sys.exit("❌ 승인 막힘: %s번에 도는 부품(%s)이 있는데 이 번호의 관절이 등록되지 않았다 — 지금 등록한다(5_부품사전 G11). 이 번호에서 아직 돌지 않으면 --관절없음 \"<이유 15자 이상>\"" % (n, ", ".join(rot)))
