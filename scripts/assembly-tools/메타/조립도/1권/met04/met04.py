@@ -128,6 +128,19 @@ for _k, _holes in enumerate((("h22", "h9"), ("h18", "h5"))):   # 0 = 화면 왼�
                  group="브라켓 묶음 %d" % (_k + 1), marks="auto", recv=_sps)
 s5.cam = (0.0, 0.88, False, None, None, None); s5.camSrc = "fit"
 
+# ── 6 ── 교재 48쪽(새 창고 3): 315프레임 2개를 눕혀 좌우로 나란히, 22브라켓 2개를 각 바깥 끝에서 둘째 열(앞·뒤 줄)에 얹고 아래에서 5볼트 4. 22브라켓은 나사산(너트 없음).
+#        둘째 프레임 간격 = 7번 책: 몸체 브라켓(x ∓15)에 왼 프레임 13열 · 오른 프레임 3열이 붙는다 → 중심 ∓40(틈 2)
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 315프레임 2개를 나란히 놓고, 바깥 끝에서 둘째 칸의 앞뒤 구멍에 22브라켓을 얹어 아래에서 5볼트 4개로 조여요. 브라켓의 다른 팔은 뒤쪽에서 위로 서요."
+_fL = s6.place("315프레임", np.eye(3), (-40, 2.2, 0), joinOrder=1)
+_fR = s6.place_next("315프레임", np.eye(3), "h1", _fL, "h1", np.array((2 * (15 + 25), 0, 0)), joinOrder=1)
+_R6 = rot_y(90)   # 눕힌 팔 = 앞뒤(±Z), 세운 팔 = 뒤(-Z) 끝에서 위로
+for _f, _col in ((_fL, 2), (_fR, 14)):
+    _bf = s6.attach("5볼트", np.diag([1.0, -1.0, -1.0]), {"p1": (_f, "h%d" % _col)}, joinOrder=2)          # 앞 줄
+    _bb = s6.attach("5볼트", np.diag([1.0, -1.0, -1.0]), {"p1": (_f, "h%d" % (30 + _col))}, joinOrder=2)   # 뒤 줄
+    s6.recv("22브라켓", _R6, {"h1": (_bb, "p1"), "h2": (_bf, "p1")}, dir=[0, 1, 0], against=(_f, "h%d" % (30 + _col)), holeThick=True, joinOrder=1)
+s6.cam = (0.0, 0.74, False, None, None, None); s6.camSrc = "fit"
+
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
 for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),
                      (9, range(1, 8), "1~7번 몸체"), (10, range(1, 8), "1~7번 몸체"), (14, range(1, 14), "1~13번 몸체")):

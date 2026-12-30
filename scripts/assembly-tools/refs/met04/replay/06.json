@@ -1,0 +1,18 @@
+{
+ "step": 6,
+ "speed": 0.5,
+ "durationMs": 11500,
+ "moverCount": 6,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "4:22브라켓@2477",
+  "7:22브라켓@3713",
+  "2:5볼트@5259",
+  "3:5볼트@6481",
+  "5:5볼트@8020",
+  "6:5볼트@9547"
+ ],
+ "savedAt": "2026-12-30 18:50:45",
+ "stepHash": "26fff5f686c45ece"
+}
