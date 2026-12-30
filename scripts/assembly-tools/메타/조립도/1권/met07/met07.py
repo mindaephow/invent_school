@@ -150,6 +150,15 @@ for _leg, _nm, _sh, _p0 in _plan5:
     for _h in ("h1", "h3"): s5.attach("5볼트", _RL5, {"p1": (_leg[0], _h)}, dir=[0, 0, 1], joinOrder=2)
 s5.cam = (0.00, 0.93, False, None, None, None); s5.camSrc = "fit"
 
+# ── 6 ── 교재 88쪽 6번: 메인프레임 윗면에 20서포트 4개(수나사 아래)를 꽂고 판 밑에서 너트 4개. 링: 1번 칸 쪽(-X)·12번 칸 쪽(+X) × 뒤(z=-25)·앞(z=+35).
+#   앞뒤는 대칭이 아니다(책 링을 판 위 볼트 8개 기준 평면 변환으로 센 값, 평균 0.6px).
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 메인프레임 윗면에 20서포트 4개를 꽂고 판 밑에서 너트 4개로 조여요."
+_sps = [(_h, s6.attach("20서포트", np.eye(3), {"p1": (base, _h)}, joinOrder=1)) for _h in ("h16", "h24", "h107", "h115")]
+for _h, _sp in _sps:
+    s6.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", base, _h, toward=(0, -1, 0), via=(_sp, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+s6.cam = (-0.68, 1.02, False, None, None, None); s6.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met07")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
