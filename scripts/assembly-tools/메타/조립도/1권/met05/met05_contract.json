@@ -30,8 +30,11 @@
 "noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"20서포트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "6": {
 "parts": {},

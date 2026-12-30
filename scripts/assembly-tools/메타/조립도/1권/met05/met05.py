@@ -144,6 +144,19 @@ for _br, _sp, _F, (_x, _x2, _z), _nm in zip(_brs4, _sups, (_FX, _FZ, _FX, _FZ),
         print("4번", _nm, _hid, "서포트 xz 어긋남", float(np.linalg.norm((_q.p - _b.p)[[0, 2]])), "서포트 밑 y", float(_q.p[1] - _boxh(_q)[1]), "판 위", _top, "볼트 끝", float(_b.peg("p1")["pos"][1] + _b.peg("p1")["len"] / 2))
 s4.cam = (-0.47, 0.85, False, None, None, None); s4.camSrc = "fit"   # mkfit3d 04_P: 판 링 8점 평균 0.5px
 
+# ── 5 ── 교재 62쪽 5번(창고 1): 04번 뒤집기(4번까지 몸판을 앞뒤 축 Z 로 다시 뒤집어 2번 자세 — A줄 뒤·1번 열 왼쪽, 책 왼쪽 아래 'H 1' 글자) 뒤 20서포트 4를 판 위에서 D·H줄 3·10열에 꽂고 밑에서 너트 4
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 4번까지 만든 것을 뒤집어 1·2번 기둥이 위로 서게 해요. 20서포트 4개를 메인프레임 3번·10번 열의 D줄과 H줄에 위에서 꽂고, 판 밑에서 너트(넓은 면이 판 쪽)로 조여요."
+_body4 = s1.parts + s2.parts + s3.parts + s4.parts
+_piv5 = mf.p.copy()
+_ylo5 = min(float((_FZ @ (q.p - _piv5))[1] + _piv5[1] - (np.abs(_FZ @ q.R) @ (np.array(q.conn.get("size") or partlib.get(q.n)["size"], float) / 2))[1]) for q in _body4)   # 뒤집었을 때 가장 낮은 면(22브라켓 다리) → 바닥
+s5.move_made(Group("4번까지 몸판", _body4), _FZ, pivot=_piv5, shift=(0, -_ylo5, 0), group="몸판 뒤집기", noGuide=True, hover=0.01)
+s5.kw["bookMark"] = {"type": "flip", "label": "4 뒤집기"}
+for _hid in ("h68", "h76", "h3", "h11"):   # 책 분홍 링 4곳: (3열, D줄)·(10열, D줄)·(3열, H줄)·(10열, H줄)
+    _sp5 = s5.attach("20서포트", np.eye(3), {"p1": (mf, _hid)}, hostPose=True, joinOrder=1)
+    s5.place_rest("너트", R_nup, "h1", mf, _hid, toward=(0, -1, 0), via=(_sp5, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)   # 너트는 판 밑면에 — 면 규칙으로 계산(recv 는 서포트 돌기 뿌리(판 속)에 앉힌다)
+s5.cam = (-0.76, 1.02, False, None, None, None); s5.camSrc = "fit"   # mkfit3d 05_P: 점 10개 평균 1.9px
+
 mv.auto_hover(A)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
