@@ -35,7 +35,7 @@ import numpy as np
 from asmlib_meta import *
 
 A = Asm("met-1-met04", "청소로봇 클리니", "교재 47~53쪽 · 청소로봇 클리니 (1~18단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+        listNote="리모컨은 조립하지 않는 부품이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met04_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met04_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -59,9 +59,31 @@ for _n in range(1, 19):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# ── 1 ── 교재 47쪽: 메인프레임에 23브라켓 4개(C줄·H줄의 2~3칸·10~11칸), 8볼트 8(아래에서 위로) + 너트 8(브라켓 위)
+# 좌표: 칸 1~6 = x -55..-5, 칸 7~12 = x 5..55(가운데 x=0 줄은 번호 없음) / 줄 H = z +35(앞), C = z -15
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 메인프레임 양쪽 끝에 23브라켓 4개를 8볼트 8개와 너트 8개로 조립해요. 세운 날개는 바깥쪽 위로 가요."
+_pl = s1.place("메인프레임", np.eye(3), (0, 2.2, 0))   # 바닥 = 판 밑 볼트 머리 끝(반두께 1 + 머리 1.2)
+_Rb = np.diag([1.0, -1.0, -1.0])          # 볼트 머리 아래(판 밑), 끝 위
+_RL, _RR = np.diag([-1.0, 1.0, -1.0]), np.eye(3)   # 세운 날개가 바깥(왼쪽 -X / 오른쪽 +X)
+for _R, _h1, _h2 in ((_RL, "h80", "h81"), (_RR, "h90", "h89"), (_RL, "h2", "h3"), (_RR, "h12", "h11")):   # (브라켓 h1 이 가는 판 구멍, h2 가 가는 판 구멍)
+    _bs = [s1.attach("8볼트", _Rb, {"p1": (_pl, _h)}, joinOrder=2) for _h in (_h1, _h2)]
+    s1.recv("23브라켓", _R, {"h1": (_bs[0], "p1"), "h2": (_bs[1], "p1")}, dir=[0, 1, 0], against=(_pl, _h1), holeThick=True, joinOrder=1)
+    for _b in _bs: s1.recv("너트", np.eye(3), {"h1": (_b, "p1")}, joinOrder=3)
+s1.cam = (0.0, 0.73, False, None, None, None); s1.camSrc = "fit"
+
+# 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
+for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),
+                     (9, range(1, 8), "1~7번 몸체"), (10, range(1, 8), "1~7번 몸체"), (14, range(1, 14), "1~13번 몸체")):
+    A.steps[_k - 1].kw["hideMade"] = {str(_m): _nm for _m in _ms}
+for _k, _ms in ((5, [4]), (7, [6]), (11, [8, 9, 10]), (15, [14])): A.steps[_k - 1].kw["showMade"] = _ms
+import moves_meta as mv; mv.auto_hover(A)   # 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 모든 번호 바닥 위로(G24)
 import stepchecks_meta; stepchecks_meta.apply(A, "met04")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

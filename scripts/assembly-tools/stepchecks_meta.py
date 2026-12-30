@@ -68,33 +68,40 @@ def bush_wrong(A, k):
         if hw and not hn: bad.append(i)
     return bad
 
+def bolt_fit(vs, dims):
+    """N볼트·N mm볼트를 실제 치수로 잰다(볼트 머리는 판 면 위): 머리 두께 = 상자 높이 − 돌기 길이, 판·너트 두께 = 볼트 축 위 구멍 연결점 len.
+    vs = 화면에 같이 놓이는 부품(n·p·R·conn·new). 반환 [(종류, 볼트, 상대, mm)] — 종류 head|plate|nut|short, mm + 뜸 / − 겹침(short 는 모자란 길이), 0.3 넘은 것만."""
+    import asmlib_meta as asmlib
+    seat = getattr(asmlib, "_HEAD_SEAT", {})   # 머리가 오목한 바닥에 앉는 구멍은 머리 검사를 안 한다
+    out = []
+    for b in vs:
+        if not re.match(r"\d+(mm)?볼트$", b.n) or not b.conn["pegs"]: continue
+        c = b.conn["pegs"][0]; ld = np.array(c["dir"], float); L = c["len"]; dw = b.R @ ld
+        head = dims[b.n][int(np.argmax(np.abs(ld)))] - L
+        base = b.p + b.R @ (np.array(c["pos"], float) - ld * L / 2)
+        hits = []
+        for q in vs:
+            if q is b: continue
+            for h in q.conn["holes"]:
+                ln = h.get("len") or 0; rel = q.p + q.R @ np.array(h["pos"], float) - base; al = float(rel @ dw)
+                if ln and abs(float((q.R @ np.array(h["dir"], float)) @ dw)) > 0.98 and float(np.linalg.norm(rel - al * dw)) < 0.8 and al + ln / 2 > 0.3 - head and al - ln / 2 < L + 0.5:
+                    hits.append((al - ln / 2, al + ln / 2, q, h["id"]))
+        hits.sort(key=lambda x: x[0])
+        end = None
+        for near, far, q, hid in hits:
+            nut = "너트" in q.n and "서포트" not in q.n
+            g = near if end is None else near - end
+            kind = "head" if end is None else ("nut" if "너트" in q.n or ("서포트" in q.n and "와셔" not in q.n) else "plate")
+            end = far if end is None else max(end, far)
+            if not (b.new or q.new): continue
+            if abs(g) > 0.3 and not (kind == "head" and (q.n, hid) in seat): out.append((kind, b, q, round(float(g), 1)))
+            if nut and far > L + 0.3: out.append(("short", b, q, round(float(far - L), 1)))
+    return out
+
 def fastener_protrusion(A, k):
-    """k번에서 새로 꽂은 볼트·너트의 가장 큰 부분(머리·너트 몸)이 프레임 면 밖으로 나온 만큼(mm)을 돌려준다 — 기본 규칙(사용자 지시 2026-10-24):
-    볼트·너트의 가장 큰 부분은 프레임 구멍(홀라인) 안으로 들어가 프레임 외곽선 밖으로 안 나온다. 반환: [(부품, 받는 프레임, 나온 mm)] — 0.3 넘은 것만."""
-    from asmlib_meta import euler_to_R
-    dims = _dims(); bad = []
-    hide = A.steps[k - 1].kw.get("hideMade") or {}
-    def pose_k(q):
-        key = "%d:%d" % (q.step.index, q.step.parts.index(q))
-        for j in range(k, 0, -1):
-            e = (A.steps[j - 1].kw.get("moveMade") or {}).get(key)
-            if e: return np.array(e["p"], float), np.array(euler_to_R(e["r"]), float)
-        return _pose(q, k)
-    pool = [(q, *pose_k(q)) for k2, st2 in enumerate(A.steps, 1) if k2 <= k and str(k2) not in hide for q in st2.parts if q.n in dims and "프레임" in q.n]
-    for b in A.steps[k - 1].parts:
-        if b.n not in ("8볼트", "12볼트", "너트", "서보고정볼트") or not b.conn["pegs"]: continue
-        bp, bR = pose_k(b); c = b.conn["pegs"][0]
-        ld = np.array(c["dir"], float); dw = bR @ ld; ax = int(np.argmax(np.abs(ld))); half = np.array(dims[b.n], float)[ax] / 2
-        base = bp + bR @ (np.array(c["pos"], float) - ld * c["len"] / 2)    # 돌기 밑동(구멍 입구 쪽 끝)
-        back_t = float(np.dot(bp, dw) + (-half))                              # 부품 상자의 바깥쪽 끝(돌기 방향의 반대쪽) 좌표
-        for q, p, R in pool:
-            d = np.array(dims[q.n]) / 2
-            if obb.contains(base + dw * 1.0, p, R, d, 0.3):   # 밑동에서 구멍 쪽으로 1 들어간 점이 든 프레임 = 받는 프레임(회전한 상자로 판정)
-                face_t = obb.span(obb.corners(p, R, d), dw)[0]   # 돌기가 들어가는 입구 면(돌기 방향 쪽으로 가장 안쪽이 아닌 바깥 면)
-                prot = face_t - back_t
-                if prot > 0.3: bad.append((b.n, q.n, round(prot, 1)))
-                break
-    return bad
+    """k번 볼트 머리가 판 면에 안 맞는 것 [(볼트, 받는 부품, mm)] — + 면에서 뜸 / − 면 안에 파묻힘(bolt_fit 의 머리 항목)."""
+    import coupling_catalog_meta as cc
+    return [(b.n, q.n, g) for kind, b, q, g in bolt_fit(cc.view(A, k), _dims()) if kind == "head"]
 
 def bolt_nut_fit(A, k):
     """k번에서 너트로 조이는 볼트(8·12볼트)의 물리 결합을 센 값으로 점검한다 — 사용자 기본 규칙(2026-11-03, 해머배틀 20·21번에서 볼트가 프레임을 지나쳐 5mm 깊이 놓였음):
@@ -241,9 +248,9 @@ def apply(A, name):
         if any(p.n == "리벳" for p in st.parts):   # 리벳으로 프레임과 프레임을 이으면 딱 붙는다(기본 규칙, 사용자 2026-10-24): 틈 0.3 초과(떠 있음)·겹침 1.0 초과면 막는다
             _rg = rivet_gaps(A, k)
             items.append((k not in _done, not _rg, "리벳 결합 프레임이 딱 붙음(틈 0)" + ("" if not _rg else " — 틈 %s" % ", ".join("%s(%s↔%s) %.1fmm" % x for x in _rg[:3]))))
-        if A.brand != "메타" and any(p.n in ("8볼트", "12볼트", "너트", "서보고정볼트") for p in st.parts):   # (메타는 머리가 판 면 위에 앉는다 — asmlib_meta 와 같은 면제, 2026-12-30) 볼트·너트의 가장 큰 부분은 프레임 구멍 안에 묻혀 프레임 면 밖으로 안 나온다(기본 규칙, 사용자 2026-10-24)
+        if any("볼트" in p.n or "너트" in p.n for p in st.parts):   # 볼트 머리는 판 면 위에 앉는다(뜨거나 파묻히면 막는다)
             _fp = fastener_protrusion(A, k)
-            items.append((k not in _done, not _fp, "볼트·너트 머리·몸이 프레임 면 밖으로 안 나옴" + ("" if not _fp else " — 나옴 %s" % ", ".join("%s(%s) %.1fmm" % x for x in _fp[:3]))))
+            items.append((k not in _done, not _fp, "볼트 머리가 판 면에 닿음" + ("" if not _fp else " — 어긋남 %s" % ", ".join("%s(%s) %.1fmm" % x for x in _fp[:3]))))
         if rl.get("bolt_nut_check") and any(p.n == "너트" for p in st.parts) and any(p.n in ("8볼트", "12볼트") for p in st.parts):   # 볼트·너트 물리 결합(조립도별 켬: _rules.json "bolt_nut_check": true)(사용자 2026-11-03): 볼트가 프레임을 지나쳐 깊이 놓이면 막는다
             _bn = bolt_nut_fit(A, k)
             items.append((k not in _done, not _bn, "볼트 머리는 맨 위 판 면·끝은 마지막 판 안·너트 머리는 판 홀 테두리에 닿음" + ("" if not _bn else " — %s" % "; ".join(_bn[:3]))))

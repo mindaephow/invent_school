@@ -909,7 +909,6 @@ def collect(name):
         import cubo_joint_check_meta as cj
         for k in (range(1, len(A.steps) + 1) if getattr(A, 'brand', '메타') == '메타' else ()):   # 큐보 결합규칙(피치 10 등)은 큐보 조립도에만
             for msg in cj.check(A, k):
-                if msg.startswith(("규칙9", "규칙14")): continue   # 큐보 전용 값(프레임 두께 5·볼트 머리 묻힘) — 메타 브라켓 판은 1.5mm, 머리는 면 위(2026-12-23)
                 t = "hexuse" if msg.startswith("규칙17") else "orient" if msg.startswith("규칙10") else "gap" if re.search(r"틈|피치", msg) else "overlap" if "겹침" in msg else "bond"   # 겹침 = 부품이 물리적으로 교집합일 때만(사용자 지시 2026-11-14) — 규칙1·4·5~7·16 은 결합 규칙 위반(bond)
                 add(k, t, cj.LAST.get(msg, []), msg)
     except Exception as e_:
@@ -1027,7 +1026,7 @@ def collect(name):
             if any(p.n == "리벳" for p in st.parts):
                 for rn, a_, b_, g_ in sc.rivet_gaps(A, k): add(k, "gap", ks(rn) + ks(a_) + ks(b_), "리벳 %s↔%s 틈 %.1fmm (+떠 있음 −겹침)" % (a_, b_, g_))
             if any(p.n in ("8볼트", "12볼트", "너트", "서보고정볼트") for p in st.parts):
-                for bn, fr, pr in ([] if getattr(A, "brand", "") == "메타" else sc.fastener_protrusion(A, k)): add(k, "protrude", ks(bn), "%s 가 %s 면 밖으로 %.1fmm 나옴" % (bn, fr, pr))
+                for bn, fr, pr in sc.fastener_protrusion(A, k): add(k, "protrude", ks(bn), "%s 머리가 %s 면에 안 맞음 %+.1fmm (+뜸 −파묻힘)" % (bn, fr, pr))
             if any(p.n == "부시" for p in st.parts):
                 bw = sc.bush_wrong(A, k)
                 if bw: add(k, "orient", ["%d:%d" % (k, i) for i in bw], "부시 넓은 쪽이 판에 닿음 — 좁은 쪽(모델 +y)이 판 쪽이어야 한다")

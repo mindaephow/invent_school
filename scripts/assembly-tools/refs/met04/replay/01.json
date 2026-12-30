@@ -1,0 +1,11 @@
+{
+ "step": 1,
+ "speed": 3,
+ "durationMs": 5631,
+ "moverCount": 20,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": "브라켓4 → 볼트8 → 너트8",
+ "savedAt": "2026-12-30 14:06:07",
+ "stepHash": "b5906fa17400dd19"
+}

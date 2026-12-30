@@ -1,7 +1,7 @@
 # 메타 전용 사본 — joincheck.py 에서 복사(2026-12-23). 큐보 수정은 자동으로 들어오지 않는다. 큐보 전용 값이 남아 있을 수 있다.
 # 결합부 틈·겹침 점검(사용자 기본 규칙 2026-10-24): 리벳으로 프레임과 프레임을 이으면 두 프레임은 딱 붙는다(틈 0), 어느 부품도 서로 겹치지 않는다.
 #   python joincheck_meta.py <이름> [번호 …]      번호를 안 주면 전부
-#   ⓪ 볼트·너트: 가장 큰 부분(머리·너트 몸)이 프레임 구멍 안에 묻혀 프레임 면 밖으로 안 나옴(기본 규칙)
+#   ⓪ 볼트 머리: 판 면 위에 닿아야 한다(뜨거나 파묻히면 위반, 2026-12-30)
 #   ① 리벳 틈: stepchecks.rivet_gaps (build_meta.py 의 '리벳 결합 프레임이 딱 붙음' 점검과 같은 계산) — 틈 0.3 넘게 떠 있거나 1.0 넘게 겹침
 #   ② 돌기 충돌: 그 번호 자세(k번까지 옮긴 자세)에서 돌기 끝이 구멍 없는 부품 안에 박히거나 한 구멍에 돌기가 둘 들어간 것(합치는 번호에서 몸통↔조립이 파고드는 것을 잡는다).
 #      브라켓(L 자)·상자가 크게 속이 빈 부품은 상자로 못 재서 뺀다. 숨긴(hideMade) 앞 번호는 뺀다.
@@ -65,7 +65,7 @@ def main():
     for k in ks:
         g = stepchecks.rivet_gaps(A, k)
         for x in g: print("❌ %d번 리벳 틈: %s (%s↔%s) %.1fmm" % ((k,) + x)); bad += 1
-        for x in stepchecks.fastener_protrusion(A, k): print("❌ %d번 볼트·너트가 프레임 면 밖으로 나옴: %s (%s) %.1fmm" % ((k,) + x)); bad += 1
+        for x in stepchecks.fastener_protrusion(A, k): print("❌ %d번 볼트 머리가 판 면에 안 맞음(+뜸 −파묻힘): %s (%s) %+.1fmm" % ((k,) + x)); bad += 1
         if A.steps[k - 1].kw.get("moveMade"):   # 합치는·옮기는 번호만 겹침을 본다(그 밖의 번호는 끼운 돌기 상자 겹침이 많아 모델 점검(build)이 본다)
             for m in overlaps(A, k): print("⚠ %d번 %s" % (k, m)); bad += 1
     print("결합부 점검: %s" % ("문제 없음" if not bad else "%d건 — 위 목록을 고친다(리벳 결합 프레임은 딱 붙게, 겹친 부품은 책에서 위치를 다시 읽는다)" % bad))
