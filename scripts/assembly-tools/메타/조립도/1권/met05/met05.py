@@ -233,6 +233,22 @@ A.steps[10].note = "[교재 11] 다른 135브라켓 2개를 반대쪽 가장자�
 A.steps[9].cam = (3.14, 0.64, False, None, None, None); A.steps[9].camSrc = "fit"     # mkfit3d 10_P: 점 10개 평균 0.87px (-Z 쪽)
 A.steps[10].cam = (-0.02, 0.69, False, None, None, None); A.steps[10].camSrc = "fit"   # mkfit3d 11_P: 점 8개 평균 1.07px (+Z 쪽)
 
+# ── 12 ── 교재 64쪽 12번(창고 4): 315프레임 2벌(뒤·앞)의 15번 열 A·C줄 밑에 39브라켓 3구 날개의 양끝 구멍(가운데 비움)을 대고 위에서 5볼트 2씩(날개 구멍은 나사산 - 너트 없음). 9구 면은 프레임 끝 바깥에서 위로
+s12 = A.steps[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 315프레임 2개를 눕혀 놓고, 15번 열 밑에 39브라켓의 구멍 3개 날개를 대요. 5볼트 4개를 위에서 넣어 벌마다 A줄과 C줄을 조여요(가운데 구멍은 비움, 너트 없음). 브라켓의 넓은 면은 프레임 끝 바깥에서 위로 세워요. 같은 모양 2개를 만들어요."
+R39 = cols(-Y, -X, -Z)      # 3구 날개(h10~h12)가 프레임 밑에 평평, 9구 면은 +X 끝 바깥에서 위로
+_y12 = partlib.get("5볼트")["pegs"][0]["len"] - partlib.get("315프레임")["holes"][0]["len"] / 2   # 작업대 높이: 아래로 나온 5볼트 끝이 바닥
+_dz39 = (partlib.get("315프레임")["holes"][0]["len"] + next(h for h in partlib.get("39브라켓")["holes"] if h["id"] == "h10")["len"]) / 2   # 날개 윗면 = 프레임 밑면
+_fr0 = s12.place("315프레임", np.eye(3), (0, _y12, -20))     # 새 창고 첫 부품(뒤). 두 벌 간격 40 은 책 그림에서 읽은 값
+_fr1 = s12.place_next("315프레임", np.eye(3), "h1", _fr0, "h1", offset=(0, 0, 40), seated=True)
+for _fr in (_fr0, _fr1):
+    _k12 = s12.place_next("39브라켓", R39, "h10", _fr, "h45", offset=(0, -_dz39, 0), dir=[1, 0, 0], joinOrder=1)   # h10 = -Z(C·A 중 h45), h12 = h15
+    for _fh in ("h45", "h15"):
+        _b = s12.attach("5볼트", np.eye(3), {"p1": (_fr, _fh)}, joinOrder=2)
+    for _bh, _fh in (("h10", "h45"), ("h12", "h15")):
+        print("12번", _bh, _fh, "어긋남", float(np.linalg.norm(_k12.hole(_bh)["pos"][[0, 2]] - _fr.hole(_fh)["pos"][[0, 2]])))
+s12.cam = (0.25, 0.56, False, [[x, y, z] for x in (-75, 75) for y in (0, 15) for z in (-30, 30)], None, None); s12.camSrc = "fit"   # holefit 12_P 45점 1.17px
+
 mv.auto_hover(A)
 floor_lift(A, 7)   # 6번 묶음을 띄운 자리(판 아래)가 바닥 아래 — 7번 화면 전체를 올린다
 _a8 = floor_lift(A, 8); A.meta["lift"]["8"] = max(_a8, A.meta["lift"].get("7", 0) - _up8)   # 8번 화면 높이를 7번과 같게 이어받는다(몸을 _up8 만큼 올린 것을 뺀다)
