@@ -343,33 +343,28 @@ for _ch, _sp in zip(("h9", "h1", "h22", "h14"), _sup):
 s17.cam = (-0.81, 0.76, False, None, None, None); s17.camSrc = "fit"   # mkfit3d 17_P: 점 7개 평균 1.87px
 
 # ── 18 ── 교재 66쪽 18번: 새 부품 없이 케이블만. 양 끝 잭 + 짧은 선(긴 중간 선은 그리지 않는다), 같은 짝은 같은 색. 보드 면은 -Z(앞)이라 화면 왼쪽 = +X = L(왼쪽 모터 mo9), 오른쪽 = -X = R(mo8). 검정 선이 아래
-import cubo_finish_meta as fin
 _line = lambda P, r, c: {"pts": [[round(float(v), 2) for v in p] for p in P], "closed": False, "r": r, "color": c}
-_segs = lambda P, r, c: [_line([a, b], r, c) for a, b in zip(P, P[1:])]
 def _round(P, n=6):                                                # 꺾은 점을 부드럽게
     Q = [P[0]] + P + [P[-1]]
     return [0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
             for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]) for t in np.linspace(0, 1, n, endpoint=False)] + [P[-1]]
-BLK, WHT, L_C, R_C, PW_C = 0x111214, 0xeee3c0, 0x22c55e, 0xf59e0b, 0xff2d75   # 짝 색: 왼쪽 모터 · 오른쪽 모터 · 전원
+BLK, WHT, L_C, R_C, PW_C = 0x111214, 0xeee3c0, 0xef4444, 0x38a3ff, 0xff2d75   # 짝 띠 색: 왼쪽 모터 빨강 · 오른쪽 모터 파랑 · 전원(선·잭은 메타 모양)
 _v = lambda q, x, y, z: q.p + q.R @ np.array((x, y, z), float)
+_tie = lambda c, u, h, r, col: _line([c - u * h, c + u * h], r, col)   # 색 띠 = 핀 줄 방향 u 로, 핀 수만큼만(모든 브랜드)
 cables = [mode2]
 for _lx, _mo, _col in ((-21.5, mo9, L_C), (21.5, mo8, R_C)):
     _s = 1 if _lx > 0 else -1                                      # 선은 보드 바깥쪽으로 휜다
     for _z, _c, _d in ((-6.4, BLK, 0.0), (-8.6, WHT, 2.0)):       # 로컬 +z = 아래 → 검정이 아래
         cables.append(_line(_round([_v(mb, _lx + _s * x, y, _z - dz) for x, y, dz in ((0, 11.5, 0), (5 + _d, 15.5 + _d, 0), (12 + _d, 16 + _d, 1), (18 + _d, 12 + _d, 4))]), 0.9, _c))
     cables.append(_line([_v(mb, _lx, 6.4, -7.5), _v(mb, _lx, 11.5, -7.5)], 2.4, BLK))   # 꽂힌 2핀 플러그
-    cables += fin.ties([(tuple(_v(mb, _lx, 14, -7.5)), _col)])
-    _c4 = [_v(mb, _lx + dx, 6.7, -7.5 + dz) for dx, dz in ((-3.4, -3), (3.4, -3), (3.4, 3), (-3.4, 3))]
-    cables += _segs(_c4 + _c4[:1], 0.45, _col)                      # 단자 테두리
+    cables.append(_tie(_v(mb, _lx + _s * 1.8, 13, -7.5), mb.R[:, 2], 2.4, 1.8, _col))   # 2핀 줄(보드 z = 세로)만 덮는다
     _e = _v(_mo, 27.0, -14.0, 0.0)                                  # 모터 부품에 있는 선 토막 끝에 같은 색 띠
-    cables.append(_line([_e + (0, -3, 0), _e + (0, 3, 0)], 1.7, _col))
+    cables.append(_tie(_e, _mo.R[:, 2], 2.6, 1.8, _col))             # 모터 쪽 두 가닥이 늘어선 방향(세로)
 for _q, _loc, _way in ((mb, (-16.5, 1.5, 35.5), ((0, 0), (4, 1), (6, 7), (6, 13))), (bc, (0, 0, 35.5), ((0, 0), (4, -1), (6, -6), (6, -11)))):   # 전원: 건전지 케이스 뒤 면 ↔ 메인보드 아래 BAT 잭
     _j = _v(_q, *_loc); _out = _q.R @ np.array((0.0, 0.0, 1.0)); _end = _j + _out * 6
     _P = [_end + _out * a + np.array((0.0, b, 0.0)) for a, b in _way]
     cables += [_line([_j, _end], 2.4, BLK), _line(_round(_P), 1.2, BLK)]
-    cables += fin.ties([(tuple(_P[-1] - (_P[-1] - _P[-2]) * 0.6), PW_C)])
-    _c4 = [_v(_q, _loc[0] + dx, _loc[1] + dy, _loc[2] + 0.2) for dx, dy in ((-2.8, -2.8), (2.8, -2.8), (2.8, 2.8), (-2.8, 2.8))]
-    cables += _segs(_c4 + _c4[:1], 0.45, PW_C)
+    cables.append(_tie(_P[-1] - (_P[-1] - _P[-2]) * 0.6, _q.R[:, 0], 1.1, 1.7, PW_C))   # 잭 핀 줄(가로) 폭만
 s18 = A.steps[17]                                                   # 새 부품이 없는 번호 — noPart 는 그대로 둔다
 s18.note = "[교재 18] 전원 케이블을 연결하고, 왼쪽 DC모터 선은 메인보드 왼쪽(L), 오른쪽 선은 오른쪽(R) 커넥터에 검정색 선이 아래로 오게 꽂아요."
 s18.kw["bands"] = cables; s18.kw["madeNoPart"] = True
