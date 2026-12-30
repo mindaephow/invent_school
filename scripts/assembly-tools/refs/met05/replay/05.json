@@ -1,0 +1,141 @@
+{
+ "step": 5,
+ "speed": 0.5,
+ "durationMs": 15205,
+ "moverCount": 8,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 41,
+   "type": "robot:499aa41c-76db-42c3-9e1c-aba8fb5e8414",
+   "start": [
+    -35,
+    83.85,
+    -5
+   ],
+   "final": [
+    -35,
+    38.95,
+    -5
+   ],
+   "startMs": 3673,
+   "endMs": 5110
+  },
+  {
+   "idx": 43,
+   "type": "robot:499aa41c-76db-42c3-9e1c-aba8fb5e8414",
+   "start": [
+    35,
+    83.85,
+    -5
+   ],
+   "final": [
+    35,
+    38.95,
+    -5
+   ],
+   "startMs": 5110,
+   "endMs": 6026
+  },
+  {
+   "idx": 45,
+   "type": "robot:499aa41c-76db-42c3-9e1c-aba8fb5e8414",
+   "start": [
+    -35,
+    83.85,
+    35
+   ],
+   "final": [
+    -35,
+    38.95,
+    35
+   ],
+   "startMs": 6643,
+   "endMs": 7561
+  },
+  {
+   "idx": 47,
+   "type": "robot:499aa41c-76db-42c3-9e1c-aba8fb5e8414",
+   "start": [
+    35,
+    83.85,
+    35
+   ],
+   "final": [
+    35,
+    38.95,
+    35
+   ],
+   "startMs": 7873,
+   "endMs": 9093
+  },
+  {
+   "idx": 42,
+   "type": "robot:02c21505-55c6-4308-a838-0cceca49d84a",
+   "start": [
+    -35,
+    6.45,
+    -5
+   ],
+   "final": [
+    -35,
+    28.45,
+    -5
+   ],
+   "startMs": 9396,
+   "endMs": 10309
+  },
+  {
+   "idx": 44,
+   "type": "robot:02c21505-55c6-4308-a838-0cceca49d84a",
+   "start": [
+    35,
+    6.45,
+    -5
+   ],
+   "final": [
+    35,
+    28.45,
+    -5
+   ],
+   "startMs": 10923,
+   "endMs": 11842
+  },
+  {
+   "idx": 46,
+   "type": "robot:02c21505-55c6-4308-a838-0cceca49d84a",
+   "start": [
+    -35,
+    6.45,
+    35
+   ],
+   "final": [
+    -35,
+    28.45,
+    35
+   ],
+   "startMs": 12142,
+   "endMs": 13055
+  },
+  {
+   "idx": 48,
+   "type": "robot:02c21505-55c6-4308-a838-0cceca49d84a",
+   "start": [
+    35,
+    6.45,
+    35
+   ],
+   "final": [
+    35,
+    28.45,
+    35
+   ],
+   "startMs": 13672,
+   "endMs": 14589
+  }
+ ],
+ "note": "frames 생략(화면 결과에서 옮김)",
+ "savedAt": "2026-12-30 14:16:56",
+ "stepHash": "3551e11243169f13"
+}
