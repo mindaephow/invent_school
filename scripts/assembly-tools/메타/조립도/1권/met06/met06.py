@@ -124,6 +124,19 @@ for _sg, _hs in ((1, ("h105", "h92")), (-1, ("h1", "h14"))):   # (바깥 구멍,
         s5.recv("너트", np.eye(3), {"h1": (_b, "p1")}, joinOrder=3)   # 볼트(2) 뒤 — 화살표가 볼트 끝에서 시작(G12)
 s5.cam = (-1.58, 0.86, False, None, None, None); s5.camSrc = "fit"
 
+# ── 6 ── 교재 76쪽 6번: 23브라켓 날개의 판에서 가장 먼 구멍(h5)에 바깥에서 10서포트 수나사를 끼우고, 날개 안쪽에서 너트. 링 = 양쪽 날개 맨 아래 구멍 2곳(책 확대).
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 23브라켓 날개의 맨 아래 구멍에 바깥에서 10서포트를 끼우고, 날개 안쪽에서 너트로 조여요."
+for _sg, _br in zip((1, -1), [q for q in s5.parts if q.n == "23브라켓"]):   # +Z, -Z
+    _Rsp = np.column_stack([(1, 0, 0), (0, 0, _sg), (0, -_sg, 0)]).astype(float)   # 수나사(로컬 -y)가 안쪽
+    _sp = s6.attach("10서포트", _Rsp, {"p1": (_br, "h5")}, joinOrder=1)
+    _Rn = np.column_stack([(1, 0, 0), (0, 0, -_sg), (0, _sg, 0)]).astype(float)   # 너트 넓은 면(-y)이 날개 쪽
+    _h, _nh = _br.hole("h5"), partlib.get("너트")["holes"][0]
+    _wn = (_h["len"] + _nh["len"]) / 2   # 날개 두께·너트 두께의 반씩(연결점에서 계산)
+    s6.place_next("너트", _Rn, "h1", _br, "h5", offset=(0, 0, -_sg * _wn), recv=True, dir=[0, 0, -_sg],
+                  marks=[[float(v) for v in _sp.peg("p1")["pos"] + _sp.peg("p1")["dir"] * _sp.peg("p1")["len"] / 2]], joinOrder=2)
+s6.cam = (-0.98, 1.22, False, None, None, None); s6.camSrc = "fit"
+
 # ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
 _HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
 _SHOW = {9: [8], 13: [12], 15: [14]}   # 9·13·15 책 그림 = 새 묶음을 본체에 합침
@@ -133,6 +146,9 @@ import stepchecks_meta; stepchecks_meta.apply(A, "met06")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+# 도구한계: auto_hover 의 '순서 쌓기'가 맞은편 서포트(같은 축, 같은 dir)를 아래에 먼저 낀 부품으로 읽어 6번 너트를 가운데 너머까지 띄운다(좌우 너트가 서로 지나침) → 6번 너트만 auto_hover 의 최소 규칙(자기 길이 + gap)으로 다시 계산
+for _q in s6.parts:
+    if _q.n == "너트": _q.extra["hover"] = round(float(mv._len_along(_q, np.array(_q.extra["dir"], float)) + mv.auto_hover.__defaults__[0]), 1)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
