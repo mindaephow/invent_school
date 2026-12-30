@@ -84,6 +84,22 @@ for _h in ("h107", "h115", "h16", "h24"):   # x −35(3칸)·x 35(10칸), 줄 A(
     s2.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", _pl, _h, (0, -1, 0), via=(_sp, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3, hostPose=True)
 s2.cam = (0.02, 0.76, False, None, None, None); s2.camSrc = "fit"
 
+# ── 3 ── 교재 47쪽: DC모터 2개를 판 아래, 브라켓 3구 날개 바깥쪽에 댄다. 귀 가운데 구멍(h6·h7, 분홍 원) ↔ 브라켓 맨 끝 구멍(h5),
+#        8볼트(머리 바깥) → 귀 → 브라켓 → 너트(안쪽). 축은 바깥(±X)·뒤(-Z) 쪽(13번·완성 그림의 작은기어 자리)
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] DC모터 2개를 메인프레임 아래 양쪽 브라켓 바깥에 대고 8볼트 4개와 너트 4개로 고정해요(모터마다 둘씩). 모터 축은 바깥을 보고 뒤쪽에 있어요."
+for _side in (1, -1):   # +1 = +X 쪽 모터, -1 = -X 쪽
+    _out = np.array([_side, 0.0, 0.0])
+    _Rm = np.column_stack([(0, 0, -1), _out, np.cross((0, 0, -1), _out)])   # 로컬 x(귀) → -Z, 로컬 y(축) → 바깥
+    _bks = sorted([q for q in s1.parts if q.n == "23브라켓" and q.p[0] * _side > 0], key=lambda q: q.p[2])   # 뒤(-Z), 앞(+Z)
+    _th = partlib.get("DC모터")["holes"]; _ear = next(h for h in _th if h["id"] == "h7")["len"]; _h5 = _bks[0].hole("h5")
+    _off = _out * (_h5["len"] + _ear) / 2                                   # 귀 안쪽 면 = 브라켓 바깥 면
+    _mt = s3.place_next("DC모터", _Rm, "h7", _bks[0], "h5", _off, joinOrder=1, dir=rnd(_out))   # 책에 모터 화살표 없음(분홍 원만)
+    for _h in ("h7", "h6"):   # h7 = 뒤 브라켓, h6 = 앞 브라켓
+        _bt = s3.attach("8볼트", Rz(90 * -_side), {"p1": (_mt, _h)}, joinOrder=2)
+        s3.recv("너트", Rz(90 * _side), {"h1": (_bt, "p1")}, joinOrder=3)
+s3.cam = (1.07, 1.27, False, None, None, None); s3.camSrc = "fit"
+
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
 for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),
                      (9, range(1, 8), "1~7번 몸체"), (10, range(1, 8), "1~7번 몸체"), (14, range(1, 14), "1~13번 몸체")):
@@ -96,6 +112,8 @@ for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+for _q in A.steps[2].parts:   # 3번 너트는 볼트 끝(안쪽)에서 제 길이+여유만큼만 — auto_hover 의 '순서 쌓기'가 반대편 모터(같은 방향으로 뜸) 바깥까지 밀어 123mm 떠 반대편을 뚫는다
+    if _q.n == "너트": _q.extra["hover"] = round(mv._len_along(_q, mv._v(_q.extra["dir"])) + mv.auto_hover.__defaults__[0], 1)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
