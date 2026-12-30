@@ -191,6 +191,25 @@ for _leg, _fh in zip(_legs, ("h5", "h11")):
                   marks=[[float(v) for v in _b.peg("p1")["pos"] + _b.peg("p1")["dir"] * _b.peg("p1")["len"] / 2]], joinOrder=3)
 s9.cam = (-1.01, 0.93, False, None, None, None); s9.camSrc = "fit"
 
+# ── 10 ── 교재 78쪽 10번: 범퍼(8번)의 135브라켓 2개(z ±35) 곧게 선 다리 가운데 구멍 h4 앞에 315프레임을 세워 대고, 앞에서 8볼트 2·다리 뒤에서 너트 2.
+#   링 = 새 프레임 B 줄 1·15열(h16·h30, z ±35) ↔ 다리 h4. 프레임 A 줄이 위(책 글자 A·B·C).
+s10 = A.steps[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 315프레임을 범퍼 브라켓 다리 앞에 대고, 앞에서 8볼트 2개를 끼워 다리 뒤에서 너트로 조여요."
+_RF10 = np.column_stack([(0, 0, 1), (-1, 0, 0), (0, -1, 0)]).astype(float)   # 선 프레임: 긴 축 = Z, 두께 = X, C 줄 = 아래
+_RB10 = np.array([[0.0, -1, 0], [1, 0, 0], [0, 0, 1]])   # 볼트: 앞(-X)에서 뒤로
+_RN10 = _RB10 @ np.diag([1.0, -1.0, -1.0])   # 너트 넓은 면이 다리 쪽
+_leg10 = sorted((q for q in s8.parts if q.n == "135브라켓"), key=lambda q: q.p[2])   # -Z, +Z (9번에서 옮긴 자세)
+_n10 = np.array([-1.0, 0, 0])   # 다리 앞면 방향
+_h4 = [_leg.hole("h4") for _leg in _leg10]
+_hf10, _hn10 = partlib.get("315프레임")["holes"][15], partlib.get("너트")["holes"][0]
+_off = _n10 * (_h4[0]["len"] + _hf10["len"]) / 2
+_fr10 = s10.place_next("315프레임", _RF10, "h16", _leg10[0], "h4", offset=tuple(float(v) for v in _off), dir=[-1.0, 0, 0], joinOrder=1)   # 화살표·링은 볼트·너트가 그린다
+for _leg, _fh, _h in zip(_leg10, ("h16", "h30"), _h4):
+    _b = s10.attach("8볼트", _RB10, {"p1": (_fr10, _fh)}, joinOrder=2)
+    s10.place_next("너트", _RN10, "h1", _leg, "h4", offset=tuple(float(v) for v in -_n10 * (_h["len"] + _hn10["len"]) / 2), recv=True, dir=[1.0, 0, 0],
+                   marks=[[float(v) for v in _b.peg("p1")["pos"] + _b.peg("p1")["dir"] * _b.peg("p1")["len"] / 2]], joinOrder=3)
+s10.cam = (-1.50, 0.88, False, None, None, None); s10.camSrc = "fit"
+
 # ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
 _HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
 _SHOW = {9: [8], 13: [12], 15: [14]}   # 9·13·15 책 그림 = 새 묶음을 본체에 합침
