@@ -99,8 +99,13 @@
 "noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 2,
+"17프레임": 2,
+"8볼트": 6,
+"너트": 6
+},
+"noPart": false
 },
 "15": {
 "parts": {},

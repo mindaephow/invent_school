@@ -259,6 +259,24 @@ s13.kw["bands"] = [dict(b, pts=[[float(v) for v in np.array(pt) + _shift] for pt
 s13.kw["bandsHideAt"] = [14]   # 14번은 새 창고(뒤 날개)라 본체의 선을 숨긴다
 s13.cam = (-0.93, 0.63, False, None, None, None); s13.camSrc = "fit"
 
+# ── 14 ── 교재 79쪽 14번(창고 4, 새 묶음 = 뒤 날개): 315프레임 2장(긴 축 Z, 3열 겹침, -Z 쪽이 위층) + 양 끝 위에 17프레임 2(뒤 +X 로 뻗음), 위에서 8볼트 6·아래에서 너트 6.
+#   링 = 아래층 A(+Z) 열1·14, 위층 B(-Z) 열2·15 의 앞·뒤 줄, 17프레임 h1·h3. 책 15번 그림에서 날개 앞 줄 A 열7·B 열9 가 z=±35(30서포트 자리).
+s14 = A.steps[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 315프레임 2장을 세 칸 겹치고, 양 끝 위에 17프레임을 올려요. 위에서 8볼트 6개를 끼워 아래에서 너트로 조여요."
+_RW = np.column_stack([(0, 0, -1), (0, 1, 0), (1, 0, 0)]).astype(float)   # 날개 프레임: 열1 = +Z 끝, h1~h15 줄 = 뒤(+X)
+_RNu = np.diag([1.0, -1.0, -1.0])   # 판 아래 너트: 넓은 면(-y)이 위(판 쪽, G3)
+_wa = s14.place("315프레임", _RW, (0, partlib.get("315프레임")["size"][1] / 2, 30), joinOrder=1)   # 3열 겹침 = 27열(z -65~+65), 묶음 가운데가 원점
+def _onto(_hole):   # 프레임 한 장 위에 얹는 높이 = 두 구멍 두께의 반씩(연결점에서 계산)
+    return (0, (_hole["len"] + partlib.get("315프레임")["holes"][0]["len"]) / 2, 0)
+_wb = s14.place_next("315프레임", _RW, "h2", _wa, "h14", offset=_onto(_wa.hole("h14")), dir=[0, 1, 0], joinOrder=1)   # B 열2 = A 열14
+_ends = [s14.place_next("17프레임", np.eye(3), "h1", _fr, _h, offset=_onto(_fr.hole(_h)), dir=[0, 1, 0], joinOrder=2)
+         for _fr, _h in ((_wa, "h31"), (_wb, "h45"))]   # +Z 끝(A 열1 앞 줄), -Z 끝(B 열15 앞 줄). 17프레임 h1 = 앞 줄, h3 = 뒤 줄
+for _top, _hs in ((_wb, ("h32", "h2")), (_ends[0], ("h1", "h3")), (_ends[1], ("h1", "h3"))):   # 가운데(B 열2), +Z 끝, -Z 끝 — (앞 줄, 뒤 줄)
+    for _h in _hs:
+        _b = s14.attach("8볼트", np.eye(3), {"p1": (_top, _h)}, joinOrder=3)
+        s14.recv("너트", _RNu, {"h1": (_b, "p1")}, joinOrder=4)
+s14.cam = (1.32, 0.67, False, None, None, None); s14.camSrc = "fit"
+
 # ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
 _HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
 _SHOW = {9: [8], 13: [12], 15: [14]}   # 9·13·15 책 그림 = 새 묶음을 본체에 합침
