@@ -167,6 +167,30 @@ for _hs in (("h1", "h31"), ("h15", "h45")):   # -Z 끝, +Z 끝 — (앞 C, 뒤 A
         s8.recv("너트", np.eye(3), {"h1": (_b, "p1")}, joinOrder=3)
 s8.cam = (-1.01, 0.80, False, None, None, None); s8.camSrc = "fit"
 
+# ── 9 ── 교재 77쪽 9번: 창고 2의 범퍼(8번 묶음)를 본체 앞 135브라켓 2개의 다리(45°)에 대고, 앞에서 8볼트 2·다리 뒤에서 너트 2.
+#   링 = 다리의 맨 아래 구멍(h5) 2곳 ↔ 범퍼 프레임 C 줄(아래) 열 5·11(h5·h11, z ±15). 10번 책 정면 그림에서도 볼트가 아래 줄 열 5·11.
+#   범퍼는 다리 면에 붙으므로 Z 축으로 45° 기울어 앞-위를 본다(그러면 범퍼 브라켓 다리가 곧게 아래로 = 책 그림과 같다).
+s9 = A.steps[8]; s9.kw.pop("noPart", None)
+import moves_meta as _mvk   # 범퍼 띄움 = 프레임 두께 + auto_hover 의 최소 간격(책 그림의 작은 틈)
+s9.note = "[교재 9] 범퍼를 본체 앞 135브라켓 다리에 대고, 앞에서 8볼트 2개를 끼워 다리 뒤에서 너트로 조여요."
+_c45 = 2 ** -0.5
+_Rz45 = np.array([[_c45, -_c45, 0], [_c45, _c45, 0], [0, 0, 1.0]])
+_n9 = _Rz45 @ np.array([0.0, 1, 0])   # 범퍼 앞면(다리 앞면) 방향 = 앞-위
+_legs = sorted((q for q in s7.parts if q.n == "135브라켓"), key=lambda q: q.p[2])   # -Z, +Z
+_fr9 = [q for q in s8.parts if q.n == "315프레임"][0]
+_hf9, _hl9 = _fr9.hole("h5"), _legs[0].hole("h5")
+_to = _hl9["pos"] + _n9 * (_hl9["len"] + _hf9["len"]) / 2   # 다리 앞면에 프레임 뒷면이 닿는 자리
+_face = [_leg.hole("h5")["pos"] + _n9 * _leg.hole("h5")["len"] / 2 for _leg in _legs]
+s9.move_made(Group("범퍼", list(s8.parts)), _Rz45, pivot=_hf9["pos"].copy(), shift=tuple(float(v) for v in _to - _hf9["pos"]),
+             dir=[float(v) for v in _n9], hover=_hf9["len"] + _mvk.auto_hover.__defaults__[0], group="범퍼", recv=[_fr9], marks={id(_fr9): [[float(v) for v in m] for m in _face]})
+_Rn9 = _Rz45 @ np.diag([1.0, -1.0, -1.0])   # 너트 넓은 면(-y)이 다리 쪽
+for _leg, _fh in zip(_legs, ("h5", "h11")):
+    _b = s9.attach("8볼트", _Rz45, {"p1": (_fr9, _fh)}, hostPose=True, joinOrder=2)
+    _h, _nh = _leg.hole("h5"), partlib.get("너트")["holes"][0]
+    s9.place_next("너트", _Rn9, "h1", _leg, "h5", offset=tuple(float(v) for v in -_n9 * (_h["len"] + _nh["len"]) / 2), recv=True, dir=[float(v) for v in -_n9],
+                  marks=[[float(v) for v in _b.peg("p1")["pos"] + _b.peg("p1")["dir"] * _b.peg("p1")["len"] / 2]], joinOrder=3)
+s9.cam = (-1.01, 0.93, False, None, None, None); s9.camSrc = "fit"
+
 # ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
 _HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
 _SHOW = {9: [8], 13: [12], 15: [14]}   # 9·13·15 책 그림 = 새 묶음을 본체에 합침
