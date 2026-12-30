@@ -1,0 +1,65 @@
+{
+ "step": 9,
+ "speed": 0.5,
+ "durationMs": 6994,
+ "moverCount": 3,
+ "startFloating": true,
+ "order": [
+  "59:motor@2459",
+  "60:bolt5@3639",
+  "61:bolt5@5167"
+ ],
+ "finalSeated": true,
+ "movers": [
+  {
+   "idx": 59,
+   "start": [
+    97.5,
+    64.5,
+    10
+   ],
+   "final": [
+    25,
+    64.5,
+    10
+   ],
+   "travel": 72.5,
+   "startMs": 2459,
+   "endMs": 3326
+  },
+  {
+   "idx": 60,
+   "start": [
+    151.1,
+    69.5,
+    -15
+   ],
+   "final": [
+    31.6,
+    69.5,
+    -15
+   ],
+   "travel": 119.5,
+   "startMs": 3639,
+   "endMs": 4856
+  },
+  {
+   "idx": 61,
+   "start": [
+    151.1,
+    69.5,
+    35
+   ],
+   "final": [
+    31.6,
+    69.5,
+    35
+   ],
+   "travel": 119.5,
+   "startMs": 5167,
+   "endMs": 6088
+  }
+ ],
+ "savedAt": "2026-12-30 18:32:43",
+ "stepHash": "b91dfbcae9ebb8a6"
+}

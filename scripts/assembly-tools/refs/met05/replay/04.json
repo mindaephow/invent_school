@@ -1,0 +1,14 @@
+{
+ "step": 4,
+ "speed": 0.5,
+ "durationMs": 20830,
+ "moverCount": 20,
+ "startFloating": true,
+ "order": [
+  "bracket+support x4@3660-7964",
+  "bolt x8@9482-19296"
+ ],
+ "finalSeated": true,
+ "savedAt": "2026-12-30 12:48:29",
+ "stepHash": "b73e6fd3eae856a2"
+}

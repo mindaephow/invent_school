@@ -1,0 +1,14 @@
+{
+ "step": 10,
+ "speed": 0.5,
+ "durationMs": 16600,
+ "moverCount": 10,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "brackets first, then 8bolts 4, then nuts 4"
+ ],
+ "note": "supervisor replay_snippet_meta result (summary)",
+ "savedAt": "2026-12-30 18:42:03",
+ "stepHash": "9e89a9df4bfa9b98"
+}

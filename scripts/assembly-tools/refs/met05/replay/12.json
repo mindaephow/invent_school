@@ -1,0 +1,13 @@
+{
+ "step": 12,
+ "speed": 0.5,
+ "durationMs": 11098,
+ "moverCount": 6,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "39bracket 2, then 5bolt 4"
+ ],
+ "savedAt": "2026-12-30 18:51:07",
+ "stepHash": "20a2b5314026d3c8"
+}
