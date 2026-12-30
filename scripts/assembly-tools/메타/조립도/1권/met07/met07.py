@@ -220,6 +220,19 @@ s11.recv("너트", np.diag([1.0, -1.0, -1.0]), {"h1": (_b7, "p1")}, joinOrder=3)
 s11.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", _fr11, "h15", toward=(0, -1, 0), via=(_sp11, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
 s11.cam = (0.02, 0.94, False, None, None, None); s11.camSrc = "fit"
 
+# ── 12 ── 교재 90쪽 12번(창고 4): 10번 바퀴 막대(111프레임)를 11번 팔의 115프레임 밑에 겹친다 — 111 9·11번 칸 ↔ 115 1·3번 칸. 8볼트 2는 위에서, 너트 2는 111 밑.
+#   책에 이동 화살표가 없어 noGuide, 링(9·11 ↔ 1·3)만 있다.
+s12 = A.steps[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 바퀴 막대의 111프레임을 115프레임 밑에 겹쳐(111의 9·11번 칸 ↔ 115의 1·3번 칸) 위에서 8볼트를 넣고 111 밑에서 너트로 조여요."
+_h111 = _fr10.hole("h9"); _h115 = _fr11.hole("h1")
+_sh12 = _h115["pos"] - np.array([0, (_h115["len"] + _h111["len"]) / 2, 0]) - _h111["pos"]   # 111 윗면이 115 밑면에 닿는 자리
+s12.move_made(Group("바퀴 막대", list(s10.parts)), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh12), dir=[0, -1, 0], group="바퀴 막대", noGuide=True, recv=(_fr10,))
+for _h in ("h1", "h3"):
+    _b = s12.attach("8볼트", np.eye(3), {"p1": (_fr11, _h)}, joinOrder=2)
+    s12.recv("너트", np.diag([1.0, -1.0, -1.0]), {"h1": (_b, "p1")}, joinOrder=3)
+_box12 = [_fr10.hole("h1")["pos"] - np.array([partlib.get("111프레임")["size"][0], 0, 0]), _fr11.hole("h15")["pos"]]   # 왼쪽 부품 패널에 111 묶음이 가리지 않게 111 길이만큼 왼쪽 여유
+s12.cam = (-0.13, 0.78, False, _box12, None, None); s12.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met07")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
