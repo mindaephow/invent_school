@@ -1,0 +1,84 @@
+{
+ "step": 15,
+ "speed": 0.5,
+ "durationMs": 11154,
+ "moverCount": 12,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "type": "215e",
+   "travel": 60,
+   "startMs": 2477,
+   "endMs": 3404
+  },
+  {
+   "type": "53ef",
+   "travel": 60,
+   "startMs": 2477,
+   "endMs": 3404
+  },
+  {
+   "type": "e248",
+   "travel": 60,
+   "startMs": 2477,
+   "endMs": 3404
+  },
+  {
+   "type": "420d",
+   "travel": 60,
+   "startMs": 2477,
+   "endMs": 3404
+  },
+  {
+   "type": "215e",
+   "travel": 60,
+   "startMs": 3707,
+   "endMs": 4940
+  },
+  {
+   "type": "53ef",
+   "travel": 60,
+   "startMs": 3707,
+   "endMs": 4940
+  },
+  {
+   "type": "e248",
+   "travel": 60,
+   "startMs": 3707,
+   "endMs": 4940
+  },
+  {
+   "type": "420d",
+   "travel": 60,
+   "startMs": 3707,
+   "endMs": 4940
+  },
+  {
+   "type": "e955",
+   "travel": 26.2,
+   "startMs": 5255,
+   "endMs": 6171
+  },
+  {
+   "type": "e955",
+   "travel": 26.2,
+   "startMs": 6489,
+   "endMs": 7438
+  },
+  {
+   "type": "e955",
+   "travel": 26.2,
+   "startMs": 8061,
+   "endMs": 8972
+  },
+  {
+   "type": "e955",
+   "travel": 26.2,
+   "startMs": 9288,
+   "endMs": 10206
+  }
+ ],
+ "savedAt": "2026-12-31 01:47:59",
+ "stepHash": "f9855670317ae8a8"
+}

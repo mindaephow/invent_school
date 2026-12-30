@@ -244,7 +244,7 @@ s13.cam = (1.44, 0.98, False, None, None, None); s13.camSrc = "fit"
 
 # ── 14 ── 교재 51쪽(새 창고 5): 큰기어 2벌. 큰기어 육각 구멍에 15서포트(육각 몸통, 수나사 위) → 수나사에 39브라켓 아랫판 가운데 열 맨 앞 줄 구멍(h8, 분홍 원) → 링크너트.
 #        날개 3구는 뒤 끝에서 위(기어 반대쪽)로 선다(책 왼쪽 칸: 날개 구멍은 둥글고 아랫판 구멍은 납작). 15번에서 날개가 메인프레임 밑으로 들어간다.
-#        간격: 판 밖 → 큰기어 6 + 서포트 와셔 1 + 작은바퀴 8 = 서포트 몸통 15 (16번)
+#        간격: 큰기어 9(서포트 몸통 15 중) — 16번에서 서포트 끝에 와셔, 작은바퀴 육각 보스가 서포트를 감싼다
 s14 = A.steps[13]; s14.kw.pop("noPart", None)
 s14.note = "[교재 14] 큰기어 가운데 육각 구멍에 15서포트를 끼우고, 수나사에 39브라켓과 링크너트를 끼워요. 링크너트는 꽉 조인 다음 기어가 잘 돌 수 있게 약간만 풀어요(너무 많이 풀면 바퀴가 휘어져요). 같은 것을 2개 만들어요."
 _Rs14 = rot_x(180)   # 서포트 수나사가 위
@@ -289,6 +289,21 @@ for _sg in [q for q in s13.parts if q.n == "작은기어"]:   # 톱니 엇갈림
     _bp, _bR = stepchecks.pose_at(A, _bg, 15)
     _sg.R = mv.mesh_gear(_sg.R, _sg.p, _bR, _bp)[0]
 s15.cam = (-3.13, 0.57, False, [(-215, 40, -30), (215, 40, -30)], None, None); s15.camSrc = "fit"
+
+# ── 16 ── 교재 52쪽: 큰기어 밖으로 나온 15서포트 끝에 서포트 와셔 → 작은바퀴 → 5볼트, 양쪽 바깥에서. 자리는 전부 부품 연결점에서 계산한다:
+#        와셔는 서포트 끝(구멍 h1 끝면), 작은바퀴는 바깥 원판 안쪽 면(작은 구멍 h2 아래 면)이 와셔에 닿고 육각 보스가 서포트를 감싼다, 5볼트는 바퀴 가운데 구멍으로 서포트 암나사에
+s16 = A.steps[15]; s16.kw.pop("noPart", None)
+s16.note = "[교재 16] 큰기어 밖으로 나온 서포트 끝에 서포트 와셔와 작은바퀴를 끼우고 5볼트를 1개씩 조여요. 양쪽 똑같이 해요."
+import copy as _cp
+_h2 = next(h for h in partlib.get("작은바퀴")["holes"] if h["id"] == "h2"); _under = _h2["pos"][1] - _h2["len"] / 2
+_wt = partlib.get("서포트 와셔")["holes"][0]["len"]
+for _sup in _sps14:
+    _h = _cp.copy(_sup); _h.p, _h.R = (np.array(v, float) for v in stepchecks.pose_at(A, _sup, 16))   # 15번에서 옮긴 자세. 도구한계: place_next 에 hostPose 가 없어 pose_at 으로 읽는다
+    _out = np.round(_h.R @ (0.0, 1.0, 0.0), 6); _Rw = rot_z(-90 * np.sign(_out[0])); _sl = _h.hole("h1")["len"]
+    _wa = s16.place_next("서포트 와셔", _Rw, "h1", _h, "h1", _out * (_sl + _wt) / 2, dir=_out.tolist(), joinOrder=1)
+    _wl = s16.place_next("작은바퀴", _Rw, "h1", _wa, "h1", _out * (_wt / 2 - _under), dir=_out.tolist(), joinOrder=2)
+    s16.attach("5볼트", _Rw, {"p1": (_wl, "h1")}, joinOrder=3)
+s16.cam = (3.14, 0.6, False, [(-215, 40, -30), (215, 40, -30)], None, None); s16.camSrc = "fit"
 
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
 for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),

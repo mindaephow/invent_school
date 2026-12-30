@@ -295,15 +295,24 @@ function metaHorn() {
   const body = U(flat, lips, cyl(6, 4, 6, 4.7, 0)).subtract(E(META_HEX().rotate(90).translate([4.7, 0]), 5.1, 5))
   return skyC(P(body, '검정'), { holes: [hz(-5.3, 0, 4.5, 3, 1.5), hz(4.7, 0, 4, 2, 1.5), { ...hz(4.7, 0, 7.5, 5, 2.5, [0, 0, -1]), through: false }] })
 }
-// 메타 데코바퀴 = 큐보 데코바퀴 모양 그대로(사용자 2026-12-30), 결합부만 육각: 한쪽 면에서 깊이 10 육각 홈(DC모터 축·10서포트, 큐보 서보혼 hex 와 같은 꼭짓점 2.5, 꼭짓점은 모터축 방향),
-// 반대쪽 5.5 는 큐보의 둥근 구멍(반지름 3.2) = 5볼트 머리 자리. 원본 = 큐보 데코바퀴 행의 3D 파일(Z = 바퀴 축). 두께만 16 → 15.5(두 바퀴가 met03 지지대 사이 31 에 나란히 — 추정). h1 은 두께 전체(15.5)로 적는다 — 조립도 recv(against=) 가 바퀴 옆면을 프레임 면에 붙인다
-function metaDecoWheel() {
-  const b = fs.readFileSync(new URL('./콜로지칼원본STL/데코바퀴_큐보.stl', import.meta.url)), v = new Float32Array(b.readUInt32LE(80) * 9)
+// 큐보 부품 행의 3D(STL)를 읽어 가운데를 원점으로 옮긴 Manifold
+function cuboStl(file) {
+  const b = fs.readFileSync(new URL(`./콜로지칼원본STL/${file}.stl`, import.meta.url)), v = new Float32Array(b.readUInt32LE(80) * 9)
   for (let i = 0; i < v.length; i++) v[i] = b.readFloatLE(84 + Math.floor(i / 9) * 50 + 12 + (i % 9) * 4)
   const mid = [0, 1, 2].map((a) => { let lo = Infinity, hi = -Infinity; for (let i = a; i < v.length; i += 3) { lo = Math.min(lo, v[i]); hi = Math.max(hi, v[i]) } return (lo + hi) / 2 })
   v.forEach((x, i) => { v[i] = Math.round((x - mid[i % 3]) * 50) / 50 })   // 0.02mm 로 맞춰야 면 겹침이 없다
   const mesh = new wasm.Mesh({ numProp: 3, vertProperties: v, triVerts: Uint32Array.from({ length: v.length / 3 }, (_, i) => i) }); mesh.merge()
-  const body = new Manifold(mesh).scale([1, 1, 15.5 / 16]).add(cyl(3.4, 10, -7.75)).subtract(E(META_HEX(), 10.1, -7.85)).simplify(0.08)   // 큐보 원본 28826 → 약 8700 삼각형(같은 방향 겹침 0)
+  return new Manifold(mesh)
+}
+// 메타 큰기어 = 큐보 큰기어(Ø46×9, 톱니 36) 모양 그대로(사용자 2026-12-31), 결합부만 가운데 십자 → 육각 관통(데코바퀴와 같은 2.5), 색 진회색(1권 14쪽). 둘레 구멍 4개는 큐보 그대로(가운데에서 10)
+function metaBigGear() {
+  const body = cuboStl('큰기어_큐보').add(cyl(3.6, 7, -3.5)).subtract(E(META_HEX(), 11, -5.5)).simplify(0.01)   // 채움 = 십자(반지름 3.35)를 메운다
+  return { body, color: '진회색', paints: [], holes: [hz(0, 0, 0, 9, 2.5), ...[[10, 0], [0, 10], [-10, 0], [0, -10]].map(([x, y]) => hz(x, y, 0, 9, 2.75))] }
+}
+// 메타 데코바퀴 = 큐보 데코바퀴 모양 그대로(사용자 2026-12-30), 결합부만 육각: 한쪽 면에서 깊이 10 육각 홈(DC모터 축·10서포트, 큐보 서보혼 hex 와 같은 꼭짓점 2.5, 꼭짓점은 모터축 방향),
+// 반대쪽 5.5 는 큐보의 둥근 구멍(반지름 3.2) = 5볼트 머리 자리. 원본 = 큐보 데코바퀴 행의 3D 파일(Z = 바퀴 축). 두께만 16 → 15.5(두 바퀴가 met03 지지대 사이 31 에 나란히 — 추정). h1 은 두께 전체(15.5)로 적는다 — 조립도 recv(against=) 가 바퀴 옆면을 프레임 면에 붙인다
+function metaDecoWheel() {
+  const body = cuboStl('데코바퀴_큐보').scale([1, 1, 15.5 / 16]).add(cyl(3.4, 10, -7.75)).subtract(E(META_HEX(), 10.1, -7.85)).simplify(0.08)   // 큐보 원본 28826 → 약 8700 삼각형(같은 방향 겹침 0)
   return { body, color: '검정', paints: [], holes: [hz(0, 0, 0, 15.5, 2.5)] }
 }
 // 메타 작은바퀴(1권 13·16쪽): 살 3개 + 바깥 면 원판에 작은 구멍 6(60° 간격) + 안쪽 육각 보스. 치수는 그림 비율 추정(타이어 반지름 21 기준)
@@ -618,7 +627,7 @@ function make(cat, name) {
     }
     const t = {
       '너트': () => skyC(nut(4.3, 2, '검정', false, 1.5), { holes: [hz(0, 0, 1, 2, 1.5)] }), '링크너트': () => skyC(nut(4.3, 3, '은색', true, 1.5), { holes: [hz(0, 0, 2.35, 4.7, 1.5)] }), '와셔': () => skyC(washer(2.5, 1.6, '은색'), { holes: [hz(0, 0, 0.5, 1, 1.6)] }), '서포트 와셔': () => skyC(washer(2.5, 1.6, '금색'), { holes: [hz(0, 0, 0.5, 1, 1.6)] }),
-      '작은기어': () => metaHole(gear(12, '검정', 0, 0, true), 2, 6), '큰기어': () => skyC(metaHole(gear(34, '검정', 4, 0, true), 2, 6), { holes: [0, 1, 2, 3].map((i) => hz(+(15.51 * Math.cos(i * Math.PI / 2)).toFixed(2), +(15.51 * Math.sin(i * Math.PI / 2)).toFixed(2), 2, 4, 2.6)) }),
+      '작은기어': () => metaHole(gear(12, '검정', 0, 0, true), 2, 6), '큰기어': metaBigGear,
       '작은바퀴': metaSmallWheel, '데코바퀴': metaDecoWheel, '중간바퀴': () => metaHole(wheel(32, 24, 21, '검정', '#2a2c30', 6, 36, true), 12, 23),
       'DC모터': () => metaMotor('#c8202c', ['#111214', '#ffffff'], 'DC-300'), '서보모터': () => metaMotor('#2458b8', ['#111214', '#eee3c0', '#eee3c0']),
       '모터 혼': () => metaHorn(),

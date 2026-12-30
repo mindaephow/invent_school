@@ -117,8 +117,12 @@
 "noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"서포트 와셔": 2,
+"작은바퀴": 2,
+"5볼트": 2
+},
+"noPart": false
 },
 "17": {
 "parts": {},

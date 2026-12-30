@@ -30,6 +30,14 @@ for no, side in (("1", "왼쪽"), ("2", "오른쪽")):
         note=NOTE + side + " 큰기어 축. 서포트 수나사가 브라켓 구멍에서 돈다(링크너트는 조였다가 약간 풂)."))
     G.append(dict(assembly_id=A, group_id="biggear" + no, name=side + " 큰기어 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="biggear" + no,
         members=[{"name": n} for n in ("15서포트 %s번" % no, "큰기어 %s번" % no, "링크너트 %s번" % no)], note="큰기어는 육각 서포트에 물려 함께 돈다(14번)."))
+# 16번: 서포트 끝에 와셔·작은바퀴·5볼트를 더한다(관절이 이미 등록돼 있으면 묶음 members 만 고친다)
+for no, bolt in (("1", 27), ("2", 28)):
+    ms = [{"name": n} for n in ("15서포트 %s번" % no, "큰기어 %s번" % no, "링크너트 %s번" % no, "서포트 와셔 %s번" % no, "작은바퀴 %s번" % no, "5볼트 %d번" % bolt)]
+    for g in G:
+        if g["group_id"] == "biggear" + no: g["members"] = ms
+    if "biggear" + no in HAVE:
+        urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/ivs_assembly_joint_groups?assembly_id=eq.%s&group_id=eq.biggear%s" % (A, no), data=json.dumps({"members": ms}).encode("utf-8"), method="PATCH",
+            headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print("biggear" + no, "members", len(ms))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if not J: sys.exit("이미 등록됨")
 post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)
