@@ -61,9 +61,32 @@ for _n in range(1, 25):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# ── 1 ── 교재 99쪽 1번: 메인프레임에 22브라켓 2(x=-25)·23브라켓 2(x=+25). 가로 다리 구멍 2곳은 z 방향(±15·±25), 세로 다리는 바깥(±z) 끝에서 위로.
+#   볼트는 아래에서 위로: 22 = 5볼트(나사 구멍, 너트 없음), 23 = 8볼트 + 윗면 너트. 링 자리는 책 그림의 평면 변환(구멍 71개 일치)으로 읽었다.
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 메인프레임 위에 22브라켓 2개와 23브라켓 2개를 세워요. 아래에서 볼트를 넣고, 23브라켓은 너트로 조여요."
+s1.cam = (0.67, 0.80, False, None, None, None); s1.camSrc = "fit"
+base = s1.place("메인프레임", np.eye(3), (0, 1, 0))   # 부품은 양면 금색(사용자 2026-12-30) — 책 1번의 검정 바탕과 색만 다르다
+# (브라켓 회전: 모델 +x = 세로 다리 쪽 → 뒤(-z) 두 곳 Ry(90), 앞(+z) 두 곳 Ry(-90))
+for _br, _bolt, _R, _h_out, _h_in in (("22브라켓", "5볼트", Ry(90), "h95", "h82"), ("22브라켓", "5볼트", Ry(-90), "h17", "h30"),
+                                      ("23브라켓", "8볼트", Ry(90), "h101", "h88"), ("23브라켓", "8볼트", Ry(-90), "h23", "h36")):
+    _b1 = s1.attach(_bolt, Rx(180), {"p1": (base, _h_out)}, joinOrder=2)
+    _b2 = s1.attach(_bolt, Rx(180), {"p1": (base, _h_in)}, joinOrder=2)
+    s1.recv(_br, _R, {"h1": (_b1, "p1"), "h2": (_b2, "p1")}, dir=[0, 1, 0], against=(base, _h_out), holeThick=True, joinOrder=1)
+    if _br == "23브라켓":
+        for _b in (_b1, _b2): s1.recv("너트", np.eye(3), {"h1": (_b, "p1")}, joinOrder=3)
+
+# ── 04 창고 정리(1차): 번호 화면에서 숨길 앞 창고 번호 / 합쳐서 보이는 번호 (책 4~21번 그림) ──
+_HIDE = {4: range(1, 4), 6: range(1, 6), 10: range(1, 10), 14: range(1, 14), 15: range(1, 14), 18: range(1, 18), 19: range(1, 18)}
+_SHOW = {5: [4], 7: [6], 11: [10], 16: [14, 15], 20: [18, 19]}
+for _n, _js in _HIDE.items(): A.steps[_n - 1].kw["hideMade"] = {str(_j): "창고 %d" % _SLOT[_j] for _j in _js}
+for _n, _js in _SHOW.items(): A.steps[_n - 1].kw["showMade"] = _js
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met08")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
