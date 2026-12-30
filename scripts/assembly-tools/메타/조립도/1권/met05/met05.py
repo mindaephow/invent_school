@@ -213,10 +213,33 @@ for _mh in ("h2", "h4"):   # 플랜지 윗줄 구멍(-Z, +Z)
     s9.attach("5볼트", R_b9, {"p1": (mo9, _mh)}, joinOrder=2)
 s9.cam = (1.57, 1.32, False, None, None, None); s9.camSrc = "eye"
 
+# ── 10·11 ── 교재 64쪽: 135브라켓 2구 날개를 메인프레임 밑 1·12열 모서리의 가장자리 쪽 두 줄에 대고 8볼트(머리 밑)·너트(프레임 위). 3구 날개는 가장자리 밖·아래 45도
+#    10 = A·B줄(-Z, z -35·-25, h105·h92·h117·h104) / 11 = 반대쪽 H·I줄(+Z, z 35·25, h1·h14·h13·h26). 1열 = x -55, 12열 = x +55
+_br135 = partlib.get("135브라켓")["holes"]
+_dz135 = (mf.hole("h1")["len"] + _br135[0]["len"]) / 2                           # 2구 날개 가운데 = 판 밑면 바로 아래
+_R_under = cols(X, -Y, -Z)                                                       # 8볼트 머리 밑(나사 위로)
+for _n10, _sg, _pairs, _who in ((10, -1, (("h105", "h92"), ("h117", "h104")), "A·B"), (11, 1, (("h1", "h14"), ("h13", "h26")), "H·I")):
+    _s10 = A.steps[_n10 - 1]; _s10.kw.pop("noPart", None)
+    _R135 = cols(-_sg * Z, -Y, np.cross(-_sg * Z, -Y))   # 3구 날개가 가장자리 밖(sg 쪽)·아래
+    for _outer, _inner in _pairs:
+        _k = _s10.place_next("135브라켓", _R135, "h1", mf, _outer, offset=(0, -_dz135, 0), dir=[0, -1, 0], joinOrder=1)
+        for _bh, _mh in (("h1", _outer), ("h2", _inner)):
+            _b = _s10.attach("8볼트", _R_under, {"p1": (_k, _bh)}, joinOrder=2)
+            _s10.place_rest("너트", np.eye(3), "h1", mf, _mh, toward=(0, 1, 0), via=(_b, "p1"), dir=[0, 1, 0], recv=True, joinOrder=3)
+            print("%d번" % _n10, _mh, "브라켓 구멍 xz 어긋남", float(np.linalg.norm((_k.hole(_bh)["pos"] - mf.hole(_mh)["pos"])[[0, 2]])), "볼트 끝", float(_b.peg("p1")["pos"][1] + _b.peg("p1")["len"] / 2), "판", float(mf.p[1]))
+A.steps[9].note = "[교재 10] 135브라켓 2개의 구멍 2개 쪽을 메인프레임 밑, 1번·12번 열의 A줄과 B줄에 대요. 8볼트 4개를 밑에서 넣고 프레임 위에서 너트(넓은 면이 판 쪽)로 조여요. 너트가 위로 와요."
+A.steps[10].note = "[교재 11] 다른 135브라켓 2개를 반대쪽 가장자리, 1번·12번 열의 H줄과 I줄에 같은 방법으로 조립해요. 너트가 위로 와요."
+
+A.steps[9].cam = (3.14, 0.64, False, None, None, None); A.steps[9].camSrc = "fit"     # mkfit3d 10_P: 점 10개 평균 0.87px (-Z 쪽)
+A.steps[10].cam = (-0.02, 0.69, False, None, None, None); A.steps[10].camSrc = "fit"   # mkfit3d 11_P: 점 8개 평균 1.07px (+Z 쪽)
+
 mv.auto_hover(A)
 floor_lift(A, 7)   # 6번 묶음을 띄운 자리(판 아래)가 바닥 아래 — 7번 화면 전체를 올린다
 _a8 = floor_lift(A, 8); A.meta["lift"]["8"] = max(_a8, A.meta["lift"].get("7", 0) - _up8)   # 8번 화면 높이를 7번과 같게 이어받는다(몸을 _up8 만큼 올린 것을 뺀다)
 _a9 = floor_lift(A, 9); A.meta["lift"]["9"] = max(_a9, A.meta["lift"]["8"])   # 몸은 그대로라 8번 화면 높이를 이어받는다
+
+A.meta["lift"]["10"] = max(floor_lift(A, 10), A.meta["lift"]["9"])   # 몸은 그대로라 9번 화면 높이를 이어받는다
+A.meta["lift"]["11"] = max(floor_lift(A, 11), A.meta["lift"]["10"])
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
