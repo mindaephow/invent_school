@@ -1,0 +1,24 @@
+{
+ "step": 13,
+ "speed": 0.5,
+ "durationMs": 5618,
+ "moverCount": 2,
+ "startFloating": true,
+ "finalSeated": true,
+ "movers": [
+  {
+   "type": "작은기어",
+   "travel": 26,
+   "startMs": 2529,
+   "endMs": 3446
+  },
+  {
+   "type": "작은기어",
+   "travel": 26,
+   "startMs": 3747,
+   "endMs": 4681
+  }
+ ],
+ "savedAt": "2026-12-31 01:49:48",
+ "stepHash": "ca0742dee23c2f3a"
+}
