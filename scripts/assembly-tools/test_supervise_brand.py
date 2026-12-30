@@ -2,7 +2,7 @@
 import contextlib, io, os, sys, types, subprocess
 sys.argv = ["supervise.py", "show"]   # supervise 는 불러올 때 명령을 바로 실행한다 — 읽기만 하는 show 로 부른다
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-with contextlib.redirect_stdout(io.StringIO()): import supervise as s
+with contextlib.redirect_stdout(io.TextIOWrapper(io.BytesIO(), encoding="utf-8")): import supervise as s
 def called(name, n):
     got = []; log = s.brand_tool(name, "replay_log"); old = sys.modules.get(log)
     sys.modules[log] = types.SimpleNamespace(check=lambda *_: (0, "시험"))
