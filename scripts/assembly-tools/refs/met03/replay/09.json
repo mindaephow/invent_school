@@ -1,15 +1,21 @@
 {
  "step": 9,
  "speed": 0.5,
- "durationMs": 6991,
+ "durationMs": 6983,
  "moverCount": 3,
  "startFloating": true,
  "finalSeated": true,
  "order": [
-  "10:22브라켓@2430",
-  "8:5볼트@3642",
-  "9:5볼트@5174"
+  "10:25e69215@2427",
+  "8:e955e5d8@3638",
+  "9:e955e5d8@5155"
  ],
- "savedAt": "2026-12-30 08:58:01",
- "stepHash": "0a7db99d638674db"
+ "travel": [
+  39.5,
+  26.2,
+  26.2
+ ],
+ "note": "프레임별 위치는 옮기지 않고 요약만 저장",
+ "savedAt": "2026-12-30 11:36:31",
+ "stepHash": "a071fd471017358f"
 }

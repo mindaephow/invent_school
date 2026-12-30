@@ -106,7 +106,7 @@ for front in (True, False):
     bl = s3.attach("8볼트", R_b, {"p1": (mo, "h7")}, joinOrder=2)
     s3.attach("5볼트", R_b, {"p1": (mo, "h6")}, joinOrder=2)
     s3.recv("너트", cols(X, -O, np.cross(X, -O)), {"h1": (bl, "p1")}, dir=[float(v) for v in -O], against=(drawn(br["23브라켓"]), "h2"), holeThick=True, joinOrder=3)
-s3.cam = (0.0, 1.2, False, None, None, None); s3.camSrc = "eye"
+s3.cam = (-0.09, 1.24, False, None, None, None); s3.camSrc = "fit"
 # ── 4 ── 교재 35쪽: 앞뒤 DC모터 육각 축에 작은바퀴 2개(살 3·구멍 6 면이 바깥)를 끼우고 바깥에서 5볼트로 모터 축 나사 구멍에 조인다.
 s4 = A.steps[3]; s4.kw.pop("noPart", None)
 s4.note = "[교재 4] 앞뒤 DC모터 축에 작은바퀴를 끼우고 5볼트 2개로 고정해요."
@@ -116,7 +116,7 @@ for mo in [q for q in s3.parts if q.n == "DC모터"]:
     # 바퀴 가운데 구멍 ← 모터 육각 돌기(안내점·화살표는 결합에서)
     s4.recv("작은바퀴", R_w, {"h1": (mo, "p1")}, dir=[float(v) for v in ax], joinOrder=1)
     s4.attach("5볼트", cols(X, ax, np.cross(X, ax)), {"p1": (mo, "h1")}, joinOrder=2)
-s4.cam = (0.0, 0.75, False, None, None, None); s4.camSrc = "eye"
+s4.cam = (-0.1, 0.73, False, None, None, None); s4.camSrc = "fit"
 # ── 5 ── 교재 35쪽: 프레임 +X 끝(12·13번째 칸) 가운데 줄 z=±5 윗면에 135브라켓 2개. 평평한 날개(h1 바깥·h2 안쪽) 구멍 2개씩, 꺾인 날개는 +X 바깥에서 위로.
 #        8볼트 4개는 위에서, 너트 4개는 아래에서(넓은 면이 판 쪽). 책 분홍 링 = 프레임 구멍 4곳(10mm 간격 2칸 x 5mm 건너 두 줄) ↔ 브라켓 구멍 4곳.
 s5 = A.steps[4]; s5.kw.pop("noPart", None)
@@ -129,7 +129,7 @@ for hIn in ("h51", "h77"):                                     # 뒤집힌 판�
     for hk, hp in (("h2", hIn), ("h1", hOut)):
         bl = s5.attach("8볼트", np.eye(3), {"p1": (k, hk)}, joinOrder=2)
         s5.recv("너트", cols(X, -Y, -Z), {"h1": (bl, "p1")}, dir=[0, -1, 0], against=(plate, hp), holeThick=True, joinOrder=3)
-s5.cam = (0.0, 0.7, False, None, None, None); s5.camSrc = "eye"
+s5.cam = (0.09, 0.69, False, None, None, None); s5.camSrc = "fit"
 # ── 6 ── 교재 35쪽: 프레임 +X 끝 두 모서리(가장 바깥 줄 z=±35, 칸 x 45·55)의 아랫면에 23브라켓 2개. 평평한 날개(h1 x55·h2 x45)가 판 아래, 세운 날개(구멍 3)는 +X 끝에서 아래로.
 #        8볼트 4개는 위에서, 너트 4개는 아래(브라켓 쪽). 책 분홍 링 = 격자 P 11·12열 × 1·8줄. 7번 315프레임 C줄 1↔15칸 간격 70 = 두 브라켓 간격 70.
 s6 = A.steps[5]; s6.kw.pop("noPart", None)
@@ -175,7 +175,7 @@ s9.note = "[교재 9] 아래 프레임 13칸·15칸 밑에 22브라켓을 대고
 bt13 = s9.attach("5볼트", np.eye(3), {"p1": (fb, "h13")}, joinOrder=3)   # 브라켓을 먼저 대고 5볼트를 위에서 돌려 넣는다(머리 위)
 bt15 = s9.attach("5볼트", np.eye(3), {"p1": (fb, "h15")}, joinOrder=3)
 s9.recv("22브라켓", np.eye(3), {"h2": (bt13, "p1"), "h1": (bt15, "p1")}, dir=[0, -1, 0], against=(fb, "h13"), holeThick=True, joinOrder=2)
-s9.cam = (-0.17, 0.82, False, None, None, None); s9.camSrc = "eye"
+s9.cam = (0.19, 0.81, False, None, None, None); s9.camSrc = "fit"
 # ── 10 ── 교재 37쪽: 데코바퀴 가운데 육각 홈에 a 1칸 10서포트를 끼워(바퀴 옆면이 프레임에 닿음, 바퀴 축 = 서포트 축 = +Y) 반대쪽에서 5볼트 1개를 서포트 암나사에 돌려 넣는다(머리는 바퀴 가운데 구멍 안).
 #        책 10번 오른쪽 = 두 벌이 나란히("8번부터 10번까지 한번 더"). 둘째 벌은 새로 만들지 않고 복사해 화면 가까운 쪽(+Z, 책의 아래쪽)에 바로 보이게 둔다(until=10 = 숨김 없음).
 s10 = A.steps[9]; s10.kw.pop("noPart", None)
@@ -258,7 +258,7 @@ case = s14.place_next("건전지 케이스", R_case, "h1", sup, "h1", offset=(0,
 mb = s14.place_next("메인보드1", cols(Z, Y, -X), "h1", case, "h14", offset=(0, case.hole("h14")["len"], 0), dir=[0, 1, 0], joinOrder=2)
 for _h in ("h1", "h13", "h14", "h26"):
     s14.attach("8볼트", np.eye(3), {"p1": (mb, _h)}, joinOrder=3)
-s14.cam = (-1.05, 0.85, False, None, None, None); s14.camSrc = "eye"
+s14.cam = (-1.08, 0.62, False, None, None, None); s14.camSrc = "fit"
 # ── 케이블·모드 (교재 39쪽 15번, 40쪽 작동방법) ── 모터선은 검정+흰 2선이라 cubo_finish 의 3선 중 가운데 줄만 쓴다. 자리는 메타 부품 3D(make-metasky-parts metaMainboard)에서 읽은 것:
 #   메인보드 부품 로컬 = L·R 2핀 (∓21.5, 윗면 6, -7.5) / 모드 1번 칸 (-15.5, 6, -15.5) / 아랫면 옆 BAT 잭 (-16.5, 1.5, 35.5). 로컬 +z = 버튼 쪽(세계 -X), 로컬 x = 세계 z.
 import cubo_finish_meta as fin
