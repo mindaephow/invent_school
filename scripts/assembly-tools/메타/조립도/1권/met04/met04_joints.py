@@ -7,7 +7,7 @@ A = "met-1-met04"; NOTE = "[색칠할 부품 = part_a, 좌표는 part_a 기준 �
 def post(t, rows):
     urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/" + t, data=json.dumps(rows).encode("utf-8"), method="POST",
         headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print(t, len(rows), "등록")
-if q.get("ivs_assembly_joints", "assembly_id=eq.%s&select=joint_id" % A): sys.exit("이미 등록됨")
+HAVE = {j["joint_id"] for j in q.get("ivs_assembly_joints", "assembly_id=eq.%s&select=joint_id" % A)}   # 있는 관절은 건너뛴다
 J, G = [], []
 for no, side, sup, bolt, wheel, nut in (("1", "왼쪽", 5, 21, 1, 17), ("2", "오른쪽", 6, 22, 2, 21)):
     ms = ["10서포트 %d번" % sup, "데코바퀴 %d번" % wheel, "5볼트 %d번" % bolt, "너트 %d번" % nut]
@@ -16,4 +16,13 @@ for no, side, sup, bolt, wheel, nut in (("1", "왼쪽", 5, 21, 1, 17), ("2", "�
         note=NOTE + side + " 팔 끝. 서포트 돌기가 팔 프레임 구멍에서 돈다(모터 없음)."))
     G.append(dict(assembly_id=A, group_id="caster" + no, name=side + " 데코바퀴 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="caster" + no,
         members=[{"name": n} for n in ms], note="바퀴가 육각 서포트에 물려 볼트·너트와 함께 돈다(12번)."))
+# 13번 작은기어: DC모터 축(p1)에 직접 끼움. 고정 볼트가 없어 색칠 부품 = 축이 달린 DC모터(기어는 members 에만).
+for no, side, ax in (("1", "오른쪽", 1), ("2", "왼쪽", 2)):   # DC모터 1번 = +X
+    J.append(dict(assembly_id=A, joint_id="gear" + no, name=side + " 작은기어 축", step=13, group_id="gear" + no, kind="axis", rides_group_id=None, is_driver=True,
+        part_a="DC모터 %s번" % no, part_b="작은기어 %s번" % no, pivot_x=9, pivot_y=20.9, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note=NOTE + "[모터직결] " + side + " DC모터 축에 끼운 작은기어(고정 볼트 없음)."))
+    G.append(dict(assembly_id=A, group_id="gear" + no, name=side + " 작은기어", parent_group_id=None, kind="body", link_length=None, root_joint_id="gear" + no,
+        members=[{"name": "작은기어 %s번" % no}], note="모터 축과 함께 돈다(13번)."))
+J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
+if not J: sys.exit("이미 등록됨")
 post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)

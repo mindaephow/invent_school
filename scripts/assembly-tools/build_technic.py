@@ -149,6 +149,9 @@ try:   # number_start 가 적은 "지금까지 작업한 번호"(손 좌표 삭�
     _wf0 = os.path.join("refs", name, "_worked_upto.json")
     if os.path.exists(_wf0): _UP0 = min(_UP0, int(json.load(open(_wf0, encoding="utf-8")).get("upto", 0)) + 1)   # +1 = 지금 하는 번호 바로 다음까지 미리 본다
 except Exception: pass
+# 검증 절차는 지금 하는 번호(upto = number_start 가 적음)까지 본다 — 그림·읽기 표가 아직 없어 지금 번호가 빠지던 틈(2026-12-30)
+try: _UPV = int(json.load(open(os.path.join("refs", name, "_worked_upto.json"), encoding="utf-8")).get("upto", 0))
+except Exception: _UPV = _UP0
 _cnt = {}; _cur = None
 for line in (out0 + chr(10) + out).splitlines():
     s = line.strip()
@@ -156,11 +159,11 @@ for line in (out0 + chr(10) + out).splitlines():
     if _h: _cur = _h; _cnt.setdefault(_h, [s, 0]); continue
     _m = re.match(r"(\d+)단계", s)
     if _cur and _m:
-        _lim0 = (_UP0 - 1) if (_cur.startswith("단계별 검증 절차") and os.path.exists(os.path.join("refs", name, "_worked_upto.json"))) else _UP0   # 검증 절차는 '지금 하는 번호'까지만 막는다 — 미리 보는 다음 번호(+1)의 초안 문제가 지금 번호 저장을 막지 않게(A1)
+        _lim0 = _UPV if (_cur.startswith("단계별 검증 절차") and os.path.exists(os.path.join("refs", name, "_worked_upto.json"))) else _UP0   # 검증 절차는 '지금 하는 번호'까지만 막는다 — 미리 보는 다음 번호(+1)의 초안 문제가 지금 번호 저장을 막지 않게(A1)
         if int(_m.group(1)) <= _lim0: _cnt[_cur][1] += 1
     elif s and not _m: _cur = None
 for _h, (_s, _n) in _cnt.items():
-    if _n: bad.append("%s %d (1~%d번)" % (_h.rstrip(":"), _n, (_UP0 - 1) if (_h.startswith("단계별 검증 절차") and os.path.exists(os.path.join("refs", name, "_worked_upto.json"))) else _UP0))
+    if _n: bad.append("%s %d (1~%d번)" % (_h.rstrip(":"), _n, _UPV if (_h.startswith("단계별 검증 절차") and os.path.exists(os.path.join("refs", name, "_worked_upto.json"))) else _UP0))
 for line in (out0 + chr(10) + out).splitlines():
     s = line.strip()
     if s.startswith("안내점 맞물림 없는 부품:") and not s.endswith(" 0"):   # 안내점(marks)이 가리키는 구멍에 돌기가 제자리에서 안 들어가 있으면 화살표가 안 나온다(드롭체커 27번). <이름>_rules.json 에 "mate_marks": true 인 조립도만 막고, 나머지는 경고로 보여 준다(옛 조립도 ✓ 번호는 못 고친다)

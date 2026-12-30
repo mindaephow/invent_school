@@ -5,5 +5,37 @@
    "이유": "rulecheck 를 실행하지 못함: [Errno 22] Invalid argument",
    "해결": "python rulecheck.py met04 를 돌려 오류를 본다"
   }
+ ],
+ "13": [
+  {
+   "과정": "앞 번호 12 필수 산출물",
+   "이유": "홀라인 그림: 격자(fits)는 있는데 격자·축선 그림 1·2번이 없음 — python refs_rect_meta.py met04 12 로 만들고 DB 에 올린다(D14); 링 대조: 책 링↔칸·줄 대조 그림(NN_4.jpg)이 없음 — python cellmap_meta.py met04 12 로 만들어 읽기 표 '링'·모델 결합 구멍과 맞춘다(record_ch; 양쪽 홀라인: 격자가 1개뿐 — 받는 쪽과 끼우는 쪽 둘 다 crop_ticks→holefit 로 만든다(D2). 가려져 못 만들면 시도·수치를 읽기 표 판단과정에 '⚠ 양쪽 …' 으로 적는다",
+   "해결": "빠진 산출물을 규칙 순서(D14: crop_ticks → holefit → axes_fit → refs_rect → DB 업로드)대로 만든다 — python rulecheck_meta.py met04 12"
+  },
+  {
+   "과정": "앞 번호 12",
+   "이유": "사용자 ✓ 도, 지금 내용과 같은 비교 증거(record_check)도 없음",
+   "해결": "화면에서 책과 나란히 비교하고 record_check_meta.py 로 증거를 남긴다(05 5-5)"
+  },
+  {
+   "과정": "규칙 점검 11번",
+   "이유": "증거 — 비교 뒤 내용이 바뀜 — 다시 비교한다",
+   "해결": "python rulecheck_meta.py met04 11 로 해결 방법을 보고 먼저 끝낸다(화면에서 책과 나란히 비교한 뒤 python record_check_meta.py <이름> <번호> <캡처.png> \"<비교 결과>\" 로 증거를 남긴다(내용이 바뀌었으면 다시).)"
+  },
+  {
+   "과정": "규칙 점검 11번",
+   "이유": "홀라인 그림 — 격자(fits)는 있는데 격자·축선 그림 1·2번이 없음 — python refs_rect_meta.py met04 11 로 만들고 DB 에 올린다(D14)",
+   "해결": "python rulecheck_meta.py met04 11 로 해결 방법을 보고 먼저 끝낸다(05_조립.md)"
+  },
+  {
+   "과정": "규칙 점검 11번",
+   "이유": "링 대조 — 책 링↔칸·줄 대조 그림(NN_4.jpg)이 없음 — python cellmap_meta.py met04 11 로 만들어 읽기 표 '링'·모델 결합 구멍과 맞춘다(record_check_meta.py 가 자동으로 돌린다)",
+   "해결": "python rulecheck_meta.py met04 11 로 해결 방법을 보고 먼저 끝낸다(05_조립.md)"
+  },
+  {
+   "과정": "규칙 점검 11번",
+   "이유": "점검 칩 — 점검 뒤 번호 내용이 바뀜(낡음) — python verify_step_meta.py met04 11 를 다시 돌린다",
+   "해결": "python rulecheck_meta.py met04 11 로 해결 방법을 보고 먼저 끝낸다(05_조립.md)"
+  }
  ]
 }

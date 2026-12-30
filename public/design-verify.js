@@ -91,7 +91,8 @@
             const anyPa = upto.some((u) => paNow(u.ref, si))
             const uptoD = anyPa ? upto.map((u) => { const pa = paNow(u.ref, si); return pa ? { ...u, p: pa.p, r: pa.r } : u }) : upto
             const byD = new Map(uptoD.map((u) => [u.key, u]))
-            const holesD = anyPa ? mates.check(uptoD, conn).mated.filter((m) => m.into === a.key) : myHoles
+            // 같은 번호에서 나중에(joinOrder 가 큰) 들어오는 부품의 돌기는 고정 돌기가 아니다 — 바퀴를 씌운 뒤 위에서 넣는 볼트(메타 청소로봇 12번 오탐, 2026-12-30)
+            const holesD = (anyPa ? mates.check(uptoD, conn).mated.filter((m) => m.into === a.key) : myHoles).filter((m) => { const h = byD.get(m.part); return !(h && h.step === si && (h.ref.joinOrder ?? 1) > (pt.joinOrder ?? 1)) })
             const okAny = holesD.some((m) => { const host = byD.get(m.part); const hw = host && worldOf(host); const peg = hw && hw.pegs.find((q) => q.id === m.peg); return peg && (dot(norm(peg.dir), d) >= 0.9 || (peg.len >= 30 && dot(norm(peg.dir), d) <= -0.9)) }) // 축처럼 긴 돌기는 양 끝 어느 쪽에서도 끼운다(안쪽 부시)
             if (holesD.length && !okAny) issues.push(`${si}단계 ${a.n}: 띄우는 방향 dir=${axisName(d)} 이면 고정된 돌기가 ${axisName(d)} 쪽을 향해야 하는데 연결된 돌기가 모두 다른 쪽을 향함(방향 어긋남)`)
           }

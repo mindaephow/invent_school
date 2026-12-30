@@ -96,8 +96,10 @@
 "noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은기어": 2
+},
+"noPart": false
 },
 "14": {
 "parts": {},

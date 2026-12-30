@@ -221,7 +221,7 @@ for _set, _br, _side, _nm in ((_arm, _br11[0], -1, "왼팔"), (list(_copy.parts)
     s11.move_made(Group(_nm, _set), rot_y(90), pivot=_pv11, shift=tuple(float(v) for v in (_to11 - _pv11)), dir=[_side, 0, 0],
                   group=_nm, marks="auto", recv=[_br])
     for _hid in ("h16", "h18"): s11.attach("5볼트", np.eye(3), {"p1": (_f, _hid)}, hostPose=True, joinOrder=2)
-s11.cam = (0.0, 0.75, False, None, None, None); s11.camSrc = "eye"
+s11.cam = (-0.02, 0.72, False, [(-245, 126, 41), (245, 126, 41)], None, None); s11.camSrc = "fit"
 
 # ── 12 ── 교재 50쪽: 데코바퀴 2개를 눕혀(축 세로) 양쪽 팔 앞 끝 10서포트에 씌우고 위에서 5볼트 2(너트 없음 = 서포트 암나사).
 #        아래 = 육각 홈(서포트), 위 = 볼트 머리 구멍. 바퀴 자세 = 서포트 자세(육각 각도 맞춤)
@@ -231,7 +231,15 @@ for _set in (_arm, list(_copy.parts)):
     _sp, _f = _set[_arm.index(_sp8)], _set[_arm.index(_f8)]
     _bt = s12.attach("5볼트", np.eye(3), {"p1": (_sp, "h1")}, hostPose=True, joinOrder=2)
     s12.recv("데코바퀴", _sp.R, {"h1": (_bt, "p1")}, dir=[0, 1, 0], against=(_f, "h29"), holeThick=True, joinOrder=1)
-s12.cam = (1.0, 0.85, False, None, None, None); s12.camSrc = "eye"
+s12.cam = (0.9, 0.94, False, [(-150, 147, 49), (150, 147, 49)], None, None); s12.camSrc = "fit"
+
+# ── 13 ── 교재 51쪽: 작은기어 2개를 DC모터 2개의 축(p1)에 바깥에서 끼운다(책: 축 끝 링 ↔ 기어 구멍 링, 양쪽 모터). 볼트 없음.
+s13 = A.steps[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 작은기어 2개를 양쪽 DC모터 축에 바깥에서 끝까지 끼워요."
+for _mt in [q for q in A.steps[2].parts if q.n == "DC모터"]:
+    _d = np.sign(_mt.peg("p1")["dir"][0])   # +1 = +X 쪽 모터
+    s13.recv("작은기어", rot_z(-90 * _d), {"h1": (_mt, "p1")}, dir=[float(_d), 0, 0], joinOrder=1)
+s13.cam = (1.44, 0.98, False, None, None, None); s13.camSrc = "fit"
 
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade
 for _k, _ms, _nm in ((4, range(1, 4), "1~3번 몸체"), (6, range(1, 6), "1~5번 몸체"), (8, range(1, 8), "1~7번 몸체"),
