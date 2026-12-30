@@ -137,6 +137,36 @@ for _sg, _br in zip((1, -1), [q for q in s5.parts if q.n == "23브라켓"]):   #
                   marks=[[float(v) for v in _sp.peg("p1")["pos"] + _sp.peg("p1")["dir"] * _sp.peg("p1")["len"] / 2]], joinOrder=2)
 s6.cam = (-0.98, 1.22, False, None, None, None); s6.camSrc = "fit"
 
+# ── 7 ── 교재 77쪽 7번: 판 앞 끝(x -55 줄) 바깥에 115프레임을 가로(±Z)로 같은 높이에 놓고, 135브라켓 2개의 탭을 둘 아래에 댄다.
+#   링 = 판 x -55 줄 z ±15(5번 볼트 안쪽 C·F 옆 구멍)와 프레임 h5·h11(z ∓·±15). 8볼트 4 위에서, 너트 4 아래. 브라켓 다리는 앞 아래.
+#   프레임 x 자리 = 브라켓 탭 두 구멍 간격(10)에서 계산 → 판 앞 끝과 2mm 틈(판 가장자리 여유 4 + 프레임 반폭 4 = 8).
+s7 = A.steps[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 판 앞 끝에 115프레임을 나란히 대고, 135브라켓 2개를 판과 프레임 아래에 걸쳐요. 위에서 8볼트를 끼워 아래에서 너트로 조여요."
+_RB7 = np.diag([1.0, -1.0, -1.0])   # 135브라켓: 탭(로컬 +x)이 뒤(판 쪽), 꺾인 다리는 앞 아래
+_RF7 = np.column_stack([(0, 0, 1), (0, 1, 0), (-1, 0, 0)]).astype(float)   # 프레임 긴 축 = Z
+for _ph, _fh in (("h27", "h5"), ("h79", "h11")):   # -Z, +Z
+    _bp = s7.attach("8볼트", np.eye(3), {"p1": (base, _ph)}, hostPose=True, joinOrder=2)
+    _br = s7.recv("135브라켓", _RB7, {"h2": (_bp, "p1")}, dir=[0, -1, 0], against=(base, _ph), holeThick=True, hostPose=True, joinOrder=1)
+    if _fh == "h5":   # 프레임은 한 장 — 첫 브라켓의 앞 구멍(h1) 위에 앉힌다(두께 반씩)
+        _lift = (_br.hole("h1")["len"] + partlib.get("115프레임")["holes"][0]["len"]) / 2
+        _fr = s7.place_next("115프레임", _RF7, _fh, _br, "h1", offset=(0, _lift, 0), joinOrder=1)   # 책: 프레임은 띄우지 않고 제자리(앞 끝)에 그려져 있다
+    _bf = s7.attach("8볼트", np.eye(3), {"p1": (_fr, _fh)}, joinOrder=2)
+    s7.recv("너트", np.eye(3), {"h1": (_bp, "p1")}, joinOrder=3)
+    s7.recv("너트", np.eye(3), {"h1": (_bf, "p1")}, joinOrder=3)
+s7.cam = (-1.12, 0.98, False, None, None, None); s7.camSrc = "fit"
+
+# ── 8 ── 교재 77쪽 8번(창고 2, 새 묶음): 315프레임 1 + 135브라켓 2(양 끝 아래) + 8볼트 4(위) + 너트 4(아래).
+#   링 = 긴 방향 끝 열(1·15)의 A·C 줄(가운데 B 비움) = h1·h31, h15·h45. 탭은 프레임 폭 방향(10 = 두 구멍 간격), 다리는 C 쪽(앞 = -X)으로 아래.
+s8 = A.steps[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 315프레임 양 끝 아래에 135브라켓을 대고, 위에서 8볼트 4개를 끼워 아래에서 너트로 조여요."
+_fr8 = s8.place("315프레임", _RF7, (0, 1, 0))   # 긴 축 = Z, C 줄(로컬 z+5) = -X
+for _hs in (("h1", "h31"), ("h15", "h45")):   # -Z 끝, +Z 끝 — (앞 C, 뒤 A)
+    _bs = [s8.attach("8볼트", np.eye(3), {"p1": (_fr8, _h)}, joinOrder=2) for _h in _hs]
+    s8.recv("135브라켓", _RB7, {"h1": (_bs[0], "p1"), "h2": (_bs[1], "p1")}, dir=[0, -1, 0], against=(_fr8, _hs[0]), holeThick=True, joinOrder=1)
+    for _b in _bs:
+        s8.recv("너트", np.eye(3), {"h1": (_b, "p1")}, joinOrder=3)
+s8.cam = (-1.01, 0.80, False, None, None, None); s8.camSrc = "fit"
+
 # ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
 _HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
 _SHOW = {9: [8], 13: [12], 15: [14]}   # 9·13·15 책 그림 = 새 묶음을 본체에 합침
