@@ -112,6 +112,18 @@ for _mo, _sg in zip([q for q in s3.parts if q.n == "DC모터"], (1, -1)):
     s4.attach("5볼트", _Rw, {"p1": (_wh, "h1")}, joinOrder=2)
 s4.cam = (1.58, 0.84, False, None, None, None); s4.camSrc = "fit"
 
+# ── 5 ── 교재 78쪽 5번: 바퀴 반대쪽 앞 끝(판 x -55 줄)에 23브라켓 2개. 구멍 2개 탭은 판 아랫면, 구멍 3개 날개는 바깥(±Z)에서 아래로.
+#   링 = 글자 A·B(z -35·-25) / G·H(z +25·+35) 4곳(mkfit3d 05_P 1.37px). 8볼트는 위에서(머리 위), 너트 4개는 탭 아래.
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 바퀴 반대쪽 앞 끝에 23브라켓 2개를 판 아래에 대고, 위에서 8볼트를 끼워 아래에서 너트로 조여요. 구멍 3개 날개는 바깥에서 아래를 향해요."
+for _sg, _hs in ((1, ("h105", "h92")), (-1, ("h1", "h14"))):   # (바깥 구멍, 안쪽 구멍). 2번에서 X축 180° 뒤집어 h1·h14 는 -Z, h105·h92 는 +Z
+    _R = np.column_stack([(0, 0, _sg), (0, -1, 0), (_sg, 0, 0)]).astype(float)   # 탭(로컬 x)이 판 끝 줄 방향, 날개(+x)가 바깥
+    _bs = [s5.attach("8볼트", np.eye(3), {"p1": (base, _h)}, hostPose=True, joinOrder=2) for _h in _hs]
+    s5.recv("23브라켓", _R, {"h1": (_bs[0], "p1"), "h2": (_bs[1], "p1")}, dir=[0, -1, 0], against=(base, _hs[0]), holeThick=True, hostPose=True, joinOrder=1)
+    for _b in _bs:
+        s5.recv("너트", np.eye(3), {"h1": (_b, "p1")}, joinOrder=3)   # 볼트(2) 뒤 — 화살표가 볼트 끝에서 시작(G12)
+s5.cam = (-1.58, 0.86, False, None, None, None); s5.camSrc = "fit"
+
 # ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
 _HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
 _SHOW = {9: [8], 13: [12], 15: [14]}   # 9·13·15 책 그림 = 새 묶음을 본체에 합침
