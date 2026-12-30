@@ -210,6 +210,15 @@ for _leg, _fh, _h in zip(_leg10, ("h16", "h30"), _h4):
                    marks=[[float(v) for v in _b.peg("p1")["pos"] + _b.peg("p1")["dir"] * _b.peg("p1")["len"] / 2]], joinOrder=3)
 s10.cam = (-1.50, 0.88, False, None, None, None); s10.camSrc = "fit"
 
+# ── 11 ── 교재 78쪽 11번: 앞 끝 옆(±Z)의 10서포트(6번) 2개에 바깥에서 데코바퀴를 끼우고(육각 홈 = 안쪽), 바깥에서 5볼트 1개씩 서포트 암나사에 조인다.
+s11 = A.steps[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 앞쪽 10서포트 양쪽에 데코바퀴를 바깥에서 끼우고, 바깥에서 5볼트를 1개씩 조여요."
+for _sg, _sp, _br in zip((1, -1), [q for q in s6.parts if q.n == "10서포트"], [q for q in s5.parts if q.n == "23브라켓"]):   # +Z, -Z
+    _Rd = np.column_stack([(1, 0, 0), (0, 0, _sg), (0, -_sg, 0)]).astype(float)   # 바퀴·볼트 로컬 +y = 바깥(+y 면 = 볼트 머리 자리, -y 면 = 육각 홈)
+    _bd = s11.attach("5볼트", _Rd, {"p1": (_sp, "h1")}, joinOrder=2)
+    s11.recv("데코바퀴", _Rd, {"h1": (_bd, "p1")}, dir=[0, 0, _sg], against=(_br, "h5"), holeThick=True, joinOrder=1)
+s11.cam = (-1.50, 0.88, False, None, None, None); s11.camSrc = "eye"
+
 # ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
 _HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
 _SHOW = {9: [8], 13: [12], 15: [14]}   # 9·13·15 책 그림 = 새 묶음을 본체에 합침
