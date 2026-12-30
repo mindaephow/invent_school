@@ -343,16 +343,22 @@
 "noPart": false
 },
 "53": {
-"parts": {},
-"noPart": true
+"parts": {
+"T축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "54": {
-"parts": {},
-"noPart": true
+"parts": {
+"T축": 1,
+"부시": 1
+},
+"noPart": false
 },
 "55": {
 "parts": {},
-"noPart": true
+"noPart": false
 },
 "56": {
 "parts": {},
