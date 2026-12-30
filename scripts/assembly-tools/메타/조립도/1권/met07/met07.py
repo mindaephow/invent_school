@@ -233,6 +233,23 @@ for _h in ("h1", "h3"):
 _box12 = [_fr10.hole("h1")["pos"] - np.array([partlib.get("111프레임")["size"][0], 0, 0]), _fr11.hole("h15")["pos"]]   # 왼쪽 부품 패널에 111 묶음이 가리지 않게 111 길이만큼 왼쪽 여유
 s12.cam = (-0.13, 0.78, False, _box12, None, None); s12.camSrc = "fit"
 
+# ── 13 ── 교재 91쪽 13번(창고 4): 왼쪽(111 끝) 10서포트에 데코바퀴, 오른쪽(115 끝) 10서포트에 작은바퀴 — 바깥(위)에서 5볼트 1개씩. 바퀴는 육각 홈·보스가 아래, 볼트 머리 면(작은바퀴는 작은 구멍 6 원판)이 위.
+#   "※ 10~13번 한번 더 만들기" = 완성한 팔을 copy_to_slot 로 한 벌 더(책처럼 앞쪽 +Z 에 나란히).
+s13 = A.steps[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 왼쪽 서포트에 데코바퀴, 오른쪽 서포트에 작은바퀴를 끼우고 바깥에서 5볼트로 조여요. 10번부터 13번까지 한 번 더 만들어요."
+_b = s13.attach("5볼트", np.eye(3), {"p1": (_sp10, "h1")}, joinOrder=2)
+s13.recv("데코바퀴", np.eye(3), {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_fr10, "h2"), holeThick=True, joinOrder=1)
+# 작은바퀴: 서포트 윗면에 원판 밑면이 얹히고(원판 밑면 = 작은 구멍 h2 의 아래 끝), 볼트 머리는 가운데 오목 바닥에 앉는다(attach 가 _HEAD_SEAT 로 자리 계산)
+_h2s = next(h for h in partlib.get("작은바퀴")["holes"] if h["id"] == "h2")
+_disc = float(np.array(_h2s["pos"], float)[1]) - _h2s["len"] / 2
+_sw = s13.place_next("작은바퀴", np.eye(3), "h1", _sp11, "h1", offset=(0, _sp11.hole("h1")["len"] / 2 - _disc, 0), dir=[0, 1, 0], joinOrder=1)
+s13.attach("5볼트", np.eye(3), {"p1": (_sw, "h1")}, joinOrder=2)
+_gap13 = 2 * partlib.get("데코바퀴")["size"][2]   # 두 팔 사이(바퀴 지름의 2배 — 책 13번 그림 비율)
+_z13 = np.array([0.0, 0.0, _gap13])
+s13.copy_to_slot(Group("팔 둘째 벌(바퀴 막대)", list(s10.parts)), 4, "팔 둘째 벌", 13, shift=tuple(float(v) for v in (_sh12 + _z13)))   # 10번 부품은 옮기기 전 자세(_base)로 복사되므로 12번 이동량을 더한다
+s13.copy_to_slot(Group("팔 둘째 벌", list(s11.parts) + list(s12.parts) + list(s13.parts[:4])), 4, "팔 둘째 벌", 13, shift=tuple(float(v) for v in _z13))
+s13.cam = (-0.04, 0.89, False, None, None, None); s13.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met07")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
