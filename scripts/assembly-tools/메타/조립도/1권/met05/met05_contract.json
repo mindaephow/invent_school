@@ -37,8 +37,12 @@
 "noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"115프레임": 1,
+"30서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "7": {
 "parts": {},

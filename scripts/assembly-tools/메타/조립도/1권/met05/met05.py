@@ -157,6 +157,16 @@ for _hid in ("h68", "h76", "h3", "h11"):   # 책 분홍 링 4곳: (3열, D줄)·
     s5.place_rest("너트", R_nup, "h1", mf, _hid, toward=(0, -1, 0), via=(_sp5, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)   # 너트는 판 밑면에 — 면 규칙으로 계산(recv 는 서포트 돌기 뿌리(판 속)에 앉힌다)
 s5.cam = (-0.76, 1.02, False, None, None, None); s5.camSrc = "fit"   # mkfit3d 05_P: 점 10개 평균 1.9px
 
+# ── 6 ── 교재 62쪽 6번(창고 3): 115프레임(1·A 가 왼쪽, META 오른쪽) 3번·13번 구멍에 30서포트 2를 위에서 꽂고 밑에서 너트 2 (책 왼쪽 분홍 링 2곳)
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 115프레임의 3번·13번 구멍에 30서포트 2개를 위에서 꽂고, 프레임 밑에서 너트(넓은 면이 프레임 쪽)로 조여요."
+_y6 = partlib.get("30서포트")["pegs"][0]["len"] - partlib.get("115프레임")["holes"][0]["len"] / 2   # 작업대 높이: 아래로 나온 서포트 나사 끝이 바닥
+fr6 = s6.place("115프레임", np.eye(3), (0, _y6, 0))          # 새 창고 첫 부품
+for _hid in ("h3", "h13"):
+    _sp6 = s6.attach("30서포트", np.eye(3), {"p1": (fr6, _hid)}, joinOrder=1)
+    s6.place_rest("너트", R_nup, "h1", fr6, _hid, toward=(0, -1, 0), via=(_sp6, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+s6.cam = (-0.02, 0.84, False, None, None, None); s6.camSrc = "fit"   # mkfit3d 06_P: 점 11개 평균 1.85px
+
 mv.auto_hover(A)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
