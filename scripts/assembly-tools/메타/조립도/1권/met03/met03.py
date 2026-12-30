@@ -28,7 +28,7 @@ import json, sys
 import numpy as np
 from asmlib_meta import *
 
-A = Asm("met-1-met03", "바이크로봇 할리할리", "교재 34~39쪽 · 바이크로봇 할리할리 (1~15단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+A = Asm("met-1-met03", "바이크로봇 할리할리", "교재 34~39쪽 · 바이크로봇 할리할리 (1~15단계)", camera={"target": [90, 45, 0], "radius": 430, "theta": 2.55, "phi": 0.75},
         listNote="리모컨은 조립하지 않는 부품이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met03_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
@@ -259,6 +259,52 @@ mb = s14.place_next("메인보드1", cols(Z, Y, -X), "h1", case, "h14", offset=(
 for _h in ("h1", "h13", "h14", "h26"):
     s14.attach("8볼트", np.eye(3), {"p1": (mb, _h)}, joinOrder=3)
 s14.cam = (-1.05, 0.85, False, None, None, None); s14.camSrc = "eye"
+# ── 케이블·모드 (교재 39쪽 15번, 40쪽 작동방법) ── 모터선은 검정+흰 2선이라 cubo_finish 의 3선 중 가운데 줄만 쓴다. 자리는 메타 부품 3D(make-metasky-parts metaMainboard)에서 읽은 것:
+#   메인보드 부품 로컬 = L·R 2핀 (∓21.5, 윗면 6, -7.5) / 모드 1번 칸 (-15.5, 6, -15.5) / 아랫면 옆 BAT 잭 (-16.5, 1.5, 35.5). 로컬 +z = 버튼 쪽(세계 -X), 로컬 x = 세계 z.
+import cubo_finish_meta as fin
+_on = lambda q, x, y, z: q.p + q.R @ np.array((x, y, z), float)
+_line = lambda P, r, c: {"pts": [[round(float(v), 2) for v in p] for p in P], "closed": False, "r": r, "color": c}
+_segs = lambda P, r, c: [_line([a, b], r, c) for a, b in zip(P, P[1:])]
+def _round(P, n=6):                                                # 꺾은 점을 부드럽게
+    Q = [P[0]] + P + [P[-1]]
+    return [0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+            for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]) for t in np.linspace(0, 1, n, endpoint=False)] + [P[-1]]
+BLK, L_C, R_C, PW_C = 0x111214, 0x22c55e, 0xf59e0b, 0xff2d75       # 짝 색: 왼쪽 모터 · 오른쪽 모터 · 전원
+def mode_mark(q): return _line([_on(q, -15.5 + d, 6.3, -15.5) for d in (-1.6, 1.6)], 1.45, 0x29a9e0)   # 리모컨 모드 1번 칸
+mode1 = mode_mark(mb)
+s14.kw["bands"] = [dict(mode1, follow="14:1")]                     # 14번에서 메인보드가 떠 있으면 같이 뜬다
+cables = [mode1]
+for lx, col in ((-21.5, L_C), (21.5, R_C)):                         # -21.5 = 왼쪽(-Z) L, +21.5 = 오른쪽(+Z) R
+    # 책 15번 "검정색 선이 아래": 버튼 쪽(로컬 +z)으로 휘는 고리의 안쪽(아래) 줄이 검정
+    blk = _round([_on(mb, lx, *p) for p in ((11.5, -6.4), (16, -6.4), (17.5, -2), (17, 4), (13, 9))])
+    wht = _round([_on(mb, lx, *p) for p in ((11.5, -8.6), (18, -8.6), (20, -2), (19.3, 5), (15, 11))])
+    w = fin.wires([blk, wht])
+    cables += [dict(w[1], color=BLK), w[4]]
+    cables += [_line([_on(mb, lx, 6.4, -7.5), _on(mb, lx, 11.5, -7.5)], 2.4, BLK)]     # 꽂힌 2핀 플러그
+    cables += fin.ties([(tuple(_on(mb, lx, 14, -7.5)), col)])
+    c_ = [_on(mb, lx + dx, 6.7, -7.5 + dz) for dx, dz in ((-3.4, -3), (3.4, -3), (3.4, 3), (-3.4, 3))]
+    cables += _segs(c_ + c_[:1], 0.45, col)                                             # 단자 테두리
+    # 모터 쪽: 부품에 있는 선 토막(몸통 -X 끝)에 같은 색 띠. 플러그는 그리지 않는다
+    mo = next(q for q in s3.parts if q.n == "DC모터" and float(drawn(q).p[2]) * lx > 0)
+    e = drawn(mo); e = e.p + e.R @ np.array((27.0, -14.0, 0.0))
+    cables += [_line([e + (0, -3, 0), e + (0, 3, 0)], 1.7, col)]
+# 전원 케이블: 건전지 케이스 -X 쪽 면 ↔ 메인보드 -X 쪽 면 BAT 잭. 양 끝 플러그 + 짧은 선(긴 중간 선은 그리지 않는다)
+for q, loc, way in ((mb, (-16.5, 1.5, 35.5), ((0, 0, 0), (4, 1, 0), (6, 7, 0), (6, 13, 0))),
+                    (case, (0, 0, 35.5), ((0, 0, 0), (4, -1, 0), (6, -6, 0), (6, -11, 0)))):
+    j = _on(q, *loc); out = q.R @ np.array((0.0, 0.0, 1.0))
+    end = j + out * 6
+    P = [end + out * a + np.array((0.0, b, 0.0)) for a, b, _ in way]
+    cables += [_line([j, end], 2.4, BLK)] + [dict(fin.wires([_round(P)])[1], color=BLK, r=1.2)]
+    cables += fin.ties([(tuple(P[-1] - (P[-1] - P[-2]) * 0.6), PW_C)])
+    c_ = [_on(q, loc[0] + dx, loc[1] + dy, loc[2] + 0.2) for dx, dy in ((-2.8, -2.8), (2.8, -2.8), (2.8, 2.8), (-2.8, 2.8))]
+    cables += _segs(c_ + c_[:1], 0.45, PW_C)
+# ── 15 ── 교재 39쪽: 새 부품 없이 케이블만
+s15 = A.steps[14]                                                     # 새 부품이 없는 번호 — noPart 는 그대로 둔다
+s15.note = "[교재 15] 전원 케이블을 연결하고, 왼쪽 DC모터 선은 메인보드 왼쪽(L), 오른쪽 선은 오른쪽(R) 커넥터에 검정색 선이 아래로 오게 꽂아요."
+s15.kw["bands"] = cables; s15.kw["madeNoPart"] = True
+s15.cam = (2.75, 0.8, False, [[-70.0, 0.0, -60.0], [-70.0, 0.0, 60.0], [70.0, 0.0, -60.0], [-60.0, 90.0, 0.0]], None, None); s15.camSrc = "fit"
+A.meta["finalSlot"] = 0
+A.meta["finalBands"] = list(cables)
 import hovercheck
 import stepchecks_meta; stepchecks_meta.apply(A, "met03")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u

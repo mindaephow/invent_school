@@ -117,7 +117,9 @@ def approve(name, n, shot, note, a):
             sys.exit("❌ %s — replay_snippet.js 를 javascript_tool 로 돌려 JSON 을 `python replay_log.py save %s %s <json 파일>` 로 저장한다. 못 봤으면 --재생못봄 \"<사유 30자 이상>\"" % (msg, name, n))
         note = note + " [재생 못 봄: %s]" % why.strip()
     else: print("✓", msg)
-    r = subprocess.run([sys.executable, os.path.join(HERE, "record_check.py"), "--감독", name, str(n), shot, note], cwd=HERE, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    import brands; rc = os.path.join(HERE, "record_check_%s.py" % brands.brand_of(name))   # 브랜드 사본이 있으면 그것 — 큐보용은 지문(stepfp)이 달라 기록 직후 "바뀜"으로 뜬다(met03 14번, 2026-12-30)
+    if not os.path.exists(rc): rc = os.path.join(HERE, "record_check.py")
+    r = subprocess.run([sys.executable, rc, "--감독", name, str(n), shot, note], cwd=HERE, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
     if r.returncode != 0: sys.exit("❌ 감독 증거를 못 남겼다 — 위 출력의 원인을 고친다")
     rp = asmpath.resolve(name + "_read.json"); rd = json.load(open(rp, encoding="utf-8"))   # 승인 = 9단계 끝. 안 올리면 설명에 "작업 중 8/9단계"가 남는다(racingcar 7~10번, 2026-12-28)
     if str((rd.get(str(n)) or {}).get("단계") or 9) != "9":
