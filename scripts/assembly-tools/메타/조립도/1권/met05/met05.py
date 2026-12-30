@@ -329,6 +329,19 @@ s16.kw["bands"] = [dict(mode2, follow="16:0")]
 A.meta["finalBands"] = [mode2]               # 18번·완성 작업 때 케이블을 더한다
 s16.cam = (3.12, 1.35, False, None, None, None); s16.camSrc = "fit"   # mkfit3d 16_P: 점 10개 평균 0.66px
 
+# ── 17 ── 교재 66쪽 17번(창고 1): 건전지 케이스를 20서포트 4개(5번, 3·10열 D·H줄) 윗면에 위에서 내려놓고(귀 구멍 = 책 분홍 링: 보드 쪽에서 5번째·13번째) 5볼트 4 를 위에서 조인다(너트 없음). 전원선 면은 뒤(+Z)
+s17 = A.steps[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 건전지 케이스를 메인보드 뒤에서 20서포트 4개 위에 곧게 내려 놓아요. 전원선이 나오는 쪽은 뒤를 향해요. 케이스 양옆 구멍의 5번째·13번째를 서포트 윗구멍에 맞추고 5볼트 4개를 위에서 넣어 조여요."
+_sup = sorted((q for q in s5.parts if q.n == "20서포트"), key=lambda q: (float(q.p[0]), float(q.p[2])))   # -X 앞(D)·뒤(H), +X 앞·뒤
+_cl = {h["id"]: h for h in partlib.get("건전지 케이스")["holes"]}
+_dcase = (partlib.get("20서포트")["holes"][0]["len"] + _cl["h1"]["len"]) / 2       # 귀 밑면 = 서포트 윗면
+bc = s17.place_next("건전지 케이스", np.eye(3), "h1", _sup[1], "h1", offset=(0, _dcase, 0), dir=[0, 1, 0], joinOrder=1)
+for _ch, _sp in zip(("h9", "h1", "h22", "h14"), _sup):
+    _v = bc.hole(_ch)["pos"] - _sp.hole("h1")["pos"]
+    print("17번", _ch, "↔ 서포트 xz 어긋남", round(float(np.linalg.norm(_v[[0, 2]])), 3), "틈", round(float(_v[1]) - _dcase, 3))
+    s17.attach("5볼트", np.eye(3), {"p1": (bc, _ch)}, joinOrder=2)
+s17.cam = (-0.81, 0.76, False, None, None, None); s17.camSrc = "fit"   # mkfit3d 17_P: 점 7개 평균 1.87px
+
 mv.auto_hover(A)
 floor_lift(A, 7)   # 6번 묶음을 띄운 자리(판 아래)가 바닥 아래 — 7번 화면 전체를 올린다
 _a8 = floor_lift(A, 8); A.meta["lift"]["8"] = max(_a8, A.meta["lift"].get("7", 0) - _up8)   # 8번 화면 높이를 7번과 같게 이어받는다(몸을 _up8 만큼 올린 것을 뺀다)
@@ -340,7 +353,8 @@ A.meta["lift"]["13"] = max(floor_lift(A, 13), A.meta["lift"]["11"])   # 팔이 4
 A.meta["lift"]["14"] = max(floor_lift(A, 14), A.meta["lift"]["13"])
 _a15 = floor_lift(A, 15); A.meta["lift"]["15"] = max(_a15, A.meta["lift"]["14"]); print("lift 14", A.meta["lift"]["14"], "15 필요", _a15)   # 바퀴·팔 가운데 가장 낮은 것이 바닥
 A.meta["lift"]["16"] = max(floor_lift(A, 16), A.meta["lift"]["15"])
-for _k in range(17, 20): A.meta["lift"][str(_k)] = A.meta["lift"]["16"]   # 임시: 17·18번·완성 작업 때 다시 계산
+A.meta["lift"]["17"] = max(floor_lift(A, 17), A.meta["lift"]["16"])
+for _k in range(18, 20): A.meta["lift"][str(_k)] = A.meta["lift"]["17"]   # 임시: 18번·완성 작업 때 다시 계산
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
