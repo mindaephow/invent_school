@@ -95,12 +95,18 @@
 "noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"건전지 케이스": 1,
+"5볼트": 4
+},
+"noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"20서포트": 4,
+"5볼트": 4
+},
+"noPart": false
 },
 "14": {
 "parts": {},

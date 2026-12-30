@@ -31,7 +31,7 @@ from asmlib_meta import *
 
 import moves_meta as mv
 A = Asm("met-1-met02", "강아지로봇 퍼피", "교재 22~27쪽 · 강아지로봇 퍼피 (1~15단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 1~11번까지 조립했어요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+        listNote="리모컨은 조립하지 않는 부품이에요. 1~13번까지 조립했어요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met02_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met02_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -267,6 +267,37 @@ for fr, h13, h15 in ((fr_f, "h43", "h45"), (fr_n, "h13", "h15")):
     s11.place_next("22브라켓", R22b, "h1", fr, h15, offset=tuple(float(v) for v in -Y * (_t("315프레임", h15) + _t("22브라켓", "h1")) / 2), dir=[1, 0, 0], joinOrder=1)
     for h in ("h31", "h1", h15, h13): s11.attach("5볼트", np.eye(3), {"p1": (fr, h)}, joinOrder=2)
 s11.cam = (0.06, 0.65, False, None, None, None); s11.camSrc = "fit"
+
+# ── 12 ── 교재 25쪽 12번: 11번의 두 다리를 세우고(11번 X→위, Y→앞, Z→+X) 22브라켓 윗날개 위에 건전지 케이스를 위에서 얹어 5볼트 4개(케이스 h13·h11 = +X, h26·h24 = -X ↔ 22브라켓 h3·h4)
+s12 = SKEL[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 다리 2개를 세워 놓고 22브라켓 윗날개 위에 건전지 케이스를 얹어 위에서 5볼트 4개로 조여요."
+M12 = cols(Y, Zf, XL)
+_near = [q for q in s11.parts if q.p[2] > 0]; _far = [q for q in s11.parts if q.p[2] < 0]
+_cz = lambda h: float(np.array(_h("건전지 케이스", h)["pos"], float) @ cols(-XL, Y, -Zf).T @ np.array([1.0, 0, 0]))   # 케이스 구멍의 월드 X(케이스 중심 0)
+_CASE_Z = float((cols(-XL, Y, -Zf) @ np.array(_h("건전지 케이스", "h13")["pos"], float))[2])   # 케이스 중심이 Z=0 일 때 h13 의 월드 Z
+_legs = []
+for _nm, _g, _hole in (("가까운 다리", _near, "h13"), ("먼 다리", _far, "h26")):
+    _b22 = next(q for q in _g if q.n == "22브라켓")
+    _h3p = M12 @ _b22.hole("h3")["pos"]
+    _low = min(float((M12 @ q.p)[1] - np.abs((M12 @ q.R)[1]) @ (np.array(q.conn["size"], float) / 2)) for q in s11.parts)
+    _sh = np.array([_cz(_hole) - _h3p[0], -_low, _CASE_Z - _h3p[2]])
+    s12.move_made(Group(_nm, _g), M12, pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh), hover=0.01, group=_nm, noGuide=True)
+    _legs.append(_b22)
+_bn, _bf = _legs
+R_case = cols(-XL, Y, -Zf)
+case = s12.place_next("건전지 케이스", R_case, "h13", _bn, "h3", offset=tuple(float(v) for v in Y * (_t("건전지 케이스", "h13") + _t("22브라켓", "h3")) / 2), dir=[0, 1, 0], joinOrder=1)   # 화살표는 guideMode="mates" 가 5볼트 결합에서 그린다(케이스 구멍 → 22브라켓)
+for h in ("h13", "h11", "h26", "h24"): s12.attach("5볼트", np.eye(3), {"p1": (case, h)}, joinOrder=2)
+print("12번 케이스↔22브라켓 구멍 어긋남(mm):", [round(float(np.linalg.norm((case.hole(c)["pos"] - br.hole(h)["pos"])[[0, 2]])), 2) for c, br, h in (("h13", _bn, "h3"), ("h11", _bn, "h4"), ("h26", _bf, "h3"), ("h24", _bf, "h4"))])
+s12.cam = (0.55, 0.95, False, None, None, None); s12.camSrc = "eye"
+
+# ── 13 ── 교재 26쪽 13번(뒤에서 +X 쪽·위): 20서포트 4개를 뒤집어(돌기 위) 케이스 날개 윗면에 세우고 날개 밑에서 5볼트(머리 아래). 케이스 h7·h1(+X), h20·h14(-X)
+s13 = SKEL[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 20서포트 4개를 돌기가 위로 가게 케이스 양쪽 날개에 세우고, 날개 밑에서 5볼트 4개를 올려 조여요."
+R_sp = cols(XL, -Y, -Zf); R_bu = R_sp       # 서포트 돌기 위 · 5볼트 머리 아래(돌기가 위로)
+for h in ("h7", "h1", "h20", "h14"):
+    s13.place_next("20서포트", R_sp, "h1", case, h, offset=tuple(float(v) for v in Y * (_t("건전지 케이스", h) + _t("20서포트", "h1")) / 2), dir=[0, 1, 0], joinOrder=1)   # 화살표는 5볼트 결합에서(mates): 볼트 → 날개 구멍 → 서포트
+    s13.attach("5볼트", R_bu, {"p1": (case, h)}, dir=[0, -1, 0], joinOrder=2)
+s13.cam = (2.3, 0.8, False, None, None, None); s13.camSrc = "eye"
 
 _HIDE = {3: [1, 2], 5: [1, 2, 3, 4], 6: [1, 2, 3, 4], 9: [1, 2, 3, 4, 5, 6, 7, 8], **{n: list(range(1, 11)) for n in (11, 12, 13)}}   # 04 창고 정리: 안 보이는 앞 번호
 _SHOW = {4: [3], 7: [5, 6], 10: [9], 14: [11, 12, 13]}   # 불러와 합치는 번호
