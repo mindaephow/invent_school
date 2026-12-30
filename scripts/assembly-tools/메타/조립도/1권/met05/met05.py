@@ -167,7 +167,24 @@ for _hid in ("h3", "h13"):
     s6.place_rest("너트", R_nup, "h1", fr6, _hid, toward=(0, -1, 0), via=(_sp6, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
 s6.cam = (-0.02, 0.84, False, None, None, None); s6.camSrc = "fit"   # mkfit3d 06_P: 점 11개 평균 1.85px
 
+# ── 7 ── 교재 63쪽 7번(창고 1): 6번 묶음(115프레임이 아래)을 메인프레임 밑 A줄 4열·9열(h108·h114)로 올려 30서포트 윗구멍에 위에서 5볼트 2 (책 분홍 링 판 2·서포트 윗면 2, 시점은 A줄 쪽)
+s7 = A.steps[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 6번에서 만든 것을 메인프레임 밑, A줄 4번·9번 열에 맞춰 대요. 판 위에서 5볼트 2개를 서포트 윗구멍에 조여요."
+_sup6 = [q for q in s6.parts if q.n == "30서포트"]
+_top6 = max(float(q.p[1] + _boxh(q)[1]) for q in _sup6)                        # 서포트 윗면
+_lift7 = _top6 - float(mf.p[1] - mf.hole("h1")["len"] / 2)                      # 6번 묶음(너트가 바닥)은 그대로 두고 몸판 밑면이 서포트 윗면에 오게 올린다
+s7.move_made(Group("5번까지 몸판", _body4 + s5.parts), np.eye(3), pivot=mf.p.copy(), shift=(0, _lift7, 0), group="몸판", noGuide=True, hover=0.01)
+_under = float(mf.p[1] - mf.hole("h1")["len"] / 2)
+_to = mf.hole("h108")["pos"] - _sup6[0].p                                        # h3 서포트(-X) → A줄 4열
+s7.move_made(Group("6번 묶음", s6.parts), np.eye(3), pivot=fr6.p.copy(), shift=(float(_to[0]), 0, float(_to[2])), dir=[0, -1, 0], group="6번 묶음",
+             marks={id(q): [[float(mf.hole(h)["pos"][0]), _under, float(mf.hole(h)["pos"][2])]] for q, h in zip(_sup6, ("h108", "h114"))})
+for _q, _hid in zip(_sup6, ("h108", "h114")):
+    _b7 = s7.attach("5볼트", np.eye(3), {"p1": (mf, _hid)}, hostPose=True, joinOrder=2)
+    print("7번", _hid, "서포트 xz 어긋남", float(np.linalg.norm((_q.p - _b7.p)[[0, 2]])), "서포트 윗면", float(_q.p[1] + _boxh(_q)[1]), "판 밑", _under)
+s7.cam = (3.14, 0.77, False, None, None, None); s7.camSrc = "fit"   # mkfit3d 07_P: 점 10개 평균 0.94px
+
 mv.auto_hover(A)
+floor_lift(A, 7)   # 6번 묶음을 띄운 자리(판 아래)가 바닥 아래 — 7번 화면 전체를 올린다
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met05")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
