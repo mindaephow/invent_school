@@ -173,6 +173,24 @@ for _R, _out, _inn, _dx in ((_R23L, "h27", "h28", -1), (_R23R, "h39", "h38", 1),
         s7.recv("너트", _NUTUP, {"h1": (_b, "p1")}, joinOrder=3)
 s7.cam = (0.02, 0.72, False, None, None, None); s7.camSrc = "fit"
 
+# ── 8·9 ── 교재 89쪽 8·9번: 7번 23브라켓 3구 날개(±X 끝) 바깥면에 DC모터 플랜지를 대고, 바깥에서 8볼트 2(머리 = 플랜지 바깥면), 날개 안쪽에서 너트 2.
+#   링: 플랜지 아랫줄 구멍 ↔ 날개 끝 구멍(h5). 육각 축 바깥(8번 +X, 9번 -X), 전선·축 치우친 쪽 -Z(뒤). 모터 로컬: 긴 축 +x(전선·축 치우침), 육각 축 +y, 플랜지 구멍 로컬 z=±5.
+_R_m8 = np.array([[0.0, 1, 0], [0, 0, -1], [-1, 0, 0]])   # 로컬 x → -Z, y → +X, z → -Y (아랫줄 = 로컬 z +5 = h2·h4)
+_R_m9 = np.diag([-1.0, -1.0, 1.0]) @ _R_m8                # 8번을 Z축 180°: x → -Z, y → -X, z → +Y (아랫줄 = 로컬 z -5 = h3·h5, 라벨이 뒤집혀 보임)
+_earM = partlib.get("DC모터")["holes"][1]["len"]          # 플랜지 두께(h2)
+for _n, _sx, _Rm, _hb_, _hf in ((8, 1, _R_m8, "h4", "h2"), (9, -1, _R_m9, "h5", "h3")):   # (번호, ±X, 자세, 뒤 브라켓에 맞는 모터 구멍, 앞 브라켓 구멍)
+    _s = A.steps[_n - 1]; _s.kw.pop("noPart", None)
+    _s.note = "[교재 %d] DC모터의 육각 축이 바깥을 보고 전선이 뒤쪽(H줄 쪽)으로 가게 해서, 양쪽 귀의 아랫구멍을 %s 끝 23브라켓 날개의 끝 구멍에 대고 바깥에서 8볼트를 넣어 안쪽에서 너트로 조여요. DC모터 방향에 주의해요." % (_n, "한쪽" if _n == 8 else "반대쪽")
+    _br = sorted((q for q in s7.parts if q.n == "23브라켓" and float(q.p[0]) * _sx > 0), key=lambda q: float(q.p[2]))   # (뒤 -Z, 앞 +Z)
+    _wing = _br[0].hole("h5")["len"]
+    _mo = _s.place_next("DC모터", _Rm, _hb_, _br[0], "h5", offset=(_sx * (_wing + _earM) / 2, 0, 0), dir=[_sx, 0, 0], joinOrder=1)
+    _Rb = np.array([[0.0, _sx, 0], [-_sx, 0, 0], [0, 0, 1]])   # 볼트 머리(+y)가 바깥
+    _Rn = np.array([[0.0, -_sx, 0], [_sx, 0, 0], [0, 0, 1]])   # 너트 넓은 면(-y)이 바깥(날개 쪽)
+    for _mh in (_hf, _hb_):
+        _b = _s.attach("8볼트", _Rb, {"p1": (_mo, _mh)}, joinOrder=2)
+        _s.recv("너트", _Rn, {"h1": (_b, "p1")}, joinOrder=3)
+    _s.cam = (1.54 if _n == 8 else -1.54, 1.14 if _n == 8 else 1.21, False, None, None, None); _s.camSrc = "fit"   # mkfit3d NN_P: 8번 1.46px, 9번 1.94px
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met07")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

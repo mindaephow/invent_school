@@ -1,0 +1,17 @@
+{
+ "step": 8,
+ "speed": 0.5,
+ "durationMs": 12224,
+ "moverCount": 5,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "69:DC모터@4142",
+  "70:8볼트@5699",
+  "72:8볼트@6846",
+  "71:너트@8404",
+  "73:너트@9861"
+ ],
+ "savedAt": "2026-12-31 04:49:01",
+ "stepHash": "b3866e5fd52cf342"
+}
