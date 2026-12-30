@@ -23,6 +23,7 @@
 #   리모컨 1
 import os as _o, sys as _s  # asmpath bootstrap: 조립도 폴더에서 도구 폴더를 찾는다
 _d = _o.path.dirname(_o.path.abspath(__file__))
+_d0 = _d   # 이 조립도 폴더
 while not _o.path.exists(_o.path.join(_d, "asmlib_meta.py")) and _o.path.dirname(_d) != _d: _d = _o.path.dirname(_d)
 _s.path.insert(0, _d)
 import json, sys
@@ -85,6 +86,7 @@ s2.cam = (0.59, 0.84, False, None, None, None); s2.camSrc = "fit"
 s3 = A.steps[2]; s3.kw.pop("noPart", None)
 s3.note = "[교재 3] DC모터 2개를 브라켓 바깥에 대고, 바깥에서 5볼트를 2개씩 조여요. 육각 축은 바깥을 향하고 선은 두 모터 모두 같은 쪽(오른쪽)으로 나와요."
 import copy, violations_meta as _vio
+import moves_meta as mv
 def _drawn(h, i):   # 앞 번호에서 옮긴(뒤집은) 자세
     c = copy.copy(h); c.p, c.R = (np.array(v, float) for v in _vio._drawn_pose(A, h, i)); return c
 _brk = [_drawn(q, s3.index) for q in s1.parts if q.n == "22브라켓"]
@@ -216,8 +218,99 @@ s11.note = "[교재 11] 앞쪽 10서포트 양쪽에 데코바퀴를 바깥에�
 for _sg, _sp, _br in zip((1, -1), [q for q in s6.parts if q.n == "10서포트"], [q for q in s5.parts if q.n == "23브라켓"]):   # +Z, -Z
     _Rd = np.column_stack([(1, 0, 0), (0, 0, _sg), (0, -_sg, 0)]).astype(float)   # 바퀴·볼트 로컬 +y = 바깥(+y 면 = 볼트 머리 자리, -y 면 = 육각 홈)
     _bd = s11.attach("5볼트", _Rd, {"p1": (_sp, "h1")}, joinOrder=2)
-    s11.recv("데코바퀴", _Rd, {"h1": (_bd, "p1")}, dir=[0, 0, _sg], against=(_br, "h5"), holeThick=True, joinOrder=1)
+    _wl = (_br.hole("h5")["len"] + [h for h in partlib.get("데코바퀴")["holes"] if h["id"] == "h1"][0]["len"]) / 2   # 바퀴 안쪽 면이 브라켓 면에 닿는다. 바퀴는 볼트가 아니라 서포트에 먼저 끼우므로 recv 를 쓰지 않는다(검증 '방향 어긋남')
+    s11.place_next("데코바퀴", _Rd, "h1", _br, "h5", offset=(0, 0, _sg * _wl), dir=[0, 0, _sg], joinOrder=1)
 s11.cam = (-1.50, 0.88, False, None, None, None); s11.camSrc = "eye"
+
+# ── 12 ── 교재 78쪽 12번(창고 3, 새 묶음): 건전지 케이스(날개가 위, 몸은 아래) 날개 위에 메인보드1 날개를 겹치고, 30서포트 2 를 버튼 쪽(+X 뒤) 양 모서리에 세워 아래에서 8볼트 2 로 조인다.
+#   링 = 두 날개의 모서리 구멍. 버튼·30서포트 = 차의 뒤(+X). 날개 긴 구멍 줄은 X 방향(z=±35).
+s12 = A.steps[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 건전지 케이스 날개 위에 메인보드 날개를 겹치고, 버튼 쪽 양 모서리에 30서포트를 세운 뒤 아래에서 8볼트 2개를 조여요."
+_R12c = np.column_stack([(0, 0, 1), (0, -1, 0), (1, 0, 0)]).astype(float)   # 케이스: 뒤집어 날개가 위
+_R12m = np.column_stack([(0, 0, -1), (0, 1, 0), (1, 0, 0)]).astype(float)   # 메인보드: 버튼 쪽(로컬 +z)이 +X
+_R12sp = np.diag([1.0, -1.0, -1.0])   # 30서포트: 수나사 위·암나사 아래
+_cs12 = s12.place("건전지 케이스", _R12c, (0, partlib.get("건전지 케이스")["size"][1] / 2, 0), joinOrder=1)
+_b12 = [s12.attach("8볼트", np.diag([1.0, -1.0, -1.0]), {"p1": (_cs12, _h)}, joinOrder=3) for _h in ("h14", "h1")]   # 케이스 h14·h1 = 메인보드 h1·h14 아래
+_mb12 = s12.recv("메인보드1", _R12m, {"h1": (_b12[0], "p1"), "h14": (_b12[1], "p1")}, dir=[0, 1, 0], against=(_cs12, "h14"), holeThick=True, joinOrder=1)
+for _b, _h in zip(_b12, ("h1", "h14")):
+    s12.recv("30서포트", _R12sp, {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_mb12, _h), holeThick=True, joinOrder=2)
+# 건전지 선 = 짧은 토막만(케이스 버튼 쪽 면에서 나온다, 모터선 표시 규칙)
+_cy = float(_cs12.p[1])
+s12.kw["bands"] = [{"pts": [[35.5, _cy, 0], [41.0, _cy - 1.0, 1.0], [46.0, _cy - 3.5, 3.0]], "closed": False, "r": 1.2, "color": 0x111111, "follow": "12:%d" % s12.parts.index(_cs12)}]
+# 모드 불(리모컨 모드 1번) — 메타 메인보드 좌표의 1번 칸(부품사전: x -15.5, z -15.5, 높이 6.3). cable3_meta.mode_mark 는 큐보 좌표라 모양·색만 같게 둔다
+s12.kw["bands"].append({"pts": [[round(float(v), 2) for v in _mb12.p + _mb12.R @ np.array([-15.5 + _dx, 6.3, -15.5])] for _dx in (-1.6, 1.6)], "closed": False, "r": 1.45, "color": 0x29a9e0, "follow": "12:%d" % s12.parts.index(_mb12)})   # follow = 메인보드가 떠 있는 결합 전 화면에서도 띠가 보드를 따라간다
+s12.cam = (1.01, 0.84, False, None, None, None); s12.camSrc = "fit"
+
+# ── 13 ── 교재 79쪽 13번: 창고 3 묶음을 본체 20서포트 4(2번) 위에 얹고 위에서 8볼트 4.
+#   링 = 날개 구멍 X -5·+45, Z ±35(20서포트 끝과 가장 가까운 구멍을 계산).
+s13 = A.steps[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 메인보드 묶음을 20서포트 4개 위에 얹고, 위에서 8볼트 4개를 끼워 조여요."
+_sps = [q for q in s2.parts if q.n == "20서포트"]
+_top = [q.hole("h1")["pos"] + np.array([0, q.hole("h1")["len"] / 2, 0]) for q in _sps]
+_ref = _cs12.hole("h26")   # 케이스 h26 = 앞(-X 쪽) +Z 구멍
+_at = min((t for t in _top), key=lambda t: (t[0], -t[2]))
+_shift = _at - (_ref["pos"] - np.array([0, _ref["len"] / 2, 0]))
+s13.move_made(Group("12번", list(s12.parts)), np.eye(3), pivot=_cs12.p.copy(), shift=tuple(float(v) for v in _shift), dir=[0, 1, 0],
+              hover=float(partlib.get("건전지 케이스")["size"][1]) + mv.auto_hover.__defaults__[0], group="메인보드", recv=[_cs12], marks={id(_cs12): [[float(v) for v in t] for t in _top]})
+_mhs = [min((c["id"] for c in partlib.get("메인보드1")["holes"]), key=lambda h: float(np.linalg.norm((_mb12.hole(h)["pos"] - t)[[0, 2]]))) for t in _top]
+for _h in _mhs:
+    s13.attach("8볼트", np.eye(3), {"p1": (_mb12, _h)}, hostPose=True, joinOrder=2)
+s13.kw["bands"] = [dict(b, pts=[[float(v) for v in np.array(pt) + _shift] for pt in b["pts"]]) for b in s12.kw["bands"]]
+s13.kw["bandsHideAt"] = [14]   # 14번은 새 창고(뒤 날개)라 본체의 선을 숨긴다
+s13.cam = (-0.93, 0.63, False, None, None, None); s13.camSrc = "fit"
+
+# ── 14 ── 교재 79쪽 14번(창고 4, 새 묶음 = 뒤 날개): 315프레임 2장(긴 축 Z, 3열 겹침, -Z 쪽이 위층) + 양 끝 위에 17프레임 2(뒤 +X 로 뻗음), 위에서 8볼트 6·아래에서 너트 6.
+#   링 = 아래층 A(+Z) 열1·14, 위층 B(-Z) 열2·15 의 앞·뒤 줄, 17프레임 h1·h3. 책 15번 그림에서 날개 앞 줄 A 열7·B 열9 가 z=±35(30서포트 자리).
+s14 = A.steps[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 315프레임 2장을 세 칸 겹치고, 양 끝 위에 17프레임을 올려요. 위에서 8볼트 6개를 끼워 아래에서 너트로 조여요."
+_RW = np.column_stack([(0, 0, -1), (0, 1, 0), (1, 0, 0)]).astype(float)   # 날개 프레임: 열1 = +Z 끝, h1~h15 줄 = 뒤(+X)
+_RNu = np.diag([1.0, -1.0, -1.0])   # 판 아래 너트: 넓은 면(-y)이 위(판 쪽, G3)
+_wa = s14.place("315프레임", _RW, (0, partlib.get("315프레임")["size"][1] / 2, 30), joinOrder=1)   # 3열 겹침 = 27열(z -65~+65), 묶음 가운데가 원점
+def _onto(_hole):   # 프레임 한 장 위에 얹는 높이 = 두 구멍 두께의 반씩(연결점에서 계산)
+    return (0, (_hole["len"] + partlib.get("315프레임")["holes"][0]["len"]) / 2, 0)
+_wb = s14.place_next("315프레임", _RW, "h2", _wa, "h14", offset=_onto(_wa.hole("h14")), dir=[0, 1, 0], joinOrder=1)   # B 열2 = A 열14
+_ends = [s14.place_next("17프레임", np.eye(3), "h1", _fr, _h, offset=_onto(_fr.hole(_h)), dir=[0, 1, 0], joinOrder=2)
+         for _fr, _h in ((_wa, "h31"), (_wb, "h45"))]   # +Z 끝(A 열1 앞 줄), -Z 끝(B 열15 앞 줄). 17프레임 h1 = 앞 줄, h3 = 뒤 줄
+for _top, _hs in ((_wb, ("h32", "h2")), (_ends[0], ("h1", "h3")), (_ends[1], ("h1", "h3"))):   # 가운데(B 열2), +Z 끝, -Z 끝 — (앞 줄, 뒤 줄)
+    for _h in _hs:
+        _b = s14.attach("8볼트", np.eye(3), {"p1": (_top, _h)}, joinOrder=3)
+        s14.recv("너트", _RNu, {"h1": (_b, "p1")}, joinOrder=4)
+s14.cam = (1.32, 0.67, False, None, None, None); s14.camSrc = "fit"
+
+# ── 15 ── 교재 79쪽 15번: 14번 뒤 날개(창고 4)를 본체 30서포트 2 수나사 위에 얹고 위에서 너트 2.
+#   링 = 30서포트 수나사 2(z=±35) ↔ 날개 앞 줄(-X 줄) A 열7(h37)·B 열9(h39). 17프레임은 뒤(+X). A(아래층)가 서포트 윗면에 닿고 B 쪽은 프레임 두께만큼 뜬다.
+s15 = A.steps[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 뒤 날개를 30서포트 2개의 수나사에 끼우고, 위에서 너트 2개로 조여요."
+_sp15 = sorted((q for q in s12.parts if q.n == "30서포트"), key=lambda q: -q.p[2])   # +Z, -Z
+_pg = _sp15[0].peg("p1")
+_hA = _wa.hole("h37")
+_sh15 = _pg["pos"] - _pg["dir"] * _pg["len"] / 2 + np.array([0, _hA["len"] / 2, 0]) - _hA["pos"]   # A 구멍 아랫면 = 수나사 밑동(서포트 윗면)
+s15.move_made(Group("14번", list(s14.parts)), np.eye(3), pivot=_wa.p.copy(), shift=tuple(float(v) for v in _sh15), dir=[0, 1, 0],
+              hover=float(_pg["len"]) + mv.auto_hover.__defaults__[0], group="뒤날개", recv=[_wa, _wb],
+              marks={id(_f): [[float(v) for v in _q.peg("p1")["pos"] + _q.peg("p1")["dir"] * _q.peg("p1")["len"] / 2]] for _f, _q in ((_wa, _sp15[0]), (_wb, _sp15[1]))})
+for _s, _fr, _h in ((_sp15[0], _wa, "h37"), (_sp15[1], _wb, "h39")):
+    _nh = partlib.get("너트")["holes"][0]
+    s15.place_next("너트", np.eye(3), "h1", _fr, _h, offset=(0, (_fr.hole(_h)["len"] + _nh["len"]) / 2, 0), recv=True, dir=[0, 1, 0],
+                   marks=[[float(v) for v in _s.peg("p1")["pos"] + _s.peg("p1")["dir"] * _s.peg("p1")["len"] / 2]], joinOrder=2)
+s15.cam = (1.57, 0.3, False, None, None, None); s15.camSrc = "eye"
+
+# ── 16 ── 교재 80쪽 16번: 케이블 연결(부품 없음). 전원선 = 케이스 뒤 면 → 메인보드 BAT, 왼쪽(+Z) 모터 → L, 오른쪽(-Z) → R. 검정 선이 아래(보드 로컬 +z = 세계 +X).
+#   좌표(16번 그려지는 자세): 모터 선 토막 끝 (61, -15.5, ±9.5) · L/R 잭 (17.5, 36.4, ±21.5) · BAT (60.5, 31.5, 16.5). 선은 보드·30서포트(x55, z±35) 뒤로 올려 뒤 날개(y56) 아래로 넘긴다.
+s16 = A.steps[15]   # noPart 는 둔다(부품 없이 선만 잇는 번호)
+s16.note = "[교재 16] 전원 케이블을 연결해요. 왼쪽 모터 선은 메인보드 왼쪽(L), 오른쪽 모터 선은 오른쪽(R)에 검정 선이 아래로 오게 꽂아요."
+_line = lambda pts, c, r=0.7: {"pts": [[round(float(v), 2) for v in q] for q in pts], "closed": False, "r": r, "color": c}
+_w16 = [_line([(60.5, 17.4, 0), (66, 18, 2), (68, 24, 9), (68, 30, 15), (64.5, 31.5, 16.5)], 0x111111, 1.2),   # 전원선
+        _line([(60.5, 31.5, 16.5), (65, 31.5, 16.5)], 0x111111, 2.4)]                                            # BAT 잭
+for _sg, _tie in ((1, 0xef4444), (-1, 0x38a3ff)):
+    for _c, _my, _jx in ((0x111111, -15.5 - 1.44 * _sg, 19.0), (0xffffff, -15.5 + 1.44 * _sg, 16.0)):
+        _w16.append(_line([(61, _my, 9.5 * _sg), (71, _my + 3, 13 * _sg), (73, 6, 30 * _sg), (71, 22, 43 * _sg), (68, 40, 41 * _sg),
+                           (_jx + 49, 48, 27 * _sg), (_jx + 27, 51, 22 * _sg), (_jx + 4, 50, 21.5 * _sg), (_jx, 45, 21.5 * _sg), (_jx, 41, 21.5 * _sg)], _c))
+        _w16.append(_line([(_jx, 36.2, 21.5 * _sg), (_jx, 41.5, 21.5 * _sg)], 0x111111, 1.6))   # 2핀 잭
+    _w16.append(_line([(16.0, 39, 21.5 * _sg), (19.0, 39, 21.5 * _sg)], _tie, 1.9))             # 색 띠(메인보드 쪽, 핀 줄 방향)
+    _w16.append(_line([(62, -16.94, 9.5 * _sg), (62, -14.06, 9.5 * _sg)], _tie, 1.7))           # 색 띠(모터 쪽)
+s16.kw["bands"] = _w16 + [{k: v for k, v in s13.kw["bands"][1].items() if k != "follow"}]   # 모드 불은 13번에서 옮긴 자리 그대로
+A.meta["finalBands"] = s16.kw["bands"]
+s16.cam = (-0.75, 0.9, False, None, None, None); s16.camSrc = "eye"
 
 # ── 창고 정리(A3) — 책 그림 기준: 새 묶음 번호는 앞 창고를 숨기고(hideMade), 합치는 번호는 합쳐 보이는 번호(showMade)를 적는다 ──
 _HIDE = {8: range(1, 8), 12: range(1, 12), 14: range(1, 14)}   # 8 = 315프레임 범퍼, 12 = 메인보드 묶음, 14 = 뒤 날개 — 책에 앞 조립품이 없다
@@ -234,6 +327,8 @@ for _q in s6.parts:
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
+_fdef = _o.path.join(_d0, "met06_def.json"); _df = json.load(open(_fdef, encoding="utf-8")); _df["lift"] = A.meta.get("lift") or {}   # 검사(design-verify 바닥 기준)가 화면과 같은 올림을 읽게
+json.dump(_df, open(_fdef, "w", encoding="utf-8"), ensure_ascii=False)
 A.report = lambda: [print("경고:", w) for w in A.warn]
 if __name__ == "__main__":
     steps = export_steps(A)

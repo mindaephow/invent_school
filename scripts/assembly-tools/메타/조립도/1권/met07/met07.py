@@ -54,9 +54,116 @@ for _n in range(1, 17):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# ── 04 창고 정리: 책 그림에서 읽은 숨김·합침(안 만든 번호까지) ──
+for _k, _ms in ((2, [1]), (4, [1, 2, 3]), (10, range(1, 10)), (11, range(1, 10)), (12, range(1, 10)), (13, range(1, 10))):
+    A.steps[_k - 1].kw["hideMade"] = {str(_m): "%d번(다른 창고)" % _m for _m in _ms}
+for _k, _ms in ((3, [2]), (5, [4]), (14, [10, 11, 12, 13])): A.steps[_k - 1].kw["showMade"] = _ms
+
+# ── 1 ── 교재 89쪽 1번: 메인프레임(금색 면 위) 위에 22브라켓 4개, 5볼트 8개는 판 아래에서 판 구멍을 지나 브라켓 나사 구멍으로(너트 없음, 오른쪽 완료 그림의 브라켓 위 은색은 나사 끝).
+#   링: 앞(A 가장자리, +Z) = 4·9번 칸 A·B / 뒤(H 가장자리, -Z) = 1·12번 칸 G·H. 1번 칸이 +X. 세운 날개는 긴 가장자리 바깥쪽에서 위로.
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 메인프레임 위에 22브라켓 4개를 올리고, 아래에서 5볼트 8개를 조여요(브라켓 구멍에 나사산이 있어 너트는 쓰지 않아요)."
+base = s1.place("메인프레임", np.diag([-1.0, 1.0, -1.0]), (0, 1, 0))   # A 글자 가장자리가 +Z(앞)
+_UPB = np.diag([1.0, -1.0, -1.0])   # 볼트 돌기가 위를 보게(머리는 판 아래)
+_RBm = np.array([[0.0, 0, 1], [0, 1, 0], [-1, 0, 0]])   # 브라켓 세운 날개(로컬 +x)가 -Z
+_RBp = np.array([[0.0, 0, -1], [0, 1, 0], [1, 0, 0]])   # 세운 날개가 +Z
+# 재생 = 손 조립 순서: 브라켓이 먼저 판에 앉고(joinOrder 1) 볼트가 아래에서 나중에 들어간다(2)
+for _R, _h1, _h2 in ((_RBp, "h114", "h101"), (_RBp, "h108", "h95"), (_RBm, "h1", "h14"), (_RBm, "h13", "h26")):   # (바깥 구멍, 안쪽 구멍)
+    _b1 = s1.attach("5볼트", _UPB, {"p1": (base, _h1)}, joinOrder=2)
+    _b2 = s1.attach("5볼트", _UPB, {"p1": (base, _h2)}, joinOrder=2)
+    s1.recv("22브라켓", _R, {"h1": (_b1, "p1"), "h2": (_b2, "p1")}, dir=[0, 1, 0], against=(base, _h1), holeThick=True, joinOrder=1)
+s1.cam = (0.86, 0.80, False, None, None, None); s1.camSrc = "fit"
+
+# ── 2 ── 교재 87쪽 2번(창고 2): 315프레임 2개(칸 1~15·줄 A~C)의 15번 칸 A·C 구멍에 39브라켓을 5볼트 2개씩. 머리는 프레임 위(프레임→브라켓 나사산 구멍), 너트 없음.
+#   링: 15번 칸 A·C. 브라켓 3구 날개(h10~h12)는 프레임 밑, 9구 면은 프레임 끝에서 위로. 책 위 칸 = 뒤(-Z), 아래 칸 = 앞(+Z), 1번 칸 -X, A줄 -Z.
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 315프레임 15번 칸 A·C 구멍에 39브라켓을 달아요. 프레임 위에서 5볼트 4개를 조여요(2개 만들기). 브라켓 날개에 나사산이 있어 너트는 쓰지 않아요."
+_sz315 = partlib.get("315프레임")["size"]
+_gap2 = 3 * _sz315[2]   # 두 벌 사이(프레임 폭의 3배 — 책 그림 비율)
+_R39 = np.array([[0.0, -1, 0], [-1, 0, 0], [0, 0, -1]])   # 9구 면이 프레임 끝(+X)에서 위로, 3구 날개가 프레임 밑
+_legs = []
+for _i in range(2):
+    if _i == 0: _fr = s2.place("315프레임", np.eye(3), (0, _sz315[1] / 2, -_gap2 / 2))
+    else: _fr = s2.place_next("315프레임", np.eye(3), "h1", _legs[0][0], "h1", offset=(0, 0, _gap2))
+    _bc = s2.attach("5볼트", np.eye(3), {"p1": (_fr, "h15")}, joinOrder=2)   # C줄
+    _ba = s2.attach("5볼트", np.eye(3), {"p1": (_fr, "h45")}, joinOrder=2)   # A줄
+    _br = s2.recv("39브라켓", _R39, {"h10": (_ba, "p1"), "h12": (_bc, "p1")}, dir=[0, -1, 0], against=(_fr, "h15"), holeThick=True, joinOrder=1)
+    _legs.append((_fr, _br, _bc, _ba))
+s2.cam = (0.20, 0.67, False, None, None, None); s2.camSrc = "fit"
+
+# ── 3 ── 교재 87쪽 3번: 몸체를 뒤집어(Z축 180°, A 가장자리 +Z 유지) 22브라켓 팔이 아래로. 책은 H 가장자리(-Z) 쪽에서 본 그림이고, 다리 2개는 그쪽 모서리 브라켓(1·12번 칸)에.
+#   다리 = 1번 칸이 위, 9구 면(발)이 -Z. 바깥 줄(+X 다리는 C줄, -X 다리는 A줄) 1·3번 칸 ↔ 브라켓 팔 구멍 h3(위)·h4(아래). 5볼트 4개는 다리 바깥(-Z)에서.
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 몸체를 뒤집어 놓고, 2번에서 만든 다리 2개를 22브라켓 2개에 5볼트 4개로 달아요. 볼트 머리는 다리 바깥쪽이에요."
+_RF = np.diag([-1.0, -1.0, 1.0])
+_RL = np.array([[0.0, 0, 1], [-1, 0, 0], [0, -1, 0]])   # 프레임 1번 칸 위, 윗면 -Z, C줄 +X
+_back = sorted([q for q in s1.parts if q.n == "22브라켓" and q.p[2] < 0], key=lambda q: q.p[0])   # 뒤집기 전 x 작은 것 = 뒤집으면 +X
+_plan = []
+for _br, _leg, _h1, _h3, _nm in zip(_back, _legs, ("h1", "h31"), ("h3", "h33"), ("왼쪽 다리", "오른쪽 다리")):
+    _fr = _leg[0]; _hb = _br.hole("h3")
+    _tgt = _RF @ _hb["pos"] + np.array([0, 0, -(_hb["len"] + _fr.hole(_h1)["len"]) / 2])   # 다리 뒷면이 브라켓 팔 바깥면에 닿는 자리
+    _plan.append((_leg, _h1, _h3, _nm, _tgt - _fr.hole(_h1)["pos"], _fr.hole(_h1)["pos"].copy()))
+_low = min(float((_RL @ (q.p - p0) + p0 + sh)[1] - np.abs((_RL @ q.R)[1]) @ (np.array(q.conn["size"], float) / 2)) for _leg, _h1, _h3, _nm, sh, p0 in _plan for q in _leg)
+_up = np.array([0.0, -_low, 0.0])   # 다리 발이 바닥(y=0)에 오게 전체를 올린다
+s3.move_made(Group("몸체", list(s1.parts)), _RF, pivot=(0, 0, 0), shift=tuple(float(v) for v in _up), hover=0.01, group="몸체", noGuide=True)
+for _leg, _h1, _h3, _nm, _sh, _p0 in _plan:
+    s3.move_made(Group(_nm, list(_leg)), _RL, pivot=_p0, shift=tuple(float(v) for v in (_sh + _up)), dir=[0, 0, -1], group=_nm, marks="auto", recv=(_leg[0],))
+for _leg, _h1, _h3, _nm, _sh, _p0 in _plan:
+    for _h in (_h1, _h3): s3.attach("5볼트", _RL, {"p1": (_leg[0], _h)}, dir=[0, 0, -1], joinOrder=2)
+s3.cam = (3.00, 1.08, False, None, None, None); s3.camSrc = "fit"
+
+# ── 4 ── 교재 88쪽 4번(창고 3): 115프레임 2개(1줄 15칸)의 13·15번 칸에 23브라켓을 8볼트 2개(위→아래)로, 너트는 브라켓 밑. 2벌.
+#   링: 13·15번 칸. 브라켓 2구 팔(h1·h2)은 프레임 밑, 3구 날개는 15번 끝에서 위로. 1번 칸 -X. 책 위 프레임 = 뒤(-Z), 아래 = 앞(+Z).
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 115프레임 13·15번 칸에 23브라켓을 달아요. 위에서 8볼트를 넣고 브라켓 밑에서 너트로 조여요(2개 만들기)."
+_sz115 = partlib.get("115프레임")["size"]
+_gap4 = 5 * _sz115[2]   # 두 벌 사이(프레임 폭의 5배 — 책 그림 비율)
+_NUTUP = np.diag([1.0, -1.0, -1.0])   # 너트 넓은 면(-y)이 위(브라켓 쪽)
+_legs4 = []
+_y4 = partlib.get("8볼트")["pegs"][0]["len"] - _sz115[1] / 2   # 프레임 가운데 높이: 8볼트 끝이 바닥(y=0)에 오게
+for _i in range(2):
+    if _i == 0: _fr = s4.place("115프레임", np.eye(3), (0, _y4, -_gap4 / 2))
+    else: _fr = s4.place_next("115프레임", np.eye(3), "h1", _legs4[0][0], "h1", offset=(0, 0, _gap4))
+    _b13 = s4.attach("8볼트", np.eye(3), {"p1": (_fr, "h13")}, joinOrder=2)
+    _b15 = s4.attach("8볼트", np.eye(3), {"p1": (_fr, "h15")}, joinOrder=2)
+    _br = s4.recv("23브라켓", np.eye(3), {"h1": (_b15, "p1"), "h2": (_b13, "p1")}, dir=[0, -1, 0], against=(_fr, "h15"), holeThick=True, joinOrder=1)
+    _n13 = s4.recv("너트", _NUTUP, {"h1": (_b13, "p1")}, joinOrder=3)
+    _n15 = s4.recv("너트", _NUTUP, {"h1": (_b15, "p1")}, joinOrder=3)
+    _legs4.append((_fr, _br, _b13, _b15, _n13, _n15))
+s4.cam = (0.01, 0.75, False, None, None, None); s4.camSrc = "fit"
+
+# ── 5 ── 교재 88쪽 5번: 4번 다리 2개(창고 3)를 세워 A 가장자리(+Z) 22브라켓 팔(4·9번 칸)에 앞에서 5볼트 4개. 3번과 같은 방식.
+#   다리 = 1번 칸이 위(15번 끝의 23브라켓 발이 아래), 8볼트 머리(4번의 +Y 면)가 +Z(책 앞), 발(3구 날개)은 +Z 로 나감. 115프레임 1·3번 칸(h1·h3) ↔ 브라켓 팔 h3·h4.
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 4번에서 만든 다리 2개를 세워 22브라켓 팔에 달아요. 앞에서 5볼트 4개를 조여요. 볼트 머리는 다리 바깥쪽이에요."
+_RL5 = np.array([[0.0, 0, -1], [-1, 0, 0], [0, 1, 0]])   # 프레임 1번 칸 위, 볼트 머리 면 +Z
+_front = sorted([q for q in s1.parts if q.n == "22브라켓" and q.p[2] > 0], key=lambda q: q.p[0])   # x 작은 것 = 왼쪽
+_plan5 = []
+for _br, _leg, _nm in zip(_front, _legs4, ("왼쪽 앞다리", "오른쪽 앞다리")):
+    _fr = _leg[0]; _hb = _br.hole("h3")
+    _tgt = _hb["pos"] + np.array([0, 0, (_hb["len"] + _fr.hole("h1")["len"]) / 2])   # 다리 뒷면이 브라켓 팔 바깥면에 닿는 자리
+    _p0 = _fr.hole("h1")["pos"].copy()
+    _plan5.append((_leg, _nm, _tgt - _p0, _p0))
+for _leg, _nm, _sh, _p0 in _plan5:
+    s5.move_made(Group(_nm, list(_leg)), _RL5, pivot=_p0, shift=tuple(float(v) for v in _sh), dir=[0, 0, 1], group=_nm, marks="auto", recv=(_leg[0],))
+for _leg, _nm, _sh, _p0 in _plan5:
+    for _h in ("h1", "h3"): s5.attach("5볼트", _RL5, {"p1": (_leg[0], _h)}, dir=[0, 0, 1], joinOrder=2)
+s5.cam = (0.00, 0.93, False, None, None, None); s5.camSrc = "fit"
+
+# ── 6 ── 교재 88쪽 6번: 메인프레임 윗면에 20서포트 4개(수나사 아래)를 꽂고 판 밑에서 너트 4개. 링: 1번 칸 쪽(-X)·12번 칸 쪽(+X) × 뒤(z=-25)·앞(z=+35).
+#   앞뒤는 대칭이 아니다(책 링을 판 위 볼트 8개 기준 평면 변환으로 센 값, 평균 0.6px).
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 메인프레임 윗면에 20서포트 4개를 꽂고 판 밑에서 너트 4개로 조여요."
+_sps = [(_h, s6.attach("20서포트", np.eye(3), {"p1": (base, _h)}, joinOrder=1)) for _h in ("h16", "h24", "h107", "h115")]
+for _h, _sp in _sps:
+    s6.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", base, _h, toward=(0, -1, 0), via=(_sp, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+s6.cam = (-0.68, 1.02, False, None, None, None); s6.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met07")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

@@ -21,7 +21,7 @@ window.__ivsReplayCheck = async function (N, speed = 0.5) {
   while (document.body.classList.contains('asm-playing') && performance.now() - t0 < 90000) {
     await sleep(300); frames.push({ t: Math.round(performance.now() - t0), pos: snap() });
   }
-  await sleep(300); frames.push({ t: Math.round(performance.now() - t0), pos: snap() });
+  for (let k = 0; k < 2; k++) { await sleep(300); frames.push({ t: Math.round(performance.now() - t0), pos: snap() }); }   // 끝난 뒤 두 번 읽는다(마지막 부품이 재생 종료 순간에 마저 들어감)
   const durationMs = Math.round(performance.now() - t0), fin = frames[frames.length - 1].pos;
   const d = (a, c) => Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]);
   const types = br.serialize().map((p) => p.type);

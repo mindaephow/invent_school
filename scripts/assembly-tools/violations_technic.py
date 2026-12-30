@@ -343,6 +343,11 @@ def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
                         if abs(abs(float(d @ hd)) - 1) > 0.02: continue
                         w = pp - hp
                         if float(np.linalg.norm(w - float(w @ hd) * hd)) > lat: continue
+                        # 깊이: 이동 길 전체에서 돌기 구간이 구멍 깊이에 한 번도 닿지 않으면 끼는 짝이 아니다(30서포트 위쪽 수나사 ↔ 아래 메인보드 구멍, met06 12번)
+                        sv = so[0] * so[1] if (so and so[2] > od) else np.zeros(3)   # 상대가 아직 떠 있는 자리
+                        half_p, hl2, rel = float(c.get("len") or 0) / 2, float(hc.get("len") or 0) / 2, float(w @ hd)
+                        r0, r1 = [rel + float(v @ hd) * (1 if mine_peg else -1) for v in (u * hv - sv, -sv)]   # 내려오기 시작 → 끝의 상대 위치
+                        if hl2 and (min(r0, r1) - half_p >= hl2 or max(r0, r1) + half_p <= -hl2): continue
                         both = X.n == "축"   # 양 끝을 쓰는 통과 축
                         if mine_peg: good = (float(t @ d) > 0 or both) and (hc.get("through", True) or float(d @ hd) > 0)   # 내 돌기가 앞장서서 구멍으로
                         else: good = float(t @ d) < 0 or both                                                               # 내 구멍이 상대 돌기 끝 쪽에서 와서 꿰임

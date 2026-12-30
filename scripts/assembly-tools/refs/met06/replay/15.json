@@ -1,0 +1,15 @@
+{
+ "step": 15,
+ "speed": 0.5,
+ "durationMs": 7015,
+ "moverCount": 18,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "wing",
+  "nut@3666",
+  "nut@5192"
+ ],
+ "savedAt": "2026-12-31 01:50:08",
+ "stepHash": "c54f980e536f14d2"
+}
