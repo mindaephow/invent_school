@@ -302,6 +302,8 @@ for _n, _b in {"DC모터": [((0, -1.5, 0), (18.5, 17, 10)), ((25, 7, 0), (3.5, 1
     _BENT_LEGS[_n] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in _b]
 
 _s = 2 ** -0.5
+# 26브라켓 ㄴ자(밑판 h1~h6 y -9.25 + 벽 h7·h8 x 29.25) — 꽉 찬 상자면 벽 안쪽 빈 곳을 지나는 케이스·보드가 오탐(met12 23번, 2027-01-01)
+_BENT_LEGS["26브라켓"] = [(np.array((0.0, -9.25, 0.0)), np.array((29.75, 0.5, 4.5)), np.eye(3)), (np.array((29.25, 0.0, 0.0)), np.array((0.5, 9.75, 4.5)), np.eye(3))]
 _BENT_LEGS["135브라켓"] = [(np.array((6.89, -6.75, 0.0)), np.array((9.75, 0.5, 4.5)), np.eye(3)),
     (np.array((-9.96, 0.57, 0.0)), np.array((8.95, 0.5, 4.5)), np.array([[-_s, -_s, 0], [_s, -_s, 0], [0, 0, 1]]))]
 _BENT_LEGS["8볼트"] = [(np.array((0.0, -0.6, 0.0)), np.array((1.5, 4.0, 1.5)), np.eye(3)), (np.array((0.0, 4.0, 0.0)), np.array((2.5, 0.6, 2.5)), np.eye(3))]   # 메타 8볼트: 몸통 + 머리(기울여 끼운 볼트의 네모 모서리 오탐)
@@ -333,7 +335,7 @@ def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
     cur = A.steps[k - 1].parts
     def mover(q):
         e = q.extra or {}
-        if not e.get("dir") or e.get("seated") or e.get("noGuide") or e.get("side") or e.get("settleDir") is not None or e.get("move") or str(k) in (e.get("poseAt") or {}): return None
+        if not e.get("dir") or e.get("seated") or (e.get("noGuide") and not e.get("carriedByHost")) or e.get("side") or e.get("settleDir") is not None or e.get("move") or str(k) in (e.get("poseAt") or {}): return None
         u = np.array(e["dir"], float); n = np.linalg.norm(u)
         if n < 1e-6: return None
         return u / n, float(e.get("hover") or (_HOVER_RECV if e.get("recv") else _HOVER)), int(e.get("joinOrder") or 1)

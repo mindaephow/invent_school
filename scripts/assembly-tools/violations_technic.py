@@ -304,6 +304,8 @@ for _n, _b in {"11프레임": [((0, 0, 0), (29, 1, 2.5)), ((0, 0, 0), (27.5, 1, 
     _BENT_LEGS[_n] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in _b]
 
 _s = 2 ** -0.5
+# 26브라켓 ㄴ자(밑판 h1~h6 y -9.25 + 벽 h7·h8 x 29.25) — 꽉 찬 상자면 벽 안쪽 빈 곳을 지나는 케이스·보드가 오탐(met12 23번, 2027-01-01)
+_BENT_LEGS["26브라켓"] = [(np.array((0.0, -9.25, 0.0)), np.array((29.75, 0.5, 4.5)), np.eye(3)), (np.array((29.25, 0.0, 0.0)), np.array((0.5, 9.75, 4.5)), np.eye(3))]
 _BENT_LEGS["135브라켓"] = [(np.array((6.72, -6.57, 0.0)), np.array((9.5, 0.5, 4.5)), np.eye(3)),
     (np.array((-9.71, 0.57, 0.0)), np.array((8.7, 0.5, 4.5)), np.array([[-_s, -_s, 0], [_s, -_s, 0], [0, 0, 1]]))]
 _BENT_LEGS["DC모터(R-120)"] = _BENT_LEGS["DC모터"]   # 테크닉 LIST 이름 — 같은 귀 달린 모터(57x37x20)
@@ -331,7 +333,7 @@ def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
     cur = A.steps[k - 1].parts
     def mover(q):
         e = q.extra or {}
-        if not e.get("dir") or e.get("seated") or e.get("noGuide") or e.get("side") or e.get("settleDir") is not None or e.get("move") or str(k) in (e.get("poseAt") or {}): return None
+        if not e.get("dir") or e.get("seated") or (e.get("noGuide") and not e.get("carriedByHost")) or e.get("side") or e.get("settleDir") is not None or e.get("move") or str(k) in (e.get("poseAt") or {}): return None
         u = np.array(e["dir"], float); n = np.linalg.norm(u)
         if n < 1e-6: return None
         return u / n, float(e.get("hover") or (_HOVER_RECV if e.get("recv") else _HOVER)), int(e.get("joinOrder") or 1)
