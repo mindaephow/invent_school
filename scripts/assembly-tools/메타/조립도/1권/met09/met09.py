@@ -231,6 +231,35 @@ s18.move_made(Group("발사 모터 묶음", list(s14.parts) + list(s15.parts) + 
 for _h in ("h12", "h13"):   # H11·H12
     s18.attach("5볼트", rot_x(180), {"p1": (_mf, _h)}, joinOrder=2)
 s18.cam = (-0.61, 0.86, False, [(-190, 0, -45), (75, 110, 45)], None, None); s18.camSrc = "fit"
+# ── 19 ── 교재 121쪽 19번: 창고 4 몸통(9~18번)을 -90° 돌려(총 쪽 -Z, 발사 모터 쪽 +Z) 6번 DC모터 위 30서포트 3개에 위에서 앉힌다. 분홍 링 = 메인프레임 (-25,±5)·(+25,0) 구멍. 위에서 너트 3.
+s19 = SKEL[18]; s19.kw.pop("noPart", None)
+s19.note = "[교재 19] 총과 발사 모터를 단 메인프레임의 구멍 3개를 DC모터 위의 30서포트 3개에 끼우고 너트 3개로 조여요."
+_s30m = [q for q in s6.parts if q.n == "30서포트"]
+_body = [q for s in SKEL[8:18] for q in s.parts]
+_lo = _s30m[0].peg("p1")
+_root = float((_lo["pos"] - _lo["dir"] * _lo["len"] / 2)[1])   # 서포트 수나사 뿌리 = 판 밑면이 닿는 높이
+_shift = np.array((-_mf.p[0], _root + partlib.get("메인프레임")["size"][1] / 2 - _mf.p[1], float(np.mean([q.peg("p1")["pos"][2] for q in _s30m])) + 25 / 3 - _mf.p[2]))
+s19.move_made(Group("몸통", _body), rot_y(-90), pivot=tuple(_mf.p), shift=tuple(_shift), dir=[0, 1, 0], group="몸통", recv=tuple(_s30m), marks="auto")
+for _sup in _s30m:
+    _g = _sup.peg("p1")["pos"]
+    _h = min(("h69", "h43", "h62"), key=lambda h: float(np.hypot(*(_mf.hole(h)["pos"] - _g)[[0, 2]])))
+    s19.place_rest("너트", np.eye(3), "h1", _mf, _h, toward=(0, 1, 0), via=(_sup, "p1"), dir=[0, 1, 0], recv=True, joinOrder=2)
+s19.cam = (-1.68, 0.78, False, None, None, None); s19.camSrc = "fit"
+# ── 20 ── 교재 121쪽 20번: 20서포트 4개 위에 건전지 케이스(날개 위·몸통 아래) → 메인보드1(날개 아래) → 8볼트 4. 메인보드 노란 버튼(로컬 +z) = 발사 모터 쪽(+Z), 2x6 커넥터 = 총 쪽(-Z).
+s20 = SKEL[19]; s20.kw.pop("noPart", None)
+s20.note = "[교재 20] 서포트 4개 위에 건전지 케이스를 날개가 위로 가게 올리고, 그 위에 메인보드를 겹친 뒤 8볼트 4개로 조여요. 노란 버튼이 발사 모터 쪽이에요."
+_s20 = [q for q in s9.parts if q.n == "20서포트"]
+_sup20 = min(_s20, key=lambda q: (float(q.p[0]), -float(q.p[2])))   # x -, z + 서포트 = 케이스 h14(뒤집으면 -X)
+_sh = _sup20.hole("h1")
+_case = s20.place_next("건전지 케이스", rot_z(180), "h14", _sup20, "h1", offset=(0, (_sh["len"] + 2) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+_mb = s20.place_next("메인보드1", np.eye(3), "h1", _case, "h14", offset=(0, _case.hole("h14")["len"], 0), dir=[0, 1, 0], joinOrder=2)
+for _h in ("h1", "h13", "h14", "h26"):
+    s20.attach("8볼트", np.eye(3), {"p1": (_mb, _h)}, joinOrder=3)
+# 리모컨 모드 3 — 메타 모드칸은 왼쪽부터 x -15.5·-5.5·4.5(5_부품사전)
+_mode3 = {"pts": [[round(float(v), 2) for v in _mb.p + _mb.R @ np.array((4.5 + d, 6.3, -15.5))] for d in (-1.6, 1.6)], "closed": False, "r": 1.45, "color": 0x29a9e0}
+s20.kw["bands"] = [dict(_mode3, follow="20:1")]
+A.meta["finalBands"] = [_mode3]
+s20.cam = (-2.33, 0.58, False, None, None, None); s20.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met09")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
