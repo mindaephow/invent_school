@@ -852,7 +852,8 @@
     const S = (def && def.steps) || [], s = S[i - 1]; const NM = def && JOINT_NAMES[def.category]; if (!s || !NM) return [];
     const hide = s.hideMade || {}, motor = S.slice(0, i).some((t, a) => !((a + 1) in hide) && (t.parts || []).some((p, k) => NM.motors.includes(p.n) && !(((a + 1) + ':' + k) in hide))); if (!motor) return [];
     const done = new Set(jointsDB.joints.map((j) => Number(j.step)));
-    const mv = Object.entries(s.moveMade || {}).filter(([k]) => !done.has(Number(k.split(':')[0]))).map(([k, v]) => { const [a, b] = k.split(':').map(Number); return { n: (((S[a - 1] || {}).parts || [])[b] || {}).n, g: v && v.moveGroup }; });
+    const held = (jointsDB.groups || []).flatMap((g) => { const j = jointsDB.joints.find((x) => x.joint_id === g.root_joint_id); return j ? (g.members || []).map((m) => ({ s: Number(j.step), n: String(m.name).replace(/ \d+번$/, '') })) : []; });   // 앞 번호에서 관절에 묶인 부품은 옮기기만 하면 새로 끼운 것이 아니다(joint_gate_*.py held 와 같게)
+    const mv = Object.entries(s.moveMade || {}).filter(([k]) => !done.has(Number(k.split(':')[0]))).map(([k, v]) => { const [a, b] = k.split(':').map(Number); return { n: (((S[a - 1] || {}).parts || [])[b] || {}).n, g: v && v.moveGroup, made: a }; }).filter((m) => !held.some((h) => h.n === m.n && h.s >= m.made && h.s < i));
     const same = new Set(mv.filter((m) => m.g && NM.motors.includes(m.n)).map((m) => m.g));   // 모터와 한 덩어리로 옮긴 도는 부품은 새로 끼운 것이 아니다(관절은 부품에 붙어 따라간다, 퍼피 14번 2026-12-30)
     const names = (s.parts || []).map((p) => p.n).concat(mv.filter((m) => !same.has(m.g)).map((m) => m.n));
     const rot = [...new Set(names.filter((n) => NM.rotary.includes(n)))];
