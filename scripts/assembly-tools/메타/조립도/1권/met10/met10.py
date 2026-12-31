@@ -30,6 +30,7 @@ while not _o.path.exists(_o.path.join(_d, "asmlib_meta.py")) and _o.path.dirname
 _s.path.insert(0, _d)
 import json, sys
 import numpy as np
+import asmlib_meta
 from asmlib_meta import *
 
 A = Asm("met-1-met10", "집게로봇 캐치", "교재 129~137쪽 · 집게로봇 캐치 (1~26단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
@@ -96,10 +97,33 @@ s3.kw["bookMark"] = {"type": "twice", "label": "1~3번까지 2개 만들기"}
 _box3 = [[-45.0, 0.0, -25.0], [float(40 + _gap3[0]), 0.0, float(25 + _gap3[2])], [float(25 + _gap3[0]), 62.0, float(_gap3[2])]]   # 두 벌이 화면에 다 담기게
 s3.cam = (_th3, 0.89, False, _box3, None, None); s3.camSrc = "fit"   # mkfit3d(3번 왼쪽 칸 가운데를 렌즈 중심으로)
 
+# ── 4 ── 교재 130쪽: 메인프레임(긴 쪽이 앞뒤) 가까운 끝 둘째 줄(긴 방향 2번째 칸, 양옆 1·2번째 구멍)에 두 앞바퀴 묶음의 315프레임 먼 줄(안쪽 끝에서 3·5번째 구멍)을 위에 겹친다.
+#   왼쪽 묶음 = 1~3번 원본을 Y축 180도(바퀴 -X), 오른쪽 = 복사본 그대로(바퀴 +X). 8볼트 4개는 밑에서, 너트 4개는 315프레임 위에서(책 오른쪽 그림 너트가 위, 5번 그림은 뒤집어 볼트 머리가 보임).
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 두 바퀴 묶음을 바퀴가 바깥쪽을 보게 메인프레임 끝 양옆에 겹쳐요. 8볼트 4개를 밑에서 넣고 위에서 너트 4개로 조여요."
+_up = partlib.get("메인프레임")["size"][1]   # 메인프레임 두께 — 두 묶음은 이만큼 올라가 판 위에 얹힌다
+_fr2 = _copy3.parts[0]
+_orig = list(s1.parts) + list(s2.parts) + list(s3.parts[:len(s3.parts) - len(_copy3.parts)])
+s4.move_made(Group("왼쪽 앞바퀴", _orig), np.diag([-1, 1, -1]), pivot=(0, 0, 0), shift=(-50, _up, 50), dir=[0, 1, 0], hover=20, group="왼쪽 앞바퀴", recv=[_fr])
+_to = np.array([50.0, partlib.get("315프레임")["size"][1] / 2 + _up, 50.0]) - _fr2.p
+s4.move_made(Group("오른쪽 앞바퀴", list(_copy3.parts)), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _to), dir=[0, 1, 0], hover=20, group="오른쪽 앞바퀴", recv=[_fr2])
+# 메인프레임은 좌표로 놓지 않고 왼쪽 315프레임 h5 밑면에 h12 를 맞춘다
+_pl = s4.place_next("메인프레임", _cols(Z, Y, -X), "h12", _fr, "h5", offset=(0, -(_up + partlib.get("315프레임")["size"][1]) / 2, 0), dir=[0, -1, 0], hover=0.01, joinOrder=1)
+_bt4 = [s4.attach("8볼트", _cols(X, -Y, -Z), {"p1": (_pl, _h)}, joinOrder=2) for _h in ("h12", "h25", "h103", "h116")]   # 세계 X = -35·-25·25·35, Z = 45
+for _q, _hs in ((_fr, ("h12", "h25")), (_fr2, ("h103", "h116"))):   # 안내점 = 그 315프레임이 얹히는 메인프레임 구멍 윗면(화살표가 판을 뚫고 볼트까지 가지 않게)
+    s4.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["marks"] = [[float(v) for v in _pl.hole(_h)["pos"] + Y * _up / 2] for _h in _hs]
+for _b, _f, _h in zip(_bt4, (_fr, _fr, _fr2, _fr2), ("h5", "h3", "h33", "h35")):
+    s4.recv("너트", np.eye(3), {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_f, _h), holeThick=True, joinOrder=3)
+s4.cam = (0.01, 0.65, False, None, None, None); s4.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심으로)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import hovercheck_meta as _hc   # 4번 너트는 내려오는 315프레임 묶음보다 위에서 시작한다(auto_hover 는 판 윗면에 닿기만 하는 너트를 비켜 주지 않는다)
+_g4 = next(iter(s4.kw["moveMade"].values()))["hover"]
+for _q in s4.parts:
+    if _q.n == "너트": _q.extra["hover"] = round(_g4 + mv._len_along(_q, Y) + _hc.MIN_GAP, 1)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
