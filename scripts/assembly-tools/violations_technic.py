@@ -531,6 +531,12 @@ def shallow_bad(A, k, tol=2.0, lat=1.5, ov=0.5):
                 if abs(t0) > ln + hl + 1 or float(np.linalg.norm(w - t0 * hd)) > lat: continue
                 _hf = float(np.dot(d, hd)) * ln / 2; a, b = sorted((t0 - _hf, t0 + _hf)); o = min(b, hl / 2) - max(a, -hl / 2)
                 short = min(ln, hl) - o
+                if short > tol:   # 사이에 낀 다른 부품의 구멍(판 두께)을 지나간 만큼은 모자람이 아니다(10서포트 → 건전지 케이스 날개 → 20서포트, met11 20번)
+                    for g, _gid, gp, gd, gl in holes:
+                        if g is q or g is h or abs(abs(float(np.dot(d, gd))) - 1) > 0.02: continue
+                        u = pos - gp; s0 = float(np.dot(u, gd))
+                        if float(np.linalg.norm(u - s0 * gd)) > lat: continue
+                        _gf = float(np.dot(d, gd)) * ln / 2; e, f_ = sorted((s0 - _gf, s0 + _gf)); short -= max(0.0, min(f_, gl / 2) - max(e, -gl / 2))
                 if o > ov and short > tol:
                     out.setdefault((id(q), c["id"], id(h), hid), (q, c["id"], h, hid, short))
     res = []

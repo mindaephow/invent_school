@@ -398,6 +398,16 @@ for _br, _hf, _hr in zip(_brs, ("h13", "h26"), ("h11", "h24")):
                          recv=True, dir=[float(v) for v in -_N], marks=[rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)], thick=_hlnut, joinOrder=3)
     _nt.extra["hover"] = _hlnut + mv.auto_hover.__defaults__[0]
 s19.cam = (-0.9, 0.75, False, None, None, None); s19.camSrc = "eye"   # 책 왼쪽(결합 전) 그림 눈 카메라. 19_axes.json 은 오른쪽 평면도용
+# ── 20 ── 교재 150쪽 20번: 케이스 뒤(전원선) 끝 양 구멍(h1·h14) 위에 20서포트(수나사 위·암나사 아래), 밑에서 10서포트(수나사가 구멍을 지나 20서포트 암나사로), 10서포트 밑 암나사에 5볼트.
+s20 = A.steps[19]; s20.kw.pop("noPart", None)
+s20.note = "[교재 20] 건전지 케이스의 선 쪽 끝 구멍 2개 위에 20서포트를 수나사가 위로 가게 세우고, 밑에서 10서포트를 구멍에 통과시켜 조여요. 10서포트 밑에는 5볼트를 조여요."
+for _h in ("h1", "h14"):
+    _s10 = s20.attach("10서포트", _Rup, {"p1": (_case, _h)}, joinOrder=1)          # 밑에서: 수나사가 케이스 구멍을 지난다
+    _g = _s10.peg("p1")   # 20서포트: 케이스 윗면에 암나사 끝이 닿게(recv 의 against 는 메타 볼트 돌기만 읽고, place_rest 는 45도 기운 면을 상자로 잘못 잰다)
+    s20.place_next("20서포트", _Rup, "h1", _case, _h, offset=tuple(float(v) for v in _N * (_case.hole(_h)["len"] / 2 + 10)), recv=True,
+                   dir=[float(v) for v in _N], marks=[rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)], thick=partlib.get("20서포트")["holes"][0]["len"], joinOrder=2)
+    s20.attach("5볼트", _Rup, {"p1": (_s10, "h1")}, joinOrder=3)
+s20.cam = (3.14, 0.35, False, [[-35.0, 138.0, -47.0], [35.0, 13.0, -172.0], [-35.0, 63.0, -80.0], [35.0, 63.0, -80.0]], None, None); s20.camSrc = "eye"   # 화면으로 고름: 케이스 윗면·선이 아래·바퀴 위(φ 0.8 은 윗면이 모서리로 보임). focus = 띄운 20서포트·5볼트·케이스
 import stepchecks_meta; stepchecks_meta.apply(A, "met11")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

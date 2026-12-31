@@ -147,8 +147,12 @@
 "noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 2,
+"20서포트": 2,
+"5볼트": 2
+},
+"noPart": false
 },
 "21": {
 "parts": {},
