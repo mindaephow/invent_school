@@ -130,8 +130,12 @@
 "noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 4,
+"135브라켓": 2,
+"너트": 4
+},
+"noPart": false
 },
 "19": {
 "parts": {},

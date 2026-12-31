@@ -360,6 +360,22 @@ for _sp in [q for q in s16.parts if q.n == "10서포트"]:
     _bt = s17.attach("5볼트", _R16, {"p1": (_sp, "h1")}, hostPose=True, joinOrder=2)
     s17.recv("데코바퀴", _R16, {"h1": (_bt, "p1")}, dir=[0, 0, 1], against=(_bk, "h5"), holeThick=True, hostPose=True, joinOrder=1)
 s17.cam = (-0.01, 0.92, False, None, None, None); s17.camSrc = "fit"
+# ── 18 ── 교재 149쪽 18번: 뒤(-Z) 끝 양 모서리 밑(모터 쪽)에 135브라켓 3구 날개(h3·h5)를 대고, 위에서 8볼트 2개씩 → 밑에서 너트. 2구 날개는 끝 밖으로 뒤·위 45도.
+#        책 링 = 바깥 열 x ±35, z -55·-45. 오른쪽 그림에 판 위로 브라켓이 안 보이고 검은 볼트 머리만 있다(브라켓은 밑). 2구 구멍 투영은 위로 꺾임이 맞는다(오차 0.5~2.7px, 아래로 2~9px).
+s18 = A.steps[17]; s18.kw.pop("noPart", None)
+s18.note = "[교재 18] 메인프레임 뒤쪽 끝 양 모서리 밑에 135브라켓의 구멍 3개 쪽을 대요. 구멍 2개 쪽은 끝 밖에서 위로 꺾여요. 위에서 8볼트 4개를 넣고 밑에서 너트(넓은 면이 브라켓 쪽)로 조여요."
+_mp, _mR = stepchecks_meta.pose_at(A, pl, 18); _Q = _mR @ _R0.T     # 판이 지금 놓인 자세(5번에서 뒤집음)
+_now = {h["id"]: _mp + _mR @ np.array(h["pos"], float) for h in _ph}
+_hole = lambda x, z: min(_now, key=lambda i: abs(_now[i][0] - x) + abs(_now[i][2] - z))
+_s2 = 0.5 ** 0.5
+_R135 = cols((0, _s2, -_s2), (0, _s2, _s2), X)                     # 3구 날개(h3→h5)는 +Z 로 평평, 2구 날개(+x)는 뒤·위
+for _x in (-35, 35):
+    _ho, _hi = _hole(_x, -55), _hole(_x, -45)
+    _bts = [s18.attach("8볼트", _Q @ R_up, {"p1": (pl, _h)}, hostPose=True, joinOrder=2) for _h in (_ho, _hi)]
+    _br = s18.recv("135브라켓", _R135, {"h3": (_bts[0], "p1"), "h5": (_bts[1], "p1")}, dir=[0, -1, 0], against=(pl, _ho), holeThick=True, hostPose=True, joinOrder=1)
+    for _b, _bh in zip(_bts, ("h3", "h5")):
+        s18.recv("너트", rot_x(180), {"h1": (_b, "p1")}, dir=[0, -1, 0], against=(_br, _bh), holeThick=True, joinOrder=3)
+s18.cam = (-2.8, 0.45, False, None, None, None); s18.camSrc = "eye"
 import stepchecks_meta; stepchecks_meta.apply(A, "met11")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
