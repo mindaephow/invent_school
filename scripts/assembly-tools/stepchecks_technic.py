@@ -86,7 +86,7 @@ def bolt_fit(vs, dims):
                 ln = h.get("len") or 0; rel = q.p + q.R @ np.array(h["pos"], float) - base; al = float(rel @ dw)
                 if ln and abs(float((q.R @ np.array(h["dir"], float)) @ dw)) > 0.98 and float(np.linalg.norm(rel - al * dw)) < 0.8 and al + ln / 2 > 0.3 - head and al - ln / 2 < L + 0.5:
                     hits.append((al - ln / 2, al + ln / 2, q, h["id"]))
-        hits.sort(key=lambda x: x[0])
+        hits.sort(key=lambda x: (x[0], -x[1]))   # 시작이 같으면 바깥 구멍(혼 육각) 먼저 — 안쪽 축 구멍은 아래 축 예외에 걸린다(met07 14번 DC모터 축 속 8볼트, 2026-12-31)
         end = None
         for near, far, q, hid in hits:
             # 축(돌기)이 앞 구멍에 끼워진 부품의 끝 나사 구멍은 겹쳐 쌓인 판이 아니다(바퀴 축 구멍 속 DC모터 축)

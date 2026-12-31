@@ -83,6 +83,7 @@ def main():
                   "- 작업: %s" % name, "- 어디까지: %s" % arg("--어디까지"), "- 다음: %s" % arg("--다음")])
     save([new] + [b for b in blocks() if b[0] != name])   # 방금 쓴 작업이 맨 위(최근 순)
     print("OK  인수인계.md 의 '%s' 블록을 적었다 (PC %s · 아이디 %s)." % (sys.argv[1], socket.gethostname(), arg("--아이디")))
+    print("★ 감독: 4번호를 끝내 넘기는 것이면 보고 전에 mcp__ccd_session__start_session 으로 새 세션 시작 카드를 띄운다(문구만 적고 끝내지 않는다, 감독.md)")
 
 
 main()
