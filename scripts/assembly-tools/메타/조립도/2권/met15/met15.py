@@ -61,9 +61,35 @@ for _n in range(1, 24):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# 창고 정리(03·04): 책 그림 기준. _MERGE[k] = k번에서 (불러오는 창고, 합쳐지는 창고). 합쳐 온 번호는 showMade, 다른 창고에 남은 번호는 hideMade.
+_MERGE = {3: (2, 1), 5: (3, 1), 8: (4, 1), 10: (5, 1), 14: (8, 7), 15: (7, 6), 19: (10, 9), 20: (9, 6), 21: (6, 1)}
+_at = {}   # 번호 -> 지금 있는 창고
+for _n in range(1, 24):
+    if _n in _MERGE:
+        _src, _dst = _MERGE[_n]
+        _at = {_j: (_dst if _v == _src else _v) for _j, _v in _at.items()}
+    _hide = {str(_j): "창고 %d" % _v for _j, _v in _at.items() if _v != _SLOT[_n]}
+    _show = [_j for _j, _v in _at.items() if _v == _SLOT[_n] and _SLOT[_j] != _SLOT[_n]]
+    if _hide: A.steps[_n - 1].kw["hideMade"] = _hide
+    if _show: A.steps[_n - 1].kw["showMade"] = _show
+    _at[_n] = _SLOT[_n]
+# ── 1 ── 교재 48쪽 1번: 서보모터(육각 출력축 위·책 그림대로 왼쪽) 플랜지 구멍 3곳 밑에 30서포트 윗 암나사를 대고 위에서 5볼트 3개
+#   자세 Ry(180): 출력축(로컬 +x)이 화면 왼쪽(−X). 앞(+Z)에서 본 그림. 링 = 왼쪽 뒤·앞(h4·h5) + 오른쪽 1곳.
+#   ⚠ 책의 오른쪽 구멍은 가운데 줄인데 부품에는 가운데 구멍이 없어 앞 구멍(h3)에 놓았다(부품 수정 필요 — 감독 보고).
+#   ⚠ 부품 모델은 케이블이 출력축 반대쪽이라 화면에서 케이블이 오른쪽(책은 왼쪽).
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 서보모터 날개 구멍 3곳 아래에 30서포트 3개를 대고, 위에서 5볼트 3개로 조여요. (서보모터는 먼저 메인보드 OUT 3에 연결해 영점을 잡아요.)"
+sv = s1.place("서보모터", Ry(180), (0, 18.5, 0))   # 새 창고 첫 부품(높이는 floor_lift 가 바닥 위로 맞춘다)
+s1.cam = (-0.06, 0.60, False, None, None, None); s1.camSrc = "fit"
+for _h in ("h4", "h5", "h3"):
+    _bt = s1.attach("5볼트", np.eye(3), {"p1": (sv, _h)}, joinOrder=2)
+    s1.recv("30서포트", np.eye(3), {"h1": (_bt, "p1")}, dir=[0, -1, 0], against=(sv, _h), holeThick=True, joinOrder=1)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
