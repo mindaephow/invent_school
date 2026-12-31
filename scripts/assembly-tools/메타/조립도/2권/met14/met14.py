@@ -76,6 +76,27 @@ _bt = [s2.attach("5볼트", R_UPSIDE, {"p1": (mf, _h)}, joinOrder=3) for _h in (
 _sp2 = [s2.recv("30서포트", R_UPSIDE, {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(mf, _h), holeThick=True, joinOrder=1) for _b, _h in zip(_bt, ("h9", "h10"))]
 br2 = s2.recv("22브라켓", _cols((-1, 0, 0), (0, 1, 0), (0, 0, -1)), {"h1": (_sp2[0], "p1"), "h2": (_sp2[1], "p1")}, dir=[0, 1, 0], joinOrder=2, faceFromHole=True)
 s2.cam = (0.23, 0.70, False, None, None, None); s2.camSrc = "fit"
+# ── 3 ── 교재 35쪽: 135브라켓 2 를 판 뒤(-Z) 가장자리 밑에. 3구 날개(평평)의 양 끝 h3·h5 = 판 A4·B4(x=-25) / A9·B9(x=+25) 구멍(10mm 간격), 2구 날개는 뒤·아래 45°. 8볼트 4(위) + 너트 4(밑)
+s3 = A.steps[2]; s3.kw.pop("noPart", None); s3.note = "[교재 3] 메인프레임 뒤쪽 끝 밑에 135브라켓 2개를 대고, 위에서 8볼트 4개를 넣어 아래에서 너트 4개로 조여요."
+_a = np.sqrt(0.5); _n = np.array((0.0, _a, -_a))   # _n = 2구 날개의 바깥(뒤·위) 면 방향
+_u3, _n3 = np.array((-_a, _a, 0)), np.array((_a, _a, 0))   # 135브라켓 부품 좌표: 3구 날개 방향 · 면 법선
+R135 = _cols((0, 0, 1), (0, -1, 0), (1, 0, 0)) @ _cols(_u3, _n3, np.cross(_u3, _n3)).T   # 3구 날개 = 판 밑(+Z 로), 2구 날개 = 뒤·아래
+br135 = []
+for _ha, _hb in (("h114", "h101"), ("h108", "h95")):     # (A, B) 구멍: +X 쪽(9열), -X 쪽(4열)
+    _bs = [s3.attach("8볼트", np.eye(3), {"p1": (mf, _h)}, joinOrder=1) for _h in (_ha, _hb)]
+    br135.append(s3.recv("135브라켓", R135, {"h3": (_bs[0], "p1"), "h5": (_bs[1], "p1")}, dir=[0, -1, 0], against=(mf, _ha), holeThick=True, joinOrder=2))
+    for _b in _bs: s3.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
+s3.cam = (2.91, 0.69, False, None, None, None); s3.camSrc = "fit"
+# ── 4 ── 교재 36쪽: 323프레임(긴 변 X, 1열 = +X)을 두 브라켓 2구 날개의 바깥(뒤·위)에. 7열·17열의 두 줄(10mm) = 날개 구멍 h1·h2. 8볼트 4(바깥) + 너트 4(안)
+s4 = A.steps[3]; s4.kw.pop("noPart", None); s4.note = "[교재 4] 두 브라켓에 323프레임을 뒤에서 대고, 바깥에서 8볼트 4개를 넣어 안쪽에서 너트 4개로 조여요."
+R323 = _cols((-1, 0, 0), _n, np.cross((-1, 0, 0), _n))
+_h1 = br135[0].hole("h1")
+fr323 = s4.place_next("323프레임", R323, "h53", br135[0], "h1", offset=tuple(_n * (_h1["len"] + 2) / 2), dir=list(_n), joinOrder=1)   # h53 = 7열 안쪽 줄
+R_B4 = _cols((1, 0, 0), _n, np.cross((1, 0, 0), _n)); R_N4 = _cols((1, 0, 0), -_n, np.cross((1, 0, 0), -_n))   # 볼트 머리 바깥 / 너트 넓은 면이 브라켓 쪽
+for _h in ("h53", "h7", "h63", "h17"):   # 7열(+X 브라켓) 두 줄, 17열(-X 브라켓) 두 줄
+    _b = s4.attach("8볼트", R_B4, {"p1": (fr323, _h)}, joinOrder=2)
+    s4.recv("너트", R_N4, {"h1": (_b, "p1")}, joinOrder=3)
+s4.cam = (2.91, 0.69, False, None, None, None); s4.camSrc = "fit"
 
 # 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
 for _n in range(2, 21):
