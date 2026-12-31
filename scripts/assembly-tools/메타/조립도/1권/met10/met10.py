@@ -64,14 +64,15 @@ for _n in range(1, 27):
     if _n in _SHOW: _s.kw["showMade"] = _SHOW[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
-# ── 1 ── 교재 129쪽: 315프레임(글자면 위)의 b줄 8·10칸(h23·h25)에 22브라켓 긴 면(h2·h1)을 대고 5볼트 2개를 위에서. 세운 날개 오른쪽 끝(+X). 브라켓 나사산 → 너트 없음.
+# ── 1 ── 교재 129쪽: 315프레임(글자면 위)의 b줄 8·10칸(h23·h25)에 22브라켓 긴 면(h2·h1)을 대고 5볼트 2개를 315프레임 아래(브라켓 반대쪽)에서(책 5·17번: 315 면에 십자 머리, 1번 오른쪽 그림 브라켓 위 돌기 = 나사 끝). 세운 날개 오른쪽 끝(+X). 브라켓 나사산 → 너트 없음.
 #   책 "1번부터 3번까지 한번 더 만들기" — 한 벌만 만들고 둘째 벌은 3번에서 복사한다.
 s1 = A.steps[0]; s1.kw.pop("noPart", None)
-s1.note = "[교재 1] 315프레임 가운데 줄 8칸·10칸에 22브라켓을 대고 5볼트 2개를 위에서 조여요. 세운 날개는 오른쪽이에요."
+s1.note = "[교재 1] 315프레임 가운데 줄 8칸·10칸에 22브라켓을 대고 5볼트 2개를 아래에서 넣어 조여요. 세운 날개는 오른쪽이에요."
 _t = lambda n, h: [x for x in partlib.get(n)["holes"] if x["id"] == h][0]["len"]
 _fr = s1.place("315프레임", np.eye(3), (0, partlib.get("315프레임")["size"][1] / 2, 0))
 _br = s1.place_next("22브라켓", np.eye(3), "h2", _fr, "h23", offset=(0, (_t("315프레임", "h23") + _t("22브라켓", "h2")) / 2, 0), dir=[0, 1, 0], joinOrder=1)
-for _h in ("h2", "h1"): s1.attach("5볼트", np.eye(3), {"p1": (_br, _h)}, joinOrder=2)
+_bot = np.diag([1, -1, -1])   # 볼트 머리가 아래
+for _h in ("h23", "h25"): s1.attach("5볼트", _bot, {"p1": (_fr, _h)}, joinOrder=2)   # 315 밑에서 넣어 22브라켓(나사산)에 박는다
 s1.cam = (-0.13, 0.70, False, None, None, None); s1.camSrc = "fit"
 
 # ── 2 ── 교재 129쪽: 17프레임(세움)을 22브라켓 세운 날개의 +X 면에 대고(h1·h3 ↔ 브라켓 h3·h4) 5볼트 2개를 +X 쪽에서. 17프레임 맨 위 h7 에 10서포트(+X 쪽, 나사 끝이 -X), -X 면에서 너트.
@@ -194,7 +195,6 @@ s10.cam = (0.01, 0.68, False, _room(0.01, (3, 5, 0), 35), None, None); s10.camSr
 #   8볼트 4개는 315프레임 아래에서, 너트 4개는 115프레임 위에서.
 s11 = A.steps[10]; s11.kw.pop("noPart", None)
 s11.note = "[교재 11] 115프레임 2개를 315프레임 양 끝 위에 직각으로 얹어요. 115의 13번·15번 칸을 315의 A·C 구멍에 맞추고 8볼트 4개를 아래에서 넣어 위에서 너트로 조여요."
-_bot = np.diag([1, -1, -1])   # 8볼트: 머리가 아래
 _t115 = lambda f, h: (_t("315프레임", f) + _t("115프레임", h)) / 2
 _f115 = [s11.place_next("115프레임", _cols(Z, Y, -X), "h15", _fr10, _h, offset=(0, _t115(_h, "h15"), 0), dir=[0, 1, 0], joinOrder=1) for _h in ("h1", "h15")]   # 왼쪽·오른쪽
 # 오른쪽(15번 칸)은 10번의 39브라켓 9구 면(h1·h3 = x 35 세로줄)이 315프레임 밑에 겹쳐 있어 볼트가 브라켓까지 지난다 → 볼트 머리는 브라켓 밑면(8볼트 = 브라켓 1 + 315 2 + 115 2 + 너트 2).
@@ -260,6 +260,72 @@ for _f, _q in zip(_f115u, _sp15):
 _low15 = s15.place_next("115프레임", np.eye(3), "h1", _sp15[0], "h1", offset=(0, -(_sp15[0].hole("h1")["len"] + _t("115프레임", "h1")) / 2, 0), dir=[0, -1, 0], joinOrder=3)
 for _h in ("h1", "h15"): s15.attach("5볼트", _bot, {"p1": (_low15, _h)}, joinOrder=4)
 s15.cam = (2.47, 0.79, False, _room(2.47, (0, 0, -30), 50), None, None); s15.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심, 1.03px)
+
+# ── 16 ── 교재 134쪽: 위 집게(창고 5)를 모터·팔 묶음 위에 얹는다. 135브라켓 날개 바깥 끝 구멍(h5)을 모터 위 22브라켓 윗면 구멍(h3·h4)에 겹쳐 5볼트 2개를 위에서(22브라켓 나사산 → 너트 없음).
+#   회전: 135브라켓 날개(꺾인 쪽→끝)가 -X 로 평평하게, 평평한 면(315 위)의 법선이 왼쪽 위(135° 브라켓) → 집게가 +X 로 45° 들린다(책 16번). 손 좌표 없이 연결점에서 계산.
+s16 = A.steps[15]; s16.kw.pop("noPart", None)
+s16.note = "[교재 16] 위 집게의 135브라켓 날개를 모터 위 22브라켓에 겹치고 5볼트 2개를 위에서 조여요. 22브라켓에는 나사산이 있어 너트가 없어요."
+_b16 = _br14[0]
+_w = _b16.hole("h5")["pos"] - _b16.hole("h3")["pos"]; _w = _w / np.linalg.norm(_w)   # 날개 방향(꺾인 곳 → 끝)
+_nf = _b16.R @ np.array([0.0, 1.0, 0.0])   # 평평한 면의 법선(315 위쪽)
+def _frm(a, b): a = a / np.linalg.norm(a); c = np.cross(a, b); c = c / np.linalg.norm(c); return np.column_stack([a, np.cross(c, a), c])
+_r2 = np.sqrt(0.5)
+_R16 = _frm(-X, np.array([-_r2, _r2, 0.0])) @ _frm(_w, _nf).T
+_g16 = Group("위 집게", [q for st in A.steps[13:15] for q in st.parts])
+_tg16 = np.mean([_br6.hole(h)["pos"] for h in ("h3", "h4")], axis=0)
+_my16 = np.mean([_R16 @ q.hole("h5")["pos"] for q in _br14], axis=0)
+_off16 = Y * (_br6.hole("h3")["len"] + _b16.hole("h5")["len"]) / 2   # 날개 = 22브라켓 윗면에 닿게
+s16.move_made(_g16, _R16, pivot=(0, 0, 0), shift=tuple(float(v) for v in _tg16 + _off16 - _my16), dir=[0, 1, 0], hover=25, group="위 집게", noGuide=True)
+for _q in _br14: s16.attach("5볼트", np.eye(3), {"p1": (_q, "h5")}, joinOrder=2)
+# 팔이 +X 로 나란하면 두 집게(끝 가로대 115프레임, 뿌리 볼트 끝·너트)가 겹친다(닫힌 자리보다 더 닫힘). 팔은 모터 축 관절이라 겹치는 것이 없어지는 각까지만 벌린다 — 모터 축(Z) 둘레.
+def _boxes(q):   # 기울인 상자(가운데, 자세, 반 크기). 볼트는 돌기(나사)와 머리를 따로 — 상자 하나로 재면 머리 지름이 나사 끝까지 내려온다
+    h = np.array(q.conn["size"], float) / 2
+    if not q.n.endswith("볼트"): return [(q.p, q.R, h)]
+    g = q.conn["pegs"][0]; neck = g["pos"][1] + g["len"] / 2
+    return [(q.p + q.R @ np.array(g["pos"], float), q.R, np.array([g["r"], g["len"] / 2, g["r"]])), (q.p + q.R @ np.array([0, (neck + h[1]) / 2, 0]), q.R, np.array([h[0], (h[1] - neck) / 2, h[2]]))]
+def _sep(a, b):   # 분리축 정리: 두 기울인 상자 사이 틈(음수 = 겹침)
+    (p, R, h), (q, S, k) = a, b
+    axes = [*R.T, *S.T, *(np.cross(u, v) for u in R.T for v in S.T)]
+    return max(abs((q - p) @ n) - np.abs(n @ R) @ h - np.abs(n @ S) @ k for n in (x / np.linalg.norm(x) for x in axes if np.linalg.norm(x) > 1e-6))
+_arm = [q for st in A.steps[7:13] for q in st.parts]
+_low_b, _up_b = ([b for q in ps if "브라켓" not in q.n and q.n != "모터 혼" for b in _boxes(q)] for ps in (_arm, _g16.parts))   # ㄱ자 브라켓·혼은 상자로 못 잰다
+_pv = _mo.peg("p1")["pos"]
+def _rot(a): return np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1.0]])
+def _hit(a):   # 아래 팔을 a 만큼 돌렸을 때 겹치는 것이 있나(0.05mm 까지는 맞닿음)
+    R = _rot(a); moved = [(_pv + R @ (p - _pv), R @ S, h) for p, S, h in _low_b]
+    return any(_sep(x, y) < -0.05 for x in moved for y in _up_b if np.linalg.norm(x[0] - y[0]) < np.linalg.norm(x[2]) + np.linalg.norm(y[2]))
+_in, _out = 0.0, np.radians(-10.0)   # 겹치는 각 ↔ 벌어진 각 사이를 반씩 좁혀 맞닿는 각을 구한다
+assert _hit(_in) and not _hit(_out), "16번: 두 집게가 맞닿는 각이 0~-10도 안에 없다"
+for _ in range(20):
+    _m = (_in + _out) / 2; _in, _out = (_m, _out) if _hit(_m) else (_in, _m)
+_a16 = _out; print("16번 팔 벌림 %.2f도" % np.degrees(_a16)); _Ro = _rot(_a16)
+s16.move_made(Group("팔과 아래 집게", _arm), _Ro, pivot=_mo.peg("p1")["pos"], shift=(0, 0, 0), dir=[0, 1, 0], hover=0.01, group="팔과 아래 집게", noGuide=True)
+s16.cam = (-0.66, 0.94, False, _room(-0.66, (55, 45, 10), 32), None, None); s16.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심, 2.04px)
+
+# ── 17 ── 교재 134쪽: 모터·집게 묶음(창고 2)을 바탕(창고 1) 밑에. 30서포트 2개의 암나사 끝이 메인프레임 밑면 (-5,z=55)·(-15,z=5) 구멍에 닿고 5볼트 2개를 위에서.
+#   회전: 지금의 집게 방향(+X) → +Z(바퀴 쪽 끝 바깥), 모터 출력축(+Z) → 아래. 두 서포트가 50mm 떨어져 책 17 오른쪽의 볼트 두 개(끝 줄 가운데 옆·6번째 줄) 자리와 맞는다.
+s17 = A.steps[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 모터·집게 묶음을 메인프레임 밑에 대요. 30서포트 2개를 메인프레임 밑면에 맞추고 위에서 5볼트 2개로 조여요. 집게는 바퀴 쪽 끝 바깥으로 나가요."
+_R17 = _cols(Z, -X, -Y)
+_g17 = Group("모터와 집게", [q for st in A.steps[5:16] for q in st.parts])
+def _fend(sp):   # 30서포트 암나사 끝면(메인프레임에 닿는 끝)
+    h = sp.hole("h1"); return h["pos"] + h["dir"] * h["len"] / 2
+def _near(part, pt):
+    return min(part.conn["holes"], key=lambda h: np.linalg.norm(part.hole(h["id"])["pos"][[0, 2]] - np.array(pt)))["id"]
+_h17 = [_near(_pl, (-5.0, 55.0)), _near(_pl, (-15.0, 5.0))]
+_under = [_pl.hole(h)["pos"] - Y * _pl.hole(h)["len"] / 2 for h in _h17]
+_fe = [_R17 @ _fend(q) for q in (_sp6, _sp7)]
+# 6번 서포트는 22브라켓(1mm)을 끼워 7번보다 1mm 더 나온다 → 축대로 놓으면 한쪽이 1mm 뜬다. 볼트 둘로 조이면 모터가 그만큼(약 1.1도) 기울어 두 끝이 다 닿는다.
+_v17 = _fe[0] - _fe[1]; _u17 = np.array([_v17[0], 0.0, _v17[2]])
+_ax = np.cross(_v17, _u17); _sa = np.linalg.norm(_ax) / (np.linalg.norm(_v17) * np.linalg.norm(_u17)); _ax = _ax / np.linalg.norm(_ax)
+_K = np.array([[0, -_ax[2], _ax[1]], [_ax[2], 0, -_ax[0]], [-_ax[1], _ax[0], 0]]); _T17 = np.eye(3) + _sa * _K + (1 - np.sqrt(1 - _sa ** 2)) * _K @ _K
+_R17 = _T17 @ _R17; _fe = [_T17 @ f for f in _fe]
+_d17 = [u - f for u, f in zip(_under, _fe)]
+assert max(np.linalg.norm(d - np.mean(_d17, axis=0)) for d in _d17) < 0.1, "17번: 서포트 두 개가 메인프레임 구멍에 동시에 안 맞는다"
+_sh17 = np.mean(_d17, axis=0)
+s17.move_made(_g17, _R17, pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh17), dir=[0, -1, 0], hover=30, group="모터와 집게", noGuide=True)
+for _h in _h17: s17.attach("5볼트", np.eye(3), {"p1": (_pl, _h)}, joinOrder=2)
+s17.cam = (3.04, 0.54, False, _room(3.04, (-10, 50, 45), 50), None, None); s17.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심, 1.01px)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u

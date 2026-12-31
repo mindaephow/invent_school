@@ -126,12 +126,16 @@
 "noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 2
+},
+"noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 2
+},
+"noPart": false
 },
 "18": {
 "parts": {},
