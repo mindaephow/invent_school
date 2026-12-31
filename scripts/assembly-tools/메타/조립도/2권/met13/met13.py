@@ -359,7 +359,7 @@ cables += [_band([_cj, _cj + _cf * 5], 2.2, 0x111111),
            _band(_smooth([_cj + _cf * 5, _cj + _cf * 9 + (0, 4, 0), _cj + _cf * 8 + (0, 12, 0), _cj + _cf * 2 + (0, 18, 0)]), 1.4, 0x111111)]
 s22.kw["bands"] = cables; s22.kw["madeNoPart"] = True
 s22.kw["bookMark"] = {"type": "caution", "label": "모터선 왼쪽 L(빨강) · 오른쪽 R(파랑) · 검정 선 아래"}
-s22.cam = (3.14, 0.12, False, None, None, None); s22.camSrc = "eye"
+s22.cam = (-3.08, 0.01, False, None, None, None); s22.camSrc = "fit"
 # 완성: 케이블 + 리모컨 모드 1번 칸 불(메타 보드 좌표 — cable3_meta.mode_mark 는 큐보 좌표라 쓰지 않는다)
 A.meta["finalBands"] = cables + [_band([_mbw(-15.5 - 1.6, 6.3, -15.5), _mbw(-15.5 + 1.6, 6.3, -15.5)], 1.45, 0x29a9e0)]
 A.meta["finalSlot"] = 0
