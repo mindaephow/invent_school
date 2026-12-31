@@ -186,6 +186,31 @@ for _f, _h, _w, (_bt, _sp), _nm in ((_fl, "h23", _wl, _ax[0], "왼쪽 바퀴 묶
     s10.place_rest("너트", np.eye(3), "h1", _f, _h, [0, 1, 0], recv=True, via=(_sp, "p1"), dir=[0, 1, 0], joinOrder=2)
 s10.cam = (-0.12, 0.86, False, [(-70, 20, -55), (70, 60, -55), (-70, -30, 125), (70, -30, 125)], None, None); s10.camSrc = "fit"
 
+# ── 11 ── 교재 51쪽 11번(창고 6, 새 묶음): 메인프레임(A줄 뒤 −Z·열 1 왼쪽 −X) A2·A8·H2·H8 위에 20서포트 4(수나사 아래), 밑에서 너트 4
+s11 = A.steps[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 메인프레임 A줄과 H줄의 2번, 8번 구멍에 20서포트의 나사를 위에서 끼우고, 밑에서 너트 4개로 조여요."
+s11.cam = (-0.02, 0.70, False, None, None, None); s11.camSrc = "fit"
+pl11 = s11.place("메인프레임", np.eye(3), (0, partlib.get("너트")["size"][1] + partlib.get("메인프레임")["size"][1] / 2, 0))   # 새 창고 첫 부품(너트 두께만큼 위)
+for _h in ("h106", "h113", "h2", "h9"):   # A2 · A8 · H2 · H8 (뒤 −Z = A, 왼쪽 −X = 1)
+    _sp = s11.attach("20서포트", np.eye(3), {"p1": (pl11, _h)}, joinOrder=1)
+    s11.place_rest("너트", rot_x(180), "h1", pl11, _h, [0, -1, 0], recv=True, via=(_sp, "p1"), dir=[0, -1, 0], joinOrder=2)
+
+# ── 12 ── 교재 51쪽 12번(창고 7, 새 묶음 2벌 — 책에 위·아래로 둘 다 그려져 있음): 315프레임(A줄 뒤 −Z) 위아래에 111프레임(A줄, 111 의 2·11번 = 315 의 1·10번)과
+#   17프레임(C줄, 17 의 2·7번 = 315 의 1·6번)을 대고 위에서 8볼트 4, 밑에서 너트 4
+s12 = A.steps[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 315프레임 A줄 위아래에 111프레임, C줄 위아래에 17프레임을 대고, 한 벌마다 위에서 구멍 4곳에 8볼트를 넣고 밑에서 너트로 조여요. 똑같이 2개를 만들어요(8볼트 8개, 너트 8개)."
+s12.cam = (-0.05, 0.77, False, None, None, None); s12.camSrc = "fit"
+_y12 = partlib.get("너트")["size"][1] + partlib.get("111프레임")["size"][1] + partlib.get("315프레임")["size"][1] / 2
+_p12 = [s12.place("315프레임", np.eye(3), (0, _y12, 0))]   # 뒤(책 위쪽) 벌 — 새 창고 첫 부품
+_p12.append(s12.place_next("315프레임", np.eye(3), "h1", _p12[0], "h1", (0, 0, 4 * partlib.get("315프레임")["size"][2])))   # 앞(책 아래쪽) 벌
+for _pl in _p12:
+    for _n, _pairs in (("111프레임", (("h2", "h31"), ("h11", "h40"))), ("17프레임", (("h2", "h1"), ("h7", "h6")))):   # A1·A10 / C1·C6
+        _up = s12.place_rest(_n, np.eye(3), _pairs[0][0], _pl, _pairs[0][1], [0, 1, 0], dir=[0, 1, 0], joinOrder=1)
+        _bts = [s12.attach("8볼트", np.eye(3), {"p1": (_up, _a)}, joinOrder=3) for _a, _ in _pairs]
+        s12.recv(_n, np.eye(3), {_pairs[0][0]: (_bts[0], "p1")}, dir=[0, -1, 0], against=(_pl, _pairs[0][1]), holeThick=True, joinOrder=2)
+        for _bt in _bts:
+            s12.recv("너트", rot_x(180), {"h1": (_bt, "p1")}, joinOrder=4)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

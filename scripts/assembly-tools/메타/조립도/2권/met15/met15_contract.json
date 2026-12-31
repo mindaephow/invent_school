@@ -75,12 +75,22 @@
 "noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인프레임": 1,
+"20서포트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 2,
+"111프레임": 4,
+"8볼트": 8,
+"너트": 8,
+"17프레임": 4
+},
+"noPart": false
 },
 "13": {
 "parts": {},
