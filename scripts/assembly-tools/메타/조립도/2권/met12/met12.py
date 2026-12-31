@@ -54,6 +54,11 @@ for _n in range(1, 25):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# 창고 1차(04): 끝 번호까지 안 보일 앞 창고 번호(hideMade)와 합쳐서 보이는 번호(showMade) — 책 7·14·21번(새 묶음), 11·15·22번(합치기)
+_HIDE = {**{n: range(1, 7) for n in range(7, 11)}, 14: range(1, 14), 21: range(1, 21)}
+_SHOW = {11: [7, 8, 9, 10], 15: [14], 22: [21]}
+for _i, _v in _HIDE.items(): A.steps[_i - 1].kw["hideMade"] = {str(k): "%d번(다른 창고)" % k for k in _v}
+for _i, _v in _SHOW.items(): A.steps[_i - 1].kw["showMade"] = _v
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
