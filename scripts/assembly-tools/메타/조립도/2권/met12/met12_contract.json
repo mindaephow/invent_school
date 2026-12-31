@@ -1,15 +1,25 @@
 {
 "1": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"39브라켓": 1,
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "2": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 2
+},
+"noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "4": {
 "parts": {},

@@ -59,9 +59,36 @@ _HIDE = {**{n: range(1, 7) for n in range(7, 11)}, 14: range(1, 14), 21: range(1
 _SHOW = {11: [7, 8, 9, 10], 15: [14], 22: [21]}
 for _i, _v in _HIDE.items(): A.steps[_i - 1].kw["hideMade"] = {str(k): "%d번(다른 창고)" % k for k in _v}
 for _i, _v in _SHOW.items(): A.steps[_i - 1].kw["showMade"] = _v
+# ── 1 ~ 3 ── (창고 1, 왼쪽 바퀴 팔) 로봇 앞 = +Z, 위 = +Y. 1번 때 브라켓은 프레임 왼쪽(-X, 책 15열) 끝 위, 날개는 앞(+Z)에서 아래로
+def cols(x, y, z): return np.column_stack([x, y, z]).astype(float)
+_X, _Y, _Z = np.array([1.0, 0, 0]), np.array([0, 1.0, 0]), np.array([0, 0, 1.0])
+R_UPSIDE = cols(_X, -_Y, -_Z)        # X축 180°: 너트 넓은 면(-y)이 위, 서포트 돌기가 위
+R_39 = cols(_Z, -_Y, _X)             # 39브라켓: 9구 면이 아래(프레임에 닿음), 3구 날개가 +Z 쪽에서 아래로
+# ── 1 ── 교재 6쪽: 315프레임(B줄 15·13열 = h30·h28) 위에 39브라켓(가운데 줄 h6·h4), 위에서 8볼트 2, 아래에서 너트 2(넓은 면이 프레임)
+s1 = A.steps[0]; s1.kw.pop("noPart", None); s1.note = "[교재 1] 315프레임 왼쪽 끝에 39브라켓을 얹고 8볼트 2개와 너트 2개로 조립해요. 너트는 넓은 면이 프레임을 향해요."
+f315 = s1.place("315프레임", cols(-_X, _Y, -_Z), (0, 1, 0))   # 책처럼 15열이 왼쪽(-X): h30=(B,15열), h28=(B,13열), h16=(B,1열)
+br39 = s1.place_next("39브라켓", R_39, "h6", f315, "h30", offset=(0, (f315.hole("h30")["len"] + partlib.get("39브라켓")["holes"][5]["len"]) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+for _h in ("h6", "h4"):
+    _b = s1.attach("8볼트", np.eye(3), {"p1": (br39, _h)}, joinOrder=2)
+    s1.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
+# ── 2 ── 교재 6쪽: 39브라켓 날개 양끝 구멍(h10·h12)에 10서포트 2 를 바깥(+Z)에서 꽂는다(너트 없음)
+s2 = A.steps[1]; s2.kw.pop("noPart", None); s2.note = "[교재 2] 39브라켓 날개의 양끝 구멍에 10서포트 2개를 바깥에서 끼워요."
+for _h in ("h10", "h12"):
+    s2.attach("10서포트", cols(_X, _Z, -_Y), {"p1": (br39, _h)}, joinOrder=1)
+# ── 3 ── 교재 6쪽: 책이 너트 면을 위로 보여 준다(좌우로 뒤집음) — 프레임 반대쪽 끝(B줄 1열 = h16)에 위에서 10서포트, 아래(브라켓 쪽)에서 너트
+s3 = A.steps[2]; s3.kw.pop("noPart", None); s3.note = "[교재 3] 조립한 것을 뒤집어, 프레임 반대쪽 끝에 10서포트를 끼우고 뒤에서 너트로 조여요."
+s3.move_made(Group("왼쪽팔", list(s1.parts) + list(s2.parts)), cols(-_X, -_Y, _Z), pivot=(0, 1, 0), hover=0.01, group="왼쪽팔", noGuide=True)
+_sup = s3.attach("10서포트", np.eye(3), {"p1": (f315, "h16")}, joinOrder=1)
+s3.place_rest("너트", np.eye(3), "h1", f315, "h16", toward=(0, -1, 0), via=(_sup, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+s1.cam = (0.01, 0.74, False, None, None, None); s2.cam = (0.05, 0.79, False, None, None, None); s3.cam = (0.08, 0.75, False, None, None, None)
+for _s in (s1, s2, s3): _s.camSrc = "fit"
+
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
