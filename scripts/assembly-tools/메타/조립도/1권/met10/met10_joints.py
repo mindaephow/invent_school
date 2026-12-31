@@ -16,6 +16,13 @@ for no, side, bolt in (("1", "첫째", 5), ("2", "둘째", 10)):   # 둘째 = 3�
         note=NOTE + side + " 앞바퀴. 서포트 돌기가 17프레임 구멍에서 돈다(모터 없음)."))
     G.append(dict(assembly_id=A, group_id="caster" + no, name=side + " 데코바퀴 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="caster" + no,
         members=[{"name": n} for n in ms], note="바퀴가 육각 서포트에 물려 볼트·너트와 함께 돈다(3번)."))
+# 9번: 팔(모터 혼+111프레임+볼트·너트)은 모터 육각 축에 끼워 8볼트(8볼트 8번)로 조인 한 묶음으로 돈다. 색칠 = 그 8볼트(모터 혼은 일반 부품).
+arm = ["8볼트 8번", "모터 혼 1번", "111프레임 1번", "8볼트 7번", "너트 8번"]
+J.append(dict(assembly_id=A, joint_id="arm1", name="집게 팔 축(모터 구동)", step=9, group_id="arm1", kind="axis", rides_group_id=None, is_driver=True,
+    part_a=arm[0], part_b="DC모터 1번", pivot_x=0, pivot_y=-0.6, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+    note=NOTE + "[모터직결] DC모터 육각 축에 끼운 모터 혼 팔. 111프레임이 한 묶음으로 같이 돈다."))
+G.append(dict(assembly_id=A, group_id="arm1", name="집게 팔 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="arm1",
+    members=[{"name": n} for n in arm], note="8번에서 만든 팔을 9번에서 모터 축에 끼우고 8볼트로 조임."))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if not J: sys.exit("이미 등록됨")
 post("ivs_assembly_joint_groups", G)
