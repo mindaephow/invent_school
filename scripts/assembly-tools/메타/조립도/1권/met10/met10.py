@@ -62,6 +62,16 @@ for _n in range(1, 27):
     if _n in _SHOW: _s.kw["showMade"] = _SHOW[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# ── 1 ── 교재 129쪽: 315프레임(글자면 위)의 b줄 8·10칸(h23·h25)에 22브라켓 긴 면(h2·h1)을 대고 5볼트 2개를 위에서. 세운 날개 오른쪽 끝(+X). 브라켓 나사산 → 너트 없음.
+#   책 "1번부터 3번까지 한번 더 만들기" — 한 벌만 만들고 둘째 벌은 3번에서 복사한다.
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 315프레임 가운데 줄 8칸·10칸에 22브라켓을 대고 5볼트 2개를 위에서 조여요. 세운 날개는 오른쪽이에요."
+_t = lambda n, h: [x for x in partlib.get(n)["holes"] if x["id"] == h][0]["len"]
+_fr = s1.place("315프레임", np.eye(3), (0, partlib.get("315프레임")["size"][1] / 2, 0))
+_br = s1.place_next("22브라켓", np.eye(3), "h2", _fr, "h23", offset=(0, (_t("315프레임", "h23") + _t("22브라켓", "h2")) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+for _h in ("h2", "h1"): s1.attach("5볼트", np.eye(3), {"p1": (_br, _h)}, joinOrder=2)
+s1.cam = (-0.13, 0.70, False, None, None, None); s1.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
