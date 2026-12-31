@@ -69,6 +69,8 @@ for _n, _j in {7: 6, 9: 8, 11: 10, 14: 13}.items(): A.steps[_n - 1].kw["showMade
 def cols(x, y, z): return np.column_stack([x, y, z]).astype(float)
 X, Y, Z = np.eye(3)
 import partlib_meta as partlib
+_hlnut = next(h for h in partlib.get("너트")["holes"] if h["id"] == "h1")["len"]
+_hl23 = next(h for h in partlib.get("23브라켓")["holes"] if h["id"] == "h1")["len"]
 # ── 1 ── 교재 144쪽 1번: 메인프레임에 22브라켓 4개(5볼트 8, 밑에서), DC모터 2개를 브라켓 바깥에 대고 5볼트 8개.
 #        책 링 = 프레임 열 x -15·35(모터 귀 간격 50), 깊이 ±15·±25 / 귀 구멍 위·아래 ↔ 브라켓 세운 날개 h3·h4. 육각 축은 앞뒤(-X·+X), 선은 둘 다 -Z.
 s1 = A.steps[0]; s1.kw.pop("noPart", None)
@@ -92,6 +94,45 @@ for s in (-X, X):
     R_h = cols(Z, s, np.cross(Z, s))                          # 볼트 머리 바깥
     for h in (low, up, low2, up2): s1.attach("5볼트", R_h, {"p1": (mo, h)}, joinOrder=4)
 s1.cam = (-1.57, 0.69, False, None, None, None); s1.camSrc = "fit"
+# ── 2 ── 교재 144쪽 2번: 23브라켓 2개를 +Z 끝 아랫면에 대고(세운 날개 끝 쪽·아래로), 8볼트 2개를 밑에서 → 윗면에서 너트(넓은 면 아래).
+#        책 링 = 프레임 B·G 줄(X=∓25) 맨 끝 열(Z=55) ↔ 브라켓 평평한 날개의 날개 쪽 구멍 h1.
+Y3 = np.array([0, 1.0, 0])
+R_2u = cols(Z, -Y3, X)                                        # 평평한 날개가 판 아래, 세운 날개(+x) 는 +Z 끝에서 아래로
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 메인프레임 앞쪽 끝 아랫면에 23브라켓 2개를 날개가 아래로 가게 대고, 밑에서 8볼트 2개를 넣어 윗면에서 너트(넓은 면이 프레임 쪽)로 조여요."
+br2 = {}
+for sd, hp in ((1, "h26"), (-1, "h104")):                     # 월드 X=+25 / -25, Z=55
+    bk = s2.place_next("23브라켓", R_2u, "h1", pl, hp, offset=(0, -(pl.hole(hp)["len"] + _hl23) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+    bt2 = s2.attach("8볼트", R_up, {"p1": (bk, "h1")}, joinOrder=2)
+    s2.recv("너트", np.eye(3), {"h1": (bt2, "p1")}, dir=[0, 1, 0], against=(pl, hp), holeThick=True, joinOrder=3)
+    br2[sd] = bk
+s2.cam = (-0.26, 0.98, False, None, None, None); s2.camSrc = "fit"
+# ── 3 ── 교재 144쪽 3번: 23브라켓 2개를 윗면에(평평한 날개가 X 방향, 세운 날개가 바깥 끝에서 위로), 8볼트 4개를 밑에서 → 위에서 너트 4.
+#        Z=45 열: 바깥 구멍 X=±35(h1), 안 구멍 X=±25(h2) — 안 볼트는 2번 브라켓 h2 를 함께 지난다.
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 메인프레임 앞쪽 윗면에 23브라켓 2개를 날개가 바깥에서 위로 서게 올리고, 밑에서 8볼트 4개를 넣어 위에서 너트(넓은 면이 브라켓 쪽)로 조여요."
+br3 = {}
+for sd, h_in, h_out in ((1, "h25", "h12"), (-1, "h103", "h116")):   # (안 X=±25, 바깥 ±35), Z=45
+    R_3 = cols(sd * X, Y3, np.cross(sd * X, Y3))
+    bk = s3.place_next("23브라켓", R_3, "h2", pl, h_in, offset=(0, (pl.hole(h_in)["len"] + _hl23) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+    b_i = s3.attach("8볼트", R_up, {"p1": (br2[sd], "h2")}, joinOrder=2)
+    b_o = s3.attach("8볼트", R_up, {"p1": (pl, h_out)}, joinOrder=2)
+    s3.recv("너트", np.eye(3), {"h1": (b_i, "p1")}, dir=[0, 1, 0], against=(bk, "h2"), holeThick=True, joinOrder=3)
+    s3.recv("너트", np.eye(3), {"h1": (b_o, "p1")}, dir=[0, 1, 0], against=(bk, "h1"), holeThick=True, joinOrder=3)
+    br3[sd] = bk
+s3.cam = (-0.55, 0.9, False, None, None, None); s3.camSrc = "fit"
+# ── 4 ── 교재 145쪽 4번: 3번 브라켓 세운 날개 맨 위 구멍(h5)에 20서포트를 바깥에서 끼우고(수나사 안쪽) 안쪽에서 너트(넓은 면이 브라켓 쪽).
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+import moves_meta as mv
+s4.note = "[교재 4] 3번 브라켓의 맨 위 구멍에 20서포트 2개를 바깥에서 끼우고 안쪽에서 너트(넓은 면이 브라켓 쪽)로 조여요."
+for sd in (1, -1):
+    o = sd * X
+    sp = s4.attach("20서포트", cols(Z, o, np.cross(Z, o)), {"p1": (br3[sd], "h5")}, joinOrder=1)
+    hw, g = br3[sd].hole("h5"), sp.peg("p1")                 # 너트 자리: 날개 안쪽 면(두 두께의 절반), 안내점 = 서포트 수나사 끝 (recv 는 날개 속에 묻고 place_rest 는 L 브라켓 상자 면으로 밀어내서 place_next 로 계산)
+    nt = s4.place_next("너트", cols(Z, -o, np.cross(Z, -o)), "h1", br3[sd], "h5", offset=tuple(float(v) for v in -o * (hw["len"] + _hlnut) / 2),
+                  recv=True, dir=[float(v) for v in -o], marks=[[float(v) for v in g["pos"] + g["dir"] * g["len"] / 2]], thick=_hlnut, joinOrder=2)
+    nt.extra["hover"] = _hlnut + mv.auto_hover.__defaults__[0]   # 띄움 = 자기 길이 + 규칙 간격: auto_hover 는 L 브라켓 상자를 '끼워질 축'으로 읽어 두 너트가 가운데(X=0)에서 맞붙는다
+s4.cam = (-0.63, 1.01, False, None, None, None); s4.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met11")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
