@@ -351,6 +351,15 @@ for _sd in (1, -1):
                          recv=True, dir=[0, 0, -1], marks=[rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)], thick=_hlnut, joinOrder=2)
     _nt.extra["hover"] = _hlnut + mv.auto_hover.__defaults__[0]     # 4번과 같은 띄움(L 브라켓 상자를 축으로 읽는 것 피함)
 s16.cam = (-2.36, 0.85, False, None, None, None); s16.camSrc = "fit"
+# ── 17 ── 교재 149쪽 17번: 16번 10서포트 2개의 바깥(+Z) 끝 암나사에 데코바퀴(육각 홈이 서포트 쪽, 바깥 면에 5볼트 머리 자리)를 끼우고 가운데 구멍에서 5볼트 1개씩 조인다.
+#        책 17번 링 = 서포트 끝 2(육각)·바퀴 가운데 2. 바퀴 중심 X ±25(지름 48, 둘 사이 2), 옆면은 브라켓 날개에 닿음.
+s17 = A.steps[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 10서포트 끝에 데코바퀴를 끼우고 바깥에서 5볼트로 조여요. 바퀴 2개가 앞에 나란히 달려요."
+for _sp in [q for q in s16.parts if q.n == "10서포트"]:
+    _bk = br2[1 if _sp.hole("h1")["pos"][0] < 0 else -1]          # 같은 쪽 23브라켓(날개)
+    _bt = s17.attach("5볼트", _R16, {"p1": (_sp, "h1")}, hostPose=True, joinOrder=2)
+    s17.recv("데코바퀴", _R16, {"h1": (_bt, "p1")}, dir=[0, 0, 1], against=(_bk, "h5"), holeThick=True, hostPose=True, joinOrder=1)
+s17.cam = (-0.01, 0.92, False, None, None, None); s17.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met11")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

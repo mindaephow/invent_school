@@ -47,6 +47,13 @@ body("arm2", "둘째 앞다리", "arm2", None, ["315프레임 2번", "115프레�
 pin("link2wheel", "둘째 연결봉 바퀴 쪽", 15, "link2", 5, "10서포트 2번", "biggear2", "연결봉이 바퀴의 10서포트 끝에서 돈다(15번).")
 pin("link2arm", "둘째 연결봉 다리 쪽", 15, "link2", 6, "15서포트 4번", "arm2", "연결봉이 앞다리의 15서포트 끝에서 돈다(15번).")
 body("link2", "둘째 연결봉", "link2wheel", 70, ["115프레임 5번", "115프레임 6번", "링크볼트 5번", "링크볼트 6번"], "바퀴 → 연결봉 → 앞다리(15번).")
+# 17번: 데코바퀴는 10서포트(16번)·너트·5볼트와 함께 23브라켓 날개 구멍에서 돈다(5_부품사전 데코바퀴)
+for no, side, sp, nt, bolt in (("1", "-X 쪽", 3, 21, 23), ("2", "+X 쪽", 4, 22, 24)):
+    J.append(dict(assembly_id=A, joint_id="deco" + no, name=side + " 데코바퀴 축", step=17, group_id="deco" + no, kind="axis", rides_group_id=None, is_driver=False,
+        part_a="10서포트 %d번" % sp, part_b="23브라켓 %s번" % no, pivot_x=0, pivot_y=-5, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note=NOTE + side + " 데코바퀴 축. 서포트 수나사가 브라켓 날개 구멍에서 돈다(17번)."))
+    G.append(dict(assembly_id=A, group_id="deco" + no, name=side + " 데코바퀴 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="deco" + no,
+        members=[{"name": n} for n in ("10서포트 %d번" % sp, "너트 %d번" % nt, "5볼트 %d번" % bolt, "데코바퀴 %s번" % no)], note="바퀴·서포트·볼트·너트가 함께 돈다(17번)."))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if not J: sys.exit("이미 등록됨")
 if G: post("ivs_assembly_joint_groups", G)
