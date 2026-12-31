@@ -138,8 +138,13 @@
 "noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"건전지 케이스": 1,
+"8볼트": 4,
+"20서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "20": {
 "parts": {},
