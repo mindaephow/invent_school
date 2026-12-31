@@ -83,6 +83,19 @@ _sp = s2.attach("10서포트", _cols(-Y, X, Z), {"p1": (_f17, "h7")}, joinOrder=
 s2.place_rest("너트", _cols(Y, -X, Z), "h1", _f17, "h7", toward=(-1, 0, 0), via=(_sp, "p1"), dir=[-1, 0, 0], recv=True, joinOrder=3)
 s2.cam = (-0.70, 0.96, False, None, None, None); s2.camSrc = "fit"
 
+# ── 3 ── 교재 129쪽: 데코바퀴(육각 홈 쪽 -X)를 10서포트에 +X 쪽에서 끼워 17프레임 h7 면에 닿게 하고 5볼트 1개를 서포트 암나사에 조인다.
+#   책 오른쪽 그림에 같은 묶음 2개("1번부터 3번까지 한번 더 만들기") → 복사해 화면 오른쪽에 바로 보이게 둔다(until=3 = 숨김 없음).
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 10서포트에 데코바퀴를 끼우고 5볼트로 조여요. 1번부터 3번까지 한번 더 만들어 똑같은 것을 2개 준비해요."
+_bt3 = s3.attach("5볼트", _cols(-Y, X, Z), {"p1": (_sp, "h1")}, joinOrder=2)
+s3.recv("데코바퀴", _cols(-Y, X, Z), {"h1": (_bt3, "p1")}, dir=[1, 0, 0], against=(_f17, "h7"), holeThick=True, joinOrder=1)
+_th3 = -0.72   # 책 시점 theta — 둘째 벌은 그 화면의 오른쪽(cos, 0, -sin)으로 바퀴 지름의 1.85배(책 3번 오른쪽 두 바퀴 간격 265px : 지름 145px)
+_gap3 = 1.85 * partlib.get("데코바퀴")["size"][0] * np.array([np.cos(_th3), 0.0, -np.sin(_th3)])
+_copy3 = s3.copy_to_slot(Group("1~3번 한 벌", list(s1.parts) + list(s2.parts) + list(s3.parts)), 1, "앞바퀴 묶음 둘째 벌", until=3, shift=tuple(float(v) for v in _gap3))
+s3.kw["bookMark"] = {"type": "twice", "label": "1~3번까지 2개 만들기"}
+_box3 = [[-45.0, 0.0, -25.0], [float(40 + _gap3[0]), 0.0, float(25 + _gap3[2])], [float(25 + _gap3[0]), 62.0, float(_gap3[2])]]   # 두 벌이 화면에 다 담기게
+s3.cam = (_th3, 0.89, False, _box3, None, None); s3.camSrc = "fit"   # mkfit3d(3번 왼쪽 칸 가운데를 렌즈 중심으로)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
