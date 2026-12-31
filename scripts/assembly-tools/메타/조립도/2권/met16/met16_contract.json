@@ -18,16 +18,28 @@
 "noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"22브라켓": 4,
+"5볼트": 4,
+"8볼트": 4
+},
+"noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"17프레임": 2,
+"8볼트": 1,
+"모터 혼": 1,
+"링크볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 1
+},
+"noPart": false
 },
 "6": {
 "parts": {},
