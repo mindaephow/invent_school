@@ -30,8 +30,8 @@ import json, sys
 import numpy as np
 from asmlib_meta import *
 
-A = Asm("met-1-met06", "자동차로봇 스피드", "교재 75~80쪽 · 자동차로봇 스피드 (1~16단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+A = Asm("met-1-met06", "자동차로봇 스피드", "교재 75~80쪽 · 자동차로봇 스피드 (1~16단계)", camera={"target": [0, 40, 0], "radius": 380, "theta": -0.72, "phi": 0.9},
+        listNote="리모컨은 조립하지 않는 부품이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met06_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met06_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -164,9 +164,11 @@ s8.note = "[교재 8] 315프레임 양 끝 아래에 135브라켓을 대고, 위
 _fr8 = s8.place("315프레임", _RF7, (0, 1, 0))   # 긴 축 = Z, C 줄(로컬 z+5) = -X
 for _hs in (("h1", "h31"), ("h15", "h45")):   # -Z 끝, +Z 끝 — (앞 C, 뒤 A)
     _bs = [s8.attach("8볼트", np.eye(3), {"p1": (_fr8, _h)}, joinOrder=2) for _h in _hs]
-    s8.recv("135브라켓", _RB7, {"h1": (_bs[0], "p1"), "h2": (_bs[1], "p1")}, dir=[0, -1, 0], against=(_fr8, _hs[0]), holeThick=True, joinOrder=1)
-    for _b in _bs:
-        s8.recv("너트", np.eye(3), {"h1": (_b, "p1")}, joinOrder=3)
+    _br8 = s8.recv("135브라켓", _RB7, {"h1": (_bs[0], "p1"), "h2": (_bs[1], "p1")}, dir=[0, -1, 0], against=(_fr8, _hs[0]), holeThick=True, joinOrder=1)
+    for _b, _bh in zip(_bs, ("h1", "h2")):   # 너트는 브라켓 탭 아랫면에 닿게(두 구멍 두께의 반씩). recv 만 쓰면 C 줄 너트가 1mm 떴다(violations_meta 규칙9)
+        _nl8 = partlib.get("너트")["holes"][0]["len"]
+        s8.place_next("너트", np.eye(3), "h1", _br8, _bh, offset=(0, -(_br8.hole(_bh)["len"] + _nl8) / 2, 0), recv=True, dir=[0, -1, 0],
+                      marks=[[float(v) for v in _b.peg("p1")["pos"] + _b.peg("p1")["dir"] * _b.peg("p1")["len"] / 2]], joinOrder=3)
 s8.cam = (-1.01, 0.80, False, None, None, None); s8.camSrc = "fit"
 
 # ── 9 ── 교재 77쪽 9번: 창고 2의 범퍼(8번 묶음)를 본체 앞 135브라켓 2개의 다리(45°)에 대고, 앞에서 8볼트 2·다리 뒤에서 너트 2.
@@ -295,17 +297,17 @@ for _s, _fr, _h in ((_sp15[0], _wa, "h37"), (_sp15[1], _wb, "h39")):
 s15.cam = (1.57, 0.3, False, None, None, None); s15.camSrc = "eye"
 
 # ── 16 ── 교재 80쪽 16번: 케이블 연결(부품 없음). 전원선 = 케이스 뒤 면 → 메인보드 BAT, 왼쪽(+Z) 모터 → L, 오른쪽(-Z) → R. 검정 선이 아래(보드 로컬 +z = 세계 +X).
-#   좌표(16번 그려지는 자세): 모터 선 토막 끝 (61, -15.5, ±9.5) · L/R 잭 (17.5, 36.4, ±21.5) · BAT (60.5, 31.5, 16.5). 선은 보드·30서포트(x55, z±35) 뒤로 올려 뒤 날개(y56) 아래로 넘긴다.
-s16 = A.steps[15]   # noPart 는 둔다(부품 없이 선만 잇는 번호)
+#   좌표(16번 그려지는 자세): 모터 선 토막 끝 (61, -15.5, ±9.5) · L/R 잭 (17.5, 36.4, ±21.5) · BAT (60.5, 31.5, 16.5). 긴 중간 선은 그리지 않고 양 끝에서 짧게 나온다.
+s16 = A.steps[15]; s16.kw["madeNoPart"] = True   # 부품 없이 선만 잇는 번호(noPart 는 둔다) — madeNoPart 가 없으면 화면이 "아직 안 만듦"으로 읽는다
 s16.note = "[교재 16] 전원 케이블을 연결해요. 왼쪽 모터 선은 메인보드 왼쪽(L), 오른쪽 모터 선은 오른쪽(R)에 검정 선이 아래로 오게 꽂아요."
 _line = lambda pts, c, r=0.7: {"pts": [[round(float(v), 2) for v in q] for q in pts], "closed": False, "r": r, "color": c}
 _w16 = [_line([(60.5, 17.4, 0), (66, 18, 2), (68, 24, 9), (68, 30, 15), (64.5, 31.5, 16.5)], 0x111111, 1.2),   # 전원선
         _line([(60.5, 31.5, 16.5), (65, 31.5, 16.5)], 0x111111, 2.4)]                                            # BAT 잭
-for _sg, _tie in ((1, 0xef4444), (-1, 0x38a3ff)):
+for _sg, _tie in ((1, 0xef4444), (-1, 0x38a3ff)):   # 긴 중간 선은 그리지 않는다(5_부품사전 "메인보드 연결" 2) — 양 끝 잭에서 짧게 나오는 2선만
     for _c, _my, _jx in ((0x111111, -15.5 - 1.44 * _sg, 19.0), (0xffffff, -15.5 + 1.44 * _sg, 16.0)):
-        _w16.append(_line([(61, _my, 9.5 * _sg), (71, _my + 3, 13 * _sg), (73, 6, 30 * _sg), (71, 22, 43 * _sg), (68, 40, 41 * _sg),
-                           (_jx + 49, 48, 27 * _sg), (_jx + 27, 51, 22 * _sg), (_jx + 4, 50, 21.5 * _sg), (_jx, 45, 21.5 * _sg), (_jx, 41, 21.5 * _sg)], _c))
-        _w16.append(_line([(_jx, 36.2, 21.5 * _sg), (_jx, 41.5, 21.5 * _sg)], 0x111111, 1.6))   # 2핀 잭
+        _w16.append(_line([(61, _my, 9.5 * _sg), (68, _my + 1, 10.5 * _sg)], _c, 0.9))            # 모터 쪽
+        _w16.append(_line([(_jx, 41, 21.5 * _sg), (_jx, 46, 21.5 * _sg), (_jx + 3, 49, 22 * _sg)], _c, 0.9))   # 메인보드 잭 쪽
+    _w16.append(_line([(_jx, 36.2, 21.5 * _sg), (_jx, 41.5, 21.5 * _sg)], 0x111111, 1.6))   # 2핀 잭
     _w16.append(_line([(16.0, 39, 21.5 * _sg), (19.0, 39, 21.5 * _sg)], _tie, 1.9))             # 색 띠(메인보드 쪽, 핀 줄 방향)
     _w16.append(_line([(62, -16.94, 9.5 * _sg), (62, -14.06, 9.5 * _sg)], _tie, 1.7))           # 색 띠(모터 쪽)
 s16.kw["bands"] = _w16 + [{k: v for k, v in s13.kw["bands"][1].items() if k != "follow"}]   # 모드 불은 13번에서 옮긴 자리 그대로
@@ -325,6 +327,7 @@ import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 �
 for _q in s6.parts:
     if _q.n == "너트": _q.extra["hover"] = round(float(mv._len_along(_q, np.array(_q.extra["dir"], float)) + mv.auto_hover.__defaults__[0]), 1)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+A.meta["finalSlot"] = 0; A.meta["lift"]["17"] = A.meta["lift"].get("16", 0.0)   # 완성 화면: 창고 1, 16번과 같은 올림(감독.md 완성 마무리 2)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 _fdef = _o.path.join(_d0, "met06_def.json"); _df = json.load(open(_fdef, encoding="utf-8")); _df["lift"] = A.meta.get("lift") or {}   # 검사(design-verify 바닥 기준)가 화면과 같은 올림을 읽게

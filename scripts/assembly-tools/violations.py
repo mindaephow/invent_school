@@ -1101,6 +1101,8 @@ def write_entry(name, vd=None):
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
+    import brands   # 큐보 치수로 다른 브랜드를 보면 가짜 위반이 화면에 실린다(met06 2026-12-31)
+    if len(sys.argv) > 1 and brands.brand_of(sys.argv[1]): sys.exit("❌ %s 는 큐보 조립도가 아니다 — violations_%s.py 를 쓴다." % (sys.argv[1], brands.brand_of(sys.argv[1])))
     if "--write" in sys.argv:   # 화면 데이터에 위반만 반영한다(빌드가 경고로 막혀도 화면에서 위반을 보기 위해): 항목 파일에 쓰고 emit.py 로 화면 파일을 갱신
         import subprocess, json as _j
         n_, ts_, ch_ = write_entry(sys.argv[1]); ef_ = asmpath.resolve(sys.argv[1] + "_entry.js")
