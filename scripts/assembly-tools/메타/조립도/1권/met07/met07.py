@@ -252,13 +252,13 @@ s13.cam = (-0.04, 0.89, False, None, None, None); s13.camSrc = "fit"
 
 # ── 14 ── 교재 92쪽 14번: 창고 4의 팔 2벌을 몸체(창고 1)에 — 모터 혼 육각 홈을 DC모터 육각 축(8번 +X, 9번 -X)에 바깥에서 끼우고 8볼트 1개씩. 바퀴 바깥, 팔은 평평(기울기 0, 책 14번 바퀴 4곳 맞춤 오차 2px), 데코바퀴(네모 홈) -Z, 작은바퀴(V홈) +Z.
 s14 = A.steps[13]; s14.kw.pop("noPart", None)
-s14.note = "[교재 92] 팔 2개의 모터 혼을 양쪽 DC모터의 육각 축에 끼워요. 바퀴가 바깥을 보고, 네모 홈 바퀴가 뒤쪽, V홈 바퀴가 앞쪽이에요. 바깥에서 8볼트를 하나씩 조여요."
+s14.note = "[교재 14] 팔 2개의 모터 혼을 양쪽 DC모터의 육각 축에 끼워요. 바퀴가 바깥을 보고, 네모 홈 바퀴가 뒤쪽, V홈 바퀴가 앞쪽이에요. 바깥에서 8볼트를 하나씩 조여요."
 for _sx, _n, _arm, _gn in ((1, 8, list(s10.parts) + list(s11.parts) + list(s12.parts) + list(s13.parts[:4]), "왼쪽 팔"), (-1, 9, list(s13.parts[4:]), "오른쪽 팔")):
     _mo = next(q for q in A.steps[_n - 1].parts if q.n == "DC모터")
     _hn = next(q for q in _arm if q.n == "모터 혼"); _fr = next(q for q in _arm if q.n == "115프레임")
     _Ra = np.array([[0.0, _sx, 0], [0, 0, _sx], [1, 0, 0]])   # 팔 긴 축 → +Z, 바깥면(+Y) → ±X
     _h3 = np.array(_hn.hole("h3")["pos"], float)
-    s14.move_made(Group(_gn, _arm), _Ra, pivot=tuple(_h3), shift=tuple(np.array(_mo.peg("p1")["pos"], float) - _h3), dir=[_sx, 0, 0], hover=30, group=_gn, recv=(_hn,), marks="auto")
+    s14.move_made(Group(_gn, _arm), _Ra, pivot=tuple(_h3), shift=tuple(np.array(_mo.peg("p1")["pos"], float) - _h3), dir=[_sx, 0, 0], group=_gn, recv=(_hn,), marks="auto")
     s14.attach("8볼트", np.array([[0.0, _sx, 0], [-_sx, 0, 0], [0, 0, 1]]), {"p1": (_fr, "h5")}, joinOrder=2)
 s14.cam = (-2.98, 0.96, False, [(270, 0, -50), (-125, 105, 80)], None, None); s14.camSrc = "fit"   # mkfit3d 14_P 0.8px 의 높이각. 좌우각도 맞춤값. focus 상자는 거리만 넓힌다(가운데는 뷰어 fitCenter 가 다시 잡는다) — 1400x900 에서 결합 전 팔이 부품 패널 밖에 보이게
 
