@@ -390,6 +390,58 @@ _wh = s22.place_next("작은바퀴", _R22w, "h1", _mo2, "h1", offset=tuple(float
 s22.attach("5볼트", _cols(Y, -X, Z), {"p1": (_wh, "h1")}, joinOrder=2)
 s22.cam = (-2.14, 1.20, False, _room(-2.14, (0, 40, -25), 45), None, None); s22.camSrc = "fit"   # mkfit3d(왼쪽 칸 가운데를 렌즈 중심, 1.67px)
 
+# ── 23 ── 교재 136쪽: 새 묶음(창고 7). 건전지 케이스(글자면 위, 선이 뒤 -Z = Y축 180도)의 양옆 날개 구멍 가운데 칸(선에서 먼 끝부터 7번째 h7·h20)에
+#   20서포트 2개를 위에서 끼우고 날개 밑에서 너트 2(넓은 면이 날개 쪽).
+s23 = A.steps[22]; s23.kw.pop("noPart", None)
+s23.note = "[교재 23] 건전지 케이스 양옆 날개의 가운데 구멍(끝에서 7번째)에 20서포트 2개를 세우고 날개 밑에서 너트로 조여요."
+_Rb = np.diag([-1, 1, -1])   # 케이스·메인보드: 선·노란 버튼이 뒤(-Z)
+_case = s23.place("건전지 케이스", _Rb, (0, partlib.get("건전지 케이스")["size"][1] / 2, 0))
+_sp23 = [s23.attach("20서포트", np.eye(3), {"p1": (_case, _h)}, joinOrder=1) for _h in ("h20", "h7")]   # [x=-35, x=+35]
+for _h, _q in zip(("h20", "h7"), _sp23):
+    s23.place_rest("너트", _bot, "h1", _case, _h, toward=(0, -1, 0), via=(_q, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+s23.cam = (-3.11, 0.36, False, _room(-3.11, (0, 8, 0), 40), None, None); s23.camSrc = "fit"   # mkfit3d(왼쪽 칸, 0.60px)
+
+# ── 24 ── 교재 136쪽: 케이스 날개 구멍(선에서 먼 끝 1번·11번 칸)을 18번 10서포트 4개(X=±35, Z=-45·+5) 윗끝에 얹고 5볼트 4개를 위에서. 창고 7 → 1.
+s24 = A.steps[23]; s24.kw.pop("noPart", None)
+s24.note = "[교재 24] 건전지 케이스를 10서포트 4개 위에 얹고 위에서 5볼트 4개로 조여요. 선은 뒤쪽이에요."
+_g24 = Group("건전지 케이스", list(s23.parts))
+_h24 = ("h16", "h3", "h26", "h13")   # _sp18 순서 (-35,-45)·(35,-45)·(-35,5)·(35,5)
+_d24 = [(q.hole("h1")["pos"] + q.hole("h1")["dir"] * q.hole("h1")["len"] / 2) - (_case.hole(h)["pos"] - Y * _case.hole(h)["len"] / 2) for q, h in zip(_sp18, _h24)]
+_sh24 = np.mean(_d24, axis=0)
+assert max(np.linalg.norm(d - _sh24) for d in _d24) < 0.1, "24번: 케이스 구멍 4곳이 10서포트에 동시에 안 맞는다"
+s24.move_made(_g24, np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh24), dir=[0, 1, 0], hover=25, group="건전지 케이스", noGuide=True)
+_bt24 = [s24.attach("5볼트", np.eye(3), {"p1": (_case, _h)}, joinOrder=2) for _h in _h24]
+s24.cam = (2.40, 0.63, False, _room(2.40, (0, 75, -20), 45), None, None); s24.camSrc = "fit"   # mkfit3d(왼쪽 칸, 3.28px)
+
+# ── 25 ── 교재 137쪽: 메인보드1(노란 버튼 4개가 뒤 -Z, 핀 커넥터 2개가 앞)의 날개 가운데 구멍(h20·h7)을 23번 20서포트 2개 윗끝에 얹고 5볼트 2개를 위에서.
+s25 = A.steps[24]; s25.kw.pop("noPart", None)
+s25.note = "[교재 25] 메인보드를 20서포트 2개 위에 얹고 5볼트 2개로 조여요. 노란 버튼이 뒤쪽이에요."
+_mb = s25.place_next("메인보드1", _Rb, "h20", _sp23[0], "h1", offset=(0, (_sp23[0].hole("h1")["len"] + _t("메인보드1", "h20")) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+for _h in ("h20", "h7"): s25.attach("5볼트", np.eye(3), {"p1": (_mb, _h)}, joinOrder=2)
+s25.cam = (2.25, 0.78, False, _room(2.25, (0, 95, -20), 48), None, None); s25.camSrc = "fit"   # mkfit3d(왼쪽 칸, 5.60px)
+
+# ── 26 ── 교재 137쪽: 부품 없음 — 케이블 연결. 양 끝 잭(꽂힌 모습)과 짧은 선만(긴 중간 선 없음). 뒤 모터 = L(빨강, 로봇 왼쪽 +X), 팔 모터 = R(파랑)
+#   근거: 완성 사진에서 가까운 쪽(+X) 커넥터의 선이 아래 뒤 모터로 간다(읽기 — 추정). 검정 선은 보드 아래쪽(버튼 쪽).
+s26 = A.steps[25]; s26.kw.pop("noPart", None); s26.kw["madeNoPart"] = True
+s26.note = "[교재 26] 전원 케이블을 연결해요. 왼쪽 DC모터 선은 왼쪽 커넥터에, 오른쪽 DC모터 선은 오른쪽 커넥터에 검정 선이 아래로 오게 연결해요."
+_at = lambda q, v: [round(float(x), 2) for x in q.p + q.R @ np.array(v, float)]
+_ln = lambda q, pts, r, c: {"pts": [_at(q, v) for v in pts], "closed": False, "r": r, "color": c}
+_BLK, _WHT, _RED, _BLU = 0x111111, 0xffffff, 0xef4444, 0x38a3ff
+_wire = []
+for _m, _x, _c in ((_mo2, -21.5, _RED), (_mo, 21.5, _BLU)):   # 보드 로컬 L x=-21.5 · R x=+21.5
+    _s = 1 if _x > 0 else -1
+    for _dz, _wc in ((1.25, _BLK), (-1.25, _WHT)):   # 보드 쪽: 검정 = 로컬 +z(아래쪽)
+        _wire.append(_ln(_mb, [(_x, 6.0, -7.5 + _dz), (_x, 9.5, -7.5 + _dz)], 1.2, _BLK))   # 잭
+        _wire.append(_ln(_mb, [(_x, 9.5, -7.5 + _dz), (_x, 13.0, -7.5 + _dz), (_x + 5 * _s, 15.0, -7.5 + _dz)], 0.9, _wc))
+    _wire.append(_ln(_mb, [(_x, 8.0, -10.0), (_x, 8.0, -5.0)], 1.5, _c))   # 색 띠(보드 잭 2핀)
+    _wire.append(_ln(_m, [(29.0, -15.5, -2.4), (29.0, -15.5, 2.4)], 1.3, _c))   # 색 띠(모터 선 토막 2가닥)
+_wire.append(_ln(_case, [(0.0, 0.0, 35.5), (0.0, 0.0, 41.0)], 2.2, _BLK))   # 전원 케이블: 케이스 뒤 끝
+_wire.append(_ln(_case, [(0.0, 0.0, 41.0), (0.0, 0.0, 47.0)], 1.2, _BLK))
+_wire.append(_ln(_mb, [(-16.5, 1.5, 35.5), (-16.5, 1.5, 41.0)], 2.2, _BLK))   # 전원 케이블: 보드 BAT 잭
+_wire.append(_ln(_mb, [(-16.5, 1.5, 41.0), (-16.5, 1.5, 47.0)], 1.2, _BLK))
+s26.kw["bands"] = _wire
+s26.cam = (1.96, 0.78, False, _room(1.96, (0, 100, -25), 45), None, None); s26.camSrc = "fit"   # mkfit3d(보드 윗면, 5.76px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
@@ -398,6 +450,8 @@ import hovercheck_meta as _hc   # 4번 너트는 내려오는 315프레임 묶�
 _g4 = next(iter(s4.kw["moveMade"].values()))["hover"]
 for _q in s4.parts:
     if _q.n == "너트": _q.extra["hover"] = round(_g4 + mv._len_along(_q, Y) + _hc.MIN_GAP, 1)
+_g24h = next(iter(s24.kw["moveMade"].values()))["hover"]
+for _q in _bt24: _q.extra["hover"] = round(_g24h + mv._len_along(_q, Y) + _hc.MIN_GAP, 1)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
