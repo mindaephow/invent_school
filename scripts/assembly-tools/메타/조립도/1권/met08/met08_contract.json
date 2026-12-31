@@ -70,12 +70,19 @@
 "noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"111프레임": 2,
+"20서포트": 2,
+"5볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4
+},
+"noPart": false
 },
 "12": {
 "parts": {},
