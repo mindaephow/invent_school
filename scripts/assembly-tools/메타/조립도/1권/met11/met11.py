@@ -204,6 +204,26 @@ for _w in _wheels:
     _pg8 = _sp8.peg("p1"); _wl = _w.hole("h5")["len"]; _nl8 = partlib.get("너트")["holes"][0]["len"]
     s8.place_next("너트", rot_x(180), "h1", _w, "h5", (0, -(_wl + _nl8) / 2, 0), recv=True, thick=_nl8, marks=[rnd(_pg8["pos"] + _pg8["dir"] * _pg8["len"] / 2)], dir=[0, -1, 0], joinOrder=2)
 s8.cam = (0.24, 0.73, False, None, None, None); s8.camSrc = "fit"
+# ── 9 ── 교재 146쪽 9번: 창고 3의 바퀴 2벌을 큰기어 바깥에. 서포트 끝 암나사(h1) → 서포트 와셔 → 바퀴(10서포트 면이 바깥, 너트 면이 기어 쪽) → 5볼트.
+#        바퀴 안쪽 원판(작은 구멍 h2 아래 면)이 와셔에 닿고 가운데 보스가 서포트를 감싼다. 10서포트 각도는 책 윗그림: -X 바퀴는 앞 위 30°, +X 바퀴는 뒤 아래(210°).
+s9 = A.steps[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 큰기어 밖으로 나온 서포트 끝에 서포트 와셔와 바퀴를 끼우고(10서포트가 바깥) 5볼트를 1개씩 조여요. 양쪽 똑같이 해요."
+_wsh = partlib.get("서포트 와셔")["holes"][0]["len"]
+_h2 = next(h for h in partlib.get("작은바퀴")["holes"] if h["id"] == "h2"); _under = _h2["pos"][1] - _h2["len"] / 2
+_hv9 = mv.auto_hover.__defaults__[0] + _wsh                       # 와셔 띄움 = 규칙 간격 + 자기 두께, 바퀴는 그 바깥
+for _w, _sup, _a in zip(_wheels, _sps6, (30, 210)):               # 창고 3 의 -X 바퀴 → -X 큰기어
+    _set = [_w] + [q for q in s8.parts if q.n in ("10서포트", "너트") and np.sign(q.p[0]) == np.sign(_w.p[0])]
+    _hs = _sup.hole("h1"); _out = _sup.R[:, 1].copy()             # 서포트 암나사가 열린 바깥 방향(±X)
+    _wc = _hs["pos"] + _out * (_hs["len"] / 2 + _wsh / 2)                  # 와셔 자리 = 서포트 끝면 바깥
+    _d = np.array((0.0, np.sin(np.radians(_a)), np.cos(np.radians(_a))))   # 축에서 10서포트(로컬 -x, 구멍 h5) 쪽
+    _to = _wc + _out * (_wsh / 2 - _under)
+    s9.move_made(Group("바퀴", _set), cols(-_d, _out, np.cross(-_d, _out)) @ _w.R.T, pivot=_w.p.copy(), shift=tuple(float(v) for v in _to - _w.p),
+                 dir=[float(v) for v in _out], hover=_hv9 + partlib.get("작은바퀴")["size"][1] + mv.auto_hover.__defaults__[0], group="바퀴%s" % ("L" if _out[0] > 0 else "R"), marks="auto", recv=[_w])
+    for _q in _set: s9.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["order"] = 2   # 결합 순서: 와셔(1) → 바퀴 벌(2) → 5볼트(3)
+    _bt = s9.attach("5볼트", cols(np.cross(_out, Z), _out, Z), {"p1": (_w, "h1")}, joinOrder=3)
+    _wa = s9.recv("서포트 와셔", cols(np.cross(_out, Z), _out, Z), {"h1": (_bt, "p1")}, dir=[float(v) for v in _out], against=(_sup, "h1"), holeThick=True, joinOrder=1)
+    _wa.extra["hover"] = _hv9
+s9.cam = (3.14, 0.42, False, [(-150, 23, -30), (150, 23, -30), (0, 23, 60), (0, 23, -60)], None, None); s9.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met11")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

@@ -20,6 +20,15 @@ for no, side in (("1", "첫째"), ("2", "둘째")):   # 6번 큰기어: 15서포
         note=NOTE + side + " 큰기어 축. 서포트 수나사가 브라켓 가운데 구멍에서 돈다."))
     G.append(dict(assembly_id=A, group_id="biggear" + no, name=side + " 큰기어 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="biggear" + no,
         members=[{"name": n} for n in ("15서포트 %s번" % no, "큰기어 %s번" % no, "링크너트 %s번" % no)], note="큰기어는 육각 서포트에 물려 함께 돈다(6번)."))
+# 9번: 큰기어 축(biggear 묶음)에 서포트 와셔·작은바퀴·10서포트·너트·5볼트가 함께 돈다. 관절 표시는 바퀴를 조이는 5볼트에 둔다(part_a 에 바퀴 금지)
+def patch(gid, rows):
+    urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/ivs_assembly_joint_groups?assembly_id=eq.%s&group_id=eq.%s" % (A, gid), data=json.dumps(rows).encode("utf-8"), method="PATCH",
+        headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print(gid, "묶음 갱신")
+for no, side, bolt in (("1", "첫째", 21), ("2", "둘째", 22)):
+    patch("biggear" + no, {"members": [{"name": n} for n in ["%s %s번" % (p, no) for p in ("15서포트", "큰기어", "링크너트", "서포트 와셔", "작은바퀴", "10서포트")] + ["너트 %d번" % (8 + int(no)), "5볼트 %d번" % bolt]]})
+    J.append(dict(assembly_id=A, joint_id="wheel" + no, name=side + " 작은바퀴 축", step=9, group_id="biggear" + no, kind="axis", rides_group_id=None, is_driver=False,
+        part_a="5볼트 %d번" % bolt, part_b="작은바퀴 %s번" % no, pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note=NOTE + side + " 작은바퀴 축(큰기어와 같은 축). 5볼트가 서포트 암나사에 조여져 바퀴·큰기어와 함께 돈다(9번)."))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if not J: sys.exit("이미 등록됨")
 if G: post("ivs_assembly_joint_groups", G)
