@@ -211,6 +211,37 @@ for _pl in _p12:
         for _bt in _bts:
             s12.recv("너트", rot_x(180), {"h1": (_bt, "p1")}, joinOrder=4)
 
+# ── 13 ── 교재 52쪽 13번(창고 8, 새 묶음 2벌): 22브라켓(세운 날개 뒤 −Z·바닥 날개 앞 +Z) 바닥 날개 구멍 2곳 밑에서 30서포트 수나사를 끼운다(구멍에 나사산 — 너트 없음)
+s13 = A.steps[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 22브라켓의 바닥 날개 구멍 2곳에 30서포트의 나사를 밑에서 끼워 돌려 조여요(너트 없음). 똑같이 2개를 만들어요."
+s13.cam = (-0.90, 0.83, False, None, None, None); s13.camSrc = "fit"
+_R13 = rot_y(90)
+_bk = [s13.place("22브라켓", _R13, (0, partlib.get("30서포트")["holes"][0]["len"] + partlib.get("22브라켓")["size"][1] / 2, 0))]   # 왼쪽 벌 — 새 창고 첫 부품(서포트 길이만큼 위)
+_bk.append(s13.place_next("22브라켓", _R13, "h1", _bk[0], "h1", (14, 0, 18)))   # 오른쪽 벌(13번 그림 시점에서 화면 옆자리 — 카메라 맞춤으로 읽은 간격, 결합 아님)
+_sp30 = [[s13.attach("30서포트", rot_x(180), {"p1": (_b, _h)}, joinOrder=1) for _h in ("h1", "h2")] for _b in _bk]
+
+# ── 14 ── 교재 52쪽 14번: 12번 판 2벌을 세우고(A줄 아래·너트 면이 앞 +Z, 책에 이동 화살표 없음) 13번 묶음을 뒤집어(서포트 위·세운 날개 아래) 315프레임 15번 A·C 구멍 바깥 면에 대고 5볼트 4
+#   뒤 벌은 브라켓이 뒤(−Z)·볼트 머리 앞, 앞 벌은 브라켓이 앞(+Z)·볼트 머리 뒤(거울) — 14번 오른쪽 그림: 뒤 벌은 볼트 머리 2개가 보이고 앞 벌은 브라켓 면에 볼트 끝이 보인다
+s14 = A.steps[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 12번에서 만든 2개를 세우고, 13번 묶음을 뒤집어 315프레임 오른쪽 끝 A·C줄 15번 구멍 바깥쪽에 대요. 안쪽에서 흰 5볼트 4개로 조여요(2개가 서로 마주 보게)."
+s14.cam = (-0.55, 1.03, False, None, None, None); s14.camSrc = "fit"
+_mid = float((_p12[0].p[2] + _p12[1].p[2]) / 2)
+_Rb = [rot_x(180) @ _R13, rot_z(180) @ _R13]   # 뒤 벌 · 앞 벌 브라켓 자세
+_h3 = {c["id"]: np.array(c["pos"], float) for c in _bk[0].conn["holes"]}
+# 두 판은 12번 간격 그대로 세운다(14번 책 그림도 벌려 그림 — 15번 간격(17)으로 모으면 앞 벌 볼트가 뒤 판 구멍을 지나 떠 보인다). 15번에서 메인프레임 끝 구멍 2쌍에 맞춰 모은다
+_side = [[q for q in s12.parts if (q.p[2] < _mid) == (_k == 0)] for _k in (0, 1)]
+for _k in (0, 1):
+    _pb = _p12[_k]; _pv = _pb.p.copy()
+    _to = np.array([_pv[0], partlib.get("315프레임")["size"][2] / 2, _pv[2]])
+    s14.move_made(Group(("뒤", "앞")[_k] + " 판 묶음 세우기", _side[_k]), rot_x(-90), pivot=_pv, shift=tuple(float(v) for v in _to - _pv), dir=[0, 1, 0], hover=0.01, group=("뒤", "앞")[_k] + " 판 묶음 세우기", noGuide=True)
+for _k, _sg in enumerate((-1, 1)):
+    _pb = _p12[_k]; _n3 = np.array([0.0, 0, _sg]); _b = _bk[_k]
+    for _h in ("h15", "h45"):   # C15(위) · A15(아래) — 볼트 머리는 브라켓 반대쪽 판 면
+        s14.attach("5볼트", rot_x(-90 * _sg), {"p1": (_pb, _h)}, joinOrder=2)
+    _P = _pb.hole("h15")["pos"] + _n3 * (_pb.hole("h15")["len"] / 2 + _b.hole("h3")["len"] / 2) - _Rb[_k] @ _h3["h3"]
+    _nm = ("뒤", "앞")[_k] + " 브라켓 묶음"
+    s14.move_made(Group(_nm, [_b] + _sp30[_k]), _Rb[_k] @ _R13.T, pivot=_b.p.copy(), shift=tuple(float(v) for v in _P - _b.p), dir=[0, 0, _sg], group=_nm, marks="auto", recv=(_b,))
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
