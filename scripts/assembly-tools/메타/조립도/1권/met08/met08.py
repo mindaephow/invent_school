@@ -232,7 +232,7 @@ for _f in _fr:
     _bt = s10.attach("5볼트", np.eye(3), {"p1": (_sp, "h1")}, joinOrder=2)
     _nt = s10.place_rest("너트", np.eye(3), "h1", _f, "h1", toward=(0, -1, 0), via=(_sp, "p1"), dir=[0, -1, 0], recv=True, joinOrder=3)
     _u10.append([_f, _sp, _bt, _nt])
-s10.cam = (0.0, 0.75, False, None, None, None); s10.camSrc = "eye"
+s10.cam = (-0.00, 0.79, False, None, None, None); s10.camSrc = "fit"
 
 # ── 11 ── 교재 102쪽 11번: 10번 2벌(창고 4)을 22브라켓 세로 다리 바깥(-X)면에 세로로 댄다. 서포트는 아래 끝, 프레임 위쪽 구멍 h11·h9 ↔ 다리 구멍 h3·h4, 바깥에서 5볼트 4.
 s11 = A.steps[10]; s11.kw.pop("noPart", None)
@@ -249,7 +249,7 @@ for _u, _br, _nm in zip(_u10, _brs, ("왼 받침", "오른 받침")):
         if _mk: s11.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["marks"] = _mk
         s11.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["order"] = 1
     s11.kw["moveMade"]["%d:%d" % (_f.step.index, _f.step.parts.index(_f))]["recv"] = True
-s11.cam = (-1.57, 1.05, False, None, None, None); s11.camSrc = "eye"
+s11.cam = (-1.55, 1.23, False, None, None, None); s11.camSrc = "fit"
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met08")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
