@@ -431,6 +431,20 @@ for _k in (0, 1):
 _lb56 = [s21.attach("링크볼트", rot_x(-90), {"p1": (_fw2[1], _h)}, joinOrder=3) for _h in ("h15", "h1")]
 s21.cam = (2.77, 1.19, False, None, None, None); s21.camSrc = "fit"
 
+# ── 22 ── 교재 106쪽 22번: 책이 로봇을 앞(금색 면)으로 눕혀 모터 면을 위에서 보여 준다(위 = +X 모터 면, 로봇 머리 = -X 쪽. 화살표 없음 → noGuide). 8번 30서포트 2개의 남은 수나사에 건전지 케이스 구멍 줄의 끝 구멍(z=-30: h13·h26)을 끼우고 너트 2.
+#        케이스 윗면(META 글자) = 바깥, 나사 표시·전원선 쪽(로컬 +z) = 로봇 머리 쪽, 구멍 줄 끝 구멍이 아래 = 발 쪽(책 왼쪽 칸 분홍 링).
+s22 = A.steps[21]; s22.kw.pop("noPart", None)
+s22.note = "[교재 22] 로봇을 눕혀 모터가 위로 오게 해요. 건전지 케이스 끝 구멍 2개를 30서포트 나사에 끼우고 너트로 조여요. DC모터 선이 케이스에 끼이지 않게 주의해요."
+s22.move_made(Group("21번 조립", [q for st in A.steps[:21] for q in st.parts]), rot_z(90), pivot=(0, 1, 0), dir=[0, 1, 0], hover=0.01, group="21번 조립 눕히기", noGuide=True)
+_sps22 = sorted((q for q in s8.parts if q.n == "30서포트"), key=lambda q: stepchecks_meta.pose_at(A, q, 22)[0][2])   # z -35, +35 순
+_case = s22.recv("건전지 케이스", rot_y(-90), {"h13": (_sps22[0], "p1"), "h26": (_sps22[1], "p1")}, dir=[0, 1, 0], hostPose=True, joinOrder=1)
+_nl22 = partlib.get("너트")["holes"][0]["len"]
+for _q, _h in zip(_sps22, ("h13", "h26")):   # 너트는 케이스 날개(구멍) 윗면에 얹는다: recv(against=) 는 받침이 볼트가 아니면 무시돼 날개에 파묻히므로 place_next 로 두께에서 계산
+    _pg = stepchecks_meta.pose_at(A, _q, 22); _s22 = _cp.copy(_q); _s22.p, _s22.R = (np.array(v, float) for v in _pg); _g = _s22.peg("p1")
+    s22.place_next("너트", np.eye(3), "h1", _case, _h, np.array([0, 1.0, 0]) * (_case.hole(_h)["len"] + _nl22) / 2, recv=True, thick=_nl22,
+                   marks=[rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)], dir=[0, 1, 0], joinOrder=2)
+s22.cam = (1.55, 0.57, False, None, None, None); s22.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met08")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
