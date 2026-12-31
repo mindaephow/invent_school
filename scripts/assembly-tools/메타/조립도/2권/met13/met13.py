@@ -220,6 +220,38 @@ for _wh in (wheel_a, wheel_b):
     s13.recv("10서포트", _Rup, {"h1": (_bt, "p1")}, dir=[0, 1, 0], against=(_wh, "h1"), holeThick=True, joinOrder=1)
 s13.cam = (0.0, 0.75, False, [[-45.0, 0.0, 0.0], [113.0, 0.0, 0.0], [34.0, 90.0, 0.0], [34.0, -25.0, 0.0]], None, None); s13.camSrc = "eye"
 
+# ── 14 ── 교재 25쪽 14번(+Z 쪽 위에서 뒤를 본 그림): 13번 바퀴 묶음 2개(창고 4)를 눕혀(축 X) 23브라켓 3구멍 날개의 맨 위 구멍(h5)에 10서포트 수나사를 바깥에서 끼우고, 안쪽에서 링크너트 1개씩.
+#   근거: 책 14 왼쪽 칸 분홍 링 = 날개의 세 구멍(y 191·199·207px) 중 맨 위 y191. 바퀴 바깥면(볼트 머리) 바깥, 서포트가 안쪽. 링크너트는 책 문구대로 꽉 조인 뒤 살짝 풀어 바퀴가 돈다(관절 등록).
+import copy as _cp
+s14 = A.steps[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 뒷바퀴 2개를 23브라켓 3구멍 날개의 맨 위 구멍에 바깥에서 끼우고 안쪽에서 링크너트로 조여요. 꽉 조인 다음 바퀴가 잘 돌게 살짝 풀어요."
+_br12 = [p for p in s12.parts if p.n == "23브라켓"]   # 순서: 왼쪽(-X), 오른쪽(+X)
+_sup = [p for p in s13.parts if p.n == "10서포트"]; _bolt = [p for p in s13.parts if p.n == "32볼트"]
+for _k, (_wh, _br, _ox, _ko) in enumerate(((wheel_a, _br12[0], -1.0, "왼쪽"), (wheel_b, _br12[1], 1.0, "오른쪽"))):
+    _Rm = cols(_ox * Y3, -_ox * X3, Z3)   # 서포트 수나사 방향(+Y) → 차 가운데 쪽(-_ox·X)
+    _sp = _sup[_k]; _pv = np.array(_wh.p, float)
+    _tmp = _cp.copy(_sp); _tmp.p = _Rm @ (_sp.p - _pv) + _pv; _tmp.R = _Rm @ _sp.R
+    _sh = merge_shift(_tmp, "p1", _br, "h5")
+    s14.move_made(Group(_ko + " 뒷바퀴 묶음", [_wh, _bolt[_k], _sp]), _Rm, pivot=tuple(float(v) for v in _pv), shift=tuple(float(v) for v in _sh),
+                  dir=[_ox, 0.0, 0.0], hover=hovercheck.HOVER, group=_ko + " 뒷바퀴", marks="auto")
+    _t = np.array((-_ox, 0.0, 0.0)); _h5 = _br.hole("h5")   # 안쪽 면 = h5 가운데 + 날개 두께/2
+    s14.place_hang("링크너트", cols(_ox * Y3, -_ox * X3, Z3), "h1", _sp, "p1", float(np.dot(_h5["pos"], _t)) + _h5["len"] / 2, _t, dir=[-_ox, 0.0, 0.0], recv=True, joinOrder=3)
+s14.cam = (0.58, 0.96, False, [[-140.0, 0.0, 0.0], [95.0, 0.0, 0.0], [0.0, 0.0, 45.0], [0.0, 45.0, -45.0]], None, None); s14.camSrc = "fit"
+
+# ── 15 ── 교재 25쪽 15번(+Z 쪽 위에서 뒤를 본 그림): 둘째 메인프레임을 첫 메인프레임 +Z 끝에 평평하게 잇고, 315프레임 1개를 두 판 아래 이음매에 가로(긴 쪽 X = 메인 3~10열)로 댄다. 8볼트 4개 위에서, 너트 4개 아래.
+#   근거: 책 15 분홍 링 = 앞판 끝줄 3·10열(165,186)·(320,186)px, 315 양끝 A·C 줄(163,213)·(163,230)·(322,213)·(322,230)px, 뒤판 첫 줄 3·10열(159,255)·(326,255)px.
+#   315 의 A·C 줄 간격 10mm 가 구멍 결합을 정한다(메인프레임 모델 폭 78·줄 ±35 → 판 사이 2mm).
+s15 = A.steps[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 두 번째 메인프레임을 첫 메인프레임 뒤에 평평하게 잇고 315프레임을 두 판 아래에 대요. 8볼트 4개를 위에서 끼워 너트 4개로 조여요."
+_fd = partlib.get("315프레임"); _ft = _fd["holes"][0]["len"]
+_dn = lambda hole: (0.0, -(_ft + mf.hole(hole)["len"]) / 2, 0.0)
+f315u = s15.place_next("315프레임", np.eye(3), "h31", mf, "h3", offset=_dn("h3"), dir=[0.0, 0.0, 1.0], joinOrder=1)   # h31 = 315 왼쪽 끝 첫 줄(-Z), 메인 h3 = 3열 끝줄(+Z)
+mf2 = s15.place_next("메인프레임", np.eye(3), "h107", f315u, "h1", offset=(0.0, (_ft + mf.hole("h3")["len"]) / 2, 0.0), dir=[0.0, 0.0, 1.0], joinOrder=2)   # h107 = 3열 첫 줄(-Z), 315 h1 = 왼쪽 끝 끝줄(+Z)
+for _pl, _ph, _fh in ((mf, "h3", "h31"), (mf, "h11", "h45"), (mf2, "h107", "h1"), (mf2, "h115", "h15")):
+    _bt = s15.attach("8볼트", np.eye(3), {"p1": (_pl, _ph)}, joinOrder=3)
+    s15.place_rest("너트", _Rn, "h1", f315u, _fh, (0, -1, 0), via=(_bt, "p1"), dir=[0, -1, 0], recv=True, joinOrder=4)
+s15.cam = (-0.04, 0.63, False, [[-135.0, 0.0, 0.0], [100.0, 0.0, 0.0], [0.0, 0.0, 190.0], [0.0, 45.0, -45.0]], None, None); s15.camSrc = "fit"
+
 # 창고 정리(책 2~22번 그림): 창고 1 =앞부분(1~7·9·10·19~22), 2 = 윗판(8), 3 = 짐칸(11·12·14~18), 4 = 뒷바퀴(13)
 _HIDE = {8: list(range(1, 8)), 11: list(range(1, 11)), 12: list(range(1, 11)), 13: list(range(1, 13)), 14: list(range(1, 11)), 15: list(range(1, 11)), 16: list(range(1, 11)), 17: list(range(1, 11)), 18: list(range(1, 11))}
 _SHOW = {9: [8], 14: [13], 19: list(range(11, 19))}   # 9: 윗판을 앞부분에, 14: 바퀴를 짐칸에, 19: 짐칸을 앞부분에 합친다

@@ -22,3 +22,10 @@ for k, side, ko in ((1, "l", "왼쪽"), (2, "r", "오른쪽")):
               members=[{"name": "작은바퀴 %d번" % k}, {"name": "모터볼트 %d번" % k}], note=note),
          dict(assembly_id=A, joint_id="wheel_axis_" + side, name=ko + " 앞바퀴 축", step=10, group_id="wheel_" + side, kind="axis", rides_group_id=None, is_driver=True,
               part_a="모터볼트 %d번" % k, part_b="DC모터 %d번" % k, pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None, note=note))
+# 14번: 뒷바퀴 2개 — 10서포트 수나사가 23브라켓 날개 h5 를 지나 링크너트(살짝 풂)로 잡혀 바퀴 묶음이 돈다. 색칠(part_a) = 10서포트, 바퀴는 묶음 members
+for k, sup, side, ko in ((1, 6, "l", "왼쪽"), (2, 7, "r", "오른쪽")):
+    note = "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] %s 뒷바퀴 묶음이 23브라켓 구멍에 낀 10서포트를 축으로 돈다(14번, 링크너트를 약간 풀어 둠)." % ko
+    post(dict(assembly_id=A, group_id="rear_" + side, name=ko + " 뒷바퀴", parent_group_id=None, kind="body", link_length=None, root_joint_id="rear_axis_" + side,
+              members=[{"name": "%s %d번" % (n, i)} for n, i in (("10서포트", sup), ("32볼트", k), ("중간바퀴", k), ("링크너트", k))], note=note),
+         dict(assembly_id=A, joint_id="rear_axis_" + side, name=ko + " 뒷바퀴 축", step=14, group_id="rear_" + side, kind="axis", rides_group_id=None, is_driver=False,
+              part_a="10서포트 %d번" % sup, part_b="23브라켓 %d번" % k, pivot_x=0, pivot_y=-3, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None, note=note))
