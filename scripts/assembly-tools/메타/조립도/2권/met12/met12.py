@@ -158,12 +158,54 @@ for _h in ("h107", "h115", "h29", "h37"):
     s13.place_rest("너트", R_UPSIDE, "h1", mf, _h, toward=(0, -1, 0), via=(_sp, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
 
 
+# ── 14 ── 교재 10쪽: 창고 3 — 26브라켓 2개(책처럼 옆으로 눕힘)의 긴 변 끝 2구멍 바깥면에 22브라켓을 대고 안쪽에서 5볼트 2(22브라켓 구멍은 나사산이라 너트 없음)
+_LIE = np.array([[1.0, 0, 0], [0, 0, -1.0], [0, 1.0, 0]])      # X축 +90°: 서 있는 조립 자세 → 작업대에 옆으로 눕힌 자세(책 14번)
+R26 = cols(-_Y, -_X, -_Z)          # 조립 자세: 긴 변(h1~h6) 위로, 2구멍 날개(h7·h8) 안쪽(-X)
+R22 = cols(_Y, _X, -_Z)            # 조립 자세: 긴 변이 26의 위 끝 바깥면에, 날개는 바깥(+X)
+R_B5 = cols(_Y, -_X, _Z)           # 5볼트 나사가 +X 로 들어간다(머리는 26 안쪽 면)
+s14 = A.steps[13]; s14.kw.pop("noPart", None); s14.note = "[교재 14] 26브라켓 2개의 긴 쪽 끝에 22브라켓을 1개씩 대고 5볼트 4개로(받침마다 2개씩) 조여요. 22브라켓은 구멍에 나사산이 있어 너트를 쓰지 않아요."
+_br26, _u14 = [], []
+for _k in (0, 1):
+    if _k == 0: b6 = s14.place("26브라켓", _LIE @ R26, (0, partlib.get("26브라켓")["size"][2] / 2, 0))     # 새 창고 첫 부품(폭 9 를 세워 눕힘)
+    else: b6 = s14.place_next("26브라켓", _LIE @ R26, "h1", _br26[0], "h1", offset=(-33, 0, 28))
+    br = s14.place_next("22브라켓", _LIE @ R22, "h1", b6, "h6", offset=(1, 0, 0), dir=[1, 0, 0], joinOrder=1)
+    bts = [s14.attach("5볼트", R_B5, {"p1": (b6, _h)}, joinOrder=2) for _h in ("h6", "h5")]
+    _br26.append(b6); _u14.append([b6, br] + bts)
+
+# ── 15 ── 교재 10쪽: 창고 3의 받침 2개를 세워 메인프레임 먼 쪽 끝(팔 반대, +X)의 h11·h24 / h3·h16 위에 2구멍 날개를 얹고 8볼트 4(위)·너트 4(아래)
+s15 = A.steps[14]; s15.kw.pop("noPart", None); s15.note = "[교재 15] 받침 2개를 메인프레임 끝에 올리고 8볼트 4개와 너트 4개로 조여요."
+def _h7(b): return next(h["pos"] for h in partlib.get(b.n)["holes"] if h["id"] == "h7")
+_END = [("h11", "h24"), ("h3", "h16")]      # 먼 쪽(-Z) 받침, 가까운 쪽(+Z) 받침 — h7 이 바깥 구멍(x=115), h8 이 안쪽(x=105)
+for _k, (_o, _in) in enumerate(_END):
+    b6 = _br26[_k]
+    _c = mf.hole(_o)["pos"] + _Y * (mf.hole(_o)["len"] + b6.hole("h7")["len"]) / 2 - R26 @ np.array(_h7(b6), float)
+    _pv = b6.p.copy()
+    s15.move_made(Group("받침%d" % _k, _u14[_k]), _LIE.T, pivot=_pv, shift=tuple(float(v) for v in (_c - _pv)), dir=[1, 0, 0], group="받침%d" % _k,
+                  marks={id(b6): [[float(v) for v in mf.hole(_h)["pos"] + _Y * mf.hole(_h)["len"] / 2] for _h in (_o, _in)]})
+for _k in (0, 1):
+    for _h, _mh in zip(("h7", "h8"), _END[_k]):
+        _b = s15.attach("8볼트", np.eye(3), {"p1": (_br26[_k], _h)}, joinOrder=1)
+        s15.place_rest("너트", R_UPSIDE, "h1", mf, _mh, toward=(0, -1, 0), via=(_b, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+
+# ── 16 ── 교재 11쪽: 메인프레임 옆 모서리(+Z) 아래에 22브라켓 2개(날개는 바깥에서 아래로)를 대고 위에서 5볼트 4(22브라켓 나사산, 너트 없음)
+s16 = A.steps[15]; s16.kw.pop("noPart", None); s16.note = "[교재 16] 메인프레임 옆 모서리 아래에 22브라켓 2개를 대고 위에서 5볼트 4개로 조여요."
+R16 = cols(_Z, -_Y, _X)
+for _a, _b_ in (("h79", "h80"), ("h1", "h2")):      # (바깥 구멍 z=36.5, 안쪽 z=26.5) — x=65 / x=115
+    br = s16.place_next("22브라켓", R16, "h1", mf, _a, offset=(0, -(mf.hole(_a)["len"] + 1) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+    for _h in (_a, _b_):
+        s16.attach("5볼트", np.eye(3), {"p1": (mf, _h)}, joinOrder=2)
+
+
 # 12번은 큰 판이 화면 밖으로 잘려 focus(판 모서리·바퀴 바깥 끝, 계산값)를 준다
 _half = lambda p: np.abs(p.R) @ (np.array(partlib.get(p.n)["size"], float) / 2)
 _wh = s4.parts[1]
 _foc = [list(mf.p + _half(mf) * np.array([sx, 0, sz])) for sx in (-1, 1) for sz in (-1, 1)] + [list(_wh.p - np.array([_half(_wh)[0], 0, 0]))]
 s11.cam = (0.40, 0.75, False, None, None, None); s12.cam = (-0.52, 0.83, False, _foc, None, None); s13.cam = (-0.84, 0.72, False, None, None, None)
 for _s in (s11, s12, s13): _s.camSrc = "fit"
+# 14~16: mkfit3d 값(14_axes~16_axes)
+_top = [float(mf.p[0]) + 60, 84.0, float(mf.p[2])]          # 받침 22브라켓 날개 끝(화면 밖으로 잘리지 않게)
+s14.cam = (-0.82, 0.84, False, None, None, None); s15.cam = (-0.69, 0.75, False, _foc + [_top], None, None); s16.cam = (-0.14, 0.72, False, _foc + [_top], None, None)
+for _s in (s14, s15, s16): _s.camSrc = "fit"
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
