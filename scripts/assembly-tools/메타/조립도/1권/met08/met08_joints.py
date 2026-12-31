@@ -51,8 +51,25 @@ pin("link1wheel", "첫째 연결봉 바퀴 쪽", 17, "link1", 3, "10서포트 2�
 pin("link1arm", "첫째 연결봉 팔 쪽", 17, "link1", 2, "20서포트 3번", "arm1", "연결봉이 팔의 20서포트 끝에서 돈다(17번).")
 G.append(dict(assembly_id=A, group_id="link1", name="첫째 연결봉", parent_group_id=None, kind="body", link_length=70, root_joint_id="link1wheel",
     members=[{"name": n} for n in ("115프레임 1번", "115프레임 2번", "링크볼트 2번", "링크볼트 3번")], note="바퀴 → 연결봉 → 팔(17번)."))
+# 18~21번: 반대쪽(오른) 팔 — 14~17번과 같은 방식(데코바퀴 caster2 · 팔 arm2 · 연결봉 link2, 바퀴 쪽은 biggear1).
+CB, CS, CN, AS, LB = 26, 6, 21, 3, (4, 5, 6)
+ARM2 = ["315프레임 2번", "10서포트 6번", "20서포트 4번", "8볼트 13번", "8볼트 14번", "17프레임 3번", "17프레임 4번", "너트 21번", "너트 22번", "너트 23번", "너트 24번", "링크볼트 4번"]
+J.append(dict(assembly_id=A, joint_id="caster2", name="둘째 팔 데코바퀴 축", step=19, group_id="caster2", kind="axis", rides_group_id=None, is_driver=False,
+    part_a="5볼트 %d번" % CB, part_b="315프레임 2번", pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+    note=NOTE + "둘째 팔 데코바퀴 축. 바퀴·10서포트·5볼트·너트가 팔 프레임 구멍에서 함께 돈다(19번)."))
+G.append(dict(assembly_id=A, group_id="caster2", name="둘째 팔 데코바퀴 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="caster2",
+    members=[{"name": n} for n in ("10서포트 %d번" % CS, "데코바퀴 2번", "5볼트 %d번" % CB, "너트 %d번" % CN)], note="바퀴가 육각 서포트에 물려 함께 돈다(19번)."))
+pin("arm2", "둘째 팔 축", 20, "arm2", LB[0], "10서포트 %d번" % AS, None, "팔이 브라켓의 10서포트 끝 링크볼트를 축으로 흔들린다(20번).")
+G.append(dict(assembly_id=A, group_id="arm2", name="둘째 팔", parent_group_id=None, kind="body", link_length=None, root_joint_id="arm2",
+    members=[{"name": n} for n in ARM2], note="팔 전체(20번)."))
+pin("link2wheel", "둘째 연결봉 바퀴 쪽", 21, "link2", LB[2], "10서포트 1번", "biggear1", "연결봉이 바퀴의 10서포트 끝에서 돈다(21번).")
+pin("link2arm", "둘째 연결봉 팔 쪽", 21, "link2", LB[1], "20서포트 4번", "arm2", "연결봉이 팔의 20서포트 끝에서 돈다(21번).")
+G.append(dict(assembly_id=A, group_id="link2", name="둘째 연결봉", parent_group_id=None, kind="body", link_length=70, root_joint_id="link2wheel",
+    members=[{"name": n} for n in ("115프레임 3번", "115프레임 4번", "링크볼트 %d번" % LB[1], "링크볼트 %d번" % LB[2])], note="바퀴 → 연결봉 → 팔(21번)."))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if G: post("ivs_assembly_joint_groups", G)
 if J: post("ivs_assembly_joints", J)
 urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/ivs_assembly_joint_groups?assembly_id=eq.%s&group_id=eq.caster1" % A, data=json.dumps({"parent_group_id": "arm1"}).encode("utf-8"), method="PATCH",
     headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print("caster1 parent = arm1")
+urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/ivs_assembly_joint_groups?assembly_id=eq.%s&group_id=eq.caster2" % A, data=json.dumps({"parent_group_id": "arm2"}).encode("utf-8"), method="PATCH",
+    headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print("caster2 parent = arm2")
