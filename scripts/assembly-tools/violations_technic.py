@@ -131,6 +131,17 @@ def nut_sunk(A, k, tol=0.3):
                             for al in [float(np.dot(hp - c, d))]
                             if abs(float(np.dot(hd, d))) > 0.98 and float(np.linalg.norm(hp - c - al * d)) < 0.8), default=0)
                 if deep > tol: out.append(([nk, qk], "너트가 %s 두께 속에 %.1fmm 묻힘 — 너트는 판 면 위에 앉는다(place_rest(…, recv=True))" % (q.n, deep)))
+            # 넓은 면(모델 −y)이 판 쪽인가 — 좁은 면에만 판이 닿으면 뒤집힌 것(met12 3·9번, 2026-12-31)
+            wide = _drawn_pose(A, n.src, k)[1]; wide = float(np.dot(np.array(wide, float) @ (0, -1.0, 0), d))
+            touch = {}
+            for q, qk, qh in vs:
+                if q is n or q.n.endswith("볼트") or "너트" in q.n or "서포트" in q.n: continue
+                for hp, hd, ln in qh:
+                    al = float(np.dot(hp - c, d))
+                    if abs(float(np.dot(hd, d))) > 0.98 and float(np.linalg.norm(hp - c - al * d)) < 0.8 and abs(abs(al) - (nl + ln) / 2) < 0.6:
+                        touch[al * wide > 0] = (qk, q.n)
+            if n.new and False in touch and True not in touch:
+                out.append(([nk, touch[False][0]], "너트가 뒤집힘 — 좁은 면이 %s 에 닿는다. 넓은 면(모델 −y)이 판 쪽이어야 한다" % touch[False][1]))
     return out
 
 _SHAFTY = ("DC모터", "서보모터", "T축", "축", "부시")

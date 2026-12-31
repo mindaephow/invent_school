@@ -11,6 +11,20 @@ import numpy as np, cv2
 sys.stdout.reconfigure(encoding="utf-8")
 from pnp_meta import fit, cam_from, angles
 
+def panel_cx(im, xs):
+    # 두 칸 책 그림(가로로 길고 가운데에 두 테두리 선과 흰 틈)에서 격자 점이 한쪽 칸에만 있으면 주점 x = 그 칸 중심. 그림 가운데를 쓰면 가짜 roll 이 생긴다. 그 밖은 W/2.
+    H, W = im.shape[:2]; m = W // 2
+    if W <= 2.1 * H: return W / 2
+    g = im[int(H * .2):int(H * .9), m - 25:m + 25].min(axis=2)
+    line = (g < 245).mean(axis=0) > 0.9; white = (g > 245).mean(axis=0) > 0.97
+    if not any(white[i] and line[:i].any() and line[i + 1:].any() for i in range(len(white))): return W / 2   # 가로로 긴 한 칸짜리(케이블 연결 쪽)
+    if max(xs) < m: return W / 4
+    if min(xs) > m: return 3 * W / 4
+    return W / 2
+
+_t = np.full((436, 1000, 3), 255, np.uint8); _t[:, [495, 505]] = 200   # 작은 검사: 왼쪽·오른쪽·걸침·한 칸
+assert [panel_cx(_t, [100, 400]), panel_cx(_t, [600, 900]), panel_cx(_t, [100, 900]), panel_cx(np.full_like(_t, 255), [100])] == [250, 750, 500, 500]
+
 def main():
     if len(sys.argv) < 8: sys.exit(__doc__)
     name, step, label, cols, rows, cd, rd = sys.argv[1], int(sys.argv[2]), sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), sys.argv[6], sys.argv[7]
@@ -52,21 +66,22 @@ def main():
         obj = np.array(obj, float); obj = (obj - obj.mean(axis=0)).tolist()
     obj = np.array(obj, np.float32); img = np.array(img, np.float32)
     im = cv2.imread(os.path.join(D, "%02d.jpg" % step)); H, W = im.shape[:2]
+    CX = panel_cx(im, img[:, 0])
     best = None; cands = []
     for fov in (20, 25, 30, 35, 40, 45, 50):
         if f.get("xyz"):   # 한 평면 위의 점(xyz): 위에서 보는 해와 아래에서 보는 거울 해를 IPPE 로 둘 다 구해 후보에 넣는다(아래 _ok 가 위에서 보고 위쪽이 위인 해를 고른다)
-            fl = (H / 2) / math.tan(math.radians(fov) / 2); K_ = np.array([[fl, 0, W / 2], [0, fl, H / 2], [0, 0, 1]], float)
+            fl = (H / 2) / math.tan(math.radians(fov) / 2); K_ = np.array([[fl, 0, CX], [0, fl, H / 2], [0, 0, 1]], float)
             _n, rvs_, tvs_, errs_ = cv2.solvePnPGeneric(obj.astype(np.float64), img.astype(np.float64), K_, None, flags=cv2.SOLVEPNP_IPPE)
             for rv_, tv_, e_ in zip(rvs_, tvs_, errs_): cands.append(((float(np.ravel(e_)[0]), rv_, tv_, K_), fov))
             continue
-        r = fit(obj, img, W, H, fov)
+        r = fit(obj, img, W, H, fov, CX)
         if r: cands.append((r, fov))
     # 주점 탐색(2026-11-14 꼬마기사 1번): 책 그림이 잘려 한가운데가 주점이 아니면 오차가 크다(7.5px) — 한가운데로 2px 안에 안 맞을 때만 주점·시야각을 훑어 본다(pnp.fit 의 cx,cy)
     if not f.get("xyz") and min([c[0][0] for c in cands] or [99]) > 2:
         for fov in (30, 40, 50, 60, 70, 80):
             for dx in range(-500, 501, 100):
                 for dy in range(-500, 501, 100):
-                    try: r = fit(obj, img, W, H, fov, W / 2 + dx, H / 2 + dy)
+                    try: r = fit(obj, img, W, H, fov, CX + dx, H / 2 + dy)
                     except Exception: continue
                     if r: cands.append((r, fov))
     # 평면 위 점(판 구멍)만으로 푸는 PnP 는 위에서 내려다보는 해와 아래에서 올려다보는 거울 해가 거의 같은 오차로 나온다(드롭체커 27번: 0.88 vs 0.90px).
