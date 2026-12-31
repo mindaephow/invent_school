@@ -79,7 +79,7 @@ for _h in ("h10", "h12"):
 s3 = A.steps[2]; s3.kw.pop("noPart", None); s3.note = "[교재 3] 조립한 것을 뒤집어, 프레임 반대쪽 끝에 10서포트를 끼우고 뒤에서 너트로 조여요."
 s3.move_made(Group("왼쪽팔", list(s1.parts) + list(s2.parts)), cols(-_X, -_Y, _Z), pivot=(0, 1, 0), hover=0.01, group="왼쪽팔", noGuide=True)
 _sup = s3.attach("10서포트", np.eye(3), {"p1": (f315, "h16")}, joinOrder=1)
-s3.place_rest("너트", np.eye(3), "h1", f315, "h16", toward=(0, -1, 0), via=(_sup, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+s3.place_rest("너트", R_UPSIDE, "h1", f315, "h16", toward=(0, -1, 0), via=(_sup, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
 s1.cam = (0.01, 0.74, False, None, None, None); s2.cam = (0.05, 0.79, False, None, None, None); s3.cam = (0.08, 0.75, False, None, None, None)
 for _s in (s1, s2, s3): _s.camSrc = "fit"
 # ── 4 ── 교재 7쪽: 3번 10서포트 끝에 데코바퀴(육각 홈이 프레임 쪽)를 끼우고 바깥(위)에서 5볼트 1개로 고정(바퀴는 프레임 h16 구멍에서 도는 관절 — met12_joints.py)
@@ -116,6 +116,21 @@ for _h in ("h10", "h12"):
     s8.attach("10서포트", cols(_X, _Z, -_Y), {"p1": (br39b, _h)}, joinOrder=1)
 s7.cam = (0.13, 0.70, False, None, None, None); s8.cam = (0.09, 0.75, False, None, None, None)
 for _s in (s7, s8): _s.camSrc = "fit"
+
+
+# ── 9 ── 교재 8쪽: 책이 너트 면을 위로 보여 준다(앞뒤로 뒤집음, X축 180° — 브라켓은 오른쪽 그대로, 날개는 뒤에서 위로) — 브라켓 반대쪽 끝(B줄, 뒷면 인쇄 1열 = h30)에 위에서 10서포트, 아래(브라켓 쪽)에서 너트
+s9 = A.steps[8]; s9.kw.pop("noPart", None); s9.note = "[교재 9] 조립한 것을 뒤집어, 프레임 반대쪽 끝에 10서포트를 끼우고 뒤에서 너트로 조여요."
+s9.move_made(Group("오른쪽팔", list(s7.parts) + list(s8.parts)), R_UPSIDE, pivot=(0, 1, 0), hover=0.01, group="오른쪽팔", noGuide=True)
+_sup9 = s9.attach("10서포트", np.eye(3), {"p1": (g315, "h30")}, joinOrder=1)
+s9.place_rest("너트", R_UPSIDE, "h1", g315, "h30", toward=(0, -1, 0), via=(_sup9, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+s9.cam = (-0.01, 0.70, False, None, None, None); s9.camSrc = "fit"
+
+
+# ── 10 ── 교재 9쪽: 9번 10서포트 끝에 데코바퀴(육각 홈이 프레임 쪽)를 끼우고 바깥(위)에서 5볼트 1개로 고정(4번의 거울, 바퀴는 프레임 h30 구멍에서 도는 관절 — met12_joints.py)
+s10 = A.steps[9]; s10.kw.pop("noPart", None); s10.note = "[교재 10] 10서포트 끝에 데코바퀴를 끼우고 바깥에서 5볼트 1개로 고정해요."
+_b10 = s10.attach("5볼트", np.eye(3), {"p1": (_sup9, "h1")}, joinOrder=2)
+s10.recv("데코바퀴", _sup9.R, {"h1": (_b10, "p1")}, dir=[0, 1, 0], against=(g315, "h30"), holeThick=True, joinOrder=1)
+s10.cam = (-0.09, 0.73, False, None, None, None); s10.camSrc = "fit"
 
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")

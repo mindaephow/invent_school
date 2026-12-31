@@ -8,10 +8,13 @@ def post(t, rows):
     urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/" + t, data=json.dumps(rows).encode("utf-8"), method="POST",
         headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print(t, len(rows), "등록")
 HAVE = {j["joint_id"] for j in q.get("ivs_assembly_joints", "assembly_id=eq.%s&select=joint_id" % A)}
-if "wheel1" in HAVE: sys.exit("이미 등록됨")
-ms = ["10서포트 3번", "데코바퀴 1번", "5볼트 1번", "너트 3번"]
-post("ivs_assembly_joint_groups", [dict(assembly_id=A, group_id="wheel1", name="왼쪽 앞바퀴 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="wheel_axis1",
-    members=[{"name": n} for n in ms], note="바퀴가 육각 서포트에 물려 볼트·너트와 함께 돈다(4번).")])
-post("ivs_assembly_joints", [dict(assembly_id=A, joint_id="wheel_axis1", name="왼쪽 앞 데코바퀴 축", step=4, group_id="wheel1", kind="axis", rides_group_id=None, is_driver=False,
-    part_a=ms[0], part_b="315프레임 1번", pivot_x=0, pivot_y=-5, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
-    note=NOTE + "서포트 돌기가 팔 프레임 1열 구멍에서 돈다(모터 없음).")])
+# 10번 반대쪽 앞바퀴도 같은 방식(315프레임 3번 = 오른쪽 팔)
+W = [("wheel1", "wheel_axis1", "왼쪽", 4, ["10서포트 3번", "데코바퀴 1번", "5볼트 1번", "너트 3번"], "315프레임 1번"),
+     ("wheel2", "wheel_axis2", "오른쪽", 10, ["10서포트 6번", "데코바퀴 2번", "5볼트 4번", "너트 10번"], "315프레임 3번")]
+for g, jid, side, step, ms, base in W:
+    if jid in HAVE: print(jid, "이미 등록됨"); continue
+    post("ivs_assembly_joint_groups", [dict(assembly_id=A, group_id=g, name=side + " 앞바퀴 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id=jid,
+        members=[{"name": n} for n in ms], note="바퀴가 육각 서포트에 물려 볼트·너트와 함께 돈다(%d번)." % step)])
+    post("ivs_assembly_joints", [dict(assembly_id=A, joint_id=jid, name=side + " 앞 데코바퀴 축", step=step, group_id=g, kind="axis", rides_group_id=None, is_driver=False,
+        part_a=ms[0], part_b=base, pivot_x=0, pivot_y=-5, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note=NOTE + "서포트 돌기가 팔 프레임 1열 구멍에서 돈다(모터 없음).")])

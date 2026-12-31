@@ -59,12 +59,18 @@
 "noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 1,
+"데코바퀴": 1
+},
+"noPart": false
 },
 "11": {
 "parts": {},
