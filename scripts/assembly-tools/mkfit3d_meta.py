@@ -63,7 +63,7 @@ if not BYCHK and LYING and ph > 1.55 and all(abs(q[2] - obj[0][2]) < 3 for q in 
     ph = math.pi - ph; MIRROR = True
 if not BYCHK and ph > 1.55 and not LYING and all(abs(q[1] - obj[0][1]) < 3 for q in obj):   # 한 평면의 점들은 판 반대쪽 거울 해가 같이 맞는다 — 카메라가 판 아래(φ>1.55)로 나오면 판 위쪽 해(φ→π−φ, 같은 θ)로 바꾼다
     ph = math.pi - ph; MIRROR = True
-print("fov %d 평균 %.2f 최대 %.2f px 점별 %s | theta %.2f phi %.2f roll %.1f°" % (fv, er.mean(), er.max(), [round(float(v), 1) for v in er], th, ph, math.degrees(math.asin(max(-1, min(1, float(right[1])))))))
+print("fov %d 평균 %.2f 최대 %.2f px 점별 %s | theta %.2f phi %.2f roll %.1f°" % (fv, er.mean(), er.max(), [round(float(v), 1) for v in er], th, ph, math.degrees(math.atan2(float(right[1]), float(up[1])))))
 LOOSE = float(sys.argv[sys.argv.index("--허용") + 1]) if "--허용" in sys.argv else 3.0   # 평균 오차 허용치(px) — 올리면 근거 글에 "거친 값"을 적는다
 if er.mean() > LOOSE or er.max() > 2 * LOOSE: sys.exit("❌ 오차 기준(평균 %.1f·최대 %.1fpx) 미달 — 쓰지 않는다" % (LOOSE, 2 * LOOSE))
 P = lambda q: cv2.projectPoints(np.float32([q]), rv, tv, K, None)[0][0][0]
@@ -79,7 +79,7 @@ for k, v in (("X", (1, 0, 0)), ("Y", (0, 1, 0)), ("Z", (0, 0, 1))):
 if MIRROR: ax["Y"] = [-ax["Y"][0], -ax["Y"][1]]   # 거울 해: 위(+Y) 방향이 반대로 그려진다
 ad = {"global": ax, "fit": {"from": "%02d_%s.json" % (N, lab), "err_px": round(float(er.mean()), 2), "points": len(obj), "theta": round(th, 2), "phi": round(ph, 2), "origin_world": [round(float(v), 1) for v in o0]}, "no_rotate": True}
 import eqlib
-ad["fit"]["roll"] = round(math.degrees(math.asin(max(-1, min(1, float(right[1]))))), 1)   # axes_fit 과 같은 식 — violations 카메라 검사와 supervise approve 의 기울기 막기가 읽는다(2026-12-22 전 로봇)
+ad["fit"]["roll"] = round(math.degrees(math.atan2(float(right[1]), float(up[1]))), 1)   # up 까지 써서 위아래 뒤집힌 해(180도)도 잡는다 — violations 카메라 검사와 supervise approve 의 기울기 막기가 읽는다(2026-12-22 전 로봇)
 if ALT: ad["fit"]["mirror"] = {"by": "check" if BYCHK else None, "other": {"theta": round(ALT[0], 2), "phi": round(ALT[1], 2)}}   # 거울 해가 있었던 번호 — by 가 없으면 단서 없이 고른 값(확인 필요)
 json.dump(ad, open(D + "%02d_axes.json" % N, "w", encoding="utf-8"), ensure_ascii=False)
 print("쓴 파일: fits/%02d_%s.json, %02d_axes.json" % (N, lab, N))
