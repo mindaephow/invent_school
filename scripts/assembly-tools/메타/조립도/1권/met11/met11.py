@@ -60,9 +60,15 @@ for _n in range(1, 23):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# 04 창고 정리: 새 창고를 여는 번호는 앞 번호를 모두 숨기고, 합치는 번호는 가져오는 번호를 showMade 에 적는다(책 그림 기준)
+for _n, _name in {6: "창고 1 본체", 8: "창고 1 본체", 10: "창고 1 본체", 13: "창고 1 본체"}.items():
+    A.steps[_n - 1].kw["hideMade"] = {str(_j): _name for _j in range(1, _n)}
+for _n, _j in {7: 6, 9: 8, 11: 10, 14: 13}.items(): A.steps[_n - 1].kw["showMade"] = [_j]
 import stepchecks_meta; stepchecks_meta.apply(A, "met11")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
