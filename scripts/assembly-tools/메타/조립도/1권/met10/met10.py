@@ -30,6 +30,7 @@ while not _o.path.exists(_o.path.join(_d, "asmlib_meta.py")) and _o.path.dirname
 _s.path.insert(0, _d)
 import json, sys
 import numpy as np
+import asmlib_meta
 from asmlib_meta import *
 
 A = Asm("met-1-met10", "집게로봇 캐치", "교재 129~137쪽 · 집게로봇 캐치 (1~26단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
@@ -51,15 +52,79 @@ _PAGE = {1: 129, 2: 129, 3: 129, 4: 130, 5: 130, 6: 130, 7: 131, 8: 131, 9: 131,
 _USED = {1: '315프레임 2, 22브라켓 2, 5볼트 4', 2: '17프레임 2, 10서포트 2, 5볼트 4, 너트 2', 3: '데코바퀴 2, 5볼트 2', 4: '메인프레임 1, 8볼트 4, 너트 4', 5: '39브라켓 1, 8볼트 2', 6: 'DC모터 1, 22브라켓 1, 30서포트 1, 5볼트 1', 7: '30서포트 1, 너트 1', 8: '모터 혼 1, 111프레임 1, 8볼트 1, 너트 1', 9: '8볼트 1', 10: '315프레임 1, 39브라켓 1, 8볼트 2, 너트 2', 11: '115프레임 2, 8볼트 4, 너트 4', 12: '115프레임 1, 30서포트 2, 5볼트 2, 너트 2', 13: '5볼트 2', 14: '315프레임 1, 115프레임 2, 135브라켓 2, 8볼트 8, 너트 8', 15: '30서포트 2, 115프레임 1, 5볼트 2, 너트 2', 16: '5볼트 2', 17: '5볼트 2', 18: '10서포트 4, 너트 4', 19: '20서포트 4, 23브라켓 2, 너트 4', 20: 'DC모터 1, 8볼트 2, 너트 2', 21: '5볼트 4', 22: '작은바퀴 1, 5볼트 1', 23: '건전지 케이스 1, 20서포트 2, 너트 2', 24: '5볼트 4', 25: '메인보드1 1, 5볼트 2', 26: '없음(합치는 단계·선 연결)'}
 _SLOT = {1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 2, 7: 2, 8: 3, 9: 2, 10: 4, 11: 4, 12: 4, 13: 2, 14: 5, 15: 5, 16: 2, 17: 1, 18: 1, 19: 6, 20: 6, 21: 1, 22: 1, 23: 7, 24: 1, 25: 1, 26: 1}
 _HIST = {6: '새 묶음(모터)이라 창고 2에서 시작해요', 8: '새 묶음(팔 연결대)이라 창고 3에서 시작해요', 9: '창고 3을 창고 2 모터에 합쳐요', 10: '새 묶음(집게)이라 창고 4에서 시작해요', 13: '창고 4의 집게를 창고 2 모터에 합쳐요', 14: '새 묶음(반대쪽 집게)이라 창고 5에서 시작해요', 16: '창고 5를 창고 2에 합쳐요', 17: '창고 2를 창고 1 몸체에 합쳐요', 19: '새 묶음(뒤 모터 받침)이라 창고 6에서 시작해요', 21: '창고 6을 창고 1에 합쳐요', 23: '새 묶음(건전지 케이스)이라 창고 7에서 시작해요', 24: '창고 7을 창고 1에 합쳐요'}
+# 04 창고 정리: 번호마다 책 그림(refs/met10/NN.jpg)에 안 보이는 앞 창고 번호(숨김), 합쳐서 보이는 다른 창고 번호(보임)
+_HIDE = {6: range(1, 6), 7: range(1, 6), 8: range(1, 8), 9: range(1, 6), 10: range(1, 10), 11: range(1, 10), 12: range(1, 10), 13: range(1, 6), 14: range(1, 14), 15: range(1, 14), 16: range(1, 6), 19: range(1, 19), 20: range(1, 19), 23: range(1, 23)}
+_SHOW = {9: [8], 13: [10, 11, 12], 16: [14, 15], 17: list(range(6, 17)), 21: [19, 20], 24: [23]}
 for _n in range(1, 27):
     _s = A.step("[교재 %d] (작성 전) 교재 %d쪽 — 번호만 등록한 뼈대." % (_n, _PAGE[_n]), noPart=True)
     _s.cam = (-0.79, 0.95, False, None, None, None); _s.camSrc = "guess"
     _s.kw["slot"] = _SLOT[_n]
+    if _n in _HIDE: _s.kw["hideMade"] = {str(_k): "창고 %d" % _SLOT[_k] for _k in _HIDE[_n]}
+    if _n in _SHOW: _s.kw["showMade"] = _SHOW[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# ── 1 ── 교재 129쪽: 315프레임(글자면 위)의 b줄 8·10칸(h23·h25)에 22브라켓 긴 면(h2·h1)을 대고 5볼트 2개를 위에서. 세운 날개 오른쪽 끝(+X). 브라켓 나사산 → 너트 없음.
+#   책 "1번부터 3번까지 한번 더 만들기" — 한 벌만 만들고 둘째 벌은 3번에서 복사한다.
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 315프레임 가운데 줄 8칸·10칸에 22브라켓을 대고 5볼트 2개를 위에서 조여요. 세운 날개는 오른쪽이에요."
+_t = lambda n, h: [x for x in partlib.get(n)["holes"] if x["id"] == h][0]["len"]
+_fr = s1.place("315프레임", np.eye(3), (0, partlib.get("315프레임")["size"][1] / 2, 0))
+_br = s1.place_next("22브라켓", np.eye(3), "h2", _fr, "h23", offset=(0, (_t("315프레임", "h23") + _t("22브라켓", "h2")) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+for _h in ("h2", "h1"): s1.attach("5볼트", np.eye(3), {"p1": (_br, _h)}, joinOrder=2)
+s1.cam = (-0.13, 0.70, False, None, None, None); s1.camSrc = "fit"
+
+# ── 2 ── 교재 129쪽: 17프레임(세움)을 22브라켓 세운 날개의 +X 면에 대고(h1·h3 ↔ 브라켓 h3·h4) 5볼트 2개를 +X 쪽에서. 17프레임 맨 위 h7 에 10서포트(+X 쪽, 나사 끝이 -X), -X 면에서 너트.
+X, Y, Z = np.eye(3)
+_cols = lambda a, b, c: np.column_stack([a, b, c])   # 부품 로컬 x·y·z 가 향하는 세계 방향
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 17프레임을 22브라켓 세운 날개에 5볼트 2개로 세워 조여요. 맨 위 구멍에 10서포트를 끼우고 반대쪽에서 너트로 조여요."
+_f17 = s2.place_next("17프레임", _cols(Y, X, -Z), "h1", _br, "h3", offset=tuple(float(v) for v in X * (_t("17프레임", "h1") + _t("22브라켓", "h3")) / 2), dir=[1, 0, 0], joinOrder=1)
+for _h in ("h1", "h3"): s2.attach("5볼트", _cols(-Y, X, Z), {"p1": (_f17, _h)}, joinOrder=2)
+_sp = s2.attach("10서포트", _cols(-Y, X, Z), {"p1": (_f17, "h7")}, joinOrder=2)
+s2.place_rest("너트", _cols(Y, -X, Z), "h1", _f17, "h7", toward=(-1, 0, 0), via=(_sp, "p1"), dir=[-1, 0, 0], recv=True, joinOrder=3)
+s2.cam = (-0.70, 0.96, False, None, None, None); s2.camSrc = "fit"
+
+# ── 3 ── 교재 129쪽: 데코바퀴(육각 홈 쪽 -X)를 10서포트에 +X 쪽에서 끼워 17프레임 h7 면에 닿게 하고 5볼트 1개를 서포트 암나사에 조인다.
+#   책 오른쪽 그림에 같은 묶음 2개("1번부터 3번까지 한번 더 만들기") → 복사해 화면 오른쪽에 바로 보이게 둔다(until=3 = 숨김 없음).
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 10서포트에 데코바퀴를 끼우고 5볼트로 조여요. 1번부터 3번까지 한번 더 만들어 똑같은 것을 2개 준비해요."
+_bt3 = s3.attach("5볼트", _cols(-Y, X, Z), {"p1": (_sp, "h1")}, joinOrder=2)
+s3.recv("데코바퀴", _cols(-Y, X, Z), {"h1": (_bt3, "p1")}, dir=[1, 0, 0], against=(_f17, "h7"), holeThick=True, joinOrder=1)
+_th3 = -0.72   # 책 시점 theta — 둘째 벌은 그 화면의 오른쪽(cos, 0, -sin)으로 바퀴 지름의 1.85배(책 3번 오른쪽 두 바퀴 간격 265px : 지름 145px)
+_gap3 = 1.85 * partlib.get("데코바퀴")["size"][0] * np.array([np.cos(_th3), 0.0, -np.sin(_th3)])
+_copy3 = s3.copy_to_slot(Group("1~3번 한 벌", list(s1.parts) + list(s2.parts) + list(s3.parts)), 1, "앞바퀴 묶음 둘째 벌", until=3, shift=tuple(float(v) for v in _gap3))
+s3.kw["bookMark"] = {"type": "twice", "label": "1~3번까지 2개 만들기"}
+_box3 = [[-45.0, 0.0, -25.0], [float(40 + _gap3[0]), 0.0, float(25 + _gap3[2])], [float(25 + _gap3[0]), 62.0, float(_gap3[2])]]   # 두 벌이 화면에 다 담기게
+s3.cam = (_th3, 0.89, False, _box3, None, None); s3.camSrc = "fit"   # mkfit3d(3번 왼쪽 칸 가운데를 렌즈 중심으로)
+
+# ── 4 ── 교재 130쪽: 메인프레임(긴 쪽이 앞뒤) 가까운 끝 둘째 줄(긴 방향 2번째 칸, 양옆 1·2번째 구멍)에 두 앞바퀴 묶음의 315프레임 먼 줄(안쪽 끝에서 3·5번째 구멍)을 위에 겹친다.
+#   왼쪽 묶음 = 1~3번 원본을 Y축 180도(바퀴 -X), 오른쪽 = 복사본 그대로(바퀴 +X). 8볼트 4개는 밑에서, 너트 4개는 315프레임 위에서(책 오른쪽 그림 너트가 위, 5번 그림은 뒤집어 볼트 머리가 보임).
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 두 바퀴 묶음을 바퀴가 바깥쪽을 보게 메인프레임 끝 양옆에 겹쳐요. 8볼트 4개를 밑에서 넣고 위에서 너트 4개로 조여요."
+_up = partlib.get("메인프레임")["size"][1]   # 메인프레임 두께 — 두 묶음은 이만큼 올라가 판 위에 얹힌다
+_fr2 = _copy3.parts[0]
+_orig = list(s1.parts) + list(s2.parts) + list(s3.parts[:len(s3.parts) - len(_copy3.parts)])
+s4.move_made(Group("왼쪽 앞바퀴", _orig), np.diag([-1, 1, -1]), pivot=(0, 0, 0), shift=(-50, _up, 50), dir=[0, 1, 0], hover=20, group="왼쪽 앞바퀴", recv=[_fr])
+_to = np.array([50.0, partlib.get("315프레임")["size"][1] / 2 + _up, 50.0]) - _fr2.p
+s4.move_made(Group("오른쪽 앞바퀴", list(_copy3.parts)), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _to), dir=[0, 1, 0], hover=20, group="오른쪽 앞바퀴", recv=[_fr2])
+# 메인프레임은 좌표로 놓지 않고 왼쪽 315프레임 h5 밑면에 h12 를 맞춘다
+_pl = s4.place_next("메인프레임", _cols(Z, Y, -X), "h12", _fr, "h5", offset=(0, -(_up + partlib.get("315프레임")["size"][1]) / 2, 0), dir=[0, -1, 0], hover=0.01, joinOrder=1)
+_bt4 = [s4.attach("8볼트", _cols(X, -Y, -Z), {"p1": (_pl, _h)}, joinOrder=2) for _h in ("h12", "h25", "h103", "h116")]   # 세계 X = -35·-25·25·35, Z = 45
+for _q, _hs in ((_fr, ("h12", "h25")), (_fr2, ("h103", "h116"))):   # 안내점 = 그 315프레임이 얹히는 메인프레임 구멍 윗면(화살표가 판을 뚫고 볼트까지 가지 않게)
+    s4.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["marks"] = [[float(v) for v in _pl.hole(_h)["pos"] + Y * _up / 2] for _h in _hs]
+for _b, _f, _h in zip(_bt4, (_fr, _fr, _fr2, _fr2), ("h5", "h3", "h33", "h35")):
+    s4.recv("너트", np.eye(3), {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_f, _h), holeThick=True, joinOrder=3)
+s4.cam = (0.01, 0.65, False, None, None, None); s4.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심으로)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import hovercheck_meta as _hc   # 4번 너트는 내려오는 315프레임 묶음보다 위에서 시작한다(auto_hover 는 판 윗면에 닿기만 하는 너트를 비켜 주지 않는다)
+_g4 = next(iter(s4.kw["moveMade"].values()))["hover"]
+for _q in s4.parts:
+    if _q.n == "너트": _q.extra["hover"] = round(_g4 + mv._len_along(_q, Y) + _hc.MIN_GAP, 1)
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
