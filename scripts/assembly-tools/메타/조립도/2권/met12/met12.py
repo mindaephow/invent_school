@@ -60,7 +60,7 @@ _HIDE = {**{n: range(1, 7) for n in range(7, 11)}, 14: range(1, 14), 21: range(1
 _SHOW = {11: [7, 8, 9, 10], 15: [14], 22: [21]}
 for _i, _v in _HIDE.items(): A.steps[_i - 1].kw["hideMade"] = {str(k): "%d번(다른 창고)" % k for k in _v}
 for _i, _v in _SHOW.items(): A.steps[_i - 1].kw["showMade"] = _v
-# ── 1 ~ 3 ── (창고 1, 왼쪽 바퀴 팔) 로봇 앞 = +Z, 위 = +Y. 1번 때 브라켓은 프레임 왼쪽(-X, 책 15열) 끝 위, 날개는 앞(+Z)에서 아래로
+# ── 1 ~ 3 ── (창고 1, 왼쪽 바퀴 팔) 조립 코드 좌표(파일 끝에서 Y +90° 돌리기 전): 팔 앞 = +Z, 위 = +Y. 1번 때 브라켓은 프레임 왼쪽(-X, 책 15열) 끝 위, 날개는 앞(+Z)에서 아래로
 def cols(x, y, z): return np.column_stack([x, y, z]).astype(float)
 _X, _Y, _Z = np.array([1.0, 0, 0]), np.array([0, 1.0, 0]), np.array([0, 0, 1.0])
 R_UPSIDE = cols(_X, -_Y, -_Z)        # X축 180°: 너트 넓은 면(-y)이 위, 서포트 돌기가 위
@@ -335,7 +335,35 @@ for _n, _b in _tail20: _n.extra["hover"] = _b.extra["hover"]; _n.extra["carriedB
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.meta["finalSlot"] = 0      # 완성 화면은 작업 창고(감독.md 완성 마무리 2)
 A.meta["lift"][str(len(A.steps) + 1)] = A.meta["lift"].get(str(len(A.steps)), 0.0)   # 완성은 마지막 번호와 같은 높이 — 도구-화면 자세가 같아진다
-A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
+# ── 전체를 Y축 +90° 돌리기(사용자 2027-01-01, 방향선 00_1.jpg: 앞 = +Z, 왼쪽 = +X) ──
+# 위의 조립 코드는 앞 = -X, 왼쪽 = +Z 좌표 그대로 두고, 내보내기 직전에 전체(부품·안내점·화살표·옮김·띠·카메라)를 한 번만 돌린다: -X→+Z, +Z→+X.
+_RY = np.array([[0.0, 0, 1], [0, 1, 0], [-1, 0, 0]])
+_tp = lambda q: [round(float(v), 3) + 0.0 for v in _RY @ np.array(q, float)]
+_tps = lambda L: [_tp(q) for q in L]
+_tr = lambda r: R_to_euler(_RY @ euler_to_R(r))
+def _turn_d(e):                                      # 안내 정보 한 벌(부품 extra · moveMade 항목 · move) — 새 목록을 만든다(같은 목록을 여러 곳이 같이 쓴다)
+    if "p" in e: e["p"], e["r"] = _tp(e["p"]), _tr(e["r"])
+    if e.get("dir") is not None: e["dir"] = _tp(e["dir"])
+    for k in ("marks", "faceMarks", "holeMarks", "settleMarks"):
+        if k in e: e[k] = _tps(e[k].resolve(e["_pt"]) if isinstance(e[k], LazyMarks) else e[k])
+_tl = lambda L: [dict(b, pts=_tps(b["pts"])) for b in L]
+for _pt in A.parts:
+    _pt.p, _pt.R = _RY @ _pt.p, _RY @ _pt.R
+    if getattr(_pt, "_base", None): _pt._base = (_RY @ _pt._base[0], _RY @ _pt._base[1])
+    _pt.extra["_pt"] = _pt; _turn_d(_pt.extra); del _pt.extra["_pt"]
+    if "move" in _pt.extra: _pt.extra["move"] = dict(_pt.extra["move"]); _turn_d(_pt.extra["move"])
+_turn = np.pi / 2
+for _s in A.steps:
+    for _e in _s.kw.get("moveMade", {}).values(): _turn_d(_e)
+    if "bands" in _s.kw: _s.kw["bands"] = _tl(_s.kw["bands"])
+    _c = list(_s.cam); _c[0] = float(np.angle(np.exp(1j * (_c[0] + _turn))))
+    if len(_c) > 3 and _c[3]: _c[3] = _tps(_c[3])
+    if len(_c) > 4 and _c[4]: _c[4] = _tp(_c[4])
+    if len(_c) > 5 and _c[5]: _c[5] = _tps(_c[5])
+    _s.cam = tuple(_c)
+A.meta["finalBands"] = _tl(A.meta["finalBands"])
+A.camera = dict(A.camera, target=_tp(A.camera["target"]), theta=round(A.camera["theta"] + _turn, 4))
+A.save_links()                                    #이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
 if __name__ == "__main__":

@@ -1,1 +1,1 @@
-{"global": {"X": [-0.1, 55.0], "Y": [-33.8, -43.4], "Z": [-55.0, -0.1]}, "fit": {"from": "24_P.json", "err_px": 0.48, "points": 11, "theta": 2.23, "phi": 0.01, "origin_world": [70.0, 49.0, -18.5], "roll": -0.5}, "no_rotate": true}
+{"global": {"X": [-55.0, -0.1], "Y": [-33.8, -43.4], "Z": [0.1, -55.0]}, "fit": {"from": "24_P.json", "err_px": 0.48, "points": 11, "theta": -2.4824, "phi": 0.01, "origin_world": [-18.5, 49.0, -70.0], "roll": -0.5}, "no_rotate": true, "_rot90": "2027-01-01 Y+90"}
