@@ -132,6 +132,32 @@ _wa = s6.place_rest("와셔", np.eye(3), "h1", link_l, "h11", (0, 1, 0), dir=[0,
 lbolt = s6.attach("링크볼트", np.eye(3), {"p1": (_wa, "h1")}, joinOrder=4)
 s6.cam = (-3.14, 0.80, False, None, None, None); s6.camSrc = "fit"
 
+# ── 7 ── 교재 23쪽 7번(-Z 쪽에서 본 그림): 115프레임 1개를 4번의 20서포트(115프레임 5·11번) 위에 올려 5볼트 2개로 조이고, 끝 구멍 1·15번에 10서포트를 위로 세워 아래에서 너트.
+#   근거: 책 07 왼쪽 칸 링 = 올라가는 판 1·5·11·15번 + 가까운(-Z) 서포트 두 개의 윗구멍. 먼 쪽(+Z, 315 A열) 서포트는 판 뒤에 더 높이 서 있다.
+s7 = A.steps[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 115프레임을 뒤쪽 20서포트 2개 위에 올리고 5볼트 2개를 5번·11번 구멍에 조여요. 끝의 1번·15번 구멍에는 10서포트를 세우고 아래에서 너트로 조여요."
+_s20 = [p for p in s4.parts if p.n == "20서포트"]   # 순서: h5(+X), h11(-X)
+_on = lambda sup: (0.0, (sup.hole("h1")["len"] + partlib.get("115프레임")["holes"][0]["len"]) / 2, 0.0)
+f115b = s7.place_next("115프레임", Rf, "h5", _s20[0], "h1", offset=_on(_s20[0]), dir=[0.0, 1.0, 0.0], joinOrder=1)
+for _h in ("h5", "h11"): s7.attach("5볼트", np.eye(3), {"p1": (f115b, _h)}, joinOrder=2)
+for _h in ("h1", "h15"):
+    _s10 = s7.attach("10서포트", np.eye(3), {"p1": (f115b, _h)}, joinOrder=2)
+    s7.place_rest("너트", _Rn, "h1", f115b, _h, (0, -1, 0), via=(_s10, "p1"), dir=[0, -1, 0], recv=True, joinOrder=3)
+s7.cam = (-3.13, 0.86, False, None, None, None); s7.camSrc = "fit"
+
+# ── 8 ── 교재 23쪽 8번(+Z 쪽 위에서 본 그림, 화면 오른쪽 = +X): 새 묶음(윗판, 창고 2). 315프레임 양 끝(1·15번 열) 밑에 22브라켓 1개씩(세로 날개가 A열 긴 변에서 아래로),
+#   A열 구멍에 10서포트(브라켓 나사산에 조임), C열 구멍에 5볼트. 22브라켓은 구멍에 나사산이 있어 너트 없음. 판 자세는 2번 315프레임과 같음(1번 열 = +X, A열 = +Z).
+s8 = A.steps[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 315프레임 양 끝 밑에 22브라켓을 대고, A열 구멍은 10서포트로, C열 구멍은 5볼트로 조여요. 브라켓의 다른 날개는 A열 쪽에서 아래로 내려가요."
+f315b = s8.place("315프레임", Rf, (0.0, partlib.get("315프레임")["size"][1] / 2 + partlib.get("22브라켓")["size"][1], 0.0))   # 아래로 내려가는 브라켓 높이만큼 올려 바닥 위(A4)
+_Ab = Rf @ np.array([0.0, 0.0, -1.0])   # C열 → A열 방향(세계)
+_Rb8 = cols(_Ab, -Y3, np.cross(_Ab, -Y3))   # local +x(세로 날개) = A열 쪽, local -y(가로 날개) = 위(판 밑면에 닿음)
+for _a, _c in (("h31", "h1"), ("h45", "h15")):
+    _br = s8.place_next("22브라켓", _Rb8, "h1", f315b, _a, offset=(0.0, -(partlib.get("22브라켓")["holes"][0]["len"] + f315b.hole(_a)["len"]) / 2, 0.0), dir=[0.0, -1.0, 0.0], joinOrder=1)
+    s8.attach("10서포트", np.eye(3), {"p1": (f315b, _a)}, joinOrder=2)
+    s8.attach("5볼트", np.eye(3), {"p1": (f315b, _c)}, joinOrder=2)
+s8.cam = (0.62, 0.85, False, None, None, None); s8.camSrc = "fit"
+
 # 창고 정리(책 2~22번 그림): 창고 1 = 앞부분(1~7·9·10·19~22), 2 = 윗판(8), 3 = 짐칸(11·12·14~18), 4 = 뒷바퀴(13)
 _HIDE = {8: list(range(1, 8)), 11: list(range(1, 11)), 12: list(range(1, 11)), 13: list(range(1, 13)), 14: list(range(1, 11)), 15: list(range(1, 11)), 16: list(range(1, 11)), 17: list(range(1, 11)), 18: list(range(1, 11))}
 _SHOW = {9: [8], 14: [13], 19: list(range(11, 19))}   # 9: 윗판을 앞부분에, 14: 바퀴를 짐칸에, 19: 짐칸을 앞부분에 합친다
