@@ -155,8 +155,11 @@
 "noPart": false
 },
 "21": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인보드1": 1,
+"너트": 4
+},
+"noPart": false
 },
 "22": {
 "parts": {},

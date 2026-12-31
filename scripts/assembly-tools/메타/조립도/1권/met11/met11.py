@@ -408,6 +408,22 @@ for _h in ("h1", "h14"):
                    dir=[float(v) for v in _N], marks=[rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)], thick=partlib.get("20서포트")["holes"][0]["len"], joinOrder=2)
     s20.attach("5볼트", _Rup, {"p1": (_s10, "h1")}, joinOrder=3)
 s20.cam = (3.14, 0.35, False, [[-35.0, 138.0, -47.0], [35.0, 13.0, -172.0], [-35.0, 63.0, -80.0], [35.0, 63.0, -80.0]], None, None); s20.camSrc = "eye"   # 화면으로 고름: 케이스 윗면·선이 아래·바퀴 위(φ 0.8 은 윗면이 모서리로 보임). focus = 띄운 20서포트·5볼트·케이스
+# ── 21 ── 교재 150쪽 21번: 20서포트 4개(19·20번) 수나사 위에 메인보드1 날개 모서리 구멍 4개(h1·h13·h14·h26)를 얹고 위에서 너트 4개. 책 아이콘 너트 4 = 링 4.
+#        방향: 노랑 버튼·BAT(로컬 +z) = 뒤(건전지 케이스 선 쪽), 핀 커넥터(OUTPUT·INPUT, 로컬 -z) = 프레임 쪽 → 케이스와 같은 자세 _R19. L 글자 = 로봇 왼쪽(+X).
+s21 = A.steps[20]; s21.kw.pop("noPart", None)
+s21.note = "[교재 21] 메인보드를 핀 커넥터가 앞(프레임 쪽), 노랑 버튼이 뒤로 가게 서포트 4개 위에 얹고 위에서 너트 4개(넓은 면이 메인보드 쪽)로 조여요."
+_mb = s21.place_next("메인보드1", _R19, "h13", _case, "h13", recv=True, offset=tuple(float(v) for v in _N * (_case.hole("h13")["len"] / 2 + partlib.get("20서포트")["holes"][0]["len"] + partlib.get("메인보드1")["holes"][0]["len"] / 2)), dir=[float(v) for v in _N], marks=[rnd(q.peg("p1")["pos"] + q.peg("p1")["dir"] * q.peg("p1")["len"] / 2) for q in s19.parts + s20.parts if q.n == "20서포트"], joinOrder=1)
+_sups = [q for q in s19.parts + s20.parts if q.n == "20서포트"]
+assert len(_sups) == 4
+for _hid in ("h1", "h13", "h14", "h26"):
+    _sp = min(_sups, key=lambda q: np.linalg.norm(np.cross(q.hole("h1")["pos"] - _mb.hole(_hid)["pos"], _N)))
+    _g = _sp.peg("p1")
+    assert np.linalg.norm(np.cross(_g["pos"] - _mb.hole(_hid)["pos"], _N)) < 0.05, "서포트 수나사와 메인보드 구멍이 어긋남"
+    _nt = s21.place_next("너트", _Rsp, "h1", _mb, _hid, offset=tuple(float(v) for v in _N * (_mb.hole(_hid)["len"] + _hlnut) / 2),
+                         recv=True, dir=[float(v) for v in _N], marks=[rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)], thick=_hlnut, joinOrder=2)
+    _nt.extra["hover"] = _hlnut + mv.auto_hover.__defaults__[0]
+s21.cam = (-2.4, 0.6, False, None, None, None); s21.camSrc = "eye"   # 책 왼쪽 그림 눈 카메라(뒤·왼쪽 위에서, 프레임이 화면 위)
+A.meta["finalBands"] = [{"pts": [[round(float(v), 2) for v in _mb.p + _mb.R @ np.array([-15.5 + dx, 6.3, -15.5])] for dx in (-1.6, 1.6)], "closed": False, "r": 1.45, "color": 0x29a9e0}]   # 모드 1번 불(메타 메인보드1 칸 x -15.5·z -15.5, 5_부품사전)
 import stepchecks_meta; stepchecks_meta.apply(A, "met11")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
