@@ -68,16 +68,28 @@
 "noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"115프레임": 1,
+"17프레임": 1,
+"15서포트": 1,
+"8볼트": 4,
+"너트": 5
+},
+"noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"링크볼트": 1
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"115프레임": 2,
+"링크볼트": 2
+},
+"noPart": false
 },
 "13": {
 "parts": {},
