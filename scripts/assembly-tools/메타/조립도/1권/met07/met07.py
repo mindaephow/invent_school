@@ -29,8 +29,8 @@ import json, sys
 import numpy as np
 from asmlib_meta import *
 
-A = Asm("met-1-met07", "전투로봇 파이터", "교재 87~92쪽 · 전투로봇 파이터 (1~16단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+A = Asm("met-1-met07", "전투로봇 파이터", "교재 87~92쪽 · 전투로봇 파이터 (1~16단계)", camera={"target": [0, 80, 0], "radius": 420, "theta": -0.46, "phi": 1.10},
+        listNote="리모컨은 조립하지 않는 부품이에요. ", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met07_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met07_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -276,11 +276,46 @@ for _h in ("h1", "h13", "h14", "h26"):
 s15.kw["bands"] = [{"pts": [[round(float(v), 2) for v in (np.array(_mb.p, float) + _mb.R @ np.array([-15.5 + _d, 6.3, -15.5]))] for _d in (-1.6, 1.6)], "closed": False, "r": 1.45, "color": 0x29a9e0, "follow": "15:1"}]
 s15.cam = (-2.78, 0.83, False, None, None, None); s15.camSrc = "fit"   # mkfit3d 15_P 0.75px
 
+# ── 16 ── 교재 92쪽 16번: 케이블 연결(새 부품 없음). 양 끝 잭 + 짧게 휘는 선(긴 중간 선은 그리지 않는다), 같은 짝은 같은 색 띠.
+#   왼쪽 모터(8번, +X) → 보드 L(로컬 x -21.5 = 세계 +X), 오른쪽(9번, -X) → R. 검정 선이 아래(보드 로컬 +z). 전원 = 건전지 케이스 뒤 면 → 보드 BAT.
+_line = lambda P, r, c: {"pts": [[round(float(v), 2) for v in p] for p in P], "closed": False, "r": r, "color": c}
+def _round(P, n=6):                                                # 꺾은 점을 부드럽게
+    Q = [P[0]] + P + [P[-1]]
+    return [0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+            for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]) for t in np.linspace(0, 1, n, endpoint=False)] + [P[-1]]
+BLK, WHT, L_C, R_C, PW_C = 0x111214, 0xeee3c0, 0xef4444, 0x38a3ff, 0xff2d75   # 짝 띠 색: 왼쪽 모터 빨강 · 오른쪽 모터 파랑 · 전원
+_v = lambda q, x, y, z: q.p + q.R @ np.array((x, y, z), float)
+_tie = lambda c, u, h, r, col: _line([c - u * h, c + u * h], r, col)   # 색 띠 = 핀 줄 방향 u 로, 핀 수만큼만
+_mode = _line([_v(_mb, -15.5 + _d, 6.3, -15.5) for _d in (-1.6, 1.6)], 1.45, 0x29a9e0)   # 리모컨 모드 1번 불
+_mo8, _mo9 = (next(q for q in A.steps[_n - 1].parts if q.n == "DC모터") for _n in (8, 9))
+cables = [_mode]
+for _lx, _mo, _col in ((-21.5, _mo8, L_C), (21.5, _mo9, R_C)):
+    _s = 1 if _lx > 0 else -1                                      # 선은 보드 바깥쪽으로 고리를 그리며 휜다
+    for _z, _c, _d in ((-6.4, BLK, 0.0), (-8.6, WHT, 2.0)):       # 로컬 +z = 아래 → 검정이 아래
+        cables.append(_line(_round([_v(_mb, _lx + _s * x, y, _z - dz) for x, y, dz in ((0, 11.5, 0), (3 + _d, 22 + _d, 0), (12 + _d, 27 + _d, 1), (21 + _d, 22 + _d, 3), (25 + _d, 13 + _d, 6))]), 0.9, _c))
+    cables.append(_line([_v(_mb, _lx, 6.4, -7.5), _v(_mb, _lx, 11.5, -7.5)], 2.4, BLK))   # 꽂힌 2핀 플러그
+    cables.append(_tie(_v(_mb, _lx + _s * 1.2, 15, -7.5), _mb.R[:, 2], 2.4, 1.8, _col))
+    cables.append(_tie(_v(_mo, 27.0, -14.0, 0.0), _mo.R[:, 2], 2.6, 1.8, _col))           # 모터 쪽 선 토막 끝에 같은 색 띠
+for _q, _loc, _way in ((_mb, (-16.5, 1.5, 35.5), ((0, 0), (4, 1), (6, 7), (6, 13))), (_case, (0, 0, 35.5), ((0, 0), (4, -1), (6, -6), (6, -11)))):
+    _j = _v(_q, *_loc); _out = _q.R @ np.array((0.0, 0.0, 1.0))
+    if _out[2] > 0: _out = -_out                                   # 잭은 뒤(-Z) 면 밖으로
+    _end = _j + _out * 6
+    _P = [_end + _out * a + np.array((0.0, b, 0.0)) for a, b in _way]
+    cables += [_line([_j, _end], 2.4, BLK), _line(_round(_P), 1.2, BLK)]
+    cables.append(_tie(_P[-1] - (_P[-1] - _P[-2]) * 0.6, _q.R[:, 0], 1.1, 1.7, PW_C))
+s16 = A.steps[15]                                                  # 새 부품이 없는 번호 — noPart 는 그대로 둔다
+s16.note = "[교재 16] 전원 케이블을 연결하고, 왼쪽 DC모터 선은 메인보드 왼쪽(L), 오른쪽 선은 오른쪽(R) 커넥터에 검정색 선이 아래로 오게 꽂아요."
+s16.kw["bands"] = cables; s16.kw["madeNoPart"] = True
+s16.cam = (-0.46, 1.10, False, [[x, y, z] for x in (-55, 55) for y in (60, 160) for z in (-50, 40)], None, None); s16.camSrc = "fit"   # mkfit3d 16_P: 점 7개 평균 1.47px
+A.meta["finalBands"] = list(cables)
+A.meta["finalSlot"] = 0
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met07")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+A.meta.setdefault("lift", {})["17"] = A.meta.get("lift", {}).get("16", 0.0)   # 완성 화면 높이 = 16번과 같게
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
