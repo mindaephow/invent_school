@@ -96,8 +96,13 @@
 "noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은바퀴": 2,
+"모터볼트": 2,
+"5볼트": 2,
+"데코바퀴": 2
+},
+"noPart": false
 },
 "14": {
 "parts": {},

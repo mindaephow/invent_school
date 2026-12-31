@@ -183,6 +183,17 @@ _sp12 = s12.attach("10서포트", R_BX, {"p1": (ext5, "h43")}, joinOrder=2)   # 
 s12.place_rest("너트", R_NX, "h1", ext5, "h43", toward=(-1, 0, 0), via=(_sp12, "p1"), dir=[-1, 0, 0], recv=True, joinOrder=3)
 s12.cam = (1.61, 0.97, False, None, None, None); s12.camSrc = "fit"
 
+# ── 13 ── 교재 39쪽: DC모터 두 축에 작은바퀴(살 3·작은 구멍 6 면 = +y 가 바깥)를 끼우고 모터볼트 2, 앞 양 팔 끝 10서포트에 데코바퀴(육각 홈 -y 가 안쪽)를 씌우고 5볼트 2.
+s13 = A.steps[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 뒤의 DC모터 축에 작은바퀴를 끼워 모터볼트로, 앞의 10서포트에 데코바퀴를 씌워 5볼트로 조여요. 양쪽 똑같이 해요."
+for _mo, _d in ((mo5, 1), (mo8, -1)):
+    s13.recv("작은바퀴", _mo.R, {"h1": (_mo, "p1")}, dir=[_d, 0, 0], joinOrder=1)
+    s13.attach("모터볼트", _mo.R, {"p1": (_mo, "h1")}, joinOrder=2)
+for _sp, _f, _h, _R in ((_sp12, ext5, "h43", R_BX), (_sp11, ext8, "h13", R_NX)):
+    _bt = s13.attach("5볼트", _R, {"p1": (_sp, "h1")}, joinOrder=2)
+    s13.recv("데코바퀴", _R, {"h1": (_bt, "p1")}, dir=[1 if _R is R_BX else -1, 0, 0], against=(_f, _h), holeThick=True, joinOrder=1)
+s13.cam = (1.05, 0.83, False, None, None, None); s13.camSrc = "fit"
+
 # 04 창고 정리:책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
 for _n in range(2, 21):
     _h = {str(_m): "%d번(창고 %d)" % (_m, _SLOT[_m]) for _m in range(1, _n) if _SLOT[_m] != _SLOT[_n] and not (_SLOT[_n] == 1 and _n >= {2: 7, 3: 10, 4: 17}[_SLOT[_m]])}
