@@ -180,7 +180,20 @@ for _mo, _out in ((moL, X3), (moR, -X3)):
     s10.attach("모터볼트", _Rw, {"p1": (_wh, "h1")}, joinOrder=2)
 s10.cam = (0.01, 0.86, False, None, None, None); s10.camSrc = "fit"
 
-# 창고 정리(책 2~22번 그림): 창고 1 = 앞부분(1~7·9·10·19~22), 2 = 윗판(8), 3 = 짐칸(11·12·14~18), 4 = 뒷바퀴(13)
+# ── 11 ── 교재 24쪽 11번(+Z 쪽 위에서 뒤를 본 그림, 화면 오른쪽 = +X): 새 묶음(짐칸, 창고 3). 메인프레임(12열 X 방향, 1열 -X, A줄 -Z, 바닥에 눕힘) 뒤 끝에 323프레임(1번 -X, A줄 위, 글자면 +Z)을 22브라켓 2개로 세운다.
+#   브라켓: 가로 날개는 메인프레임 윗면 1열/12열의 A·B줄 2구멍, 세로 날개는 323 앞면 1열/23열의 A·C줄 2구멍(구멍에 나사산 → 너트 없음). 볼트 머리 = 323 뒷면(-Z)·메인프레임 아랫면(-Y): 책 오른쪽 그림의 브라켓 구멍에는 작은 나사 끝만 보인다.
+s11 = A.steps[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 메인프레임 뒤쪽 끝에 323프레임을 22브라켓 2개로 세워요. 5볼트 8개를 메인프레임은 아래에서, 323프레임은 뒤에서 브라켓 구멍에 조여요."
+_bh = partlib.get("5볼트")["size"][1] - partlib.get("5볼트")["pegs"][0]["len"]   # 볼트 머리 높이
+mf = s11.place("메인프레임", np.eye(3), (0.0, partlib.get("메인프레임")["size"][1] / 2 + _bh, 0.0))   # 아랫면 볼트 머리만큼 올려 바닥 위(A4)
+_R22 = cols(-Z3, Y3, X3)   # local +x(세로 날개) = 뒤(-Z), local -y(가로 날개) = 아래(판 윗면에 닿음)
+_br11 = [s11.place_next("22브라켓", _R22, "h1", mf, _a, offset=(0.0, (partlib.get("22브라켓")["holes"][0]["len"] + mf.hole(_a)["len"]) / 2, 0.0), dir=[0.0, 1.0, 0.0], joinOrder=1) for _a in ("h105", "h117")]
+f323 = s11.place_next("323프레임", cols(X3, Z3, -Y3), "h47", _br11[0], "h4", offset=(0.0, 0.0, -(_br11[0].hole("h4")["len"] + partlib.get("323프레임")["holes"][0]["len"]) / 2), dir=[0.0, 0.0, -1.0], joinOrder=2)
+for _h in ("h47", "h1", "h69", "h23"): s11.attach("5볼트", cols(X3, -Z3, Y3), {"p1": (f323, _h)}, joinOrder=3)
+for _h in ("h105", "h92", "h117", "h104"): s11.attach("5볼트", np.diag([1.0, -1.0, -1.0]), {"p1": (mf, _h)}, joinOrder=3)
+s11.cam = (0.0, 0.88, False, None, None, None); s11.camSrc = "fit"
+
+# 창고 정리(책 2~22번 그림): 창고 1 =앞부분(1~7·9·10·19~22), 2 = 윗판(8), 3 = 짐칸(11·12·14~18), 4 = 뒷바퀴(13)
 _HIDE = {8: list(range(1, 8)), 11: list(range(1, 11)), 12: list(range(1, 11)), 13: list(range(1, 13)), 14: list(range(1, 11)), 15: list(range(1, 11)), 16: list(range(1, 11)), 17: list(range(1, 11)), 18: list(range(1, 11))}
 _SHOW = {9: [8], 14: [13], 19: list(range(11, 19))}   # 9: 윗판을 앞부분에, 14: 바퀴를 짐칸에, 19: 짐칸을 앞부분에 합친다
 for _n, _js in _HIDE.items(): A.steps[_n - 1].kw["hideMade"] = {str(_j): "창고 %d" % _SLOT[_j] for _j in _js}
