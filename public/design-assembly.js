@@ -1726,7 +1726,7 @@
     const mt = (n, mode, o) => { DRIVE['met-1-' + n] = cubo(Object.assign({ mode: mode + '번 모드', leds: [mode], board: mtBoard, remote: true, moves: CSTD, motor: wire(n), batt: 'AA 건전지를 + − 방향에 맞춰 넣어요.', pair: DRIVE['met-1-met01pair'] }, o)); };
     DRIVE['met-1-met01pair'] = [['', '<b>R을 누른 채</b> <b>POWER</b> 켜기' + mtRow(mtRemote('r') + '<b style="font-size:22px;">+</b>' + mtPower)]];
     mt('met02', 2, { text: '전선이 바퀴에 걸리지 않게 완성 그림처럼 꽂아요.' }); mt('met03', 1); mt('met04', 1, { special: LINK }); mt('met05', 2); mt('met06', 1); mt('met07', 1); mt('met08', 2, { special: LINK });
-    mt('met09', 3, { moves: [['발사', 'U'], ['발사', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['좌회전 미세조종', 'F4'], ['우회전 미세조종', 'F2']], text: '<b>위·아래</b> 버튼이 <b>발사</b>예요.', warn: '사람이나 동물을 향해 절대 발사하지 않아요.' });
+    mt('met09', 3, { moves: [['발사', 'U'], ['발사', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['좌회전 미세조종', 'F4'], ['우회전 미세조종', 'F2']], text: '<b>위·아래</b> 버튼이 <b>발사</b>예요.', warn: '사람이나 동물을 향해 절대 발사하지 않아요.', special: ['🪢 고무줄 장전방법', [['1', '고무줄을 <b>총열 끝</b>에 걸어요.'], ['2', '뒤로 당겨 <b>발사 모터 위 서포트</b>에 걸어요.'], ['3', '<b>위·아래</b> 버튼을 누르면 발사돼요.']]] });
     mt('met10', 4, { moves: [['전진', 'U'], ['후진', 'D'], ['집게 열기', 'L'], ['집게 닫기', 'Rt'], ['0.3초 이동', 'F1'], ['0.6초 이동', 'F2'], ['1초 이동', 'F3'], ['1.5초 이동', 'F4']] });
     mt('met11', 1, { special: LINK });
     delete DRIVE['met-1-met01pair']; }
