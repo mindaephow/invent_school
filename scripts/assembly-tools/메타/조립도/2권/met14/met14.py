@@ -142,6 +142,14 @@ for _nm, _ears, _holes in (("315프레임", ("h2", "h3"), ("h31", "h1")), ("37�
     arm8.append(_fr)
 s8.cam = (-1.64, 1.00, False, None, None, None); s8.camSrc = "fit"
 
+# ── 9 ── 교재 37쪽: 22브라켓 2를 오른쪽 팔 프레임 안쪽(+X)에 — 6번의 거울(모터 쪽 끝에서 셋째 열, 1·3줄). 세운 면이 프레임에, 위 날개는 안쪽(+X). 바깥(-X)에서 5볼트 4
+s9 = A.steps[8]; s9.kw.pop("noPart", None); s9.note = "[교재 9] 반대쪽 바퀴 팔의 두 프레임 안쪽에 22브라켓 2개를 날개가 위·안쪽으로 가게 대고, 바깥에서 5볼트 4개로 조여요(너트 없음)."
+R22E = _cols((-1, 0, 0), (0, -1, 0), (0, 0, 1))
+for _fr, _holes in zip(arm8, (("h33", "h3"), ("h19", "h5"))):   # (윗줄, 아랫줄)
+    _bs = [s9.attach("5볼트", R_NX, {"p1": (_fr, _h)}, joinOrder=2) for _h in _holes]
+    s9.recv("22브라켓", R22E, {"h3": (_bs[0], "p1"), "h4": (_bs[1], "p1")}, dir=[1, 0, 0], against=(_fr, _holes[0]), holeThick=True, joinOrder=1)
+s9.cam = (-1.76, 0.99, False, None, None, None); s9.camSrc = "fit"
+
 # 04 창고 정리:책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
 for _n in range(2, 21):
     _h = {str(_m): "%d번(창고 %d)" % (_m, _SLOT[_m]) for _m in range(1, _n) if _SLOT[_m] != _SLOT[_n] and not (_SLOT[_n] == 1 and _n >= {2: 7, 3: 10, 4: 17}[_SLOT[_m]])}
