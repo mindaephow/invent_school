@@ -842,7 +842,7 @@
     if (preBad.length) { const pk = preBad.map((x) => (list[x.i].label || list[x.i].name) + ' ' + x.mm.toFixed(0) + 'mm').slice(0, 4).join(', '); window.__ivsToolMismatch.pre = preBad.map((x) => ({ key: list[x.i].key, mm: Math.round(x.mm * 10) / 10 })); return [{ type: 'mismatch', msg: '결합 전 자세에서 도구가 계산한 떠 있는 자리와 다른 부품 ' + preBad.length + '개(안 떴거나 다르게 뜸: ' + pk + ')', idx: preBad.map((x) => x.i) }].concat(idx.length > preBad.length ? [{ type: 'mismatch', msg: '도구가 잰 자세와 화면 자세가 다른 부품 있음', idx }] : []); }
     return idx.length ? [{ type: 'mismatch', msg: '도구가 잰 자세와 화면 자세가 다른 부품 ' + idx.length + '개(가장 큰 차 ' + worst.mm.toFixed(0) + 'mm · ' + worst.deg.toFixed(0) + '°) — 이 번호의 겹침·바닥·중심 검사 결과를 믿기 전에 도구를 본다', idx }] : [];
   }
-  const VIOL_ICON = { floor: '▼', overlap: '✕', bond: '⧉', gap: '↔', link: '◎', orient: '↻', hand: '✋', center: '⊕', cam: '◉', split: '⛓', mismatch: '≠' };
+  const VIOL_ICON = { nutsunk: '⊖', floor: '▼', overlap: '✕', bond: '⧉', gap: '↔', link: '◎', orient: '↻', hand: '✋', center: '⊕', cam: '◉', split: '⛓', mismatch: '≠' };
   // 관절 빠짐(2026-12-30): 모터가 보이는 번호에 도는 부품을 놓거나 옮겼는데 그 번호의 관절이 없으면 그 부품 이름들. 부품명이 달라 브랜드마다 전용 목록을 둔다(joint_gate_meta.py·joint_gate_technic.py 와 같은 이름)
   const JOINT_NAMES = {
     '메타': { motors: ['DC모터', '서보모터', '양축서보모터', '130모터'], rotary: ['모터 혼', '작은바퀴', '중간바퀴', '큰바퀴', '데코바퀴', '휠커넥터', '작은기어', '큰기어', '스프라켓', '긴 축', '80샤프트', '프로펠러'], spin: ['작은바퀴', '중간바퀴', '큰바퀴', '데코바퀴', '작은기어', '큰기어', '스프라켓', '프로펠러'] },
@@ -1727,7 +1727,7 @@
     const mt = (n, mode, o) => { DRIVE['met-1-' + n] = cubo(Object.assign({ mode: mode + '번 모드', leds: [mode], board: mtBoard, remote: true, moves: CSTD, motor: wire(n), batt: 'AA 건전지를 + − 방향에 맞춰 넣어요.', pair: DRIVE['met-1-met01pair'] }, o)); };
     DRIVE['met-1-met01pair'] = [['', '<b>R을 누른 채</b> <b>POWER</b> 켜기' + mtRow(mtRemote('r') + '<b style="font-size:22px;">+</b>' + mtPower)]];
     mt('met02', 2, { text: '전선이 바퀴에 걸리지 않게 완성 그림처럼 꽂아요.' }); mt('met03', 1); mt('met04', 1, { special: LINK }); mt('met05', 2); mt('met06', 1); mt('met07', 1); mt('met08', 2, { special: LINK });
-    mt('met09', 3, { moves: [['발사', 'U'], ['발사', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['좌회전 미세조종', 'F4'], ['우회전 미세조종', 'F2']], text: '<b>위·아래</b> 버튼이 <b>발사</b>예요.', warn: '사람이나 동물을 향해 절대 발사하지 않아요.' });
+    mt('met09', 3, { moves: [['발사', 'U'], ['발사', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['좌회전 미세조종', 'F4'], ['우회전 미세조종', 'F2']], text: '<b>위·아래</b> 버튼이 <b>발사</b>예요.', warn: '사람이나 동물을 향해 절대 발사하지 않아요.', special: ['🪢 고무줄 장전방법', [['1', '고무줄을 <b>총열 끝</b>에 걸어요.'], ['2', '뒤로 당겨 <b>발사 모터 위 서포트</b>에 걸어요.'], ['3', '<b>위·아래</b> 버튼을 누르면 발사돼요.']]] });
     mt('met10', 4, { moves: [['전진', 'U'], ['후진', 'D'], ['집게 열기', 'L'], ['집게 닫기', 'Rt'], ['0.3초 이동', 'F1'], ['0.6초 이동', 'F2'], ['1초 이동', 'F3'], ['1.5초 이동', 'F4']] });
     mt('met11', 1, { special: LINK });
     delete DRIVE['met-1-met01pair']; }

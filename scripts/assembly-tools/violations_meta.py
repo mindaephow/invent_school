@@ -111,6 +111,28 @@ def sky_bolt_bad(A, lat=2.0):
             if not ok: out.append((k, i, "%s 의 끝에 짝이 없음 — 볼트 몸통에 너트가 꿰어 있거나 끝이 블록 나사 구멍에 들어가야 함(스카이는 볼트를 너트·블록 나사 구멍으로 고정)" % b.n))
     return out
 
+def nut_sunk(A, k, tol=0.3):
+    """너트 몸통이 판 두께 속에 묻힌 것 — 너트 구멍과 같은 축의 구멍 구간이 축 방향으로 tol 넘게 겹친다(너트는 판 면 위에 앉는다).
+    서포트 수나사에 끼운 너트는 볼트가 없어 bolt_fit 이 안 보고, check_local 은 볼트·너트 겹침을 빼서 둘 다 놓쳤다(met09 3번, 2026-12-31). [(부품 키들, 설명)]"""
+    import coupling_catalog_meta as cc
+    vs = []
+    for o in cc.view(A, k):
+        if _hidden_at(o.src, k): continue
+        p, R = (np.array(v, float) for v in _drawn_pose(A, o.src, k))
+        key = "%d:%d" % (o.src.step.index, o.src.step.parts.index(o.src))
+        vs.append((o, key, [(p + R @ np.array(h["pos"], float), R @ np.array(h["dir"], float), h.get("len") or 0) for h in o.conn["holes"]]))
+    out = []
+    for n, nk, nh in vs:
+        if n.n not in ("너트", "링크너트", "플랜지너트"): continue
+        for c, d, nl in nh:
+            for q, qk, qh in vs:
+                if q is n or not (n.new or q.new): continue
+                deep = max((min(nl / 2, al + ln / 2) - max(-nl / 2, al - ln / 2) for hp, hd, ln in qh
+                            for al in [float(np.dot(hp - c, d))]
+                            if abs(float(np.dot(hd, d))) > 0.98 and float(np.linalg.norm(hp - c - al * d)) < 0.8), default=0)
+                if deep > tol: out.append(([nk, qk], "너트가 %s 두께 속에 %.1fmm 묻힘 — 너트는 판 면 위에 앉는다(place_rest(…, recv=True))" % (q.n, deep)))
+    return out
+
 _SHAFTY = ("DC모터", "서보모터", "T축", "축", "부시")
 
 def _hidden_at(q, k):
@@ -1103,6 +1125,11 @@ def collect(name):
             for k, i, msg in sky_bolt_bad(A): add(k, "sbolt", ["%d:%d" % (k, i)], msg)
     except Exception as e_:
         print("violations: 볼트 짝 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    try:   # 너트 묻힘: 너트 몸통이 판 두께 속에 있으면 ⊖ 로 올린다(met09 3번, 2026-12-31)
+        for k in range(1, len(A.steps) + 1):
+            for keys, msg in nut_sunk(A, k): add(k, "nutsunk", keys, msg)
+    except Exception as e_:
+        print("violations: 너트 묻힘 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 분리(사용자 지시 2026-11-10): 결합된 부품이 합치기 이동에서 따로 남거나 떨어지면 ⛓ 로 올린다
         for k, keys, msg in split_bad(A) + move_hover_bad(A) + group_broken(A): add(k, "split", keys, msg)
     except Exception as e_:

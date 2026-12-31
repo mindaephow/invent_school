@@ -1,10 +1,10 @@
 # 감독 모드 도구(2026-11-18) — Sonnet 작업자(cubo-worker)에게 줄 지시문을 만들고, 번호마다 감독 결과를 기록하고, 좋아지는지 추세를 본다. 규칙은 큐보/규칙/감독.md.
 #   python supervise.py brief <이름> <번호> [--포트 N] [--아이디 계정] [--메모 "…" 필수] [--칩확인 필수]   (생략하면 pcenv 가 이 PC 의 포트·계정·저장소를 찾는다)   작업자 지시문(감독이 Agent 호출에 그대로 넣는다)
 #   python supervise.py add <이름> <번호> --판정 맞음|다름|못함 [--분 24] [--호출 90] [--저장 3] [--막힘 9] [--고침 "…"] [--메모 "…"]
-#   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"] [--재생못봄 "<사유 30자 이상>"] [--6방향없이 "<근거 15자 이상>"] [--기울임사유 "<30자 이상>"] [--관절없음 "<이유 15자 이상>"]   재생 기록(replay_log.py) 없으면 막힘. 감독 판정 = 증거(record_check --감독)
+#   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"] [--재생못봄 "<사유 30자 이상>"] [--6방향없이 "<근거 15자 이상>"] [--격자없이 "<이유 15자 이상>"] [--기울임사유 "<30자 이상>"] [--관절없음 "<이유 15자 이상>"]   재생 기록(replay_log.py) 없으면 막힘. 감독 판정 = 증거(record_check --감독)
 #   python supervise.py show [<이름>]                                         번호별 기록과 추세(최근 5번호 vs 그 전)
 # 기록은 저장소 큐보/규칙/감독기록.jsonl 에 쌓인다(git 으로 모든 PC 가 같이 본다). EQ로봇 이름(eqlib.EQ 접두어)은 EQ/규칙/감독기록.jsonl 에 따로 쌓인다.
-import json, os, re, sys, time, statistics as st
+import glob, json, os, re, sys, time, statistics as st
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOG = os.path.join(HERE, "큐보", "규칙", "감독기록.jsonl")
@@ -137,6 +137,10 @@ def approve(name, n, shot, note, a):
         if skip.startswith("--") or len(skip.strip()) < 15:
             sys.exit("❌ 6방향 그림 없음·검음·재생 기록보다 오래됨(%s) — six_snippet.js 로 찍고 6칸을 눈으로 본다. 감독 판단으로 넘어가려면 --6방향없이 \"<맞다고 본 근거 15자 이상>\"" % os.path.relpath(six, HERE))
         note = note + " [6방향 없이 감독 판단: %s]" % skip.strip()
+    if not glob.glob(os.path.join(HERE, "refs", name, "fits", "%02d*.json" % int(n))):   # 격자·책각도 카메라를 건너뛰고 승인한 사고(met08 10·11번, 2026-12-31)
+        skip = opt(a, "--격자없이", "")
+        if skip.startswith("--") or len(skip.strip()) < 15: sys.exit("❌ 격자(refs/%s/fits/%02d*.json) 없음 — 3_번호하나.md 3·4단계를 마친 뒤 승인한다. 격자를 둘 수 없는 번호면 --격자없이 \"<이유 15자 이상>\"" % (name, int(n)))
+        note = note + " [격자 없이 승인: %s]" % skip.strip()
     wrong = [m for m in re.findall(r"\[교재 (\d+)\]", json.load(open(asmpath.ap(name, "_asm.json"), encoding="utf-8"))["steps"][int(n) - 1].get("note", "")) if int(m) != int(n)]
     if wrong: sys.exit("❌ %s번 설명이 [교재 %s] — 번호 칸은 조립 번호로 적는다(쪽 번호 아님)" % (n, wrong[0]))
     r = subprocess.run([sys.executable, os.path.join(HERE, brand_tool(name, "record_check") + ".py"), "--감독", name, str(n), shot, note], cwd=HERE, env=dict(os.environ, PYTHONIOENCODING="utf-8"))
