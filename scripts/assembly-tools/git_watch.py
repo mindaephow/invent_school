@@ -1,7 +1,7 @@
 """작업 중 30분에 한 번 GitHub 새 커밋을 본다(UserPromptSubmit 훅, 사용자 지시 2026-12-27). setup_new_pc.py 가 연결한다.
 새 커밋이 없으면 조용하다. 내 고친 것·안 올린 커밋이 없으면 fast-forward 로 받고, 있으면 받지 않고 겹치는 파일만 알린다.
 """
-import os, subprocess, sys, time
+import difflib, html, os, re, subprocess, sys, time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 STAMP = os.path.join(ROOT, ".claude", "git_watch_stamp")
@@ -14,6 +14,26 @@ def git(*a):
     r = subprocess.run(["git", "-c", "core.quotepath=false", *a], cwd=ROOT, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=20, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
     return r.returncode, r.stdout.strip()
+
+
+PAGE = os.path.join(ROOT, "바뀐규칙.html")   # 전·후 비교(git 에 안 올림, 사용자 2026-12-31 "비교해서 별도로 보여줘")
+
+
+def compare(old, new, files):
+    """바뀐 문장만 이전(빨강) | 지금(초록) 두 칸으로 PAGE 에 쓴다. 문단이 길어 줄이 아니라 문장 단위로 비교한다."""
+    cut = lambda t: [x.strip() for x in re.split(r"(?<=\. )|\n", t) if x.strip()]
+    body = []
+    for f in files:
+        a, b = (cut(git("show", f"{c}:{f}")[1]) for c in (old, new))
+        rows = [f"<tr><td class=a>{html.escape(chr(10).join(a[i:j]))}</td><td class=b>{html.escape(chr(10).join(b[k:l]))}</td></tr>"
+                for tag, i, j, k, l in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if tag != "equal"]
+        if rows:
+            body.append(f"<h2>{html.escape(f)}</h2><table><tr><th>이전</th><th>지금</th></tr>{''.join(rows)}</table>")
+    open(PAGE, "w", encoding="utf-8").write(
+        '<!DOCTYPE html><meta charset="utf-8"><title>바뀐 규칙</title><style>body{font:14px/1.6 sans-serif;margin:16px}'
+        'table{width:100%;table-layout:fixed;border-collapse:collapse}td,th{border:1px solid #ccc;padding:8px;vertical-align:top;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}'
+        '.a{background:#fdecec}.b{background:#e9f7ec}</style>'
+        f"<h1>바뀐 규칙 ({time.strftime('%Y-%m-%d %H:%M')}, {old[:8]} → {new[:8]})</h1>" + "".join(body))
 
 
 def rules_changed():
@@ -32,6 +52,8 @@ def rules_changed():
     add = [l[1:].strip()[:300] for l in git("diff", "--unified=0", old, head, "--", *RULES)[1].split("\n") if l.startswith("+") and not l.startswith("+++") and l[1:].strip()]
     print("★ [바뀐 규칙] 지난 확인 뒤 규칙 %d개 파일이 바뀌었다. 지금 읽고 바로 적용한다(도는 작업자에게도 알린다). 사용자에게 무엇이 바뀌었는지 한 줄로 알린다." % len(files))
     print("  파일: " + ", ".join(files))
+    compare(old, head, files)
+    print(f"  전·후 비교 화면: {PAGE} — SendUserFile(display render)로 사용자에게 보여 준다.")
     for l in add[:25]:
         print("  + " + l)
     if len(add) > 25:
@@ -71,6 +93,11 @@ def main():
 if __name__ == "__main__":
     try:
         sys.stdout.reconfigure(encoding="utf-8")
-        main()
+        if sys.argv[1:2] == ["--비교"]:   # python git_watch.py --비교 <이전 커밋> [지금 커밋]
+            old, new = sys.argv[2], (sys.argv[3:4] or ["HEAD"])[0]
+            compare(old, git("rev-parse", new)[1], [f for f in git("diff", "--name-only", old, new, "--", *RULES)[1].split("\n") if f])
+            print(PAGE)
+        else:
+            main()
     except Exception:   # 점검 때문에 사용자의 말이 막히면 안 된다
         pass
