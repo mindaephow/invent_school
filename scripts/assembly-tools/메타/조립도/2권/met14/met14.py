@@ -221,6 +221,16 @@ for _R, _pairs in ((_cols((-1, 0, 0), (0, 1, 0), (0, 0, -1)), (("h16", "h1"), ("
     for _b in _bs: s15.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
 s15.cam = (-2.67, 0.88, False, None, None, None); s15.camSrc = "fit"
 
+# ── 16 ── 교재 40쪽: 서보모터(라벨·축 면 -X, 긴 변 Z, 선 +Z)의 축(p1)에 모터 혼 육각 주머니(h3)를 끼우고 115프레임 1열에서 8볼트 1. 영점 각도 = 책 16 그림(팔이 수평에서 아래로 약 57°, 앞 +Z 쪽)
+s16 = A.steps[15]; s16.kw.pop("noPart", None); s16.note = "[교재 16] 영점을 잡은 서보모터 축에 드리블 발의 모터 혼을 그림의 각도로 끼우고 8볼트로 조여요."
+_a = fr115.hole("h1")["pos"]     # 서보 축이 될 자리(115프레임 1열)
+_t = np.radians(57); Rx57 = _cols((1, 0, 0), (0, np.cos(_t), np.sin(_t)), (0, -np.sin(_t), np.cos(_t)))
+s16.move_made(A.group("드리블 발", s14.parts + s15.parts), Rx57, pivot=_a, hover=0.01, noGuide=True)
+R_SV = _cols((0, 0, 1), (-1, 0, 0), (0, -1, 0))     # 축(로컬 +y) = -X, 긴 변(로컬 x) = +Z, 귀 구멍 3개가 위아래
+sv = s16.attach("서보모터", R_SV, {"p1": (horn, "h3")}, joinOrder=1)
+s16.attach("8볼트", R_NX, {"p1": (fr115, "h1")}, joinOrder=2)
+s16.cam = (-1.42, 1.08, False, None, None, None); s16.camSrc = "eye"
+
 # 04 창고 정리:책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
 for _n in range(2, 21):
     _h = {str(_m): "%d번(창고 %d)" % (_m, _SLOT[_m]) for _m in range(1, _n) if _SLOT[_m] != _SLOT[_n] and not (_SLOT[_n] == 1 and _n >= {2: 7, 3: 10, 4: 17}[_SLOT[_m]])}
