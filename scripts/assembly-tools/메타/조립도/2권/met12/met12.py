@@ -82,6 +82,40 @@ _sup = s3.attach("10서포트", np.eye(3), {"p1": (f315, "h16")}, joinOrder=1)
 s3.place_rest("너트", np.eye(3), "h1", f315, "h16", toward=(0, -1, 0), via=(_sup, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
 s1.cam = (0.01, 0.74, False, None, None, None); s2.cam = (0.05, 0.79, False, None, None, None); s3.cam = (0.08, 0.75, False, None, None, None)
 for _s in (s1, s2, s3): _s.camSrc = "fit"
+# ── 4 ── 교재 7쪽: 3번 10서포트 끝에 데코바퀴(육각 홈이 프레임 쪽)를 끼우고 바깥(위)에서 5볼트 1개로 고정(바퀴는 프레임 h16 구멍에서 도는 관절 — met12_joints.py)
+s4 = A.steps[3]; s4.kw.pop("noPart", None); s4.note = "[교재 4] 10서포트 끝에 데코바퀴를 끼우고 바깥에서 5볼트 1개로 고정해요."
+_b4 = s4.attach("5볼트", np.eye(3), {"p1": (_sup, "h1")}, joinOrder=2)
+s4.recv("데코바퀴", _sup.R, {"h1": (_b4, "p1")}, dir=[0, 1, 0], against=(f315, "h16"), holeThick=True, joinOrder=1)
+# ── 5 ── 교재 7쪽: 볼트 머리 면이 보이게 다시 돌려 팔을 세운다(팔 앞면 +Z, 서포트 위, 바퀴 뒤). 37프레임 짧은 판의 끝 1열 A·C 구멍을 2번 서포트 2개 끝에 얹고 5볼트 2
+s5 = A.steps[4]; s5.kw.pop("noPart", None); s5.note = "[교재 5] 팔을 돌려 세우고, 서포트 2개 위에 37프레임 끝을 얹어 5볼트 2개로 고정해요."
+s5.move_made(Group("왼쪽팔", list(s1.parts) + list(s2.parts) + list(s3.parts) + list(s4.parts)), cols(_X, -_Z, _Y), pivot=(0, 1, 0), hover=0.01, group="왼쪽팔", noGuide=True)
+_sups = sorted(s2.parts, key=lambda p: p.hole("h1")["pos"][0])      # 왼쪽(-X) 서포트 먼저
+R_37 = cols(-_Z, _Y, _X)             # 37프레임: 1열이 서포트 위, 판은 뒤(-Z)로, A줄 왼쪽(-X)
+f37 = s5.place_next("37프레임", R_37, "h15", _sups[0], "h1", offset=(0, (_sups[0].hole("h1")["len"] + partlib.get("37프레임")["holes"][0]["len"]) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+for _h, _sp in (("h15", _sups[0]), ("h1", _sups[1])):
+    s5.attach("5볼트", np.eye(3), {"p1": (f37, _h)}, joinOrder=2)
+# ── 6 ── 교재 7쪽: 새 315프레임을 37프레임 아래에 직각으로(옆 +X) 겹치고 8볼트 4(위)·너트 4(아래). 37의 3·5열 A·C ↔ 315의 1·3열 A·C
+s6 = A.steps[5]; s6.kw.pop("noPart", None); s6.note = "[교재 6] 37프레임 아래에 315프레임을 옆으로 겹쳐 대고 8볼트 4개와 너트 4개로 조립해요. 너트는 넓은 면이 프레임을 향해요."
+f315b = s6.place_next("315프레임", np.eye(3), "h31", f37, "h19", offset=(0, -(f37.hole("h19")["len"] + partlib.get("315프레임")["holes"][30]["len"]) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+for _h in ("h19", "h5", "h17", "h3"):
+    _b = s6.attach("8볼트", np.eye(3), {"p1": (f37, _h)}, joinOrder=2)
+    s6.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
+s4.cam = (-0.05, 0.76, False, None, None, None); s5.cam = (-0.09, 0.81, False, None, None, None); s6.cam = (-0.19, 0.80, False, None, None, None)
+for _s in (s4, s5, s6): _s.camSrc = "fit"
+
+# ── 7 ── 교재 8쪽: 1번의 거울(창고 2). 새 315프레임(15열 왼쪽, 1열 오른쪽) 1·3열 B줄(h16·h18)에 39브라켓 가운데 줄 양끝(h4·h6), 위에서 8볼트 2, 아래에서 너트 2
+s7 = A.steps[6]; s7.kw.pop("noPart", None); s7.note = "[교재 7] 새 315프레임 오른쪽 끝에 39브라켓을 얹고 8볼트 2개와 너트 2개로 조립해요. 1번의 반대쪽 팔이에요."
+g315 = s7.place("315프레임", cols(-_X, _Y, -_Z), (0, 1, 0))
+br39b = s7.place_next("39브라켓", R_39, "h4", g315, "h16", offset=(0, (g315.hole("h16")["len"] + partlib.get("39브라켓")["holes"][3]["len"]) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+for _h in ("h4", "h6"):
+    _b = s7.attach("8볼트", np.eye(3), {"p1": (br39b, _h)}, joinOrder=2)
+    s7.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
+# ── 8 ── 교재 8쪽: 39브라켓 날개 양끝(h10·h12)에 10서포트 2 를 바깥(+Z)에서(2번의 거울, 너트 없음)
+s8 = A.steps[7]; s8.kw.pop("noPart", None); s8.note = "[교재 8] 39브라켓 날개의 양끝 구멍에 10서포트 2개를 바깥에서 끼워요."
+for _h in ("h10", "h12"):
+    s8.attach("10서포트", cols(_X, _Z, -_Y), {"p1": (br39b, _h)}, joinOrder=1)
+s7.cam = (0.13, 0.70, False, None, None, None); s8.cam = (0.09, 0.75, False, None, None, None)
+for _s in (s7, s8): _s.camSrc = "fit"
 
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")
@@ -96,4 +130,6 @@ if __name__ == "__main__":
     steps = export_steps(A)
     json.dump({"steps": steps}, open("met12_asm.json", "w", encoding="utf-8"), ensure_ascii=False)
     open("met12_entry.js", "w", encoding="utf-8").write(js_entry(A))
+    _def = json.load(open("met12_def.json", encoding="utf-8")); _def["lift"] = A.meta.get("lift") or {}   # 검증(check_local)은 _def.json 의 lift 만 읽는다 — 계산값을 그대로 넘긴다
+    json.dump(_def, open("met12_def.json", "w", encoding="utf-8"), ensure_ascii=False)
     print(len(steps), "단계,", len(A.parts), "부품", "경고", len(A.warn))
