@@ -199,6 +199,15 @@ for _sup, _w, _nm in zip(_sps4, _wheels, ("왼 바퀴", "오른 바퀴")):   # 4
     for _q in _set: s7.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["order"] = 2   # 재생 순서: 와셔(1) → 바퀴(2) → 5볼트(3)
 s7.cam = (-1.55, 0.69, False, None, None, None); s7.camSrc = "fit"
 
+# ── 8 ── 교재 101쪽 8번: 30서포트 2개를 판 -X 끝 양 귀퉁이 구멍(h1 z -35 · h105 z +35, 책 분홍 링 = 끝 줄 A·H 열 바깥) 밑(DC모터 쪽)에 대고, 위에서 5볼트 2개.
+#        서포트 암나사(h1)가 위(판에 닿음), 수나사(p1)가 아래.
+s8 = A.steps[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 메인프레임의 바퀴 쪽 끝 양 귀퉁이 구멍 밑에 30서포트를 대고, 위에서 5볼트를 조여요. 양쪽 똑같이 2곳이에요."
+for _hole in ("h1", "h105"):
+    _b8 = s8.attach("5볼트", np.eye(3), {"p1": (_mf, _hole)}, hostPose=True, joinOrder=2)
+    s8.recv("30서포트", np.eye(3), {"h1": (_b8, "p1")}, dir=[0, -1, 0], against=(_mf, _hole), holeThick=True, joinOrder=1)
+s8.cam = (-1.57, 0.50, False, None, None, None); s8.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met08")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
