@@ -29,6 +29,7 @@ _s.path.insert(0, _d)
 import json, sys
 import numpy as np
 from asmlib_meta import *
+import partlib_meta as partlib
 
 A = Asm("met-1-met09", "전투로봇 샷건", "교재 115~122쪽 · 전투로봇 샷건 (1~21단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
         listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
@@ -103,6 +104,47 @@ for _w in (_w1, _w2):
     _floor = float(_w.p[1] + _w.R[1, 1] * (_HEAD_SEAT[("작은바퀴", "h1")] - 0.8))   # 허브 바닥(두께 0.8)의 보스 쪽 면 — 볼트 머리 반대편
     s4.place_hang("10서포트", rot_x(180), "h1", _b, "p1", face=_floor, toward=(0, 1, 0), dir=[0, 1, 0], recv=True, joinOrder=2)   # 수나사 위(보스 면)
 s4.cam = (0.0, 0.7, False, [(_hx[0] - 60, 0, -30), (_hx[1] + 60, 0, 30)], None, None); s4.camSrc = "eye"   # 왼쪽 부품 패널에 바퀴가 가리지 않게 넓게
+# ── 5 ── 교재 116쪽 5번: 4번 바퀴 2개+10서포트를 옮겨, 10서포트 수나사를 세로 315프레임 B1(h16) 아래에서 위로 끼우고(바퀴는 프레임 밑) 위에서 너트 2(넓은 면이 프레임). 바퀴 쪽이 앞(+Z).
+s5 = SKEL[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 바퀴의 10서포트 수나사를 세로 315프레임 B1 구멍에 아래에서 끼우고 위에서 너트 2개로 조여요."
+_sw = [q for q in s4.parts if q.n == "10서포트"]
+_g = _sw[0].peg("p1"); _h = _vf["L"].hole("h16")
+_shoulder = _g["pos"] - _g["dir"] * _g["len"] / 2
+_to = _h["pos"] - np.array((0.0, _h["len"] / 2, 0.0))   # 프레임 밑면에 서포트 윗면이 닿는다
+s5.move_made(Group("바퀴 2개", list(s4.parts)), np.eye(3), pivot=tuple(_shoulder), shift=tuple(_to - _shoulder), dir=[0, -1, 0], group="바퀴", marks="auto")
+for _side, _sup in zip(("L", "R"), _sw):
+    s5.place_rest("너트", np.eye(3), "h1", _vf[_side], "h16", toward=(0, 1, 0), via=(_sup, "p1"), dir=[0, 1, 0], recv=True, joinOrder=2)
+s5.cam = (0.0, 0.65, False, None, None, None); s5.camSrc = "eye"
+# ── 6 ── 교재 116쪽 6번(창고 3): DC모터를 육각 축 위·전선 왼쪽으로 눕히고, 왼쪽 귀 바깥 구멍 2(h4·h5)·오른쪽 귀 가운데(h6)에 30서포트(암나사 위)를 대고 위에서 5볼트.
+s6 = SKEL[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] DC모터의 전선이 왼쪽으로 가게 놓고, 왼쪽 귀의 앞·뒤 구멍과 오른쪽 귀의 가운데 구멍에 30서포트 3개를 대고 5볼트로 조여요. DC모터 방향에 주의해요."
+_mo = s6.place("DC모터", rot_y(180), (0, partlib.get("DC모터")["size"][1] / 2, 0))
+for _h in ("h4", "h5", "h6"):
+    _b = s6.attach("5볼트", np.eye(3), {"p1": (_mo, _h)}, joinOrder=1)
+    s6.recv("30서포트", np.eye(3), {"h1": (_b, "p1")}, dir=[0, -1, 0], against=(_mo, _h), holeThick=True, joinOrder=2)
+s6.cam = (0.0, 0.35, False, None, None, None); s6.camSrc = "eye"
+# ── 7 ── 교재 117쪽 7번: 모터 혼(육각 홈 아래, h1 쪽 +Z)을 육각 축에 끼우고 111프레임(6번 칸 = 축, 4번 칸 = 혼 h1)을 얹어 8볼트 2, h1 밑에 너트 1. 111프레임 긴 축은 모터 긴 축과 직각.
+s7 = SKEL[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 모터 혼을 DC모터의 육각 축에 끼우고, 111프레임의 6번 칸을 축 위·4번 칸을 혼의 구멍에 맞춘 뒤 8볼트 2개로 조여요. 4번 칸 쪽은 아래에서 너트로 조여요."
+_hn = s7.recv("모터 혼", rot_y(90) @ rot_x(180), {"h3": (_mo, "p1")}, dir=[0, 1, 0], joinOrder=1)
+_h2 = _hn.hole("h2")
+_fr = s7.place_next("111프레임", rot_y(90), "h6", _hn, "h2", offset=(0, (_h2["len"] + partlib.get("111프레임")["size"][1]) / 2, 0), dir=[0, 1, 0], joinOrder=2)
+s7.attach("8볼트", np.eye(3), {"p1": (_fr, "h6")}, joinOrder=3)
+_b4 = s7.attach("8볼트", np.eye(3), {"p1": (_fr, "h4")}, joinOrder=3)
+_h1 = _hn.hole("h1")
+s7.place_hang("너트", np.diag([1.0, -1.0, -1.0]), "h1", _b4, "p1", face=-float(_h1["pos"][1] - _h1["len"] / 2), toward=(0, -1, 0), dir=[0, 0, 1], recv=True, joinOrder=2)   # 모터 윗면이 바로 밑이라 옆(+Z)에서 밀어 넣고 볼트를 조인다
+s7.cam = (0.7, 0.85, False, None, None, None); s7.camSrc = "eye"
+# ── 8 ── 교재 117쪽 8번: 모터 묶음을 뒤집어(축 아래, 귀 2개 쪽 -Z, 30서포트 수나사 위, 혼 h1 쪽 +X) 111프레임 양 끝 h1·h11 을 1번 10서포트 수나사에 끼우고 너트 2.
+s8 = SKEL[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] DC모터를 육각 축이 아래로 가게 뒤집어, 111프레임 양 끝 구멍을 가로 315프레임의 10서포트 2개에 끼우고 너트 2개로 조여요."
+_R8 = np.array([[0.0, 0, 1], [0, -1, 0], [1, 0, 0]])
+_sups = sorted((q for q in s1.parts if q.n == "10서포트"), key=lambda q: -float(q.p[0]))   # +X 먼저 = 111프레임 h1
+_g = _sups[0].peg("p1"); _e = _fr.hole("h1")
+_to = _g["pos"] - _g["dir"] * _g["len"] / 2 + np.array((0.0, _e["len"] / 2, 0.0))
+s8.move_made(Group("DC모터 묶음", list(s6.parts) + list(s7.parts)), _R8, pivot=tuple(_e["pos"]), shift=tuple(_to - _e["pos"]), dir=[0, 1, 0], group="모터", recv=(_fr,), marks="auto")
+for _sup, _h in zip(_sups, ("h1", "h11")):
+    s8.place_rest("너트", np.eye(3), "h1", _fr, _h, toward=(0, 1, 0), via=(_sup, "p1"), dir=[0, 1, 0], recv=True, joinOrder=2)
+s8.cam = (0.0, 0.75, False, None, None, None); s8.camSrc = "eye"
 import stepchecks_meta; stepchecks_meta.apply(A, "met09")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
