@@ -8,8 +8,13 @@
 "noPart": false
 },
 "2": {
-"parts": {},
-"noPart": true
+"parts": {
+"17프레임": 1,
+"5볼트": 2,
+"10서포트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "3": {
 "parts": {},

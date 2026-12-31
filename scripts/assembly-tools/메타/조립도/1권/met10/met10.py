@@ -72,6 +72,17 @@ _br = s1.place_next("22브라켓", np.eye(3), "h2", _fr, "h23", offset=(0, (_t("
 for _h in ("h2", "h1"): s1.attach("5볼트", np.eye(3), {"p1": (_br, _h)}, joinOrder=2)
 s1.cam = (-0.13, 0.70, False, None, None, None); s1.camSrc = "fit"
 
+# ── 2 ── 교재 129쪽: 17프레임(세움)을 22브라켓 세운 날개의 +X 면에 대고(h1·h3 ↔ 브라켓 h3·h4) 5볼트 2개를 +X 쪽에서. 17프레임 맨 위 h7 에 10서포트(+X 쪽, 나사 끝이 -X), -X 면에서 너트.
+X, Y, Z = np.eye(3)
+_cols = lambda a, b, c: np.column_stack([a, b, c])   # 부품 로컬 x·y·z 가 향하는 세계 방향
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 17프레임을 22브라켓 세운 날개에 5볼트 2개로 세워 조여요. 맨 위 구멍에 10서포트를 끼우고 반대쪽에서 너트로 조여요."
+_f17 = s2.place_next("17프레임", _cols(Y, X, -Z), "h1", _br, "h3", offset=tuple(float(v) for v in X * (_t("17프레임", "h1") + _t("22브라켓", "h3")) / 2), dir=[1, 0, 0], joinOrder=1)
+for _h in ("h1", "h3"): s2.attach("5볼트", _cols(-Y, X, Z), {"p1": (_f17, _h)}, joinOrder=2)
+_sp = s2.attach("10서포트", _cols(-Y, X, Z), {"p1": (_f17, "h7")}, joinOrder=2)
+s2.place_rest("너트", _cols(Y, -X, Z), "h1", _f17, "h7", toward=(-1, 0, 0), via=(_sp, "p1"), dir=[-1, 0, 0], recv=True, joinOrder=3)
+s2.cam = (-0.70, 0.96, False, None, None, None); s2.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
