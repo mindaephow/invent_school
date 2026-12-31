@@ -150,6 +150,18 @@ for _fr, _holes in zip(arm8, (("h33", "h3"), ("h19", "h5"))):   # (윗줄, 아�
     s9.recv("22브라켓", R22E, {"h3": (_bs[0], "p1"), "h4": (_bs[1], "p1")}, dir=[1, 0, 0], against=(_fr, _holes[0]), holeThick=True, joinOrder=1)
 s9.cam = (-1.76, 0.99, False, None, None, None); s9.camSrc = "fit"
 
+# ── 10 ── 교재 38쪽: 창고 3 오른쪽 바퀴 팔을 몸통 -X 가장자리로 — 7번의 거울. 22브라켓 2 위 날개가 메인프레임 밑면 A·H 줄 끝 두 열(h105·h106, h1·h2) 아래. 위에서 5볼트 4(너트 없음)
+s10 = A.steps[9]; s10.kw.pop("noPart", None); s10.note = "[교재 10] 반대쪽 바퀴 팔의 22브라켓 날개를 메인프레임 오른쪽 가장자리 밑에 대고, 위에서 5볼트 4개로 조여요(너트 없음)."
+_brf8, _brb8 = [q for q in s9.parts if q.n == "22브라켓"]   # 앞(+Z)·뒤
+_bolts10 = [s10.attach("5볼트", np.eye(3), {"p1": (mf, _h)}, joinOrder=2) for _h in ("h1", "h2", "h105", "h106")]
+_w10 = min((_brf8.hole(_i) for _i in ("h1", "h2")), key=lambda _o: _o["pos"][0]); _m10 = mf.hole("h1")   # 바깥(-X) 날개 구멍 → 판 h1 바로 밑에 닿게
+_sh10 = _m10["pos"] - _w10["pos"]; _sh10[1] -= (_m10["len"] + _w10["len"]) / 2; _sh10[2] = 0.0
+_arm10 = list(s8.parts) + list(s9.parts)
+_in10 = max(_brf8.hole(_i)["pos"][0] for _i in ("h1", "h2"))
+_hv10 = round(float(_in10 + _sh10[0] - (mf.p[0] - mf.conn["size"][0] / 2) + 20), 1)   # 날개가 판 밖으로 다 빠지는 거리 + 20
+s10.move_made(Group("오른쪽 바퀴 팔", _arm10), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh10), dir=[-1, 0, 0], hover=_hv10, group="오른쪽 바퀴 팔", marks="auto", recv=(_brf8, _brb8))
+s10.cam = (-1.97, 0.74, False, None, None, None); s10.camSrc = "fit"
+
 # 04 창고 정리:책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
 for _n in range(2, 21):
     _h = {str(_m): "%d번(창고 %d)" % (_m, _SLOT[_m]) for _m in range(1, _n) if _SLOT[_m] != _SLOT[_n] and not (_SLOT[_n] == 1 and _n >= {2: 7, 3: 10, 4: 17}[_SLOT[_m]])}
