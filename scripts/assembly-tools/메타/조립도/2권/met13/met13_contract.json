@@ -1,7 +1,11 @@
 {
 "1": {
-"parts": {},
-"noPart": true
+"parts": {
+"DC모터": 2,
+"22브라켓": 4,
+"5볼트": 8
+},
+"noPart": false
 },
 "2": {
 "parts": {},

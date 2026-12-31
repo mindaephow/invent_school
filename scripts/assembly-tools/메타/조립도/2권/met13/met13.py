@@ -60,9 +60,35 @@ for _n in range(1, 23):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# ── 1 ── 교재 21쪽 1번: DC모터 2개 + 모터마다 양쪽 귀에 22브라켓 1개·5볼트 2개(브라켓 4, 볼트 8, 너트 없음). 로봇 앞 = +Z(케이블), 왼쪽 = +X, 위 = +Y.
+# 책 1번 왼쪽 그림은 +X 쪽에서 본다(그림 왼쪽 = +Z). 아래 모터 = 왼쪽(+X, 축·DC-300 스티커 면 +X), 위 모터 = 오른쪽(-X, 축 -X). 두 모터 케이블 = +Z. 같은 조립을 케이블 축(Z)으로 180도 돌린 것.
+# 귀: 축 쪽(로컬 +y)에 볼트 머리, 몸통 쪽에 22브라켓(세로 날개가 귀 뒤, 가로 날개는 바닥에서 로봇 가운데 쪽 = 2번 315·115프레임 볼트 자리 X=±35·±25, Z=±25)
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] DC모터 2개의 양쪽 귀에 22브라켓을 5볼트 8개로 조립해요. 브라켓은 귀 뒤(몸통 쪽), 볼트 머리는 축 쪽이에요. 두 모터의 축은 서로 반대쪽(바깥), 선은 둘 다 앞쪽이에요."
+cols = lambda x, y, z: np.column_stack([x, y, z]).astype(float)
+X3, Y3, Z3 = np.eye(3)
+_xc = max(h["pos"][0] for h in partlib.get("315프레임")["holes"])   # 2번 315프레임 끝 열(1·15) = 모터 가운데 X
+moL = s1.place("DC모터", cols(Z3, X3, Y3), (_xc, partlib.get("DC모터")["size"][2] / 2, 0))
+moR = s1.place_next("DC모터", cols(Z3, -X3, -Y3), "h5", moL, "h4", offset=(-2 * float(moL.hole("h4")["pos"][0]), 0, 0))
+# (아래 귀 구멍, 위 귀 구멍) — 앞(+Z) 귀, 뒤(-Z) 귀
+for _mo, _out, _ears in ((moL, X3, (("h5", "h4"), ("h3", "h2"))), (moR, -X3, (("h4", "h5"), ("h2", "h3")))):
+    _Rb = cols(np.cross(_out, Y3), _out, np.cross(np.cross(_out, Y3), _out))   # 볼트 머리 = 축 쪽
+    for (_lo, _hi), _fz in zip(_ears, (1.0, -1.0)):   # _fz = 브라켓을 책 왼쪽 칸처럼 앞(+Z)·뒤(-Z) 바깥에 벌려 띄운다. 브라켓을 귀 뒤에 대고(place_next) 볼트를 귀 앞에서 조인다
+        _br = s1.place_next("22브라켓", cols(_out, Y3, np.cross(_out, Y3)), "h3", _mo, _lo,
+                            offset=tuple(float(v) for v in -_out * (_mo.hole(_lo)["len"] + partlib.get("22브라켓")["holes"][2]["len"]) / 2), dir=[0.0, 0.0, _fz], joinOrder=1)
+        for _h in (_lo, _hi): s1.attach("5볼트", _Rb, {"p1": (_mo, _h)}, joinOrder=2)
+s1.cam = (1.55, 0.75, False, None, None, None); s1.camSrc = "fit"
+
+# 창고 정리(책 2~22번 그림): 창고 1 = 앞부분(1~7·9·10·19~22), 2 = 윗판(8), 3 = 짐칸(11·12·14~18), 4 = 뒷바퀴(13)
+_HIDE = {8: list(range(1, 8)), 11: list(range(1, 11)), 12: list(range(1, 11)), 13: list(range(1, 13)), 14: list(range(1, 11)), 15: list(range(1, 11)), 16: list(range(1, 11)), 17: list(range(1, 11)), 18: list(range(1, 11))}
+_SHOW = {9: [8], 14: [13], 19: list(range(11, 19))}   # 9: 윗판을 앞부분에, 14: 바퀴를 짐칸에, 19: 짐칸을 앞부분에 합친다
+for _n, _js in _HIDE.items(): A.steps[_n - 1].kw["hideMade"] = {str(_j): "창고 %d" % _SLOT[_j] for _j in _js}
+for _n, _js in _SHOW.items(): A.steps[_n - 1].kw["showMade"] = _js
 import stepchecks_meta; stepchecks_meta.apply(A, "met13")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
