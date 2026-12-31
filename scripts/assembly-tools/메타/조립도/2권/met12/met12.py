@@ -199,10 +199,20 @@ for _a, _b_ in (("h79", "h80"), ("h1", "h2")):      # (바깥 구멍 z=36.5, 안
 # ── 17 ── 교재 11쪽: 반대쪽 모서리(-Z) 아래에 22브라켓 2개(16번의 거울)를 대고 위에서 5볼트 4(너트 없음). 링 = h91·h90(x=65)·h13·h12(x=115)
 s17 = A.steps[16]; s17.kw.pop("noPart", None); s17.note = "[교재 17] 반대쪽 모서리 아래에도 22브라켓 2개를 대고 위에서 5볼트 4개로 조여요."
 R17 = cols(-_Z, -_Y, -_X)
+_br17 = []
 for _a, _b_ in (("h91", "h90"), ("h13", "h12")):      # (바깥 구멍 z=-73.5, 안쪽 z=-63.5)
     br = s17.place_next("22브라켓", R17, "h1", mf, _a, offset=(0, -(mf.hole(_a)["len"] + 1) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+    _br17.append(br)
     for _h in (_a, _b_):
         s17.attach("5볼트", np.eye(3), {"p1": (mf, _h)}, joinOrder=2)
+
+
+# ── 18 ── 교재 11쪽: DC모터를 17번 22브라켓 날개 아래 구멍(h4)에 댄다(귀 가운데 구멍 h6·h7, 축은 -Z, 라벨은 축의 -X 쪽) → 5볼트 2(바깥에서 +Z 로, 22브라켓 나사산)
+R_M18 = cols(_X, -_Z, _Y)
+s18 = A.steps[17]; s18.kw.pop("noPart", None); s18.note = "[교재 18] 두 22브라켓 아래 구멍에 DC모터를 대고 5볼트 2개로 조여요."
+_mt = s18.place_next("DC모터", R_M18, "h6", _br17[0], "h4", offset=(0, 0, -(3 + 1) / 2), dir=[0, 0, -1], joinOrder=1)
+for _h in ("h6", "h7"):
+    s18.attach("5볼트", R_M18, {"p1": (_mt, _h)}, joinOrder=2)
 
 
 # 12번은 큰 판이 화면 밖으로 잘려 focus(판 모서리·바퀴 바깥 끝, 계산값)를 준다
@@ -217,6 +227,7 @@ s14.cam = (-0.82, 0.84, False, None, None, None); s15.cam = (-0.69, 0.75, False,
 for _s in (s14, s15, s16): _s.camSrc = "fit"
 
 s17.cam = (-2.99, 0.75, False, _foc + [_top], None, None); s17.camSrc = "fit"   # mkfit3d 17_axes
+s18.cam = (-3.08, 1.28, False, _foc + [_top, [290.0, 6.0, -82.0]], None, None); s18.camSrc = "fit"   # mkfit3d 18_axes
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
