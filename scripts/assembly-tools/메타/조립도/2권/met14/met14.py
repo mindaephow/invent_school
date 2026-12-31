@@ -119,6 +119,29 @@ for _fr, _holes in zip(arm, (("h3", "h33"), ("h5", "h19"))):
     s6.recv("22브라켓", R22W, {"h3": (_bs[0], "p1"), "h4": (_bs[1], "p1")}, dir=[-1, 0, 0], against=(_fr, _holes[0]), holeThick=True, joinOrder=1)
 s6.cam = (1.80, 0.88, False, None, None, None); s6.camSrc = "eye"   # 5번과 같은 구도(5번 fit)
 
+# ── 7 ── 교재 37쪽: 창고 2 왼쪽 바퀴 팔을 몸통 +X 가장자리로 — 22브라켓 2 위 날개가 메인프레임 밑면 A·H 줄 끝 두 열(h13·h12, h117·h116) 아래. 위에서 5볼트 4(너트 없음)
+s7 = A.steps[6]; s7.kw.pop("noPart", None); s7.note = "[교재 7] 바퀴 팔의 22브라켓 날개를 메인프레임 왼쪽 가장자리 밑에 대고, 위에서 5볼트 4개로 조여요(너트 없음)."
+_brf, _brb = [q for q in s6.parts if q.n == "22브라켓"]   # 앞(+Z)·뒤
+_bolts = [s7.attach("5볼트", np.eye(3), {"p1": (mf, _h)}, joinOrder=2) for _h in ("h13", "h12", "h117", "h116")]
+_w, _m = _brf.hole("h1"), mf.hole("h13")
+_sh7 = _m["pos"] - _w["pos"]; _sh7[1] -= (_m["len"] + _w["len"]) / 2; _sh7[2] = 0.0   # 날개 구멍 h1 → 판 h13 바로 밑에 닿게
+_arm7 = list(s5.parts) + list(s6.parts)
+_hv7 = round(float(mf.p[0] + mf.conn["size"][0] / 2 - (_brf.hole("h2")["pos"][0] + _sh7[0]) + 20), 1)   # 날개가 판 밖으로 다 빠지는 거리 + 20
+s7.move_made(Group("왼쪽 바퀴 팔", _arm7), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh7), dir=[1, 0, 0], hover=_hv7, group="왼쪽 바퀴 팔", marks="auto", recv=(_brf, _brb))
+s7.cam = (2.00, 0.90, False, None, None, None); s7.camSrc = "fit"
+# ── 8 ── 교재 37쪽: 오른쪽(-X) 바퀴 팔(창고 3) — 5번의 거울. DC모터 축 -X·선 뒤(-Z), 315프레임(앞)·37프레임(뒤)은 날개 안쪽(+X), 8볼트 4(바깥 -X) + 너트 4(안)
+s8 = A.steps[7]; s8.kw.pop("noPart", None); s8.note = "[교재 8] 반대쪽 DC모터 날개 안쪽에 앞으로 315프레임, 뒤로 37프레임을 대고, 바깥에서 8볼트 4개를 넣어 안쪽에서 너트 4개로 조여요."
+R_MOT8 = _cols((0, 0, -1), (-1, 0, 0), (0, 1, 0))   # 육각 축 -X, 선은 뒤·안쪽
+R_FRX8 = _cols((0, 0, 1), (-1, 0, 0), (0, -1, 0))   # 긴 변 Z, 앞면 -X
+mo8 = s8.place("DC모터", R_MOT8, (0, partlib.get("DC모터")["size"][2] / 2, 0))
+arm8 = []
+for _nm, _ears, _holes in (("315프레임", ("h2", "h3"), ("h31", "h1")), ("37프레임", ("h4", "h5"), ("h21", "h7"))):
+    _bs = [s8.attach("8볼트", R_NX, {"p1": (mo8, _e)}, joinOrder=2) for _e in _ears]
+    _fr = s8.recv(_nm, R_FRX8, {_holes[0]: (_bs[0], "p1"), _holes[1]: (_bs[1], "p1")}, dir=[1, 0, 0], against=(mo8, _ears[0]), holeThick=True, joinOrder=1)
+    for _b in _bs: s8.recv("너트", R_BX, {"h1": (_b, "p1")}, joinOrder=3)
+    arm8.append(_fr)
+s8.cam = (-1.64, 1.00, False, None, None, None); s8.camSrc = "fit"
+
 # 04 창고 정리:책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
 for _n in range(2, 21):
     _h = {str(_m): "%d번(창고 %d)" % (_m, _SLOT[_m]) for _m in range(1, _n) if _SLOT[_m] != _SLOT[_n] and not (_SLOT[_n] == 1 and _n >= {2: 7, 3: 10, 4: 17}[_SLOT[_m]])}
