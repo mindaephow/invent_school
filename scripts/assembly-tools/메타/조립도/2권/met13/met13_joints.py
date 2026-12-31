@@ -8,8 +8,17 @@ G = dict(assembly_id=A, group_id="hitch1", name="트레일러 연결대 묶음",
          members=[{"name": n} for n in ("111프레임 1번", "111프레임 2번")], note=NOTE)
 J = dict(assembly_id=A, joint_id="hitch_axis1", name="트레일러 연결 축(링크볼트)", step=6, group_id="hitch1", kind="axis", rides_group_id=None, is_driver=False,
          part_a="링크볼트 1번", part_b="111프레임 1번", pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None, note=NOTE)
-if _jq.get("ivs_assembly_joints", "assembly_id=eq.%s&joint_id=eq.hitch_axis1&select=joint_id" % A): sys.exit("이미 등록됨")
-for t, row in (("ivs_assembly_joint_groups", G), ("ivs_assembly_joints", J)):
-    urllib.request.urlopen(urllib.request.Request(_jq.U + "/rest/v1/" + t, data=json.dumps([row]).encode("utf-8"), method="POST",
-        headers={"apikey": _jq.K, "Authorization": "Bearer " + _jq.K, "Content-Type": "application/json", "Prefer": "return=minimal"}))
-    print(t, "1 등록")
+def post(G, J):
+    if _jq.get("ivs_assembly_joints", "assembly_id=eq.%s&joint_id=eq.%s&select=joint_id" % (A, J["joint_id"])): return print(J["joint_id"], "이미 등록됨")
+    for t, row in (("ivs_assembly_joint_groups", G), ("ivs_assembly_joints", J)):
+        urllib.request.urlopen(urllib.request.Request(_jq.U + "/rest/v1/" + t, data=json.dumps([row]).encode("utf-8"), method="POST",
+            headers={"apikey": _jq.K, "Authorization": "Bearer " + _jq.K, "Content-Type": "application/json", "Prefer": "return=minimal"}))
+        print(J["joint_id"], t, "1 등록")
+post(G, J)
+# 10번: 작은바퀴 2개를 DC모터 축에 끼움(1번 = 왼쪽 +X, 2번 = 오른쪽 -X). 색칠(part_a) = 모터볼트, 바퀴는 묶음 members
+for k, side, ko in ((1, "l", "왼쪽"), (2, "r", "오른쪽")):
+    note = "[모터직결] DC모터 육각 축에 직접 끼운 %s 작은바퀴를 모터볼트로 조였다(10번). 좌표는 part_a 기준 로컬 mm." % ko
+    post(dict(assembly_id=A, group_id="wheel_" + side, name=ko + " 앞바퀴", parent_group_id=None, kind="body", link_length=None, root_joint_id="wheel_axis_" + side,
+              members=[{"name": "작은바퀴 %d번" % k}, {"name": "모터볼트 %d번" % k}], note=note),
+         dict(assembly_id=A, joint_id="wheel_axis_" + side, name=ko + " 앞바퀴 축", step=10, group_id="wheel_" + side, kind="axis", rides_group_id=None, is_driver=True,
+              part_a="모터볼트 %d번" % k, part_b="DC모터 %d번" % k, pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None, note=note))

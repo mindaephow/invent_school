@@ -171,6 +171,15 @@ s9.move_made(Group("8번 윗판 묶음", list(s8.parts)), np.eye(3), pivot=(0, 0
 for _h in ("h35", "h41"): s9.attach("5볼트", np.eye(3), {"p1": (f315b, _h)}, hostPose=True, joinOrder=2)
 s9.cam = (0.50, 0.72, False, None, None, None); s9.camSrc = "fit"
 
+# ── 10 ── 교재 24쪽 10번(+Z 정면 그림): 두 DC모터의 바깥 육각 축에 작은바퀴를 바깥에서 끼우고(구멍 6개 면 = 바깥) 모터볼트로 조인다. 분홍 선 = 축(X) 방향, 좌우 대칭.
+s10 = A.steps[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 작은바퀴 2개를 DC모터 바깥쪽 축에 끼우고 모터볼트 2개로 조여요. 바퀴의 작은 구멍 6개가 있는 면이 바깥이에요."
+for _mo, _out in ((moL, X3), (moR, -X3)):
+    _Rw = cols(np.cross(_out, Y3), _out, np.cross(np.cross(_out, Y3), _out))   # local +y(구멍 6개 면·볼트 머리) = 바깥
+    _wh = s10.recv("작은바퀴", _Rw, {"h1": (_mo, "p1")}, dir=[float(v) for v in _out], joinOrder=1)
+    s10.attach("모터볼트", _Rw, {"p1": (_wh, "h1")}, joinOrder=2)
+s10.cam = (0.01, 0.86, False, None, None, None); s10.camSrc = "fit"
+
 # 창고 정리(책 2~22번 그림): 창고 1 = 앞부분(1~7·9·10·19~22), 2 = 윗판(8), 3 = 짐칸(11·12·14~18), 4 = 뒷바퀴(13)
 _HIDE = {8: list(range(1, 8)), 11: list(range(1, 11)), 12: list(range(1, 11)), 13: list(range(1, 13)), 14: list(range(1, 11)), 15: list(range(1, 11)), 16: list(range(1, 11)), 17: list(range(1, 11)), 18: list(range(1, 11))}
 _SHOW = {9: [8], 14: [13], 19: list(range(11, 19))}   # 9: 윗판을 앞부분에, 14: 바퀴를 짐칸에, 19: 짐칸을 앞부분에 합친다
