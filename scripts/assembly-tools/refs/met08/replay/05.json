@@ -1,0 +1,17 @@
+{
+ "step": 5,
+ "speed": 0.5,
+ "durationMs": 11231,
+ "moverCount": 12,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "bundle x8 together",
+  "5bolt",
+  "5bolt",
+  "5bolt",
+  "5bolt"
+ ],
+ "savedAt": "2026-12-31 14:17:47",
+ "stepHash": "e30f47cc72d70e77"
+}

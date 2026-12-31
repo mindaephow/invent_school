@@ -135,6 +135,34 @@ for _s in _sps4:
     s4.place_next("링크너트", np.eye(3), "h1", _br, "h8", (0, (_bl + _nl) / 2, 0), recv=True, thick=_nl, marks=[rnd(_pg["pos"] + _pg["dir"] * _pg["len"] / 2)], dir=[0, 1, 0], joinOrder=4)
 s4.cam = (0.0, 0.67, False, [(-105, 45, 0), (105, 45, 0)], None, None); s4.camSrc = "fit"
 
+# ── 5 ── 교재 100쪽 5번: 큰기어 2벌(창고 2)을 메인프레임 -X 끝 양옆 밑에 댄다. 39브라켓 날개를 판 밑 x -45·-35 열, 양옆 바깥 줄(z ±35)에 대고 위에서 5볼트 4(너트 없음 = 브라켓 나사산).
+#        날개 끝 구멍 2개(h10·h12, 간격 10) ↔ 판 구멍 2개. 큰기어는 판 바깥, 서포트 황동 끝이 바깥. 큰기어 중심 높이 = 모터 축(판 밑 15.5), 작은기어와 중심 거리 31.
+#        ⚠ 책 5번 왼쪽 칸 링은 끝 두 줄(x -55·-45)에 찍혀 있지만 오른쪽 칸·7번의 조인 볼트는 x -45·-35 이고, -55·-45 면 중심 거리 41 로 기어가 안 맞물린다 → 완성 그림을 따른다.
+import stepchecks_meta, moves_meta as mv
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 큰기어 2벌의 브라켓 날개를 메인프레임의 모터 선이 나온 쪽 끝 양옆 밑에 대고, 위에서 5볼트를 2개씩 조여요. 큰기어가 작은기어에 맞물려요."
+_mf = A.steps[0].parts[0]
+_mp, _mR = stepchecks_meta.pose_at(A, _mf, 5)
+_mh = {h["id"]: np.array(_mp) + np.array(_mR) @ np.array(h["pos"], float) for h in partlib.get("메인프레임")["holes"]}
+_at = lambda x, z: min(_mh, key=lambda i: abs(_mh[i][0] - x) + abs(_mh[i][2] - z))
+for _sup, _side, _nm in zip(_sps4, (-1, 1), ("왼 큰기어", "오른 큰기어")):   # 4번의 x<0 벌 = 화면 왼쪽 = -Z
+    _set = [_sup] + [q for q in s4.parts if q.n in ("큰기어", "39브라켓", "링크너트") and np.sign(q.p[0]) == np.sign(_sup.p[0])]
+    _br = next(q for q in _set if q.n == "39브라켓")
+    _R5 = cols((-_side, 0, 0), (0, 0, -_side), (0, -1, 0))   # 4번 +y(서포트 수나사) → 안쪽, 4번 -z(날개) → 위
+    _h10 = _br.hole("h10")
+    _fid = _at(-40 - 5 * _side, 35 * _side)
+    _to = _mh[_fid] - np.array((0, (_h10["len"] + partlib.get("메인프레임")["holes"][0]["len"]) / 2, 0))
+    s5.move_made(Group(_nm, _set), _R5, pivot=_h10["pos"], shift=tuple(float(v) for v in (_to - _h10["pos"])), dir=[-1, 0, 0],   # 책 5번 왼쪽 칸: 판 -X 끝 바깥에서 같은 z 로 들어온다
+                 group=_nm, marks="auto", recv=[_mf])
+    for _x in (-45, -35): s5.attach("5볼트", np.eye(3), {"p1": (_mf, _at(_x, 35 * _side))}, hostPose=True, joinOrder=2)
+import copy as _cp
+for _sg in [q for q in s3.parts if q.n == "작은기어"]:   # 톱니 엇갈림: 작은기어를 자기 축으로 돌린다(큰기어는 육각 서포트에 물려 못 돌림). 메타 작은기어는 이 가운데가 로컬 +x 에서 9.75°(STL 측정)
+    _bg = next(q for q in s4.parts if q.n == "큰기어" and np.sign(stepchecks_meta.pose_at(A, q, 5)[0][2]) == np.sign(_sg.p[2]))
+    _bp, _bR = stepchecks_meta.pose_at(A, _bg, 5)
+    _off = rot_y(9.75)
+    _sg.R = mv.mesh_gear(_sg.R @ _off, _sg.p, _bR, _bp)[0] @ _off.T
+s5.cam = (-1.63, 0.70, False, None, None, None); s5.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met08")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
