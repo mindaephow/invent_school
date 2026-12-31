@@ -41,8 +41,12 @@
 "noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은바퀴": 2,
+"10서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "7": {
 "parts": {},

@@ -163,6 +163,19 @@ for _sg in [q for q in s3.parts if q.n == "작은기어"]:   # 톱니 엇갈림:
     _sg.R = mv.mesh_gear(_sg.R @ _off, _sg.p, _bR, _bp)[0] @ _off.T
 s5.cam = (-1.63, 0.70, False, None, None, None); s5.camSrc = "fit"
 
+# ── 6 ── 교재 100쪽 6번(새 창고 3): 작은바퀴 2개를 평평한 면(+y)이 위로 좌우에 눕히고, 12시(-Z) 쪽 작은 구멍(h5)에 10서포트 수나사를 위에서 꽂은 뒤
+#        아래(가운데 보스가 나온 오목한 면)에서 너트를 끼운다. 간격 48 = 책 그림(바퀴 지름 42 + 좁은 틈).
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 작은바퀴 2개를 평평한 면이 위로 눕히고, 작은 구멍 1곳에 10서포트를 위에서 꽂은 다음 아래에서 너트를 조여요. 같은 것을 2개 만들어요."
+_wheels = [s6.place("작은바퀴", rot_y(-90), (-24, 4.5, 0))]
+_wheels.append(s6.place_next("작은바퀴", rot_y(-90), "h1", _wheels[0], "h1", (48, 0, 0)))
+for _w in _wheels:
+    _sp6 = s6.attach("10서포트", np.eye(3), {"p1": (_w, "h5")}, joinOrder=1)
+    # 도구한계: place_rest 는 바퀴 몸통(타이어 두께 9)에 닿게 놓아 오목한 원판에서 너트가 뜬다 → 원판 구멍 길이·너트 구멍 길이로 계산(4번 링크너트와 같은 방식)
+    _pg6 = _sp6.peg("p1"); _wl = _w.hole("h5")["len"]; _nl6 = partlib.get("너트")["holes"][0]["len"]
+    s6.place_next("너트", rot_x(180), "h1", _w, "h5", (0, -(_wl + _nl6) / 2, 0), recv=True, thick=_nl6, marks=[rnd(_pg6["pos"] + _pg6["dir"] * _pg6["len"] / 2)], dir=[0, -1, 0], joinOrder=2)
+s6.cam = (0.05, 0.71, False, None, None, None); s6.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met08")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
