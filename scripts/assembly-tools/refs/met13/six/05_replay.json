@@ -1,0 +1,1 @@
+{"step": 5, "speed": 1, "durationMs": 3353, "moverCount": 2, "startFloating": true, "order": ["34:4189f181@1229", "35:02c21505@1831"], "finalSeated": true, "movers": [{"idx": 34, "start": [0, 63.9, -25], "final": [0, 29, -25], "startMs": 1229, "endMs": 1531}, {"idx": 35, "start": [0, 1.5, -25], "final": [0, 23.5, -25], "startMs": 1831, "endMs": 2441}]}
