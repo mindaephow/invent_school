@@ -71,6 +71,38 @@ for _h in ("h18", "h28"):   # B3·B13 (가운데 줄 3·13번째)
     _b = s1.attach("5볼트", rot_x(180), {"p1": (_pl, _h)}, joinOrder=1)   # 머리 아래, 나사는 위로
     s1.recv("10서포트", rot_x(180), {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_pl, _h), holeThick=True, joinOrder=2)   # 암나사 아래, 판 윗면에 닿게
 s1.cam = (0.09, 0.64, False, None, None, None); s1.camSrc = "fit"
+# ── 2 ── 교재 115쪽 2번: 세로 315프레임 2개(긴 쪽 Z, 1열이 +Z)를 가로판 아래에. 가로판 A·C줄의 1·15열(분홍 링 4)에 8볼트를 위에서, 세로판 7·9열(왼쪽 판은 C줄, 오른쪽 판은 A줄)을 지나 아래에서 너트.
+s2 = SKEL[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 가로 315프레임의 양 끝 구멍 아래에 세로 315프레임 2개를 대고 8볼트 4개와 너트 4개로 조여요."
+_vf = {}
+for _side, _links in (("L", (("h1", "h7"), ("h31", "h9"))), ("R", (("h15", "h37"), ("h45", "h39")))):
+    _bts = [s2.attach("8볼트", np.eye(3), {"p1": (_pl, _h)}, joinOrder=1) for _h, _ in _links]
+    _vf[_side] = s2.recv("315프레임", rot_y(90), {_v: (_b, "p1") for _b, (_, _v) in zip(_bts, _links)}, dir=[0, -1, 0], against=(_pl, _links[0][0]), holeThick=True, joinOrder=2)
+    for _b in _bts: s2.recv("너트", rot_x(180), {"h1": (_b, "p1")}, joinOrder=3)   # 넓은 면이 위(세로판 밑면)
+s2.cam = (-0.13, 0.56, False, None, None, None); s2.camSrc = "fit"
+# ── 3 ── 교재 115쪽 3번(뒤에서 본 그림): 세로판 15열(−Z 끝, 왼쪽 판 C줄·오른쪽 판 A줄) 아래에서 20서포트(수나사 위)를 끼우고 위에서 너트, 서포트 아래에 115프레임을 대고 5볼트.
+s3 = SKEL[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 세로판 끝에 20서포트 2개를 너트로 고정하고, 그 아래에 115프레임을 5볼트 2개로 조여요."
+_sp = []
+for _side, _h in (("L", "h15"), ("R", "h45")):
+    _p = s3.attach("20서포트", rot_x(180), {"p1": (_vf[_side], _h)}, joinOrder=1)
+    s3.recv("너트", np.eye(3), {"h1": (_p, "p1")}, joinOrder=2)   # 넓은 면이 아래(세로판 윗면)
+    _sp.append(_p)
+_f115 = s3.place_rest("115프레임", np.eye(3), "h1", _sp[0], "h1", toward=(0, -1, 0), dir=[0, -1, 0], joinOrder=3)
+for _h in ("h1", "h15"): s3.attach("5볼트", rot_x(180), {"p1": (_f115, _h)}, joinOrder=4)
+s3.cam = (3.04, 0.92, False, None, None, None); s3.camSrc = "fit"
+# ── 4 ── 교재 116쪽 4번(창고 2): 작은바퀴 2개(보스·육각 면이 위, 살·구멍 6개 면이 아래)의 육각 구멍에 위에서 10서포트(수나사 위)를 끼우고 아래(살 면)에서 5볼트.
+from asmlib_meta import _HEAD_SEAT
+s4 = SKEL[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 작은바퀴 2개의 가운데 육각 구멍에 10서포트를 끼우고 반대쪽에서 5볼트로 조여요."
+_hx = [float(_vf[_s].hole("h16")["pos"][0]) for _s in ("L", "R")]   # 5번에서 서포트가 들어갈 세로판 B1 — 두 바퀴 간격
+_w1 = s4.place("작은바퀴", rot_x(180), (_hx[0], 4.5, 0))
+_w2 = s4.place_next("작은바퀴", rot_x(180), "h1", _w1, "h1", offset=(_hx[1] - _hx[0], 0, 0))
+for _w in (_w1, _w2):
+    _b = s4.attach("5볼트", rot_x(180), {"p1": (_w, "h1")}, joinOrder=1)   # 머리 아래(살 면)
+    _floor = float(_w.p[1] + _w.R[1, 1] * (_HEAD_SEAT[("작은바퀴", "h1")] - 0.8))   # 허브 바닥(두께 0.8)의 보스 쪽 면 — 볼트 머리 반대편
+    s4.place_hang("10서포트", rot_x(180), "h1", _b, "p1", face=_floor, toward=(0, 1, 0), dir=[0, 1, 0], recv=True, joinOrder=2)   # 수나사 위(보스 면)
+s4.cam = (0.0, 0.7, False, [(_hx[0] - 60, 0, -30), (_hx[1] + 60, 0, 30)], None, None); s4.camSrc = "eye"   # 왼쪽 부품 패널에 바퀴가 가리지 않게 넓게
 import stepchecks_meta; stepchecks_meta.apply(A, "met09")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
