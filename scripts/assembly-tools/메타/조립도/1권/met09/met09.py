@@ -214,6 +214,23 @@ _sp16 = s16.attach("10서포트", rot_z(90), {"p1": (_br23, "h4")}, joinOrder=1)
 _h4 = _br23.hole("h4")   # 받침이 서포트라 recv(against=) 는 무시되고, 꺾인 브라켓은 상자 끝이 구멍 면이 아니라 place_rest 도 못 쓴다
 s16.place_hang("너트", rot_z(-90), "h1", _sp16, "p1", face=float(_h4["pos"][0] + _h4["len"] / 2), toward=(1, 0, 0), dir=[1, 0, 0], recv=True, joinOrder=2)
 s16.cam = (0.37, 1.05, False, [(-60, 0, -20), (30, 95, 20)], None, None); s16.camSrc = "eye"
+# ── 17 ── 교재 120쪽 17번: 창고 8 묶음(모터 혼·23브라켓·10서포트)을 창고 7 로 — 혼의 육각 주머니 h3 을 14번 DC모터 육각 축 p1 에 올린다. 혼 긴 축은 모터 긴 축(X)과 직각(Z), h1 끝(세로 다리·서포트 바깥쪽)은 먼 쪽 -Z. 브라켓 h2 → 혼 h2 → 모터 축에 8볼트 1.
+s17 = SKEL[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 브라켓을 단 모터 혼을 DC모터의 육각 축에 끼우고 8볼트 1개로 조여요. 브라켓의 세운 쪽이 뒤로 가게 해요."
+_h3 = _hn2.hole("h3")
+s17.move_made(Group("혼 묶음", list(s15.parts) + list(s16.parts)), rot_y(-90), pivot=tuple(_h3["pos"]), shift=tuple(_mo2.peg("p1")["pos"] - _h3["pos"]), dir=[0, 1, 0], group="혼", recv=(_hn2,), marks="auto")
+_b17 = s17.attach("8볼트", np.eye(3), {"p1": (_br23, "h2")}, hostPose=True, joinOrder=2)
+s17.cam = (-0.03, 0.89, False, [(-100, 0, -30), (40, 95, 30)], None, None); s17.camSrc = "eye"
+# ── 18 ── 교재 120쪽 18번(창고 4): 창고 7 모터 묶음을 세워(전선 위, 축·혼은 뒤 -Z) 39브라켓의 남은 다리 h10·h12 를 메인프레임 총 반대쪽 끝 H12·H11(h13·h12, 분홍 링 2)에 올리고 아래에서 5볼트 2.
+s18 = SKEL[17]; s18.kw.pop("noPart", None)
+s18.note = "[교재 18] DC모터를 전선이 위로 가게 세우고, 브라켓의 남은 구멍 2개를 메인프레임 H11·H12 구멍에 맞춰 아래에서 5볼트 2개로 조여요."
+_R18 = np.array([[0.0, 0, -1], [1, 0, 0], [0, -1, 0]])
+_k = _bk.hole("h10"); _t = _mf.hole("h12")
+_to = _t["pos"] + np.array((0.0, (_t["len"] + _k["len"]) / 2, 0.0))
+s18.move_made(Group("발사 모터 묶음", list(s14.parts) + list(s15.parts) + list(s16.parts) + list(s17.parts)), _R18, pivot=tuple(_k["pos"]), shift=tuple(_to - _k["pos"]), dir=[0, 1, 0], group="발사모터", noGuide=True)   # 책 18번에는 이동 화살표가 없다(분홍 링만) — 링은 5볼트 결합에서
+for _h in ("h12", "h13"):   # H11·H12
+    s18.attach("5볼트", rot_x(180), {"p1": (_mf, _h)}, joinOrder=2)
+s18.cam = (-0.61, 0.86, False, [(-190, 0, -45), (75, 110, 45)], None, None); s18.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met09")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
