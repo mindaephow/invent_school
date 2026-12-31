@@ -99,6 +99,23 @@ st = s2.recv("17프레임", rot_y(-90), {"h3": (_b8, "p1")}, dir=[0, -1, 0], aga
 s2.recv("모터 혼", rot_y(90) @ rot_x(180), {"h1": (_b8, "p1")}, dir=[0, -1, 0], against=(st, "h3"), holeThick=True, joinOrder=2)
 s2.recv("너트", rot_x(180), {"h1": (_b8, "p1")}, joinOrder=4)
 
+# ── 3 ── 교재 48쪽 3번: 2번 묶음(긴 축 Z, 1칸 앞·A줄 −X, 17프레임 7칸 +X)을 서보 출력축에 모터 혼 육각 홈으로 끼우고, 판 A4(h18) 위에서 8볼트 → 17프레임 1번 → 혼 h2 → 출력축
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 2번에서 만든 묶음의 모터 혼 홈을 서보모터 출력축에 끼우고, 37프레임 A줄 4번 구멍에 검은 8볼트를 넣어 조여요."
+s3.cam = (0.87, 0.83, False, None, None, None); s3.camSrc = "fit"
+_horn = [q for q in s2.parts if q.n == "모터 혼"][0]
+s3.move_made(Group("2번 묶음", list(s2.parts)), rot_y(90), pivot=_horn.hole("h3")["pos"].copy(), shift=tuple(float(v) for v in recv_shift(_horn, "h3", sv, "p1")), dir=[0, 1, 0], group="2번 묶음", marks="auto", recv=(_horn,))
+s3.attach("8볼트", np.eye(3), {"p1": (pl, "h18")}, joinOrder=2)
+
+# ── 4 ── 교재 49쪽 4번(창고 3, 새 묶음): 315프레임(1칸 앞 +Z·A줄 −X, 3번과 같은 방향) 네 모서리 A1·C1·A15·C15 밑에 20서포트(수나사 위), 위에서 너트 4
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 315프레임 네 모서리 밑에서 20서포트의 나사를 끼우고, 위에서 너트 4개로 조여요."
+s4.cam = (0.89, 0.83, False, None, None, None); s4.camSrc = "fit"
+pl4 = s4.place("315프레임", rot_y(90), (0, partlib.get("20서포트")["holes"][0]["len"] + partlib.get("315프레임")["size"][1] / 2, 0))   # 새 창고 첫 부품(서포트 길이만큼 위)
+for _h in ("h31", "h1", "h45", "h15"):   # A1 · C1 · A15 · C15
+    _sp = s4.attach("20서포트", rot_x(180), {"p1": (pl4, _h)}, joinOrder=1)
+    s4.place_rest("너트", np.eye(3), "h1", pl4, _h, [0, 1, 0], recv=True, via=(_sp, "p1"), dir=[0, 1, 0], joinOrder=2)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
