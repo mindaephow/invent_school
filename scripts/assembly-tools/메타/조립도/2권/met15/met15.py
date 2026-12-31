@@ -116,10 +116,41 @@ for _h in ("h31", "h1", "h45", "h15"):   # A1 · C1 · A15 · C15
     _sp = s4.attach("20서포트", rot_x(180), {"p1": (pl4, _h)}, joinOrder=1)
     s4.place_rest("너트", np.eye(3), "h1", pl4, _h, [0, 1, 0], recv=True, via=(_sp, "p1"), dir=[0, 1, 0], joinOrder=2)
 
+# ── 5 ── 교재 49쪽 5번: 4번 315프레임 묶음을 위에서 내려 A5·C5·A11·C11 구멍으로 3번 묶음의 10서포트 수나사 4개를 끼우고, 위에서 너트 4
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 4번 묶음의 315프레임 A·C줄 5번, 11번 구멍을 아래 묶음의 10서포트 나사에 끼우고, 위에서 너트 4개로 조여요."
+_sup = [q for q in s2.parts if q.n == "10서포트"]
+def _under(h):   # 315프레임 구멍 h 밑의 10서포트(옆 위치가 가장 가까운 것)
+    return min(_sup, key=lambda q: float(np.hypot(*(q.world("peg", q.conn["pegs"][0])["pos"] - pl4.hole(h)["pos"])[[0, 2]])))
+_a5 = [q for q in _sup if q.world("peg", q.conn["pegs"][0])["pos"][2] > 0]; _a5 = min(_a5, key=lambda q: q.p[0])   # 앞(+Z)·A줄(−X)
+s5.move_made(Group("4번 묶음", list(s4.parts)), np.eye(3), shift=tuple(float(v) for v in recv_shift(pl4, "h35", _a5, "p1")), dir=[0, 1, 0], group="4번 묶음", marks="auto", recv=(pl4,))
+for _h in ("h35", "h5", "h41", "h11"):   # A5 · C5 · A11 · C11
+    s5.place_rest("너트", np.eye(3), "h1", pl4, _h, [0, 1, 0], recv=True, via=(_under(_h), "p1"), dir=[0, 1, 0], joinOrder=2)
+
+# ── 6 ── 교재 49쪽 6번: 5번까지 묶음을 뒤집고(옛 +X 가 앞 +Z, 315프레임 1번이 오른쪽 +X) 20서포트 4개 끝에 323프레임 2개를 얹어 5볼트 4(A줄 11·13)
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 묶음을 뒤집어 20서포트가 위로 오게 해요. 양쪽 20서포트 위에 323프레임을 하나씩 얹고, A줄 11번, 13번 구멍에 흰 5볼트 4개로 조여요."
+_FLIP = np.array([[0.0, 0, 1], [0, -1, 0], [1, 0, 0]])
+_g5 = Group("5번 묶음", [q for s in (s1, s2, s3, s4, s5) for q in s.parts])
+_pv = _g5.center()
+_low = Group("뒤집은 자세", [Part(q.n, _FLIP @ q.R, _FLIP @ (q.p - _pv) + _pv, s6) for q in _g5.parts]).lowest()   # 뒤집은 뒤 가장 낮은 곳(높이 재기용 임시 부품)
+s6.move_made(_g5, _FLIP, pivot=_pv, shift=(0, -float(_low), 0), dir=[0, 1, 0], hover=0.01, group="5번 묶음 뒤집기", noGuide=True)   # 바닥에 내려놓는다
+_sp20 = [q for q in s4.parts if q.n == "20서포트"]
+_cx = float(np.mean([q.p[0] for q in _sp20]))
+for _side, _ry in ((1, 90), (-1, -90)):   # 오른쪽(+X) · 왼쪽(−X)
+    _two = sorted([q for q in _sp20 if (q.p[0] - _cx) * _side > 0], key=lambda q: -q.p[2] * _side)   # A줄 11번 = 오른쪽은 앞(+Z), 왼쪽은 뒤(−Z)
+    _f = s6.place_rest("323프레임", rot_y(_ry), "h57", _two[0], "h1", [0, 1, 0], dir=[0, 1, 0], joinOrder=2)
+    for _h in ("h57", "h59"):   # A11 · A13
+        s6.attach("5볼트", np.eye(3), {"p1": (_f, _h)}, joinOrder=3)
+s5.cam = (1.02, 0.73, False, None, None, None); s5.camSrc = "fit"
+s6.cam = (0.30, 0.75, False, None, None, None); s6.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+_bh = next(iter(s5.kw["moveMade"].values()))["hover"]   # 5번: 옮겨 오는 315프레임 묶음이 뜬 거리
+for _q in s5.parts: _q.extra["hover"] = round(_bh + _q.extra["hover"], 1)   # 너트는 판 위에서 — 묶음 띄움 + 너트 자신의 띄움(auto_hover 값)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
