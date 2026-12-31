@@ -1,31 +1,59 @@
 {
 "1": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인프레임": 1,
+"5볼트": 4,
+"22브라켓": 2,
+"8볼트": 4,
+"23브라켓": 2,
+"너트": 4
+},
+"noPart": false
 },
 "2": {
-"parts": {},
-"noPart": true
+"parts": {
+"DC모터": 2,
+"5볼트": 2,
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은기어": 2
+},
+"noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"15서포트": 2,
+"큰기어": 2,
+"39브라켓": 2,
+"링크너트": 2
+},
+"noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4
+},
+"noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은바퀴": 2,
+"10서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"서포트 와셔": 2,
+"5볼트": 2
+},
+"noPart": false
 },
 "8": {
 "parts": {},

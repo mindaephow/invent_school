@@ -97,6 +97,9 @@ def _foot(a, b, d):   # 띄우는 방향에 수직인 면에서 두 상자가 �
     k = int(np.argmax(np.abs(d))); idx = [i for i in range(3) if i != k]
     return all(a[0][i] < b[1][i] and b[0][i] < a[1][i] for i in idx)
 
+def _beyond(L, q, d, gap):   # L 의 제자리가 q 가 기본 거리(자기 길이+gap)로 뜬 자리의 바깥 끝보다 d 쪽으로 더 멀면 겹칠 수 없다 — '아래에 있는 먼저 끼우는 부품'이 아니다(2026-12-31: 반대쪽 모터를 아래로 세어 너트를 100mm 넘게 밀던 것)
+    return float(np.dot(_pose(L)[0], d)) - _len_along(L, d) / 2 > float(np.dot(_pose(q)[0], d)) + _len_along(q, d) * 1.5 + gap
+
 def auto_hover(A, gap=20.0, skip=("리벳",), maxadd=200.0):
     out = []; mine = set()   # mine: 이 함수가 띄움을 정한 부품만 바닥 조정(④) 대상
     byk0 = {"%d:%d" % (s2.index, i): q for s2 in A.steps for i, q in enumerate(s2.parts)}
@@ -113,7 +116,7 @@ def auto_hover(A, gap=20.0, skip=("리벳",), maxadd=200.0):
             qb = _box(q)
             for L in st.parts:   # ② 먼저 끼우는 부품이 같은 길 아래에 있으면 그보다 바깥
                 if L is q or L.extra.get("joinOrder", 1) >= q.extra.get("joinOrder", 1) or L.extra.get("dir") is None or (L.extra.get("seated") and not L.extra.get("moveGuide")): continue   # seated(책이 이미 끼운 모양, 안 움직이는 축 등 — moveGuide 로 같이 떠오르는 seated 블록은 제외)는 먼저 끼우는 부품이 아니다 — 그 뒤 부시를 바깥으로 밀지 않는다(catapult 11번 부시 둘 hover 25.5/97)
-                if float(np.dot(_v(L.extra["dir"]), d)) < 0.99 or not _foot(_box(L), qb, d): continue
+                if float(np.dot(_v(L.extra["dir"]), d)) < 0.99 or not _foot(_box(L), qb, d) or _beyond(L, q, d, gap): continue
                 hl = L.extra.get("hover") or (hovercheck.HOVER_RECV if L.extra.get("recv") else hovercheck.HOVER)
                 need = float(hl) + _len_along(L, d) + hovercheck.MIN_GAP
                 if _hit(qb, _box(L)):   # q 가 L 을 꿰뚫는 자리(T축이 기어 구멍을 지남) — q 의 안쪽 끝이 L 이 뜬 자리의 바깥 끝을 넘도록(사용자 2026-12-06 배틀로봇 3번 T축이 기어 안을 지난 채 시작)
@@ -147,7 +150,7 @@ def auto_hover(A, gap=20.0, skip=("리벳",), maxadd=200.0):
         for q in sorted(qs, key=lambda q: q.extra.get("joinOrder", 1)):
             d = _v(q.extra["dir"]); qb = _box(q); need = 0.0; why = ""
             for L in qs:
-                if L is q or L.extra.get("joinOrder", 1) >= q.extra.get("joinOrder", 1) or float(np.dot(_v(L.extra["dir"]), d)) < 0.99 or not _foot(_box(L), qb, d): continue
+                if L is q or L.extra.get("joinOrder", 1) >= q.extra.get("joinOrder", 1) or float(np.dot(_v(L.extra["dir"]), d)) < 0.99 or not _foot(_box(L), qb, d) or _beyond(L, q, d, gap): continue
                 n_ = _eff(L) + _len_along(L, d) + hovercheck.MIN_GAP
                 if n_ > need: need, why = n_, L.n
             if need > _eff(q) + 1e-6:

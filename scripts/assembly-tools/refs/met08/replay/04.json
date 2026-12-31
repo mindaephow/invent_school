@@ -1,0 +1,18 @@
+{
+ "step": 4,
+ "speed": 0.5,
+ "durationMs": 11536,
+ "moverCount": 6,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "support",
+  "support",
+  "bracket",
+  "bracket",
+  "linknut",
+  "linknut"
+ ],
+ "savedAt": "2026-12-31 14:06:10",
+ "stepHash": "ae18fd07f5ed99ee"
+}
