@@ -69,6 +69,35 @@ for _n in range(1, 25):
 _HIDE = {4: range(1, 4), 6: range(1, 6), 7: range(1, 6), 10: range(1, 10), 11: range(1, 10), 17: range(1, 17), 18: range(1, 17)}
 for _k, _js in _HIDE.items(): A.steps[_k - 1].kw["hideMade"] = {str(_j): "창고 %d 보관" % _SLOT[_j] for _j in _js if _j < _k and _SLOT[_j] != _SLOT[_k]}
 for _k, _js in {5: [4], 8: [6, 7], 12: [10, 11], 19: [17, 18]}.items(): A.steps[_k - 1].kw["showMade"] = _js
+def cols(x, y, z): return np.column_stack([x, y, z]).astype(float)
+_X, _Y, _Z = np.array([1.0, 0, 0]), np.array([0, 1.0, 0]), np.array([0, 0, 1.0])
+R_UPSIDE = cols(_X, -_Y, -_Z)          # 너트 넓은 면(-y)이 위(판 쪽)
+R_MF = cols(_Z, _Y, -_X)               # 메인프레임 긴 변(로컬 x) = 앞(+Z)
+R_315 = cols(-_X, _Y, -_Z)             # 315프레임 가로(로컬 x) = 좌우
+R_23 = cols(-_X, _Y, -_Z)              # 23브라켓: 2구 날개는 바깥(+X), 3구 날개는 안쪽에서 위로
+R_SV = cols(-_Z, -_X, _Y)              # 서보모터: 출력축(+y)=-X(안쪽), 로컬 x=-Z(앞뒤), 로컬 z=위
+R_NUTX = cols(-_Y, _X, _Z)             # 볼트가 +X 로 지날 때 너트 넓은 면이 판(-X) 쪽
+# ── 1 ── 교재 62쪽: 메인프레임 뒤 끝(열 x=-55) 아래에 315프레임(윗줄만 겹침), 위에 23브라켓 2(뒤 끝 = x-55, 가운데 옆 = x-5), 8볼트 6(위)·너트 6(아래)
+s1 = A.steps[0]; s1.kw.pop("noPart", None); s1.note = "[교재 1] 메인프레임 뒤쪽 끝 아래에 315프레임을 대고, 위에 23브라켓 2개를 올려 8볼트 6개와 너트 6개로 조립해요. 너트는 넓은 면이 판을 향해요."
+mf = s1.place("메인프레임", R_MF, (0, 3, 0))
+f315 = s1.place_next("315프레임", R_315, "h31", mf, "h105", offset=(0, -(mf.hole("h105")["len"] + partlib.get("315프레임")["holes"][30]["len"]) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+_brs = []
+for _h in ("h105", "h110"):            # h105 = 뒤 끝(x-55) 줄9, h110 = 가운데 옆(x-5) 줄9 (줄9 = 세계 +X 가장자리)
+    _brs.append(s1.place_next("23브라켓", R_23, "h2", mf, _h, offset=(0, (mf.hole(_h)["len"] + partlib.get("23브라켓")["holes"][1]["len"]) / 2, 0), dir=[0, 1, 0], joinOrder=1))
+for _host_, _h in ((_brs[0], "h2"), (_brs[0], "h1"), (_brs[1], "h2"), (_brs[1], "h1"), (mf, "h53"), (mf, "h1")):
+    _b = s1.attach("8볼트", np.eye(3), {"p1": (_host_, _h)}, joinOrder=2)
+    s1.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
+# ── 2 ── 교재 62쪽: 서보모터를 23브라켓 3구 날개의 맨 위 구멍(h5)에 귀 아래 구멍으로 8볼트 2(안쪽에서)·너트 2(바깥)
+s2 = A.steps[1]; s2.kw.pop("noPart", None); s2.note = "[교재 2] 서보모터를 23브라켓 2개의 맨 위 구멍에 대고 8볼트 2개와 너트 2개로 조립해요. 서보모터는 메인보드 OUT 3 에 연결해 영점을 먼저 잡아요."
+_h_r, _h_f = _brs[0].hole("h5"), _brs[1].hole("h5")
+_sh = partlib.get("서보모터")["holes"]
+_span = abs(_sh[3]["pos"][0] - _sh[1]["pos"][0])           # 서보 귀 구멍 간격(부품 DB 47) — 브라켓 간격(50)과 1.5씩 어긋남: 가운데에 맞춘다
+sv = s2.place_next("서보모터", R_SV, "h5", _brs[0], "h5", offset=(-(_h_r["len"] + _sh[4]["len"]) / 2, 0, (float(_h_f["pos"][2] - _h_r["pos"][2]) - _span) / 2), dir=[0, 1, 0], joinOrder=1)
+for _h in ("h5", "h3"):
+    _b = s2.attach("8볼트", cols(_Y, -_X, _Z), {"p1": (sv, _h)}, joinOrder=2)
+    s2.recv("너트", R_NUTX, {"h1": (_b, "p1")}, joinOrder=3)
+s1.cam = (-2.37, 0.92, False, None, None, None); s2.cam = (-2.07, 1.00, False, None, None, None)
+s1.camSrc = s2.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met16")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
