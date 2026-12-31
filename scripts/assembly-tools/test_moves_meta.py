@@ -70,6 +70,22 @@ def first_diff(a, b, path=""):
     return None
 
 bad = 0
+# 반대쪽 부품(같은 dir·겹칠 수 없는 먼 거리)은 '아래'로 세지 않는다 — 가짜 부품 둘: 먼저 끼우는 L 이 제자리에서 멀면 q 는 기본 거리(자기 길이 6 + 20), 가까우면 L 바깥
+import types, numpy as np, moves_meta as _mv
+def _fake(z):
+    ns = types.SimpleNamespace
+    mk = lambda pz, jo: ns(n="X", p=np.array([0.0, 100.0, pz]), R=np.eye(3), size=np.array([6.0, 6.0, 6.0]), extra={"dir": [0, 0, 1], "joinOrder": jo, **({"hover": 30.0} if jo == 1 else {})})
+    q = mk(0.0, 2); A = ns(steps=[ns(index=1, kw={}, parts=[mk(z, 1), q])], meta={})
+    keep = _mv._size, asmlib.floor_check; _mv._size = lambda pt: pt.size; asmlib.floor_check = lambda *a, **k: []
+    try: _mv.auto_hover(A)
+    finally: _mv._size, asmlib.floor_check = keep
+    return q.extra["hover"]
+_r = _fake(100.0), _fake(10.0)
+_ok = _r[0] == 26.0 and _r[1] > 26.0
+print("%s 먼 반대쪽 부품은 아래로 세지 않음: 먼 %s · 가까운 %s" % ("✅" if _ok else "❌", _r[0], _r[1])); bad += not _ok
+import partlib_meta as partlib
+try: partlib.get("리벳")
+except KeyError: print("⚠ 아래 큐보 조립도 사례는 건너뜀(이 브랜드 부품 목록에 리벳이 없다)"); sys.exit(1 if bad else 0)
 for name, what, spec in CASES:
     src_path = asmpath.resolve(name + ".py"); src = open(src_path, encoding="utf-8").read()
     if isinstance(spec[0], tuple): out, miss = apply_lines(src, spec)
