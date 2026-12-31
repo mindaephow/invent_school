@@ -133,6 +133,38 @@ s10.recv("데코바퀴", _sup9.R, {"h1": (_b10, "p1")}, dir=[0, 1, 0], against=(
 s10.cam = (-0.09, 0.73, False, None, None, None); s10.camSrc = "fit"
 
 
+# ── 11 ── 교재 9쪽: 창고 2의 오른쪽 팔을 5번의 거울 자세로 세워(X축 +90°: 서포트 위, 바퀴는 안쪽 +Z) 37프레임 반대쪽 끝(7열 A·C = h7·h21) 아래에 서포트 2개를 대고, 37프레임 위에서 5볼트 2
+s11 = A.steps[10]; s11.kw.pop("noPart", None); s11.note = "[교재 11] 반대쪽 바퀴 팔을 가져와 서포트 2개를 37프레임 반대쪽 끝에 대고 5볼트 2개로 고정해요. 두 바퀴가 나란히 마주 봐요."
+R_M = cols(_X, _Z, -_Y)
+_s8 = sorted(s8.parts, key=lambda p: p.hole("h1")["pos"][0])      # 왼쪽(-X) 서포트 먼저 — 37프레임 h21(x=25)·h7(x=35)
+_pv = _s8[0].hole("h1")["pos"].copy()
+_tg = f37.hole("h21")["pos"] - _Y * (_s8[0].hole("h1")["len"] + f37.hole("h21")["len"]) / 2
+s11.move_made(Group("오른쪽팔", list(s7.parts) + list(s8.parts) + list(s9.parts) + list(s10.parts)), R_M, pivot=_pv, shift=tuple(float(v) for v in (_tg - _pv)),
+              dir=[0, 0, -1], group="오른쪽팔",
+              marks={id(q): [[float(v) for v in f37.hole(h)["pos"] - _Y * f37.hole(h)["len"] / 2]] for q, h in zip(_s8, ("h21", "h7"))})
+for _h in ("h21", "h7"):
+    s11.attach("5볼트", np.eye(3), {"p1": (f37, _h)}, joinOrder=2)
+# ── 12 ── 교재 9쪽: 메인프레임(긴 변이 두 팔과 직각, 가운데 줄이 팔 중심선)을 6번 315프레임의 뻗은 끝(5열 A·C = h5·h35) 위에 얹고 8볼트 2(위)·너트 2(아래)
+s12 = A.steps[11]; s12.kw.pop("noPart", None); s12.note = "[교재 12] 315프레임의 뻗은 끝 위에 메인프레임을 얹고 8볼트 2개와 너트 2개로 조립해요. 너트는 넓은 면이 프레임을 향해요."
+R_MAIN = cols(-_Z, _Y, _X)          # 긴 변(로컬 x 118)이 세계 Z, 로컬 z(-35 = 팔 쪽 첫 열)가 +X
+mf = s12.place_next("메인프레임", R_MAIN, "h110", f315b, "h5", offset=(0, (f315b.hole("h5")["len"] + partlib.get("메인프레임")["holes"][109]["len"]) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+for _h in ("h110", "h112"):
+    _b = s12.attach("8볼트", np.eye(3), {"p1": (mf, _h)}, joinOrder=2)
+    s12.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
+# ── 13 ── 교재 10쪽: 메인프레임 위(글자 면)에 20서포트 4 를 세우고(로컬 x ±35, z -35·+15) 아래에서 너트 4
+s13 = A.steps[12]; s13.kw.pop("noPart", None); s13.note = "[교재 13] 메인프레임 위에 20서포트 4개를 세우고 아래에서 너트 4개로 조여요."
+for _h in ("h107", "h115", "h29", "h37"):
+    _sp = s13.attach("20서포트", np.eye(3), {"p1": (mf, _h)}, joinOrder=1)
+    s13.place_rest("너트", R_UPSIDE, "h1", mf, _h, toward=(0, -1, 0), via=(_sp, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+
+
+# 12번은 큰 판이 화면 밖으로 잘려 focus(판 모서리·바퀴 바깥 끝, 계산값)를 준다
+_half = lambda p: np.abs(p.R) @ (np.array(partlib.get(p.n)["size"], float) / 2)
+_wh = s4.parts[1]
+_foc = [list(mf.p + _half(mf) * np.array([sx, 0, sz])) for sx in (-1, 1) for sz in (-1, 1)] + [list(_wh.p - np.array([_half(_wh)[0], 0, 0]))]
+s11.cam = (0.40, 0.75, False, None, None, None); s12.cam = (-0.52, 0.83, False, _foc, None, None); s13.cam = (-0.84, 0.72, False, None, None, None)
+for _s in (s11, s12, s13): _s.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
