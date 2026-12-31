@@ -232,6 +232,35 @@ s13.move_made(_cg, _Rc, pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh13), d
 for _h in ("h1", "h3"): s13.attach("5볼트", _cols(X, Z, -Y), {"p1": (_f111, _h)}, joinOrder=2)
 s13.cam = (0.06, 0.88, False, _room(0.06, (47, 25, 10), 55), None, None); s13.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심, 1.69px)
 
+# ── 14 ── 교재 133쪽: 새 묶음(창고 5, 위쪽 집게). 315프레임 양 끝(1번·15번 칸) 위에 115프레임 2개를 직각으로(먼 쪽 -Z), 가운데 9번·11번 칸 위에 135브라켓 2개를
+#   평평한 두 구멍(h1·h2)이 A·C 줄에 오게, 꺾인 날개는 115 반대쪽(+Z)에서 위로. 8볼트 8개는 위에서, 너트 8개는 315프레임 아래에서. 135브라켓은 나사산 없음 → 너트.
+#   책 14번 오른쪽 그림은 위에서 본 모습(화면 위 = -X, 왼쪽 = +Z).
+s14 = A.steps[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 315프레임 양 끝에 115프레임 2개를 직각으로, 9번·11번 칸에 135브라켓 2개를 얹어요. 8볼트 8개를 위에서 넣고 아래에서 너트 8개로 조여요."
+_fr14 = s14.place("315프레임", np.eye(3), (0, partlib.get("315프레임")["size"][1] / 2, 0))
+_f115u = [s14.place_next("115프레임", _cols(Z, Y, -X), "h15", _fr14, _h, offset=(0, _t115(_h, "h15"), 0), dir=[0, 1, 0], joinOrder=1) for _h in ("h1", "h15")]   # 책 위(-X)·아래(+X)
+_br14 = [s14.place_next("135브라켓", _cols(-Z, Y, X), "h1", _fr14, _h, offset=(0, (_t("315프레임", _h) + _t("135브라켓", "h1")) / 2, 0), dir=[0, 1, 0], joinOrder=1) for _h in ("h9", "h11")]
+for _f, _ns in zip(_f115u, (("h1", "h31"), ("h15", "h45"))):
+    for _m, _n9 in zip(("h15", "h13"), _ns):
+        _b = s14.attach("8볼트", np.eye(3), {"p1": (_f, _m)}, joinOrder=2)
+        s14.recv("너트", _bot, {"h1": (_b, "p1")}, dir=[0, -1, 0], against=(_fr14, _n9), holeThick=True, joinOrder=3)
+for _q, _ns in zip(_br14, (("h9", "h39"), ("h11", "h41"))):
+    for _m, _n9 in zip(("h1", "h2"), _ns):
+        _b = s14.attach("8볼트", np.eye(3), {"p1": (_q, _m)}, joinOrder=2)
+        s14.recv("너트", _bot, {"h1": (_b, "p1")}, dir=[0, -1, 0], against=(_fr14, _n9), holeThick=True, joinOrder=3)
+s14.cam = (1.74, 0.21, False, _room(1.74, (0, 5, -20), 45), None, None); s14.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심, 0.50px)
+
+# ── 15 ── 교재 133쪽: 12번의 거울. 30서포트 2개의 수나사(위)를 두 115프레임 먼 끝(1번 칸 = h1)에 아래에서 끼우고 위에서 너트 2(넓은 면이 프레임 쪽).
+#   서포트 아래(암나사)에 가로 115프레임(긴 방향 X)을 대고 5볼트 2개를 아래에서.
+s15 = A.steps[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 30서포트 2개를 두 115프레임 끝 구멍에 아래에서 끼우고 위에서 너트로 조여요. 서포트 아래에 115프레임을 가로로 대고 5볼트 2개를 아래에서 조여요."
+_sp15 = [s15.attach("30서포트", _bot, {"p1": (_f, "h1")}, joinOrder=1) for _f in _f115u]   # [x=-35, x=+35]
+for _f, _q in zip(_f115u, _sp15):
+    s15.place_rest("너트", np.eye(3), "h1", _f, "h1", toward=(0, 1, 0), via=(_q, "p1"), dir=[0, 1, 0], recv=True, joinOrder=2)
+_low15 = s15.place_next("115프레임", np.eye(3), "h1", _sp15[0], "h1", offset=(0, -(_sp15[0].hole("h1")["len"] + _t("115프레임", "h1")) / 2, 0), dir=[0, -1, 0], joinOrder=3)
+for _h in ("h1", "h15"): s15.attach("5볼트", _bot, {"p1": (_low15, _h)}, joinOrder=4)
+s15.cam = (2.47, 0.79, False, _room(2.47, (0, 0, -30), 50), None, None); s15.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심, 1.03px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
