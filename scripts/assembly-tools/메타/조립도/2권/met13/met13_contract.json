@@ -153,8 +153,11 @@
 "noPart": false
 },
 "21": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인보드1": 1,
+"5볼트": 4
+},
+"noPart": false
 },
 "22": {
 "parts": {},

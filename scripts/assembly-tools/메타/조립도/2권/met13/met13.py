@@ -35,8 +35,8 @@ import json, sys
 import numpy as np
 from asmlib_meta import *
 
-A = Asm("met-2-met13", "중장비로봇 트레일러", "교재 21~28쪽 · 중장비로봇 트레일러 (1~22단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+A = Asm("met-2-met13", "중장비로봇 트레일러", "교재 21~28쪽 · 중장비로봇 트레일러 (1~22단계)", camera={"target": [-25, 50, -35], "radius": 550, "theta": 0.65, "phi": 0.9},
+        listNote="리모컨은 조립하지 않는 부품이에요. 조립 부품은 모두 맞아요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met13_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met13_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -313,6 +313,57 @@ _case = s20.place_next("건전지 케이스", _Rcase, "h3", _br8[0], "h3", offse
 for _h in ("h3", "h5", "h16", "h18"): s20.attach("5볼트", cols(X3, Z3, -Y3), {"p1": (_case, _h)}, joinOrder=2)
 s20.cam = (-0.05, 1.18, False, None, None, None); s20.camSrc = "fit"
 
+# ── 21 ── 교재 27쪽 21번(+Z +X 쪽 위에서 뒤를 본 그림 / 오른쪽 = 결합 후 앞): 메인보드1 을 10서포트 4개(7번 115프레임 1·15번 2개 + 8번 윗판 315 A열 2개) 위에 올리고 5볼트 4개를 모서리 구멍에 조인다.
+#   방향: 노란 버튼 = 짐칸(-Z), 핀 헤더 = 건전지(+Z) — 책 21 오른쪽·22 그림. 보드 로컬 +z = 버튼 쪽이므로 y 축 180도.
+s21 = A.steps[20]; s21.kw.pop("noPart", None)
+s21.note = "[교재 21] 메인보드를 10서포트 4개 위에 올리고(핀 단자가 건전지 쪽, 노란 버튼이 짐칸 쪽) 5볼트 4개를 모서리 구멍에 끼워 조여요."
+_s7 = [p for p in s7.parts if p.n == "10서포트"]   # 순서: h1(+X), h15(-X)
+Rmb = cols(-X3, Y3, -Z3)
+mb = s21.place_next("메인보드1", Rmb, "h1", _s7[0], "h1", offset=(0.0, (_s7[0].hole("h1")["len"] + partlib.get("메인보드1")["holes"][0]["len"]) / 2, 0.0), dir=[0.0, 1.0, 0.0], joinOrder=1)
+for _h in ("h1", "h13", "h14", "h26"): s21.attach("5볼트", np.eye(3), {"p1": (mb, _h)}, joinOrder=2)
+s21.cam = (0.64, 0.79, False, [[-170.0, 0.0, 130.0], [110.0, 0.0, -130.0], [0.0, 90.0, 0.0]], None, None); s21.camSrc = "fit"
+
+# ── 22 ── 교재 28쪽 22번(위에서 본 그림, 그림 위 = +Z, 그림 왼쪽 = +X): 선 연결(새 부품 없음). 긴 중간 선은 그리지 않고 양 끝 잭 + 짧은 선.
+#   메인보드 로컬 x=-21.5(=세계 +X) = L(빨강 띠) = 왼쪽 모터, x=+21.5 = R(파랑 띠) = 오른쪽 모터, 검정 선 아래(버튼 쪽 = -Z). 전원(BAT) = 버튼 쪽 옆면 → 건전지 케이스 앞면.
+s22 = A.steps[21]   # noPart 뼈대 그대로
+s22.note = "[교재 22] 전원 케이블을 연결하고, 왼쪽·오른쪽 DC모터 케이블을 메인보드의 같은 쪽 커넥터에 검정 선이 아래로 오게 꽂아요."
+def _smooth(P, n=7):
+    P = [np.array(a, float) for a in P]; Q = [P[0]] + P + [P[-1]]; out = []
+    for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]):
+        for t in np.linspace(0, 1, n, endpoint=False):
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return out + [P[-1]]
+_band = lambda P, r, c: {"pts": [[round(float(v), 2) for v in q] for q in P], "closed": False, "r": r, "color": c}
+_mbw = lambda x, y, z: mb.p + Rmb @ np.array([x, y, z], float)
+cables = []
+_BLK, _WHT = 0x111214, 0xffffff                                   # 메타 DC모터선 = 검정·흰색 2선 + 2핀
+for _mo, _lx, _col in ((moL, -21.5, 0xef4444), (moR, 21.5, 0x38a3ff)):   # 왼쪽 모터 = L(빨강), 오른쪽 = R(파랑)
+    _sg = np.sign(_lx)                                               # 보드 바깥쪽(로컬 x)
+    _out = _mo.R @ np.array([1.0, 0, 0])                             # 선이 모터에서 나가는 쪽(앞)
+    _ends = [_mo.p + _mo.R @ np.array([31.0, -15.5, o]) for o in (1.44, -1.44)]
+    _ends.sort(key=lambda q: q[1])                                   # [아래, 위] — 검정 선이 아래
+    for _dz, _e, _wc in ((1.3, _ends[0], _BLK), (-1.3, _ends[1], _WHT)):   # 보드 쪽: 검정 = 로컬 +z(버튼 쪽)
+        _z = -7.5 + _dz
+        _w = [_mbw(_lx, 9, _z), _mbw(_lx, 13, _z), _mbw(_lx + _sg * 4, 15, _z - 6), _mbw(_lx + _sg * 7, 14, _z - 16)]
+        cables += [_band([_mbw(_lx, 4, _z), _w[0]], 1.2, 0x161616), _band(_smooth(_w), 0.9, _wc), _band([_e, _e + _out * 16], 0.9, _wc)]
+    cables.append(_band([_mbw(_lx, 8.2, -9.6), _mbw(_lx, 8.2, -5.4)], 1.5, _col))   # 색 띠(보드 쪽): 2핀 줄(로컬 z)만
+    _c = _mo.p + _mo.R @ np.array([31.0, -15.5, 0]) + _out * 8
+    _zv = _mo.R @ np.array([0, 0, 1.0])
+    cables.append(_band([_c - _zv * 2.2, _c + _zv * 2.2], 1.5, _col))   # 색 띠(모터 쪽)
+_j = _mbw(-16.5, 1.5, 35.5)                                        # 전원 단자(버튼 쪽 옆면)
+cables += [_band([_j, _mbw(-16.5, 1.5, 40.5)], 2.2, 0x111111),
+           _band(_smooth([_mbw(-16.5, 1.5, 40.5), _mbw(-16.0, 4, 45), _mbw(-12, 9, 46.5), _mbw(-6, 12, 45)]), 1.4, 0x111111)]
+_cj = _case.p + _case.R @ np.array([0.0, 6.5, 25.0])               # 케이스 앞면의 선 구멍(위쪽 둥근 자리)
+_cf = _case.R @ np.array([0.0, 1.0, 0.0])                          # 케이스 앞면이 보는 쪽(+Z)
+cables += [_band([_cj, _cj + _cf * 5], 2.2, 0x111111),
+           _band(_smooth([_cj + _cf * 5, _cj + _cf * 9 + (0, 4, 0), _cj + _cf * 8 + (0, 12, 0), _cj + _cf * 2 + (0, 18, 0)]), 1.4, 0x111111)]
+s22.kw["bands"] = cables; s22.kw["madeNoPart"] = True
+s22.kw["bookMark"] = {"type": "caution", "label": "모터선 왼쪽 L(빨강) · 오른쪽 R(파랑) · 검정 선 아래"}
+s22.cam = (3.14, 0.12, False, None, None, None); s22.camSrc = "eye"
+# 완성: 케이블 + 리모컨 모드 1번 칸 불(메타 보드 좌표 — cable3_meta.mode_mark 는 큐보 좌표라 쓰지 않는다)
+A.meta["finalBands"] = cables + [_band([_mbw(-15.5 - 1.6, 6.3, -15.5), _mbw(-15.5 + 1.6, 6.3, -15.5)], 1.45, 0x29a9e0)]
+A.meta["finalSlot"] = 0
+
 # 창고 정리(책 2~22번 그림): 창고 1 =앞부분(1~7·9·10·19~22), 2 = 윗판(8), 3 = 짐칸(11·12·14~18), 4 = 뒷바퀴(13)
 _HIDE = {8: list(range(1, 8)), 11: list(range(1, 11)), 12: list(range(1, 11)), 13: list(range(1, 13)), 14: list(range(1, 11)), 15: list(range(1, 11)), 16: list(range(1, 11)), 17: list(range(1, 11)), 18: list(range(1, 11))}
 _SHOW = {9: [8], 14: [13], 19: list(range(11, 19))}   # 9: 윗판을 앞부분에, 14: 바퀴를 짐칸에, 19: 짐칸을 앞부분에 합친다
@@ -323,6 +374,7 @@ for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+A.meta.setdefault("lift", {}); A.meta["lift"][str(len(A.steps) + 1)] = A.meta["lift"].get(str(len(A.steps)), 0.0)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
