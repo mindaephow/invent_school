@@ -126,6 +126,49 @@ _R5 = cols(_Z, -_X, -_Y)
 s5.move_made(Group("링크 묶음", s4.parts), _R5, pivot=tuple(horn.hole("h3")["pos"]), shift=tuple(np.array(sv.peg("p1")["pos"], float) - horn.hole("h3")["pos"]), dir=[-1, 0, 0], recv=(horn,), marks="auto")
 s5.attach("8볼트", cols(_Y, -_X, _Z), {"p1": (fr1, "h1")}, joinOrder=2)
 s5.cam = (-2.20, 0.87, False, None, None, None); s5.camSrc = "fit"
+# ── 6 ── 교재 63쪽: 새 창고 3(눕혀 조립). 다리 2벌 = 37프레임(긴 축 앞뒤, 위) 아래에 끝(-Z)은 경첩 날개, 앞(+Z)은 39브라켓(옆 날개는 아래로). 구멍은 판 네 귀(끝 열, 줄 A·C).
+s6 = A.steps[5]; s6.kw.pop("noPart", None); s6.note = "[교재 6] 37프레임 2장에 한쪽 끝은 경첩, 다른 끝은 39브라켓을 아래에 대고 8볼트 8개와 너트 8개로 조립해요. 다리 2개는 좌우 대칭이에요."
+_fh = lambda x, z: next(h["id"] for h in partlib.get("315프레임")["holes"] if np.allclose(f315.hole(h["id"])["pos"][[0, 2]], (x, z), atol=0.1))
+_LEG = 30.0                                  # 다리 가운데 x: 8번에서 39 날개 구멍(10 간격)이 315프레임 끝줄 x=±25·±35 에 온다
+R_37 = rot_y(90)                             # 긴 축(로컬 x) = 앞뒤, 로컬 -x 끝(열 1) = +Z(브라켓 쪽)
+R_39 = cols(_Z, -_Y, _X)                     # 옆 날개(로컬 +x) = +Z(바깥 끝), 날개는 아래로
+_legs = []
+for _sx in (-1, 1):                          # -1 = 책 왼쪽 다리, +1 = 책 오른쪽 다리
+    if not _legs: _bd = s6.place("37프레임", R_37, (_sx * _LEG, 1, 0))
+    else: _bd = s6.place_next("37프레임", R_37, "h11", _legs[0]["bd"], "h11", offset=(2 * _LEG, 0, 0))
+    _br = s6.place_next("39브라켓", R_39, "h7", _bd, "h1", offset=(0, -(_bd.hole("h1")["len"] + partlib.get("39브라켓")["holes"][6]["len"]) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+    # ⚠ 미해결: 부품 DB '경첩'에 구멍이 없어 손 좌표 없이 놓을 수 없다(자석 결합 규칙이 저장을 막는다). DB 에 날개 구멍이 들어오면 아래가 그대로 놓는다.
+    _hh = [h["id"] for h in partlib.get("경첩")["holes"] if abs(h["pos"][0] - 5) < 0.6 and h["pos"][2] > 0]
+    _hg = s6.place_next("경첩", np.eye(3), _hh[0], _bd, "h7", offset=(0, -(_bd.hole("h7")["len"] + partlib.get("경첩")["holes"][0]["len"]) / 2, 0), dir=[0, -1, 0], joinOrder=1) if _hh else None
+    for _h in ("h1", "h15", "h7", "h21"):    # 앞 두 곳 = 브라켓 쪽(39 구멍까지), 뒤 두 곳 = 경첩 쪽
+        _b = s6.attach("8볼트", np.eye(3), {"p1": (_bd, _h)}, joinOrder=2)
+        s6.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
+    _legs.append({"sx": _sx, "bd": _bd, "br": _br, "hg": _hg})
+s6.cam = (0.23, 0.79, False, None, None, None); s6.camSrc = "fit"
+# ── 7 ── 교재 64쪽: 22브라켓 2개를 39브라켓 평면의 날개 쪽 구멍 줄(h1·h3)에, 세운 날개는 바깥쪽. 5볼트 4(아래에서, 22브라켓 나사산이라 너트 없음).
+s7 = A.steps[6]; s7.kw.pop("noPart", None); s7.note = "[교재 7] 39브라켓 위에 22브라켓을 세운 날개가 바깥을 보게 올리고, 아래에서 5볼트 4개로 조여요. 좌우 대칭이에요."
+for _L in _legs:
+    _br, _sx = _L["br"], _L["sx"]
+    _r22 = np.eye(3) if _sx > 0 else rot_y(180)
+    _h39 = "h1" if _sx > 0 else "h3"                                   # 바깥쪽 구멍
+    _L["b22"] = s7.place_next("22브라켓", _r22, "h1", _br, _h39, offset=(0, (_br.hole(_h39)["len"] + partlib.get("22브라켓")["holes"][0]["len"]) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+    _L["v"] = [s7.attach("5볼트", R_UPSIDE, {"p1": (_br, _h)}, joinOrder=2) for _h in ("h1", "h3")]
+s7.cam = (0.28, 0.92, False, None, None, None); s7.camSrc = "fit"
+# ── 8 ── 교재 64쪽: 두 다리를 세워(경첩 위, 39 옆 날개가 아래에서 앞(+Z)으로) 메인프레임 뒤 끝 315프레임 끝줄(z=-65, x=±25·±35) 위에 39 날개를 대고 아래에서 5볼트 4개. 책은 아래에서 본 그림.
+s8 = A.steps[7]; s8.kw.pop("noPart", None); s8.note = "[교재 8] 다리 2개를 세워 39브라켓 옆 날개를 315프레임 뒤쪽 끝 구멍 위에 대고, 아래에서 5볼트 4개로 조여요. 책 그림은 아래에서 올려다본 모습이에요."
+_R8 = cols(-_X, -_Z, -_Y)                                            # 긴 축 -Z(경첩) → 위, 판 윗면 → 뒤(-Z), 39 날개 → 앞(+Z)
+_ft = f315.hole(_fh(25, -65)); _ftop = _ft["pos"][1] + _ft["len"] / 2
+for _L in _legs: _L["all"] = [p for p in s6.parts + s7.parts if np.sign(p.p[0]) == _L["sx"]]   # 옮기기 전에 다리별로 나눈다(옮기면 p 가 바뀐다)
+for _L in _legs:
+    _br, _sx, _gp = _L["br"], _L["sx"], _L["all"]
+    _piv = np.array(_br.hole("h10")["pos"], float)                       # 39 날개 구멍(판 가운데에서 x+5)
+    _xf = -_sx * _LEG - 5                                               # 세우면 좌우가 뒤집힌다(-X → +X)
+    _to = np.array((_xf, _ftop + _br.hole("h10")["len"] / 2, -65.0))
+    s8.move_made(Group("다리 %s" % ("왼" if _sx < 0 else "오른"), _gp), _R8, pivot=tuple(_piv), shift=tuple(_to - _piv), dir=[0, 1, 0], recv=(_br,), marks="auto")
+for _x in (25, 35):
+    for _sg in (1, -1):
+        s8.attach("5볼트", R_UPSIDE, {"p1": (f315, _fh(_sg * _x, -65))}, joinOrder=2)
+s8.cam = (2.60, 0.90, False, None, None, None); s8.camSrc = "eye"
 import stepchecks_meta; stepchecks_meta.apply(A, "met16")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
