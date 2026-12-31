@@ -1736,7 +1736,7 @@
     const PAIR = [['', '<b>R을 누른 채</b> <b>POWER</b> 켜기' + mtRow(mtRemote('r') + '<b style="font-size:22px;">+</b>' + mtPower)]];
     const ZERO = ['🔧 서보모터 영점 잡기', [['1', '서보모터를 <b>달기 전에</b> <b>OUT 3</b>에 꽂아요(검정색 선이 위).'], ['2', '메인보드 전원을 켜서 <b>영점</b>을 잡아요.'], ['3', '그다음 서보모터를 조립해요.']]];
     const mt = (n, mode, leds, o) => { DRIVE['met-2-' + n] = cubo(Object.assign({ mode: mode + '번 모드', leds, board: mtBoard, remote: true, moves: CSTD, motor: DC, batt: 'AA 건전지를 + − 방향에 맞춰 넣어요.', pair: PAIR }, o)); };
-    mt('met12', 1, [1]);
+    mt('met12', 1, [1], { moves: [...CSTD, ['전진 + 좌회전<br><small>함께 눌러요</small>', ['U', 'L']], ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']]] });
     mt('met13', 1, [1], { special: ['🔩 링크너트 조이는 법', [['1', '링크너트를 <b>꽉</b> 조여요.'], ['2', '바퀴가 잘 돌도록 <b>살짝만</b> 풀어요.'], ['3', '너무 많이 풀면 바퀴가 <b>휘어져요</b>.']]] });
     mt('met14', 6, [1, 2], { servo: 3, motor: DC + '<br>LED센서 → <b>OUT 1</b>', moves: [...CSTD, ['슈팅(발 올리기)', 'F1']], special: ZERO });
     mt('met15', 5, [1, 4], { servo: 3, moves: [['초기화', 'U'], ['초기화', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['두 발 동시 발사', 'F1'], ['왼쪽 발사', 'F4'], ['오른쪽 발사', 'F2']], warn: '사람이나 동물을 향해 절대 발사하지 않아요.',

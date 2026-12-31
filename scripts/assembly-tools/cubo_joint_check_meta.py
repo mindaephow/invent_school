@@ -29,7 +29,7 @@ def view(A, k):
 cc.view = view
 
 # 규칙 10: 방향 있는 부품의 "특징 방향"(부품 로컬 축, 설명). 부품 실측(measure_part)에서 확인한 것만 적는다 — 새 부품은 실측 뒤에 추가.
-DIRECTIONAL = {"메인보드": ((0, 0, 1), "버튼 줄 쪽(+z)")}
+DIRECTIONAL = {"메인보드": ((0, 0, 1), "버튼 줄 쪽(+z)"), "메인보드1": ((0, 0, 1), "버튼 줄 쪽(+z)")}
 _AX = {"+X": (1, 0, 0), "-X": (-1, 0, 0), "+Y": (0, 1, 0), "-Y": (0, -1, 0), "+Z": (0, 0, 1), "-Z": (0, 0, -1)}
 def _axis_vec(s): return np.array(_AX[s], float) if s in _AX else None
 def _axis_name(w):

@@ -18,3 +18,14 @@ for g, jid, side, step, ms, base in W:
     post("ivs_assembly_joints", [dict(assembly_id=A, joint_id=jid, name=side + " 앞 데코바퀴 축", step=step, group_id=g, kind="axis", rides_group_id=None, is_driver=False,
         part_a=ms[0], part_b=base, pivot_x=0, pivot_y=-5, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
         note=NOTE + "서포트 돌기가 팔 프레임 1열 구멍에서 돈다(모터 없음).")])
+
+# 20번 뒷바퀴(중간바퀴): DC모터 육각 축에 바로 끼우고 너트 먼저 끼운 32모터볼트로 조인다 — 바퀴·너트·볼트가 모터 축과 함께 돈다(칠할 축 = 볼트)
+B = [("wheel3", "wheel_axis3", "-Z", ["32모터볼트 1번", "중간바퀴 1번", "너트 21번"], "DC모터 1번"),
+     ("wheel4", "wheel_axis4", "+Z", ["32모터볼트 2번", "중간바퀴 2번", "너트 22번"], "DC모터 2번")]
+for g, jid, side, ms, base in B:
+    if jid in HAVE: print(jid, "이미 등록됨"); continue
+    post("ivs_assembly_joint_groups", [dict(assembly_id=A, group_id=g, name=side + " 뒷바퀴 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id=jid,
+        members=[{"name": n} for n in ms], note="바퀴가 모터 육각 축에 물려 너트·32모터볼트와 함께 돈다(20번).")])
+    post("ivs_assembly_joints", [dict(assembly_id=A, joint_id=jid, name=side + " 뒷바퀴 모터 축", step=20, group_id=g, kind="axis", rides_group_id=None, is_driver=True,
+        part_a=ms[0], part_b=base, pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note=NOTE + "[모터직결] DC모터 육각 축으로 도는 구동 바퀴.")])
