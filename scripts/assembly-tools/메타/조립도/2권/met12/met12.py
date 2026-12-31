@@ -278,6 +278,19 @@ for _h, _, _ in _W22:
 s22.cam = (-1.13, 0.90, False, _foc + [_top, [131.0, 93.2, -80.0], [131.0, 93.2, 43.0]], None, None); s22.camSrc = "fit"   # mkfit3d 22_axes(2.31 px)
 
 
+# ── 23 ── 교재 13쪽: 20서포트 4개 위에 건전지 케이스(날개 위·몸통 아래)를 얹고 그 날개 위에 메인보드1, 위에서 8볼트 4(서포트 암나사, 너트 없음). 노란 버튼 = 뒤(+X), 핀 커넥터 = 앞(-X), L 모터 잭 = +Z(24번 위에서 본 그림)
+s23 = A.steps[22]; s23.kw.pop("noPart", None); s23.note = "[교재 23] 서포트 4개 위에 건전지 케이스를 놓고 그 위에 메인보드를 겹쳐 올린 뒤 8볼트 4개로 조여요. 노란 버튼이 뒤(날개 쪽)를 향해요."
+R_MB = cols(-_Z, _Y, _X)          # 로컬 +z(버튼·BAT) → +X(뒤), 로컬 +x(R 잭) → -Z
+R_CASE = cols(_Z, -_Y, _X)        # 케이스는 뒤집어 날개가 위·몸통이 아래(전원 단자는 메인보드 BAT 와 같은 +X)
+_sp23 = next(p for p in s13.parts if p.n == "20서포트" and p.p[0] < mf.p[0] and p.p[2] > mf.p[2])
+_hl23 = lambda n, h: next(x["len"] for x in partlib.get(n)["holes"] if x["id"] == h)
+case = s23.place_next("건전지 케이스", R_CASE, "h26", _sp23, "h1", offset=(0, (_sp23.hole("h1")["len"] + _hl23("건전지 케이스", "h26")) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+mb = s23.place_next("메인보드1", R_MB, "h13", case, "h26", offset=(0, (_hl23("건전지 케이스", "h26") + _hl23("메인보드1", "h13")) / 2, 0), dir=[0, 1, 0], joinOrder=2)
+for _h in ("h13", "h26", "h3", "h16"):
+    s23.attach("8볼트", np.eye(3), {"p1": (mb, _h)}, joinOrder=3)
+s23.cam = (-1.03, 0.70, False, _foc + [_top], None, None); s23.camSrc = "fit"   # mkfit3d 23_axes(1.36 px)
+
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
