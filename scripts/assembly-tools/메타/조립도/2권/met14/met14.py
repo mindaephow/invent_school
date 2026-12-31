@@ -162,6 +162,27 @@ _hv10 = round(float(_in10 + _sh10[0] - (mf.p[0] - mf.conn["size"][0] / 2) + 20),
 s10.move_made(Group("오른쪽 바퀴 팔", _arm10), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh10), dir=[-1, 0, 0], hover=_hv10, group="오른쪽 바퀴 팔", marks="auto", recv=(_brf8, _brb8))
 s10.cam = (-1.97, 0.74, False, None, None, None); s10.camSrc = "fit"
 
+# ── 11 ── 교재 38쪽: 오른쪽(-X) 팔 315프레임 앞 바깥에 315프레임 1개를 덧댄다(링: 새 판 1·7열 1·3줄 ↔ 기존 9·15열 1·3줄), 8볼트 4(바깥)+너트 4(안). 새 판 13열 아랫줄에 10서포트(바깥)+너트(안)
+s11 = A.steps[10]; s11.kw.pop("noPart", None); s11.note = "[교재 11] 오른쪽 팔 앞 끝 바깥에 315프레임을 덧대고 8볼트 4개와 너트 5개로 조여요. 앞쪽 아랫줄의 10서포트도 너트로 조여요."
+_o8 = arm8[0].hole("h9")   # 기존 팔 9열 아랫줄 = 새 판 1열 아랫줄(h1)
+ext8 = s11.place_next("315프레임", R_FRX8, "h1", arm8[0], "h9", offset=(-_o8["len"], 0, 0), dir=[-1, 0, 0], joinOrder=1)
+for _h in ("h1", "h31", "h7", "h37"):   # 새 판 1·7열 아랫줄·윗줄
+    _b = s11.attach("8볼트", R_NX, {"p1": (ext8, _h)}, joinOrder=2)
+    s11.recv("너트", R_BX, {"h1": (_b, "p1")}, joinOrder=3)
+_sp11 = s11.attach("10서포트", R_NX, {"p1": (ext8, "h13")}, joinOrder=2)   # 13열 아랫줄, 서포트는 바깥
+s11.place_rest("너트", R_BX, "h1", ext8, "h13", toward=(1, 0, 0), via=(_sp11, "p1"), dir=[1, 0, 0], recv=True, joinOrder=3)
+s11.cam = (-1.61, 0.96, False, None, None, None); s11.camSrc = "fit"
+# ── 12 ── 교재 38쪽: 왼쪽(+X) 팔에 11번의 거울(윗줄이 h1, 아랫줄이 h31)
+s12 = A.steps[11]; s12.kw.pop("noPart", None); s12.note = "[교재 12] 왼쪽 팔 앞 끝 바깥에도 같은 방법으로 315프레임을 덧대고 8볼트 4개와 너트 5개로 조여요. 앞쪽 아랫줄의 10서포트도 너트로 조여요."
+_o5 = arm[0].hole("h9")   # 기존 팔 9열 윗줄 = 새 판 1열 윗줄(h1)
+ext5 = s12.place_next("315프레임", R_FRX, "h1", arm[0], "h9", offset=(_o5["len"], 0, 0), dir=[1, 0, 0], joinOrder=1)
+for _h in ("h1", "h31", "h7", "h37"):
+    _b = s12.attach("8볼트", R_BX, {"p1": (ext5, _h)}, joinOrder=2)
+    s12.recv("너트", R_NX, {"h1": (_b, "p1")}, joinOrder=3)
+_sp12 = s12.attach("10서포트", R_BX, {"p1": (ext5, "h43")}, joinOrder=2)   # 13열 아랫줄(왼쪽 판은 h31 줄이 아랫줄)
+s12.place_rest("너트", R_NX, "h1", ext5, "h43", toward=(-1, 0, 0), via=(_sp12, "p1"), dir=[-1, 0, 0], recv=True, joinOrder=3)
+s12.cam = (1.61, 0.97, False, None, None, None); s12.camSrc = "fit"
+
 # 04 창고 정리:책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
 for _n in range(2, 21):
     _h = {str(_m): "%d번(창고 %d)" % (_m, _SLOT[_m]) for _m in range(1, _n) if _SLOT[_m] != _SLOT[_n] and not (_SLOT[_n] == 1 and _n >= {2: 7, 3: 10, 4: 17}[_SLOT[_m]])}
