@@ -310,6 +310,7 @@ _BENT_LEGS["135브라켓"] = [(np.array((6.89, -6.75, 0.0)), np.array((9.75, 0.5
 _BENT_LEGS["8볼트"] = [(np.array((0.0, -0.6, 0.0)), np.array((1.5, 4.0, 1.5)), np.eye(3)), (np.array((0.0, 4.0, 0.0)), np.array((2.5, 0.6, 2.5)), np.eye(3))]   # 메타 8볼트: 몸통 + 머리(기울여 끼운 볼트의 네모 모서리 오탐)
 
 _BENT_LEGS["건전지 케이스"] = [(np.array((0.0, -5.5, 0.0)), np.array((37.5, 1.0, 32.5)), np.eye(3)), (np.array((0.0, 1.0, 0.0)), np.array((32.0, 5.5, 35.5)), np.eye(3))]   # 메타: 구멍 날개 + 몸통(폭 64) — 꽉 찬 상자면 날개 밑 지지대를 몸통이 지나는 것으로 오탐
+_BENT_LEGS["메인보드1"] = _BENT_LEGS["메인보드2"] = [(np.array((0.0, -5.0, 0.0)), np.array((37.5, 1.0, 32.5)), np.eye(3)), (np.array((0.0, 0.5, 0.0)), np.array((32.0, 5.5, 35.5)), np.eye(3))]   # 메타: 건전지 케이스와 같은 metaCase(날개 2 + 높이 12 몸통) — met11 21번 너트 4개 오탐(2027-01-01)
 
 # 메타 모터 혼·작은바퀴(치수 = scripts/make-metasky-parts.mjs metaHorn·metaSmallWheel, 로컬 = 부품 가운데 기준) — 꽉 찬 상자면 턱 사이에 앉는 프레임·보스 옆 너트·육각 보스에 들어가는 서포트가 "통과 못 함"으로 오탐(met02 5·6번, 2026-12-30)
 _BENT_LEGS["모터 혼"] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in (
@@ -538,6 +539,12 @@ def shallow_bad(A, k, tol=2.0, lat=1.5, ov=0.5):
                 if abs(t0) > ln + hl + 1 or float(np.linalg.norm(w - t0 * hd)) > lat: continue
                 _hf = float(np.dot(d, hd)) * ln / 2; a, b = sorted((t0 - _hf, t0 + _hf)); o = min(b, hl / 2) - max(a, -hl / 2)
                 short = min(ln, hl) - o
+                if short > tol:   # 사이에 낀 다른 부품의 구멍(판 두께)을 지나간 만큼은 모자람이 아니다(10서포트 → 건전지 케이스 날개 → 20서포트, met11 20번)
+                    for g, _gid, gp, gd, gl in holes:
+                        if g is q or g is h or abs(abs(float(np.dot(d, gd))) - 1) > 0.02: continue
+                        u = pos - gp; s0 = float(np.dot(u, gd))
+                        if float(np.linalg.norm(u - s0 * gd)) > lat: continue
+                        _gf = float(np.dot(d, gd)) * ln / 2; e, f_ = sorted((s0 - _gf, s0 + _gf)); short -= max(0.0, min(f_, gl / 2) - max(e, -gl / 2))
                 if o > ov and short > tol:
                     out.setdefault((id(q), c["id"], id(h), hid), (q, c["id"], h, hid, short))
     res = []

@@ -48,7 +48,7 @@ def brief(name, n, a):
         "- 저장소 %s, 명령은 scripts/assembly-tools 에서. 인수인계 아이디: %s" % (pcenv.repo_root(), uid),
         "- 이 조립도는 %s — `handoff.py --시작` 은 돌리지 않는다(이미 진행 중이면 ✓·📷·❄ 가 지워진다). `set_active.py %s` 는 감독이 돌렸다. finish_guard 는 감독이 관리한다." % ("이미 진행 중(작업 범위 %d번까지)" % up if up else "처음 시작이다 — 그래도 `--시작` 은 감독이 돌린다", name),
         "- 화면: 사용자가 로그인한 브라우저 패널 탭 **http://localhost:%s** 만 쓴다(다른 포트로 옮기지 않는다). 브라우저 도구마다 tabs_context 의 로그인된 탭 tabId 를 지정한다 — 안 하면 로그인 안 된 새 탭이 열릴 수 있다." % port,
-        "- `number_start.py %s %s` 가 앞 번호 증거 때문에만 막히면 `--연속`." % (name, n),
+        "- `%s.py %s %s` 가 앞 번호 증거 때문에만 막히면 `--연속`." % (brand_tool(name, "number_start"), name, n),
         "- 진행기록: %s · 인수인계: 인수인계.md" % prog,
     ]
     if memo: lines.append("- 감독 메모: " + memo)
