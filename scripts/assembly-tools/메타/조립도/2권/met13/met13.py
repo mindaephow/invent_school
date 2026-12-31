@@ -103,6 +103,35 @@ for _h in ("h35", "h41"):
     s3.attach("20서포트", np.eye(3), {"p1": (_s40, "h1")}, joinOrder=3)
 s3.cam = (0.44, 0.69, False, None, None, None); s3.camSrc = "fit"
 
+# ── 4 ── 교재 22쪽 4번(-Z 쪽에서 본 그림): 115프레임 5번·11번 구멍에 40서포트 + 아래 너트, 위에 20서포트(3번과 같은 방식). 링 칸 = 책 확대로 왼쪽 볼트(1번)부터 센 5·11번.
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 115프레임 5번·11번 구멍에 40서포트를 세우고 아래에서 너트로 조여요. 그 위에 20서포트를 돌려 끼워요."
+for _h in ("h5", "h11"):
+    _s40 = s4.attach("40서포트", np.eye(3), {"p1": (f115, _h)}, joinOrder=1)
+    s4.place_rest("너트", _Rn, "h1", f115, _h, (0, -1, 0), via=(_s40, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+    s4.attach("20서포트", np.eye(3), {"p1": (_s40, "h1")}, joinOrder=3)
+s4.cam = (2.44, 0.77, False, None, None, None); s4.camSrc = "fit"
+
+# ── 5 ── 교재 22쪽 5번: 115프레임 가운데 8번 구멍(5·11번 사이 한가운데)에 10서포트 1개 + 아래 너트 1개.
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 115프레임 가운데 8번 구멍에 10서포트를 세우고 아래에서 너트로 조여요."
+sup10 = s5.attach("10서포트", np.eye(3), {"p1": (f115, "h8")}, joinOrder=1)
+s5.place_rest("너트", _Rn, "h1", f115, "h8", (0, -1, 0), via=(sup10, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+s5.cam = (2.49, 0.76, False, None, None, None); s5.camSrc = "fit"
+
+# ── 6 ── 교재 22쪽 6번(-Z 쪽에서 본 그림, 화면 왼쪽 = +X): 10서포트 위에 111프레임 2개(11번 구멍)를 V자로 겹치고(아래 = -X 쪽, 위 = +X 쪽 — 오른쪽 칸에서 +X 프레임 모서리가 위로 지나감), 와셔, 링크볼트 순으로 쌓아 링크볼트를 서포트 암나사에 조인다.
+#   벌린 각 _TH = 프레임이 X 축에서 뒤(-Z)로 벌어진 각(책 그림을 카메라로 풀어 읽은 값)
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 111프레임 2개의 11번 구멍을 10서포트 위에 V자로 겹쳐 놓고 와셔를 올린 뒤 링크볼트를 조여요. 두 프레임은 링크볼트를 중심으로 돌 수 있어요."
+_TH = np.radians(45.0)
+_f111 = lambda sg: cols(np.array([sg * np.cos(_TH), 0.0, np.sin(_TH)]), Y3, np.cross(np.array([sg * np.cos(_TH), 0.0, np.sin(_TH)]), Y3))   # local +x(11번 쪽) = 바깥 끝 → 링크볼트 쪽. sg=+1: -X 프레임, -1: +X 프레임
+# 프레임·와셔는 받는 돌기가 없어(10서포트는 암나사) 손 안내점을 두지 않는다 — 링크볼트 돌기가 꿰는 맞물림으로 화면이 안내점을 정한다
+link_r = s6.place_rest("111프레임", _f111(1.0), "h11", sup10, "h1", (0, 1, 0), dir=[0, 1, 0], joinOrder=1)
+link_l = s6.place_rest("111프레임", _f111(-1.0), "h11", link_r, "h11", (0, 1, 0), dir=[0, 1, 0], joinOrder=2)
+_wa = s6.place_rest("와셔", np.eye(3), "h1", link_l, "h11", (0, 1, 0), dir=[0, 1, 0], joinOrder=3)
+lbolt = s6.attach("링크볼트", np.eye(3), {"p1": (_wa, "h1")}, joinOrder=4)
+s6.cam = (-3.14, 0.80, False, None, None, None); s6.camSrc = "fit"
+
 # 창고 정리(책 2~22번 그림): 창고 1 = 앞부분(1~7·9·10·19~22), 2 = 윗판(8), 3 = 짐칸(11·12·14~18), 4 = 뒷바퀴(13)
 _HIDE = {8: list(range(1, 8)), 11: list(range(1, 11)), 12: list(range(1, 11)), 13: list(range(1, 13)), 14: list(range(1, 11)), 15: list(range(1, 11)), 16: list(range(1, 11)), 17: list(range(1, 11)), 18: list(range(1, 11))}
 _SHOW = {9: [8], 14: [13], 19: list(range(11, 19))}   # 9: 윗판을 앞부분에, 14: 바퀴를 짐칸에, 19: 짐칸을 앞부분에 합친다

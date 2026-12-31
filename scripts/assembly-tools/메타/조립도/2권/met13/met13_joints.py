@@ -1,0 +1,15 @@
+# met13 관절 등록: 6번 링크볼트 — 111프레임 2개(V자 연결대)가 링크볼트 하나로만 물려 돈다. 이미 있으면 건너뜀. python 메타/조립도/2권/met13/met13_joints.py (scripts/assembly-tools 에서)
+import os, sys, json, urllib.request
+sys.path.insert(0, os.getcwd())
+import _jq_meta as _jq
+A = "met-2-met13"
+NOTE = "[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 10서포트 암나사에 조인 링크볼트를 축으로 111프레임 2개가 돈다(6번). 사용자 확인 필요."
+G = dict(assembly_id=A, group_id="hitch1", name="트레일러 연결대 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="hitch_axis1",
+         members=[{"name": n} for n in ("111프레임 1번", "111프레임 2번")], note=NOTE)
+J = dict(assembly_id=A, joint_id="hitch_axis1", name="트레일러 연결 축(링크볼트)", step=6, group_id="hitch1", kind="axis", rides_group_id=None, is_driver=False,
+         part_a="링크볼트 1번", part_b="111프레임 1번", pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None, note=NOTE)
+if _jq.get("ivs_assembly_joints", "assembly_id=eq.%s&joint_id=eq.hitch_axis1&select=joint_id" % A): sys.exit("이미 등록됨")
+for t, row in (("ivs_assembly_joint_groups", G), ("ivs_assembly_joints", J)):
+    urllib.request.urlopen(urllib.request.Request(_jq.U + "/rest/v1/" + t, data=json.dumps([row]).encode("utf-8"), method="POST",
+        headers={"apikey": _jq.K, "Authorization": "Bearer " + _jq.K, "Content-Type": "application/json", "Prefer": "return=minimal"}))
+    print(t, "1 등록")
