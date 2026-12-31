@@ -289,7 +289,7 @@ for _h in ("h3", "h11"):
 s18.cam = (0.04, 0.67, False, [[-135.0, 0.0, 0.0], [100.0, 0.0, 0.0], [0.0, 0.0, 190.0], [0.0, 45.0, -45.0]], None, None); s18.camSrc = "fit"
 
 # ── 19 ── 교재 27쪽 19번(+Z 쪽 위에서 뒤를 본 그림): 창고 3 짐칸 전체를 -Z 쪽에서 앞부분으로 밀어 뒤쪽 10서포트 2개(18번)를 111프레임 두 끝 구멍(h1) 밑에 대고 5볼트 2개를 위에서 111 을 지나 서포트 암나사에 조인다.
-#   근거: 책 19 분홍 링 = 111 두 끝 구멍과 서포트 윗면. 111 끝 간격 70.8mm(45도)·서포트 간격 70mm(±0.4mm). 111 두 장은 링크볼트에서 겹쳐 끝 높이가 2mm 다르다 — 아래쪽(-X 끝) 면에 맞추고 +X 끝은 2mm 남는다.
+#   근거: 책 19 분홍 링 = 111 두 끝 구멍과 서포트 윗면. 111 끝 간격 70.8mm(45도)·서포트 간격 70mm(±0.4mm). 111 두 장은 링크볼트에서 겹쳐 끝 높이가 2mm 다르다 — 아래쪽(-X 끝) 면에 맞추고 +X 111 은 끝을 기울여 내려 서포트에 닿게 한다(아래 move_made).
 s19 = A.steps[18]; s19.kw.pop("noPart", None)
 s19.note = "[교재 19] 짐칸의 10서포트 2개를 111프레임 끝 구멍 밑에 대고 5볼트 2개를 위에서 끼워 조여요."
 _s18 = [p for p in s18.parts if p.n == "10서포트"]   # 순서: h3(-X), h11(+X)
@@ -300,7 +300,16 @@ _mv = np.array((_mid[0], _tips[0]["pos"][1] - _tips[0]["len"] / 2 - _top(_s18[0]
 _marks = {id(p): [[float(v) for v in _top(p) + _mv]] for p in _s18}
 s19.move_made(Group("짐칸 묶음", [p for _st in A.steps[10:18] for p in _st.parts]), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _mv),
               dir=[0, 0, -1], hover=hovercheck.HOVER, group="짐칸", marks=_marks, recv=_s18)
-for _f111end in (link_r, link_l): s19.attach("5볼트", np.eye(3), {"p1": (_f111end, "h1")}, joinOrder=2)
+# +X 111(link_l)은 링크볼트에서 겹친 만큼 끝이 높다 — 헐거운 링크볼트라 끝이 내려가 서포트에 닿는다. 회전축 = link_r 과 겹친 네모의 끝 쪽 가장자리(link_l 아랫면), 각도는 구멍 좌표에서 계산
+_h1, _h11 = link_l.hole("h1"), link_l.hole("h11")
+_u = (_h1["pos"] - _h11["pos"]) * np.array((1.0, 0.0, 1.0)); _len = np.linalg.norm(_u); _u /= _len
+_half = sorted(partlib.get("111프레임")["size"])[1] / 2   # 프레임 폭의 절반
+_hinge = _h11["pos"] + _u * _half - np.array((0.0, _h11["len"] / 2, 0.0))
+_a = np.arcsin((_h1["pos"][1] - _tips[0]["pos"][1]) / (_len - _half))
+_k = np.cross(Y3, _u); _K = np.array([[0.0, -_k[2], _k[1]], [_k[2], 0.0, -_k[0]], [-_k[1], _k[0], 0.0]])
+_Rt = np.eye(3) + np.sin(_a) * _K + (1 - np.cos(_a)) * _K @ _K
+s19.move_made(Group("+X 111프레임", [link_l]), _Rt, pivot=tuple(float(v) for v in _hinge), dir=[0, -1, 0], hover=0.01, noGuide=True)
+for _f111end, _Rb19 in ((link_r, np.eye(3)), (link_l, _Rt)): s19.attach("5볼트", _Rb19, {"p1": (_f111end, "h1")}, joinOrder=2)
 s19.cam = (-0.03, 0.31, False, [[-115.0, 0.0, 0.0], [115.0, 0.0, 0.0], [0.0, 0.0, -140.0], [0.0, 0.0, 75.0]], None, None); s19.camSrc = "fit"
 
 # ── 20 ── 교재 27쪽 20번(+Z 앞 위에서 본 그림): 건전지 케이스를 앞부분 앞면에 대고 5볼트 4개를 케이스 양옆 날개의 위에서 3·5번째 구멍(작은 그림)으로 끼워 8번 윗판의 22브라켓 앞 날개 구멍(나사산, 너트 없음)에 조인다. 선(part +z)은 위.
