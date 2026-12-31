@@ -92,20 +92,35 @@
 "noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"17프레임": 1,
+"115프레임": 1,
+"15서포트": 1,
+"8볼트": 4,
+"너트": 5
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"링크볼트": 1
+},
+"noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"115프레임": 2,
+"링크볼트": 2
+},
+"noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "17": {
 "parts": {},

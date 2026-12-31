@@ -281,6 +281,76 @@ for _k in (0, 1):
 for _h in ("h1", "h15"):
     s12.attach("링크볼트", _Rr, {"p1": (_rods[1], _h)}, joinOrder=3)
 s12.cam = (-1.9, 1.16, False, None, None, None); s12.camSrc = "fit"
+# ── 13 ── 교재 148쪽 13번(새 창고 5): 10번의 거울 벌 — 315프레임 왼쪽 끝 앞(위)에 17프레임, 오른쪽 끝 뒤(아래)에 115프레임. 8볼트 4(앞에서)·너트, 115 아래 끝(h15)에 15서포트 + 너트.
+#        책 13번 그림: 왼쪽 17 테두리가 315 를 덮고(17 이 앞), 오른쪽은 315 글자 B·테두리가 보여 115 가 뒤. 링은 315 1·15열 1·3번째 줄.
+s13 = A.steps[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 10번과 반대로 한 벌 더 만들어요. 315프레임 왼쪽 끝 앞에 17프레임을, 오른쪽 끝 뒤에 115프레임을 대고 앞에서 8볼트 4개를 넣어 뒤에서 너트로 조여요. 115프레임 아래 끝 구멍에는 15서포트를 앞에서 끼우고 너트로 조여요."
+_fw2 = s13.place("315프레임", np.eye(3), (0, 0, 0), joinOrder=1)
+_fr2 = s13.place_next("17프레임", _Rv, "h1", _fw2, "h31", offset=(0, _t, 0), dir=[0, 1, 0], joinOrder=1)
+_fl2 = s13.place_next("115프레임", _Rv, "h1", _fw2, "h45", offset=(0, -_t, 0), dir=[0, -1, 0], joinOrder=1)
+_sp13 = s13.attach("15서포트", np.eye(3), {"p1": (_fl2, "h15")}, joinOrder=1)
+for _top, _th, _bot, _bh in ((_fr2, "h1", _fw2, "h31"), (_fr2, "h3", _fw2, "h1"), (_fw2, "h45", _fl2, "h1"), (_fw2, "h15", _fl2, "h3")):
+    _bt = s13.attach("8볼트", np.eye(3), {"p1": (_top, _th)}, joinOrder=2)
+    s13.recv("너트", rot_x(180), {"h1": (_bt, "p1")}, dir=[0, -1, 0], against=(_bot, _bh), holeThick=True, joinOrder=3)
+_g13 = _sp13.peg("p1")
+s13.place_next("너트", rot_x(180), "h1", _fl2, "h15", offset=(0, -(_t + _hlnut) / 2, 0), recv=True, dir=[0, -1, 0],
+               marks=[rnd(_g13["pos"] + _g13["dir"] * _g13["len"] / 2)], thick=_hlnut, joinOrder=3)
+s13.cam = (-0.14, 0.62, False, None, None, None); s13.camSrc = "fit"
+# ── 14 ── 교재 148쪽 14번: 창고 5의 반대쪽 앞다리를 +X 쪽 20서포트 바깥 끝에 세워 링크볼트 1개(115 h10, 11번의 거울).
+s14 = A.steps[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 반대쪽 앞다리를 세워 115프레임의 아래에서 4칸 띄운 구멍을 20서포트 끝에 대고 링크볼트를 끼워요. 링크볼트는 다리가 흔들릴 수 있게 살짝 여유를 둬요."
+_sp20r = next(q for q in s4.parts if q.n == "20서포트" and stepchecks_meta.pose_at(A, q, 14)[0][0] > 0)
+_f20r = _face(_sp20r, 14)
+_Q14 = cols(-Z, X, -Y)                                          # 11번의 거울: 앞면 → 바깥(+X), 다리 위 끝 → 위, 17프레임 쪽 → 앞(+Z)
+_h10r = _fl2.hole("h10")["pos"].copy(); _pvr = _f20r + X * _fl2.hole("h10")["len"] / 2
+_leg2 = list(s13.parts)
+s14.move_made(Group("앞다리2", _leg2), _Q14, pivot=_h10r, shift=tuple(float(v) for v in _pvr - _h10r), dir=[1, 0, 0], group="앞다리2",
+              marks={id(_fl2): [rnd(_f20r)]}, recv=[_fl2])
+for _q in _leg2: s14.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["order"] = 1
+_lb14 = s14.attach("링크볼트", _Q14, {"p1": (_fl2, "h10")}, hostPose=True, joinOrder=2)
+s14.cam = (2.23, 1.55, False, [(150, -10, 240), (150, 110, 240), (150, -10, -60), (-60, -10, -60)], None, None); s14.camSrc = "fit"
+# ── 15 ── 교재 148쪽 15번: 12번의 반대쪽 — 115프레임 2장을 겹쳐 링크볼트 2개로 +X 바퀴의 10서포트 끝 ↔ 새 앞다리의 15서포트 끝.
+#        책 15번은 +X 바퀴의 10서포트가 앞 아래(축에서 330°)에 있다(9번에 놓은 값은 뒤 아래 210°). 바퀴는 손으로 돌리면 도므로 연결할 때 바퀴 묶음을 축(X) 둘레로 120° 돌려 맞춘 뒤 앞다리를 흔든다.
+s15 = A.steps[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 바퀴를 돌려 10서포트가 앞 아래에 오게 하고, 115프레임 2장을 겹쳐 한 끝은 바퀴의 10서포트 끝에, 다른 끝은 앞다리의 15서포트 끝에 링크볼트로 연결해요."
+_onR = lambda q: stepchecks_meta.pose_at(A, q, 15)[0][0] > 0
+_wset = [q for _sx in (s6, s8, s9) for q in _sx.parts if q.n != "39브라켓" and _onR(q)]
+_axis = next(q for q in _wset if q.n == "15서포트")
+s15.move_made(Group("오른바퀴", _wset), rot_x(-120), pivot=stepchecks_meta.pose_at(A, _axis, 15)[0], noGuide=True, hover=0.01, group="오른바퀴")
+_sp10r = next(q for q in s8.parts if q.n == "10서포트" and _onR(q))
+_Wr = _face(_sp10r, 15); _S0r = _face(_sp13, 14)
+_Sr = lambda a: rot_x(a) @ (_S0r - _pvr) + _pvr
+_lo, _hi = 0.0, 45.0
+for _i in range(50):
+    _a = (_lo + _hi) / 2
+    _lo, _hi = (_a, _hi) if np.linalg.norm(_Sr(_a) - _Wr) > _L else (_lo, _a)
+assert abs(np.linalg.norm(_Sr(_a) - _Wr) - _L) < 0.01, "반대쪽 앞다리를 흔들어도 연결봉 길이가 맞지 않는다"
+_aR = _a
+s15.move_made(Group("앞다리2", _leg2 + [_lb14]), rot_x(_aR), pivot=_pvr, noGuide=True, hover=0.01, group="앞다리2")
+_u = (_Sr(_aR) - _Wr) / _L; _n = X - (X @ _u) * _u; _n = _n / np.linalg.norm(_n)
+_Rr2 = cols(_u, _n, np.cross(_u, _n))
+_rods2 = []
+for _k in (0, 1):
+    _hp = _Wr + _n * _t * (_k + 0.5)
+    _rods2.append(s15.place_next("115프레임", _Rr2, "h1", _sp10r, "h1", offset=tuple(float(v) for v in _hp - _sp10r.hole("h1")["pos"]),
+                                 dir=[float(v) for v in _n], joinOrder=_k + 1))
+for _h in ("h1", "h15"):
+    s15.attach("링크볼트", _Rr2, {"p1": (_rods2[1], _h)}, joinOrder=3)
+s15.cam = (1.79, 1.21, False, [(130, -10, 150), (130, 100, 150), (130, -10, -60), (-60, -10, -60)], None, None); s15.camSrc = "fit"
+# ── 16 ── 교재 149쪽 16번: 2번 23브라켓(뒤집어 세운 날개가 앞 끝 +Z 에서 위)의 맨 위 구멍(h5)에 10서포트를 바깥(+Z)에서 끼우고 안쪽(판 쪽)에서 너트 2.
+s16 = A.steps[15]; s16.kw.pop("noPart", None)
+s16.note = "[교재 16] 앞 끝에 세워진 브라켓의 맨 위 구멍에 10서포트 2개를 바깥에서 끼우고 안쪽에서 너트(넓은 면이 브라켓 쪽)로 조여요."
+_R16 = cols(X, Z, np.cross(X, Z)); _N16 = cols(X, -Z, np.cross(X, -Z))
+for _sd in (1, -1):
+    _bk = br2[_sd]; _bp, _bR = stepchecks_meta.pose_at(A, _bk, 16)
+    _h5 = next(h for h in partlib.get("23브라켓")["holes"] if h["id"] == "h5")
+    _hc = _bp + _bR @ np.array(_h5["pos"], float)                  # 날개 맨 위 구멍 가운데(지금 자세)
+    _sp = s16.attach("10서포트", _R16, {"p1": (_bk, "h5")}, hostPose=True, joinOrder=1)
+    _g = _sp.peg("p1")
+    _nt = s16.place_next("너트", _N16, "h1", _sp, "h1", offset=tuple(float(v) for v in _hc - Z * (_h5["len"] + _hlnut) / 2 - _sp.hole("h1")["pos"]),
+                         recv=True, dir=[0, 0, -1], marks=[rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)], thick=_hlnut, joinOrder=2)
+    _nt.extra["hover"] = _hlnut + mv.auto_hover.__defaults__[0]     # 4번과 같은 띄움(L 브라켓 상자를 축으로 읽는 것 피함)
+s16.cam = (-2.36, 0.85, False, None, None, None); s16.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met11")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
