@@ -158,6 +158,19 @@ for _a, _c in (("h31", "h1"), ("h45", "h15")):
     s8.attach("5볼트", np.eye(3), {"p1": (f315b, _c)}, joinOrder=2)
 s8.cam = (0.62, 0.85, False, None, None, None); s8.camSrc = "fit"
 
+# ── 9 ── 교재 23쪽 9번(+Z 쪽 위에서 본 그림): 8번 윗판 묶음(창고 2)을 수직으로 내려 앞 20서포트 2개(3번, 315 A열 5·11번 위)에 올리고, 윗판 A열 5·11번에 5볼트 2개를 조인다.
+#   근거: 책 09 왼쪽 그림의 분홍 링 = 윗판 A열 구멍 2곳과 앞 20서포트 윗면 2곳(화면에서 수직으로 같은 거리만큼 위). 판 방향은 바닥 315프레임과 같음.
+import hovercheck_meta as hovercheck
+s9 = A.steps[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 8번 윗판을 앞쪽 20서포트 2개 위에 올리고 A열 5번·11번 구멍에 5볼트 2개를 조여요."
+_sf = [p for p in s3.parts if p.n == "20서포트"]   # 순서: h35(+X), h41(-X)
+_tops = [_sf[i].hole("h1")["pos"] + np.array((0.0, _sf[i].hole("h1")["len"] / 2, 0.0)) for i in (0, 1)]
+_move = _sf[0].hole("h1")["pos"] + np.array((0.0, (_sf[0].hole("h1")["len"] + f315b.hole("h35")["len"]) / 2, 0.0)) - f315b.hole("h35")["pos"]
+s9.move_made(Group("8번 윗판 묶음", list(s8.parts)), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _move), dir=[0, 1, 0], hover=hovercheck.HOVER,
+             group="윗판", marks={id(f315b): [[float(v) for v in t] for t in _tops]}, recv=[f315b])
+for _h in ("h35", "h41"): s9.attach("5볼트", np.eye(3), {"p1": (f315b, _h)}, hostPose=True, joinOrder=2)
+s9.cam = (0.50, 0.72, False, None, None, None); s9.camSrc = "fit"
+
 # 창고 정리(책 2~22번 그림): 창고 1 = 앞부분(1~7·9·10·19~22), 2 = 윗판(8), 3 = 짐칸(11·12·14~18), 4 = 뒷바퀴(13)
 _HIDE = {8: list(range(1, 8)), 11: list(range(1, 11)), 12: list(range(1, 11)), 13: list(range(1, 13)), 14: list(range(1, 11)), 15: list(range(1, 11)), 16: list(range(1, 11)), 17: list(range(1, 11)), 18: list(range(1, 11))}
 _SHOW = {9: [8], 14: [13], 19: list(range(11, 19))}   # 9: 윗판을 앞부분에, 14: 바퀴를 짐칸에, 19: 짐칸을 앞부분에 합친다
