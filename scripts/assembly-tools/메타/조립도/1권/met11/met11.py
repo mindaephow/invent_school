@@ -36,7 +36,7 @@ import numpy as np
 from asmlib_meta import *
 
 A = Asm("met-1-met11", "배틀로봇 맨티스", "교재 144~151쪽 · 배틀로봇 맨티스 (1~22단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+        listNote="리모컨은 조립하지 않는 부품이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met11_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met11_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -64,6 +64,34 @@ for _n in range(1, 23):
 for _n, _name in {6: "창고 1 본체", 8: "창고 1 본체", 10: "창고 1 본체", 13: "창고 1 본체"}.items():
     A.steps[_n - 1].kw["hideMade"] = {str(_j): _name for _j in range(1, _n)}
 for _n, _j in {7: 6, 9: 8, 11: 10, 14: 13}.items(): A.steps[_n - 1].kw["showMade"] = [_j]
+
+# 완성품 앞 = +Z, 왼쪽 = +X, 위 = +Y. 책 1번 시점은 -X 쪽(화면 오른쪽 = +Z, 먼 쪽 = +X). 메인프레임 긴 방향(로컬 x) = Z.
+def cols(x, y, z): return np.column_stack([x, y, z]).astype(float)
+X, Y, Z = np.eye(3)
+import partlib_meta as partlib
+# ── 1 ── 교재 144쪽 1번: 메인프레임에 22브라켓 4개(5볼트 8, 밑에서), DC모터 2개를 브라켓 바깥에 대고 5볼트 8개.
+#        책 링 = 프레임 열 x -15·35(모터 귀 간격 50), 깊이 ±15·±25 / 귀 구멍 위·아래 ↔ 브라켓 세운 날개 h3·h4. 육각 축은 앞뒤(-X·+X), 선은 둘 다 -Z.
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 메인프레임에 22브라켓 4개를 세우고 DC모터 2개를 브라켓 바깥쪽에 대요. 브라켓의 모든 구멍에 5볼트를 조여요(프레임 밑에서 8개, 모터 귀에서 8개). 모터 선은 둘 다 같은 쪽으로 나가요."
+pl = s1.place("메인프레임", cols(Z, -Y, X), (0, 1, 0))
+R_up = cols(X, -Y, -Z)                                        # 볼트 머리 아래(프레임 밑), 나사 위
+br = {}
+for s, holes in ((-X, ("h96", "h83", "h102", "h89")), (X, ("h18", "h31", "h24", "h37"))):   # (바깥 ±25, 안 ±15) x2
+    R_b = cols(s, Y, np.cross(s, Y))                          # 22브라켓: 세운 날개가 바깥(s)
+    for k, (o_, i_) in enumerate(((holes[0], holes[1]), (holes[2], holes[3]))):
+        b_o = s1.attach("5볼트", R_up, {"p1": (pl, o_)}, joinOrder=2); b_i = s1.attach("5볼트", R_up, {"p1": (pl, i_)}, joinOrder=2)
+        br[(float(s[0]), k)] = s1.recv("22브라켓", R_b, {"h1": (b_o, "p1"), "h2": (b_i, "p1")}, dir=[0, 1, 0], against=(pl, o_), holeThick=True, joinOrder=1)
+for s in (-X, X):
+    R_m = cols(-Z, s, np.cross(-Z, s))                        # DC모터: 육각 축 바깥(s), 선 -Z. 뒤 모터는 앞 모터를 위아래로 뒤집은 자세
+    b35 = br[(float(s[0]), 1)]; b15 = br[(float(s[0]), 0)]    # holes[0..1] = x -15(k=0), holes[2..3] = x 35(k=1)
+    low, up = ("h5", "h4") if s[0] < 0 else ("h4", "h5")      # k=0(Z -15, 로컬 +x 귀) 아래·위 구멍
+    low2, up2 = ("h3", "h2") if s[0] < 0 else ("h2", "h3")    # k=1(Z +35, 로컬 -x 귀)
+    ear = next(h for h in partlib.get("DC모터")["holes"] if h["id"] == "h2")["len"]
+    mo = s1.place_next("DC모터", R_m, low, b15, "h3", offset=tuple(float(v) for v in s * (b15.hole("h3")["len"] + ear) / 2),
+                       dir=[float(v) for v in s], joinOrder=3)
+    R_h = cols(Z, s, np.cross(Z, s))                          # 볼트 머리 바깥
+    for h in (low, up, low2, up2): s1.attach("5볼트", R_h, {"p1": (mo, h)}, joinOrder=4)
+s1.cam = (-1.57, 0.69, False, None, None, None); s1.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met11")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
