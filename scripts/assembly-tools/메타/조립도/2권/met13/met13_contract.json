@@ -87,12 +87,20 @@
 "noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"23브라켓": 2,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 2,
+"32볼트": 2,
+"10서포트": 2
+},
+"noPart": false
 },
 "14": {
 "parts": {},
