@@ -194,6 +194,33 @@ for _sp, _f, _h, _R in ((_sp12, ext5, "h43", R_BX), (_sp11, ext8, "h13", R_NX)):
     s13.recv("데코바퀴", _R, {"h1": (_bt, "p1")}, dir=[1 if _R is R_BX else -1, 0, 0], against=(_f, _h), holeThick=True, joinOrder=1)
 s13.cam = (1.05, 0.83, False, None, None, None); s13.camSrc = "fit"
 
+# ── 14 ── 교재 39쪽: 드리블 발 팔(창고 4). 115프레임(1열 = -Z) 뒤(+X)에 모터 혼(3열 h1 = 혼 h1, 1열 = 혼 축 구멍)과 39브라켓(3구 날개 = 13·15열, 9구 면은 위에서 뒤 +X). 볼트 머리 -X, 8볼트 1+너트 1, 5볼트 2(39브라켓 3구 날개에 나사산)
+s14 = A.steps[13]; s14.kw.pop("noPart", None); s14.note = "[교재 14] 115프레임 뒤에 모터 혼을 대고 3열에 8볼트와 너트로, 39브라켓을 13·15열에 5볼트 2개로 조여요."
+R115 = _cols((0, 0, 1), (-1, 0, 0), (0, -1, 0))     # 긴 변 Z(1열 = -Z), 홀 축 X
+R_HORN = _cols((0, 0, -1), (1, 0, 0), (0, -1, 0))   # 긴 변 Z(축 구멍 -Z 쪽), 육각 주머니 +X(서보 쪽), 턱 -X(프레임 쪽)
+R39 = _cols((-1, 0, 0), (0, -1, 0), (0, 0, 1))      # 3구 날개가 아래로(프레임 뒤에), 9구 면은 위에서 +X 로
+fr115 = s14.place("115프레임", R115, (0, 4, 0))
+_b14 = s14.attach("8볼트", R_NX, {"p1": (fr115, "h3")}, joinOrder=2)
+horn = s14.recv("모터 혼", R_HORN, {"h1": (_b14, "p1")}, dir=[1, 0, 0], against=(fr115, "h3"), holeThick=True, joinOrder=1)
+s14.recv("너트", R_BX, {"h1": (_b14, "p1")}, joinOrder=3)
+_b39 = [s14.attach("5볼트", R_NX, {"p1": (fr115, _h)}, joinOrder=2) for _h in ("h13", "h15")]
+br39 = s14.recv("39브라켓", R39, {"h12": (_b39[0], "p1"), "h10": (_b39[1], "p1")}, dir=[1, 0, 0], against=(fr115, "h13"), holeThick=True, joinOrder=1)
+s14.cam = (-1.57, 1.12, False, None, None, None); s14.camSrc = "fit"
+
+# ── 15 ── 교재 39쪽: 39브라켓 9구 면(가운데 줄 h4·h6) 위에 315프레임(발 판, 긴 변 X, 8열 A·C), 판 밑 양 끝(B1·B3, B13·B15)에 135브라켓 2(2구 면이 판에, 3구 날개는 바깥 위). 8볼트 6(위)+너트 6(밑)
+s15 = A.steps[14]; s15.kw.pop("noPart", None); s15.note = "[교재 15] 39브라켓 위에 315프레임을 얹고 양 끝 밑에 135브라켓 2개를 대고, 위에서 8볼트 6개를 넣어 아래에서 너트 6개로 조여요."
+R315F = _cols((-1, 0, 0), (0, 1, 0), (0, 0, -1))     # 긴 변 X(1열 = +X)
+_h6 = br39.hole("h6")
+foot = s15.place_next("315프레임", R315F, "h8", br39, "h6", offset=(0, (_h6["len"] + 2) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+for _h in ("h8", "h38"):   # 8열 A·C = 39브라켓 9구 면 가운데 줄
+    _b = s15.attach("8볼트", np.eye(3), {"p1": (foot, _h)}, joinOrder=2)
+    s15.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
+for _R, _pairs in ((_cols((-1, 0, 0), (0, 1, 0), (0, 0, -1)), (("h16", "h1"), ("h18", "h2"))), (np.eye(3), (("h30", "h1"), ("h28", "h2")))):   # (315 B줄 구멍, 135 2구 면 구멍): +X 끝, -X 끝
+    _bs = [s15.attach("8볼트", np.eye(3), {"p1": (foot, _f)}, joinOrder=2) for _f, _ in _pairs]
+    s15.recv("135브라켓", _R, {_pairs[0][1]: (_bs[0], "p1"), _pairs[1][1]: (_bs[1], "p1")}, dir=[0, -1, 0], against=(foot, _pairs[0][0]), holeThick=True, joinOrder=1)
+    for _b in _bs: s15.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
+s15.cam = (-2.67, 0.88, False, None, None, None); s15.camSrc = "fit"
+
 # 04 창고 정리:책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
 for _n in range(2, 21):
     _h = {str(_m): "%d번(창고 %d)" % (_m, _SLOT[_m]) for _m in range(1, _n) if _SLOT[_m] != _SLOT[_n] and not (_SLOT[_n] == 1 and _n >= {2: 7, 3: 10, 4: 17}[_SLOT[_m]])}
