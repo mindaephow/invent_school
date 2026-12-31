@@ -1,0 +1,20 @@
+{
+ "step": 2,
+ "speed": 0.5,
+ "durationMs": 15511,
+ "moverCount": 8,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "motor",
+  "motor",
+  "5b",
+  "8b",
+  "5b",
+  "8b",
+  "nut",
+  "nut"
+ ],
+ "savedAt": "2026-12-31 14:06:10",
+ "stepHash": "fb0333471a52e40e"
+}

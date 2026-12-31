@@ -1,0 +1,18 @@
+{
+ "step": 1,
+ "speed": 0.5,
+ "durationMs": 25524,
+ "moverCount": 16,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "22브라켓 2",
+  "23브라켓 2",
+  "5볼트 4",
+  "8볼트 4",
+  "너트 4"
+ ],
+ "note": "감독이 화면에서 실행한 결과를 요약 저장(frames 생략)",
+ "savedAt": "2026-12-31 06:26:27",
+ "stepHash": "ee6b0fd48cf2e31a"
+}
