@@ -140,12 +140,17 @@
 "noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 2
+},
+"noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"건전지 케이스": 1,
+"5볼트": 4
+},
+"noPart": false
 },
 "21": {
 "parts": {},

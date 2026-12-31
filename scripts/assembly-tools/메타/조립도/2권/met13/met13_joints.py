@@ -29,3 +29,20 @@ for k, sup, side, ko in ((1, 6, "l", "왼쪽"), (2, 7, "r", "오른쪽")):
               members=[{"name": "%s %d번" % (n, i)} for n, i in (("10서포트", sup), ("32볼트", k), ("중간바퀴", k), ("링크너트", k))], note=note),
          dict(assembly_id=A, joint_id="rear_axis_" + side, name=ko + " 뒷바퀴 축", step=14, group_id="rear_" + side, kind="axis", rides_group_id=None, is_driver=False,
               part_a="10서포트 %d번" % sup, part_b="23브라켓 %d번" % k, pivot_x=0, pivot_y=-3, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None, note=note))
+
+# 19번: 짐칸(11~18번 부품 + 19번 5볼트 2)이 111 끝에 고정되어 hitch1 과 함께 돈다. 뒷바퀴 묶음은 짐칸 위에 탄다(parent). 이름 = asm.json 의 등장 순번(PATCH, 다시 돌려도 같다)
+def cargo():
+    cnt, out = {}, []
+    wheel = {"10서포트 6번", "10서포트 7번", "32볼트 1번", "32볼트 2번", "중간바퀴 1번", "중간바퀴 2번", "링크너트 1번", "링크너트 2번"}
+    for i, st in enumerate(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "met13_asm.json"), encoding="utf-8"))["steps"][:19], 1):
+        for p in st.get("parts") or []:
+            cnt[p["n"]] = cnt.get(p["n"], 0) + 1
+            nm = "%s %d번" % (p["n"], cnt[p["n"]])
+            if i >= 11 and nm not in wheel: out.append({"name": nm})
+    return out
+def patch(q, body):
+    urllib.request.urlopen(urllib.request.Request(_jq.U + "/rest/v1/ivs_assembly_joint_groups?assembly_id=eq.%s&%s" % (A, q), data=json.dumps(body).encode("utf-8"), method="PATCH",
+        headers={"apikey": _jq.K, "Authorization": "Bearer " + _jq.K, "Content-Type": "application/json", "Prefer": "return=minimal"}))
+patch("group_id=eq.hitch1", {"members": G["members"] + cargo()})
+patch("group_id=in.(rear_l,rear_r)", {"parent_group_id": "hitch1"})
+print("hitch1 묶음", len(G["members"] + cargo()), "개, 뒷바퀴 parent = hitch1")

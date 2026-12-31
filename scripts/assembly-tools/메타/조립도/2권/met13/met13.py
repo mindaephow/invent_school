@@ -288,6 +288,31 @@ for _h in ("h3", "h11"):
     s18.place_rest("너트", _Rn, "h1", mf2, _h, (0, -1, 0), via=(_s10, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
 s18.cam = (0.04, 0.67, False, [[-135.0, 0.0, 0.0], [100.0, 0.0, 0.0], [0.0, 0.0, 190.0], [0.0, 45.0, -45.0]], None, None); s18.camSrc = "fit"
 
+# ── 19 ── 교재 27쪽 19번(+Z 쪽 위에서 뒤를 본 그림): 창고 3 짐칸 전체를 -Z 쪽에서 앞부분으로 밀어 뒤쪽 10서포트 2개(18번)를 111프레임 두 끝 구멍(h1) 밑에 대고 5볼트 2개를 위에서 111 을 지나 서포트 암나사에 조인다.
+#   근거: 책 19 분홍 링 = 111 두 끝 구멍과 서포트 윗면. 111 끝 간격 70.8mm(45도)·서포트 간격 70mm(±0.4mm). 111 두 장은 링크볼트에서 겹쳐 끝 높이가 2mm 다르다 — 아래쪽(-X 끝) 면에 맞추고 +X 끝은 2mm 남는다.
+s19 = A.steps[18]; s19.kw.pop("noPart", None)
+s19.note = "[교재 19] 짐칸의 10서포트 2개를 111프레임 끝 구멍 밑에 대고 5볼트 2개를 위에서 끼워 조여요."
+_s18 = [p for p in s18.parts if p.n == "10서포트"]   # 순서: h3(-X), h11(+X)
+_top = lambda s: s.hole("h1")["pos"] + np.array((0.0, s.hole("h1")["len"] / 2, 0.0))
+_tips = [link_r.hole("h1"), link_l.hole("h1")]   # -X 끝, +X 끝
+_mid = (_tips[0]["pos"] + _tips[1]["pos"]) / 2 - (_top(_s18[0]) + _top(_s18[1])) / 2
+_mv = np.array((_mid[0], _tips[0]["pos"][1] - _tips[0]["len"] / 2 - _top(_s18[0])[1], _mid[2]))
+_marks = {id(p): [[float(v) for v in _top(p) + _mv]] for p in _s18}
+s19.move_made(Group("짐칸 묶음", [p for _st in A.steps[10:18] for p in _st.parts]), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _mv),
+              dir=[0, 0, -1], hover=hovercheck.HOVER, group="짐칸", marks=_marks, recv=_s18)
+for _f111end in (link_r, link_l): s19.attach("5볼트", np.eye(3), {"p1": (_f111end, "h1")}, joinOrder=2)
+s19.cam = (-0.03, 0.31, False, [[-115.0, 0.0, 0.0], [115.0, 0.0, 0.0], [0.0, 0.0, -140.0], [0.0, 0.0, 75.0]], None, None); s19.camSrc = "fit"
+
+# ── 20 ── 교재 27쪽 20번(+Z 앞 위에서 본 그림): 건전지 케이스를 앞부분 앞면에 대고 5볼트 4개를 케이스 양옆 날개의 위에서 3·5번째 구멍(작은 그림)으로 끼워 8번 윗판의 22브라켓 앞 날개 구멍(나사산, 너트 없음)에 조인다. 선(part +z)은 위.
+#   근거: 책 20 왼쪽 그림 분홍 링 = 위 흰 브라켓 날개 2곳씩(315 프레임 바로 아래, 세로 10mm = 8번 브라켓 h3·h4) + 케이스 날개 2곳씩. 1번 브라켓에는 앞을 보는 구멍이 없다.
+s20 = A.steps[19]; s20.kw.pop("noPart", None)
+s20.note = "[교재 20] 건전지 케이스를 선이 위로 가게 앞에 대고 5볼트 4개를 날개 구멍(위에서 3·5번째)으로 끼워 22브라켓에 조여요."
+_br8 = [p for p in s8.parts if p.n == "22브라켓"]   # 순서: +X, -X
+_Rcase = cols(-X3, Z3, Y3)   # local +y(글자·나사 면) = 앞(+Z), local +z(선) = 위, 날개(-y) = 브라켓 쪽
+_case = s20.place_next("건전지 케이스", _Rcase, "h3", _br8[0], "h3", offset=(0.0, 0.0, (_br8[0].hole("h3")["len"] + partlib.get("건전지 케이스")["holes"][2]["len"]) / 2), dir=[0.0, 0.0, 1.0], joinOrder=1)
+for _h in ("h3", "h5", "h16", "h18"): s20.attach("5볼트", cols(X3, Z3, -Y3), {"p1": (_case, _h)}, joinOrder=2)
+s20.cam = (-0.05, 1.18, False, None, None, None); s20.camSrc = "fit"
+
 # 창고 정리(책 2~22번 그림): 창고 1 =앞부분(1~7·9·10·19~22), 2 = 윗판(8), 3 = 짐칸(11·12·14~18), 4 = 뒷바퀴(13)
 _HIDE = {8: list(range(1, 8)), 11: list(range(1, 11)), 12: list(range(1, 11)), 13: list(range(1, 13)), 14: list(range(1, 11)), 15: list(range(1, 11)), 16: list(range(1, 11)), 17: list(range(1, 11)), 18: list(range(1, 11))}
 _SHOW = {9: [8], 14: [13], 19: list(range(11, 19))}   # 9: 윗판을 앞부분에, 14: 바퀴를 짐칸에, 19: 짐칸을 앞부분에 합친다
