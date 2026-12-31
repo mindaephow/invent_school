@@ -8,12 +8,20 @@
 "noPart": false
 },
 "2": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"115프레임": 1,
+"5볼트": 6
+},
+"noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"40서포트": 2,
+"너트": 2,
+"20서포트": 2
+},
+"noPart": false
 },
 "4": {
 "parts": {},

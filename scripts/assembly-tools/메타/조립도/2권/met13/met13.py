@@ -79,6 +79,30 @@ for _mo, _out, _ears in ((moL, X3, (("h5", "h4"), ("h3", "h2"))), (moR, -X3, (("
         for _h in (_lo, _hi): s1.attach("5볼트", _Rb, {"p1": (_mo, _h)}, joinOrder=2)
 s1.cam = (1.55, 0.75, False, None, None, None); s1.camSrc = "fit"
 
+# ── 2 ── 교재 21쪽 2번(위에서 본 그림): 315프레임(선 쪽 +Z)·115프레임(반대쪽 -Z)을 1번 브라켓 가로 날개 위에 얹고 5볼트 6개. 볼트 머리 = 프레임 위(3번 그림), 브라켓 구멍은 나사산이 있어 너트 없음.
+# 인쇄면: 번호 1 = +X(그림 아래), 15 = -X, 315 의 C열 = 안쪽(Z 25)·A열 = 바깥(Z 35). 구멍 h1~h15 = C열 1~15, h31~h45 = A열 1~15.
+# 날개 위 자리 = 브라켓 h1(X ±35). 높이는 브라켓 구멍 길이(1)와 판 두께(2)의 반씩.
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 315프레임(선 있는 앞쪽)과 115프레임(뒤쪽)을 브라켓 위에 올리고 5볼트 6개로 조여요. 315프레임은 C열 1·3·13·15번, 115프레임은 1·15번 구멍이에요."
+Rf = cols(-X3, Y3, -Z3)
+_brs = [p for p in s1.parts if p.n == "22브라켓"]   # 순서: 왼쪽(+X) 앞·뒤, 오른쪽(-X) 앞·뒤
+_up = lambda br, fr: (0.0, (br.hole("h1")["len"] + partlib.get(fr)["holes"][0]["len"]) / 2, 0.0)
+f315 = s2.place_next("315프레임", Rf, "h1", _brs[0], "h1", offset=_up(_brs[0], "315프레임"), dir=[0.0, 1.0, 0.0], joinOrder=1)
+f115 = s2.place_next("115프레임", Rf, "h1", _brs[1], "h1", offset=_up(_brs[1], "115프레임"), dir=[0.0, 1.0, 0.0], joinOrder=1)
+for _f, _hs in ((f315, ("h1", "h3", "h13", "h15")), (f115, ("h1", "h15"))):
+    for _h in _hs: s2.attach("5볼트", np.eye(3), {"p1": (_f, _h)}, joinOrder=2)
+s2.cam = (1.57, 0.05, False, None, None, None); s2.camSrc = "fit"   # axes_fit(02_P) 카메라의 화면 위 방향 = -X (위에서 내려다봄). axes_fit 의 theta 0.04 는 정수직 시점에서 방위각이 뜻이 없는 값이라 up 벡터에서 구한 1.57 을 쓴다
+
+# ── 3 ── 교재 21쪽 3번: 315프레임 A열(바깥) 5번·11번에 40서포트를 세우고 아래에서 너트, 그 위에 20서포트를 돌려 끼운다.
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 315프레임 A열 5번·11번 구멍에 40서포트를 세우고 아래에서 너트로 조여요. 그 위에 20서포트를 돌려 끼워요."
+_Rn = np.diag([1.0, -1.0, -1.0])   # 너트: 넓은 면(-y)이 프레임 쪽(위)
+for _h in ("h35", "h41"):
+    _s40 = s3.attach("40서포트", np.eye(3), {"p1": (f315, _h)}, joinOrder=1)
+    s3.place_rest("너트", _Rn, "h1", f315, _h, (0, -1, 0), via=(_s40, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+    s3.attach("20서포트", np.eye(3), {"p1": (_s40, "h1")}, joinOrder=3)
+s3.cam = (0.44, 0.69, False, None, None, None); s3.camSrc = "fit"
+
 # 창고 정리(책 2~22번 그림): 창고 1 = 앞부분(1~7·9·10·19~22), 2 = 윗판(8), 3 = 짐칸(11·12·14~18), 4 = 뒷바퀴(13)
 _HIDE = {8: list(range(1, 8)), 11: list(range(1, 11)), 12: list(range(1, 11)), 13: list(range(1, 13)), 14: list(range(1, 11)), 15: list(range(1, 11)), 16: list(range(1, 11)), 17: list(range(1, 11)), 18: list(range(1, 11))}
 _SHOW = {9: [8], 14: [13], 19: list(range(11, 19))}   # 9: 윗판을 앞부분에, 14: 바퀴를 짐칸에, 19: 짐칸을 앞부분에 합친다
