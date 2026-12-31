@@ -116,6 +116,20 @@ for _b, _f, _h in zip(_bt4, (_fr, _fr, _fr2, _fr2), ("h5", "h3", "h33", "h35")):
     s4.recv("너트", np.eye(3), {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_f, _h), holeThick=True, joinOrder=3)
 s4.cam = (0.01, 0.65, False, None, None, None); s4.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심으로)
 
+# ── 5 ── 교재 130쪽: 4번 조립을 뒤집어(밑면이 위, 바퀴는 +Z 그대로 = 좌우 뒤집기) 메인프레임 끝 줄(Z=55, 4번 볼트 Z=45 다음 구멍 줄)에
+#   39브라켓의 3구 날개 바깥 두 구멍(h10·h12, 간격 10)을 315프레임 아래에 대고 8볼트 2개를 위에서 조여요. 3구 날개는 나사산 → 너트 없음. 9구 면은 판 끝(Z=60)에서 아래로.
+#   책 그림(뒤집힌 화면) 오른쪽 = 뒤집은 뒤 +X (뒤집기 전 -X). 4번 오른쪽 볼트 쌍과 같은 X = ±25·±35 중 +쪽.
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 뒤집어서 메인프레임 끝에 39브라켓의 3구 날개를 대고 8볼트 2개로 조여요. 3구 날개에는 나사산이 있어 너트가 없어요."
+_F = np.diag([-1, -1, 1])
+_g5 = Group("1~4번 조립", [q for st in A.steps[:4] for q in st.parts])
+_top = max(float(q.p[1] + np.abs(q.R[1]) @ (np.array(q.conn["size"], float) / 2)) for q in _g5.parts)   # 뒤집으면 가장 높던 점(바퀴)이 가장 낮아진다 → 그만큼 올려 바닥(y=0) 위에 놓는다
+s5.move_made(_g5, _F, pivot=(0, 0, 0), shift=(0, _top, 0), dir=[0, 1, 0], hover=0.01, group="4번 조립 뒤집기", noGuide=True)
+s5.kw["bookMark"] = {"type": "flip", "label": "4 뒤집기"}
+_bt5 = [s5.attach("8볼트", _F @ _cols(X, -Y, -Z), {"p1": (_pl, _h)}, joinOrder=2) for _h in ("h26", "h13")]
+s5.recv("39브라켓", _cols(Y, -Z, -X), {"h10": (_bt5[0], "p1")}, dir=[0, -1, 0], against=(_fr, "h33"), holeThick=True, joinOrder=1)
+s5.cam = (0.07, 0.65, False, None, None, None); s5.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
