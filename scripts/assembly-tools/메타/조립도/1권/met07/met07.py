@@ -262,6 +262,20 @@ for _sx, _n, _arm, _gn in ((1, 8, list(s10.parts) + list(s11.parts) + list(s12.p
     s14.attach("8볼트", np.array([[0.0, _sx, 0], [-_sx, 0, 0], [0, 0, 1]]), {"p1": (_fr, "h5")}, joinOrder=2)
 s14.cam = (-2.98, 0.96, False, [(270, 0, -50), (-125, 105, 80)], None, None); s14.camSrc = "fit"   # mkfit3d 14_P 0.8px 의 높이각. 좌우각도 맞춤값. focus 상자는 거리만 넓힌다(가운데는 뷰어 fitCenter 가 다시 잡는다) — 1400x900 에서 결합 전 팔이 부품 패널 밖에 보이게
 
+# ── 15 ── 교재 91쪽 15번: 6번 20서포트 4개 위에 건전지 케이스(날개가 위·몸통 아래) → 메인보드1(날개가 아래) → 8볼트 4(위에서 두 날개를 지나 서포트 윗구멍, 너트 없음).
+#   링: 서포트 윗구멍 4 ↔ 케이스·메인보드 날개 모서리(h1·h13·h14·h26). 주황 버튼 = 뒤(-Z), 센서 커넥터 = 앞(+Z), 보드의 L = +X(로봇 왼쪽). 케이스 전원선 면도 뒤(-Z).
+s15 = A.steps[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 서포트 4개 위에 건전지 케이스를 날개가 위로 가게 올리고, 그 위에 메인보드를 겹친 뒤 8볼트 4개로 조여요. 주황 버튼이 뒤쪽을 향해요. 리모컨 모드는 1번이에요."
+_sup = next(q for q in A.steps[5].parts if q.n == "20서포트" and q.p[0] < 0 and q.p[2] < 0)
+_wing = partlib.get("건전지 케이스")["holes"][0]["len"]
+_case = s15.place_next("건전지 케이스", rot_x(180), "h1", _sup, "h1", offset=(0, (_sup.hole("h1")["len"] + _wing) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+_mb = s15.place_next("메인보드1", rot_y(180), "h14", _case, "h1", offset=(0, _case.hole("h1")["len"], 0), dir=[0, 1, 0], joinOrder=2)
+for _h in ("h1", "h13", "h14", "h26"):
+    s15.attach("8볼트", np.eye(3), {"p1": (_mb, _h)}, joinOrder=3)
+# 리모컨 모드 1번 불(메타 메인보드 1번 칸: x -15.5, z -15.5, 높이 6.3 — cable3_meta.mode_mark 는 큐보 좌표). follow = 결합 전에는 메인보드(15번 둘째 부품)와 같이 뜬다
+s15.kw["bands"] = [{"pts": [[round(float(v), 2) for v in (np.array(_mb.p, float) + _mb.R @ np.array([-15.5 + _d, 6.3, -15.5]))] for _d in (-1.6, 1.6)], "closed": False, "r": 1.45, "color": 0x29a9e0, "follow": "15:1"}]
+s15.cam = (-2.78, 0.83, False, None, None, None); s15.camSrc = "fit"   # mkfit3d 15_P 0.75px
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met07")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

@@ -5,7 +5,7 @@ window.__ivsSix = async function (N) {
   const w = (ms) => new Promise((r) => setTimeout(r, ms)), br = window.__ivsAssemblyBridge;
   [...document.querySelectorAll('button')].find((x) => new RegExp('^' + N + '(?!\\d)').test(x.textContent.trim()) && x.textContent.trim().length < 14).click();
   await w(2500);
-  const sp = document.getElementById('asmSpeed'); sp.value = sp.max; sp.dispatchEvent(new Event('input', { bubbles: true }));
+  const sp = document.getElementById('asmSpeed'); sp.value = 1; sp.dispatchEvent(new Event('input', { bubbles: true }));
   document.getElementById('asmPlayOne').click(); await w(1000);
   for (let i = 0; document.body.classList.contains('asm-playing') && i < 90; i++) await w(500);
   await w(800);
