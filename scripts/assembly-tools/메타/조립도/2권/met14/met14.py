@@ -60,9 +60,34 @@ for _n in range(1, 21):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# 좌표: 앞 +Z(서보·드리블 발), 왼쪽 +X. 메인프레임은 긴 변(열 1~12)이 X, 행 A 가 -Z·행 H 가 +Z (책 1열 = -X). 책 구멍 이름 → id: A3=h107, A10=h115, G3=h16, G10=h24, H8=h9, H9=h10
+def _cols(x, y, z): return np.column_stack([x, y, z]).astype(float)
+R_UPSIDE = _cols((1, 0, 0), (0, -1, 0), (0, 0, -1))     # X축 180°: 너트 넓은 면이 위, 볼트 나사가 위, 서포트 수나사가 위
+# ── 1 ── 교재 35쪽: 메인프레임 A3·A10·G3·G10 에 20서포트 4 를 위에서(수나사 아래), 판 아래에서 너트 4
+s1 = A.steps[0]; s1.kw.pop("noPart", None); s1.note = "[교재 1] 메인프레임의 링 4곳에 20서포트 4개를 세우고 아래에서 너트 4개로 조여요."
+mf = s1.place("메인프레임", np.eye(3), (0, 1, 0))
+for _h in ("h107", "h115", "h16", "h24"):
+    _sp = s1.attach("20서포트", np.eye(3), {"p1": (mf, _h)}, joinOrder=1)
+    s1.place_rest("너트", R_UPSIDE, "h1", mf, _h, toward=(0, -1, 0), via=(_sp, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+s1.cam = (0.19, 0.66, False, None, None, None); s1.camSrc = "fit"
+# ── 2 ── 교재 35쪽: 30서포트 2(수나사 위)를 H8·H9 위에 세우고(판 아래 5볼트 2), 그 위에 22브라켓(가로 날개 구멍 2, 세운 면은 -X·위로). 책 ① 브라켓 → 서포트, ② 판
+s2 = A.steps[1]; s2.kw.pop("noPart", None); s2.note = "[교재 2] ① 30서포트 2개의 나사 끝에 22브라켓을 끼우고 ② 메인프레임의 링 2곳 위에 세운 뒤 아래에서 5볼트 2개로 조여요."
+_bt = [s2.attach("5볼트", R_UPSIDE, {"p1": (mf, _h)}, joinOrder=3) for _h in ("h9", "h10")]
+_sp2 = [s2.recv("30서포트", R_UPSIDE, {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(mf, _h), holeThick=True, joinOrder=1) for _b, _h in zip(_bt, ("h9", "h10"))]
+br2 = s2.recv("22브라켓", _cols((-1, 0, 0), (0, 1, 0), (0, 0, -1)), {"h1": (_sp2[0], "p1"), "h2": (_sp2[1], "p1")}, dir=[0, 1, 0], joinOrder=2, faceFromHole=True)
+s2.cam = (0.23, 0.70, False, None, None, None); s2.camSrc = "fit"
+
+# 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
+for _n in range(2, 21):
+    _h = {str(_m): "%d번(창고 %d)" % (_m, _SLOT[_m]) for _m in range(1, _n) if _SLOT[_m] != _SLOT[_n] and not (_SLOT[_n] == 1 and _n >= {2: 7, 3: 10, 4: 17}[_SLOT[_m]])}
+    if _h: A.steps[_n - 1].kw["hideMade"] = _h
+for _k, _ms in ((7, [5, 6]), (10, [8, 9]), (17, [14, 15, 16])): A.steps[_k - 1].kw["showMade"] = _ms
 import stepchecks_meta; stepchecks_meta.apply(A, "met14")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+br2.extra["preJoin"] = {"order": 1, "then": 1, "hover": _sp2[0].extra["hover"]}   # 책 ①: 브라켓이 먼저 떠 있는 서포트에 끼워지고 ② 함께 내려온다
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
