@@ -327,6 +327,41 @@ s17.move_made(_g17, _R17, pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh17),
 for _h in _h17: s17.attach("5볼트", np.eye(3), {"p1": (_pl, _h)}, joinOrder=2)
 s17.cam = (3.04, 0.54, False, _room(3.04, (-10, 50, 45), 50), None, None); s17.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심, 1.01px)
 
+# ── 18 ── 교재 134쪽: 메인프레임 뒤쪽 절반(-Z) 양옆 바깥 구멍 4곳(X=±35, Z=-45·+5)에 10서포트를 위에서 끼우고 밑에서 너트 4(넓은 면이 프레임 쪽).
+#   위에 세우는 근거: 책 21번에서 서포트가 메인프레임 윗면에 서 있고 24번에서 건전지 케이스가 그 위에 얹힌다.
+s18 = A.steps[17]; s18.kw.pop("noPart", None)
+s18.note = "[교재 18] 메인프레임 뒤쪽 절반의 양옆 구멍 4곳에 10서포트를 위에서 끼우고 밑에서 너트로 조여요."
+_h18 = [_near(_pl, p) for p in ((-35.0, -45.0), (35.0, -45.0), (-35.0, 5.0), (35.0, 5.0))]
+_sp18 = [s18.attach("10서포트", np.eye(3), {"p1": (_pl, _h)}, joinOrder=1) for _h in _h18]
+for _h, _q in zip(_h18, _sp18):
+    s18.place_rest("너트", _bot, "h1", _pl, _h, toward=(0, -1, 0), via=(_q, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+s18.cam = (3.12, 0.65, False, _room(3.12, (0, 60, 0), 36), None, None); s18.camSrc = "fit"   # mkfit3d(왼쪽 칸 가운데를 렌즈 중심, 1.39px)
+
+# ── 19 ── 교재 135쪽: 새 묶음(창고 6, 뒤 모터 받침). 23브라켓 2개(두 구멍 날개가 위·수평, 세 구멍 날개가 앞 +Z 에서 아래로 — 책 19·20번에서 둘 다 같은 방향)의
+#   윗날개 구멍에 20서포트 2개씩을 위에서 끼우고 밑에서 너트(넓은 면이 브라켓 쪽). 두 브라켓 사이는 20번 DC모터 귀 구멍 간격.
+s19 = A.steps[18]; s19.kw.pop("noPart", None)
+s19.note = "[교재 19] 23브라켓 2개에 20서포트를 2개씩 위에서 끼우고 밑에서 너트로 조여요. 구멍 3개 날개는 아래를 향해요."
+_mh = {h["id"]: np.array(h["pos"], float) for h in partlib.get("DC모터")["holes"]}
+_half19 = float(_mh["h5"][0] - _mh["h3"][0]) / 2
+_R23 = _cols(Z, -Y, X)   # 3구 날개(로컬 +x) → 앞(+Z), 세 구멍이 아래로
+_bk19 = [s19.place("23브라켓", _R23, (_x, partlib.get("23브라켓")["size"][1] / 2, 0)) for _x in (-_half19, _half19)]   # [왼쪽, 오른쪽]
+_sp19 = [(_q, _h, s19.attach("20서포트", np.eye(3), {"p1": (_q, _h)}, joinOrder=1)) for _q in _bk19 for _h in ("h1", "h2")]
+for _q, _h, _sq in _sp19:
+    _g = _sq.peg("p1")   # 도구한계: place_rest 는 ㄱ자 브라켓의 몸통 상자(세운 날개 끝)를 면으로 읽는다 → 구멍 면에서 place_next(7번과 같음)
+    s19.place_next("너트", _bot, "h1", _q, _h, offset=(0, -(_q.hole(_h)["len"] + _t("너트", "h1")) / 2, 0), dir=[0, -1, 0], recv=True, thick=_t("너트", "h1"),
+                   marks=[[float(v) for v in _g["pos"] + _g["dir"] * _g["len"] / 2]], joinOrder=2)
+s19.cam = (0.64, 0.73, False, _room(0.64, (0, 30, 0), 24), None, None); s19.camSrc = "fit"   # mkfit3d(왼쪽 칸, 2.89px — 책 그림은 두 브라켓을 25mm 간격으로 그림)
+
+# ── 20 ── 교재 135쪽: DC모터(출력축 앞 +Z, 케이블 왼쪽, 글자 DC-300 오른쪽)의 귀 아래 구멍(h3·h5)을 두 브라켓 3구 날개의 아래 구멍(h5) 앞에 대고
+#   8볼트 2개를 앞에서, 너트 2개를 뒤(브라켓 뒷면)에서. 23브라켓은 나사산 없음 → 너트.
+s20 = A.steps[19]; s20.kw.pop("noPart", None)
+s20.note = "[교재 20] 모터 귀의 아래 구멍을 두 브라켓의 아래 구멍에 대고 8볼트 2개를 앞에서 넣어 뒤에서 너트로 조여요. 모터 축은 앞, 선은 왼쪽이에요."
+_mo2 = s20.place_next("DC모터", _cols(-X, Z, Y), "h3", _bk19[1], "h5", offset=(0, 0, (float(partlib.get("DC모터")["holes"][2]["len"]) + _bk19[1].hole("h5")["len"]) / 2), dir=[0, 0, 1], joinOrder=1)
+for _h, _q in (("h3", _bk19[1]), ("h5", _bk19[0])):
+    _b = s20.attach("8볼트", _cols(X, Z, -Y), {"p1": (_mo2, _h)}, joinOrder=2)
+    s20.recv("너트", _cols(X, -Z, Y), {"h1": (_b, "p1")}, dir=[0, 0, -1], against=(_q, "h5"), holeThick=True, joinOrder=3)
+s20.cam = (-0.02, 1.05, False, _room(-0.02, (0, 25, 15), 28), None, None); s20.camSrc = "fit"   # mkfit3d(왼쪽 칸 가운데를 렌즈 중심, 2.30px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
