@@ -55,9 +55,27 @@ for _n in range(1, 22):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+SKEL = A.steps
+# 04 창고 정리(A3) — 책 그림 기준: 합치는 번호는 합쳐 보이는 번호(showMade), 그 밖의 앞 다른 창고 번호는 숨긴다(hideMade)
+_SHOW = {5: [4], 8: [6, 7], 11: [10], 13: [12], 17: [15, 16], 18: [14, 15, 16, 17], 19: list(range(9, 19))}
+def _shown(j, k): return any(j in _SHOW.get(m, ()) and _SLOT[m] == _SLOT[k] for m in range(j + 1, k + 1))
+for _k in range(2, 22):
+    _hide = [j for j in range(1, _k) if _SLOT[j] != _SLOT[_k] and not _shown(j, _k)]
+    if _hide: A.steps[_k - 1].kw["hideMade"] = {str(j): "%d번(다른 창고)" % j for j in _hide}
+    if _k in _SHOW: A.steps[_k - 1].kw["showMade"] = _SHOW[_k]
+# ── 1 ── 교재 117쪽 1번: 315프레임(긴 쪽 가로, 평평) B3·B13(분홍 링)에 10서포트를 위에서 세우고(수나사 위) 아래에서 5볼트로 조인다. 열 = +X, A줄 = 먼 쪽(−Z).
+s1 = SKEL[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 315프레임의 B3·B13 구멍에 10서포트 2개를 세우고 아래에서 5볼트로 조여요."
+_pl = s1.place("315프레임", np.eye(3), (0, 1, 0))
+for _h in ("h18", "h28"):   # B3·B13 (가운데 줄 3·13번째)
+    _b = s1.attach("5볼트", rot_x(180), {"p1": (_pl, _h)}, joinOrder=1)   # 머리 아래, 나사는 위로
+    s1.recv("10서포트", rot_x(180), {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_pl, _h), holeThick=True, joinOrder=2)   # 암나사 아래, 판 윗면에 닿게
+s1.cam = (0.09, 0.64, False, None, None, None); s1.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met09")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
