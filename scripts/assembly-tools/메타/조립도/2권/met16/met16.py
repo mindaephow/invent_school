@@ -91,7 +91,7 @@ for _host_, _h in ((_brs[0], "h2"), (_brs[0], "h1"), (_brs[1], "h2"), (_brs[1], 
 s2 = A.steps[1]; s2.kw.pop("noPart", None); s2.note = "[교재 2] 서보모터를 23브라켓 2개의 맨 위 구멍에 대고 8볼트 2개와 너트 2개로 조립해요. 서보모터는 메인보드 OUT 3 에 연결해 영점을 먼저 잡아요."
 _h_r, _h_f = _brs[0].hole("h5"), _brs[1].hole("h5")
 _sh = partlib.get("서보모터")["holes"]
-_span = abs(_sh[3]["pos"][0] - _sh[1]["pos"][0])           # 서보 귀 구멍 간격(부품 DB 47) — 브라켓 간격(50)과 1.5씩 어긋남: 가운데에 맞춘다
+_span = abs(_sh[3]["pos"][0] - _sh[1]["pos"][0])           # 서보 귀 구멍 간격(부품 DB 50 = 브라켓 간격)
 sv = s2.place_next("서보모터", R_SV, "h5", _brs[0], "h5", offset=(-(_h_r["len"] + _sh[4]["len"]) / 2, 0, (float(_h_f["pos"][2] - _h_r["pos"][2]) - _span) / 2), dir=[0, 1, 0], joinOrder=1)
 for _h in ("h5", "h3"):
     _b = s2.attach("8볼트", cols(_Y, -_X, _Z), {"p1": (sv, _h)}, joinOrder=2)
@@ -137,12 +137,12 @@ for _sx in (-1, 1):                          # -1 = 책 왼쪽 다리, +1 = 책 
     if not _legs: _bd = s6.place("37프레임", R_37, (_sx * _LEG, 1, 0))
     else: _bd = s6.place_next("37프레임", R_37, "h11", _legs[0]["bd"], "h11", offset=(2 * _LEG, 0, 0))
     _br = s6.place_next("39브라켓", R_39, "h7", _bd, "h1", offset=(0, -(_bd.hole("h1")["len"] + partlib.get("39브라켓")["holes"][6]["len"]) / 2, 0), dir=[0, -1, 0], joinOrder=1)
-    # ⚠ 미해결: 부품 DB '경첩'에 구멍이 없어 손 좌표 없이 놓을 수 없다(자석 결합 규칙이 저장을 막는다). DB 에 날개 구멍이 들어오면 아래가 그대로 놓는다.
-    _hh = [h["id"] for h in partlib.get("경첩")["holes"] if abs(h["pos"][0] - 5) < 0.6 and h["pos"][2] > 0]
-    _hg = s6.place_next("경첩", np.eye(3), _hh[0], _bd, "h7", offset=(0, -(_bd.hole("h7")["len"] + partlib.get("경첩")["holes"][0]["len"]) / 2, 0), dir=[0, -1, 0], joinOrder=1) if _hh else None
+    # 경첩: 날개 구멍 x=+5(h3)를 37 h7 아래에 — 다른 날개 구멍(x=-5)이 h21 에 온다. 통은 판 끝 바깥(-Z)
+    _hg = s6.place_next("경첩", np.eye(3), "h3", _bd, "h7", offset=(0, -(_bd.hole("h7")["len"] + partlib.get("경첩")["holes"][2]["len"]) / 2, 0), dir=[0, -1, 0], joinOrder=1)
     for _h in ("h1", "h15", "h7", "h21"):    # 앞 두 곳 = 브라켓 쪽(39 구멍까지), 뒤 두 곳 = 경첩 쪽
         _b = s6.attach("8볼트", np.eye(3), {"p1": (_bd, _h)}, joinOrder=2)
-        s6.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
+        _nk = {"against": (_hg, {"h7": "h3", "h21": "h1"}[_h]), "dir": [0, -1, 0]} if _h in ("h7", "h21") else {}   # 경첩 쪽 너트는 경첩 날개 아래
+        s6.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3, **_nk)
     _legs.append({"sx": _sx, "bd": _bd, "br": _br, "hg": _hg})
 s6.cam = (0.23, 0.79, False, None, None, None); s6.camSrc = "fit"
 # ── 7 ── 교재 64쪽: 22브라켓 2개를 39브라켓 평면의 날개 쪽 구멍 줄(h1·h3)에, 세운 날개는 바깥쪽. 5볼트 4(아래에서, 22브라켓 나사산이라 너트 없음).

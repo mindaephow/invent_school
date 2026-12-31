@@ -1,5 +1,5 @@
 # 덤프로봇 스카니아 관절 등록 — 있는 관절은 건너뛴다. 실행(assembly-tools 에서): python 메타/조립도/2권/met16/met16_joints.py
-# 4번: 링크볼트(둘째 판이 첫 판 7번 칸에서 돈다). 5번: 서보 육각 축(혼·첫 판이 서보와 함께 돈다, 8볼트).
+# 6번: 다리 경첩 2개의 통 축(움직이는 적재함 부품은 12번에서 members 에 넣는다). 4번: 링크볼트(둘째 판이 첫 판 7번 칸에서 돈다). 5번: 서보 육각 축(혼·첫 판이 서보와 함께 돈다, 8볼트).
 import json, os, sys, urllib.request
 sys.path.insert(0, os.getcwd())
 import _jq_meta as q
@@ -17,6 +17,9 @@ J = [joint("servo_arm", "서보 팔 축", 5, "servo_arm", "8볼트 14번", "서�
      joint("link_pin", "링크볼트 축", 4, "link1", "링크볼트 1번", "17프레임 1번", "servo_arm", False, "첫 판 7번 칸의 링크볼트에서 둘째 판이 돈다(4번).")]
 G = [group("servo_arm", "서보 팔 묶음", None, "servo_arm", ("8볼트 14번", "모터 혼 1번", "17프레임 1번", "8볼트 13번"), "모터 혼과 첫 판이 서보와 함께 돈다(5번)."),
      group("link1", "연결판", "servo_arm", "link_pin", ("17프레임 2번", "링크볼트 1번", "너트 9번"), "둘째 판(4번).")]
+for _n in (1, 2):   # 6번 경첩: 통 가운데(로컬 원점), 축 = 로컬 x
+    J.append(dict(joint("hinge%d" % _n, "적재함 경첩 %d" % _n, 6, "hinge%d" % _n, "경첩 %d번" % _n, "37프레임 %d번" % _n, None, False, "37프레임 끝의 경첩 통에서 적재함 쪽 날개가 돈다(6번)."), pivot_y=0, axis_x=1, axis_y=0))
+    G.append(group("hinge%d" % _n, "적재함 경첩 %d 날개" % _n, None, "hinge%d" % _n, (), "12번에서 적재함 부품을 넣는다."))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if G: post("ivs_assembly_joint_groups", G)
 if J: post("ivs_assembly_joints", J)

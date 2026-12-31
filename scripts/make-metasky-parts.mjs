@@ -469,7 +469,7 @@ function pinWire(p, colors, sx = 1, x0 = 20) {   // x0 = 몸통 끝 // 선은 �
   })
   return p
 }
-const metaMotor = (label, colors, name) => skyC(pinWire(axleLabel(motor(label, false, true, name === 'DC-300' ? 37 : 40, name === 'DC-300' ? 25 : 23.5, 1.5, name === 'DC-300' ? [-5, 0, 5] : [-5, 5]), name, label), colors, name === 'DC-300' ? -1 : 1, name === 'DC-300' ? 18.5 : 20), { holes: [{ ...hz(9, 0, 39.9, 4, 1.1, name === 'DC-300' ? [0, 0, -1] : [0, 0, 1]), through: false }, ...(name === 'DC-300' ? [-25, 25] : [-23.5, 23.5]).flatMap((x) => [-5, 5].map((y) => hz(x, y, 25.5, 3, 1.5))), ...(name === 'DC-300' ? [-25, 25].map((x) => hz(x, 0, 25.5, 3, 1.5)) : [])], pegs: [hz(9, 0, 39.4, 5, 2.5)] })   // 메타 모터 돌기 = 은색 육각(사용자 2026-12-22)
+const metaMotor = (label, colors, name) => skyC(pinWire(axleLabel(motor(label, false, true, name === 'DC-300' ? 37 : 40, name === 'DS-1200' ? 23.5 : 25, 1.5, name === 'DC-300' ? [-5, 0, 5] : [-5, 5]), name, label), colors, name === 'DC-300' ? -1 : 1, name === 'DC-300' ? 18.5 : 20), { holes: [{ ...hz(9, 0, 39.9, 4, 1.1, name === 'DC-300' ? [0, 0, -1] : [0, 0, 1]), through: false }, ...(name === 'DS-1200' ? [-23.5, 23.5] : [-25, 25]).flatMap((x) => [-5, 5].map((y) => hz(x, y, 25.5, 3, 1.5))), ...(name === 'DC-300' ? [-25, 25].map((x) => hz(x, 0, 25.5, 3, 1.5)) : [])], pegs: [hz(9, 0, 39.4, 5, 2.5)] })   // 메타 모터 돌기 = 은색 육각(사용자 2026-12-22)
 // 책 1단계 p13: 라벨은 옆면이 아니라 육각 돌기가 있는 면 — 빨간 띠에 흰 글자, 양옆에 META·ROSSI, 글자 윗부분이 돌기 쪽
 function axleLabel(p, name, color) {
   p.paints = p.paints.filter(([n]) => n !== '라벨')   // 옆면 색 판은 메타 모터에 없다(사용자 2026-12-22)
@@ -636,7 +636,7 @@ function make(cat, name) {
       '건전지 케이스': () => metaBattery(),
       'LED': () => sensorMeta('led'), '터치센서': () => sensorMeta('touch'),
       '3P 케이블': () => cable3(),
-      '경첩': () => P(U(plate(R(30, 12, 0, -8, 1.5), grid(3, 1, 5, 1.5).map(([x, , r]) => [x, -9, r]), 1.5), plate(R(30, 12, 0, 8, 1.5), grid(3, 1, 5, 1.5).map(([x, , r]) => [x, 9, r]), 1.5), along(cyl(3, 30, -15), 'x').translate([0, 0, 1.5])), '은색'),
+      '경첩': () => skyC(P(U(plate(R(30, 12, 0, -8, 1.5), grid(3, 1, 5, 1.5).map(([x, , r]) => [x, -9, r]), 1.5), plate(R(30, 12, 0, 8, 1.5), grid(3, 1, 5, 1.5).map(([x, , r]) => [x, 9, r]), 1.5), along(cyl(3, 30, -15), 'x').translate([0, 0, 1.5])), '은색'), { holes: [-9, 9].flatMap((y) => [-5, 0, 5].map((x) => hz(x, y, 0.75, 1.5, 1.5))) }),   // 날개마다 구멍 3개(사용자 2027-01-01)
       '미니스패너': () => P(E(CS([R(60, 6), C(7, -32, 0), C(7, 32, 0)]).subtract(CS([R(10, 7, -38, 0), R(10, 7, 38, 0)])), 2.5), '은색'),
       '아이들 블록': () => P(box(20, 16, 30).subtract(U([7, 15, 23].map((z) => along(cyl(z === 7 ? 4 : 2.6, 20, -10), 'y').translate([0, 0, z])))).subtract(U(box(3, 2, 30, -7, 8, 0), box(3, 2, 30, 7, 8, 0))), '검정'),
       '아이들 링': () => P(along(ring(4, 2.2, 16, -8), 'x'), '은색'),
