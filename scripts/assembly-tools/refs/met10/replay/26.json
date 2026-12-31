@@ -1,58 +1,13 @@
 {
  "step": 26,
  "speed": 0.5,
- "durationMs": 3098,
+ "durationMs": 3089,
  "moverCount": 0,
  "startFloating": false,
  "order": [],
  "finalSeated": false,
  "movers": [],
- "frames": [
-  {
-   "t": 0,
-   "left": []
-  },
-  {
-   "t": 317,
-   "left": []
-  },
-  {
-   "t": 618,
-   "left": []
-  },
-  {
-   "t": 923,
-   "left": []
-  },
-  {
-   "t": 1243,
-   "left": []
-  },
-  {
-   "t": 1555,
-   "left": []
-  },
-  {
-   "t": 1862,
-   "left": []
-  },
-  {
-   "t": 2172,
-   "left": []
-  },
-  {
-   "t": 2481,
-   "left": []
-  },
-  {
-   "t": 2786,
-   "left": []
-  },
-  {
-   "t": 3098,
-   "left": []
-  }
- ],
- "savedAt": "2026-12-31 20:35:13",
- "stepHash": "81ccf08cba8f872c"
+ "frames": [],
+ "savedAt": "2026-12-31 20:48:19",
+ "stepHash": "731e31acd7b7865c"
 }

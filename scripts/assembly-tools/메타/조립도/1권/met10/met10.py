@@ -34,7 +34,7 @@ import asmlib_meta
 import moves_meta as mv
 from asmlib_meta import *
 
-A = Asm("met-1-met10", "집게로봇 캐치", "교재 129~137쪽 · 집게로봇 캐치 (1~26단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+A = Asm("met-1-met10", "집게로봇 캐치", "교재 129~137쪽 · 집게로봇 캐치 (1~26단계)", camera={"target": [0, 75, 20], "radius": 470, "theta": 1.95, "phi": 0.7},
         listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met10_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
@@ -439,7 +439,12 @@ _wire.append(_ln(_case, [(0.0, 0.0, 35.5), (0.0, 0.0, 41.0)], 2.2, _BLK))   # �
 _wire.append(_ln(_case, [(0.0, 0.0, 41.0), (0.0, 0.0, 47.0)], 1.2, _BLK))
 _wire.append(_ln(_mb, [(-16.5, 1.5, 35.5), (-16.5, 1.5, 41.0)], 2.2, _BLK))   # 전원 케이블: 보드 BAT 잭
 _wire.append(_ln(_mb, [(-16.5, 1.5, 41.0), (-16.5, 1.5, 47.0)], 1.2, _BLK))
+_mode4 = _ln(_mb, [(12.9, 6.3, -15.5), (16.1, 6.3, -15.5)], 1.45, 0x29a9e0)   # 리모컨 모드 4번 칸(칸 간격 10, 1번 x=-15.5 — 5_부품사전 메인보드 절)
+_wire.append(_mode4)
+s25.kw["bands"] = [dict(_mode4, follow="%d:%d" % (_mb.step.index, _mb.step.parts.index(_mb)))]   # 메인보드를 놓는 번호부터 모드 불
 s26.kw["bands"] = _wire
+A.meta["finalBands"] = _wire
+A.meta["finalSlot"] = 0
 s26.cam = (1.96, 0.78, False, _room(1.96, (0, 100, -25), 45), None, None); s26.camSrc = "fit"   # mkfit3d(보드 윗면, 5.76px)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
@@ -453,6 +458,7 @@ for _q in s4.parts:
 _g24h = next(iter(s24.kw["moveMade"].values()))["hover"]
 for _q in _bt24: _q.extra["hover"] = round(_g24h + mv._len_along(_q, Y) + _hc.MIN_GAP, 1)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+A.meta["lift"]["27"] = A.meta.get("lift", {}).get("26", 0.0)   # 완성 화면(마지막+1)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
