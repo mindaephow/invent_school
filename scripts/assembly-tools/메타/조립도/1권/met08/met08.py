@@ -281,6 +281,85 @@ for _br, _sd in zip(_br12, (-1, 1)):
     s13.recv("너트", rot_x(-90 * _sd), {"h1": (_sp, "p1")}, dir=[0, 0, -_sd], against=(_br, "h5"), holeThick=True, joinOrder=2)
 s13.cam = (-1.06, 1.45, False, None, None, None); s13.camSrc = "fit"
 
+# ── 14 ── 교재 103쪽 14번(새 창고 5): 315프레임을 눕힌 팔. y축 180° 돌려 칸 15(-X) ~ 1(+X), 줄 A(+Z, 앞) · B · C(-Z, 뒤). 10서포트는 15칸 B줄(h30), 20서포트는 6칸 B줄(h21)에 수나사를 꽂고 밑에서 너트.
+#        1칸에는 17프레임 2장을 판 밑에 겹쳐 판과 직각으로: h7 = A줄, h5 = C줄, h1~h4 는 C줄 바깥. 8볼트 2를 위에서, 밑에서 너트. 반대쪽 팔(18번)은 거울이라 창고를 따로 둔다.
+s14 = A.steps[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 315프레임에 10서포트와 20서포트를 꽂고 뒤에서 너트를 조여요. 끝 1칸에는 17프레임 2장을 겹쳐 뒤에 직각으로 대고, 8볼트 2개와 너트로 조여요."
+_arm = s14.place("315프레임", rot_y(180), (0, 1, 0))   # 인쇄 번호가 책처럼 왼쪽 15 → 오른쪽 1
+_sps14 = []
+for _sn, _h in (("10서포트", "h30"), ("20서포트", "h21")):
+    _sp = s14.attach(_sn, np.eye(3), {"p1": (_arm, _h)}, joinOrder=1); _sps14.append(_sp)
+    s14.recv("너트", rot_x(180), {"h1": (_sp, "p1")}, dir=[0, -1, 0], against=(_arm, _h), holeThick=True, joinOrder=3)
+_bA, _bC = (s14.attach("8볼트", np.eye(3), {"p1": (_arm, _h)}, joinOrder=3) for _h in ("h31", "h1"))
+_f1 = s14.recv("17프레임", Ry(-90), {"h7": (_bA, "p1"), "h5": (_bC, "p1")}, dir=[0, -1, 0], against=(_arm, "h31"), holeThick=True, joinOrder=1)
+_f2 = s14.recv("17프레임", Ry(-90), {"h7": (_bA, "p1"), "h5": (_bC, "p1")}, dir=[0, -1, 0], against=(_f1, "h7"), holeThick=True, joinOrder=2)
+for _b, _h in ((_bA, "h7"), (_bC, "h5")):
+    s14.recv("너트", rot_x(180), {"h1": (_b, "p1")}, dir=[0, -1, 0], against=(_f2, _h), holeThick=True, joinOrder=4)
+s14.cam = (-0.07, 0.76, False, None, None, None); s14.camSrc = "fit"
+
+# ── 15 ── 교재 103쪽 15번: 14번 10서포트를 데코바퀴 아랫면 육각 홈에 끼우고(바퀴 밑면이 판에 닿음), 위의 둥근 구멍으로 5볼트 1개를 서포트 암나사에 조인다. 살이 보이는 면이 위(책 그림).
+s15 = A.steps[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 10서포트에 데코바퀴를 살이 보이는 면이 위로 오게 끼우고, 가운데에 5볼트를 조여요."
+_bt15 = s15.attach("5볼트", np.eye(3), {"p1": (_sps14[0], "h1")}, joinOrder=2)
+s15.recv("데코바퀴", np.eye(3), {"h1": (_bt15, "p1")}, dir=[0, 1, 0], against=(_arm, "h30"), holeThick=True, joinOrder=1)
+s15.cam = (-0.05, 0.72, False, [(-85, 45, 0), (45, 0, 0)], None, None); s15.camSrc = "fit"
+
+# ── 16 ── 교재 103~104쪽 16번: 팔(창고 5)을 세워 앞(+Z) 쪽 23브라켓의 10서포트 끝에 붙인다. 17프레임 위 끝 구멍(h1, 책 분홍 링 = 끝 1칸)에 링크볼트 1개 = 팔의 회전축.
+#        눕힌 팔의 윗면(+Y) → 바깥(+Z), 17프레임 위 끝 → 위(+Y), 데코바퀴 쪽 → 앞(-X). 책 16번 카메라는 뒤(모터 쪽)·+Z 라 바퀴가 보이는 가까운 쪽 = +Z.
+s16 = A.steps[15]; s16.kw.pop("noPart", None)
+s16.note = "[교재 16] 팔을 세워서 바퀴가 보이는 쪽 브라켓의 10서포트 끝에 17프레임 위 끝 구멍을 대고, 링크볼트를 끼워요. 링크볼트는 팔이 흔들리는 축이 돼요."
+def _end(q, step):   # 서포트 암나사 끝 면 가운데와 바깥 방향(이 번호 화면 자세)
+    _c = _cp.copy(q); _c.p, _c.R = (np.array(v, float) for v in stepchecks_meta.pose_at(A, q, step))
+    h = _c.hole("h1"); return h["pos"] + h["dir"] * h["len"] / 2, np.array(h["dir"], float)
+_ffl = partlib.get("17프레임")["holes"][0]["len"]
+_sp16 = next(q for q in s13.parts if q.n == "10서포트" and q.p[2] > 0)   # +Z 쪽
+_e16, _o16 = _end(_sp16, 16)
+_arm14 = list(s14.parts) + list(s15.parts)
+_R16 = rot_x(90)
+_pv = _f1.hole("h1")["pos"]
+s16.move_made(Group("팔", _arm14), _R16, pivot=_pv, shift=tuple(float(v) for v in (_e16 + _o16 * 1.5 * _ffl - _pv)), dir=_o16.tolist(), group="팔", recv=[_f1, _f2])
+_lb1 = s16.attach("링크볼트", _R16, {"p1": (_f1, "h1")}, joinOrder=2)
+for _q in (_f1, _f2):   # 팔이 앉는 자리의 안내 = 서포트 끝(링크볼트가 지나는 17프레임 끝 구멍)
+    _k = "%d:%d" % (_q.step.index, _q.step.parts.index(_q))
+    s16.kw["moveMade"][_k]["marks"] = [rnd(_e16)]; s16.kw["moveMade"][_k]["order"] = 1
+s16.cam = (0.56, 1.21, False, None, None, None); s16.camSrc = "fit"
+
+# ── 17 ── 교재 104쪽 17번: 115프레임 2장을 겹쳐 링크볼트 2개로 팔의 20서포트 끝과 같은 쪽 바퀴의 10서포트 끝을 잇는다(연결봉: 큰기어 바퀴가 돌면 팔이 흔들린다).
+#        바퀴는 책처럼 10서포트가 앞·아래(8시 쪽)에 오게 큰기어 톱니 6칸(36톱니 → 60°) 돌려 놓는다(맞물림 유지, 각은 책 그림 읽기). 팔은 두 서포트 사이 거리가 115프레임 양 끝 구멍 거리가 되게 링크볼트 축으로 돈다(계산).
+s17 = A.steps[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 115프레임 2장을 겹쳐 한 끝은 팔의 20서포트 끝에, 다른 끝은 바퀴의 10서포트 끝에 링크볼트로 연결해요."
+_spW = next(q for q in s6.parts if q.n == "10서포트" and q.p[2] > 0)
+_bgW = next(q for q in s4.parts if q.n == "15서포트" and q.p[2] > 0)
+_wset = [q for q in [*s4.parts, *s6.parts, *s7.parts] if q.n != "39브라켓" and stepchecks_meta.pose_at(A, q, 17)[0][2] > 0]
+_cw = np.array(stepchecks_meta.pose_at(A, _bgW, 17)[0], float)
+_Rw = rot_z(360.0 / 36 * 6)
+for _q in _wset:
+    _qp, _qR = stepchecks_meta.pose_at(A, _q, 17); _q.p, _q.R = np.array(_qp, float), np.array(_qR, float)
+s17.move_made(Group("바퀴", _wset), _Rw, pivot=_cw, dir=[0, 0, 1], hover=0.01, group="바퀴 돌리기", noGuide=True)
+_eW, _oW = _end(_spW, 17)
+_sp20 = _sps14[1]
+_eA, _ = _end(_sp20, 17)
+_f115 = partlib.get("115프레임"); _h115 = {h["id"]: h for h in _f115["holes"]}
+_L = float(np.linalg.norm(np.array(_h115["h15"]["pos"], float) - _h115["h1"]["pos"])); _t = _h115["h1"]["len"]
+_P = np.array(_lb1.p, float)
+_a, _w = (_eA - _P)[:2], (_eW - _P)[:2]
+_d2 = _L ** 2 - (_eA[2] - _eW[2]) ** 2   # 두 서포트 끝의 앞뒤 차이(8mm)만큼 연결봉이 기운다
+_c = (_a @ _a + _w @ _w - _d2) / (2 * np.linalg.norm(_a) * np.linalg.norm(_w))
+_base = np.arctan2(_w[1], _w[0]) - np.arctan2(_a[1], _a[0])
+_phi = min((float((_base + _s * np.arccos(_c) + np.pi) % (2 * np.pi) - np.pi) for _s in (-1, 1)), key=abs)
+_arm17 = _arm14 + [_lb1]
+s17.move_made(Group("팔", _arm17), rot_z(np.degrees(_phi)), pivot=_P, dir=[0, 0, 1], hover=0.01, group="팔 흔들기", noGuide=True)
+_eA, _oA = _end(_sp20, 17)
+_X = (_eA - _eW) / np.linalg.norm(_eA - _eW)
+_Y = np.array([0, 0, 1.0]) - _X[2] * _X; _Y /= np.linalg.norm(_Y)
+_Rf = cols(_X, _Y, np.cross(_X, _Y))
+_fw = []
+for _k in (0, 1):
+    _fw.append(s17.place_next("115프레임", _Rf, "h1", _spW, "h1", _oW * _spW.hole("h1")["len"] / 2 + _Y * _t * (_k + 0.5), thick=_t,
+                              dir=[0, 0, 1], joinOrder=1 + _k))
+_lb2 = [s17.attach("링크볼트", rot_x(90), {"p1": (_fw[1], _h)}, joinOrder=3) for _h in ("h15", "h1")]
+s17.cam = (0.56, 1.11, False, None, None, None); s17.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met08")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
