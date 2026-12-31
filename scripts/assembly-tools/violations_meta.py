@@ -435,7 +435,8 @@ def tool_pose(A):
                 key = "%d:%d" % (j, i)
                 if last.get(key) != v: last[key] = v; out.setdefault(str(k), {})[key] = v
     fin = len(A.steps) + 1   # 완성 화면에만 따로 준 자세(poseAt[len+1], minidump 적재함) — 화면이 그것을 그리므로 도구도 같은 값을 본다
-    if xform_at(A.meta, fin) != xform_at(A.meta, len(A.steps)):   # 완성 화면만 기울이는 xform(met01) — 도구도 같은 자세를 적는다
+    lf = lambda k_: float((A.meta.get("lift") or {}).get(str(k_)) or 0)
+    if xform_at(A.meta, fin) != xform_at(A.meta, len(A.steps)) or lf(fin) != lf(len(A.steps)):   # 완성 화면만 기울이는 xform(met01) 또는 완성만 다른 띄움(lift, met15) — 도구도 같은 자세를 적는다
         import stepchecks_meta as stepchecks
         for j, st in enumerate(A.steps, 1):
             for i, q in enumerate(st.parts):

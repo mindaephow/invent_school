@@ -85,6 +85,20 @@ for _h in ("h4", "h5", "h3"):
     _bt = s1.attach("5볼트", np.eye(3), {"p1": (sv, _h)}, joinOrder=2)
     s1.recv("30서포트", np.eye(3), {"h1": (_bt, "p1")}, dir=[0, -1, 0], against=(sv, _h), holeThick=True, joinOrder=1)
 
+# ── 2 ── 교재 48쪽 2번(창고 2, 새 묶음): 눕힌 37프레임(열1 = −X, A줄 뒤 −Z·C줄 앞 +Z) 네 모서리 A1·A7·C1·C7 위에 10서포트(수나사 위), 밑에서 5볼트 4.
+#   C4(h4) 위에서 8볼트 → 37프레임 → 17프레임 3번 구멍(긴 축 Z, 1번 뒤·7번 앞) → 모터 혼 h1(h2·육각 홈이 뒤 A줄 쪽, 3번에서 서보 축) → 너트
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 37프레임 네 모서리 위에 10서포트를 대고 밑에서 5볼트 4개로 조여요. 37프레임 C줄 4번 구멍에 위에서 검은 8볼트를 넣고, 밑에 17프레임 3번 구멍과 모터 혼을 차례로 대고 너트로 조여요."
+pl = s2.place("37프레임", np.eye(3), (0, partlib.get("모터 혼")["size"][1] + partlib.get("17프레임")["size"][1], 0))   # 새 창고 첫 부품(바닥 위로는 floor_lift_all)
+s2.cam = (-0.64, 0.91, False, None, None, None); s2.camSrc = "fit"
+for _h in ("h15", "h21", "h1", "h7"):   # A1 · A7 · C1 · C7
+    _bt = s2.attach("5볼트", rot_x(180), {"p1": (pl, _h)}, joinOrder=2)
+    s2.recv("10서포트", rot_x(180), {"h1": (_bt, "p1")}, dir=[0, 1, 0], against=(pl, _h), holeThick=True, joinOrder=1)
+_b8 = s2.attach("8볼트", np.eye(3), {"p1": (pl, "h4")}, joinOrder=3)
+st = s2.recv("17프레임", rot_y(-90), {"h3": (_b8, "p1")}, dir=[0, -1, 0], against=(pl, "h4"), holeThick=True, joinOrder=1)
+s2.recv("모터 혼", rot_y(90) @ rot_x(180), {"h1": (_b8, "p1")}, dir=[0, -1, 0], against=(st, "h3"), holeThick=True, joinOrder=2)
+s2.recv("너트", rot_x(180), {"h1": (_b8, "p1")}, joinOrder=4)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
