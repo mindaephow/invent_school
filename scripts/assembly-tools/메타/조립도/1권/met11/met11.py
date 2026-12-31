@@ -373,8 +373,10 @@ for _x in (-35, 35):
     _ho, _hi = _hole(_x, -55), _hole(_x, -45)
     _bts = [s18.attach("8볼트", _Q @ R_up, {"p1": (pl, _h)}, hostPose=True, joinOrder=2) for _h in (_ho, _hi)]
     _br = s18.recv("135브라켓", _R135, {"h3": (_bts[0], "p1"), "h5": (_bts[1], "p1")}, dir=[0, -1, 0], against=(pl, _ho), holeThick=True, hostPose=True, joinOrder=1)
+    _br.extra["hover"] = 30     # 직접 지정: auto_hover 는 45도 날개의 상자가 판에 걸린다고 읽어 164 로 밀어낸다(실제 모양은 판 끝 밖 — 곧게 내려가도 안 걸림)
     for _b, _bh in zip(_bts, ("h3", "h5")):
-        s18.recv("너트", rot_x(180), {"h1": (_b, "p1")}, dir=[0, -1, 0], against=(_br, _bh), holeThick=True, joinOrder=3)
+        _nt = s18.recv("너트", rot_x(180), {"h1": (_b, "p1")}, dir=[0, -1, 0], against=(_br, _bh), holeThick=True, joinOrder=3)
+        _nt.extra["hover"] = _br.extra["hover"] + _hlnut + mv.auto_hover.__defaults__[0]   # 브라켓 띄움 바깥에 4번과 같은 간격
 s18.cam = (-2.8, 0.45, False, None, None, None); s18.camSrc = "eye"
 # ── 19 ── 교재 150쪽 19번: 18번 135브라켓 2구 날개(45도)에 건전지 케이스 날개를 얹고(전원선 = 뒤), 프레임 쪽 끝 구멍(h13·h26) 위에 20서포트(수나사 위·암나사 아래)를 세워 브라켓 h1 밑에서 8볼트로 잡는다.
 #        한 칸 건너(h11·h24, 브라켓 h2)는 8볼트를 위에서 넣어 밑에서 너트. 놓은 수 8볼트 4·너트 2.
