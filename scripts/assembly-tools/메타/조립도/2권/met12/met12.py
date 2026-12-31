@@ -252,6 +252,17 @@ for _m, _out, _R in ((_mt, -_Z, cols(_X, -_Z, _Y)), (_mt19, _Z, cols(_X, _Z, -_Y
 _wpts = [list(np.array([99.0, 5.95, z])) for z in (-135.0, 98.0)]      # 끌어낸 볼트 끝(화면 밖으로 잘리지 않게)
 s20.cam = (-1.05, 0.81, False, _foc + [_top] + _wpts, None, None); s20.camSrc = "fit"   # mkfit3d 20_axes(0.98 px)
 
+# ── 21 ── 교재 12쪽: 창고 4 — 뒷날개. 323프레임(1열 왼쪽, 번호가 앞에서 읽힘) 양 끝 아래에 39브라켓 3구 날개의 양끝(h10·h12)을 대고(9구 면은 바깥에서 위로) 위에서 5볼트 4(브라켓 나사산, 너트 없음)
+s21 = A.steps[20]; s21.kw.pop("noPart", None); s21.note = "[교재 21] 긴 프레임 양 끝 아래에 39브라켓을 대고 5볼트 4개로 위에서 조여요."
+_th = (partlib.get("323프레임")["holes"][0]["len"] + partlib.get("39브라켓")["holes"][9]["len"]) / 2      # 구멍 중심 사이(프레임 두께+브라켓 두께)/2
+wing = s21.place("323프레임", np.eye(3), (0, partlib.get("323프레임")["holes"][0]["len"] / 2 + partlib.get("39브라켓")["holes"][9]["len"], 0))
+for _R, _h, _d in ((cols(-_Y, _X, _Z), "h1", -_X), (cols(-_Y, -_X, -_Z), "h69", _X)):      # 왼쪽(1열), 오른쪽(23열)
+    s21.place_next("39브라켓", _R, "h10", wing, _h, offset=(0, -_th, 0), dir=list(_d), joinOrder=1)
+for _h in ("h1", "h47", "h23", "h69"):
+    s21.attach("5볼트", np.eye(3), {"p1": (wing, _h)}, joinOrder=2)
+s21.cam = (0.02, 0.93, False, None, None, None); s21.camSrc = "fit"   # axes_fit 21_P(0.48 px)
+
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
