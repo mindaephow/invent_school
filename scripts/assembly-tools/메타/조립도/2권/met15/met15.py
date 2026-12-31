@@ -75,13 +75,12 @@ for _n in range(1, 24):
     _at[_n] = _SLOT[_n]
 # ── 1 ── 교재 48쪽 1번: 서보모터(육각 출력축 위·책 그림대로 왼쪽) 플랜지 구멍 3곳 밑에 30서포트 윗 암나사를 대고 위에서 5볼트 3개
 #   자세 Ry(180): 출력축(로컬 +x)이 화면 왼쪽(−X). 앞(+Z)에서 본 그림. 링 = 왼쪽 뒤·앞(h4·h5) + 오른쪽 1곳.
-#   ⚠ 책의 오른쪽 구멍은 가운데 줄인데 부품에는 가운데 구멍이 없어 앞 구멍(h3)에 놓았다(부품 수정 필요 — 감독 보고).
-#   ⚠ 부품 모델은 케이블이 출력축 반대쪽이라 화면에서 케이블이 오른쪽(책은 왼쪽).
+#   오른쪽 1곳은 날개 가운데 구멍(h6 — Ry(180) 이라 로컬 −x 가 화면 오른쪽). 케이블 방향·가운데 구멍은 2027-01-01 고친 부품 기준.
 s1 = A.steps[0]; s1.kw.pop("noPart", None)
 s1.note = "[교재 1] 서보모터 날개 구멍 3곳 아래에 30서포트 3개를 대고, 위에서 5볼트 3개로 조여요. (서보모터는 먼저 메인보드 OUT 3에 연결해 영점을 잡아요.)"
 sv = s1.place("서보모터", Ry(180), (0, 18.5, 0))   # 새 창고 첫 부품(높이는 floor_lift 가 바닥 위로 맞춘다)
 s1.cam = (-0.06, 0.60, False, None, None, None); s1.camSrc = "fit"
-for _h in ("h4", "h5", "h3"):
+for _h in ("h4", "h5", "h6"):
     _bt = s1.attach("5볼트", np.eye(3), {"p1": (sv, _h)}, joinOrder=2)
     s1.recv("30서포트", np.eye(3), {"h1": (_bt, "p1")}, dir=[0, -1, 0], against=(sv, _h), holeThick=True, joinOrder=1)
 
@@ -165,6 +164,27 @@ for _f, _h, _sp in ((_fr, "h69", _sr), (_fl, "h47", _sl)):   # 오른쪽 23번(A
     s8.place_rest("너트", np.eye(3), "h1", _f, _h, [0, 1, 0], recv=True, via=(_sp, "p1"), dir=[0, 1, 0], joinOrder=2)
 s7.cam = (0.0, 0.64, False, None, None, None); s7.camSrc = "fit"
 s8.cam = (-2.73, 0.75, False, None, None, None); s8.camSrc = "fit"
+
+# ── 9 ── 교재 50쪽 9번(창고 5, 새 묶음): 눕힌 중간바퀴 2개(축 세로, 살 면 위)에 밑에서 32볼트(머리 아래), 바퀴 위에 20서포트(수나사 위)
+#   두 바퀴 간격 = 10번에서 끼울 323프레임 두 구멍의 간격(왼쪽 h23 · 오른쪽 h1)
+s9 = A.steps[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 중간바퀴 2개를 눕혀 놓고, 바퀴 가운데 위에 20서포트를 대고 밑에서 32볼트를 넣어 조여요."
+_gap = float(_fr.hole("h1")["pos"][0] - _fl.hole("h23")["pos"][0])
+_wl = s9.place("중간바퀴", np.eye(3), (0, 0, 0))   # 새 창고 첫 부품(바닥 위로는 floor_lift_all)
+_wr = s9.place_next("중간바퀴", np.eye(3), "h1", _wl, "h1", (_gap, 0, 0))
+_ax = []
+for _w in (_wl, _wr):
+    _bt = s9.attach("32볼트", rot_x(180), {"p1": (_w, "h1")}, joinOrder=2)
+    _ax.append((_bt, s9.recv("20서포트", rot_x(180), {"h1": (_bt, "p1")}, dir=[0, 1, 0], against=(_w, "h1"), holeThick=True, joinOrder=1)))
+s9.cam = (0.0, 1.05, False, None, None, None); s9.camSrc = "eye"
+
+# ── 10 ── 교재 51쪽 10번: 바퀴 묶음 2개의 20서포트 수나사를 323프레임 앞(+Z) 끝 바깥 줄 구멍(왼쪽 h23 · 오른쪽 h1) 밑에 끼우고 위에서 너트 2
+s10 = A.steps[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 바퀴 묶음의 20서포트 나사를 323프레임 40서포트 반대쪽 끝 바깥 줄 구멍에 밑에서 끼우고, 위에서 너트 2개로 조여요."
+for _f, _h, _w, (_bt, _sp), _nm in ((_fl, "h23", _wl, _ax[0], "왼쪽 바퀴 묶음"), (_fr, "h1", _wr, _ax[1], "오른쪽 바퀴 묶음")):
+    s10.move_made(Group(_nm, [_w, _bt, _sp]), np.eye(3), shift=tuple(float(v) for v in -recv_shift(_f, _h, _sp, "p1")), dir=[0, -1, 0], group=_nm, marks="auto")
+    s10.place_rest("너트", np.eye(3), "h1", _f, _h, [0, 1, 0], recv=True, via=(_sp, "p1"), dir=[0, 1, 0], joinOrder=2)
+s10.cam = (-0.12, 0.86, False, [(-70, 20, -55), (70, 60, -55), (-70, -30, 125), (70, -30, 125)], None, None); s10.camSrc = "fit"
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u

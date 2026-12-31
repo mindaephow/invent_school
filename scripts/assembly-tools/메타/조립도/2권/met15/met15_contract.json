@@ -61,12 +61,18 @@
 "noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 2,
+"32볼트": 2,
+"20서포트": 2
+},
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 2
+},
+"noPart": false
 },
 "11": {
 "parts": {},

@@ -7,6 +7,22 @@ A = "met-2-met15"
 def post(t, rows):
     urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/" + t, data=json.dumps(rows).encode("utf-8"), method="POST",
         headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print(t, len(rows), "등록")
+def wheels():   # 10번: 323프레임 밑 앞바퀴 2개 — 축 = 32볼트(분홍), 도는 묶음 = 바퀴만. 좌표는 32볼트 로컬 mm
+    import numpy as np, runpy
+    g = runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "met15.py"))
+    steps = g["A"].steps; cnt, nm = {}, {}
+    for s in steps[:10]:
+        for p in s.parts:
+            cnt[p.n] = cnt.get(p.n, 0) + 1; nm[id(p)] = "%s %d번" % (p.n, cnt[p.n])
+    for gid, side, w, (bt, sp) in (("wheel_l", "왼쪽", g["_wl"], g["_ax"][0]), ("wheel_r", "오른쪽", g["_wr"], g["_ax"][1])):
+        piv = [round(float(v), 2) for v in bt.R.T @ (w.p - bt.p)]
+        post("ivs_assembly_joint_groups", [dict(assembly_id=A, group_id=gid, name=side + " 중간바퀴", parent_group_id=None, kind="body", link_length=None, root_joint_id=gid + "_axis",
+            members=[{"name": nm[id(w)]}], note="10번: 바퀴가 32볼트 축을 중심으로 돈다.")])
+        post("ivs_assembly_joints", [dict(assembly_id=A, joint_id=gid + "_axis", name=side + " 바퀴 축(32볼트)", step=10, group_id=gid, kind="axis", rides_group_id=None, is_driver=False,
+            part_a=nm[id(bt)], part_b=nm[id(sp)], pivot_x=piv[0], pivot_y=piv[1], pivot_z=piv[2], axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+            note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 바퀴가 도는 축인 32볼트.")])
+        print(side, nm[id(w)], nm[id(bt)], nm[id(sp)], piv)
+if not q.get("ivs_assembly_joints", "assembly_id=eq.%s&joint_id=eq.wheel_l_axis&select=joint_id" % A): wheels()
 if q.get("ivs_assembly_joints", "assembly_id=eq.%s&select=joint_id" % A): sys.exit("이미 등록됨")
 cnt, names = {}, {}
 for i, s in enumerate(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "met15_asm.json"), encoding="utf-8"))["steps"][:3], 1):
