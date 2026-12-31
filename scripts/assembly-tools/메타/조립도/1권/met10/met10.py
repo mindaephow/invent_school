@@ -362,6 +362,34 @@ for _h, _q in (("h3", _bk19[1]), ("h5", _bk19[0])):
     s20.recv("너트", _cols(X, -Z, Y), {"h1": (_b, "p1")}, dir=[0, 0, -1], against=(_q, "h5"), holeThick=True, joinOrder=3)
 s20.cam = (-0.02, 1.05, False, _room(-0.02, (0, 25, 15), 28), None, None); s20.camSrc = "fit"   # mkfit3d(왼쪽 칸 가운데를 렌즈 중심, 2.30px)
 
+# ── 21 ── 교재 135쪽: 뒤 모터 받침(창고 6)을 메인프레임 뒤쪽 절반 밑면에. Y축 -90도(모터 출력축 -X, 케이블 뒤 -Z, 브라켓 두 개가 Z 50mm).
+#   20서포트 4개의 암나사 끝이 밑면 X=+25·+35 × Z=-55·-5 구멍에 닿고 5볼트 4개를 위에서. 창고 6 → 창고 1.
+s21 = A.steps[20]; s21.kw.pop("noPart", None)
+s21.note = "[교재 21] 뒤 모터 받침을 메인프레임 뒤쪽 밑에 대고 위에서 5볼트 4개로 조여요. 모터 축 방향을 그림과 같게 놓아요."
+_g21 = Group("뒤 모터 받침", [q for st in A.steps[18:20] for q in st.parts])
+_R21 = _cols(Z, Y, -X)
+_h21 = [_near(_pl, p) for p in ((25.0, -55.0), (35.0, -55.0), (25.0, -5.0), (35.0, -5.0))]
+_under21 = np.array([_pl.hole(h)["pos"] - Y * _pl.hole(h)["len"] / 2 for h in _h21])
+_fe21 = np.array([_R21 @ _fend(q) for _, _, q in _sp19])
+_sh21 = _under21.mean(axis=0) - _fe21.mean(axis=0)
+assert all(np.linalg.norm(_under21 - (f + _sh21), axis=1).min() < 0.1 for f in _fe21), "21번: 서포트 4개가 메인프레임 구멍에 동시에 안 맞는다"
+s21.move_made(_g21, _R21, pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh21), dir=[0, -1, 0], hover=mv._len_along(_sp19[0][2], Y) + mv.auto_hover.__defaults__[0], group="뒤 모터 받침", noGuide=True)
+for _h in _h21: s21.attach("5볼트", np.eye(3), {"p1": (_pl, _h)}, joinOrder=2)
+s21.cam = (1.79, 0.69, False, _room(1.79, (20, 55, -30), 45), None, None); s21.camSrc = "fit"   # mkfit3d(왼쪽 칸 가운데를 렌즈 중심, 1.18px)
+
+# ── 22 ── 교재 135쪽: 작은바퀴(바깥 원판 구멍 쪽이 -X)를 뒤 모터 출력 육각축에 끼우고 5볼트 1개를 바퀴 가운데 구멍에서 축 나사 구멍에 조인다.
+s22 = A.steps[21]; s22.kw.pop("noPart", None)
+s22.note = "[교재 22] 작은바퀴를 모터 축에 끼우고 5볼트 1개로 조여요."
+_R22w = _cols(Y, -X, Z)   # 바퀴 로컬 +y(작은 구멍 원판) → -X(바깥)
+_g22 = _mo2.peg("p1")
+_tip22 = _g22["pos"] + _g22["dir"] * _g22["len"] / 2   # 모터 육각 축 끝
+_disc = next(h for h in partlib.get("작은바퀴")["holes"] if h["id"] == "h2")   # 작은 구멍 원판(볼트가 조이는 바닥)
+_off22 = _tip22 - _R22w[:, 1] * float(_disc["pos"][1] - _disc["len"] / 2) - _mo2.hole("h1")["pos"]   # 원판 밑면이 축 끝에 닿게
+_wh = s22.place_next("작은바퀴", _R22w, "h1", _mo2, "h1", offset=tuple(float(v) for v in _off22), dir=[-1, 0, 0], recv=True, thick=float(partlib.get("작은바퀴")["size"][1]),
+                     marks=[[float(v) for v in _tip22]], joinOrder=1)   # 안내점 = 모터 육각 축 끝
+s22.attach("5볼트", _cols(Y, -X, Z), {"p1": (_wh, "h1")}, joinOrder=2)
+s22.cam = (-2.14, 1.20, False, _room(-2.14, (0, 40, -25), 45), None, None); s22.camSrc = "fit"   # mkfit3d(왼쪽 칸 가운데를 렌즈 중심, 1.67px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
