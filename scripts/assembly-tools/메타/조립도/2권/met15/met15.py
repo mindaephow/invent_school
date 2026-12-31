@@ -145,6 +145,27 @@ for _side, _ry in ((1, 90), (-1, -90)):   # 오른쪽(+X) · 왼쪽(−X)
 s5.cam = (1.02, 0.73, False, None, None, None); s5.camSrc = "fit"
 s6.cam = (0.30, 0.75, False, None, None, None); s6.camSrc = "fit"
 
+# ── 7 ── 교재 50쪽 7번(창고 4, 새 묶음): 115프레임 1·15번 구멍 밑에 40서포트 윗 암나사를 대고(수나사 아래) 위에서 흰 5볼트 2개
+s7 = A.steps[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 115프레임 1번, 15번 구멍 밑에 40서포트를 대고, 위에서 흰 5볼트 2개로 조여요."
+pl7 = s7.place("115프레임", np.eye(3), (0, partlib.get("40서포트")["size"][1] + partlib.get("115프레임")["size"][1] / 2, 0))   # 새 창고 첫 부품(서포트 길이만큼 위)
+for _h in ("h1", "h15"):
+    _bt = s7.attach("5볼트", np.eye(3), {"p1": (pl7, _h)}, joinOrder=2)
+    s7.recv("40서포트", np.eye(3), {"h1": (_bt, "p1")}, dir=[0, -1, 0], against=(pl7, _h), holeThick=True, joinOrder=1)
+
+# ── 8 ── 교재 50쪽 8번: 7번 묶음을 뒤집어(115프레임 아래, 수나사 위) 323프레임 2개의 A줄 끝 구멍(뒤 −Z 끝) 밑에 끼우고 위에서 너트 2
+s8 = A.steps[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 7번 묶음을 뒤집어 40서포트 나사를 양쪽 323프레임 끝 구멍(A줄)에 밑에서 끼우고, 위에서 너트 2개로 조여요."
+_fr, _fl = sorted([q for q in s6.parts if q.n == "323프레임"], key=lambda q: -q.p[0])   # 오른쪽(+X) · 왼쪽(−X)
+_sl, _sr = sorted([q for q in s7.parts if q.n == "40서포트"], key=lambda q: q.p[0])   # 왼쪽 · 오른쪽
+_g7 = Group("7번 묶음", list(s7.parts)); _pv7 = _g7.center(); _F = rot_x(180)
+_tmp = Part("40서포트", _F @ _sr.R, _F @ (_sr.p - _pv7) + _pv7, s8)   # 뒤집은 뒤 오른쪽 서포트(이동량 재기용)
+s8.move_made(_g7, _F, pivot=_pv7, shift=tuple(float(v) for v in -recv_shift(_fr, "h69", _tmp, "p1")), dir=[0, -1, 0], group="7번 묶음", marks="auto")
+for _f, _h, _sp in ((_fr, "h69", _sr), (_fl, "h47", _sl)):   # 오른쪽 23번(A줄) · 왼쪽 1번(A줄)
+    s8.place_rest("너트", np.eye(3), "h1", _f, _h, [0, 1, 0], recv=True, via=(_sp, "p1"), dir=[0, 1, 0], joinOrder=2)
+s7.cam = (0.0, 0.64, False, None, None, None); s7.camSrc = "fit"
+s8.cam = (-2.73, 0.75, False, None, None, None); s8.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
