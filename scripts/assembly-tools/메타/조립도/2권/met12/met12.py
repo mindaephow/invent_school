@@ -239,10 +239,24 @@ for _h in ("h6", "h7"):
     s19.attach("5볼트", R_M19, {"p1": (_mt19, _h)}, joinOrder=2)
 s19.cam = (-0.04, 1.20, False, _foc + [_top], None, None); s19.camSrc = "fit"   # mkfit3d 19_axes(0.54 px)
 
+
+# ── 20 ── 교재 12쪽: 두 DC모터 육각 축에 중간바퀴(살 면 +y 가 바깥)를 끼우고, 너트를 먼저 끼운 32모터볼트를 바깥에서 바퀴를 지나 축 나사 구멍에 조인다(너트 = 볼트 머리와 바퀴 사이, 넓은 면 -y 가 바퀴 쪽). 바퀴는 모터 축과 함께 도는 관절(met12_joints.py)
+s20 = A.steps[19]; s20.kw.pop("noPart", None); s20.note = "[교재 20] DC모터 축에 바퀴를 끼우고, 32모터볼트에 너트를 먼저 끼운 뒤 바깥에서 조여요."
+_tail20 = []
+for _m, _out, _R in ((_mt, -_Z, cols(_X, -_Z, _Y)), (_mt19, _Z, cols(_X, _Z, -_Y))):
+    _w = s20.recv("중간바퀴", _R, {"h1": (_m, "p1")}, dir=list(_out), joinOrder=1)
+    _n = s20.place_next("너트", _R, "h1", _w, "h1", offset=tuple(float(v) for v in _out * (partlib.get("중간바퀴")["holes"][0]["len"] + partlib.get("너트")["holes"][0]["len"]) / 2), dir=list(_out), joinOrder=2)
+    _b = s20.attach("32모터볼트", _R, {"p1": (_n, "h1")}, joinOrder=2)
+    _i = s20.parts.index(_n); s20.parts[_i:_i + 2] = [_b, _n]   # 재생 순서: noGuide 너트는 목록 바로 앞 부품에 실려 오므로 볼트 → 너트(배치는 그대로)
+    _tail20.append((_n, _b))
+_wpts = [list(np.array([99.0, 5.95, z])) for z in (-135.0, 98.0)]      # 끌어낸 볼트 끝(화면 밖으로 잘리지 않게)
+s20.cam = (-1.05, 0.81, False, _foc + [_top] + _wpts, None, None); s20.camSrc = "fit"   # mkfit3d 20_axes(0.98 px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+for _n, _b in _tail20: _n.extra["hover"] = _b.extra["hover"]; _n.extra["carriedByHost"] = True; _n.extra["noGuide"] = True   # 책 20: 너트를 먼저 볼트에 끼운 채 함께 들어간다(너트 화살표는 책에도 없다)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)

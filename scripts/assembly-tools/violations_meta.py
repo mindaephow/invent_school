@@ -332,7 +332,7 @@ def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
     cur = A.steps[k - 1].parts
     def mover(q):
         e = q.extra or {}
-        if not e.get("dir") or e.get("seated") or e.get("noGuide") or e.get("side") or e.get("settleDir") is not None or e.get("move") or str(k) in (e.get("poseAt") or {}): return None
+        if not e.get("dir") or e.get("seated") or (e.get("noGuide") and not e.get("carriedByHost")) or e.get("side") or e.get("settleDir") is not None or e.get("move") or str(k) in (e.get("poseAt") or {}): return None
         u = np.array(e["dir"], float); n = np.linalg.norm(u)
         if n < 1e-6: return None
         return u / n, float(e.get("hover") or (_HOVER_RECV if e.get("recv") else _HOVER)), int(e.get("joinOrder") or 1)

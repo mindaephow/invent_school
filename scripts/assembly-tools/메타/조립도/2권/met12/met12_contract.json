@@ -137,8 +137,12 @@
 "noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 2,
+"32모터볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "21": {
 "parts": {},
