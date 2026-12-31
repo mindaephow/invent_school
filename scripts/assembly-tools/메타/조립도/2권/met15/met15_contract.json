@@ -106,12 +106,20 @@
 "noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4
+},
+"noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"23브라켓": 1,
+"8볼트": 1,
+"모터 혼": 1,
+"너트": 2,
+"10서포트": 1
+},
+"noPart": false
 },
 "17": {
 "parts": {},

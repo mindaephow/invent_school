@@ -242,8 +242,42 @@ for _k, _sg in enumerate((-1, 1)):
     _nm = ("뒤", "앞")[_k] + " 브라켓 묶음"
     s14.move_made(Group(_nm, [_b] + _sp30[_k]), _Rb[_k] @ _R13.T, pivot=_b.p.copy(), shift=tuple(float(v) for v in _P - _b.p), dir=[0, 0, _sg], group=_nm, marks="auto", recv=(_b,))
 
+# ── 15 ── 교재 52쪽 15번: 11번 메인프레임 묶음을 뒤집어(20서포트 아래·너트 위·검은 면 위, 책에 뒤집기 배지·이동 화살표 없음) 14번 판 2벌의 30서포트 윗 암나사 4곳을 1번 열(왼쪽 끝) B·C·F·G 구멍 밑에 대고 위에서 흰 5볼트 4
+#   두 판 간격은 14번의 72 → 17 (30서포트 z = ±15·±25 = 메인프레임 구멍 줄). 높이는 30서포트 윗면에 메인프레임 밑면이 닿게
+s15 = A.steps[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 11번 묶음을 뒤집어 20서포트가 아래로 가게 해요. 14번에서 만든 2개를 모아 30서포트 4개를 메인프레임 왼쪽 끝 구멍 4곳 밑에 대고, 위에서 흰 5볼트 4개로 조여요(체결 모양 주의)."
+_sp_h = _sp30[0][0].hole("h1")
+_topy = float(_sp_h["pos"][1] + _sp_h["len"] / 2)   # 30서포트 윗면
+_my = _topy + partlib.get("메인프레임")["size"][1] / 2
+s15.move_made(Group("11번 메인프레임 묶음", list(s11.parts)), rot_x(180), pivot=pl11.p.copy(), shift=(0, _my - float(pl11.p[1]), 0), dir=[0, 1, 0], hover=0.01, group="메인프레임 뒤집기", noGuide=True)
+def _mfhole(x, z):   # 뒤집힌 메인프레임에서 세계 (x, z) 에 가장 가까운 구멍 id
+    return min(pl11.conn["holes"], key=lambda c: float(np.hypot(pl11.hole(c["id"])["pos"][0] - x, pl11.hole(c["id"])["pos"][2] - z)))["id"]
+_mx = float(min(pl11.hole(c["id"])["pos"][0] for c in pl11.conn["holes"]))   # 왼쪽 끝 열
+_h15 = [[_mfhole(_mx, -25), _mfhole(_mx, -15)], [_mfhole(_mx, 15), _mfhole(_mx, 25)]]   # 뒤 벌(B·C) · 앞 벌(F·G)
+for _k in (0, 1):
+    for _h in _h15[_k]:
+        s15.attach("5볼트", np.eye(3), {"p1": (pl11, _h)}, hostPose=True, joinOrder=3)
+for _k in (0, 1):
+    _near = _sp30[_k][0].hole("h1")["pos"]; _tz = pl11.hole(_h15[_k][1 if _k == 0 else 0])["pos"]
+    _nm = ("뒤", "앞")[_k] + " 판 묶음"
+    s15.move_made(Group(_nm, _side[_k] + [_bk[_k]] + _sp30[_k] + s14.parts[2 * _k:2 * _k + 2]), np.eye(3), shift=(float(_tz[0] - _near[0]), 0, float(_tz[2] - _near[2])), dir=[0, -1, 0], hover=30, group=_nm, marks="auto", recv=tuple(_sp30[_k]))
+
+# ── 16 ── 교재 53쪽 16번(창고 9, 새 묶음 — 16~19번 2개 만들기, 여기서는 한 벌): 23브라켓 세운 날개(2구, 뒤)의 아래 구멍 h1 뒤에 모터 혼 h1, 앞에서 8볼트 + 뒤 너트
+#   바닥 날개(3구, 앞으로 뻗음) 가운데 h4 밑에 10서포트 수나사, 위에서 너트
+s16 = A.steps[15]; s16.kw.pop("noPart", None)
+s16.note = "[교재 16] 23브라켓 세운 날개 아래 구멍 뒤에 모터 혼을 대고, 앞에서 검은 8볼트를 넣어 뒤에서 너트로 조여요. 바닥 날개 가운데 구멍 밑에 10서포트 나사를 끼우고 위에서 너트로 조여요."
+br16 = s16.place("23브라켓", np.array([[0.0, 0, -1], [-1, 0, 0], [0, 1, 0]]), (0, 20, 0))   # 새 창고 첫 부품: 2구 날개 뒤(−Z)에 세움·3구 날개 바닥에서 앞(+Z)
+_b16 = s16.attach("8볼트", rot_x(90), {"p1": (br16, "h1")}, joinOrder=2)
+s16.recv("모터 혼", np.array([[0.0, 0, -1], [1, 0, 0], [0, -1, 0]]), {"h1": (_b16, "p1")}, dir=[0, 0, -1], against=(br16, "h1"), holeThick=True, joinOrder=1)   # 축 쪽이 위, 턱 쪽이 브라켓
+s16.recv("너트", rot_x(-90), {"h1": (_b16, "p1")}, joinOrder=3)
+_s16 = s16.attach("10서포트", rot_x(180), {"p1": (br16, "h4")}, joinOrder=1)
+s16.place_rest("너트", np.eye(3), "h1", br16, "h4", [0, 1, 0], recv=True, via=(_s16, "p1"), dir=[0, 1, 0], holeFace=True, joinOrder=2)
+
+s15.cam = (-0.80, 0.91, False, None, None, None); s15.camSrc = "fit"
+s16.cam = (-0.90, 1.05, False, None, None, None); s16.camSrc = "eye"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
-for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
+for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u + (" (16~19번 2개 만들기)" if _i == 16 else "")
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 _bh = next(iter(s5.kw["moveMade"].values()))["hover"]   # 5번: 옮겨 오는 315프레임 묶음이 뜬 거리
