@@ -98,7 +98,28 @@ for _h in ("h53", "h7", "h63", "h17"):   # 7열(+X 브라켓) 두 줄, 17열(-X 
     s4.recv("너트", R_N4, {"h1": (_b, "p1")}, joinOrder=3)
 s4.cam = (2.91, 0.69, False, None, None, None); s4.camSrc = "fit"
 
-# 04 창고 정리: 책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
+# ── 5 ── 교재 36쪽: 왼쪽(+X) 바퀴 팔(창고 2). DC모터 축 +X·선 뒤(-Z). 날개 안쪽(-X)에 315프레임(앞)·37프레임(뒤)의 끝 열 1·3줄, 8볼트 4(바깥) + 너트 4(안)
+s5 = A.steps[4]; s5.kw.pop("noPart", None); s5.note = "[교재 5] DC모터 날개 안쪽에 앞으로 315프레임, 뒤로 37프레임을 대고, 바깥에서 8볼트 4개를 넣어 안쪽에서 너트 4개로 조여요."
+R_MOT = _cols((0, 0, -1), (1, 0, 0), (0, -1, 0))   # 긴 변(귀) 앞뒤, 육각 축 +X, 선은 뒤·안쪽
+R_FRX = _cols((0, 0, 1), (1, 0, 0), (0, 1, 0))     # 선 프레임: 긴 변 Z, 3줄은 위아래, 앞면 +X
+R_BX = _cols((0, -1, 0), (1, 0, 0), (0, 0, 1)); R_NX = _cols((0, 1, 0), (-1, 0, 0), (0, 0, 1))   # 볼트 머리 +X / 너트 넓은 면 +X
+mo5 = s5.place("DC모터", R_MOT, (0, partlib.get("DC모터")["size"][2] / 2, 0))
+arm = []
+for _nm, _ears, _holes in (("315프레임", ("h3", "h2"), ("h1", "h31")), ("37프레임", ("h5", "h4"), ("h7", "h21"))):   # (모터 날개 위·아래) ↔ (프레임 끝 열 1·3줄)
+    _bs = [s5.attach("8볼트", R_BX, {"p1": (mo5, _e)}, joinOrder=2) for _e in _ears]
+    _fr = s5.recv(_nm, R_FRX, {_holes[0]: (_bs[0], "p1"), _holes[1]: (_bs[1], "p1")}, dir=[-1, 0, 0], against=(mo5, _ears[0]), holeThick=True, joinOrder=1)
+    for _b in _bs: s5.recv("너트", R_NX, {"h1": (_b, "p1")}, joinOrder=3)
+    arm.append(_fr)
+s5.cam = (1.80, 0.88, False, None, None, None); s5.camSrc = "fit"
+# ── 6 ── 교재 36쪽: 22브라켓 2를 프레임 안쪽에(모터 쪽 끝 열에서 셋째 열, z=±35 = 7번 메인프레임 A·H 줄). 세운 면이 프레임에, 위 날개는 안쪽(-X). 바깥에서 5볼트 4
+s6 = A.steps[5]; s6.kw.pop("noPart", None); s6.note = "[교재 6] 두 프레임 안쪽에 22브라켓 2개를 날개가 위·안쪽으로 가게 대고, 바깥에서 5볼트 4개로 조여요(너트 없음)."
+R22W = _cols((1, 0, 0), (0, -1, 0), (0, 0, -1))
+for _fr, _holes in zip(arm, (("h3", "h33"), ("h5", "h19"))):
+    _bs = [s6.attach("5볼트", R_BX, {"p1": (_fr, _h)}, joinOrder=2) for _h in _holes]
+    s6.recv("22브라켓", R22W, {"h3": (_bs[0], "p1"), "h4": (_bs[1], "p1")}, dir=[-1, 0, 0], against=(_fr, _holes[0]), holeThick=True, joinOrder=1)
+s6.cam = (1.80, 0.88, False, None, None, None); s6.camSrc = "eye"   # 5번과 같은 구도(5번 fit)
+
+# 04 창고 정리:책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
 for _n in range(2, 21):
     _h = {str(_m): "%d번(창고 %d)" % (_m, _SLOT[_m]) for _m in range(1, _n) if _SLOT[_m] != _SLOT[_n] and not (_SLOT[_n] == 1 and _n >= {2: 7, 3: 10, 4: 17}[_SLOT[_m]])}
     if _h: A.steps[_n - 1].kw["hideMade"] = _h
