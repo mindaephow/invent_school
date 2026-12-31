@@ -842,7 +842,7 @@
     if (preBad.length) { const pk = preBad.map((x) => (list[x.i].label || list[x.i].name) + ' ' + x.mm.toFixed(0) + 'mm').slice(0, 4).join(', '); window.__ivsToolMismatch.pre = preBad.map((x) => ({ key: list[x.i].key, mm: Math.round(x.mm * 10) / 10 })); return [{ type: 'mismatch', msg: '결합 전 자세에서 도구가 계산한 떠 있는 자리와 다른 부품 ' + preBad.length + '개(안 떴거나 다르게 뜸: ' + pk + ')', idx: preBad.map((x) => x.i) }].concat(idx.length > preBad.length ? [{ type: 'mismatch', msg: '도구가 잰 자세와 화면 자세가 다른 부품 있음', idx }] : []); }
     return idx.length ? [{ type: 'mismatch', msg: '도구가 잰 자세와 화면 자세가 다른 부품 ' + idx.length + '개(가장 큰 차 ' + worst.mm.toFixed(0) + 'mm · ' + worst.deg.toFixed(0) + '°) — 이 번호의 겹침·바닥·중심 검사 결과를 믿기 전에 도구를 본다', idx }] : [];
   }
-  const VIOL_ICON = { floor: '▼', overlap: '✕', bond: '⧉', gap: '↔', link: '◎', orient: '↻', hand: '✋', center: '⊕', cam: '◉', split: '⛓', mismatch: '≠' };
+  const VIOL_ICON = { nutsunk: '⊖', floor: '▼', overlap: '✕', bond: '⧉', gap: '↔', link: '◎', orient: '↻', hand: '✋', center: '⊕', cam: '◉', split: '⛓', mismatch: '≠' };
   // 관절 빠짐(2026-12-30): 모터가 보이는 번호에 도는 부품을 놓거나 옮겼는데 그 번호의 관절이 없으면 그 부품 이름들. 부품명이 달라 브랜드마다 전용 목록을 둔다(joint_gate_meta.py·joint_gate_technic.py 와 같은 이름)
   const JOINT_NAMES = {
     '메타': { motors: ['DC모터', '서보모터', '양축서보모터', '130모터'], rotary: ['모터 혼', '작은바퀴', '중간바퀴', '큰바퀴', '데코바퀴', '휠커넥터', '작은기어', '큰기어', '스프라켓', '긴 축', '80샤프트', '프로펠러'], spin: ['작은바퀴', '중간바퀴', '큰바퀴', '데코바퀴', '작은기어', '큰기어', '스프라켓', '프로펠러'] },
