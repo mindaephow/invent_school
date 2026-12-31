@@ -35,7 +35,7 @@ import json, sys
 import numpy as np
 from asmlib_meta import *
 
-A = Asm("met-1-met11", "배틀로봇 맨티스", "교재 144~151쪽 · 배틀로봇 맨티스 (1~22단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+A = Asm("met-1-met11", "배틀로봇 맨티스", "교재 144~151쪽 · 배틀로봇 맨티스 (1~22단계)", camera={"target": [0, 72, -20], "radius": 420, "theta": -0.9, "phi": 0.95},
         listNote="리모컨은 조립하지 않는 부품이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met11_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
@@ -424,11 +424,45 @@ for _hid in ("h1", "h13", "h14", "h26"):
     _nt.extra["hover"] = _hlnut + mv.auto_hover.__defaults__[0]
 s21.cam = (-2.4, 0.6, False, None, None, None); s21.camSrc = "eye"   # 책 왼쪽 그림 눈 카메라(뒤·왼쪽 위에서, 프레임이 화면 위)
 A.meta["finalBands"] = [{"pts": [[round(float(v), 2) for v in _mb.p + _mb.R @ np.array([-15.5 + dx, 6.3, -15.5])] for dx in (-1.6, 1.6)], "closed": False, "r": 1.45, "color": 0x29a9e0}]   # 모드 1번 불(메타 메인보드1 칸 x -15.5·z -15.5, 5_부품사전)
+s21.kw["bands"] = [dict(A.meta["finalBands"][0], follow="%d:%d" % (_mb.step.index, _mb.step.parts.index(_mb)))]   # 메인보드를 놓는 번호부터 모드 불(띄운 보드를 따라간다)
+# ── 22 ── 교재 151쪽 22번 "케이블 연결"(새 부품 없음): 전원선 = 케이스 뒤 → 메인보드 BAT, 왼쪽(+X) 모터 → L(빨강), 오른쪽 → R(파랑). 책: 검정 선이 위(= 보드 로컬 +z, 45도 판의 버튼 쪽).
+#        잭 자리(메타 메인보드1 로컬): 모터 (±21.5, 6.4, -7.5), 전원 (-16.5, 1.5, 35.5). 양 끝 잭 + 짧은 선만(긴 중간 선 없음, 5_부품사전).
+s22 = A.steps[21]; s22.kw["madeNoPart"] = True   # 새 부품 없는 번호 — noPart 는 그대로 둔다
+s22.note = "[교재 22] 케이블 연결\n1. 전원 케이블을 연결합니다.\n2. 왼쪽 DC모터 케이블은 메인보드 왼쪽 커넥터에 연결합니다.\n3. 오른쪽 DC모터 케이블은 메인보드 오른쪽 커넥터에 연결합니다.\n▶ 검정색 선이 위로 오게 연결합니다.\n※ DC모터 케이블 방향주의"
+def _ln(p_, R_, pts, r, c): return {"pts": [[round(float(x), 2) for x in p_ + R_ @ np.array(v, float)] for v in pts], "closed": False, "r": r, "color": c}
+_w22 = [_ln(_case.p, _case.R, [(0, 0, 35.5), (0, 0, 41)], 2.2, 0x111111), _ln(_case.p, _case.R, [(0, 0, 41), (0, 0, 47)], 1.2, 0x111111),
+        _ln(_mb.p, _mb.R, [(-16.5, 1.5, 35.5), (-16.5, 1.5, 41)], 2.2, 0x111111), _ln(_mb.p, _mb.R, [(-16.5, 1.5, 41), (-16.5, 1.5, 47)], 1.2, 0x111111)]
+for _x, _c in ((-21.5, 0xef4444), (21.5, 0x38a3ff)):   # 보드 L(로컬 -x = 세계 +X = 로봇 왼쪽) 빨강, R 파랑
+    _o = 1 if _x > 0 else -1
+    for _dz, _wc in ((1.25, 0x111111), (-1.25, 0xf2f2f2)):
+        _w22.append(_ln(_mb.p, _mb.R, [(_x, 6, -7.5 + _dz), (_x, 9.5, -7.5 + _dz)], 1.2, 0x222222))
+        _w22.append(_ln(_mb.p, _mb.R, [(_x, 9.5, -7.5 + _dz), (_x, 14, -7.5 + _dz), (_x + 5 * _o, 17, -7.5 + _dz)], 0.9, _wc))
+    _w22.append(_ln(_mb.p, _mb.R, [(_x, 8, -10), (_x, 8, -5)], 1.5, _c))   # 색 띠(2핀 줄 = 로컬 z)
+for _q in [q for q in s1.parts if q.n == "DC모터"]:   # 모터 쪽 토막 선은 부품에 있다 — 끝에 같은 색 띠만(왼쪽 = 뒤집은 뒤 X>0)
+    _p, _R = stepchecks_meta.pose_at(A, _q, 22)
+    _w22.append(_ln(_p, _R, [(27, -14, -2.6), (27, -14, 2.6)], 1.8, 0xef4444 if (_p + _R @ np.array([27.0, -14.0, 0.0]))[0] > 0 else 0x38a3ff))
+s22.kw["bands"] = A.meta["finalBands"] + _w22
+A.meta["finalBands"] = s22.kw["bands"]
+A.meta["finalSlot"] = 0
+s22.cam = (-0.9, 0.75, False, None, None, None); s22.camSrc = "eye"   # 화면으로 고른 책 22번 눈 카메라: 버튼·BAT 줄이 왼쪽 위, 다리가 오른쪽 아래
 import stepchecks_meta; stepchecks_meta.apply(A, "met11")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+# 완성 자세(책 완성 사진): 건전지 케이스가 구동축보다 뒤라 뒤가 내려앉는다 — 큰기어(바닥)와 케이스 밑 5볼트가 함께 바닥에 닿을 때까지 구동축(y=23·z=-30) 둘레로 앞을 든다(약 44°, 45° 브라켓의 메인보드가 거의 수평).
+_piv = np.array((0.0, float(_gs6[0].p[1]), -30.0))
+_low = [p + R @ (np.array(q.conn["size"], float) / 2 * np.array(s)) - _piv for q in A.parts if q.n in ("5볼트", "건전지 케이스", "135브라켓")
+        for p, R in [tuple(np.array(v, float) for v in stepchecks_meta.pose_at(A, q, 22))] if p[2] < -60 for s in np.ndindex(2, 2, 2) for s in [np.array(s) * 2 - 1]]
+_lo, _hi = 0.0, 60.0
+for _i in range(40):
+    _th = (_lo + _hi) / 2
+    _lo, _hi = (_th, _hi) if min((rot_x(-_th) @ c)[1] for c in _low) + _piv[1] > 0 else (_lo, _th)
+_Mx = rot_x(-_th)
+A.meta["xform"] = [{"at": len(A.steps) + 1, "m": [[round(float(v), 6) for v in r] for r in _Mx], "t": [round(float(v), 2) for v in _piv - _Mx @ _piv]}]
+print("완성 기울임(도):", round(float(_th), 1))
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+A.meta["lift"].pop("23", None)   # 완성은 올림 0: 큰기어·5볼트가 y=0(계산). floor_lift_all 은 기운 큰기어(원판)를 상자로 재서 10mm 를 잘못 올린다(도구 틈)
+_ly = asmlib._view_low(A, 22)[0];A.meta["lift"]["22"] = float(np.ceil(-_ly))   # 22번은 새 부품이 없어 자기 높이만 올린다(앞 번호의 큰 올림을 이어받지 않는다)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

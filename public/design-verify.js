@@ -40,7 +40,7 @@
     // 몸통 상자의 월드 y 반폭 = Σ|R[1][k]|·h[k]
     let hy = Math.abs(Rm[1][0]) * h[0] + Math.abs(Rm[1][1]) * h[1] + Math.abs(Rm[1][2]) * h[2]
     // 바퀴는 원판이다(허브 축 = 모델 y): 기울어도 상자 모서리가 아니라 원 둘레가 바닥에 닿는다 — 상자로 보면 기운 바퀴가 바닥 아래로 잘못 나온다
-    if (/바퀴/.test(String(pt.n || ''))) { const ay = Math.abs(Rm[1][1]); hy = h[0] * Math.sqrt(Math.max(0, 1 - ay * ay)) + h[1] * ay }
+    if (/바퀴|^(큰|작은)기어$/.test(String(pt.n || ''))) { const ay = Math.abs(Rm[1][1]); hy = h[0] * Math.sqrt(Math.max(0, 1 - ay * ay)) + h[1] * ay }
     return { min: c[1] - hy, max: c[1] + hy }
   }
 
