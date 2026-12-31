@@ -208,6 +208,19 @@ for _hole in ("h1", "h105"):
     s8.recv("30서포트", np.eye(3), {"h1": (_b8, "p1")}, dir=[0, -1, 0], against=(_mf, _hole), holeThick=True, joinOrder=1)
 s8.cam = (-1.57, 0.50, False, None, None, None); s8.camSrc = "fit"
 
+# ── 9 ── 교재 101쪽 9번: 책이 조립을 뒤집어 모터 면이 위로 보인다(화살표 없음 → noGuide). 22브라켓 2개를 메인프레임 -X 끝 안쪽(끝 줄 x=-55 와 둘째 줄 x=-45, z ±25) 아래에 대고
+#        위(모터 면)에서 5볼트 4(브라켓 나사산, 너트 없음). 세로 다리는 끝(-X) 바깥에서 아래로.
+s9 = A.steps[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 조립을 뒤집어 모터가 위로 오게 해요. 바퀴 쪽 끝 판 밑에 22브라켓 2개를 대고, 위에서 5볼트를 2개씩 조여요. 브라켓 다리는 아래로 내려와요."
+s9.move_made(Group("8번 조립", [q for st in A.steps[:8] for q in st.parts]), np.diag([1, -1, -1]), pivot=(0, 1, 0), dir=[0, 1, 0], hover=0.01, group="8번 조립 뒤집기", noGuide=True)
+_mp9, _mR9 = stepchecks_meta.pose_at(A, _mf, 9)
+_mh9 = {h["id"]: np.array(_mp9) + np.array(_mR9) @ np.array(h["pos"], float) for h in partlib.get("메인프레임")["holes"]}
+_at9 = lambda x, z: min(_mh9, key=lambda i: abs(_mh9[i][0] - x) + abs(_mh9[i][2] - z))
+for _z in (-25, 25):
+    _bs = [s9.attach("5볼트", np.eye(3), {"p1": (_mf, _at9(_x, _z))}, hostPose=True, joinOrder=2) for _x in (-55, -45)]
+    s9.recv("22브라켓", np.diag([-1.0, -1.0, 1.0]), {"h1": (_bs[0], "p1"), "h2": (_bs[1], "p1")}, dir=[0, -1, 0], against=(_mf, _at9(-55, _z)), holeThick=True, joinOrder=1)
+s9.cam = (-0.91, 0.74, False, None, None, None); s9.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met08")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
