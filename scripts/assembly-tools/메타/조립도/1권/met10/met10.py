@@ -214,6 +214,24 @@ _top12 = s12.place_next("115프레임", np.eye(3), "h1", _sp12[0], "h1", offset=
 for _h in ("h1", "h15"): s12.attach("5볼트", np.eye(3), {"p1": (_top12, _h)}, joinOrder=4)
 s12.cam = (0.0, 0.70, False, _room(0.0, (0, 20, -30), 45), None, None); s12.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심)
 
+# ── 13 ── 교재 133쪽: 집게(창고 4)를 팔(창고 2)에 얹는다. 모터·팔 묶음은 축이 앞(+Z)을 보게 눕히고(책 시점, 화살표 없음),
+#   집게는 115프레임이 +X 로 뻗게 돌려 39브라켓 3구 날개(h10·h12, 간격 10)를 111프레임 먼 끝 h1·h3 뒤(-Z)에 대고 5볼트 2개를 앞(+Z)에서. 날개 나사산 → 너트 없음. 창고 4 → 창고 2.
+s13 = A.steps[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 집게의 39브라켓 날개를 팔의 111프레임 끝 뒤에 대고 5볼트 2개를 앞에서 조여요. 날개에는 나사산이 있어 너트가 없어요."
+_Rm = _cols(X, Z, -Y)   # 모터·팔: 출력축 +Y → +Z(카메라 쪽)
+_mg = Group("모터와 팔", [q for st in A.steps[5:9] for q in st.parts])
+_low = min(float((_Rm @ q.p)[1] - np.abs((_Rm @ q.R)[1]) @ (np.array(q.conn["size"], float) / 2)) for q in _mg.parts)   # 눕힌 뒤 바닥(y=0) 위로
+s13.move_made(_mg, _Rm, pivot=(0, 0, 0), shift=(0, -_low, 0), dir=[0, 1, 0], hover=0.01, group="모터와 팔", noGuide=True)
+_Rc = _cols(Z, Y, -X)   # 집게: 115프레임 -Z → +X, 3구 날개 +X 끝 → 앞(+Z)
+_cg = Group("집게", [q for st in A.steps[9:12] for q in st.parts])
+_hw = [_br10.hole(h)["pos"] for h in ("h10", "h12")]; _hf = [_f111.hole(h)["pos"] for h in ("h1", "h3")]
+_back = Z * (_f111.hole("h1")["len"] + _br10.hole("h10")["len"]) / 2   # 날개 = 111프레임 뒷면에 닿게
+_sh13 = np.mean(_hf, axis=0) - _back - _Rc @ np.mean(_hw, axis=0)
+s13.move_made(_cg, _Rc, pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh13), dir=[0, 1, 0],
+              hover=mv._len_along(_f111, Y) + mv._len_along(_br10, Y), group="집게", noGuide=True)
+for _h in ("h1", "h3"): s13.attach("5볼트", _cols(X, Z, -Y), {"p1": (_f111, _h)}, joinOrder=2)
+s13.cam = (0.06, 0.88, False, _room(0.06, (47, 25, 10), 55), None, None); s13.camSrc = "fit"   # mkfit3d(오른쪽 칸 가운데를 렌즈 중심, 1.69px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met10")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
