@@ -116,8 +116,11 @@
 "noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"22브라켓": 2,
+"5볼트": 4
+},
+"noPart": false
 },
 "18": {
 "parts": {},
