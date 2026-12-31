@@ -153,8 +153,10 @@
 "noPart": false
 },
 "22": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4
+},
+"noPart": false
 },
 "23": {
 "parts": {},

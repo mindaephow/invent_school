@@ -263,6 +263,21 @@ for _h in ("h1", "h47", "h23", "h69"):
 s21.cam = (0.02, 0.93, False, None, None, None); s21.camSrc = "fit"   # axes_fit 21_P(0.48 px)
 
 
+# ── 22 ── 교재 13쪽: 창고 4 뒷날개를 가져와 긴 변이 좌우(Z)로 오게 돌려(Y축 -90°, 1열 -Z — 완성 사진의 글자가 앞에서 읽히는 방향) 받침 22브라켓 날개(h3·h4) 위에 323프레임 5·19열 A·C 를 얹고 5볼트 4(22브라켓 나사산, 너트 없음)
+s22 = A.steps[21]; s22.kw.pop("noPart", None); s22.note = "[교재 22] 날개를 가져와 받침 2개 위에 올리고 5볼트 4개로 위에서 조여요."
+R_W = cols(_Z, _Y, -_X)
+_b22 = [p for p in s14.parts if p.n == "22브라켓"]      # [0] z=-53.5(1열 쪽), [1] z=16.5
+_W22 = (("h5", _b22[0], "h3"), ("h51", _b22[0], "h4"), ("h19", _b22[1], "h3"), ("h65", _b22[1], "h4"))      # (날개 구멍, 받침, 받침 구멍)
+_top22 = [b.hole(h)["pos"] + _Y * b.hole(h)["len"] / 2 for _, b, h in _W22]
+_pv = wing.hole("h5")["pos"].copy()
+_tg = _top22[0] + _Y * wing.hole("h5")["len"] / 2
+s22.move_made(Group("날개", list(s21.parts)), R_W, pivot=_pv, shift=tuple(float(v) for v in (_tg - _pv)), dir=[0, 1, 0], group="날개",
+              marks={id(wing): [[float(v) for v in q] for q in _top22]})
+for _h, _, _ in _W22:
+    s22.attach("5볼트", np.eye(3), {"p1": (wing, _h)}, joinOrder=2)
+s22.cam = (-1.13, 0.90, False, _foc + [_top, [131.0, 93.2, -80.0], [131.0, 93.2, 43.0]], None, None); s22.camSrc = "fit"   # mkfit3d 22_axes(2.31 px)
+
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
