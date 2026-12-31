@@ -229,6 +229,16 @@ for _s in (s14, s15, s16): _s.camSrc = "fit"
 s17.cam = (-2.99, 0.75, False, _foc + [_top], None, None); s17.camSrc = "fit"   # mkfit3d 17_axes
 s18.cam = (-3.08, 1.28, False, _foc + [_top, [290.0, 6.0, -82.0]], None, None); s18.camSrc = "fit"   # mkfit3d 18_axes
 
+
+# ── 19 ── 교재 12쪽: 두 번째 DC모터를 16번 22브라켓(+Z 쪽) 날개 아래 구멍(h4)에 댄다(18번을 X축 180° 뒤집은 자세: 축은 +Z, +X 쪽, 라벨 -X 쪽) → 5볼트 2(바깥에서 -Z 로, 22브라켓 나사산)
+R_M19 = cols(_X, _Z, -_Y)
+s19 = A.steps[18]; s19.kw.pop("noPart", None); s19.note = "[교재 19] 반대쪽 두 22브라켓 아래 구멍에도 DC모터를 대고 5볼트 2개로 조여요."
+_br16 = [p for p in s16.parts if p.n == "22브라켓"]
+_mt19 = s19.place_next("DC모터", R_M19, "h6", _br16[0], "h4", offset=(0, 0, (3 + 1) / 2), dir=[0, 0, 1], joinOrder=1)
+for _h in ("h6", "h7"):
+    s19.attach("5볼트", R_M19, {"p1": (_mt19, _h)}, joinOrder=2)
+s19.cam = (-0.04, 1.20, False, _foc + [_top], None, None); s19.camSrc = "fit"   # mkfit3d 19_axes(0.54 px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met12")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
