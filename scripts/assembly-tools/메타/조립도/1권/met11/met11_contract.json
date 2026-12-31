@@ -32,20 +32,33 @@
 "noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은기어": 2
+},
+"noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"큰기어": 2,
+"15서포트": 2,
+"39브라켓": 2,
+"링크너트": 2
+},
+"noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4
+},
+"noPart": false
 },
 "8": {
-"parts": {},
-"noPart": true
+"parts": {
+"작은바퀴": 2,
+"10서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "9": {
 "parts": {},

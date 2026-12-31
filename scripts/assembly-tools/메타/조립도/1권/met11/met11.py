@@ -133,6 +133,77 @@ for sd in (1, -1):
                   recv=True, dir=[float(v) for v in -o], marks=[[float(v) for v in g["pos"] + g["dir"] * g["len"] / 2]], thick=_hlnut, joinOrder=2)
     nt.extra["hover"] = _hlnut + mv.auto_hover.__defaults__[0]   # 띄움 = 자기 길이 + 규칙 간격: auto_hover 는 L 브라켓 상자를 '끼워질 축'으로 읽어 두 너트가 가운데(X=0)에서 맞붙는다
 s4.cam = (-0.63, 1.01, False, None, None, None); s4.camSrc = "fit"
+# ── 5 ── 교재 145쪽 5번: 판을 뒤집어(검은 밑면 위, 23브라켓 끝 +Z 는 그대로 오른쪽) 작은기어 2개를 DC모터 2개의 육각 축(p1)에 바깥에서 끼운다(분홍 링 = 축 끝 ↔ 기어 구멍). 볼트 없음.
+import stepchecks_meta
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 로봇을 뒤집어 놓고 작은기어 2개를 양쪽 DC모터의 육각 축에 바깥에서 끝까지 끼워요."
+Q5 = rot_z(180)                                                # 뒤집기: 긴 방향(Z) 둘레 180° — 앞뒤(+Z)는 그대로, 위아래·좌우가 바뀐다
+_body = [q for _s in A.steps[:4] for q in _s.parts]
+_ay = 2 * pl.p[1] - next(q for q in s1.parts if q.n == "DC모터").p[1]   # 뒤집은 뒤 모터 축 높이
+s5.move_made(Group("몸통", _body), Q5, pivot=(0, pl.p[1], 0), shift=(0, partlib.get("큰기어")["size"][0] / 2 - _ay, 0), hover=0.01, noGuide=True, group="몸통")   # 책 5번은 뒤집은 그림이라 이동 화살표가 없다. 7번 큰기어가 바닥 위에 오게 올린다(G24)
+for _mo in [q for q in s1.parts if q.n == "DC모터"]:            # 1번 순서: 원래 -X 모터(뒤집힌 뒤 +X) → +X 모터
+    _mp, _mR = stepchecks_meta.pose_at(A, _mo, 5)
+    _d = float(np.sign(_mp[0]))                                # 육각 축은 모터가 놓인 바깥쪽
+    s5.recv("작은기어", rot_z(-90 * _d), {"h1": (_mo, "p1")}, dir=[_d, 0, 0], hostPose=True, joinOrder=1)
+s5.cam = (-1.59, 0.84, False, None, None, None); s5.camSrc = "fit"
+# ── 6 ── 교재 145쪽 6번(새 창고 2): 큰기어 2벌을 좌우로. 큰기어 육각 구멍에 15서포트를 아래에서(수나사 위) → 수나사에 39브라켓 3×3 면 가운데 구멍(h5) → 링크너트. 날개(3구)는 뒤(-Z)에서 위로 선다.
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 큰기어 가운데 육각 구멍에 15서포트를 아래에서 끼우고, 수나사에 39브라켓의 가운데 구멍을 걸고 링크너트를 끼워요. 링크너트는 꽉 조인 다음 기어가 잘 돌 수 있게 약간 풀어요(너무 많이 풀면 바퀴가 휘어져요). 같은 것을 2개 만들어요."
+_R6 = rot_x(180)                                               # 서포트 수나사가 위
+_sc = partlib.get("15서포트"); _sh, _sg6 = _sc["holes"][0], _sc["pegs"][0]
+_shoulder = np.array(_sg6["pos"], float) - np.array(_sg6["dir"], float) * _sg6["len"] / 2   # 서포트 몸통 끝(수나사 뿌리) = 큰기어 윗면
+_off6 = _R6 @ (np.array(_sh["pos"], float) - _shoulder) + np.array((0, partlib.get("큰기어")["holes"][0]["len"] / 2, 0))
+_W6 = partlib.get("큰기어")["size"][0] * 1.25                    # 두 벌 간격(책: 좌우 나란히)
+_gy = _sc["size"][1] / 2 - _off6[1]                          # 서포트 아래 끝이 바닥에 닿는 큰기어 높이
+_gs6 = [s6.place("큰기어", np.eye(3), (-_W6 / 2, _gy, 0), joinOrder=1)]   # 받는 쪽(큰기어)이 바닥, 서포트가 아래에서 올라온다(책 6번)
+_gs6.append(s6.place_next("큰기어", np.eye(3), "h1", _gs6[0], "h1", (_W6, 0, 0), joinOrder=1))
+_sps6 = [s6.place_next("15서포트", _R6, "h1", _g, "h1", _off6, dir=[0, -1, 0], joinOrder=2) for _g in _gs6]
+for _s in _sps6:
+    _pg = _s.peg("p1"); _bl6 = next(h["len"] for h in partlib.get("39브라켓")["holes"] if h["id"] == "h5")
+    _br = s6.recv("39브라켓", rot_y(90), {"h5": (_s, "p1")}, dir=[0, 1, 0], joinOrder=3, thick=_bl6, faceMarks=[rnd(_pg["pos"] - _pg["dir"] * (_pg["len"] / 2 - _bl6))])
+    _nl = partlib.get("링크너트")["holes"][0]["len"]
+    s6.place_next("링크너트", np.eye(3), "h1", _br, "h5", (0, (_br.hole("h5")["len"] + _nl) / 2, 0), recv=True, thick=_nl, marks=[rnd(_pg["pos"] + _pg["dir"] * _pg["len"] / 2)], dir=[0, 1, 0], joinOrder=4)
+s6.cam = (0.11, 0.64, False, None, None, None); s6.camSrc = "fit"
+# ── 7 ── 교재 146쪽 7번: 6번 두 벌(창고 2)을 판 양옆에. 39브라켓 3구 날개(나사산)를 판 금색 면(모터 쪽)에 대고 검은 밑면에서 5볼트 2개씩(너트 없음).
+#        책 링 = 바깥 열 x ±35, 선 나온 끝(-Z) 쪽 3·4번째 줄 z -35·-25. 큰기어 중심 = 모터 축 높이(판 밑 10.5), 작은기어와 축 거리 31 → 맞물림.
+import moves_meta as mv
+s7 = A.steps[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 큰기어 2벌의 브라켓 날개를 선이 나온 쪽 끝 양옆에 대고, 검은 밑면에서 5볼트를 2개씩 조여요. 큰기어가 작은기어에 맞물려야 해요."
+_mp, _mR = stepchecks_meta.pose_at(A, pl, 7); _p0, _R0 = pl._base; _Q = _mR @ _R0.T   # 판이 지금 놓인 자세(5번에서 뒤집음)
+_drawn = lambda v: _mp + _Q @ (np.array(v, float) - _p0)          # 뒤집기 전 좌표 → 지금 좌표
+_ph = partlib.get("메인프레임")["holes"]
+_orig = {h["id"]: _p0 + _R0 @ np.array(h["pos"], float) for h in _ph}
+_at = lambda x, z: min(_orig, key=lambda i: abs(_orig[i][0] - x) + abs(_orig[i][2] - z))
+_sets = [[_sup] + [q for q in s6.parts if q.n in ("큰기어", "39브라켓", "링크너트") and np.sign(q.p[0]) == np.sign(_sup.p[0])] for _sup in _sps6]   # 옮기기 전에 벌을 나눈다
+for _sup, _set, _nm in zip(_sps6, _sets, ("왼 큰기어", "오른 큰기어")):
+    _side = -float(np.sign(_sup.p[0]))                             # 뒤집기 전 판에서의 쪽 — 뒤집힌 뒤 창고 2 와 같은 쪽에 온다
+    _br = next(q for q in _set if q.n == "39브라켓")
+    _Rt = _Q @ cols((0, -1, 0), (-_side, 0, 0), (0, 0, -_side))     # 날개 법선(로컬 x)=판 쪽, 서포트 수나사(로컬 y)=안쪽
+    _h10 = _br.hole("h10")
+    _fid = _at(35 * _side, -30 - 5 * _side)
+    _to = _drawn(_orig[_fid] + np.array((0, (_h10["len"] + _ph[0]["len"]) / 2, 0)))
+    s7.move_made(Group(_nm, _set), _Rt @ _br.R.T, pivot=_h10["pos"], shift=tuple(float(v) for v in (_to - _h10["pos"])),
+                 dir=[float(v) for v in _Q @ np.array((_side, 0, 0), float)], group=_nm, marks="auto", recv=[pl])
+    for _z in (-35, -25):
+        s7.attach("5볼트", _Q @ R_up, {"p1": (pl, _at(35 * _side, _z))}, hostPose=True, joinOrder=2)
+for _sg in [q for q in s5.parts if q.n == "작은기어"]:              # 톱니 엇갈림: 작은기어를 자기 축으로 돌린다(큰기어는 육각 서포트에 물려 못 돌림). 메타 작은기어는 이 가운데가 로컬 +x 에서 9.75°(STL 측정)
+    _bg = next(q for q in s6.parts if q.n == "큰기어" and np.sign(stepchecks_meta.pose_at(A, q, 7)[0][0]) == np.sign(_sg.p[0]))
+    _bp, _bR = stepchecks_meta.pose_at(A, _bg, 7)
+    _off = rot_y(9.75)
+    _sg.R = mv.mesh_gear(_sg.R @ _off, _sg.p, _bR, _bp)[0] @ _off.T
+s7.cam = (3.06, 0.37, False, [(-190, 40, -30), (190, 40, -30), (0, 40, 60), (0, 40, -60)], None, None); s7.camSrc = "fit"
+# ── 8 ── 교재 146쪽 8번(새 창고 3): 작은바퀴 2개를 눕히고 12시(-Z) 쪽 작은 구멍(h5)에 10서포트 수나사를 위에서 꽂은 뒤 뒷면에서 너트.
+s8 = A.steps[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 작은바퀴 2개를 눕히고, 위쪽 작은 구멍 1곳에 10서포트를 꽂은 다음 뒷면에서 너트를 조여요. 같은 것을 2개 만들어요."
+_ws = partlib.get("작은바퀴")["size"]; _W8 = _ws[0] * 8 / 7                # 바퀴 가운데 간격 = 지름의 8/7(책: 좌우 좁은 틈)
+_wheels = [s8.place("작은바퀴", rot_y(-90), (-_W8 / 2, _ws[1] / 2, 0))]
+_wheels.append(s8.place_next("작은바퀴", rot_y(-90), "h1", _wheels[0], "h1", (_W8, 0, 0)))
+for _w in _wheels:
+    _sp8 = s8.attach("10서포트", np.eye(3), {"p1": (_w, "h5")}, joinOrder=1)
+    # 도구한계: place_rest 는 바퀴 몸통(타이어 두께 9)에 닿게 놓아 원판에서 너트가 뜬다 → 원판 구멍 길이·너트 구멍 길이로 계산
+    _pg8 = _sp8.peg("p1"); _wl = _w.hole("h5")["len"]; _nl8 = partlib.get("너트")["holes"][0]["len"]
+    s8.place_next("너트", rot_x(180), "h1", _w, "h5", (0, -(_wl + _nl8) / 2, 0), recv=True, thick=_nl8, marks=[rnd(_pg8["pos"] + _pg8["dir"] * _pg8["len"] / 2)], dir=[0, -1, 0], joinOrder=2)
+s8.cam = (0.24, 0.73, False, None, None, None); s8.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met11")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
