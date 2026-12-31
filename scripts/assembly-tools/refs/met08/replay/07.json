@@ -1,0 +1,195 @@
+{
+ "step": 7,
+ "speed": 0.5,
+ "durationMs": 11244,
+ "moverCount": 10,
+ "startFloating": true,
+ "finalSeated": true,
+ "order": [
+  "45:2113c9da@2453",
+  "47:2113c9da@3675",
+  "39:af04dd8c@5180",
+  "41:4189f181@5180",
+  "42:02c21505@5180",
+  "40:af04dd8c@6698",
+  "43:4189f181@6698",
+  "44:02c21505@6698",
+  "46:e955e5d8@7909",
+  "48:e955e5d8@9420"
+ ],
+ "movers": [
+  {
+   "idx": 45,
+   "type": "robot:2113c9da-a175-4f75-9c59-bfbc2a921a67",
+   "start": [
+    -40,
+    23.5,
+    -76.95
+   ],
+   "final": [
+    -40,
+    23.5,
+    -55.95
+   ],
+   "travel": 21,
+   "startMs": 2453,
+   "endMs": 3371
+  },
+  {
+   "idx": 47,
+   "type": "robot:2113c9da-a175-4f75-9c59-bfbc2a921a67",
+   "start": [
+    -40,
+    23.5,
+    76.95
+   ],
+   "final": [
+    -40,
+    23.5,
+    55.95
+   ],
+   "travel": 21,
+   "startMs": 3675,
+   "endMs": 4577
+  },
+  {
+   "idx": 39,
+   "type": "robot:af04dd8c-9148-4861-bd93-70fe3cf8944c",
+   "start": [
+    -40,
+    23.5,
+    -114.95
+   ],
+   "final": [
+    -40,
+    23.5,
+    -54.95
+   ],
+   "travel": 60,
+   "startMs": 5180,
+   "endMs": 6092
+  },
+  {
+   "idx": 41,
+   "type": "robot:4189f181-e6b2-4d22-b2fb-a87760ed0feb",
+   "start": [
+    -40,
+    31,
+    -120.95
+   ],
+   "final": [
+    -40,
+    31,
+    -60.95
+   ],
+   "travel": 60,
+   "startMs": 5180,
+   "endMs": 6092
+  },
+  {
+   "idx": 42,
+   "type": "robot:02c21505-55c6-4308-a838-0cceca49d84a",
+   "start": [
+    -40,
+    31,
+    -115.45
+   ],
+   "final": [
+    -40,
+    31,
+    -55.45
+   ],
+   "travel": 60,
+   "startMs": 5180,
+   "endMs": 6092
+  },
+  {
+   "idx": 40,
+   "type": "robot:af04dd8c-9148-4861-bd93-70fe3cf8944c",
+   "start": [
+    -40,
+    23.5,
+    114.95
+   ],
+   "final": [
+    -40,
+    23.5,
+    54.95
+   ],
+   "travel": 60,
+   "startMs": 6698,
+   "endMs": 7606
+  },
+  {
+   "idx": 43,
+   "type": "robot:4189f181-e6b2-4d22-b2fb-a87760ed0feb",
+   "start": [
+    -40,
+    31,
+    120.95
+   ],
+   "final": [
+    -40,
+    31,
+    60.95
+   ],
+   "travel": 60,
+   "startMs": 6698,
+   "endMs": 7606
+  },
+  {
+   "idx": 44,
+   "type": "robot:02c21505-55c6-4308-a838-0cceca49d84a",
+   "start": [
+    -40,
+    31,
+    115.45
+   ],
+   "final": [
+    -40,
+    31,
+    55.45
+   ],
+   "travel": 60,
+   "startMs": 6698,
+   "endMs": 7606
+  },
+  {
+   "idx": 46,
+   "type": "robot:e955e5d8-92d4-4e36-ba30-41d64692afde",
+   "start": [
+    -40,
+    23.5,
+    -142.55
+   ],
+   "final": [
+    -40,
+    23.5,
+    -55.35
+   ],
+   "travel": 87.2,
+   "startMs": 7909,
+   "endMs": 9119
+  },
+  {
+   "idx": 48,
+   "type": "robot:e955e5d8-92d4-4e36-ba30-41d64692afde",
+   "start": [
+    -40,
+    23.5,
+    142.55
+   ],
+   "final": [
+    -40,
+    23.5,
+    55.35
+   ],
+   "travel": 87.2,
+   "startMs": 9420,
+   "endMs": 10336
+  }
+ ],
+ "note": "작업자가 도구 결과에서 옮겨 적음 — 시간순 frames 는 생략",
+ "savedAt": "2026-12-31 16:41:58",
+ "stepHash": "66ab5bed1d553ab3"
+}

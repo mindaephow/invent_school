@@ -49,8 +49,11 @@
 "noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"서포트 와셔": 2,
+"5볼트": 2
+},
+"noPart": false
 },
 "8": {
 "parts": {},

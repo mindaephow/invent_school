@@ -176,6 +176,29 @@ for _w in _wheels:
     s6.place_next("너트", rot_x(180), "h1", _w, "h5", (0, -(_wl + _nl6) / 2, 0), recv=True, thick=_nl6, marks=[rnd(_pg6["pos"] + _pg6["dir"] * _pg6["len"] / 2)], dir=[0, -1, 0], joinOrder=2)
 s6.cam = (0.05, 0.71, False, None, None, None); s6.camSrc = "fit"
 
+# ── 7 ── 교재 101쪽 7번: 6번 바퀴 2벌(창고 3)을 좌우 큰기어 바깥에. 15서포트 바깥 끝 → 서포트 와셔 → 바퀴 중심 구멍, 5볼트가 바깥에서 서포트 암나사로.
+#        바퀴 평평한 면(10서포트가 선 면)이 바깥, 10서포트는 축 위. 바퀴 원판 안쪽 면(y=h5 아래 면)이 와셔에 닿는다.
+s7 = A.steps[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 큰기어 바깥의 서포트 끝에 서포트 와셔를 끼우고, 6번 바퀴를 평평한 면이 바깥·10서포트가 위로 가게 끼운 뒤 바깥에서 5볼트를 조여요. 양쪽 똑같이 해요."
+_h5 = next(h for h in partlib.get("작은바퀴")["holes"] if h["id"] == "h5"); _under7 = _h5["pos"][1] - _h5["len"] / 2
+_wt7 = partlib.get("서포트 와셔")["holes"][0]["len"]
+for _sup, _w, _nm in zip(_sps4, _wheels, ("왼 바퀴", "오른 바퀴")):   # 4번의 첫 벌 = 화면 왼쪽(-Z), 6번 왼쪽 바퀴
+    _h = _cp.copy(_sup); _h.p, _h.R = (np.array(v, float) for v in stepchecks_meta.pose_at(A, _sup, 7))   # 도구한계: place_next 에 hostPose 가 없어 pose_at 으로 옮겨진 서포트 자세를 읽는다
+    _out = np.round(_h.R @ (0.0, 1.0, 0.0), 6); _s7 = float(np.sign(_out[2])); _sl = _h.hole("h1")["len"]
+    _wa = s7.place_next("서포트 와셔", rot_x(90 * _s7), "h1", _h, "h1", _out * (_sl + _wt7) / 2, dir=_out.tolist(), joinOrder=1,
+                        hover=_wt7 + mv.auto_hover.__defaults__[0])   # 와셔는 바퀴보다 먼저(안쪽에) — 자기 길이 + 기본 간격. 자동 계산은 들어오는 바퀴 바깥으로 밀어 순서가 뒤집힌다
+    _set = [_w] + [q for q in s6.parts if q is not _w and q.n in ("10서포트", "너트") and np.sign(q.p[0]) == np.sign(_w.p[0])]
+    _R7 = cols((_s7, 0, 0), (0, 0, _s7), (0, -1, 0))   # 6번 +y(평평한 면) → 바깥, 6번 -z(10서포트 자리) → 위
+    _to = _wa.p + _out * (_wt7 / 2 - _under7)
+    s7.move_made(Group(_nm, _set), _R7, pivot=_w.p, shift=tuple(float(v) for v in (_to - _w.p)), dir=_out.tolist(), group=_nm)
+    _bt = s7.attach("5볼트", rot_x(90 * _s7), {"p1": (_w, "h1")}, joinOrder=3)
+    for _q in _set:
+        _mk = join_marks(_q, [_bt, _wa])
+        if _mk: s7.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["marks"] = _mk
+    s7.kw["moveMade"]["%d:%d" % (_w.step.index, _w.step.parts.index(_w))]["recv"] = True
+    for _q in _set: s7.kw["moveMade"]["%d:%d" % (_q.step.index, _q.step.parts.index(_q))]["order"] = 2   # 재생 순서: 와셔(1) → 바퀴(2) → 5볼트(3)
+s7.cam = (-1.55, 0.69, False, None, None, None); s7.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met08")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
