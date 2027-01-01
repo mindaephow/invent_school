@@ -367,6 +367,61 @@ for _bc, _pc in ((9, 1), (15, 7)):
         s16.recv("너트", _Rn16, {"h1": (_b, "p1")}, against=(br26_15[_bc], _wh), dir=[0, 0, -1], joinOrder=3)
 s16.cam = (-0.15, 0.79, False, None, None, None); s16.camSrc = "fit"   # mkfit3d (fits/16_P.json, 20점 0.80px)
 
+# ── 17 ── 교재 82쪽 17번: 14~16번 손 묶음을 눕혀(315 인쇄면 위, C줄 = 앞) 앞 팔에 올린다. 315 C줄 5열 = 앞 팔 10서포트(너트), 15열 = 링크볼트 위 10서포트(너트 없음),
+#   17프레임 7열 = 서보 혼 쪽 5서포트(너트). 링크 길이(30mm)가 맞도록 앞 팔이 링크볼트를 축으로 벌어지는 각은 결합 점에서 계산한다(손 각도 없음).
+s17 = SKEL[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 손 묶음을 눕혀 315프레임 C줄 5열·15열 구멍을 앞 팔의 10서포트 2개에 끼우고, 17프레임 끝 구멍은 혼 위 5서포트에 끼워요. 5열과 17프레임 끝에 위에서 너트를 조여요."
+_front = s12.parts[6:12] + [q for q in s13.parts if q.n == "와셔" and q.p[2] > 0]
+_s10a = next(q for q in _front if q.n == "10서포트")                                            # 앞 팔 1열 서포트(책 분홍 링)
+_s10p = next(q for q in s13.parts if q.n == "10서포트" and q.p[2] > 0)                          # 링크볼트 위 서포트(책 초록 링, 앞 팔의 축)
+_s5 = next(q for q in s7.parts if q.n == "5서포트" and q.p[0] > 0)                              # 혼 위 5서포트(17프레임 끝)
+def _root(q): g = q.peg("p1"); return g["pos"] - g["dir"] * g["len"] / 2                       # 돌기 뿌리 = 서포트 윗면
+_up = np.array((0.0, 1.0, 0.0))
+_half = float(partlib.get("17프레임")["size"][1]) / 2
+_RX = np.array(((1.0, 0, 0), (0, 0, 1), (0, -1, 0)))                                          # 손 묶음 눕히기(A줄이 위 → A줄이 뒤)
+_c5, _c15 = _fh(fr14, _x15(5), 5), _fh(fr14, _x15(15), 5)                                       # 315 C줄 5열·15열
+_t17 = _root(_s10a) + _up * _t15 / 2 - _RX @ fr14.hole(_c5)["pos"]                              # C5 구멍 → 1열 서포트 윗면
+def _lay(h): return _RX @ h["pos"] + _t17
+assert np.linalg.norm((_lay(fr14.hole(_c15)) - _root(_s10p))[[0, 2]]) < 1.5, "315 C15 가 링크볼트 서포트 위가 아니다"
+_piv = _root(_s10p) * np.array((1.0, 0.0, 1.0))
+_h1, _h7 = _lay(f17_14.hole("h1")), _lay(f17_14.hole("h7"))
+_S7 = _root(_s5) + _up * _half
+_L, _S = (_h1 - _piv)[[0, 2]], (_S7 - _piv)[[0, 2]]
+_hor = np.sqrt(np.linalg.norm(_h7 - _h1) ** 2 - (_S7[1] - _h1[1]) ** 2)                         # 끝이 서포트 높이만큼 들릴 때의 수평 길이
+_th = np.arccos((_L @ _L + _S @ _S - _hor ** 2) / (2 * np.linalg.norm(_L) * np.linalg.norm(_S)))
+_ang = lambda v: np.arctan2(v[1], v[0])
+_phi = (_ang(_S) - _th - _ang(_L) + np.pi) % (2 * np.pi) - np.pi
+_RY = np.array(((np.cos(_phi), 0, -np.sin(_phi)), (0, 1, 0), (np.sin(_phi), 0, np.cos(_phi))))
+print("17번 앞 팔 벌어짐 각(도):", round(float(np.degrees(_phi)), 2))
+_hand = list(s14.parts) + list(s15.parts) + list(s16.parts)
+_R17 = _RY @ _RX
+_sh17 = _RY @ (_t17 - _piv) + _piv                                                               # move_made(pivot=0): 새 자리 = R17·p + shift
+_low = min(float((_R17 @ q.p + _sh17)[1] - np.abs((_R17 @ q.R)[1]) @ (np.array(q.conn["size"], float) / 2)) for q in _hand)
+_lift = np.array((0.0, max(0.0, -_low), 0.0))                                                    # 손끝이 바닥 아래로 내려가는 만큼 팔·손 전체를 올린다
+_bundle = [q for st in (s7, s8, s9, s10, s11, s12, s13) for q in st.parts if q not in _front]
+s17.move_made(Group("몸통", _bundle), np.eye(3), pivot=(0, 0, 0), shift=_lift, hover=0.01, group="몸통", noGuide=True)
+s17.move_made(Group("앞 팔", list(_front)), _RY, pivot=_piv, shift=_lift, hover=0.01, group="앞 팔", noGuide=True)   # 링크볼트를 축으로 벌어진다(책에 화살표 없음)
+_hv17 = 2 * mv.auto_hover.__defaults__[0]
+_marks17 = {id(fr14): [rnd(_root(_s10a)), rnd(_root(_s10p))], id(f17_14): [rnd(_root(_s5))]}   # 아래 이동 뒤 자리(_root 는 지금 자세를 읽는다)
+_S7 = _S7 + _lift
+s17.move_made(Group("손", _hand), _R17, pivot=(0, 0, 0), shift=_sh17 + _lift, dir=[0, 1, 0], hover=_hv17, group="손", marks=_marks17, recv=[fr14, f17_14])
+_a, _b = f17_14.hole("h1")["pos"], f17_14.hole("h7")["pos"]                                     # 17프레임 연결대만 링크볼트 둘레로 5서포트까지(밑면 뒤 끝 모서리를 축으로 들린다)
+_end = (float(partlib.get("17프레임")["size"][0]) - float(np.linalg.norm(_b - _a))) / 2          # 링크볼트 구멍 뒤로 남는 끝 길이
+_ang17 = _ang((_S7 - _a)[[0, 2]]) - _ang((_b - _a)[[0, 2]])                                          # 먼저 링크볼트 축(세로)으로 5서포트 쪽을 향한다
+_Ry17 = np.array(((np.cos(_ang17), 0, -np.sin(_ang17)), (0, 1, 0), (np.sin(_ang17), 0, np.cos(_ang17))))
+s17.move_made(Group("17 연결대", [f17_14]), _Ry17, pivot=_a, dir=[0, 1, 0], hover=_hv17, group="손", marks=_marks17, recv=[f17_14])
+_a, _b = f17_14.hole("h1")["pos"], f17_14.hole("h7")["pos"]
+_u = (_b - _a) / np.linalg.norm(_b - _a)
+_c0 = _a - _u * _end - _up * _half                                                             # 밑면 뒤 끝 모서리(315 윗면에 닿는 곳)
+_from, _goal_dir = (_b - _c0) / np.linalg.norm(_b - _c0), (_S7 - _c0) / np.linalg.norm(_S7 - _c0)
+_k = np.cross(_from, _goal_dir); _K = np.array(((0, -_k[2], _k[1]), (_k[2], 0, -_k[0]), (-_k[1], _k[0], 0)))
+_Rt = np.eye(3) + _K + _K @ _K / (1 + _from @ _goal_dir)
+s17.move_made(Group("17 연결대", [f17_14]), _Rt, pivot=_c0, dir=[0, 1, 0], hover=_hv17, group="손", marks=_marks17, recv=[f17_14])
+_hvn = _hv17 + float(partlib.get("10서포트")["pegs"][0]["len"]) + mv.auto_hover.__defaults__[0]
+for _fr, _hid, _sup in ((fr14, _c5, _s10a), (f17_14, "h7", _s5)):
+    s17.place_rest("너트", np.eye(3), "h1", _fr, _hid, toward=(0, 1, 0), via=(_sup, "p1"), dir=[0, 1, 0], recv=True, joinOrder=3, hostPose=True, hover=_hvn)
+s17.cam = (0.56, 0.78, False, None, None, None); s17.camSrc = "fit"   # mkfit3d (fits/17_P.json, 9점 1.82px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
