@@ -1,0 +1,186 @@
+{
+ "1": [
+  {
+   "step": 2,
+   "image": "02.jpg",
+   "book_only": true,
+   "what": "감독: 서보 윗면 혼 축이 2·3번 판에 이어짐"
+  }
+ ],
+ "2": [
+  {
+   "step": 3,
+   "image": "03.jpg",
+   "book_only": true,
+   "what": "감독: 2번 묶음이 3번 서보 축에 같은 방향으로 끼워짐"
+  }
+ ],
+ "3": [
+  {
+   "step": 4,
+   "image": "04.jpg",
+   "book_only": true,
+   "what": "감독: 서보 위 37프레임이 5번에서 315프레임을 받음"
+  }
+ ],
+ "4": [
+  {
+   "step": 5,
+   "image": "05.jpg",
+   "book_only": true,
+   "what": "감독: 이 판이 5번에서 서보 묶음 위에 올라감"
+  }
+ ],
+ "5": [
+  {
+   "step": 6,
+   "image": "06.jpg",
+   "book_only": true,
+   "what": "감독: 6번 두 긴 판이 이 묶음 밑 날개에 이어짐"
+  }
+ ],
+ "6": [
+  {
+   "step": 7,
+   "image": "07.jpg",
+   "book_only": true,
+   "what": "감독: 323프레임 앞끝이 8번에서 40서포트를 받음"
+  }
+ ],
+ "7": [
+  {
+   "step": 8,
+   "image": "08.jpg",
+   "book_only": true,
+   "what": "감독: 40서포트 윗 수나사가 8번 긴 판 끝에 들어감"
+  }
+ ],
+ "8": [
+  {
+   "step": 9,
+   "image": "09.jpg",
+   "book_only": true,
+   "what": "감독: 10번에서 반대쪽 끝에 바퀴가 달림"
+  }
+ ],
+ "9": [
+  {
+   "step": 10,
+   "image": "10.jpg",
+   "book_only": true,
+   "what": "감독: 20서포트 윗 수나사가 10번 긴 판 끝에 들어감"
+  }
+ ],
+ "10": [
+  {
+   "step": 11,
+   "image": "11.jpg",
+   "book_only": true,
+   "what": "감독: 바퀴 달린 아래 묶음이 21번에서 위판에 합쳐짐"
+  }
+ ],
+ "11": [
+  {
+   "step": 12,
+   "image": "12.jpg",
+   "book_only": true,
+   "what": "감독: 20서포트 4개가 22번 건전지 케이스를 받음"
+  }
+ ],
+ "12": [
+  {
+   "step": 13,
+   "image": "13.jpg",
+   "book_only": true,
+   "what": "감독: 총열 끝 구멍이 14번 22브라켓을 받음"
+  }
+ ],
+ "13": [
+  {
+   "step": 14,
+   "image": "14.jpg",
+   "book_only": true,
+   "what": "감독: 22브라켓 세운 날개가 14번 총열 끝에 붙음"
+  }
+ ],
+ "14": [
+  {
+   "step": 15,
+   "image": "15.jpg",
+   "book_only": true,
+   "what": "감독: 30서포트 4개가 15번 메인프레임 밑에 들어감"
+  }
+ ],
+ "15": [
+  {
+   "step": 16,
+   "image": "16.jpg",
+   "book_only": true,
+   "what": "감독: 메인프레임 반대 끝이 20번 모터 묶음을 받음"
+  }
+ ],
+ "16": [
+  {
+   "step": 17,
+   "image": "17.jpg",
+   "book_only": true,
+   "what": "감독: 모터 혼이 17번에서 DC모터 축에 끼워짐"
+  }
+ ],
+ "17": [
+  {
+   "step": 18,
+   "image": "18.jpg",
+   "book_only": true,
+   "what": "감독: DC모터 플랜지가 19번에서 39브라켓을 받음"
+  }
+ ],
+ "18": [
+  {
+   "step": 19,
+   "image": "19.jpg",
+   "book_only": true,
+   "what": "감독: 이 브라켓이 19번 모터 플랜지에 붙음"
+  }
+ ],
+ "19": [
+  {
+   "step": 20,
+   "image": "20.jpg",
+   "book_only": true,
+   "what": "감독: 두 모터 묶음이 20번에서 메인프레임 끝에 붙음"
+  }
+ ],
+ "20": [
+  {
+   "step": 21,
+   "image": "21.jpg",
+   "book_only": true,
+   "what": "감독: 메인프레임이 21번에서 서보 30서포트 3개 위에 얹힘"
+  }
+ ],
+ "21": [
+  {
+   "step": 22,
+   "image": "22.jpg",
+   "book_only": true,
+   "what": "감독: 20서포트 4개 위에 22번 건전지 케이스가 올라감"
+  }
+ ],
+ "22": [
+  {
+   "step": 23,
+   "image": "23.jpg",
+   "book_only": true,
+   "what": "감독: 23번 케이블 연결이 이 메인보드 단자에 이어짐"
+  }
+ ],
+ "23": [
+  {
+   "step": 24,
+   "image": "24.jpg",
+   "book_only": true,
+   "what": "감독: 완성 화면으로 이어짐"
+  }
+ ]
+}
