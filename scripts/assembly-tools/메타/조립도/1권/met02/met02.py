@@ -98,7 +98,7 @@ for br in br22:
 R_nup = cols(XL, -Y, np.cross(XL, -Y))
 for br in br23:
     sp = s2.attach("10서포트", np.eye(3), {"p1": (br, "h5")}, joinOrder=1)
-    s2.recv("너트", R_nup, {"h1": (sp, "p1")}, joinOrder=2)
+    s2.place_rest("너트", R_nup, "h1", br, "h5", (0, -1, 0), via=(sp, "p1"), dir=[0.0, -1.0, 0.0], recv=True, holeFace=True, joinOrder=2)   # 너트는 ㄱ자 브라켓 바닥 날개 아랫면에 앉는다(묻힘 1mm 고침)
 for _s in (s1, s2): _s.cam = (2.3, 0.9, False, None, None, None); _s.camSrc = "eye"
 
 # ── 3 ── 교재 22쪽 3번: 창고 2 — 메인프레임(12칸 쪽 뒤 -Z) 밑에 135브라켓 2구 날개(8볼트 2·너트 2), 3구 날개(뒤·위 45도) 윗면에 111프레임(8볼트 2·너트 2)
