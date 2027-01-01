@@ -229,6 +229,23 @@ for _h1, _h3 in (("h31", "h33"), ("h1", "h3")):                  # A열(먼 쪽)
     s13.place_rest("너트", I3, "h1", _br, "h1", toward=(0, 1, 0), via=(_b8, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=3)
     _b5 = s13.attach("5볼트", FLIP, {"p1": (_arm, _h3)}, joinOrder=2)
     s13.place_rest("5서포트", FLIP, "h1", _br, "h2", toward=(0, 1, 0), via=(_b5, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=3)
+# ── 14 ── 교재 111쪽 14번: 브라켓 꺾인 부분(h4)의 바깥 면에 315프레임을 가로(z)로 대고 8볼트 2·너트 2(7·9칸 가운데 줄), 양끝 A·C열에 22브라켓 2개를 5볼트 4개로
+s14 = SKEL[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 브라켓 꺾인 끝에 315프레임을 가로로 대고 8볼트 2개와 너트 2개로 조여요. 양쪽 끝에는 22브라켓을 5볼트 4개로 달아요."
+s14.cam = (-1.57, 2.4, False, None, None, None); s14.camSrc = "eye"
+_c = 0.5 ** 0.5
+_N = (_c, _c, 0.0); _NM = (-_c, -_c, 0.0)
+R_X = np.array([[0, _c, -_c], [0, _c, _c], [1, 0, 0]], float)     # 가로 프레임: 긴 축 → z, 윗면 → 브라켓 안쪽 법선, 폭 → 꺾인 끝 방향
+R_22 = np.array([[-_c, -_c, 0], [_c, -_c, 0], [0, 0, 1]], float)  # 22브라켓: 눕는 다리 → 폭 방향, 선 다리 → 바깥(볼트 머리 쪽)
+_OFF = (-1.5 * _c, -1.5 * _c, 0.0)                              # 맞닿는 면: 브라켓 반두께 0.5 + 프레임 반두께 1
+_x = s14.place_next("315프레임", R_X, "h22", _BR[0], "h4", offset=_OFF, dir=list(_NM), joinOrder=1)
+for _br, _fh in ((_BR[0], "h22"), (_BR[1], "h24")):
+    _b = s14.attach("8볼트", R_22, {"p1": (_x, _fh)}, joinOrder=2)
+    s14.recv("너트", R_X, {"h1": (_b, "p1")}, dir=list(_N), against=(_br, "h4"), holeThick=True, joinOrder=3)
+for _h1, _h2 in (("h1", "h31"), ("h15", "h45")):
+    _b22 = s14.place_next("22브라켓", R_22, "h1", _x, _h1, offset=_OFF, dir=list(_NM), joinOrder=1)
+    for _fh in (_h1, _h2):
+        s14.attach("5볼트", R_X, {"p1": (_x, _fh)}, joinOrder=2)
 mv.auto_hover(A)
 floor_lift_all(A)
 _fdef = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "met19_def.json")
