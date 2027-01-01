@@ -166,6 +166,56 @@ for _h in ("h1", "h105"):
     _up = s8.attach("30서포트", FLIP, {"p1": (mf, _h)}, hostPose=True, joinOrder=1)
     s8.attach("30서포트", FLIP, {"p1": (_up, "h1")}, joinOrder=2)
     s8.place_rest("너트", I3, "h1", mf, _h, toward=(0, 1, 0), via=(_up, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, hostPose=True, joinOrder=3)
+# ── 9 ── 교재 109쪽 9번 (분홍 링: 115프레임 바깥 끝 구멍 x85 두 곳 ↔ 센서 5구멍 줄의 2·4번째, 오른쪽 315프레임 바깥 열 x50·x70 ↔ 센서 1·5번째)
+s9 = SKEL[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 터치센서 2개를 가운데 115프레임 두 개의 끝 구멍 위와, 90도 돌려 오른쪽 315프레임 위에 얹고, 8볼트 4개와 너트 4개로 조여요."
+s9.cam = (1.57, 0.87, False, None, None, None); s9.camSrc = "fit"
+R_TC = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)   # 가운데 센서: 구멍 줄이 몸판 쪽(−x), 줄이 세계 z
+_f115m = [q for q in _F115 if q.p[2] < 0][0]; _f115p = [q for q in _F115 if q.p[2] > 0][0]
+_f315p, _f315m = (sorted([q for q in s7.parts if q.n == "315프레임"], key=lambda q: -q.p[2]))
+_tc = s9.place_rest("터치센서", R_TC, "h2", _f115m, "h15", toward=(0, 1, 0), dir=[0, 1, 0], pegTarget=True, hostPose=True, joinOrder=1)
+_tr = s9.place_rest("터치센서", I3, "h1", _f315m, "h36", toward=(0, 1, 0), dir=[0, 1, 0], pegTarget=True, joinOrder=1)
+for _sn, _sh, _fr, _fh, _hp in ((_tc, "h2", _f115m, "h15", True), (_tc, "h4", _f115p, "h15", True), (_tr, "h1", _f315m, "h36", False), (_tr, "h5", _f315m, "h40", False)):
+    _b = s9.attach("8볼트", I3, {"p1": (_sn, _sh)}, joinOrder=2)
+    _hl = _fr.hole(_fh); _sn.extra["marks"] = (_sn.extra.get("marks") or []) + [rnd(_hl["pos"] + np.array((0.0, _hl["len"] / 2, 0.0)))]   # 화살표 = 받는 프레임 구멍 윗면 → 센서 구멍
+    s9.place_rest("너트", FLIP, "h1", _fr, _fh, toward=(0, -1, 0), via=(_b, "p1"), dir=[0, -1, 0], recv=True, holeFace=True, hostPose=_hp, joinOrder=3)
+# ── 10 ── 교재 110쪽 10번: 새 묶음(창고 2). 중간바퀴 2개를 나란히(축 세로), 32볼트를 밑에서 꿰어 위의 10서포트 암나사에 조인다
+s10 = SKEL[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 32볼트 2개를 중간바퀴 밑에서 꿰어 위의 10서포트에 조여요. 10서포트의 돌기는 위를 향해요."
+s10.cam = (1.57, 0.85, False, [(x, y, z) for x in (-40, 40) for y in (0, 80) for z in (-115, 115)], None, None); s10.camSrc = "eye"
+_wd = partlib.get("중간바퀴"); _bp32 = partlib.get("32볼트")
+_wy = _wd["holes"][0]["len"] / 2 + _bp32["size"][1] - _bp32["pegs"][0]["len"]          # 볼트 머리가 바닥에 닿는 높이
+_wp = s10.place("중간바퀴", I3, (0, _wy, (_wd["size"][2] + 12) / 2))                    # 화면 왼쪽 = +z
+_wm = s10.place_next("중간바퀴", I3, "h1", _wp, "h1", offset=(0, 0, -(_wd["size"][2] + 12)), joinOrder=1)
+_WB = []
+for _wh in (_wp, _wm):
+    _bt = s10.attach("32볼트", FLIP, {"p1": (_wh, "h1")}, joinOrder=2)
+    _sp = s10.recv("10서포트", FLIP, {"h1": (_bt, "p1")}, dir=[0, 1, 0], against=(_wh, "h1"), holeThick=True, joinOrder=1)
+    _WB.append((_wh, _bt, _sp))
+# ── 11 ── 교재 110쪽 11번 (분홍 링 = 315프레임 두 개의 끝 바깥 구멍 x95·z±55): 바퀴 묶음의 서포트 수나사를 밑에서 위로 통과, 너트 2
+s11 = SKEL[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 바퀴 묶음의 서포트 수나사를 315프레임 끝 구멍 밑에서 위로 통과시키고 위에서 너트로 조여요."
+s11.cam = (1.58, 0.97, False, [(x, y, z) for x in (-60, 150) for y in (-125, 75) for z in (-90, 90)], None, None); s11.camSrc = "fit"
+for (_wh, _bt, _sp), _fr, _fh, _nm in ((_WB[0], _f315p, "h15", "왼쪽"), (_WB[1], _f315m, "h45", "오른쪽")):
+    _sft = merge_shift(_sp, "p1", _fr, _fh)
+    s11.move_made(Group(_nm + " 바퀴 묶음", [_wh, _bt, _sp]), I3, pivot=tuple(float(v) for v in _wh.p), shift=tuple(float(v) for v in _sft), dir=[0, -1, 0], group=_nm + " 바퀴", marks="auto")
+    s11.place_rest("너트", I3, "h1", _fr, _fh, toward=(0, 1, 0), via=(_sp, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=2)
+# ── 12 ── 교재 110쪽 12번: 뒤집어(밑면 위) 건전지 케이스를 4번 밑 10서포트의 아래로 나온 수나사 4곳에 얹는다. x35 두 곳은 30서포트, x−25 두 곳은 너트
+s12 = SKEL[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 뒤집어서 밑면이 위로 오게 놓아요. 건전지 케이스를 서포트 수나사 4곳에 얹고, 바퀴 쪽 2곳은 30서포트를 돌려 끼우고 경첩 쪽 2곳은 너트로 조여요."
+s12.cam = (-1.58, 0.51, False, None, None, None); s12.camSrc = "fit"
+_all = [q for st in A.steps[:11] for q in st.parts]
+_ylo12 = min(float((FL @ (q.p - _pv))[1] + _pv[1] - (np.abs(FL @ q.R) @ (np.array(q.conn.get("size") or partlib.get(q.n)["size"], float) / 2))[1]) for q in _all)
+s12.move_made(Group("11번까지 몸판", _all), FL, pivot=_pv, shift=(0.0, -_ylo12, 0.0), hover=0.01, group="몸판 뒤집기", noGuide=True)
+s12.kw["bookMark"] = {"type": "flip", "label": "11 뒤집기"}
+_low = [s4.parts[i] for i in (1, 3, 5, 7)]                      # 4번 밑 10서포트(뒤집으면 수나사가 위)
+_x35 = sorted([q for q in _low if q.p[0] > 0], key=lambda q: -q.p[2]); _x25 = sorted([q for q in _low if q.p[0] < 0], key=lambda q: -q.p[2])
+R_CASE = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]], float)   # 날개 긴 변 = 세계 x, 손잡이 나사가 바퀴 쪽(+x)
+_case = s12.recv("건전지 케이스", R_CASE, {"h1": (_x35[0], "p1"), "h14": (_x35[1], "p1")}, dir=[0, 1, 0], faceFromHole=True, joinOrder=1)
+for _sp, _h in ((_x35[0], "h1"), (_x35[1], "h14")):
+    s12.place_rest("30서포트", FLIP, "h1", _case, _h, toward=(0, 1, 0), via=(_sp, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=2)
+for _sp, _h in ((_x25[0], "h13"), (_x25[1], "h26")):
+    s12.place_rest("너트", I3, "h1", _case, _h, toward=(0, 1, 0), via=(_sp, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=2)
 mv.auto_hover(A)
 floor_lift_all(A)
 _fdef = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "met19_def.json")

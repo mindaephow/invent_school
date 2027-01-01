@@ -62,20 +62,34 @@
 "noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"터치센서": 2,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 2,
+"32볼트": 2,
+"10서포트": 2
+},
+"noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 2
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"건전지 케이스": 1,
+"30서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "13": {
 "parts": {},
