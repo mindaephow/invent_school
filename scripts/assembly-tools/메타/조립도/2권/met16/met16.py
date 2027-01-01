@@ -169,11 +169,26 @@ for _x in (25, 35):
     for _sg in (1, -1):
         s8.attach("5볼트", R_UPSIDE, {"p1": (f315, _fh(_sg * _x, -65))}, joinOrder=2)
 s8.cam = (2.60, 0.90, False, None, None, None); s8.camSrc = "eye"
+# ── 9 ── 교재 64쪽: 37프레임(3×7) 2장을 세워(앞뒤·상하) 다리 아래 22브라켓 세운 날개 바깥에. 링: 윗줄 1·3칸 = 날개 구멍(h3·h4, 5볼트를 바깥에서), 아랫줄 6칸 = 10서포트(몸통 바깥, 안쪽에서 너트). 1칸이 앞(+Z), 뒤로 뻗는다. 좌우 거울.
+s9 = A.steps[8]; s9.kw.pop("noPart", None); s9.note = "[교재 9] 22브라켓의 세운 날개 바깥에 37프레임을 대고 5볼트 4개(한쪽에 둘씩)로 조여요. 뒤쪽 아래 6번 칸에는 10서포트를 바깥에서 끼우고 안쪽에서 너트로 조여요. 좌우 대칭이에요."
+for _L in _legs:
+    _b = _L["b22"]; _out = 1 if _b.hole("h3")["pos"][0] > 0 else -1          # 바깥 방향(±X)
+    _r37 = cols(-_Z, _out * _X, -_out * _Y)                                    # 긴 축(로컬 x) = 뒤(-Z), 윗면 = 바깥
+    _top = ("h15", "h17", "h6") if _out > 0 else ("h1", "h3", "h20")          # 윗줄 1·3칸, 아랫줄 6칸
+    _pl = s9.place_next("37프레임", _r37, _top[0], _b, "h3", offset=(_out * (_b.hole("h3")["len"] + partlib.get("37프레임")["holes"][0]["len"]) / 2, 0, 0), dir=[_out, 0, 0], joinOrder=1)
+    _rx = cols(-_Y, _X, _Z) if _out > 0 else cols(_Y, -_X, _Z)                # 머리·몸통(+y) = 바깥
+    for _h in _top[:2]:
+        s9.attach("5볼트", _rx, {"p1": (_pl, _h)}, joinOrder=2)
+    _sp = s9.attach("10서포트", _rx, {"p1": (_pl, _top[2])}, joinOrder=2)
+    s9.place_rest("너트", cols(_Y, -_X, _Z) if _out > 0 else cols(-_Y, _X, _Z), "h1", _pl, _top[2], toward=(-_out, 0, 0), via=(_sp, "p1"), dir=[-_out, 0, 0], recv=True, joinOrder=3)   # 안쪽 면, 넓은 면이 판 쪽(부품사전 서포트 수나사 너트)
+s9.cam = (1.94, 1.09, False, None, None, None); s9.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met16")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+_fdef = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "met16_def.json")
+_df = json.load(open(_fdef, encoding="utf-8")); _df["lift"] = A.meta.get("lift") or {}; json.dump(_df, open(_fdef, "w", encoding="utf-8"), ensure_ascii=False)   # 검사(design-verify 바닥 기준)가 화면과 같은 올림을 읽게
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

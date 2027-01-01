@@ -65,8 +65,13 @@
 "noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"37프레임": 2,
+"5볼트": 4,
+"10서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "10": {
 "parts": {},
