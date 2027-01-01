@@ -203,6 +203,19 @@ for _x, _h in ((5, "h2"), (55, "h4")):
     s9.place_rest("너트", _Rnb, "h1", _brs[_x], "h5", toward=(0, 0, 1), via=(_bt, "p1"), dir=[0, 0, 1], recv=True, holeFace=True, joinOrder=3)
 s9.cam = (2.60, 0.89, False, None, None, None); s9.camSrc = "fit"
 
+# ── 10 ── 교재 95쪽 10번(새 창고 4, 링크 부분 조립): 가로 17프레임 1번 칸을 세로 17프레임 1번 칸 위에 겹쳐 링크볼트로, 5번 칸을 모터 혼 끝 구멍 h1 위에 겹쳐 8볼트로. 너트 2(밑, 넓은 면이 프레임 쪽).
+# 혼은 둥근 보스가 아래(책 10번), 긴 축 = 프레임 긴 축, 축 구멍 h2 는 프레임 7번 칸 밑(11번 8볼트 자리). 가로 프레임 1번 칸 = +X, 세로 프레임 1번 칸 = -Z.
+s10 = A.steps[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 가로 17프레임 1번 구멍을 세로 17프레임 1번 구멍 위에 겹쳐 링크볼트로 잇고, 5번 구멍 밑에는 모터 혼(둥근 보스가 아래)을 대고 8볼트로 조여요. 두 볼트 모두 밑에서 너트로 조여요. 링크볼트 자리는 돌 수 있어야 해요." + s10.note[s10.note.find("\n▣"):]
+_H = s10.place("17프레임", rot_y(180), (0, partlib.get("링크볼트")["pegs"][0]["len"] - 1, -15))   # 1번 칸(h1) = +X
+_lb = s10.attach("링크볼트", _I, {"p1": (_H, "h1")}, joinOrder=2)
+_V = s10.recv("17프레임", rot_y(-90), {"h1": (_lb, "p1")}, dir=[0, -1, 0], against=(_H, "h1"), holeThick=True, joinOrder=1)
+_b8 = s10.attach("8볼트", _I, {"p1": (_H, "h5")}, joinOrder=2)
+_hn10 = s10.recv("모터 혼", rot_z(180), {"h1": (_b8, "p1")}, dir=[0, -1, 0], against=(_H, "h5"), holeThick=True, joinOrder=1)
+for _bt, _u in ((_lb, (_V, "h1")), (_b8, (_hn10, "h1"))):
+    s10.recv("너트", _Rn, {"h1": (_bt, "p1")}, dir=[0, -1, 0], against=_u, holeThick=True, joinOrder=3)
+s10.cam = (-0.27, 0.85, False, None, None, None); s10.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

@@ -15,6 +15,12 @@ for no, side in (("1", "오른쪽"), ("2", "왼쪽")):
         note=NOTE + side + " DC모터 축에 끼운 작은기어(고정 볼트 없음)."))
     G.append(dict(assembly_id=A, group_id="gear" + no, name=side + " 작은기어", parent_group_id=None, kind="body", link_length=None, root_joint_id="gear" + no,
         members=[{"name": "작은기어 %s번" % no}], note="모터 축과 함께 돈다(6번)."))
+# 10번 링크볼트: 가로 17프레임(1번)에 겹친 세로 17프레임(2번)이 링크볼트 축으로 돈다(색칠 = 링크볼트, 도는 부품 = 세로 프레임)
+J.append(dict(assembly_id=A, joint_id="link1", name="링크볼트 연결", step=10, group_id="link1", kind="axis", rides_group_id=None, is_driver=False,
+    part_a="링크볼트 1번", part_b="17프레임 2번", pivot_x=0, pivot_y=0.9, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+    note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 링크볼트 하나로 물린 곳(10번)."))
+G.append(dict(assembly_id=A, group_id="link1", name="링크 세로 프레임", parent_group_id=None, kind="body", link_length=None, root_joint_id="link1",
+    members=[{"name": "17프레임 2번"}], note="링크볼트 축으로 돈다(10번)."))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if not J: sys.exit("이미 등록됨")
 post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)
