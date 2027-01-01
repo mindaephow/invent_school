@@ -50,3 +50,13 @@ if "wheel1" not in have:
             part_a="5서포트 %s번" % k, part_b="23브라켓 %s번" % k, pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
             note=NOTE + side + " 앞바퀴가 23브라켓 구멍의 5서포트 나사를 축으로 돈다.")])
 else: print("9번 이미 등록됨")
+
+# 10번: 뒷바퀴(중간바퀴)는 DC모터 육각 축에 끼우고 32모터볼트(+너트)로 조인다 → 바퀴·볼트·너트가 모터 축과 함께 돈다(모터 구동). +X = 왼쪽.
+if "rwheel1" not in have:
+    for k, side, nut in (("1", "왼쪽", 15), ("2", "오른쪽", 16)):
+        post("ivs_assembly_joint_groups", [dict(assembly_id=A, group_id="rwheel" + k, name=side + " 뒷바퀴", parent_group_id=None, kind="body", link_length=None, root_joint_id="rwheel" + k,
+            members=[{"name": n} for n in ("중간바퀴 %s번" % k, "32모터볼트 %s번" % k, "너트 %d번" % nut)], note="10번 뒷바퀴.")])
+        post("ivs_assembly_joints", [dict(assembly_id=A, joint_id="rwheel" + k, name=side + " 뒷바퀴 축(모터 구동)", step=10, group_id="rwheel" + k, kind="axis", rides_group_id=None, is_driver=True,
+            part_a="32모터볼트 %s번" % k, part_b="DC모터 %s번" % k, pivot_x=0, pivot_y=-0.6, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+            note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] [모터직결] " + side + " DC모터 육각 축에 끼운 뒷바퀴.")])
+else: print("10번 이미 등록됨")

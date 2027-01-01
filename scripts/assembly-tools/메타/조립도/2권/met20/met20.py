@@ -186,11 +186,32 @@ for _k, (_sg, _br) in enumerate(zip((-1.0, 1.0), _br9)):
     s9.move_made(Group("8번 바퀴 %d" % (_k + 1), _unit), _R9, pivot=_sup.p.copy(), shift=_sh, dir=[_sg, 0, 0], hover=mv._len_along(_sup, np.array([0.0, 1.0, 0.0])) + mv.auto_hover.__defaults__[0], group="바퀴 %d" % (_k + 1), marks="auto")
     s9.place_rest("링크너트", Rz(90.0 * _sg), "h1", _br, "h5", toward=(-_sg, 0, 0), via=(_sup, "p1"), recv=True, holeFace=True, dir=[-_sg, 0, 0], joinOrder=3)
 s9.cam = (0.80, 1.09, False, [(-95.0, 15.0, 70.0), (75.0, 15.0, 70.0), (0.0, 75.0, -60.0), (0.0, 0.0, -50.0)], None, None); s9.camSrc = "fit"   # mkfit3d 09_M 0.78px(8점, 왼쪽 칸)
+# ── 10 ── 교재 125쪽 10번: 차체를 긴 축(Z) 둘레로 다시 180° 뒤집어 금색 면이 위. DC모터 2개의 육각 축(±X)에 중간바퀴를 끼우고, 너트를 먼저 끼운 32모터볼트를 바깥에서 넣어 모터 축에 조인다.
+#   분홍 선 = 모터 축 방향: 볼트(+너트) → 바퀴 가운데 구멍 → 모터 육각 축. 너트 바깥 면에 볼트 머리, 너트 안 면이 바퀴 허브 끝면.
+s10 = A.steps[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 조립을 다시 뒤집어 금색 면이 위로 오게 놓아요. 중간바퀴를 DC모터 육각 축에 끼우고, 너트를 먼저 끼운 32모터볼트를 바깥에서 넣어 모터 축에 조여요. 양쪽을 똑같이 해요."
+_all10 = list(A.parts); _piv10 = base.p.copy()
+_ylo10 = min(float((_FZ @ (q.p - _piv10))[1] + _piv10[1] - (np.abs(_FZ @ q.R) @ (np.array(q.conn.get("size") or partlib.get(q.n)["size"], float) / 2))[1]) for q in _all10)
+s10.move_made(Group("9번 조립", _all10), _FZ, pivot=_piv10, shift=(0, -_ylo10, 0), dir=[0, 1, 0], hover=0.01, group="9번 조립 뒤집기", noGuide=True)
+s10.kw["bookMark"] = {"type": "flip", "label": "10 뒤집기"}
+_nuts10 = []
+for _mo in [q for q in s3.parts if q.n == "DC모터"]:
+    _sg = float(np.sign(_mo.peg("p1")["dir"][0])); _out = [_sg, 0, 0]; _Rw = Rz(-90.0 * _sg)   # 부품 +y(바퀴 축·볼트 머리) → 바깥
+    _wh = s10.recv("중간바퀴", _Rw, {"h1": (_mo, "p1")}, dir=_out, hostPose=True, joinOrder=1)
+    _nt = s10.place_rest("너트", _Rw, "h1", _wh, "h1", toward=tuple(_out), recv=True, dir=_out, joinOrder=2)
+    _bt = s10.attach("32모터볼트", _Rw, {"p1": (_nt, "h1")}, dir=_out, joinOrder=2)
+    _ent = _wh.hole("h1")["pos"] + np.array(_out) * _wh.hole("h1")["len"] / 2   # 바퀴 구멍 바깥 입구(너트는 볼트와 함께 떠 있어 안내점이 될 수 없다)
+    _bt.extra["marks"] = [[round(float(v), 3) for v in _ent]]
+    _nuts10.append((_nt, _bt))
+s10.cam = (-3.12, 0.77, False, [(-175.0, 23.0, -39.0), (175.0, 23.0, -39.0), (0.0, 75.0, 90.0), (0.0, 0.0, -50.0)], None, None); s10.camSrc = "fit"   # mkfit3d 10_M 1.86px(10점, 왼쪽 칸)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+for _nt, _bt in _nuts10:   # 10번: 너트를 먼저 끼운 볼트(5_부품사전 "너트를 먼저 끼우고 조립") — 너트는 볼트에 실려 들어온다
+    _nt.extra["hover"] = _bt.extra["hover"]; _nt.extra["carriedByHost"] = True; _nt.extra["noGuide"] = True
+    _i = s10.parts.index(_nt); s10.parts[_i:_i + 2] = [_bt, _nt]
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
