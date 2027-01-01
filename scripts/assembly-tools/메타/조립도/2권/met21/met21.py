@@ -283,9 +283,9 @@ for _g14, _h14 in (("h16", "h3"), ("h24", "h11")):   # (G줄, H줄)
     _b = s14.place_next("135브라켓", _BRF, "h5", _mf, _g14, (0, -_TMF, 0), joinOrder=1)
     _b.extra.update({"recv": True, "dir": [0, -1, 0]})
     _brf.append(_b)
-    _bt = s14.attach("5볼트", _RUP, {"p1": (_b, "h5")}, joinOrder=3); _tail(_b, _bt, "h5")
+    _bt = s14.attach("5볼트", _RUP, {"p1": (_b, "h5")}, joinOrder=3)
     s14.recv("10서포트", rot_x(180), {"h1": (_bt, "p1")}, dir=[0, 1, 0], against=(_mf, _g14), holeThick=True, joinOrder=2)
-    _bt = s14.attach("8볼트", np.eye(3), {"p1": (_mf, _h14)}, joinOrder=2)
+    _bt = s14.attach("8볼트", np.eye(3), {"p1": (_mf, _h14)}, joinOrder=2); _tail(_b, _bt, "h3")
     s14.place_rest("너트", rot_x(180), "h1", _b, "h3", toward=(0, -1, 0), via=(_bt, "p1"), dir=[0, -1, 0], recv=True, holeFace=True, joinOrder=3)
 s14.cam = (0.4, 0.75, False, None, None, None); s14.camSrc = "eye"
 
@@ -319,6 +319,19 @@ for _l, (_out, _in, _ho, _hi) in zip(_legs, (("h15", "h45", "h3", "h1"), ("h45",
     s16.recv("너트", _ry(-_N), {"h1": (_bt, "p1")}, dir=list(-_N), against=(_hg, _hi), holeThick=True, joinOrder=3)
     s16.recv("20서포트", _ry(-_N), {"h1": (_b5, "p1")}, dir=list(_N), against=(_l, _out), holeThick=True, joinOrder=3)
 s16.cam = (0.25, 1.15, False, None, None, None); s16.camSrc = "eye"
+
+# ── 17 ── 창고 5 묶음(메인프레임·다리)을 X축 -45° 돌려 315를 수평으로(경첩 쪽 = 앞 +Z), 40서포트 4개 위에 안쪽 열 3·13번 줄을 끼우고 위에서 너트 4
+s17 = SKEL[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 만들어 둔 묶음을 합쳐요. 315프레임 안쪽 줄의 3번·13번 구멍을 40서포트의 나사에 끼우고 위에서 너트 4개로 조여요. 경첩이 앞쪽이에요."
+_s40 = sorted((q for q in s4.parts if q.n == "40서포트"), key=lambda q: (q.p[0] > 0, q.p[2]))   # 왼쪽 뒤·앞, 오른쪽 뒤·앞
+_ll, _lr = _legs                                                              # 왼쪽(-X)·오른쪽(+X) 다리
+_seat = [(_ll, "h33"), (_ll, "h43"), (_lr, "h3"), (_lr, "h13")]
+_g = _s40[0].peg("p1"); _pv = _ll.hole("h33")["pos"]
+s17.move_made(Group("뒤판", [p for s in (s12, s13, s14, s15, s16) for p in s.parts]), rot_x(-45), pivot=tuple(_pv),
+              shift=tuple(_g["pos"] + _g["dir"] * (_ll.hole("h33")["len"] - _g["len"]) / 2 - _pv), dir=[0, 1, 0], group="뒤판", marks="auto", recv=_s40)
+for _sp17, (_l, _hn) in zip(_s40, _seat):
+    s17.place_rest("너트", np.eye(3), "h1", _l, _hn, toward=(0, 1, 0), via=(_sp17, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=2)
+s17.cam = (1.1, 0.85, False, None, None, None); s17.camSrc = "eye"
 
 # 5~8번은 책이 위아래를 뒤집어 그렸다 — 화면에서만 앞뒤 축으로 뒤집어 보인다(부품 좌표는 그대로), 9번부터 바로 세움
 _FLIP = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]
