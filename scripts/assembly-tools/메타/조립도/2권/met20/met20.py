@@ -204,6 +204,20 @@ for _mo in [q for q in s3.parts if q.n == "DC모터"]:
     _bt.extra["marks"] = [[round(float(v), 3) for v in _ent]]
     _nuts10.append((_nt, _bt))
 s10.cam = (-3.12, 0.77, False, [(-175.0, 23.0, -39.0), (175.0, 23.0, -39.0), (0.0, 75.0, 90.0), (0.0, 0.0, -50.0)], None, None); s10.camSrc = "fit"   # mkfit3d 10_M 1.86px(10점, 왼쪽 칸)
+# ── 11 ── 교재 125쪽 11번: 새 창고 — 315프레임 2개(앞뒤 나란히) 위에 111프레임 2개를 세로(앞뒤)로 얹어 ㅁ 모양. 8볼트 8개를 아래에서, 너트 8개를 111프레임 위에서.
+#   분홍 링: 315 는 두 개 모두 책 왼쪽에서 5·15번째 열의 A·C행, 111 은 1·3·9·11 번 구멍(1 = 가까운 쪽). 가까운 315 는 책 글자가 거꾸로(15…1)라 180° 돌려 놓는다.
+s11 = A.steps[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 315프레임 2개를 앞뒤로 놓고 그 위에 111프레임 2개를 양옆에 세로로 얹어요. 8볼트 8개를 아래에서 끼운 뒤 위에서 너트로 조여요."
+_y315 = 1 + (partlib.get("8볼트")["size"][1] - partlib.get("8볼트")["pegs"][0]["len"])   # 아랫면 볼트 머리가 바닥에
+_ff = s11.place("315프레임", np.eye(3), (0, _y315, -20.0))   # 먼 쪽(책 위)
+_fn = s11.place_next("315프레임", Ry(180), "h11", _ff, "h5", (0, 0, 30.0))   # 가까운 쪽(책 아래): 111 의 h3·h9 거리(30)만큼, 왼쪽에서 5번째 열이 같은 x
+for _fa, _fb, _na, _nb in (("h35", "h5", "h11", "h41"), ("h45", "h15", "h1", "h31")):   # (먼 A행, 먼 C행, 가까운 C행, 가까운 A행): 왼쪽 111, 오른쪽 111
+    _links = [(_fn, _nb, "h1"), (_fn, _na, "h3"), (_ff, _fb, "h9"), (_ff, _fa, "h11")]
+    _bs = [s11.attach("8볼트", Rx(180), {"p1": (_f, _h)}, dir=[0, -1, 0], joinOrder=2) for _f, _h, _ in _links]
+    _f111 = s11.recv("111프레임", Ry(90), {_m: (_b, "p1") for _b, (_f, _h, _m) in zip(_bs, _links)}, dir=[0, 1, 0], against=(_links[0][0], _links[0][1]), holeThick=True, joinOrder=1)
+    for _b, (_f, _h, _m) in zip(_bs, _links):
+        s11.place_rest("너트", np.eye(3), "h1", _f111, _m, toward=(0, 1, 0), via=(_b, "p1"), recv=True, dir=[0, 1, 0], joinOrder=3)
+s11.cam = (0.0, 0.68, False, None, None, None); s11.camSrc = "fit"   # axes_fit 11_P 0.20px
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
