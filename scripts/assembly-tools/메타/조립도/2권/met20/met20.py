@@ -286,6 +286,28 @@ for _f, _hs in ((_ff, ("h8", "h12")), (_fn, ("h8", "h4"))):
         _b = s17.attach("5볼트", Rx(180), {"p1": (_f, _h)}, dir=[0, -1, 0], joinOrder=2, hostPose=True)
         s17.recv("30서포트", Rx(180), {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_f, _h), holeThick=True, joinOrder=1, hostPose=True)
 s17.cam = (0.93, 0.47, False, None, None, None); s17.camSrc = "fit"   # mkfit3d 17_M 1.63px(12점)
+# ── 18 ── 교재 127쪽 18번: 차체(창고 1)를 긴 축(Z) 둘레로 180° 뒤집어 검은 면이 위, 그 밑에 조향 묶음(창고 4, 11~17번)을 올려 30서포트 수나사 4개를 메인프레임 구멍(뒤집은 뒤 -X h79·h81, +X h27·h29)에 넣고 너트 4개. 링크볼트 1개는 위에서 연결대(17·115프레임 가운데 h4)를 지나 서보 팔 끝 10서포트 암나사에.
+#   분홍 링: 앞 가장자리 줄(z=55)과 두 칸 뒤(z=35), x ±15(링 사이 30). 묶음은 서보 팔(-X)이 앞(+Z)을 보게 90° 돌려 놓는다. 서보 축(묶음 x=1)이 구멍 격자와 1mm 어긋나 팔 끝이 연결대 구멍보다 1mm 뒤(⚠ 서보 부품 치수, 추정).
+s18 = A.steps[17]; s18.kw.pop("noPart", None)
+s18.note = "[교재 18] 차체를 뒤집어 검은 면이 위로 오게 하고, 아래에 조향 묶음을 붙여 30서포트 나사를 구멍 4곳에 올려 너트 4개로 조여요. 링크볼트를 위에서 끼워 연결대와 서보 팔을 이어요."
+_all18 = [q for _i in range(10) for q in A.steps[_i].parts]; _piv18 = base.p.copy()
+_ylo18 = min(float((_FZ @ (q.p - _piv18))[1] + _piv18[1] - (np.abs(_FZ @ q.R) @ (np.array(q.conn.get("size") or partlib.get(q.n)["size"], float) / 2))[1]) for q in _all18)
+s18.move_made(Group("10번 조립", _all18), _FZ, pivot=_piv18, shift=(0, -_ylo18, 0), dir=[0, 1, 0], hover=0.01, group="10번 조립 뒤집기", noGuide=True)
+s18.kw["bookMark"] = {"type": "flip", "label": "18 뒤집기"}
+_unit18 = [q for _i in range(10, 17) for q in A.steps[_i].parts]
+_sps18 = sorted([q for q in s17.parts if q.n == "30서포트"], key=lambda q: (round(q.p[0]), round(q.p[2])))   # [(x0,z-15), (x0,z+15), (x20,z-15), (x20,z+15)]
+_a = _sps18[0]
+_c = copy.copy(_a); _c.R = Ry(90) @ _a.R
+_sh18 = merge_shift(_c, "p1", base, "h79")   # 첫 서포트 수나사 → 구멍 h79(뒤집은 뒤 -X·앞 줄). 나머지 3개는 간격으로 h81·h27·h29
+_down = mv._len_along(_a, np.array([0.0, 1.0, 0.0])) + mv.auto_hover.__defaults__[0]
+s18.move_made(Group("조향 묶음", _unit18), Ry(90), pivot=_a.p.copy(), shift=tuple(float(v) for v in _sh18), dir=[0, -1, 0], hover=_down, group="조향 묶음", marks="auto")
+for _sp18 in _sps18:
+    _pg = _sp18.peg("p1")
+    _h = base.hole_near(_pg["pos"], axis=_pg["dir"])[0]["id"]
+    s18.place_rest("너트", np.eye(3), "h1", base, _h, toward=(0, 1, 0), via=(_sp18, "p1"), recv=True, dir=[0, 1, 0], joinOrder=3)
+_f17t = next(q for q in s5.parts if q.n == "17프레임")
+s18.attach("링크볼트", np.eye(3), {"p1": (_f17t, "h4")}, dir=[0, 1, 0], joinOrder=2, hostPose=True)
+s18.cam = (0.67, 0.72, False, None, None, None); s18.camSrc = "fit"   # mkfit3d 18_M 2.19px(7점, 오른쪽 칸)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u

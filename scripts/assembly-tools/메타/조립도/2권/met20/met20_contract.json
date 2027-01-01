@@ -130,8 +130,11 @@
 "noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 4,
+"링크볼트": 1
+},
+"noPart": false
 },
 "19": {
 "parts": {},
