@@ -118,11 +118,54 @@ def _fh(part, x, z): return next(c["id"] for c in part.conn["holes"] if abs(c["p
 _tmp = partlib.get("315프레임")
 fr = s2.recv("315프레임", _R315, {next(c["id"] for c in _tmp["holes"] if c["pos"][0] == -35 and c["pos"][2] == _z): (_S40[_i], "p1") for _i, _z in ((0, -5), (1, 5))}, dir=_fwd, hostPose=True, joinOrder=1)   # A·C 줄(가운데 줄 비움)
 for _i, _z in ((0, -5), (1, 5)):
-    s2.recv("10서포트", _Q @ _FLIP, {"h1": (_S40[_i], "p1")}, dir=_fwd, against=(fr, _fh(fr, -35, _z)), hostPose=True, joinOrder=2)
+    s2.place_rest("10서포트", _Q @ _FLIP, "h1", fr, _fh(fr, -35, _z), toward=(0, 0, 1), via=(_S40[_i], "p1"), dir=_fwd, recv=True, joinOrder=2)   # 40서포트 돌기에 끼워 프레임 앞면에 닿게(recv against 는 돌기 뿌리에 2mm 묻혔다)
 for _z in (-5, 5):
     _bb = s2.attach("5볼트", _Q @ _FLIP, {"p1": (fr, _fh(fr, 35, _z))}, joinOrder=3)
     s2.recv("10서포트", _Q @ _FLIP, {"h1": (_bb, "p1")}, dir=_fwd, against=(fr, _fh(fr, 35, _z)), joinOrder=2)
 s2.cam = (0.71, 1.22, False, None, None, None); s2.camSrc = "fit"   # mkfit3d (fits/02_P.json, 18점 1.16px)
+
+# ── 3 ── 교재 77쪽 3번: 창고 2 — 315프레임을 눕히고(1열 = 오른쪽 +X, C행 = 먼 쪽 -Z) 터치센서의 1·5번 구멍을 C행 7·3열에 얹어 위에서 8볼트 2개, 밑에서 너트 2개.
+s3 = SKEL[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 315프레임 1개를 눕히고 터치센서를 올려, 터치센서 1·5번 구멍에 위에서 8볼트 2개를 끼우고 프레임 밑에서 너트 2개로 조여요."
+_R3 = _cols(-_X, _Y, -_Z)
+_t3 = float(partlib.get("315프레임")["size"][1])
+_tip3 = float(partlib.get("8볼트")["pegs"][0]["len"]) - float(partlib.get("터치센서")["holes"][0]["len"]) - _t3   # 8볼트 끝이 프레임 밑으로 나오는 길이
+fr3 = s3.place("315프레임", _R3, (0.0, _t3 / 2 + _tip3, 0.0))
+def _col(c): return _fh(fr3, -35 + (c - 1) * 5, 5)   # C행(로컬 z=+5)의 c열
+ts = s3.place_rest("터치센서", np.eye(3), "h1", fr3, _col(7), toward=(0, 1, 0), dir=[0, 1, 0], joinOrder=1)
+ts.extra["arrowFrom"] = {"name": "315프레임", "hole": _col(7), "myHole": "h1", "into": True}
+for _hid in ("h1", "h5"):
+    _b = s3.attach("8볼트", np.eye(3), {"p1": (ts, _hid)}, joinOrder=2)
+    s3.recv("너트", _FLIP, {"h1": (_b, "p1")}, joinOrder=3)
+s3.cam = (-0.43, 0.70, False, None, None, None); s3.camSrc = "fit"   # mkfit3d (fits/03_P.json, 10점 1.29px)
+
+# ── 4 ── 교재 78쪽 4번: 3번 묶음을 세워(긴 변 세로, 1열이 위, 터치센서가 바깥 +Z) 10서포트 돌기 4개에 앞에서 끼우고, 위는 너트 2개, 아래는 30서포트 2개로 조여요. 터치센서 핀에 3P 케이블.
+s4 = SKEL[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 3번 묶음을 10서포트 돌기에 앞에서 끼워, 위쪽은 너트 2개로, 아래쪽은 30서포트 2개로 조여요. 터치센서 핀에는 3P 케이블을 꽂아요."
+_sup = [q for q in s2.parts if q.n == "10서포트"]
+_pg = [(q, q.peg("p1")) for q in _sup]
+_root = [g["pos"] - g["dir"] * g["len"] / 2 for _, g in _pg]                   # 돌기 뿌리 = 10서포트 앞 끝면
+_goal = np.mean(_root, axis=0); _goal[2] += _t3 / 2                              # 315프레임 뒷면이 10서포트 끝면에 닿는 가운데
+_R4 = _cols(-_Y, _Z, -_X)                                                        # 프레임 로컬 x(15열) = 아래, 윗면 = 앞 +Z
+s4.move_made(Group("3번", list(s3.parts)), _R4 @ _R3.T, pivot=fr3.p.copy(), shift=_goal - fr3.p, dir=_fwd, marks="auto", recv=[fr3])
+def _under(g): return min((h["id"] for h in fr3.conn["holes"]), key=lambda i: float(np.linalg.norm((fr3.hole(i)["pos"] - g["pos"])[:2])))
+_mid_y = float(np.mean([g["pos"][1] for _, g in _pg]))
+# 너트·30서포트는 옮겨 오는 묶음 바깥에 띄운다(규칙: 아래 부품의 띄움 + 돌기 길이 + 기본 띄움) — auto_hover 는 묶음에 닿기만 하는 부품의 이동 띄움을 못 읽는다
+import moves_meta as _mv
+_hv = max(m["hover"] for m in s4.kw["moveMade"].values()) + _pg[0][1]["len"] + _mv.auto_hover.__defaults__[0]
+for _q, _g in _pg:
+    if _g["pos"][1] > _mid_y:
+        s4.place_rest("너트", _Q, "h1", fr3, _under(_g), toward=(0, 0, 1), via=(_q, "p1"), dir=_fwd, recv=True, joinOrder=3, hover=_hv)
+    else:
+        s4.place_rest("30서포트", _Q @ _FLIP, "h1", fr3, _under(_g), toward=(0, 0, 1), via=(_q, "p1"), dir=_fwd, recv=True, joinOrder=3, hover=_hv)
+# 3P 케이블: 터치센서 핀(로컬 x=-11, 뒤 -Z 쪽)에 꽂은 잭 + 짧은 3선(검정·아이보리·아이보리) + 짝 색 띠(IN A 쪽에서 같은 색)
+def _tw(x, y, z): return [round(float(v), 2) for v in ts.p + ts.R @ np.array((x, y, z), float)]
+def _line(a, b, r, c): return {"pts": [a, b], "closed": False, "r": r, "color": c, "follow": "3:%d" % s3.parts.index(ts)}   # follow: 결합 전에는 센서와 같이 떠 있다
+s4.kw["bands"] = ([_line(_tw(-11 + d, 4, -9), _tw(-11 + d, 4, -19), 1.3, 0x111111) for d in (-2.5, 0.0, 2.5)]
+    + [_line(_tw(-11 + d, 4, -19), _tw(-11 + d, 4, -31), 0.7, c) for d, c in ((-2.5, 0x111111), (0.0, 0xe8dfc4), (2.5, 0xe8dfc4))]
+    + [_line(_tw(-14.5, 4, -22), _tw(-7.5, 4, -22), 1.2, 0x22c55e)])
+s4.kw["bandsHideAt"] = [_i + 1 for _i in range(4, 26) if "4" in A.steps[_i].kw.get("hideMade", {})]
+s4.cam = (0.80, 1.22, False, None, None, None); s4.camSrc = "fit"   # mkfit3d (fits/04_P.json, 10점 1.73px)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u

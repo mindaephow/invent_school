@@ -20,12 +20,20 @@
 "noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"터치센서": 1,
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"30서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "5": {
 "parts": {},
