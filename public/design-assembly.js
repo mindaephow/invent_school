@@ -1738,7 +1738,7 @@
     const mt = (n, mode, leds, o) => { DRIVE['met-2-' + n] = cubo(Object.assign({ mode: mode + '번 모드', leds, board: mtBoard, remote: true, moves: CSTD, motor: DC, batt: 'AA 건전지를 + − 방향에 맞춰 넣어요.', pair: PAIR }, o)); };
     mt('met12', 1, [1], { moves: [...CSTD, ['전진 + 좌회전<br><small>함께 눌러요</small>', ['U', 'L']], ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']]] });
     mt('met13', 1, [1], { moves: [...CSTD, ['전진 + 좌회전<br><small>함께 눌러요</small>', ['U', 'L']], ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']]], special: ['🔩 링크너트 조이는 법', [['1', '링크너트를 <b>꽉</b> 조여요.'], ['2', '바퀴가 잘 돌도록 <b>살짝만</b> 풀어요.'], ['3', '너무 많이 풀면 바퀴가 <b>휘어져요</b>.']]] });
-    mt('met14', 6, [1, 2], { servo: 3, motor: DC + '<br>LED센서 → <b>OUT 1</b>', moves: [...CSTD, ['슈팅(발 올리기)', 'F1']], special: ZERO });
+    mt('met14', 6, [1, 2], { servo: 3, motor: DC + '<br>LED센서 → <b>OUT 1</b>', moves: [...CSTD, ['슈팅(발 올리기)', 'F1'], ['전진 + F1<br><small>함께 눌러요</small>', ['U', 'F1']], ['후진 + F1<br><small>함께 눌러요</small>', ['D', 'F1']], ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']]], special: ZERO });
     mt('met15', 5, [1, 4], { servo: 3, moves: [['초기화', 'U'], ['초기화', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['두 발 동시 발사', 'F1'], ['왼쪽 발사', 'F4'], ['오른쪽 발사', 'F2']], warn: '사람이나 동물을 향해 절대 발사하지 않아요.',
       special: ['🪢 고무줄 장전방법', [['1', '로봇에 <b>고무줄 2발</b>을 장전해요.'], ['2', '<b>위·아래</b> 방향키를 누르면 발사 장치가 <b>초기화</b>돼요.'], ['3', '<b>F4</b> 왼쪽 발사 · <b>F2</b> 오른쪽 발사 · <b>F1</b> 두 발 동시 발사']]] });
     mt('met16', 6, [1, 2], { servo: 3, moves: [...CSTD, ['적재함 올리기', 'F1']], special: ZERO });
