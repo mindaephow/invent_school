@@ -241,6 +241,88 @@ for _h in ("h2", "h3"):
     s17.attach("5볼트", R_NX, {"p1": (sv, _h)}, joinOrder=2, hostPose=True)
 s17.cam = (-1.67, 1.24, False, None, None, None); s17.camSrc = "fit"
 
+# ── 18 ── 교재 40쪽: 뒤 323프레임 바깥면 10·14열 윗줄(A)에 5서포트 2(수나사를 판에 꽂고 안쪽에서 너트), 그 끝에 LED센서(구멍 5 의 양 끝, 핀 쪽은 아래)를 대고 5볼트 2
+# ⚠ 부품 DB 의 LED 는 연결점이 비어 있어 결합할 수 없다(있는 부품 행은 사용자 허락 없이 고치지 않는다). 구멍 5(STL 실측: ±y 관통 r1.5 len 2, x -10·-5·0·5·10, z 10)를 DB 에 등록한 뒤 다시 빌드하면 LED·5볼트 2·LED 선이 자동으로 들어간다
+_LED_OK = bool(partlib.get("LED")["holes"])
+s18 = A.steps[17]; s18.kw.pop("noPart", None); s18.note = "[교재 18] 뒤쪽 긴 프레임의 10번·14번 구멍에 5서포트 2개를 꽂아 안쪽에서 너트로 조이고, LED센서를 핀이 아래로 가게 대고 5볼트 2개로 조여요."
+R_LED = _cols((1, 0, 0), _n, np.cross((1, 0, 0), _n))     # 인쇄면(로컬 +y) = 바깥, 구멍 줄(로컬 +z) = 위
+_sp18 = []
+for _h in ("h56", "h60"):   # 323 A줄 10열(+X)·14열(-X)
+    _sp = s18.attach("5서포트", R_B4, {"p1": (fr323, _h)}, joinOrder=1)
+    s18.place_next("너트", R_N4, "h1", fr323, _h, offset=tuple(-_n * (fr323.hole(_h)["len"] + partlib.get("너트")["holes"][0]["len"]) / 2), dir=list(-_n), joinOrder=2, recv=True, marks=[rnd(_sp.peg("p1")["pos"] + _sp.peg("p1")["dir"] * _sp.peg("p1")["len"] / 2)])   # 안내점 = 서포트 수나사 끝(연결점에서 계산, place_rest via 와 같은 식)
+    _sp18.append(_sp)
+led = None
+if _LED_OK:
+    _s1h = _sp18[0].hole("h1")
+    led = s18.place_next("LED", R_LED, "h5", _sp18[0], "h1", offset=tuple(_n * (_s1h["len"] + 2) / 2), dir=list(_n), joinOrder=3)   # h5(+X) = 10열 서포트
+    for _h in ("h5", "h1"):
+        s18.attach("5볼트", R_B4, {"p1": (led, _h)}, joinOrder=4)
+s18.cam = (-3.14, 0.52, False, None, None, None); s18.camSrc = "fit"
+
+# ── 19 ── 교재 41쪽: 1번 20서포트 4개 위에 건전지 케이스(날개가 위, 몸통은 서포트 사이로 아래·선은 뒤), 그 날개 위에 메인보드1(핀 헤더 앞·노란 버튼 뒤). 8볼트 4(위)
+s19 = A.steps[18]; s19.kw.pop("noPart", None); s19.note = "[교재 19] 20서포트 4개 위에 건전지 케이스(선이 뒤)를 올리고 그 위에 메인보드를 겹쳐 8볼트 4개로 조여요."
+_sup = [q for q in s1.parts if q.n == "20서포트"]
+def _supat(sx, sz): return [q for q in _sup if np.sign(q.p[0]) == sx and np.sign(q.p[2]) == sz][0]
+R_MB = _cols((-1, 0, 0), (0, 1, 0), (0, 0, -1))        # 핀 헤더 +Z(앞)·버튼 -Z(뒤), 로컬 -x(왼쪽 모터 L) = 세계 +X
+_sp19 = _supat(-1, -1)
+case = s19.place_next("건전지 케이스", R_UPSIDE, "h1", _sp19, "h1", offset=(0, (_sp19.hole("h1")["len"] + partlib.get("건전지 케이스")["holes"][0]["len"]) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+mb = s19.place_next("메인보드1", R_MB, "h14", case, "h1", offset=(0, (case.hole("h1")["len"] + partlib.get("메인보드1")["holes"][13]["len"]) / 2, 0), dir=[0, 1, 0], joinOrder=2)
+for _h in ("h1", "h13", "h14", "h26"):
+    s19.attach("8볼트", np.eye(3), {"p1": (mb, _h)}, joinOrder=3)
+s19.cam = (-3.14, 0.42, False, None, None, None); s19.camSrc = "fit"
+# 모드 불: 교재 작동방법 6번 모드 = 1번 + 2번 불(design-assembly.js). 메타 보드 좌표 1번 칸 x -15.5, 2번 칸 x -5.5(z -15.5, 높이 6.3 — cable3_meta.mode_mark 는 큐보 좌표)
+_band = lambda P, r, c: {"pts": [[round(float(v), 2) for v in q] for q in P], "closed": False, "r": r, "color": c}
+_mbw = lambda x, y, z: mb.p + mb.R @ np.array([x, y, z], float)
+def _modes(step, i): return [dict(_band([_mbw(x - 1.6, 6.3, -15.5), _mbw(x + 1.6, 6.3, -15.5)], 1.45, 0x29a9e0), follow="%d:%d" % (step, i)) for x in (-15.5, -5.5)]
+s19.kw["bands"] = _modes(19, s19.parts.index(mb))
+
+# ── 20 ── 교재 41쪽(위에서 본 그림, 그림 위 = +Z, 왼쪽 = +X): 선 연결(새 부품 없음). 긴 중간 선은 그리지 않고 양 끝 잭 + 짧은 선.
+#   DC 왼쪽(+X) = 메인보드 L(로컬 x -21.5, 빨강), 오른쪽 = R(+21.5, 파랑), 검정 선 아래. LED → OUT1, 서보 → OUT3, 검정 선 위(= 앞 +Z). 전원 = 케이스 뒤 선 → 메인보드 뒤(버튼 쪽) 옆면.
+#   ⚠ OUT1·OUT3 핀 자리는 추정: 메인보드 +X 쪽 6줄 핀(로컬 x -18.9…-10.1, z -24·-26·-28)의 바깥에서 첫째·셋째 줄(책 20 의 선 끝 위치)
+s20 = A.steps[19]
+s20.note = "[교재 20] 전원 케이블을 연결하고, DC모터 케이블은 같은 쪽 커넥터에 검정 선이 아래로, LED센서는 OUT1 · 서보모터는 OUT3 에 검정 선이 위로 오게 꽂아요."
+def _smooth(P, n=7):
+    P = [np.array(a, float) for a in P]; Q = [P[0]] + P + [P[-1]]; out = []
+    for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]):
+        for t in np.linspace(0, 1, n, endpoint=False):
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return out + [P[-1]]
+_on = lambda q, v: q.p + q.R @ np.array(v, float)
+cables = []
+_BLK, _WHT, _IVO = 0x111214, 0xffffff, 0xe8dfc4
+for _mo, _lx, _col in ((mo5, -21.5, 0xef4444), (mo8, 21.5, 0x38a3ff)):
+    _sg = np.sign(_lx); _out = _mo.R @ np.array([1.0, 0, 0])
+    _ends = sorted([_on(_mo, (31.0, -15.5, o)) for o in (1.44, -1.44)], key=lambda q: q[1])   # [아래, 위] — 검정 선이 아래
+    for _dz, _e, _wc in ((1.3, _ends[0], _BLK), (-1.3, _ends[1], _WHT)):
+        _z = -7.5 + _dz
+        _w = [_mbw(_lx, 9, _z), _mbw(_lx, 13, _z), _mbw(_lx + _sg * 4, 15, _z + 5), _mbw(_lx + _sg * 7, 14, _z + 14)]
+        cables += [_band([_mbw(_lx, 6, _z), _w[0]], 1.2, 0x161616), _band(_smooth(_w), 0.9, _wc), _band([_e, _e + _out * 14], 0.9, _wc)]
+    cables.append(_band([_mbw(_lx, 9.2, -9.6), _mbw(_lx, 9.2, -5.4)], 1.5, _col))   # 색 띠: 2핀 줄만
+    _c = _mo.p + _mo.R @ np.array([31.0, -15.5, 0]) + _out * 8; _zv = _mo.R @ np.array([0, 0, 1.0])
+    cables.append(_band([_c - _zv * 2.2, _c + _zv * 2.2], 1.5, _col))
+# 3핀: OUT1(LED, 초록 띠) · OUT3(서보, 주황 띠)
+for _ox, _col, _go in ((-18.9, 0x22c55e, 1), (-15.4, 0xf59e0b, -1)):
+    cables.append(_band([_mbw(_ox, 6.5, -26), _mbw(_ox, 12.5, -26)], 1.7, 0x111111))
+    for _z, _wc in ((-28, _BLK), (-26, _IVO), (-24, _IVO)):
+        cables.append(_band(_smooth([_mbw(_ox, 12.5, _z), _mbw(_ox, 17, _z), _mbw(_ox - 1, 19, _z + _go * 5), _mbw(_ox - 3, 18, _z + _go * 11)]), 0.6, _wc))
+    cables.append(_band([_mbw(_ox, 13.2, -28), _mbw(_ox, 13.2, -24)], 1.3, _col))
+if led:
+    for _dx, _wc in ((-2.5, _BLK), (0.0, _IVO), (2.5, _IVO)):   # LED 쪽 잭(+X 핀 3개) + 짧은 선
+        cables += [_band([_on(led, (11 + _dx, 3.5, -8)), _on(led, (11 + _dx, 3.5, -18))], 1.35, 0x111111),
+                   _band(_smooth([_on(led, (11 + _dx, 3.5, -18)), _on(led, (11 + _dx, 4, -23)), _on(led, (11 + _dx, 8, -26))]), 0.6, _wc)]
+    cables.append(_band([_on(led, (8, 5.2, -13)), _on(led, (14, 5.2, -13))], 1.2, 0x22c55e))
+cables.append(_band([_on(sv, (29.0, -14.0, -3.4)), _on(sv, (29.0, -14.0, 3.4))], 1.4, 0xf59e0b))   # 서보 선(부품에 붙은 토막) 색 띠
+# 전원: 메인보드 뒤 옆면 잭 + 케이스 뒤 선
+_j = _mbw(-16.5, 1.5, 35.5)
+cables += [_band([_j, _mbw(-16.5, 1.5, 40.5)], 2.2, 0x111111), _band(_smooth([_mbw(-16.5, 1.5, 40.5), _mbw(-16, 0, 44), _mbw(-12, -4, 46), _mbw(-8, -7, 45)]), 1.4, 0x111111)]
+_cj = _on(case, (0, 0, 35.5)); _cf = case.R @ np.array([0, 0, 1.0])
+cables += [_band([_cj, _cj + _cf * 5], 2.2, 0x111111), _band(_smooth([_cj + _cf * 5, _cj + _cf * 9 + (0, 1, 0), _cj + _cf * 10 + (3, 5, 0), _cj + _cf * 9 + (6, 9, 0)]), 1.4, 0x111111)]
+s20.kw["bands"] = cables + _modes(19, A.steps[18].parts.index(mb)); s20.kw["madeNoPart"] = True
+s20.kw["bookMark"] = {"type": "caution", "label": "DC 왼쪽 L · 오른쪽 R(검정 아래) · LED OUT1 · 서보 OUT3(검정 위)"}
+s20.cam = (-3.14, 0.05, False, None, None, None); s20.camSrc = "eye"
+A.meta["finalBands"] = s20.kw["bands"]
+A.meta["finalSlot"] = 0
+
 # 04 창고 정리:책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
 for _n in range(2, 21):
     _h = {str(_m): "%d번(창고 %d)" % (_m, _SLOT[_m]) for _m in range(1, _n) if _SLOT[_m] != _SLOT[_n] and not (_SLOT[_n] == 1 and _n >= {2: 7, 3: 10, 4: 17}[_SLOT[_m]])}

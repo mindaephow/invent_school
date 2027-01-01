@@ -138,12 +138,21 @@
 "noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"5서포트": 2,
+"너트": 2,
+"LED": 1,
+"5볼트": 2
+},
+"noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"건전지 케이스": 1,
+"메인보드1": 1,
+"8볼트": 4
+},
+"noPart": false
 },
 "20": {
 "parts": {},
