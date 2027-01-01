@@ -255,6 +255,38 @@ for _c, _hid in ((11, "h7"), (5, "h1")):
     s10.place_rest("너트", _FLIP, "h1", fr9, _hid, toward=(0, -1, 0), via=(_b10, "p1"), dir=[0, -1, 0], recv=True, joinOrder=3)
 s10.cam = (0.63, 0.75, False, None, None, None); s10.camSrc = "fit"   # axes_fit (fits/10_P.json, 21점 0.44px)
 
+# ── 11 ── 교재 80쪽 11번: 9·10번 묶음을 8번 묶음 위로(Y축 90° 돌려 115 긴 변이 앞뒤, 1열 = 앞 +Z). 37프레임 C줄 115의 9·7열 구멍을 서보 오른쪽 귀 10서포트 2개 위에 올리고 위에서 8볼트 2개.
+s11 = SKEL[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 9·10번에서 만든 묶음을 서보모터 오른쪽 날개의 10서포트 2개 위에 올리고, 115프레임 9열·7열 구멍에 8볼트 2개를 끼워 조여요."
+_R11 = _cols(_Z, _Y, -_X)                                   # 긴 변(1열 +X) → 앞 +Z, A줄(10서포트 2개) → -X 서보 축 쪽
+_sp8 = sorted((q for q in s8.parts if q.n == "10서포트"), key=lambda q: float(q.p[2]))   # [뒤(-Z), 앞(+Z)]
+def _top(q): h = q.hole("h1"); return h["pos"] + h["dir"] * h["len"] / 2
+_tops = [_top(q) for q in _sp8]
+_c37 = [fr9.hole(i) for i in ("h5", "h3")]                  # 37프레임 C줄 = 115의 9열·7열
+_rot = [_R11 @ (h["pos"] - fr9.p) + fr9.p for h in _c37]
+_sh11 = np.mean([t + np.array((0.0, _c37[0]["len"] / 2, 0.0)) - r for t, r in zip(_tops, _rot)], axis=0)
+for _t11, _r in zip(_tops, _rot): assert float(np.linalg.norm((_r + _sh11 - _t11)[[0, 2]])) < 0.3, "37 C줄과 서보 귀 서포트가 안 맞는다"
+s11.move_made(Group("9·10번", list(s9.parts) + list(s10.parts)), _R11, pivot=fr9.p.copy(), shift=_sh11, dir=[0, 1, 0], marks={id(pl10): [rnd(t) for t in _tops]}, recv=[pl10])
+_hv11 = max(m["hover"] for m in s11.kw["moveMade"].values()) + float(partlib.get("8볼트")["pegs"][0]["len"]) + mv.auto_hover.__defaults__[0]
+for _hid in ("h9", "h7"):
+    s11.attach("8볼트", np.eye(3), {"p1": (pl10, _hid)}, hostPose=True, joinOrder=2, hover=_hv11)
+s11.cam = (-0.91, 0.72, False, [[-20.0, 0.0, 10.0], [38.0, 0.0, 0.0], [34.0, 150.0, -40.0], [34.0, 150.0, 40.0]], None, None); s11.camSrc = "fit"   # mkfit3d (fits/11_P.json, 9점 1.21px)
+
+# ── 12 ── 교재 80쪽 12번: 창고 6 — 111프레임 위에 17프레임(1열 = 1열, 7열 = 7열)을 겹치고, 1열은 밑에서 5볼트 → 위 10서포트, 7열은 밑에서 8볼트 → 위 너트. 같은 묶음 2개(긴 변 가로, 1열 = 왼쪽 -X).
+s12 = SKEL[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 111프레임 위에 17프레임을 1열에 맞춰 겹치고, 1열은 밑에서 5볼트를 끼워 10서포트로, 7열은 밑에서 8볼트를 끼워 너트로 조여요. 같은 것을 2개 만들어요."
+def _arm(fr):
+    _b5 = s12.attach("5볼트", _FLIP, {"p1": (fr, "h1")}, joinOrder=3)
+    _b8 = s12.attach("8볼트", _FLIP, {"p1": (fr, "h7")}, joinOrder=3)
+    _f17 = s12.recv("17프레임", np.eye(3), {"h1": (_b5, "p1"), "h7": (_b8, "p1")}, dir=[0, 1, 0], against=(fr, "h1"), holeThick=True, joinOrder=1)
+    s12.recv("10서포트", _FLIP, {"h1": (_b5, "p1")}, dir=[0, 1, 0], against=(_f17, "h1"), joinOrder=2)
+    s12.recv("너트", np.eye(3), {"h1": (_b8, "p1")}, dir=[0, 1, 0], against=(_f17, "h7"), joinOrder=4)
+fr12 = s12.place("111프레임", np.eye(3), (0.0, float(partlib.get("111프레임")["size"][1]) / 2 + _head8, 0.0))   # 뒤(-Z) 묶음
+_arm(fr12)
+fr12b = s12.place_next("111프레임", np.eye(3), "h1", fr12, "h1", offset=(20.0, 0, 3 * float(partlib.get("111프레임")["size"][2])))   # 앞(+Z) 묶음: 책 그림을 카메라(12_P)로 되돌려 읽은 자리(오른쪽 4칸·앞 24mm)
+_arm(fr12b)
+s12.cam = (-0.40, 0.68, False, None, None, None); s12.camSrc = "fit"   # mkfit3d (fits/12_P.json, 9점 0.82px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

@@ -12,6 +12,10 @@ J = [dict(assembly_id=A, joint_id="servo_hand", name="서보 축", step=8, group
     part_a="8볼트 7번", part_b="서보모터 1번", pivot_x=0, pivot_y=-0.6, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
     note=NOTE + "[모터직결] 서보 축에 끼운 모터 혼과 17프레임. 축 = 8볼트.")]
 G = [dict(assembly_id=A, group_id="hand", name="서보 혼 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="servo_hand",
-    members=[{"name": n} for n in ["17프레임 1번", "모터 혼 1번", "5볼트 13번", "5볼트 14번", "5서포트 1번", "5서포트 2번", "8볼트 7번"]], note="서보 혼과 함께 프레임·서포트가 돈다(8번).")]
-if "servo_hand" in HAVE: sys.exit("이미 등록됨")
+    members=[{"name": n} for n in ["17프레임 1번", "모터 혼 1번", "5볼트 13번", "5볼트 14번", "5서포트 1번", "5서포트 2번", "8볼트 7번",
+    # 11번: 9·10번 묶음이 서보 귀 서포트에 조여져 합쳐진 것(8볼트 12·13번)
+    "115프레임 1번", "115프레임 2번", "37프레임 1번", "10서포트 7번", "10서포트 8번", "8볼트 8번", "8볼트 9번", "8볼트 10번", "8볼트 11번", "8볼트 12번", "8볼트 13번", "너트 13번", "너트 14번"]], note="서보 혼과 함께 프레임·서포트가 돈다(8번).")]
+if "servo_hand" in HAVE:   # 뒤 번호에서 묶음에 붙은 부품: 그룹 members 만 갱신
+    urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/ivs_assembly_joint_groups?assembly_id=eq.%s&group_id=eq.hand" % A, data=json.dumps({"members": G[0]["members"]}).encode("utf-8"), method="PATCH",
+        headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); sys.exit("members %d개 갱신" % len(G[0]["members"]))
 post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)
