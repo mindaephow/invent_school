@@ -1,4 +1,4 @@
-# 로봇팔 메탈 글러브 서보 관절 등록(8번: 서보 축에 끼운 모터 혼·17프레임 묶음, 축 = 위에서 조인 8볼트). 이미 있는 관절은 건너뛴다.
+# 로봇팔 메탈 글러브 관절 등록(13·14번 링크볼트 축은 아래). 서보 관절(8번: 서보 축에 끼운 모터 혼·17프레임 묶음, 축 = 위에서 조인 8볼트). 이미 있는 관절은 건너뛴다.
 # 실행(assembly-tools 에서): python 메타/조립도/2권/met17/met17_joints.py
 import json, os, sys, urllib.request
 sys.path.insert(0, os.getcwd())
@@ -14,8 +14,23 @@ J = [dict(assembly_id=A, joint_id="servo_hand", name="서보 축", step=8, group
 G = [dict(assembly_id=A, group_id="hand", name="서보 혼 묶음", parent_group_id=None, kind="body", link_length=None, root_joint_id="servo_hand",
     members=[{"name": n} for n in ["17프레임 1번", "모터 혼 1번", "5볼트 13번", "5볼트 14번", "5서포트 1번", "5서포트 2번", "8볼트 7번",
     # 11번: 9·10번 묶음이 서보 귀 서포트에 조여져 합쳐진 것(8볼트 12·13번)
-    "115프레임 1번", "115프레임 2번", "37프레임 1번", "10서포트 7번", "10서포트 8번", "8볼트 8번", "8볼트 9번", "8볼트 10번", "8볼트 11번", "8볼트 12번", "8볼트 13번", "너트 13번", "너트 14번"]], note="서보 혼과 함께 프레임·서포트가 돈다(8번).")]
-if "servo_hand" in HAVE:   # 뒤 번호에서 묶음에 붙은 부품: 그룹 members 만 갱신
-    urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/ivs_assembly_joint_groups?assembly_id=eq.%s&group_id=eq.hand" % A, data=json.dumps({"members": G[0]["members"]}).encode("utf-8"), method="PATCH",
-        headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); sys.exit("members %d개 갱신" % len(G[0]["members"]))
-post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)
+    "115프레임 1번", "115프레임 2번", "37프레임 1번", "10서포트 7번", "10서포트 8번", "8볼트 8번", "8볼트 9번", "8볼트 10번", "8볼트 11번", "8볼트 12번", "8볼트 13번", "너트 13번", "너트 14번",
+    # 13번: 팔을 조인 링크볼트 2개와 위 10서포트 2개(팔과 같이 돌지 않는다)
+    "10서포트 11번", "10서포트 12번", "링크볼트 1번", "링크볼트 2번"]], note="서보 혼과 함께 프레임·서포트가 돈다(8번).")]
+# 13번: 두 팔(111+17 묶음)이 링크볼트를 축으로 서보 혼 묶음(115 끝) 위에서 따로 돈다. 14번: 315 위의 17프레임이 링크볼트를 축으로 돈다.
+def _axis(jid, name, step, gid, bolt, frame, rides, what):
+    return dict(assembly_id=A, joint_id=jid, name=name, step=step, group_id=gid, kind="axis", rides_group_id=rides, is_driver=False,
+        part_a=bolt, part_b=frame, pivot_x=0, pivot_y=-0.6, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None, note=NOTE + what)
+for gid, jid, ko, names, no in (("arm_back", "arm_back_axis", "뒤 팔", ["111프레임 1번", "5볼트 15번", "8볼트 14번", "17프레임 2번", "10서포트 9번", "너트 15번", "와셔 1번"], 1),
+                                ("arm_front", "arm_front_axis", "앞 팔", ["111프레임 2번", "5볼트 16번", "8볼트 15번", "17프레임 3번", "10서포트 10번", "너트 16번", "와셔 2번"], 2)):
+    J.append(_axis(jid, ko + " 축(링크볼트)", 13, gid, "링크볼트 %d번" % no, "111프레임 %d번" % no, "hand", "%s이 링크볼트를 축으로 돈다(13번)." % ko))
+    G.append(dict(assembly_id=A, group_id=gid, name=ko, parent_group_id="hand", kind="body", link_length=None, root_joint_id=jid, members=[{"name": n} for n in names], note="링크볼트 하나로만 물려 돈다(13번)."))
+J.append(_axis("bar14_axis", "17프레임 연결대 축(링크볼트)", 14, "bar14", "링크볼트 3번", "315프레임 3번", None, "315프레임에 조인 링크볼트를 축으로 17프레임이 돈다(14번)."))
+G.append(dict(assembly_id=A, group_id="bar14", name="17프레임 연결대", parent_group_id=None, kind="body", link_length=None, root_joint_id="bar14_axis", members=[{"name": "17프레임 4번"}], note="링크볼트 하나로만 물려 돈다(14번)."))
+HAVEG = {r["group_id"] for r in q.get("ivs_assembly_joint_groups", "assembly_id=eq.%s&select=group_id" % A)}
+for g in G:   # 이미 있는 묶음은 members 만 갱신(뒤 번호에서 붙은 부품)
+    if g["group_id"] not in HAVEG: post("ivs_assembly_joint_groups", [g]); continue
+    urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/ivs_assembly_joint_groups?assembly_id=eq.%s&group_id=eq.%s" % (A, g["group_id"]), data=json.dumps({"members": g["members"]}).encode("utf-8"), method="PATCH",
+        headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print(g["group_id"], "members %d개" % len(g["members"]))
+new = [j for j in J if j["joint_id"] not in HAVE]
+if new: post("ivs_assembly_joints", new)

@@ -105,12 +105,21 @@
 "noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"와셔": 2,
+"링크볼트": 2,
+"10서포트": 2
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"17프레임": 1,
+"링크볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "15": {
 "parts": {},

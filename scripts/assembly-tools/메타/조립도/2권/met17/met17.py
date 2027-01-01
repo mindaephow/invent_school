@@ -287,6 +287,39 @@ fr12b = s12.place_next("111프레임", np.eye(3), "h1", fr12, "h1", offset=(20.0
 _arm(fr12b)
 s12.cam = (-0.40, 0.68, False, None, None, None); s12.camSrc = "fit"   # mkfit3d (fits/12_P.json, 9점 0.82px)
 
+# ── 13 ── 교재 81쪽 13번: 12번의 두 팔(111 11열)을 T 묶음 아래쪽 115(A줄 쪽 = -X, 11번의 pl9) 양 끝 구멍(15열·1열) 밑에 댄다. 책 분해 순서(아래→위) = 링크볼트 → 와셔 → 팔 → 115 → 10서포트.
+s13 = SKEL[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 12번에서 만든 팔 2개를 115프레임 양 끝(1열·15열) 밑에 대고, 아래에서 와셔를 끼운 링크볼트를 111프레임 11열과 115프레임에 통과시켜 위의 10서포트에 조여요. 팔은 링크볼트를 축으로 움직여요."
+import moves_meta as mv
+_gap13 = mv.auto_hover.__defaults__[0]
+_hv_arm = 2 * _gap13                                        # 팔 묶음이 아래에서 올라오는 거리
+_hv_w = _hv_arm + float(partlib.get("와셔")["size"][1]) + _gap13
+_hv_lb = _hv_w + float(partlib.get("링크볼트")["pegs"][0]["len"]) + _gap13
+for _nm, _parts, _hid in (("뒤 팔", s12.parts[0:6], "h15"), ("앞 팔", s12.parts[6:12], "h1")):
+    _arm13 = _parts[0]; _h = pl9.hole(_hid)
+    _bot = _h["pos"] - np.array((0.0, _h["len"] / 2, 0.0))   # 115 아랫면 구멍 입구
+    _sh = _bot - np.array((0.0, float(partlib.get("111프레임")["size"][1]) / 2, 0.0)) - _arm13.hole("h11")["pos"]
+    s13.move_made(Group(_nm, list(_parts)), np.eye(3), pivot=_arm13.p.copy(), shift=_sh, dir=[0, -1, 0], hover=_hv_arm, group=_nm, recv=[_arm13])
+    _w = s13.place_rest("와셔", np.eye(3), "h1", _arm13, "h11", toward=(0, -1, 0), dir=[0, -1, 0], joinOrder=1, hover=_hv_w)
+    _lb = s13.attach("링크볼트", _FLIP, {"p1": (_w, "h1")}, joinOrder=3, hover=_hv_lb)
+    s13.recv("10서포트", _FLIP, {"h1": (_lb, "p1")}, dir=[0, 1, 0], against=(pl9, _hid), joinOrder=2)
+    s13.kw["moveMade"]["%d:%d" % (_arm13.step.index, _arm13.step.parts.index(_arm13))]["marks"] = join_marks(_arm13, [_lb])   # 초록 링 = 111 11열이 링크볼트를 받는 자리(결합에서 계산)
+s13.cam = (-1.22, 0.83, False, None, None, None); s13.camSrc = "fit"   # mkfit3d (fits/13_P.json, 11점 2.54px)
+
+# ── 14 ── 교재 81쪽 14번: 창고 7 — 315프레임을 눕히고(1열 = -X, A줄 = 먼 쪽 -Z) 그 A줄 10열 구멍에 17프레임 1열을 올려(17은 A줄 바깥 = -Z 로 뻗음) 위에서 링크볼트 1개, 밑에서 너트 1개.
+s14 = SKEL[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 315프레임의 A줄 10열 위에 17프레임의 1열을 올리고, 위에서 링크볼트 1개를 끼워 밑에서 너트 1개로 조여요. 17프레임은 링크볼트를 축으로 움직여요."
+_t14 = float(partlib.get("315프레임")["size"][1])
+_tip14 = float(partlib.get("링크볼트")["pegs"][0]["len"]) - float(partlib.get("17프레임")["size"][1]) - _t14   # 링크볼트 끝이 315 밑으로 나오는 길이(너트 포함)
+fr14 = s14.place("315프레임", np.eye(3), (0.0, _t14 / 2 + _tip14, 0.0))
+_a10 = _fh(fr14, 10, -5)
+f17_14 = s14.place_rest("17프레임", _cols(-_Z, _Y, _X), "h1", fr14, _a10, toward=(0, 1, 0), dir=[0, 1, 0], joinOrder=1)
+f17_14.extra["arrowFrom"] = {"name": "315프레임", "hole": _a10, "myHole": "h1", "into": True}
+_lb14 = s14.attach("링크볼트", np.eye(3), {"p1": (f17_14, "h1")}, joinOrder=2)
+s14.place_rest("너트", _FLIP, "h1", fr14, _a10, toward=(0, -1, 0), via=(_lb14, "p1"), dir=[0, -1, 0], recv=True, joinOrder=3,
+               hover=float(partlib.get("링크볼트")["pegs"][0]["len"]) + float(partlib.get("315프레임")["size"][2]) + mv.auto_hover.__defaults__[0])   # 315 폭 밖으로 나와 보이게(책 14번)
+s14.cam = (0.87, 0.78, False, None, None, None); s14.camSrc = "fit"   # mkfit3d (fits/14_P.json, 11점 0.42px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
