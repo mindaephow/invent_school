@@ -117,12 +117,17 @@
 "noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 1
+},
+"noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4,
+"30서포트": 4
+},
+"noPart": false
 },
 "18": {
 "parts": {},

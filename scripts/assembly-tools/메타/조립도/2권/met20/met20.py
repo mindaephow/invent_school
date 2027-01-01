@@ -266,6 +266,26 @@ s15.note = "[교재 15] 17프레임 7번 구멍에 10서포트를 위에서 끼�
 _sp = s15.attach("10서포트", np.eye(3), {"p1": (_f17, "h7")}, dir=[0, 1, 0], joinOrder=1)
 s15.place_rest("너트", Rx(180), "h1", _f17, "h7", toward=(0, -1, 0), via=(_sp, "p1"), recv=True, dir=[0, -1, 0], joinOrder=2)
 s15.cam = (-0.03, 0.79, False, None, None, None); s15.camSrc = "fit"   # mkfit3d 15_M 2.19px
+# ── 16 ── 교재 127쪽 16번: 12·13번 틀을 다시 뒤집어(서보 출력축 위, 너트 위) 14·15번 혼 묶음(창고 5)의 혼 육각 구멍(h3)을 출력축에 끼우고 8볼트를 위에서(17프레임 h1·혼 h2 를 지나 축에).
+s16 = A.steps[15]; s16.kw.pop("noPart", None)
+s16.note = "[교재 16] 틀을 다시 뒤집어 서보모터 축이 위로 오게 해요. 모터 혼을 축에 끼우고 8볼트를 위에서 조여요."
+_turn = list(s11.parts) + list(s12.parts) + list(s13.parts)
+s16.move_made(Group("13번 조립", _turn), np.diag([1.0, -1.0, -1.0]), pivot=np.mean([q.p for q in _f13], axis=0), dir=[0, 1, 0], hover=0.01, group="13번 조립 뒤집기", noGuide=True)
+s16.kw["bookMark"] = {"type": "flip", "label": "16 뒤집기"}
+_hg = list(s14.parts) + list(s15.parts)
+_d16 = -merge_shift(_sv, "p1", _horn, "h3")   # 혼 육각 구멍(h3) 이 출력축(p1)에 앉는 이동량
+s16.move_made(Group("혼 묶음", _hg), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _d16), dir=[0, 1, 0], group="혼 묶음", recv=(_horn,))
+s16.kw["moveMade"]["%d:%d" % (_horn.step.index, _horn.step.parts.index(_horn))]["marks"] = join_marks(_horn, [_sv])
+s16.attach("8볼트", np.eye(3), {"p1": (_f17, "h1")}, dir=[0, 1, 0], joinOrder=2, hostPose=True)
+s16.cam = (-0.05, 0.62, False, None, None, None); s16.camSrc = "fit"   # mkfit3d 16_M 1.62px(14점, 오른쪽 칸)
+# ── 17 ── 교재 127쪽 17번: 30서포트 4개를 315프레임 안쪽 줄(5번째 줄 간격: 가운데·+20mm 칸)에 세우고(암나사 아래, 수나사 위) 5볼트 4개를 틀 아래에서 올려 조인다. 카메라 mkfit3d 17_M 1.63px 로 분홍 링 4곳 → 315 h8·h4(가까운 쪽) / h8·h12(먼 쪽).
+s17 = A.steps[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 30서포트 4개를 315프레임 구멍 위에 세우고, 틀 아래에서 5볼트 4개를 올려 조여요."
+for _f, _hs in ((_ff, ("h8", "h12")), (_fn, ("h8", "h4"))):
+    for _h in _hs:
+        _b = s17.attach("5볼트", Rx(180), {"p1": (_f, _h)}, dir=[0, -1, 0], joinOrder=2, hostPose=True)
+        s17.recv("30서포트", Rx(180), {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_f, _h), holeThick=True, joinOrder=1, hostPose=True)
+s17.cam = (0.93, 0.47, False, None, None, None); s17.camSrc = "fit"   # mkfit3d 17_M 1.63px(12점)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
