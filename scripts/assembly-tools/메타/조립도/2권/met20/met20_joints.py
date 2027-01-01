@@ -18,4 +18,18 @@ for k, side, nut in (("1", "왼쪽", 5), ("2", "오른쪽", 6)):
     G.append(dict(assembly_id=A, group_id="knuckle" + k, name=side + " 앞바퀴 틀", parent_group_id=None, kind="body", link_length=None, root_joint_id=jid,
         members=[{"name": n} for n in ("37프레임 %s번" % k, "링크볼트 %s번" % k, "너트 %d번" % nut)], note="4번. 7~10번 부품은 그때 더한다."))
 if J: post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)
-else: print("이미 등록됨")
+else: print("4번 이미 등록됨")
+
+# 6번: 115·17프레임 연결대(조향 링크)는 링크볼트 한 곳씩으로 두 앞바퀴 틀에 물린다 → 막대 묶음 + 핀 2개(길이 70).
+def patch(t, q_, row):
+    urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/" + t + "?" + q_, data=json.dumps(row).encode("utf-8"), method="PATCH",
+        headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print(t, q_, "갱신")
+if "tie1" not in have:
+    post("ivs_assembly_joint_groups", [dict(assembly_id=A, group_id="tierod", name="앞바퀴 연결대", parent_group_id=None, kind="link", link_length=70, root_joint_id=None,
+        members=[{"name": n} for n in ("115프레임 1번", "17프레임 1번", "8볼트 1번", "8볼트 2번", "너트 7번", "너트 8번")], note="5~6번. 두 앞바퀴 틀을 잇는 조향 연결대.")])
+    post("ivs_assembly_joints", [dict(assembly_id=A, joint_id="tie" + k, name=side + " 연결대 축(링크볼트)", step=6, group_id="tierod", kind="pin", rides_group_id="knuckle" + k, is_driver=False,
+        part_a="링크볼트 %s번" % b, part_b="115프레임 1번", pivot_x=0, pivot_y=-0.6, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note=NOTE + side + " 37프레임 앞 끝에서 연결대가 링크볼트를 축으로 돈다.") for k, b, side in (("1", "3", "왼쪽"), ("2", "4", "오른쪽"))])
+    for k, nut5, b, nut in (("1", 5, 3, 9), ("2", 6, 4, 10)):
+        patch("ivs_assembly_joint_groups", "assembly_id=eq.%s&group_id=eq.knuckle%s" % (A, k), {"members": [{"name": n} for n in ("37프레임 %s번" % k, "링크볼트 %s번" % k, "너트 %d번" % nut5, "링크볼트 %d번" % b, "너트 %d번" % nut)]})
+else: print("6번 이미 등록됨")

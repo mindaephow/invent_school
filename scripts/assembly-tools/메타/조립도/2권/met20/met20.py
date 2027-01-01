@@ -130,6 +130,18 @@ _f17 = s5.recv("17프레임", np.eye(3), {"h1": (_b5[0], "p1"), "h7": (_b5[1], "
 for _b, _h in zip(_b5, ("h1", "h7")):
     s5.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", _f17, _h, toward=(0, -1, 0), via=(_b, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3)
 s5.cam = (0.02, 0.81, False, None, None, None); s5.camSrc = "fit"   # mkfit3d 05_P 0.38px
+# ── 6 ── 교재 123쪽 6번: 5번 묶음(115·17프레임)을 두 37프레임 앞 끝 위에 얹고(115 1·15열 ↔ 왼쪽 37 C열 1행 · 오른쪽 37 A열 1행), 링크볼트 2개를 위에서, 너트 2개를 아래에서.
+#   분홍 링 4곳: 115프레임 1·15열(h1·h15) ↔ 왼쪽 37프레임 h1 · 오른쪽 37프레임 h15. 링크볼트 한 곳씩이라 연결대가 돌 수 있다(조향 링크).
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 5번에서 만든 115·17프레임을 두 37프레임 앞쪽 끝 위에 얹고, 링크볼트 2개를 위에서 끼운 뒤 아래에서 너트로 조여요. 연결대가 돌 수 있어야 해요."
+_fr4 = [q for q in s4.parts if q.n == "37프레임"]   # [왼쪽, 오른쪽]
+import moves_meta as mv
+_ha, _hb = _f115.hole("h1"), _fr4[0].hole("h1")
+s6.move_made(Group("5번 조립", list(s5.parts)), np.eye(3), shift=_hb["pos"] + np.array([0, (_ha["len"] + _hb["len"]) / 2, 0]) - _ha["pos"], dir=[0, 1, 0], hover=mv._len_along(_f115, np.array([0.0, 1.0, 0.0])) + mv.auto_hover.__defaults__[0], group="연결대 올리기", noGuide=True)   # 띄움 = G1c(자기 길이 + 기본 여유)
+for _fr, _fh, _bh in ((_fr4[0], "h1", "h1"), (_fr4[1], "h15", "h15")):
+    _lb = s6.attach("링크볼트", np.eye(3), {"p1": (_f115, _bh)}, dir=[0, 1, 0], joinOrder=2)
+    s6.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", _fr, _fh, toward=(0, -1, 0), via=(_lb, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3, hostPose=True)
+s6.cam = (0.02, 0.81, False, None, None, None); s6.camSrc = "fit"   # mkfit3d 06_M 0.80px
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
