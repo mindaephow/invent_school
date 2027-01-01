@@ -1012,6 +1012,7 @@
 <script src="design-mates.js"></script>
 <script src="design-assembly.js"></script>
 <script src="design-collision.js"></script>
+<script src="design-fold.js"></script>
 <script src="design-robot-categories.js"></script>
 <script src="eq-part-groups.js"></script>
 <script src="design-notes.js" defer></script>
@@ -1869,7 +1870,7 @@
   // 3D에 이미 놓은 개수만큼 빼고 남은 수량을 돌려준다(수량을 안 세는 부품이면 null).
   function robotPartRemaining(p, type){
     if (p.qty == null) return null;
-    const used = parts.filter(pt => pt.type === type).length;
+    const used = parts.filter(pt => pt.type.split('~f')[0] === type).length;
     return Math.max(0, p.qty - used);
   }
   function renderVolumeParts(categoryId, volume){
@@ -1977,7 +1978,7 @@
         const book = qty !== cp.qty ? cp.qty : null;
         if (book != null) bookDiff++;
         window.__requiredQty[type] = qty;
-        const used = parts.filter(pt => pt.type === type).length;
+        const used = parts.filter(pt => pt.type.split('~f')[0] === type).length;
         const ok = used === qty;
         if (!ok) mismatchCount++;
         return '<div class="required-row ' + (ok ? 'ok' : 'short') + '"><span class="req-name">' + esc(p.name) + '</span><span class="req-count">' + used + '/' + qty + '</span>' + (book != null ? '<span class="req-diff">⚠ (책 ' + book + '개)</span>' : '') + (!ok && stocked[type] ? '<span class="req-diff">창고에 ' + stocked[type] + '개 → 합 ' + (used + stocked[type]) + '개</span>' : '') + '</div>';
@@ -2002,7 +2003,7 @@
     const rows = trackable.map(p => {
       const type = registerRobotPartDef(p);
       window.__requiredQty[type] = p.qty;
-      const used = parts.filter(pt => pt.type === type).length;
+      const used = parts.filter(pt => pt.type.split('~f')[0] === type).length;
       const ok = used === p.qty;
       if (!ok) mismatchCount++;
       return '<div class="required-row ' + (ok ? 'ok' : 'short') + '"><span class="req-name">' + esc(p.name) + '</span><span class="req-count">' + used + '/' + p.qty + '</span></div>';
@@ -2033,6 +2034,15 @@
   function robotModelKnown(type){ return type && type.indexOf('robot:') === 0 ? robotModelCache.get(type.slice(6)) : null; }
   function ensureRobotModel(partId, info){ // info: 로봇 부품 목록에 없는 부품(콜로지칼)의 { name, thumbnail3d }
     if (robotModelCache.has(partId)) return Promise.resolve(robotModelCache.get(partId));
+    const [baseId, foldDeg] = String(partId).split('~f');   // 접은 경첩 = 원래 모델의 한 날개만 돌린 것
+    if (foldDeg) return ensureRobotModel(baseId).then((d) => {
+      if (!d) return null;
+      const m = window.IVS_FOLD.model(d, Number(foldDeg));
+      robotModelCache.set(partId, m);
+      const hs = ((robotPartsCache.find((x) => x.id === partId) || {}).connectors || {}).holes || [];   // 볼트가 지나는 구멍(겹침 예외)
+      robotCores.set(partId, window.IVS_FOLD.boxes(Number(foldDeg)).map((x) => Object.assign(x, { holes: hs })));
+      return m;
+    });
     if (robotModelLoading.has(partId)) return robotModelLoading.get(partId);
     const cached = info || robotPartsCache.find(x => x.id === partId);
     const viewerReady = () => window.__partsLabViewer && window.__partsLabViewer.buildPartGeometryData;
@@ -2203,7 +2213,7 @@
       g.setAttribute('position', new THREE.BufferAttribute(data.position.slice(), 3));
       g.setAttribute('normal', new THREE.BufferAttribute(data.normal.slice(), 3));
       if (data.index) g.setIndex(new THREE.BufferAttribute(data.index.slice(), 1));
-      const c = [0, 1, 2].map(i => (data.bbox.min[i] + data.bbox.max[i]) / 2);
+      const c = data.center || [0, 1, 2].map(i => (data.bbox.min[i] + data.bbox.max[i]) / 2);
       g.translate(-c[0], -c[1], -c[2]); // 모델 한가운데가 부품 위치(다른 부품과 같은 기준)에 오게 한다
       robotGeomCache.set(data, g);
     }
@@ -4013,7 +4023,7 @@
   const foldedSets = new Set(); // 접어 둔 세트 (세트 번호)
   function refreshPartList(){
     const stockedNow = (window.__ivsAssembly && window.__ivsAssembly.isViewing() && window.__asmStored) || {}; // 창고에 들어간 부품도 쓴 부품
-    const usedTypes = new Set(parts.map(p => p.type)); Object.keys(stockedNow).forEach(k => usedTypes.add(k));
+    const usedTypes = new Set(parts.map(p => p.type.split('~f')[0])); Object.keys(stockedNow).forEach(k => usedTypes.add(k.split('~f')[0]));
     document.getElementById('partListCount').textContent = String(usedTypes.size); // 놓은 부품의 "종류" 수(필요 부품 숫자와 같은 단위)
     partListBody.textContent = '';
     if (!parts.length && !Object.keys(stockedNow).length) {
@@ -4026,8 +4036,8 @@
     // 조립 보기 중에는 "필요 부품"과 같은 방식(종류별 한 줄: 이름 + 개수)으로 보여 준다 — 부품 하나씩 나열하면 두 목록이 서로 안 맞아 보인다(사용자 지적)
     if (window.__ivsAssembly && window.__ivsAssembly.isViewing()) {
       const kinds = new Map();
-      parts.forEach(part => kinds.set(part.type, (kinds.get(part.type) || 0) + 1));
-      Object.keys(stockedNow).forEach(k => kinds.set(k, (kinds.get(k) || 0) + stockedNow[k])); // 창고 부품 포함
+      parts.forEach(part => { const t = part.type.split('~f')[0]; kinds.set(t, (kinds.get(t) || 0) + 1); });   // 접은 경첩은 원래 부품 줄에 센다
+      Object.keys(stockedNow).forEach(k => { const t = k.split('~f')[0]; kinds.set(t, (kinds.get(t) || 0) + stockedNow[k]); }); // 창고 부품 포함
       kinds.forEach((n, type) => {
         const row = document.createElement('div');
         row.className = 'required-row ok';
@@ -7541,8 +7551,13 @@
   let assemblyListParts = []; // 조립 보기 목록 번호(i) → 부품
   window.__ivsAssemblyBridge = {
     frameContactCount(){ return frameContactGroup.children.length; }, // 같은 색 프레임 맞닿음 표시 선 개수(확인용)
-    resolve(name, categoryId){
-      const p = robotPartsCache.find(x => x.name === name && (!categoryId || x.category === categoryId));
+    resolve(name, categoryId, fold){
+      let p = robotPartsCache.find(x => x.name === name && (!categoryId || x.category === categoryId));
+      if (p && fold) {   // 접는 각도(step 부품의 fold): 연결점까지 접은 사본 부품. category 없음 → 부품 목록에는 안 나온다
+        const id = p.id + '~f' + fold, base = p;
+        p = robotPartsCache.find(x => x.id === id);
+        if (!p) { p = Object.assign({}, base, { id, category: null, volumes: [], connectors: window.IVS_FOLD.connectors(base.connectors, fold) }); robotPartsCache.push(p); registerRobotPartDef(p); }
+      }
       return p && PART_DEFS['robot:' + p.id] ? 'robot:' + p.id : null;
     },
     setSlot(n){ assemblySlot = n || 0; refreshGroupChip(); },

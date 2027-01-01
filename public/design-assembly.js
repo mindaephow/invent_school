@@ -532,7 +532,8 @@
     def.steps.slice(0, upTo).forEach((s, si) => {
       (s.parts || []).forEach((pt0, pi) => {
         const pt = flipOn && !pt0.noflip ? flipPt(pt0, target) : pt0; // 뒤집기 전 방향으로 보여 주는 단계(noflip: 로봇과 따로 만드는 손잡이는 그대로)
-        const type = b.resolve(pt.n, catId);
+        const fold = (pt.fold || []).filter((f) => upTo >= f.at).pop();
+        const type = b.resolve(pt.n, catId, fold ? fold.deg : 0);
         if (!type) { if (!missing.includes(pt.n)) missing.push(pt.n); return; }
         if (pt.finalHide && target > n) return; // finalHide: 완성 화면에서만 숨기는 부품(교재가 마지막에 분리하라고 한 도구 — 발칸포 장전 손잡이)
         if (pt.finalOnly && target <= n) return; // finalOnly: 완성 화면에서만 보이는 부품(예: 롤링봇 장전한 작은바퀴)
@@ -1742,7 +1743,7 @@
     mt('met15', 5, [1, 4], { servo: 3, moves: [['초기화', 'U'], ['초기화', 'D'], ['좌회전', 'L'], ['우회전', 'Rt'], ['두 발 동시 발사', 'F1'], ['왼쪽 발사', 'F4'], ['오른쪽 발사', 'F2']], warn: '사람이나 동물을 향해 절대 발사하지 않아요.',
       special: ['🪢 고무줄 장전방법', [['1', '로봇에 <b>고무줄 2발</b>을 장전해요.'], ['2', '<b>위·아래</b> 방향키를 누르면 발사 장치가 <b>초기화</b>돼요.'], ['3', '<b>F4</b> 왼쪽 발사 · <b>F2</b> 오른쪽 발사 · <b>F1</b> 두 발 동시 발사']]] });
     { const d = DRIVE['met-2-met15']; d.tabs.push(['zero', ZERO[0]]); d.page.zero = () => cHead(ZERO[0]) + pairSteps(ZERO[1]); }   // met15 특이사항 2개째: 서보모터 영점 잡기(교재 1번 글)
-    mt('met16', 6, [1, 2], { servo: 3, moves: [...CSTD, ['적재함 올리기', 'F1']], special: ZERO });
+    mt('met16', 6, [1, 2], { servo: 3, moves: [...CSTD, ['적재함 올리기', 'F1'], ['적재함 내리기', 'F3'], ['전진 + 좌회전<br><small>함께 눌러요</small>', ['U', 'L']], ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']]], special: ZERO });
     mt('met17', 7, [2, 3], { servo: 3, remote: false, motor: '터치센서 → <b>IN A</b>', moves: null, text: '<b>터치센서를 누르면</b> 팔을 오므리고, <b>누르지 않으면</b> 팔을 벌려요.',
       special: ['🧤 메탈 글러브 사용방법', [['1', '메탈 글러브에 <b>손</b>을 넣어요.'], ['2', '<b>터치센서</b>를 누르면 팔을 오므려요.'], ['3', '손을 떼면 팔을 벌려요.']]] });
     mt('met18', 8, [3, 4], { servo: 3, moves: [...CSTD, ['입 다물기', 'F1'], ['입 벌리기', 'F3']], special: ['🔧 영점·링크너트', [['1', '서보모터는 <b>달기 전에</b> <b>OUT 3</b>에 꽂고 전원을 켜서 <b>영점</b>을 잡아요.'], ['2', '링크너트는 <b>꽉</b> 조인 뒤 <b>살짝만</b> 풀어요.'], ['3', '너무 많이 풀면 바퀴가 <b>휘어져요</b>.']]] });

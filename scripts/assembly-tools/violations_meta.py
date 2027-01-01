@@ -311,6 +311,7 @@ _BENT_LEGS["8볼트"] = [(np.array((0.0, -0.6, 0.0)), np.array((1.5, 4.0, 1.5)),
 
 _BENT_LEGS["건전지 케이스"] = [(np.array((0.0, -5.5, 0.0)), np.array((37.5, 1.0, 32.5)), np.eye(3)), (np.array((0.0, 1.0, 0.0)), np.array((32.0, 5.5, 35.5)), np.eye(3))]   # 메타: 구멍 날개 + 몸통(폭 64) — 꽉 찬 상자면 날개 밑 지지대를 몸통이 지나는 것으로 오탐
 _BENT_LEGS["메인보드1"] = _BENT_LEGS["메인보드2"] = [(np.array((0.0, -5.0, 0.0)), np.array((37.5, 1.0, 32.5)), np.eye(3)), (np.array((0.0, 0.5, 0.0)), np.array((32.0, 5.5, 35.5)), np.eye(3))]   # 메타: 건전지 케이스와 같은 metaCase(날개 2 + 높이 12 몸통) — met11 21번 너트 4개 오탐(2027-01-01)
+_BENT_LEGS["서보모터"] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in (((0, 0, 0), (20, 18.5, 10)), ((24.25, 7, 0), (4.25, 1.5, 10)), ((-24.25, 7, 0), (4.25, 1.5, 10)))]   # 메타: 몸통(폭 40) + 귀 판 2장 — 브라켓 사이로 내려오는 것을 오탐(met16 2번, 2027-01-01)
 
 # 메타 모터 혼·작은바퀴(치수 = scripts/make-metasky-parts.mjs metaHorn·metaSmallWheel, 로컬 = 부품 가운데 기준) — 꽉 찬 상자면 턱 사이에 앉는 프레임·보스 옆 너트·육각 보스에 들어가는 서포트가 "통과 못 함"으로 오탐(met02 5·6번, 2026-12-30)
 _BENT_LEGS["모터 혼"] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in (
@@ -322,6 +323,7 @@ _WHEEL_SEGS["작은바퀴"] = [(np.array(c, float), np.array(h, float), np.eye(3
 
 def _body_segs(q, dims):
     """이동 길 검사용 몸통 상자 목록 [(로컬 중심, 반치수, 로컬 회전)] — 굽은 프레임은 팔마다, 나머지는 _body_obb 한 상자."""
+    if (q.conn or {}).get("legs"): return q.conn["legs"]   # 접은 경첩(partlib.folded)
     if q.n in _BENT_LEGS: return _BENT_LEGS[q.n]
     if q.n in _WHEEL_SEGS: return _WHEEL_SEGS[q.n]
     off, half = _body_obb(q, dims); return [(off, half, np.eye(3))]

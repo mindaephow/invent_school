@@ -39,7 +39,7 @@ def view(A, k):
                 if (A.steps[_j - 1].kw.get("moveMade") or {}).get(_key): _sl = A.steps[_j - 1].kw.get("slot", 1); break
             if _sl != A.steps[k - 1].kw.get("slot", 1): continue   # 다른 창고에 있는 부품은 이 번호 화면에 같이 안 놓인다
             if "%d:%d" % (k2, st.parts.index(q)) in hide: continue   # hideMade 의 "번호:부품순서" 칸 — 부품 하나만 숨김
-            p, R = pose_at(A, q, k); o = V(); o.p, o.R, o.n, o.conn, o.src, o.new = p, R, q.n, q.conn, q, (k2 == k); out.append(o)
+            stepchecks.set_fold(q, k); p, R = pose_at(A, q, k); o = V(); o.p, o.R, o.n, o.conn, o.src, o.new = p, R, q.n, q.conn, q, (k2 == k); out.append(o)
     return out
 
 def feats(o, kind):
