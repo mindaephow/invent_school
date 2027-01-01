@@ -553,6 +553,37 @@ for _plate, _Rb in ((pl, _cols(_X, -_Z, _Y)), (pl5, _cols(_X, _Z, -_Y))):
         s23.attach("5볼트", _Rb, {"p1": (_plate, _hole_at(_plate, _y))}, hostPose=True, joinOrder=2)
 s23.cam = (0.06, 0.99, False, None, None, None); s23.camSrc = "fit"   # mkfit3d (fits/23_P.json, 10점 1.16px)
 
+# ── 24 ── 교재 84쪽 24번: 책은 상자를 위아래 뒤집어(39브라켓이 위) 건전지 케이스를 두 39브라켓의 눕힌 날개(h10·h12, 10mm 간격)에 얹는다.
+#   케이스 날개 구멍 = 선(손 -X) 쪽 끝에서 5·7번째(h5·h7 = 5번 옆판 쪽, h18·h20 = 1번 옆판 쪽). 5볼트 4개를 위(케이스 쪽)에서.
+#   날개 구멍 폭 70 ↔ 39브라켓 구멍 폭 72.9 → 양쪽 1.45mm 어긋남(23번과 같은 부품 규격 차이, 가운데에 둠).
+s24 = SKEL[23]; s24.kw.pop("noPart", None)
+s24.note = "[교재 24] 로봇 상자를 뒤집어요. 건전지 케이스를 선이 손 쪽으로 가게 39브라켓 2개에 얹고, 케이스 날개 구멍(선 쪽에서 5·7번째)에 5볼트 4개를 끼워 조여요."
+_all24 = [q for st in A.steps[:23] for q in st.parts]
+_Hflip = max(float(q.p[1] + np.abs(q.R[1]) @ (np.array(q.conn["size"], float) / 2)) for q in _all24)
+s24.move_made(Group("전체", _all24), _FLIP, pivot=(0, 0, 0), shift=(0, _Hflip, 0), noGuide=True, hover=0.01)
+def _bl(part, h): return float(partlib.get(part)["holes"][[c["id"] for c in partlib.get(part)["holes"]].index(h)]["len"])
+_h12 = br39.hole("h12")["pos"]
+_zc24 = (br39.hole("h12")["pos"][2] + br39b.hole("h10")["pos"][2]) / 2
+_Rc24 = _cols(_Z, _Y, -_X)   # 날개가 아래(브라켓 쪽), 선(+z) = 손(-X)
+case = s24.place_next("건전지 케이스", _Rc24, "h20", br39, "h12", offset=(0, (_bl("39브라켓", "h12") + _bl("건전지 케이스", "h20")) / 2, _zc24 + 35 - _h12[2]), dir=[0, 1, 0], joinOrder=1)
+for _hid in ("h18", "h20", "h5", "h7"):
+    s24.attach("5볼트", np.eye(3), {"p1": (case, _hid)}, hostPose=True, joinOrder=2)
+s24.cam = (0.42, 0.69, False, None, None, None); s24.camSrc = "fit"   # mkfit3d (fits/24_P.json, 10점 2.95px)
+
+# ── 25 ── 교재 85쪽 25번: 상자를 다시 바로 세워 위 22브라켓 날개 4곳(x -35·+25)에 메인보드 네 모서리 구멍(h1·h13·h14·h26)을 대고 5볼트 4개. 노란 버튼 = +X(뒤).
+s25 = SKEL[24]; s25.kw.pop("noPart", None)
+s25.note = "[교재 25] 상자를 바로 세우고, 메인보드1을 위 22브라켓 4곳에 얹어 네 모서리 구멍에 5볼트 4개를 끼워 조여요. 노란 버튼이 뒤(손 반대쪽)를 향해요."
+s25.move_made(Group("전체", _all24 + list(s24.parts)), _FLIP, pivot=(0, 0, 0), shift=(0, _Hflip, 0), noGuide=True, hover=0.01)
+_wing = next(q for q in s1.parts if q.n == "22브라켓" and q.p[0] > 0)
+_wing5 = next(q for st in A.steps[4:6] for q in st.parts if q.n == "22브라켓" and q.p[0] > 0)
+_w0 = _wing.hole("h3")["pos"]
+_zc25 = (_w0[2] + _wing5.hole("h3")["pos"][2]) / 2
+_Rm25 = _cols(-_Z, _Y, _X)   # 버튼(로컬 +z) → +X
+mb = s25.place_next("메인보드1", _Rm25, "h14", _wing, "h3", offset=(0, (_bl("22브라켓", "h3") + _bl("메인보드1", "h14")) / 2, _zc25 - 35 - _w0[2] if _w0[2] < _zc25 else _zc25 + 35 - _w0[2]), dir=[0, 1, 0], joinOrder=1)
+for _hid in ("h1", "h13", "h14", "h26"):
+    s25.attach("5볼트", np.eye(3), {"p1": (mb, _hid)}, hostPose=True, joinOrder=2)
+s25.cam = (0.85, 0.48, False, None, None, None); s25.camSrc = "fit"   # mkfit3d (fits/25_P.json, 6점 2.68px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
