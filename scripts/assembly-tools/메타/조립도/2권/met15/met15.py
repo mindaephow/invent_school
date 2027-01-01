@@ -314,6 +314,27 @@ _copy19 = s19.copy_to_slot(Group("16~19번 첫 벌", _one), 9, "DC모터 둘째 
 for _c, _o in zip(_copy19.parts, _one): _c.p, _c.R = _o.p + _sh19, _o.R.copy()   # copy_to_slot 은 옮기기 전 자세(_base)를 복사한다 → 합친 자세로
 s19.kw["bookMark"] = {"type": "twice", "label": "16~19번까지 2개 만들기"}
 
+# ── 20 ── 교재 54쪽 20번(창고 6): 19번 두 모터 묶음을 세워(10서포트 위·선 아래·모터 축은 서로 마주 봄) 메인프레임 +X 끝(총열 반대쪽) 1번 반대 두 열(x 45·55)의 A·H 줄 밑에 대고 위에서 5볼트 4
+#   첫 벌 = 왼쪽(+Z, motor_l), 둘째 벌 = 오른쪽(−Z). 두 23브라켓 날개는 책 20·21·23 처럼 축에서 +X 로(왼쪽 벌은 16~19번 자세에서 축을 반 바퀴 돌린 것)
+s20 = A.steps[19]; s20.kw.pop("noPart", None)
+s20.note = "[교재 20] 19번에서 만든 모터 2개를 10서포트가 위로 가게 세워, 모터 축이 서로 마주 보게 메인프레임 끝 구멍 4곳 밑에 대고 위에서 흰 5볼트 4개로 조여요."
+s20.cam = (1.01, 0.69, False, None, None, None); s20.camSrc = "fit"
+_h20 = [[_mfhole(45, 35), _mfhole(55, 35)], [_mfhole(55, -35), _mfhole(45, -35)]]   # 왼쪽 벌 · 오른쪽 벌(각 벌의 낮은 z 서포트부터)
+_R20 = np.array([[0.0, 0, 1], [-1, 0, 0], [0, -1, 0]])   # 왼쪽: 10서포트(−X) → 위, 모터 축(+Y) → −Z(가운데), 선(+X) → 아래
+for _k, (_grp, _nm, _Rm, _spin) in enumerate(((_one, "왼쪽 모터 묶음", _R20, rot_y(180)), (_copy19.parts, "오른쪽 모터 묶음", rot_y(180) @ _R20, np.eye(3)))):
+    for _h in _h20[_k]:
+        s20.attach("5볼트", np.eye(3), {"p1": (pl11, _h)}, hostPose=True, joinOrder=3)
+    _nb = len(s16.parts); _brk = _grp[:_nb] + [_grp[_nb + 1]]   # 16번 브라켓 묶음 + 모터볼트(축과 함께 돈다)
+    _sps = [q for q in _grp[_nb + 2:] if q.n == "10서포트"]
+    _sp = min(_sps, key=lambda q: float(q.p[2]))
+    _c = _grp[_nb + 1].p.copy()   # 모터 축(모터볼트) 자리
+    _tip = _sp.hole("h1")["pos"]; _out = _tip - _sp.p; _tip = _tip + _out / np.linalg.norm(_out) * _sp.hole("h1")["len"] / 2   # 서포트 암나사 끝면
+    _hp = pl11.hole(_h20[_k][0])
+    _sh = np.array([_hp["pos"][0], float(pl11.p[1]) - partlib.get("메인프레임")["size"][1] / 2, _hp["pos"][2]]) - _Rm @ _tip
+    _kw = dict(dir=[0, -1, 0], hover=float(partlib.get("39브라켓")["size"][1] + partlib.get("10서포트")["size"][1]), group=_nm)
+    s20.move_made(Group(_nm, [q for q in _grp if q not in _brk]), _Rm, pivot=np.zeros(3), shift=tuple(float(v) for v in _sh), marks="auto", recv=tuple(_sps), **_kw)
+    s20.move_made(Group(_nm, _brk), _Rm @ _spin, pivot=np.zeros(3), shift=tuple(float(v) for v in _sh + _Rm @ (_c - _spin @ _c)), marks="auto", **_kw)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u + (" (16~19번 2개 만들기)" if _i == 16 else "")
 
@@ -321,6 +342,15 @@ import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 �
 _bh = next(iter(s5.kw["moveMade"].values()))["hover"]   # 5번: 옮겨 오는 315프레임 묶음이 뜬 거리
 for _q in s5.parts: _q.extra["hover"] = round(_bh + _q.extra["hover"], 1)   # 너트는 판 위에서 — 묶음 띄움 + 너트 자신의 띄움(auto_hover 값)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+def _wire_over(name):   # 부품 크기 상자 밖으로 +X 쪽에 나온 선 토막 길이 — floor_lift 는 상자만 재서 못 본다(부품 DB 의 STL 에서 계산)
+    import base64, struct, partlib_meta
+    shapes = partlib_meta._db("select=data&light->>category=eq." + partlib_meta.EQ_BRANDS["메타"] + "&light->>name=eq." + __import__("urllib.parse").parse.quote(name))[0]["data"]["spec"]["shapes"]
+    xs = []
+    for sh in shapes:
+        raw = base64.b64decode(sh["fileDataUrl"].split(",", 1)[1])
+        xs += [struct.unpack_from("<f", raw, 84 + 50 * t + 12 + 12 * v)[0] for t in range(struct.unpack_from("<I", raw, 80)[0]) for v in range(3)]
+    return max(0.0, max(xs) - partlib.get(name)["size"][0] / 2)
+A.meta["lift"]["20"] += float(np.ceil(_wire_over("DC모터")))   # 20번은 모터를 세워 선 쪽(+X)이 아래 — 결합 전에도 선이 바닥 위
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
