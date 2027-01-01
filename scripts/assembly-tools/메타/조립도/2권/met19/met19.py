@@ -216,6 +216,19 @@ for _sp, _h in ((_x35[0], "h1"), (_x35[1], "h14")):
     s12.place_rest("30서포트", FLIP, "h1", _case, _h, toward=(0, 1, 0), via=(_sp, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=2)
 for _sp, _h in ((_x25[0], "h13"), (_x25[1], "h26")):
     s12.place_rest("너트", I3, "h1", _case, _h, toward=(0, 1, 0), via=(_sp, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=2)
+# ── 13 ── 교재 111쪽 13번: 새 묶음(창고 3). 315프레임 −x 끝 위에 135브라켓 2개(A·C열 1·3칸), 1칸 8볼트+너트, 3칸 5볼트+5서포트(수나사 위)
+s13 = SKEL[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 315프레임 끝 위에 135브라켓 2개를 꺾인 쪽이 밖(위)을 보게 놓고, 1칸은 검정 8볼트와 너트, 3칸은 흰 5볼트를 밑에서 끼워 5서포트로 조여요."
+s13.cam = (0.0, 0.65, False, None, None, None); s13.camSrc = "eye"
+_arm = s13.place("315프레임", I3, (0, 5, 0))
+_BR = []
+for _h1, _h3 in (("h31", "h33"), ("h1", "h3")):                  # A열(먼 쪽)·C열
+    _br = s13.place_rest("135브라켓", I3, "h1", _arm, _h1, toward=(0, 1, 0), dir=[0, 1, 0], joinOrder=1)
+    _BR.append(_br)
+    _b8 = s13.attach("8볼트", FLIP, {"p1": (_arm, _h1)}, joinOrder=2)
+    s13.place_rest("너트", I3, "h1", _br, "h1", toward=(0, 1, 0), via=(_b8, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=3)
+    _b5 = s13.attach("5볼트", FLIP, {"p1": (_arm, _h3)}, joinOrder=2)
+    s13.place_rest("5서포트", FLIP, "h1", _br, "h2", toward=(0, 1, 0), via=(_b5, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=3)
 mv.auto_hover(A)
 floor_lift_all(A)
 _fdef = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "met19_def.json")
