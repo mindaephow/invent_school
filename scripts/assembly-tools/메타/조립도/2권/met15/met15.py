@@ -455,6 +455,37 @@ A.meta["finalSlot"] = 0      # 완성 화면은 작업 창고(감독.md 완성 �
 A.meta["lift"][str(len(A.steps) + 1)] = A.meta["lift"][str(len(A.steps))]   # 완성은 마지막 번호와 같은 높이
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
+# ── 전체 돌리기(규칙 A10: 앞 +Z · 왼쪽 +X) ── 위 코드의 좌표·주석은 돌리기 전 "작업 좌표"(총열 −X, 왼쪽 +Z)다. 여기 한 곳에서 원점 둘레로 Y 90° 돌려 내보낸다
+#   (작업 좌표 +X → −Z, +Z → +X. 잠금 기록 met15_links.json 은 작업 좌표라서 save_links 뒤에 둔다. 회전·안내점·화살표·옮기기·줄·카메라를 같이 돌린다)
+def _turn_world(Q, dth):
+    seen = set()
+    def v(a): return rnd(Q @ np.array(a, float))
+    def th(t): return round(float((t + dth + np.pi) % (2 * np.pi) - np.pi), 3)
+    def pose(e):   # 부품 extra·moveMade 항목(p·r·dir·marks·faceMarks)
+        if id(e) in seen: return
+        seen.add(id(e))
+        if "p" in e: e["p"] = v(e["p"])
+        if "r" in e: e["r"] = R_to_euler(Q @ euler_to_R(e["r"]))
+        if "dir" in e: e["dir"] = v(e["dir"])
+        for k in ("marks", "faceMarks", "settleMarks", "holeMarks"):
+            if e.get(k): e[k] = [v(m) for m in e[k]]
+        assert not {"side", "move", "moves", "poseAt", "explode", "settleDir", "by"} & set(e), "돌리기에 없는 좌표 항목: %s" % sorted(e)
+    def bands(bs): return [dict(b, pts=[v(m) for m in b["pts"]]) for b in bs]
+    for q in A.parts:
+        q.p, q.R = Q @ q.p, Q @ q.R
+        if q._base is not None: q._base = (Q @ q._base[0], Q @ q._base[1])
+        pose(q.extra)
+    for s in A.steps:
+        for e in (s.kw.get("moveMade") or {}).values(): pose(e)
+        if s.kw.get("bands"): s.kw["bands"] = bands(s.kw["bands"])
+        if s.cam:
+            c = list(s.cam); c[0] = th(c[0])
+            if len(c) > 3 and c[3]: c[3] = [v(m) for m in c[3]]
+            assert not any(c[4:]), "돌리기에 없는 카메라 항목"
+            s.cam = tuple(c)
+    A.meta["finalBands"] = bands(A.meta["finalBands"])
+    A.camera = dict(A.camera, target=v(A.camera["target"]), theta=th(A.camera["theta"]))
+_turn_world(rot_y(90), np.pi / 2)
 A.report = lambda: [print("경고:", w) for w in A.warn]
 if __name__ == "__main__":
     steps = export_steps(A)
