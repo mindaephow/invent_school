@@ -100,8 +100,36 @@ hg = s2.place_next("경첩", R_HG, "h1", br, "h10", offset=(_gap, 0, 0), dir=[-1
 R_BX = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]], float)   # 볼트 나사가 +x
 for h in ("h1", "h3"):
     s2.attach("5볼트", R_BX, {"p1": (hg, h)}, joinOrder=2)
+# ── 3 ── 교재 107쪽 3번 (분홍 링 = 메인프레임 (x25,z±35)·(x25,z±25)·(x35,z±25) 세 구멍씩, 37프레임 두 개는 밑면 양옆 x30·z∓40)
+s3 = SKEL[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 37프레임 2개를 메인프레임 밑면 양옆에 바깥으로 튀어나오게 대고, 8볼트 6개를 위에서 꽂아 밑에서 너트로 조여요."
+s3.cam = (0.63, 0.88, False, None, None, None); s3.camSrc = "fit"
+R_37 = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)   # 37프레임 긴 변 = 세계 z
+_F = []
+for _mh, _fh in ((("h114", "h101", "h102"), ("h5", "h7", "h21")), (("h23", "h24", "h10"), ("h1", "h15", "h3"))):
+    _b = [s3.attach("8볼트", I3, {"p1": (mf, h)}, joinOrder=2) for h in _mh]   # 재생 순서: 37프레임(1) → 8볼트(2) → 너트(3)
+    _f = s3.recv("37프레임", R_37, {f: (b, "p1") for f, b in zip(_fh, _b)}, dir=[0, -1, 0], against=(mf, _mh[0]), holeThick=True, joinOrder=1)
+    for b, f in zip(_b, _fh):
+        s3.place_rest("너트", FLIP, "h1", _f, f, toward=(0, -1, 0), via=(b, "p1"), dir=[0, -1, 0], recv=True, holeFace=True, joinOrder=3)
+    _F.append(_f)
+# ── 4 ── 교재 108쪽 4번 (분홍 링 4구멍 = (x−25,z∓35)·(x35,z∓35). 위 서포트 수나사가 판을 지나 밑 서포트에 박힌다 — x35 쪽은 37프레임도 지난다)
+s4 = SKEL[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 10서포트 8개를 써요. 위 절반은 메인프레임 위에서 아래로 꽂고, 나머지는 밑에서 수나사에 돌려 끼워요."
+s4.cam = (0.72, 0.92, False, None, None, None); s4.camSrc = "fit"
+for _h, _host in (("h108", (mf, "h108")), ("h4", (mf, "h4")), ("h115", (_F[0], "h19")), ("h11", (_F[1], "h17"))):
+    _up = s4.attach("10서포트", I3, {"p1": (mf, _h)}, joinOrder=1)
+    s4.place_rest("10서포트", I3, "h1", _host[0], _host[1], toward=(0, -1, 0), via=(_up, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2)
+# ── 5 ── 교재 108쪽 5번 (분홍 링 2구멍 = (x55,z35)·(x55,z25))
+s5 = SKEL[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 10서포트 2개를 메인프레임 한쪽 모서리에 위에서 꽂고 밑에서 너트로 조여요."
+s5.cam = (0.71, 0.9, False, None, None, None); s5.camSrc = "fit"
+for _h in ("h13", "h26"):
+    _sp = s5.attach("10서포트", I3, {"p1": (mf, _h)}, joinOrder=1)
+    s5.place_rest("너트", FLIP, "h1", mf, _h, toward=(0, -1, 0), via=(_sp, "p1"), dir=[0, -1, 0], recv=True, holeFace=True, joinOrder=2)
 mv.auto_hover(A)
 floor_lift_all(A)
+_fdef = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "met19_def.json")
+_df = json.load(open(_fdef, encoding="utf-8")); _df["lift"] = A.meta.get("lift") or {}; json.dump(_df, open(_fdef, "w", encoding="utf-8"), ensure_ascii=False)   # 검사(design-verify 바닥 기준)가 화면과 같은 올림을 읽게
 import stepchecks_meta; stepchecks_meta.apply(A, "met19")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
