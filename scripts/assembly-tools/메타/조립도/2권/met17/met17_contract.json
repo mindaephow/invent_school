@@ -71,12 +71,21 @@
 "noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"115프레임": 1,
+"8볼트": 2,
+"37프레임": 1,
+"10서포트": 2
+},
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"115프레임": 1,
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "11": {
 "parts": {},

@@ -62,5 +62,21 @@
    "book_only": true,
    "what": "감독: 9번 이후 이 묶음에 붙는 부품은 servo_hand 관절 members 에 더해야 함"
   }
+ ],
+ "9": [
+  {
+   "step": 10,
+   "image": "10.jpg",
+   "book_only": true,
+   "what": "감독: 10번 책에서 이 묶음의 37프레임 C줄 위에 115프레임이 얹힘"
+  }
+ ],
+ "10": [
+  {
+   "step": 11,
+   "image": "11.jpg",
+   "book_only": true,
+   "what": "감독: 11번 책에서 이 묶음이 서보모터 10서포트 위에 얹혀 8볼트 2개로 조여짐"
+  }
  ]
 }

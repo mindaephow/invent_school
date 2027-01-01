@@ -234,6 +234,27 @@ _bt8 = s8.attach("8볼트", np.eye(3), {"p1": (fr7, "h4")}, joinOrder=3)
 _bt8.extra["hover"] = _bundle_hv + float(partlib.get("8볼트")["pegs"][0]["len"]) + mv.auto_hover.__defaults__[0]
 s8.cam = (-0.36, 0.70, False, None, None, None); s8.camSrc = "fit"   # mkfit3d (fits/08_P.json, 10점 1.99px)
 
+# ── 9 ── 교재 79쪽 9번: 창고 5 — 115프레임을 가로로 눕히고(1열 = 오른쪽 +X) 그 위에 37프레임(A줄 = 가까운 +Z, 1열 = +X)의 A줄 1·7열을 115의 5·11열에 맞춰, 밑에서 8볼트 2개를 두 판에 지나 위의 10서포트 2개(암나사 아래)에 박는다.
+s9 = SKEL[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 115프레임 위에 37프레임을 올리고(37프레임 A줄 7열·1열이 115프레임 11열·5열), 밑에서 8볼트 2개를 끼워 위의 10서포트 2개에 돌려 조여요."
+_head8 = float(partlib.get("8볼트")["size"][1]) - float(partlib.get("8볼트")["pegs"][0]["len"])   # 볼트 머리 높이 = 115 밑으로 나오는 만큼
+pl9 = s9.place("115프레임", _R3, (0.0, float(partlib.get("115프레임")["size"][1]) / 2 + _head8, 0.0))
+_b9 = [s9.attach("8볼트", _FLIP, {"p1": (pl9, "h%d" % _c)}, joinOrder=3) for _c in (11, 5)]
+fr9 = s9.recv("37프레임", _R3, {"h21": (_b9[0], "p1"), "h15": (_b9[1], "p1")}, dir=[0, 1, 0], against=(pl9, "h11"), holeThick=True, joinOrder=1)
+for _bt, _hid in zip(_b9, ("h21", "h15")):
+    s9.recv("10서포트", _FLIP, {"h1": (_bt, "p1")}, dir=[0, 1, 0], against=(fr9, _hid), joinOrder=2)
+s9.cam = (0.55, 0.84, False, None, None, None); s9.camSrc = "fit"   # axes_fit (fits/09_P.json, 21점 0.30px)
+
+# ── 10 ── 교재 80쪽 10번: 두 번째 115프레임을 37프레임 C줄 위에 올려(115의 11·5열 ↔ 37 C줄 7·1열) 위에서 8볼트 2개, 37프레임 밑에서 너트 2개.
+s10 = SKEL[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 두 번째 115프레임을 37프레임 C줄 위에 올리고(115프레임 11열·5열), 위에서 8볼트 2개를 끼워 37프레임 밑에서 너트 2개로 조여요."
+pl10 = s10.place_rest("115프레임", _R3, "h11", fr9, "h7", toward=(0, 1, 0), dir=[0, 1, 0], joinOrder=1)
+pl10.extra["arrowFrom"] = {"name": "37프레임", "hole": "h7", "myHole": "h11", "into": True}
+for _c, _hid in ((11, "h7"), (5, "h1")):
+    _b10 = s10.attach("8볼트", np.eye(3), {"p1": (pl10, "h%d" % _c)}, joinOrder=2)
+    s10.place_rest("너트", _FLIP, "h1", fr9, _hid, toward=(0, -1, 0), via=(_b10, "p1"), dir=[0, -1, 0], recv=True, joinOrder=3)
+s10.cam = (0.63, 0.75, False, None, None, None); s10.camSrc = "fit"   # axes_fit (fits/10_P.json, 21점 0.44px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
