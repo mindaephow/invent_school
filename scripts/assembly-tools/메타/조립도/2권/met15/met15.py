@@ -333,7 +333,7 @@ for _k, (_grp, _nm, _Rm, _spin) in enumerate(((_one, "왼쪽 모터 묶음", _R2
     _sh = np.array([_hp["pos"][0], float(pl11.p[1]) - partlib.get("메인프레임")["size"][1] / 2, _hp["pos"][2]]) - _Rm @ _tip
     _kw = dict(dir=[0, -1, 0], hover=float(partlib.get("39브라켓")["size"][1] + partlib.get("10서포트")["size"][1]), group=_nm)
     s20.move_made(Group(_nm, [q for q in _grp if q not in _brk]), _Rm, pivot=np.zeros(3), shift=tuple(float(v) for v in _sh), marks="auto", recv=tuple(_sps), **_kw)
-    s20.move_made(Group(_nm, _brk), _Rm @ _spin, pivot=np.zeros(3), shift=tuple(float(v) for v in _sh + _Rm @ (_c - _spin @ _c)), marks="auto", **_kw)
+    s20.move_made(Group(_nm, _brk), _Rm @ _spin, pivot=np.zeros(3), shift=tuple(float(v) for v in _sh + _Rm @ (_c - _spin @ _c)), marks="auto", recv=tuple(q for q in _brk if q.n == "모터 혼"), **_kw)
 
 # ── 21 ── 교재 55쪽 21번(창고 1): 2~10번 아래 묶음을 돌려(바퀴 = 모터 쪽 +X, 서보선 = 총열 쪽 −X) 두고, 20번 묶음을 뒤집어(모터 위) 위에서 내려
 #   서보모터 30서포트 3개의 수나사(분홍 링: x −15 의 z ±5 두 곳 + x 35 한 곳 — 1번에서 플랜지 3곳에만 서포트)를 메인프레임 구멍에 끼우고 너트 3
