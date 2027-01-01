@@ -166,6 +166,18 @@ for _mt in [q for q in s5.parts if q.n == "DC모터"]:
     s6.recv("작은기어", rot_z(-90 * _d), {"h1": (_mt, "p1")}, dir=[_d, 0, 0], joinOrder=1)
 s6.cam = (-1.55, 0.92, False, None, None, None); s6.camSrc = "fit"
 
+# ── 7 ── 교재 94쪽 7번: 새 창고(3) 메인프레임(긴 쪽 ±X, A줄 -Z, 1열 -X)에 10서포트 5개(책 링: 1열 A·중앙줄·H, 5열 A·H)와 20서포트 4개(7·12열 × 중앙줄·그 아래 줄),
+# 수나사 위. 아래에서 5볼트 9개가 암나사에 조인다(서포트 먼저 1, 볼트 2). 구멍 id 는 책 링 픽셀을 구멍 9점 호모그래피·mkfit3d(평균 1.02px)로 대조.
+s7 = A.steps[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 메인프레임 위에 10서포트 5개와 20서포트 4개를 세우고, 아래에서 5볼트 9개로 조여요. 서포트의 수나사가 위를 향해요." + s7.note[s7.note.find("\n▣"):]
+_pl7 = s7.place("메인프레임", _I, (0, 2.2, 0))   # 바닥 = 판 밑 볼트 머리 끝(반두께 1 + 머리 1.2)
+_Rd = rot_x(180)   # 볼트 머리 아래 / 서포트 암나사 아래·수나사 위
+for _name, _holes in (("10서포트", ("h105", "h53", "h1", "h109", "h5")), ("20서포트", ("h47", "h34", "h52", "h39"))):
+    for _h in _holes:
+        _bt = s7.attach("5볼트", _Rd, {"p1": (_pl7, _h)}, joinOrder=2)
+        s7.recv(_name, _Rd, {"h1": (_bt, "p1")}, dir=[0, 1, 0], against=(_pl7, _h), holeThick=True, joinOrder=1)
+s7.cam = (0.90, 0.74, False, None, None, None); s7.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

@@ -46,8 +46,13 @@
 "noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인프레임": 1,
+"5볼트": 9,
+"10서포트": 5,
+"20서포트": 4
+},
+"noPart": false
 },
 "8": {
 "parts": {},

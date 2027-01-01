@@ -46,5 +46,13 @@
    "book_only": true,
    "what": "감독: 7번 책 확인 후 진행"
   }
+ ],
+ "7": [
+  {
+   "step": 8,
+   "image": "08.jpg",
+   "book_only": true,
+   "what": "감독: 8번에서 판 서포트 위에 브라켓을 얹음"
+  }
  ]
 }
