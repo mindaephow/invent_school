@@ -38,5 +38,13 @@
    "book_only": true,
    "what": "감독: 6번에서 모터 축에 작은기어를 끼움"
   }
+ ],
+ "6": [
+  {
+   "step": 7,
+   "image": "07.jpg",
+   "book_only": true,
+   "what": "감독: 7번 책 확인 후 진행"
+  }
  ]
 }

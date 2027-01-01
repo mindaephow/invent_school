@@ -158,6 +158,14 @@ for _sx in (-1, 1):   # -X 모터(책 앞), +X 모터(책 뒤)
         s5.attach("5볼트", _Rb, {"p1": (_m, _h)}, joinOrder=2)
 s5.cam = (-2.03, 1.08, False, None, None, None); s5.camSrc = "fit"
 
+# ── 6 ── 교재 93쪽 6번: 작은기어 2개를 두 DC모터의 육각 축(p1, ±X 바깥)에 바깥에서 끼운다(책 6번: 축 끝 링 ↔ 기어 구멍 링). 볼트 없음.
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 작은기어 2개를 양쪽 DC모터의 육각 축에 바깥에서 끝까지 끼워요." + s6.note[s6.note.find("\n▣"):]
+for _mt in [q for q in s5.parts if q.n == "DC모터"]:
+    _d = float(np.sign(_mt.peg("p1")["dir"][0]))   # +1 = +X 쪽 모터
+    s6.recv("작은기어", rot_z(-90 * _d), {"h1": (_mt, "p1")}, dir=[_d, 0, 0], joinOrder=1)
+s6.cam = (-1.55, 0.92, False, None, None, None); s6.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
