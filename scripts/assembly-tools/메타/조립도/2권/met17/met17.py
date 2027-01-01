@@ -320,6 +320,53 @@ s14.place_rest("너트", _FLIP, "h1", fr14, _a10, toward=(0, -1, 0), via=(_lb14,
                hover=float(partlib.get("링크볼트")["pegs"][0]["len"]) + float(partlib.get("315프레임")["size"][2]) + mv.auto_hover.__defaults__[0])   # 315 폭 밖으로 나와 보이게(책 14번)
 s14.cam = (0.87, 0.78, False, None, None, None); s14.camSrc = "fit"   # mkfit3d (fits/14_P.json, 11점 0.42px)
 
+# ── 15 ── 교재 81쪽 15번: 창고 8 — 315프레임 1장(가까운 쪽 +Z)과 115프레임 2장을 20mm 간격으로 나란히(1열 = -X). 밑에 135브라켓 3개(1·3열, 꺾인 날개가 1열 바깥 위),
+#   26브라켓 2개(9·15열, 끝 날개 아래·앞)가 세 장을 가로지른다(315 A줄 = 브라켓 h2, 115 = h4·h6). 밑에서 8볼트 12, 위에서 너트 12. 315 링: C1·C3·A9·A15.
+s15 = SKEL[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 315프레임 1개와 115프레임 2개를 나란히 놓고, 1·3열 밑에 135브라켓 3개, 9·15열 밑에 26브라켓 2개를 대요. 8볼트 12개를 밑에서 끼우고 위에서 너트 12개로 조여요."
+_n15 = partlib.get
+_t15 = float(_n15("315프레임")["size"][1])
+def _bt15(bn, hid): return next(float(h["len"]) for h in _n15(bn)["holes"] if h["id"] == hid)
+def _x15(c): return -35 + (c - 1) * 5
+fr15 = s15.place("315프레임", np.eye(3), (0.0, float(_n15("26브라켓")["size"][1]) + _t15 / 2, 0.0))   # 26브라켓 끝 날개 아래가 바닥
+_R26d = _cols(_Z, -_Y, _X)   # 긴 팔 = 앞(+Z), 끝 날개 아래
+br26_15 = {}
+for _c in (9, 15):
+    br26_15[_c] = s15.place_next("26브라켓", _R26d, "h2", fr15, _fh(fr15, _x15(_c), -5), offset=(0, -(_t15 + _bt15("26브라켓", "h2")) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+_p115 = [s15.place_next("115프레임", np.eye(3), "h9", br26_15[9], _bh, offset=(0, (_t15 + _bt15("26브라켓", _bh)) / 2, 0), dir=[0, 1, 0], joinOrder=1) for _bh in ("h4", "h6")]
+for _q in _p115: _q.extra["hover"] = 0.01   # 315와 같은 높이(브라켓이 밑에서 올라온다)
+_joins15 = []   # (프레임, 구멍, 브라켓, 브라켓 구멍)
+for _fr, _z in ((fr15, 5), (_p115[0], 0), (_p115[1], 0)):
+    _h1, _h3 = _fh(_fr, _x15(1), _z), _fh(_fr, _x15(3), _z)
+    _br = s15.place_next("135브라켓", np.eye(3), "h1", _fr, _h1, offset=(0, -(_t15 + _bt15("135브라켓", "h1")) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+    _joins15 += [(_fr, _h1, _br, "h1"), (_fr, _h3, _br, "h2")]
+for _c in (9, 15):
+    for _fr, _z, _bh in ((fr15, -5, "h2"), (_p115[0], 0, "h4"), (_p115[1], 0, "h6")):
+        _joins15.append((_fr, _fh(_fr, _x15(_c), _z), br26_15[_c], _bh))
+for _fr, _h, _br, _bh in _joins15:
+    _b = s15.attach("8볼트", _FLIP, {"p1": (_br, _bh)}, joinOrder=2)
+    s15.recv("너트", np.eye(3), {"h1": (_b, "p1")}, against=(_fr, _h), dir=[0, 1, 0], joinOrder=3)
+s15.cam = (0.69, 0.67, False, None, None, None); s15.camSrc = "fit"   # axes_fit (fits/15_P.json, 45점 0.20px)
+
+# ── 16 ── 교재 82쪽 16번: 창고 7 — 14번 판을 세워(A줄이 위, 17프레임이 위로) 15번 묶음의 26브라켓 끝 날개(앞 +Z 쪽)에 1·7열 × A·C 줄을 대고, 앞에서 8볼트 4, 날개 뒤에서 너트 4.
+s16 = SKEL[15]; s16.kw.pop("noPart", None)
+s16.note = "[교재 16] 14번에서 만든 315프레임을 세워 1·7열의 A줄·C줄 구멍을 26브라켓 2개의 끝 날개에 대고, 8볼트 4개를 끼워 뒤에서 너트 4개로 조여요."
+_Q16 = _cols(_X, _Z, -_Y)
+_w7, _w8 = br26_15[9].hole("h7"), br26_15[9].hole("h8")
+_goal16 = np.array((_x15(9) - _x15(1), (_w7["pos"][1] + _w8["pos"][1]) / 2, _w7["pos"][2] + _w7["len"] / 2 + _t15 / 2))
+_gap16 = mv.auto_hover.__defaults__[0]
+_hv16 = 2 * _gap16
+s16.move_made(Group("15번", list(s15.parts)), np.eye(3), pivot=(0, 0, 0), shift=(0, 0, 0), hover=0.01, group="15번", noGuide=True)   # 창고 8 묶음을 창고 7 로(자리는 그대로)
+s16.move_made(Group("14번", list(s14.parts)), _Q16, pivot=fr14.p.copy(), shift=_goal16 - fr14.p, dir=[0, 0, 1], hover=_hv16, group="14번", marks="auto", recv=[fr14])
+_Rn16 = _cols(_X, -_Z, _Y)   # 너트 넓은 면(-y)이 앞(+Z) = 날개 쪽
+_len16 = float(_n15("8볼트")["pegs"][0]["len"])
+for _bc, _pc in ((9, 1), (15, 7)):
+    for _z, _wh in ((-5, "h7"), (5, "h8")):
+        _h = _fh(fr14, _x15(_pc), _z)
+        _b = s16.attach("8볼트", _Q16, {"p1": (fr14, _h)}, hostPose=True, joinOrder=2, hover=_hv16 + _len16 + _gap16)
+        s16.recv("너트", _Rn16, {"h1": (_b, "p1")}, against=(br26_15[_bc], _wh), dir=[0, 0, -1], joinOrder=3)
+s16.cam = (-0.15, 0.79, False, None, None, None); s16.camSrc = "fit"   # mkfit3d (fits/16_P.json, 20점 0.80px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
