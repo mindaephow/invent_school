@@ -21,6 +21,15 @@ J.append(dict(assembly_id=A, joint_id="link1", name="링크볼트 연결", step=
     note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 링크볼트 하나로 물린 곳(10번)."))
 G.append(dict(assembly_id=A, group_id="link1", name="링크 세로 프레임", parent_group_id=None, kind="body", link_length=None, root_joint_id="link1",
     members=[{"name": "17프레임 2번"}], note="링크볼트 축으로 돈다(10번)."))
+# 11번 서보모터 출력축에 끼운 모터 혼(링크 묶음) — 색칠 = 축이 달린 서보모터. 링크볼트 관절(link1)은 이 묶음 위의 2단 관절
+J.append(dict(assembly_id=A, joint_id="servo1", name="서보모터 축", step=11, group_id="servo1", kind="axis", rides_group_id=None, is_driver=True,
+    part_a="서보모터 1번", part_b="모터 혼 1번", pivot_x=9, pivot_y=20.9, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+    note=NOTE + "서보 출력축에 끼운 모터 혼(11번)."))
+G.append(dict(assembly_id=A, group_id="servo1", name="서보혼 링크", parent_group_id=None, kind="body", link_length=None, root_joint_id="servo1",
+    members=[{"name": n} for n in ("모터 혼 1번", "17프레임 1번", "링크볼트 1번", "8볼트 17번", "8볼트 18번", "너트 19번", "너트 20번")], note="서보 축과 함께 돈다(11번)."))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if not J: sys.exit("이미 등록됨")
 post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)
+for t, f, body in (("ivs_assembly_joint_groups", "group_id=eq.link1", {"parent_group_id": "servo1"}), ("ivs_assembly_joints", "joint_id=eq.link1", {"rides_group_id": "servo1"})):
+    urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/%s?assembly_id=eq.%s&%s" % (t, A, f), data=json.dumps(body).encode("utf-8"), method="PATCH",
+        headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print(t, body)

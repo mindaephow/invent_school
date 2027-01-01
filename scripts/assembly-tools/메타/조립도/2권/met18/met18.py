@@ -216,6 +216,34 @@ for _bt, _u in ((_lb, (_V, "h1")), (_b8, (_hn10, "h1"))):
     s10.recv("너트", _Rn, {"h1": (_bt, "p1")}, dir=[0, -1, 0], against=_u, holeThick=True, joinOrder=3)
 s10.cam = (-0.27, 0.85, False, None, None, None); s10.camSrc = "fit"
 
+# ── 11 ── 교재 95쪽 11번: 10번 링크 묶음(창고 4)을 옮겨 모터 혼 둥근 보스 육각 구멍(h3)을 서보 출력축(p1, -Z)에 끼우고, 가로 17프레임 7번 칸 → 혼 h2 → 축 나사 구멍에 8볼트 1(검은 볼트 아이콘).
+# 묶음 자세: local +y(볼트 머리) → -Z, +z(세로 프레임) → -Y, +x(혼→링크볼트) → -X. 위치는 혼 h3 ↔ 서보 p1 결합(recv_shift)에서 계산.
+s11 = A.steps[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 10번에서 만든 링크를 서보모터 축에 혼의 육각 구멍으로 끼우고, 검은 8볼트 1개로 가운데를 조여 고정해요. 서보모터는 먼저 영점을 잡은 상태예요." + s11.note[s11.note.find("\n▣"):]
+_Rg = rot_z(-12) @ np.array([[-1, 0, 0], [0, 0, -1], [0, -1, 0]], float)   # 가로 프레임이 링크볼트 쪽(-X)으로 12° 올라감(책 11 오른쪽 그림 각도, 추정) — 0°면 세로 프레임 끝이 판과 겹침
+_piv = _hn10.hole("h3")["pos"].copy()
+_sh = _sv.peg("p1")["pos"] - _piv   # recv 규칙(구멍 길이 = 돌기 길이)이면 구멍 가운데 = 돌기 가운데
+s11.move_made(Group("링크", s10.parts), _Rg, pivot=_piv, shift=tuple(float(v) for v in _sh), dir=[0, 0, -1], group="링크", marks={id(_hn10): [rnd(_sv.peg("p1")["pos"])]}, recv=(_hn10,))
+s11.attach("8볼트", _Rsv, {"p1": (_H, "h7")}, joinOrder=2, hostPose=True)   # 가로 17프레임 7번 칸(맨 위) → 혼 h2 → 서보 축 나사 구멍 (겹침 2+2+4 = 8)
+s11.cam = (2.88, 1.08, False, None, None, None); s11.camSrc = "eye"
+
+# ── 12 ── 교재 95쪽 12번: 조립품 전체를 뒤집어(X축 180°, +X 끝이 앞 그대로) 서보가 판 밑. +X 끝 두 모서리 밑에 22브라켓 2개(날개가 판 밑, 세운 팔은 +X 끝에서 아래로) + 5볼트 4개(위에서, 너트 없음).
+# 구멍(뒤집기 전 이름): 12열·11열 × A·H 두 줄 끝 = 뒤집은 뒤 z=±35 의 x=45·55.
+s12 = A.steps[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 지금까지 만든 것을 뒤집어요. 메인프레임 한쪽 끝 두 모서리 밑에 22브라켓을 1개씩 대고, 위에서 5볼트 4개(한쪽에 2개씩)로 조여요. 너트는 쓰지 않아요." + s12.note[s12.note.find("\n▣"):]
+_body = [q for _st in A.steps[6:11] for q in _st.parts]   # 7~11번에서 만든 창고 3 조립품 전부
+_g12 = Group("판", _body)
+s12.move_made(_g12, rot_x(180), pivot=_pl7.p.copy(), group="판", noGuide=True)
+s12.move_made(_g12, _I, pivot=_pl7.p.copy(), shift=(0, -_g12.lowest(), 0), group="판", noGuide=True)   # 뒤집은 뒤 가장 낮은 부품(서보)이 바닥에
+s12.kw["bookMark"] = {"type": "flip", "label": "12 뒤집기"}
+_Rbk = np.diag([1.0, -1.0, -1.0])   # 날개 local +y → 아래, 세운 팔(local +x) → +X
+_holes_by = {(round(float(h["pos"][0])), round(float(h["pos"][2]))): h["id"] for h in (_pl7.hole(c["id"]) for c in _pl7.conn["holes"])}
+for _z in (35, -35):
+    _hs = [_holes_by[(55, _z)], _holes_by[(45, _z)]]
+    _bts = [s12.attach("5볼트", _I, {"p1": (_pl7, _h)}, joinOrder=2, hostPose=True) for _h in _hs]
+    s12.recv("22브라켓", _Rbk, {"h1": (_bts[0], "p1"), "h2": (_bts[1], "p1")}, dir=[0, -1, 0], against=(_pl7, _hs[0]), holeThick=True, joinOrder=1, hostPose=True)
+s12.cam = (1.95, 0.80, False, None, None, None); s12.camSrc = "eye"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

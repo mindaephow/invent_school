@@ -80,12 +80,17 @@
 "noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 1
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4,
+"22브라켓": 2
+},
+"noPart": false
 },
 "13": {
 "parts": {},
