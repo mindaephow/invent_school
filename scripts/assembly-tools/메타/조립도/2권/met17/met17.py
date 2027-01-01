@@ -152,6 +152,7 @@ def _under(g): return min((h["id"] for h in fr3.conn["holes"]), key=lambda i: fl
 _mid_y = float(np.mean([g["pos"][1] for _, g in _pg]))
 # 너트·30서포트는 옮겨 오는 묶음 바깥에 띄운다(규칙: 아래 부품의 띄움 + 돌기 길이 + 기본 띄움) — auto_hover 는 묶음에 닿기만 하는 부품의 이동 띄움을 못 읽는다
 import moves_meta as _mv
+import moves_meta as mv
 _hv = max(m["hover"] for m in s4.kw["moveMade"].values()) + _pg[0][1]["len"] + _mv.auto_hover.__defaults__[0]
 for _q, _g in _pg:
     if _g["pos"][1] > _mid_y:
@@ -198,7 +199,40 @@ _hv6 = max(m["hover"] for m in s6.kw["moveMade"].values()) + _pg6[0][1]["len"] +
 def _under6(g): return min((h["id"] for h in pl5.conn["holes"]), key=lambda i: float(np.linalg.norm((pl5.hole(i)["pos"] - g["pos"])[:2])))
 for _q, _g in _pg6:
     s6.place_rest("너트", _Q, "h1", pl5, _under6(_g), toward=(0, 0, 1), via=(_q, "p1"), dir=_fwd, recv=True, joinOrder=3, hover=_hv6)
-s6.cam = (-0.45, 1.3, False, None, None, None); s6.camSrc = "eye"
+s6.cam = (-0.48, 1.30, False, None, None, None); s6.camSrc = "fit"   # mkfit3d (fits/06_P.json·06_U.json, 12점 1.43px)
+
+# ── 7 ── 교재 79쪽 7번: 창고 4 — 17프레임(1번 = 왼쪽 -X)을 가로로 놓고 위에 5서포트 2개(암나사 아래·수나사 위, 구멍 2·6), 밑에 모터 혼(끝 구멍 h1 = 구멍 6, 육각 홈 h2·h3 = 구멍 4, 육각 홈 아래), 밑에서 5볼트 2개.
+s7 = SKEL[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 17프레임 아래에 모터 혼을 대고(혼의 옆 구멍이 6번, 육각 구멍이 4번 밑), 위에 5서포트 2개를 2번·6번 구멍에 올려 밑에서 5볼트 2개로 조여요."
+fr7 = s7.place("17프레임", np.eye(3), (0.0, partlib.get("17프레임")["size"][1] / 2, 0.0))
+_RH = np.diag([-1.0, -1.0, 1.0])                      # 모터 혼: 육각 홈이 아래, 끝 구멍(h1)이 +X
+_under7 = (partlib.get("17프레임")["size"][1] + next(h for h in partlib.get("모터 혼")["holes"] if h["id"] == "h1")["len"]) / 2
+horn7 = s7.place_next("모터 혼", _RH, "h1", fr7, "h6", offset=(0, -_under7, 0), dir=[0, -1, 0], joinOrder=1)
+_b6 = s7.attach("5볼트", _FLIP, {"p1": (horn7, "h1")}, joinOrder=2)
+s7.recv("5서포트", _FLIP, {"h1": (_b6, "p1")}, dir=[0, 1, 0], against=(fr7, "h6"), joinOrder=1)
+_b2 = s7.attach("5볼트", _FLIP, {"p1": (fr7, "h2")}, joinOrder=2)
+s7.recv("5서포트", _FLIP, {"h1": (_b2, "p1")}, dir=[0, 1, 0], against=(fr7, "h2"), joinOrder=1)
+s7.cam = (-0.01, 0.88, False, None, None, None); s7.camSrc = "fit"   # mkfit3d (fits/07_P.json, 9점 1.78px)
+
+# ── 8 ── 교재 79쪽 8번: 서보모터(출력축 위·왼쪽, 선 왼쪽)를 세우고 7번 묶음을 위에서 축에 얹어(혼 육각 홈) 8볼트 1개(프레임 4번 구멍), 오른쪽 귀에 10서포트 2개 + 밑에서 너트 2개.
+s8 = SKEL[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 서보모터를 메인보드 OUT 3에 꽂아 영점을 잡은 뒤, 7번 묶음을 축에 끼우고 위에서 8볼트로 조여요. 오른쪽 날개에는 10서포트 2개를 끼우고 밑에서 너트 2개로 조여요."
+s8.kw["bookMark"] = {"type": "caution", "label": "서보모터 영점 잡기 → OUT 3"}
+_RSV = np.diag([-1.0, 1.0, -1.0])                     # 서보: 출력축(로컬 +x)·선이 화면 왼쪽(-X)
+_svc = partlib.get("서보모터")
+_dy8 = float(_svc["pegs"][0]["pos"][1]) + float(_svc["size"][1]) / 2 - float(horn7.hole("h3")["pos"][1])   # 서보가 바닥에 서고 축에 혼이 끼워지는 높이
+_moved8 = list(s7.parts)
+s8.move_made(Group("7번", _moved8), np.eye(3), pivot=(0, 0, 0), shift=(0, _dy8, 0), dir=[0, 1, 0])
+sv = s8.attach("서보모터", _RSV, {"p1": (horn7, "h3")}, hover=0.01, joinOrder=0)
+_mm8 = s8.kw["moveMade"]["%d:%d" % (horn7.step.index, horn7.step.parts.index(horn7))]
+_mm8["marks"] = join_marks(horn7, [sv]); _mm8["recv"] = True
+_bundle_hv = _mm8["hover"]
+for _h in ("h2", "h3"):                              # 오른쪽 귀(회전 뒤 +X) 앞뒤 구멍
+    _sp = s8.attach("10서포트", np.eye(3), {"p1": (sv, _h)}, joinOrder=1)
+    s8.place_rest("너트", _FLIP, "h1", sv, _h, toward=(0, -1, 0), via=(_sp, "p1"), dir=[0, -1, 0], recv=True, joinOrder=2, holeFace=True)
+_bt8 = s8.attach("8볼트", np.eye(3), {"p1": (fr7, "h4")}, joinOrder=3)
+_bt8.extra["hover"] = _bundle_hv + float(partlib.get("8볼트")["pegs"][0]["len"]) + mv.auto_hover.__defaults__[0]
+s8.cam = (-0.36, 0.70, False, None, None, None); s8.camSrc = "fit"   # mkfit3d (fits/08_P.json, 10점 1.99px)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
