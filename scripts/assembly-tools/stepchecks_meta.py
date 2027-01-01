@@ -35,10 +35,17 @@ def _pose(pt, k):   # k번에서의 자세: 옆자리에서 만드는 중이면 
     b = getattr(pt, "_base", None)
     return (np.array(b[0], float), np.array(b[1], float)) if b else (np.array(pt.p, float), np.array(pt.R, float))
 
+def set_fold(q, k):
+    """접은 경첩은 번호마다 각도가 다르다 — k번을 재기 전에 연결점을 그 각도로 둔다."""
+    if q.extra.get("fold"):
+        import partlib_meta as partlib
+        q.conn = partlib.folded(partlib.get(q.n), ([f["deg"] for f in q.extra["fold"] if f["at"] <= k] or [0])[-1])
+
 def pose_at(A, q, k):
     """k번 시점의 부품 q 자세 — 앞 번호 부품을 k번 이전에 옮긴 것(moveMade·move)만 반영하고, k번 뒤에 옮긴 것은 되돌려 읽는다.
     lift({from, at, by}): 뷰어(design-assembly.js)와 같게 from ≤ k < at 인 동안은 그 자세에 by 를 더한 자리에 보인다(롤링봇 팔: 29번 합치기 전까지 올려 둔 자리)."""
     p, R = _pose_moved(A, q, k)
+    set_fold(q, k)
     lf = q.extra.get("lift")
     if lf and int(lf.get("from") or 0) <= k < int(lf.get("at")): p = np.array(p, float) + np.array(lf.get("by") or [0, 0, 0], float)
     return p, R

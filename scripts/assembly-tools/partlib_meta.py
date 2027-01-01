@@ -3,7 +3,8 @@
 # 부품의 크기·돌기·구멍은 부품 DB 의 상세내역(ivs_part_catalog 의 data.detail)이 원본이다(사용자 지시 2026-11-04).
 # build_all() 이 DB 상세내역을 읽어 conn_meta.json·dims_meta.json 을 만든다. 부품 값을 이 파일에 따로 적지 않는다(프레임 규칙·OTHER 삭제).
 import asmpath  # 조립도 파일 자리(메타/조립도/<권>/<이름>/) 연결
-import json, re, os, urllib.request
+import json, math, re, os, urllib.request
+import numpy as np
 
 _DIR = {"+x": [1, 0, 0], "-x": [-1, 0, 0], "+y": [0, 1, 0], "-y": [0, -1, 0], "+z": [0, 0, 1], "-z": [0, 0, -1]}
 
@@ -81,6 +82,16 @@ def get(name):
         conn = json.load(open(os.path.join(here, "conn_meta.json"), encoding="utf-8")); dims = json.load(open(os.path.join(here, "dims_meta.json"), encoding="utf-8"))
         for n in conn: _CACHE[n] = {"pegs": conn[n]["pegs"], "holes": conn[n]["holes"], "size": dims[n]}
     return _CACHE[name]
+
+def folded(conn, deg):
+    """접은 경첩의 {size, pegs, holes, legs}: 로컬 z<0 구멍을 x축 둘레로 -deg 돌린다(design-fold.js 와 같은 식). 원본은 안 바꾼다."""
+    if not deg: return conn
+    a = math.radians(-deg); c, s = math.cos(a), math.sin(a)
+    rot = lambda v: [v[0], round(v[1] * c - v[2] * s, 4) + 0.0, round(v[1] * s + v[2] * c, 4) + 0.0]
+    R = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
+    legs = [(np.array((0.0, -0.75, 8.5)), np.array((15.0, 0.75, 5.5)), np.eye(3)), (np.array((0.0, 0.0, 0.0)), np.array((15.0, 2.5, 2.5)), np.eye(3)),
+            (np.array(rot((0, -0.75, -8.5)), float), np.array((15.0, 0.75, 5.5)), R)]   # 고정 날개 · 통 · 접는 날개(이동 길 검사)
+    return {**conn, "legs": legs, "holes": [{**h, "pos": rot(h["pos"]), "dir": rot(h["dir"])} if h["pos"][2] < 0 else h for h in conn["holes"]]}
 
 def build_all(details=None):
     """DB 상세내역(크기·돌기·구멍)이 있는 모든 부품 → (conn, dims). 상세내역이 없는 부품은 만들지 않는다."""

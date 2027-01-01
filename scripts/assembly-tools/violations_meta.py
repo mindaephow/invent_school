@@ -322,6 +322,7 @@ _WHEEL_SEGS["작은바퀴"] = [(np.array(c, float), np.array(h, float), np.eye(3
 
 def _body_segs(q, dims):
     """이동 길 검사용 몸통 상자 목록 [(로컬 중심, 반치수, 로컬 회전)] — 굽은 프레임은 팔마다, 나머지는 _body_obb 한 상자."""
+    if (q.conn or {}).get("legs"): return q.conn["legs"]   # 접은 경첩(partlib.folded)
     if q.n in _BENT_LEGS: return _BENT_LEGS[q.n]
     if q.n in _WHEEL_SEGS: return _WHEEL_SEGS[q.n]
     off, half = _body_obb(q, dims); return [(off, half, np.eye(3))]

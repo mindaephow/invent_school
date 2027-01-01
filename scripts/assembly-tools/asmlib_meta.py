@@ -65,6 +65,11 @@ class Part:
         s._base = None   # 그룹으로 옮겨지기 전의 (p, R) — 내보낼 때 원래 자세는 p·r, 옮긴 자세는 move 로 쓴다
     def world(s, kind, c):
         return {"id": c["id"], "pos": s.p + s.R @ np.array(c["pos"], float), "dir": s.R @ np.array(c["dir"], float), "len": c.get("len", 0), "r": c.get("r", 0), "through": c.get("through", False)}
+    def fold(s, deg, step):
+        """경첩 접기: h4~h6 날개를 통 축(로컬 x) 둘레로 deg 도(+ = 로컬 -y 쪽) 접는다. step 번호부터 화면에 접혀 보인다(여러 번 부르면 번호마다 각도가 바뀐다)."""
+        s.conn = partlib.folded(partlib.get(s.n), deg)
+        s.extra = {**s.extra, "fold": s.extra.get("fold", []) + [{"at": s.step.A.steps.index(step) + 1, "deg": deg}]}   # 번호 순서로 부른다(뒤 각도가 이긴다)
+        return s
     def peg(s, id):
         for c in s.conn["pegs"]:
             if c["id"] == id: return s.world("peg", c)
