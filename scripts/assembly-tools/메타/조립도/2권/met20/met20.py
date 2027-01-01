@@ -111,6 +111,15 @@ for _sg in (1.0, -1.0):   # +X 모터(책 앞쪽), -X 모터(책 뒤쪽)
     for _h in ("h7", "h6"):
         s3.attach("5볼트", np.column_stack([np.cross(_X, [0.0, 1.0, 0.0]), _X, np.cross(np.cross(_X, [0.0, 1.0, 0.0]), _X)]), {"p1": (_mo, _h)}, joinOrder=2)
 s3.cam = (1.6, 1.2, False, None, None, None); s3.camSrc = "fit"   # axes_fit 03_P 0.46px
+# ── 4 ── 교재 123쪽 4번: 앞(+Z) 끝 모서리 구멍 2곳(A·H열, 메인프레임 h1·h105) 밑에 37프레임을 대고 링크볼트를 위에서, 너트를 아래에서. 링크볼트가 조향 바퀴 틀의 회전축.
+#   분홍 링: 메인프레임 앞 끝 모서리 h1·h105 ↔ 왼쪽 37프레임 C열 7행(h7) · 오른쪽 37프레임 A열 7행(h21). 프레임 긴 쪽 = Z, 인쇄 1행이 앞(+Z).
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 37프레임 2개를 메인프레임 앞쪽 모서리 구멍 밑에 대고, 링크볼트를 위에서 끼운 뒤 아래에서 너트로 조여요. 37프레임이 돌 수 있어야 해요."
+for _mh, _fh in (("h1", "h7"), ("h105", "h21")):   # -X(화면 왼쪽), +X(화면 오른쪽)
+    _lb = s4.attach("링크볼트", np.eye(3), {"p1": (base, _mh)}, hostPose=True, dir=[0, 1, 0], joinOrder=2)
+    _fr = s4.recv("37프레임", Ry(90), {_fh: (_lb, "p1")}, dir=[0, -1, 0], against=(base, _mh), holeThick=True, hostPose=True, joinOrder=1)
+    s4.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", _fr, _fh, toward=(0, -1, 0), via=(_lb, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3, hostPose=True)
+s4.cam = (0.0, 0.84, False, None, None, None); s4.camSrc = "fit"   # mkfit3d 04_P 0.72px
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u

@@ -22,8 +22,12 @@
 "noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"링크볼트": 2,
+"37프레임": 2,
+"너트": 2
+},
+"noPart": false
 },
 "5": {
 "parts": {},
