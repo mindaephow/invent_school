@@ -561,6 +561,8 @@ s24.note = "[교재 24] 로봇 상자를 뒤집어요. 건전지 케이스를 �
 _all24 = [q for st in A.steps[:23] for q in st.parts]
 _Hflip = max(float(q.p[1] + np.abs(q.R[1]) @ (np.array(q.conn["size"], float) / 2)) for q in _all24)
 s24.move_made(Group("전체", _all24), _FLIP, pivot=(0, 0, 0), shift=(0, _Hflip, 0), noGuide=True, hover=0.01)
+# 3P 케이블 줄(4번 bands)은 부품 이동을 따라오지 않는다 — 뒤집은 번호에서는 같은 줄을 뒤집은 좌표로 다시 적고, 25번에서 원래 좌표로 돌린다.
+s24.kw["bands"] = [dict({k: v for k, v in b.items() if k != "follow"}, pts=[[round(float(v), 2) for v in _FLIP @ np.array(q, float) + (0, _Hflip, 0)] for q in b["pts"]]) for b in s4.kw["bands"]]
 def _bl(part, h): return float(partlib.get(part)["holes"][[c["id"] for c in partlib.get(part)["holes"]].index(h)]["len"])
 _h12 = br39.hole("h12")["pos"]
 _zc24 = (br39.hole("h12")["pos"][2] + br39b.hole("h10")["pos"][2]) / 2
@@ -582,6 +584,7 @@ _Rm25 = _cols(-_Z, _Y, _X)   # 버튼(로컬 +z) → +X
 mb = s25.place_next("메인보드1", _Rm25, "h14", _wing, "h3", offset=(0, (_bl("22브라켓", "h3") + _bl("메인보드1", "h14")) / 2, _zc25 - 35 - _w0[2] if _w0[2] < _zc25 else _zc25 + 35 - _w0[2]), dir=[0, 1, 0], joinOrder=1)
 for _hid in ("h1", "h13", "h14", "h26"):
     s25.attach("5볼트", np.eye(3), {"p1": (mb, _hid)}, hostPose=True, joinOrder=2)
+s25.kw["bands"] = [{k: v for k, v in x.items() if k != "follow"} for x in s4.kw["bands"]]
 s25.cam = (0.85, 0.48, False, None, None, None); s25.camSrc = "fit"   # mkfit3d (fits/25_P.json, 6점 2.68px)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
