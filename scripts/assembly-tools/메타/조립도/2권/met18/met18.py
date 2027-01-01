@@ -106,8 +106,7 @@ s2.cam = (-0.16, 0.34, False, None, None, None); s2.camSrc = "fit"
 s3 = A.steps[2]; s3.kw.pop("noPart", None)
 s3.note = "[교재 3] 315프레임 두 벌을 111프레임 두 개 위에 가로질러 놓고, 끝에서 5칸 자리(1칸과 11칸)를 8볼트 4개로 22브라켓에 조여요." + s3.note[s3.note.find("\n▣"):]
 _t111 = partlib.get("111프레임")["size"][1]; _h315 = partlib.get("315프레임")["size"][1]; _h37 = partlib.get("37프레임")["size"][1]
-# 37이 315 밑 1~3열에 있어 1열 쪽 111(_f1)은 37 밑, 11열 쪽 111(_f2)은 315 바로 밑 — _f2 묶음을 37 두께만큼 올려 둘 다 닿게 한다
-s3.move_made(Group("다리2", [q for q in s1.parts if abs(q.p[2] - _f2.p[2]) < 20]), _I, pivot=(0, 0, 0), shift=(0, _h37, 0), hover=0.01, group="다리2", noGuide=True)
+# 37이 315 밑 1~3열에만 있어 11칸 쪽 315 아래는 2mm 뜬다(111 두 개는 같은 높이, 37 두께 — 추정)
 _Ry = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)   # 315의 +x(칸 번호) → +Z
 _rails = []
 _sets = [[q for q in s2.parts if abs(q.p[2] - _a.p[2]) < 20] for _a in (_a2, _a1)]   # 옮기기 전에 두 벌을 나눠 둔다
@@ -122,6 +121,25 @@ for _a, _h_col1, _h_col11 in _rails:
     for _h in (_h_col1, _h_col11):
         s3.attach("8볼트", _I, {"p1": (_a, _h)}, joinOrder=2, hostPose=True)
 s3.cam = (-0.77, 0.55, False, None, None, None); s3.camSrc = "fit"
+
+# ── 4 ── 교재 93쪽 4번: 323프레임(1열이 -Z, A줄이 +X)을 두 111 위에 315와 나란히(가운데, 111 구멍 h5·h7), 8볼트 4(1·11열 A·C)·너트 4.
+# 끝 21·23열 B줄 위에 135브라켓(2구 날개, 3구 날개는 +Z 바깥·위) 8볼트 2·너트 2. 315 두 벌의 5열 바깥 줄(h35·h5)에 20서포트 2 수나사 + 아래 너트 2.
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 323프레임을 111프레임 두 개 위 가운데에 8볼트와 너트로 조이고, 끝에 135브라켓을 8볼트와 너트로 달아요(8볼트는 모두 6개). 315프레임 5칸 바깥 줄에는 20서포트를 세우고 아래에서 너트로 조여요." + s4.note[s4.note.find("\n▣"):]
+_D = (0, -1, 0)
+_f323 = s4.place_rest("323프레임", _Ry, "h47", _f1, "h7", toward=UP, dir=list(UP), joinOrder=1)
+for _h, _hf, _f in (("h47", "h7", _f1), ("h1", "h5", _f1), ("h57", "h7", _f2), ("h11", "h5", _f2)):   # (323 구멍, 111 구멍, 111)
+    _bt = s4.attach("8볼트", _I, {"p1": (_f323, _h)}, joinOrder=2)
+    s4.place_rest("너트", _Rn, "h1", _f, _hf, toward=_D, via=(_bt, "p1"), dir=list(_D), recv=True, joinOrder=3)
+_R135 = _Ry.T   # 2구 날개 local x → -Z(21·23열), 3구 날개는 +Z 바깥·위
+_br = s4.place_rest("135브라켓", _R135, "h1", _f323, "h46", toward=UP, dir=list(UP), joinOrder=1)
+for _hb, _hf in (("h1", "h46"), ("h2", "h44")):
+    _bt = s4.attach("8볼트", _I, {"p1": (_br, _hb)}, joinOrder=2)
+    s4.place_rest("너트", _Rn, "h1", _f323, _hf, toward=_D, via=(_bt, "p1"), dir=list(_D), recv=True, joinOrder=3)
+for _a, _h in ((_a1, "h35"), (_a2, "h5")):
+    _sp = s4.attach("20서포트", _I, {"p1": (_a, _h)}, joinOrder=1)
+    s4.place_rest("너트", _Rn, "h1", _a, _h, toward=_D, via=(_sp, "p1"), dir=list(_D), recv=True, joinOrder=3)
+s4.cam = (-1.25, 0.74, False, None, None, None); s4.camSrc = "fit"
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
