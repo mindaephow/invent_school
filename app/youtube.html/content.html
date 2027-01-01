@@ -136,7 +136,7 @@
       </div>
       <div id="mustOne" hidden>
         <p><button type="button" class="ghost" id="mustBack">← 에피소드 목록</button></p>
-        <h2 id="mustTitle"></h2><div id="mustMedia"></div>
+        <h2 id="mustTitle"></h2><p id="epBar" style="margin:0 0 10px;display:flex;gap:6px" hidden><button type="button" class="ghost" id="epRename">✏ 제목·약속 수정</button><button type="button" class="ghost" id="epDelete">🗑 이 편 삭제</button></p><div id="mustMedia"></div>
         <div class="card ep" id="scriptBox"><p id="scriptBar"><button type="button" class="ghost" id="scriptEdit">✏ 대본 전체 고치기</button> <button type="button" id="scriptSave" hidden>저장</button> <button type="button" class="ghost" id="scriptCancel" hidden>취소</button> <span class="note" id="scriptMsg" role="status"></span></p><div id="studio">
           <div id="sideTabs"><button type="button" id="toolOpen">🛠 편집 도구</button><button type="button" id="sayOpen">✏ 대본 고치기</button></div>
           <aside id="tools" aria-label="만화 편집 도구" hidden>
@@ -794,7 +794,8 @@ function renderMust() {
   document.querySelector('.app').classList.toggle('wide', !!mustNo);
   if (!mustNo) return;
   const m = mustRow(), title = mustNo + '편 「' + mustRows.find((o) => o.ep === mustNo).title + '」', text = m && m.data.script || '', scenes = m && m.data.scenes || [];
-  $('mustTitle').textContent = title; { const d = m && m.data || {}, u = [mustNo, ...Object.keys(MEDIA).map((k) => d[k]), JSON.stringify(d.cuts)].join('|'); // 다시 그려도 듣던 것이 끊기지 않게, 편이나 주소가 바뀔 때만
+  $('mustTitle').textContent = title; $('epBar').hidden = !(m && m.data.title);   // 수정·삭제는 화면에서 추가한 편만(목록에 박힌 편은 제목이 코드에 있다)
+  { const d = m && m.data || {}, u = [mustNo, ...Object.keys(MEDIA).map((k) => d[k]), JSON.stringify(d.cuts)].join('|'); // 다시 그려도 듣던 것이 끊기지 않게, 편이나 주소가 바뀔 때만
     if ($('mustMedia').dataset.u !== u) { $('mustMedia').dataset.u = u; $('mustMedia').innerHTML = '<div class="tabs" style="margin-top:8px">' + Object.entries(TABS).map(([k, x]) => '<button type="button" data-mtab="' + k + '" style="padding:9px 12px">' + x[0] + '</button>').join('') + '</div>' + Object.entries(MEDIA).map(([k, x]) => '<div class="card" data-mcard="' + k + '"><b>' + x[0] + '</b> ' + (d[k] ? '' : '<span class="note">아직 없어요</span> ') +
       (k === 'code' ? '' : '<button type="button" class="ghost" data-mput="' + k + '" aria-label="' + x[0].slice(3) + (d[k] ? ' 수정' : ' 등록') + '">' + (d[k] ? '✏ 수정' : '＋ 등록') + '</button>' + (d[k] ? ' <button type="button" class="ghost" data-mdel="' + k + '" aria-label="' + x[0].slice(3) + ' 삭제">🗑 삭제</button>' : '')) + ' <span class="note" role="status" id="mm-' + k + '"></span>' +
       '<input type="file" hidden data-mfile="' + k + '" accept="' + x[1].replace(/^|,/g, (c) => c + '.') + '">' + (d[k] ? x[2].replaceAll('SRC', esc(d[k])) + (x[1] === 'mp4' ? cutList(k) : '') : '') + '</div>').join(''); showMedia(); } }
@@ -819,6 +820,19 @@ $('mustAdd').addEventListener('submit', (ev) => { ev.preventDefault();
   mustNo = ep; sel = null; undo = []; ev.target.reset();
   keepMust(ep, { title, promise, script: Array.from({ length }, (_, i) => '## ' + (i + 1) + '. 장면 ' + (i + 1) + '\n').join('\n'), scenes: Array.from({ length }, () => ({ p: [], b: [] })) });
   renderMust(); $('tabMust').scrollIntoView(); });
+// 추가한 편의 제목·약속 수정, 편 삭제
+$('epRename').addEventListener('click', () => {
+  const d = mustRow().data;
+  const title = prompt('편 제목', d.title); if (!title || !title.trim()) return;
+  const promise = prompt('오늘의 약속', d.promise || ''); if (promise === null) return;
+  keepMust(mustNo, { title: title.trim(), promise: promise.trim() }); renderMust();
+});
+$('epDelete').addEventListener('click', async () => {
+  const m = mustRow(); if (!sure('「' + m.data.title + '」 을 삭제할까요? 대본과 스토리보드도 함께 지워져요.')) return;
+  const ep = mustNo; unsaved.delete(ep); await saving; unsaved.delete(ep);
+  if (m.id) { const r = await api('ivs_youtube_episodes?id=eq.' + m.id, { method: 'DELETE' }).catch(() => null); if (!r || !r.ok) return alert('삭제하지 못했어요.'); }
+  musts.splice(musts.indexOf(m), 1); mustNo = 0; renderMust();
+});
 $('mustBack').addEventListener('click', () => {
   const m = mustRow(), ta = $('scriptText');
   if ((!ta.hidden && ta.value !== (m && m.data.script || '') || $('sayText') && $('sayText').value !== $('sayText').defaultValue) && !confirm('저장하지 않은 대본이 있어요. 버리고 나갈까요?')) return;
