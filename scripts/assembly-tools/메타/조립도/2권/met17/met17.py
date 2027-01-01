@@ -36,7 +36,7 @@ import json, sys
 import numpy as np
 from asmlib_meta import *
 
-A = Asm("met-2-met17", "로봇팔 메탈 글러브", "교재 77~85쪽 · 로봇팔 메탈 글러브 (1~26단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
+A = Asm("met-2-met17", "로봇팔 메탈 글러브", "교재 77~85쪽 · 로봇팔 메탈 글러브 (1~26단계)", camera={"target": [-70, 60, 49], "radius": 430, "theta": -0.85, "phi": 0.85},
         listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met17_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
@@ -586,6 +586,32 @@ for _hid in ("h1", "h13", "h14", "h26"):
     s25.attach("5볼트", np.eye(3), {"p1": (mb, _hid)}, hostPose=True, joinOrder=2)
 s25.kw["bands"] = [{k: v for k, v in x.items() if k != "follow"} for x in s4.kw["bands"]]
 s25.cam = (0.85, 0.48, False, None, None, None); s25.camSrc = "fit"   # mkfit3d (fits/25_P.json, 6점 2.68px)
+
+# ── 26 ── 교재 85쪽 26번: 선 연결(부품 없음). 전원(건전지 케이스 → 메인보드 BAT) · 터치센서 → IN A · 서보모터 → OUT 3(검정 선 위).
+#   선은 잭 + 짧은 토막만(5_부품사전 '3P 케이블'). 핀: OUT 3 = 로컬 x -15.4, IN A = INPUT 안쪽 첫 줄 x +10.2(책 26번 사진), z -27.75·-26·-24.25, 검정이 -z(책 위쪽).
+_V = lambda q, x, y, z: [round(float(v), 2) for v in q.p + q.R @ np.array((x, y, z), float)]
+def _ln(pts, r, c): return {"pts": pts, "closed": False, "r": r, "color": c}
+def _tie3(q, x, y, z, c): return _ln([_V(q, x, y, z - 2.7), _V(q, x, y, z + 2.7)], 1.8, c)
+def _jack(x, col, bend):   # 메인보드 3P 잭 + 짧은 3선 + 짝 색 띠
+    out = [_ln([_V(mb, x, 6.4, -26.0), _V(mb, x, 11.5, -26.0)], 2.4, 0x111111)]
+    for dz, c in ((-1.75, 0x111111), (0.0, 0xe8dfc4), (1.75, 0xe8dfc4)):
+        out.append(_ln([_V(mb, x, 11.5, -26.0 + dz), _V(mb, x, 18, -27 + dz), _V(mb, x + bend, 22, -34 + dz), _V(mb, x + 2 * bend, 19, -41 + dz)], 0.7, c))
+    return out + [_tie3(mb, x, 14.5, -26.0, col)]
+_power = ([_ln([_V(mb, -16.5, 1.5, 35.5), _V(mb, -16.5, 1.5, 40.5)], 2.4, 0x111111), _ln([_V(mb, -16.5, 1.5, 40.5), _V(mb, -18, 0, 46), _V(mb, -22, -6, 49)], 1.2, 0x111111), _tie3(mb, -16.5, 1.5, 38.5, 0xff2d75),
+           _ln([_V(case, 0, 0, 35.5), _V(case, 0, 0, 40.5)], 2.4, 0x111111), _ln([_V(case, 0, 0, 40.5), _V(case, 2, 0, 47)], 1.2, 0x111111), _tie3(case, 0, 0, 38.5, 0xff2d75)])
+_cables = _power + _jack(10.2, 0x22c55e, 2.0) + _jack(-15.4, 0xef4444, -2.0) + [_ln([_V(sv, 42.0, -14.0, -2.7), _V(sv, 42.0, -14.0, 2.7)], 1.8, 0xef4444)]
+for _z, _c in ((2.25, 0x111111), (0.0, 0xe8dfc4), (-2.25, 0xe8dfc4)):   # 서보 쪽: 부품 선 토막 끝(로컬 x 31.7)에서 이어 보이게
+    _cables.append(_ln([_V(sv, 31.0, -14.0, _z), _V(sv, 42.0, -14.0, _z)], 0.8, _c))
+# 모드 불 7번 = 2·3번 칸(design-assembly.js met17, leds [2,3]). 메타 보드 칸 x -5.5·+4.5, z -15.5, 높이 6.3
+_mode = [_ln([_V(mb, x - 1.6, 6.3, -15.5), _V(mb, x + 1.6, 6.3, -15.5)], 1.45, 0x29a9e0) for x in (-5.5, 4.5)]
+_base = s25.kw["bands"]
+s25.kw["bands"] = _base + [dict(b, follow="25:%d" % s25.parts.index(mb)) for b in _mode]
+s26 = SKEL[25]; s26.kw.pop("noPart", None); s26.kw["madeNoPart"] = True
+s26.note = "[교재 26]\n1. 전원 케이블을 연결합니다.\n2. 터치센서 케이블은 IN A 에 연결합니다.\n3. 서보모터 케이블은 OUT 3 에 연결합니다.\n▶ 검정색 선이 위로 오게 연결합니다."
+s26.kw["bands"] = _base + _mode + _cables
+s26.cam = (1.5708, 0.05, False, None, None, None); s26.camSrc = "fit"
+A.meta["finalBands"] = s26.kw["bands"]
+A.meta["finalSlot"] = 0
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
