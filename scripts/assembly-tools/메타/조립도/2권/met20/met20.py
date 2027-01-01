@@ -342,6 +342,19 @@ for _mhs in (("h117", "h115"), ("h107", "h105")):
         _g = _b.peg("p1")
         s20.place_next("너트", _Rb @ Rx(180), "h1", _mf2, _mh, tuple(float(v) for v in -(_mfh + _nh) / 2 * _n19), dir=[float(v) for v in -_n19], joinOrder=3, recv=True, thick=_nh, marks=[rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)])
 s20.cam = (-0.01, 0.98, False, None, None, None); s20.camSrc = "fit"   # mkfit3d 20_M 0.24px(11점)
+# ── 21 ── 교재 128쪽 21번(창고 6, 새 묶음): 건전지 케이스(날개가 위, 몸은 아래) 날개 위에 메인보드1 날개를 겹치고, 40서포트 2 를 버튼 쪽 양 모서리에 세워(수나사 위) 아래에서 8볼트 2.
+#   분홍 링 4곳 = 두 날개의 버튼 쪽 모서리 구멍(메인보드 h1·h14, 케이스 h14·h1). 버튼·전원선 = 차의 뒤(-Z, 22번 그림) → 22번은 평행 이동만.
+s21 = A.steps[20]; s21.kw.pop("noPart", None)
+s21.note = "[교재 21] 건전지 케이스 날개 위에 메인보드 날개를 겹치고, 버튼 쪽 양 모서리에 40서포트를 세운 뒤 아래에서 8볼트 2개를 조여요."
+_cs21 = s21.place("건전지 케이스", Rx(180), (0, partlib.get("건전지 케이스")["size"][1] / 2, 0), joinOrder=1)
+_b21 = [s21.attach("8볼트", Rx(180), {"p1": (_cs21, _h)}, joinOrder=3) for _h in ("h1", "h14")]   # 케이스 h1(-X)·h14(+X) = 메인보드 h14·h1 아래
+_mb21 = s21.recv("메인보드1", Ry(180), {"h14": (_b21[0], "p1"), "h1": (_b21[1], "p1")}, dir=[0, 1, 0], against=(_cs21, "h1"), holeThick=True, joinOrder=1)
+for _b, _h in zip(_b21, ("h14", "h1")):
+    s21.recv("40서포트", Rx(180), {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_mb21, _h), holeThick=True, joinOrder=2)
+# 건전지 선 = 짧은 토막만(케이스 버튼 쪽 면 로컬 (0,0,35.5), 모터선 표시 규칙)
+_c21 = _cs21.p + _cs21.R @ np.array([0.0, 0.0, 35.5])
+s21.kw["bands"] = [{"pts": [[round(float(v), 2) for v in _c21 + np.array(_o, float)] for _o in ((0, 0, 0), (0, -1.0, -5.5), (-2.0, -3.5, -10.5))], "closed": False, "r": 1.2, "color": 0x111111, "follow": "21:%d" % s21.parts.index(_cs21)}]
+s21.cam = (2.77, 0.66, False, None, None, None); s21.camSrc = "fit"   # mkfit3d 21_M 2.45px(7점)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
