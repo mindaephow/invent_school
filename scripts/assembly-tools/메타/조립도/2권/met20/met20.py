@@ -141,7 +141,22 @@ s6.move_made(Group("5번 조립", list(s5.parts)), np.eye(3), shift=_hb["pos"] +
 for _fr, _fh, _bh in ((_fr4[0], "h1", "h1"), (_fr4[1], "h15", "h15")):
     _lb = s6.attach("링크볼트", np.eye(3), {"p1": (_f115, _bh)}, dir=[0, 1, 0], joinOrder=2)
     s6.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", _fr, _fh, toward=(0, -1, 0), via=(_lb, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3, hostPose=True)
-s6.cam = (0.02, 0.81, False, None, None, None); s6.camSrc = "fit"   # mkfit3d 06_M 0.80px
+s6.cam = (-0.02, 0.86, False, None, None, None); s6.camSrc = "fit"   # mkfit3d 06_M 2.02px(10점, 왼쪽 칸 중심)
+# ── 7 ── 교재 124쪽 7번: 6번 묶음을 긴 축(Z) 둘레로 180° 뒤집어 아랫면(검은 면)이 위. 23브라켓 2개의 눕힌 날개(h1·h2)를 두 37프레임 가운데 줄(z=70) 바깥 두 열에 대고, 8볼트 4개(프레임 → 브라켓), 너트 4개(브라켓 위).
+#   분홍 링: 브라켓 h1(바깥)·h2(안) ↔ 오른쪽 37프레임 h4·h18, 왼쪽 37프레임 h18·h4 (x ±35·±45, z 70). 세운 날개는 바깥 끝. 책에 뒤집기 화살표는 없지만 그림이 뒤집혀 있어 뒤집기 장면을 둔다.
+s7 = A.steps[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 조립을 뒤집어 검은 면이 위로 오게 놓아요. 23브라켓 2개를 37프레임 가운데 줄에 올리고, 8볼트 4개를 아래에서 끼운 뒤 위에서 너트로 조여요. 세운 날개는 바깥쪽이에요."
+_all7 = list(A.parts); _piv7 = base.p.copy()
+_ylo7 = min(float((_FZ @ (q.p - _piv7))[1] + _piv7[1] - (np.abs(_FZ @ q.R) @ (np.array(q.conn.get("size") or partlib.get(q.n)["size"], float) / 2))[1]) for q in _all7)
+s7.move_made(Group("6번 조립", _all7), _FZ, pivot=_piv7, shift=(0, -_ylo7, 0), dir=[0, 1, 0], hover=0.01, group="6번 조립 뒤집기", noGuide=True)
+s7.kw["bookMark"] = {"type": "flip", "label": "7 뒤집기"}
+for _fr, _R0, _ho, _hi in ((_fr4[1], np.diag([1.0, -1.0, -1.0]), "h4", "h18"), (_fr4[0], np.diag([-1.0, -1.0, 1.0]), "h18", "h4")):   # (프레임, 원래 자세, 바깥 구멍, 안 구멍)
+    _bo = s7.attach("8볼트", _FZ, {"p1": (_fr, _ho)}, hostPose=True, dir=[0, -1, 0], joinOrder=2)
+    _bi = s7.attach("8볼트", _FZ, {"p1": (_fr, _hi)}, hostPose=True, dir=[0, -1, 0], joinOrder=2)
+    _br = s7.recv("23브라켓", _FZ @ _R0, {"h1": (_bo, "p1"), "h2": (_bi, "p1")}, dir=[0, 1, 0], against=(_fr, _ho), holeThick=True, hostPose=True, joinOrder=1)
+    for _b, _h in ((_bo, "h1"), (_bi, "h2")):
+        s7.place_rest("너트", _FZ @ np.diag([1.0, -1.0, -1.0]), "h1", _br, _h, toward=(0, 1, 0), via=(_b, "p1"), recv=True, holeFace=True, dir=[0, 1, 0], joinOrder=3)
+s7.cam = (0.0, 0.84, False, None, None, None); s7.camSrc = "fit"   # mkfit3d 07_M 2.06px(16점)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u

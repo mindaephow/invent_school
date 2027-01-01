@@ -33,3 +33,10 @@ if "tie1" not in have:
     for k, nut5, b, nut in (("1", 5, 3, 9), ("2", 6, 4, 10)):
         patch("ivs_assembly_joint_groups", "assembly_id=eq.%s&group_id=eq.knuckle%s" % (A, k), {"members": [{"name": n} for n in ("37프레임 %s번" % k, "링크볼트 %s번" % k, "너트 %d번" % nut5, "링크볼트 %d번" % b, "너트 %d번" % nut)]})
 else: print("6번 이미 등록됨")
+
+# 7번: 23브라켓은 37프레임에 8볼트 2개로 붙는다(관절 아님) → 앞바퀴 틀 묶음에 더한다.
+for k, names in (("1", ["23브라켓 2번", "8볼트 5번", "8볼트 6번", "너트 13번", "너트 14번"]), ("2", ["23브라켓 1번", "8볼트 3번", "8볼트 4번", "너트 11번", "너트 12번"])):
+    g = q.get("ivs_assembly_joint_groups", "assembly_id=eq.%s&group_id=eq.knuckle%s&select=members" % (A, k))[0]["members"]
+    new = [{"name": n} for n in names if n not in {m["name"] for m in g}]
+    if new: patch("ivs_assembly_joint_groups", "assembly_id=eq.%s&group_id=eq.knuckle%s" % (A, k), {"members": g + new})
+    else: print("7번 이미 등록됨", k)
