@@ -297,7 +297,8 @@ _WHEEL_SEGS = {"중간바퀴": [
     (np.array([31.5, 0.0, 0.0]), np.array([6.5, 16.0, 38.0]), np.eye(3)), (np.array([-31.5, 0.0, 0.0]), np.array([6.5, 16.0, 38.0]), np.eye(3)),     # 바깥 테 r 25~38, y −16~16
     (np.array([0.0, 0.0, 31.5]), np.array([25.0, 16.0, 6.5]), np.eye(3)), (np.array([0.0, 0.0, -31.5]), np.array([25.0, 16.0, 6.5]), np.eye(3))]}
 
-for _n, _b in {"DC모터": [((0, -1.5, 0), (18.5, 17, 10)), ((25, 7, 0), (3.5, 1.5, 10)), ((-25, 7, 0), (3.5, 1.5, 10))],   # 메타: 귀 달린 모터·L 브라켓은 판·날개·귀로 쪼갠다(check_local_meta.js META_BOXES 와 같은 값)
+for _n, _b in {"서보모터": [((0, -1.5, 0), (20, 17, 10)), ((23.5, 7, 0), (3.5, 1.5, 10)), ((-23.5, 7, 0), (3.5, 1.5, 10))],   # 몸통 x ±20 + 귀 x 20~27, y 5.5~8.5 (DB STL 실측, met15 1번 귀 밑 30서포트 오탐 2027-01-01)
+               "DC모터": [((0, -1.5, 0), (18.5, 17, 10)), ((25, 7, 0), (3.5, 1.5, 10)), ((-25, 7, 0), (3.5, 1.5, 10))],   # 메타: 귀 달린 모터·L 브라켓은 판·날개·귀로 쪼갠다(check_local_meta.js META_BOXES 와 같은 값)
                "22브라켓": [((0, -9.25, 0), (9.75, 0.5, 4.5)), ((9.25, 0, 0), (0.5, 9.75, 4.5))], "23브라켓": [((0, -9.25, 0), (9.75, 0.5, 4.5)), ((9.25, 0, 0), (0.5, 9.75, 4.5))], "39브라켓": [((0, -4.25, 0), (9.75, 0.5, 9.5)), ((9.25, 0, 0), (0.5, 4.75, 9.5))]}.items():
     _BENT_LEGS[_n] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in _b]
 
@@ -435,7 +436,8 @@ def tool_pose(A):
                 key = "%d:%d" % (j, i)
                 if last.get(key) != v: last[key] = v; out.setdefault(str(k), {})[key] = v
     fin = len(A.steps) + 1   # 완성 화면에만 따로 준 자세(poseAt[len+1], minidump 적재함) — 화면이 그것을 그리므로 도구도 같은 값을 본다
-    if xform_at(A.meta, fin) != xform_at(A.meta, len(A.steps)):   # 완성 화면만 기울이는 xform(met01) — 도구도 같은 자세를 적는다
+    lf = lambda k_: float((A.meta.get("lift") or {}).get(str(k_)) or 0)
+    if xform_at(A.meta, fin) != xform_at(A.meta, len(A.steps)) or lf(fin) != lf(len(A.steps)):   # 완성 화면만 기울이는 xform(met01) 또는 완성만 다른 띄움(lift, met15) — 도구도 같은 자세를 적는다
         import stepchecks_meta as stepchecks
         for j, st in enumerate(A.steps, 1):
             for i, q in enumerate(st.parts):

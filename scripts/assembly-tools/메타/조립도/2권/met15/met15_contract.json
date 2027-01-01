@@ -1,91 +1,172 @@
 {
 "1": {
-"parts": {},
-"noPart": true
+"parts": {
+"서보모터": 1,
+"5볼트": 3,
+"30서포트": 3
+},
+"noPart": false
 },
 "2": {
-"parts": {},
-"noPart": true
+"parts": {
+"37프레임": 1,
+"5볼트": 4,
+"10서포트": 4,
+"8볼트": 1,
+"17프레임": 1,
+"모터 혼": 1,
+"너트": 1
+},
+"noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 1
+},
+"noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"20서포트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 4
+},
+"noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"323프레임": 2,
+"5볼트": 4
+},
+"noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"115프레임": 1,
+"5볼트": 2,
+"40서포트": 2
+},
+"noPart": false
 },
 "8": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 2
+},
+"noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 2,
+"32볼트": 2,
+"20서포트": 2
+},
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 2
+},
+"noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인프레임": 1,
+"20서포트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 2,
+"111프레임": 4,
+"8볼트": 8,
+"너트": 8,
+"17프레임": 4
+},
+"noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"22브라켓": 2,
+"30서포트": 4
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4
+},
+"noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4
+},
+"noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"23브라켓": 1,
+"8볼트": 1,
+"모터 혼": 1,
+"너트": 2,
+"10서포트": 1
+},
+"noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"DC모터": 1,
+"모터볼트": 1
+},
+"noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"39브라켓": 1,
+"10서포트": 2
+},
+"noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 5,
+"너트": 6,
+"23브라켓": 1,
+"모터 혼": 1,
+"10서포트": 3,
+"DC모터": 1,
+"모터볼트": 1,
+"39브라켓": 1
+},
+"noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4
+},
+"noPart": false
 },
 "21": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 3
+},
+"noPart": false
 },
 "22": {
-"parts": {},
-"noPart": true
+"parts": {
+"건전지 케이스": 1,
+"메인보드1": 1,
+"8볼트": 4
+},
+"noPart": false
 },
 "23": {
 "parts": {},
