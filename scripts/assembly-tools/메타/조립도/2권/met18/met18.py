@@ -189,6 +189,20 @@ for _x in (5, 55):
         s8.place_rest("너트", _I, "h1", _br, _h, toward=UP, via=(_sp, "p1"), dir=list(UP), recv=True, holeFace=True, joinOrder=2)
 s8.cam = (0.91, 0.72, False, None, None, None); s8.camSrc = "fit"
 
+# ── 9 ── 교재 94쪽 9번: 서보모터를 8번 23브라켓 두 개의 3구 날개 바깥(-Z) 면에 대고 귀 위 구멍(h2·h4) ↔ 날개 맨 위 구멍(h5) 을 8볼트 2(앞에서)·너트 2(뒤, 넓은 면이 브라켓).
+# 출력축 -Z(local +y), 축·선 쪽(local +x)은 +X(책 화면 왼쪽). 볼트 겹침 = 귀 3 + 날개 1 + 너트 2.
+s9 = A.steps[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 서보모터 귀의 위쪽 구멍을 두 23브라켓 맨 위 구멍에 대고, 8볼트 2개와 너트 2개로 조여요. 서보모터는 먼저 메인보드 OUT 3 에 연결해 영점을 잡아요." + s9.note[s9.note.find("\n▣"):]
+_brs = {round(float(q.p[0])): q for q in s8.parts if q.n == "23브라켓"}
+_Rsv = np.column_stack([(1, 0, 0), (0, 0, -1), (0, 1, 0)]).astype(float)   # 서보 local x=+X, y(축)=-Z, z=+Y
+_th = (_brs[55].hole("h5")["len"] + next(h["len"] for h in partlib.get("서보모터")["holes"] if h["id"] == "h4")) / 2
+_sv = s9.place_next("서보모터", _Rsv, "h4", _brs[55], "h5", offset=(0, 0, -_th), dir=[0, 0, -1], joinOrder=1)
+_Rnb = np.column_stack([(1, 0, 0), (0, 0, 1), (0, -1, 0)]).astype(float)   # 너트 넓은 면(-y)이 -Z(브라켓 쪽)
+for _x, _h in ((5, "h2"), (55, "h4")):
+    _bt = s9.attach("8볼트", _Rsv, {"p1": (_sv, _h)}, joinOrder=2)   # 머리 앞(-Z), 나사 +Z
+    s9.place_rest("너트", _Rnb, "h1", _brs[_x], "h5", toward=(0, 0, 1), via=(_bt, "p1"), dir=[0, 0, 1], recv=True, holeFace=True, joinOrder=3)
+s9.cam = (2.60, 0.89, False, None, None, None); s9.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

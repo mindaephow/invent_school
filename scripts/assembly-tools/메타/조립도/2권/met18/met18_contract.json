@@ -62,8 +62,12 @@
 "noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"서보모터": 1,
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "10": {
 "parts": {},
