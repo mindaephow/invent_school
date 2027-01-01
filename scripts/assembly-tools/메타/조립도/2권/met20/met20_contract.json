@@ -62,8 +62,10 @@
 "noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"링크너트": 2
+},
+"noPart": false
 },
 "10": {
 "parts": {},

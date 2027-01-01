@@ -40,3 +40,13 @@ for k, names in (("1", ["23브라켓 2번", "8볼트 5번", "8볼트 6번", "너
     new = [{"name": n} for n in names if n not in {m["name"] for m in g}]
     if new: patch("ivs_assembly_joint_groups", "assembly_id=eq.%s&group_id=eq.knuckle%s" % (A, k), {"members": g + new})
     else: print("7번 이미 등록됨", k)
+
+# 9번: 앞바퀴(작은바퀴+5볼트+5서포트+링크너트)는 23브라켓 구멍에 5서포트 수나사 한 곳으로 물려 돈다(링크너트를 살짝 풀어 둠). -X 바퀴 1번은 knuckle2, +X 바퀴 2번은 knuckle1 에 올라탄다.
+if "wheel1" not in have:
+    for k, knuckle, bolt, side in (("1", "knuckle2", 13, "오른쪽"), ("2", "knuckle1", 14, "왼쪽")):
+        post("ivs_assembly_joint_groups", [dict(assembly_id=A, group_id="wheel" + k, name=side + " 앞바퀴", parent_group_id=knuckle, kind="body", link_length=None, root_joint_id="wheel" + k,
+            members=[{"name": n} for n in ("작은바퀴 %s번" % k, "5서포트 %s번" % k, "5볼트 %d번" % bolt, "링크너트 %s번" % k)], note="8~9번 앞바퀴.")])
+        post("ivs_assembly_joints", [dict(assembly_id=A, joint_id="wheel" + k, name=side + " 앞바퀴 축(5서포트)", step=9, group_id="wheel" + k, kind="axis", rides_group_id=None, is_driver=False,
+            part_a="5서포트 %s번" % k, part_b="23브라켓 %s번" % k, pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+            note=NOTE + side + " 앞바퀴가 23브라켓 구멍의 5서포트 나사를 축으로 돈다.")])
+else: print("9번 이미 등록됨")

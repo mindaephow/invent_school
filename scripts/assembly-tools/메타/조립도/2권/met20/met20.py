@@ -171,6 +171,21 @@ for _w in _w8:
     _pg8 = _bt.peg("p1")   # 서포트 안내점 = 볼트 끝(암나사에 들어가는 자리)
     s8.place_next("5서포트", _wR, "h1", _w, "h1", (0, -_under8 + _sl8 - _sh8, 0), dir=[0, 1, 0], marks=[[round(float(v), 3) for v in _pg8["pos"] + _pg8["dir"] * _pg8["len"] / 2]], recv=True, joinOrder=1)
 s8.cam = (-0.01, 0.88, False, None, None, None); s8.camSrc = "fit"   # mkfit3d 08_P 1.29px(16점, 오른쪽 칸 중심. 간격·허브 높이는 composefit 으로 함께 풂)
+# ── 9 ── 교재 124쪽 9번: 8번 바퀴 묶음(작은바퀴·5서포트·5볼트)의 수나사를 23브라켓 세운 날개 끝 구멍(h5)에 바깥에서 안쪽으로 넣고, 안쪽에서 링크너트 2개. 좌우 거울. 바퀴가 돌 수 있게 너트는 살짝 푼다.
+#   분홍 링: 바퀴 가운데(5서포트 수나사) ↔ 날개의 프레임에서 가장 먼 구멍(h5, 그 아래 h4·h3 은 책에 빈 구멍) ↔ 링크너트
+s9 = A.steps[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 8번에서 만든 바퀴 2개의 나사를 23브라켓 세운 날개 끝 구멍에 바깥에서 끼우고, 안쪽에서 링크너트로 조여요. 꽉 조인 다음 바퀴가 잘 돌도록 약간 풀어줘요."
+import copy
+_br9 = sorted([q for q in s7.parts if q.n == "23브라켓"], key=lambda q: q.p[0])   # [-X, +X]
+for _k, (_sg, _br) in enumerate(zip((-1.0, 1.0), _br9)):
+    _unit = [_w8[_k]] + [q for q in s8.parts if q.n in ("5서포트", "5볼트") and abs(q.p[0] - _w8[_k].p[0]) < 1.0]
+    _sup = next(q for q in _unit if q.n == "5서포트")
+    _R9 = Rz(90.0 * _sg)   # 서포트 수나사(위) → 차체 안쪽(-sg X)
+    _c = copy.copy(_sup); _c.R = _R9 @ _sup.R
+    _sh = merge_shift(_c, "p1", _br, "h5")
+    s9.move_made(Group("8번 바퀴 %d" % (_k + 1), _unit), _R9, pivot=_sup.p.copy(), shift=_sh, dir=[_sg, 0, 0], hover=mv._len_along(_sup, np.array([0.0, 1.0, 0.0])) + mv.auto_hover.__defaults__[0], group="바퀴 %d" % (_k + 1), marks="auto")
+    s9.place_rest("링크너트", Rz(90.0 * _sg), "h1", _br, "h5", toward=(-_sg, 0, 0), via=(_sup, "p1"), recv=True, holeFace=True, dir=[-_sg, 0, 0], joinOrder=3)
+s9.cam = (0.80, 1.09, False, [(-95.0, 15.0, 70.0), (75.0, 15.0, 70.0), (0.0, 75.0, -60.0), (0.0, 0.0, -50.0)], None, None); s9.camSrc = "fit"   # mkfit3d 09_M 0.78px(8점, 왼쪽 칸)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
