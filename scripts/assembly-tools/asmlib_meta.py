@@ -924,7 +924,7 @@ class Step:
 
 def _peg_occupied_by(A, host, gid, skip, step=None):
     """host 의 돌기 gid 가 이미 들어가 있는 다른 부품(구멍 하나라도 축 어긋남 ≤1.2mm·돌기와 구멍 구간이 1mm 이상 겹침)의 이름, 없으면 None."""
-    if host.n in ("T축", "8볼트", "12볼트", "너트", "서보고정볼트") or host.n.endswith("축"): return None   # 축·볼트는 여러 판을 지나는 부품(규칙 7 은 리벳·블록·서보·모터 돌기)
+    if host.n in ("T축", "8볼트", "12볼트", "너트", "서보고정볼트") or host.n.endswith(("축", "볼트", "서포트")): return None   # 축·볼트는 여러 판을 지나는 부품(규칙 7 은 리벳·블록·서보·모터 돌기). 5볼트도 겹친 판을 지난다(프로보 테크닉과 같게, met21 1번)
     g = host.peg(gid); d = g["dir"]; hide = (step.kw.get("hideMade") or {}) if step is not None else {}   # 이 번호에서 숨긴 앞 부품(다른 창고)은 같은 자리여도 보지 않는다(A3)
     for o in A.parts:
         if o is host or o is skip or not o.conn or str(o.step.index) in hide: continue
