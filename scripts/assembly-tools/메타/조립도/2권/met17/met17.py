@@ -167,6 +167,39 @@ s4.kw["bands"] = ([_line(_tw(-11 + d, 4, -9), _tw(-11 + d, 4, -19), 1.3, 0x11111
 s4.kw["bandsHideAt"] = [_i + 1 for _i in range(4, 26) if "4" in A.steps[_i].kw.get("hideMade", {})]
 s4.cam = (0.80, 1.22, False, None, None, None); s4.camSrc = "fit"   # mkfit3d (fits/04_P.json, 10점 1.73px)
 
+# ── 5 ── 교재 78쪽 5번: 창고 3 — 반대쪽 옆판. 1번과 거울: 메인프레임을 눕히고(1열 = +X, A행 = 앞 +Z) 22브라켓 2개를 11열·4열의 A·B행(세운 날개가 앞 +Z, 책 그림의 왼쪽),
+#   39브라켓은 5·4열 H행(3구 날개가 뒤 -Z 에서 위로). 분홍 링 6개를 판 모서리 4곳 homography 로 읽음(x=-35·+25 z=25·35, x=15·25 z=-25).
+s5 = SKEL[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 새 메인프레임에 22브라켓 2개를 밑에서 5볼트 4개로(나사산이 있어 너트 없이), 39브라켓 1개를 위에서 8볼트 2개와 밑의 너트 2개로 조립해요. 1번 옆판과 거울 모양이에요."
+pl5 = s5.place("메인프레임", np.eye(3), (0.0, _t / 2 + _tip, 0.0))
+def _h5(col, row): return next(c["id"] for c in pl5.conn["holes"] if abs(c["pos"][0] - (-55, -45, -35, -25, -15, -5, 0, 5, 15, 25, 35, 45, 55)[13 - col]) < 0.1 and abs(c["pos"][2] - {"A": 35, "B": 25, "H": -25, "I": -35}[row]) < 0.1)
+for _c in (11, 4):                                      # 22브라켓 2개(세운 날개가 앞 = +Z)
+    _ba, _bb5 = (s5.attach("5볼트", _FLIP, {"p1": (pl5, _h5(_c, _r))}, joinOrder=2) for _r in ("A", "B"))
+    s5.recv("22브라켓", _cols(_Z, _Y, -_X), {"h1": (_ba, "p1"), "h2": (_bb5, "p1")}, dir=[0, 1, 0], against=(pl5, _h5(_c, "A")), holeThick=True, joinOrder=1)
+br39b = s5.place_rest("39브라켓", _cols(-_Z, _Y, _X), "h7", pl5, _h5(4, "H"), toward=(0, 1, 0), dir=[0, 1, 0], joinOrder=1)   # 3구 날개가 뒤(-Z)에서 위로
+br39b.extra["arrowFrom"] = {"name": "메인프레임", "hole": _h5(4, "H"), "myHole": "h7", "into": True}
+for _hid in ("h7", "h9"):
+    _b8 = s5.attach("8볼트", np.eye(3), {"p1": (br39b, _hid)}, joinOrder=2)
+    s5.recv("너트", _FLIP, {"h1": (_b8, "p1")}, joinOrder=3)
+s5.cam = (0.66, 0.70, False, None, None, None); s5.camSrc = "fit"   # mkfit3d (fits/05_P.json, 10점 1.49px)
+
+# ── 6 ── 교재 78쪽 6번: 5번 묶음을 반대쪽 옆판으로 세워(검은 면이 안쪽 -Z, A행이 위) 아래 30서포트 2개의 돌기를 판 아래 구멍(9·8열 I행)에 끼우고 바깥에서 너트 2개.
+s6 = SKEL[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 5번 묶음을 검은 면이 안쪽을 보게 세워, 아래쪽 30서포트 2개의 돌기를 판 아래 구멍에 끼우고 바깥에서 너트 2개로 조여요."
+_R6 = _cols(_X, -_Z, _Y)
+_s30 = [q for q in s4.parts if q.n == "30서포트"]
+_pg6 = [(q, q.peg("p1")) for q in _s30]
+_root6 = np.mean([g["pos"] - g["dir"] * g["len"] / 2 for _, g in _pg6], axis=0)   # 30서포트 앞 끝면
+_mx = float(np.mean([g["pos"][0] for _, g in _pg6])); _my = float(np.mean([g["pos"][1] for _, g in _pg6]))
+_goal6 = np.array((0.0, _my - (_R6 @ np.array((0.0, 0.0, -35.0)))[1], _root6[2] + _t / 2))   # 판 I행(로컬 z=-35)이 돌기 높이에, 검은 면이 서포트 끝면에
+assert abs(_mx - (-10.0)) < 0.5, "30서포트 돌기 x 가 9·8열(-15,-5)이 아니다: %s" % _mx
+s6.move_made(Group("5번", list(s5.parts)), _R6, pivot=pl5.p.copy(), shift=_goal6 - pl5.p, dir=_fwd, marks="auto", recv=[pl5])
+_hv6 = max(m["hover"] for m in s6.kw["moveMade"].values()) + _pg6[0][1]["len"] + _mv.auto_hover.__defaults__[0]
+def _under6(g): return min((h["id"] for h in pl5.conn["holes"]), key=lambda i: float(np.linalg.norm((pl5.hole(i)["pos"] - g["pos"])[:2])))
+for _q, _g in _pg6:
+    s6.place_rest("너트", _Q, "h1", pl5, _under6(_g), toward=(0, 0, 1), via=(_q, "p1"), dir=_fwd, recv=True, joinOrder=3, hover=_hv6)
+s6.cam = (-0.45, 1.3, False, None, None, None); s6.camSrc = "eye"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

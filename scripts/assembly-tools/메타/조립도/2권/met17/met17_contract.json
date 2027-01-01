@@ -36,12 +36,21 @@
 "noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인프레임": 1,
+"5볼트": 4,
+"22브라켓": 2,
+"39브라켓": 1,
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 2
+},
+"noPart": false
 },
 "7": {
 "parts": {},
