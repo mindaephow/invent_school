@@ -276,6 +276,26 @@ s16.place_rest("너트", np.eye(3), "h1", br16, "h4", [0, 1, 0], recv=True, via=
 s15.cam = (-0.80, 0.91, False, None, None, None); s15.camSrc = "fit"
 s16.cam = (-0.90, 1.05, False, None, None, None); s16.camSrc = "eye"
 
+# ── 17 ── 교재 53쪽 17번(창고 9): DC모터(육각 축 위, 긴 축 X — 축·선 쪽이 +X) 위에 16번 묶음을 눕혀(2구 날개 = 바닥 수평·8볼트 머리 위, 3구 날개 = 뒤 −Z 에 세움·너트 앞) 모터 혼 육각 홈을 축에 끼우고,
+#   모터볼트를 23브라켓 남은 구멍 h2 → 모터 혼 h2 → 축 가운데 나사 구멍에 위에서 조임
+s17 = A.steps[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 16번에서 만든 것을 눕혀 모터 혼의 육각 홈을 DC모터 축에 끼우고, 위에서 모터볼트로 조여요."
+s17.cam = (-0.63, 0.66, False, None, None, None); s17.camSrc = "fit"
+_horn = [q for q in s16.parts if q.n == "모터 혼"][0]
+_R17 = np.array([[-1.0, 0, 0], [0, 0, 1], [0, 1, 0]])   # 16번 자세 → 눕힘(뒤 −Z 세운 날개·앞 +Z 수평 날개)
+s17.move_made(Group("16번 브라켓 묶음", list(s16.parts)), _R17, pivot=br16.p.copy(), dir=[0, 1, 0], group="16번 브라켓 묶음", marks="auto", recv=(_horn,))
+m17 = s17.attach("DC모터", np.eye(3), {"p1": (_horn, "h3")}, hostPose=True, joinOrder=1)   # 자리는 결합에서 계산(작업대의 받침 부품 — 모터는 움직이지 않는다)
+for _k in ("recv", "dir", "marks", "hover"): m17.extra.pop(_k, None)
+m17.extra["noGuide"] = True
+s17.attach("모터볼트", np.eye(3), {"p1": (br16, "h2")}, hostPose=True, joinOrder=3)
+
+# ── 18 ── 교재 53쪽 18번(창고 10, 새 묶음 — 한 벌): 39브라켓(3×3 구멍 날개 바닥·3구 날개 뒤 −Z 에 세움) 세운 날개 양끝 구멍에 10서포트를 뒤에서 대고 수나사를 앞(+Z)으로
+s18 = A.steps[17]; s18.kw.pop("noPart", None)
+s18.note = "[교재 18] 39브라켓 세운 날개의 양끝 구멍에 10서포트 2개의 나사를 뒤에서 끼워 조여요(가운데 구멍은 비워요)."
+s18.cam = (0.0, 0.74, False, None, None, None); s18.camSrc = "fit"
+bk18 = s18.place("39브라켓", rot_y(90), (0, partlib.get("39브라켓")["size"][1] / 2, 0))   # 새 창고 첫 부품(바닥에 날개)
+_sp18 = [s18.attach("10서포트", rot_x(-90), {"p1": (bk18, _h)}, joinOrder=1) for _h in ("h10", "h12")]
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u + (" (16~19번 2개 만들기)" if _i == 16 else "")
 
