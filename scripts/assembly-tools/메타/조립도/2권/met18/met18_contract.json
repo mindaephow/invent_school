@@ -17,8 +17,10 @@
 "noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 4
+},
+"noPart": false
 },
 "4": {
 "parts": {},

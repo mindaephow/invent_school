@@ -102,6 +102,27 @@ for _a in (_a1, _a2):
         s2.recv("너트", _Rn, {"h1": (_bt, "p1")}, dir=[0, -1, 0], against=(_b, _h), holeThick=True, joinOrder=3)
 s2.cam = (-0.16, 0.34, False, None, None, None); s2.camSrc = "fit"
 
+# ── 3 ── 교재 92쪽 3번: 2번의 315+37 두 벌을 90° 돌려(315 1열이 -Z) 1번 111 두 개 위에 내려 315의 1열·11열(5칸) = 111의 양 끝 구멍 h1·h11, 8볼트 4개(위에서, 22브라켓 나사산·너트 없음). 315 앞(-X) 벌은 A줄, 뒤(+X) 벌은 C줄.
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 315프레임 두 벌을 111프레임 두 개 위에 가로질러 놓고, 끝에서 5칸 자리(1칸과 11칸)를 8볼트 4개로 22브라켓에 조여요." + s3.note[s3.note.find("\n▣"):]
+_t111 = partlib.get("111프레임")["size"][1]; _h315 = partlib.get("315프레임")["size"][1]; _h37 = partlib.get("37프레임")["size"][1]
+# 37이 315 밑 1~3열에 있어 1열 쪽 111(_f1)은 37 밑, 11열 쪽 111(_f2)은 315 바로 밑 — _f2 묶음을 37 두께만큼 올려 둘 다 닿게 한다
+s3.move_made(Group("다리2", [q for q in s1.parts if abs(q.p[2] - _f2.p[2]) < 20]), _I, pivot=(0, 0, 0), shift=(0, _h37, 0), hover=0.01, group="다리2", noGuide=True)
+_Ry = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float)   # 315의 +x(칸 번호) → +Z
+_rails = []
+_sets = [[q for q in s2.parts if abs(q.p[2] - _a.p[2]) < 20] for _a in (_a2, _a1)]   # 옮기기 전에 두 벌을 나눠 둔다
+for _k, (_a, _h_col1, _h_col11, _side) in enumerate(((_a2, "h31", "h41", "h1"), (_a1, "h1", "h11", "h11"))):   # (2번 앞 벌=앞(-X)·A줄, 뒤 벌=뒤(+X)·C줄, 111의 구멍)
+    _g = _sets[_k]
+    _hp = _f1.hole(_side)["pos"]
+    _tgt = _hp - _Ry @ (_a.hole(_h_col1)["pos"] - _a.p); _tgt[1] = _f1.p[1] + _t111 / 2 + _h37 + _h315 / 2
+    _mk = [rnd(_f1.hole(_side)["pos"] + np.array([0, _t111 / 2, 0])), rnd(_f2.hole(_side)["pos"] + np.array([0, _t111 / 2, 0]))]
+    s3.move_made(Group("레일%d" % _k, _g), _Ry, pivot=_a.p.copy(), shift=tuple(float(v) for v in (_tgt - _a.p)), dir=[0, 1, 0], group="레일%d" % _k, marks={id(_a): _mk})
+    _rails.append((_a, _h_col1, _h_col11))
+for _a, _h_col1, _h_col11 in _rails:
+    for _h in (_h_col1, _h_col11):
+        s3.attach("8볼트", _I, {"p1": (_a, _h)}, joinOrder=2, hostPose=True)
+s3.cam = (-0.77, 0.55, False, None, None, None); s3.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
