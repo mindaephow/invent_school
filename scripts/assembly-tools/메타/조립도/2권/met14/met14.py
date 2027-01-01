@@ -231,6 +231,16 @@ sv = s16.attach("서보모터", R_SV, {"p1": (horn, "h3")}, joinOrder=1)
 s16.attach("8볼트", R_NX, {"p1": (fr115, "h1")}, joinOrder=2)
 s16.cam = (-1.42, 1.08, False, None, None, None); s16.camSrc = "eye"
 
+# ── 17 ── 교재 40쪽: 창고 4 드리블 발(14~16번)을 몸통 앞 22브라켓(2번)으로. 책처럼 앞(+Z)에서 밀어 옴(-X 로 띄우면 135브라켓이 앞 데코바퀴를 뚫는다). 서보 뒤쪽 귀 h2·h3 ↔ 브라켓 세운 판 h3·h4, -X 에서 5볼트 2(귀를 지나 브라켓에 나사, 너트 없음)
+s17 = A.steps[16]; s17.kw.pop("noPart", None); s17.note = "[교재 17] 드리블 발의 서보모터 뒤쪽 귀를 몸통 앞 22브라켓의 세운 판에 대고, 바깥에서 5볼트 2개로 조여요(너트 없음)."
+_h2, _b3 = sv.hole("h2"), br2.hole("h3")
+_sh17 = _b3["pos"] - _b3["dir"] * (_b3["len"] + _h2["len"]) / 2 - _h2["pos"]   # 귀 h2 를 브라켓 h3 에 면 맞춤(-X 쪽)
+_foot = list(s14.parts) + list(s15.parts) + list(s16.parts)
+s17.move_made(Group("드리블 발", _foot), np.eye(3), pivot=(0, 0, 0), shift=tuple(float(v) for v in _sh17), dir=[0, 0, 1], hover=float(partlib.get("22브라켓")["size"][2] + _h2["len"]), group="드리블 발", marks="auto", recv=(sv,))
+for _h in ("h2", "h3"):
+    s17.attach("5볼트", R_NX, {"p1": (sv, _h)}, joinOrder=2, hostPose=True)
+s17.cam = (-1.67, 1.24, False, None, None, None); s17.camSrc = "fit"
+
 # 04 창고 정리:책 그림에 안 보이는 앞 창고 번호는 숨기고(hideMade), 합쳐서 보이는 번호는 showMade. 창고 2는 7번, 3은 10번, 4는 17번에 창고 1로 합쳐진다
 for _n in range(2, 21):
     _h = {str(_m): "%d번(창고 %d)" % (_m, _SLOT[_m]) for _m in range(1, _n) if _SLOT[_m] != _SLOT[_n] and not (_SLOT[_n] == 1 and _n >= {2: 7, 3: 10, 4: 17}[_SLOT[_m]])}
