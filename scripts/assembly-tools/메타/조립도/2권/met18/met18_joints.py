@@ -36,9 +36,23 @@ for _n, _plate in ((1, 3), (2, 4)):
         members=[], note="뒤 번호에서 날개에 달릴 부품을 넣는다."))
 # 17번: 위판 묶음(15·16번 부품 + 17번 볼트·너트)이 경첩 핀을 축으로 열린다 — 두 경첩 묶음 모두의 members
 UPPER = ["메인프레임 2번"] + ["30서포트 %d번" % i for i in range(1, 6)] + ["23브라켓 3번", "26브라켓 1번", "26브라켓 2번"] + ["8볼트 %d번" % i for i in range(23, 38)] + ["너트 %d번" % i for i in range(25, 35)]
+# 18번 링크볼트(2번): 세로 17프레임 끝과 위판에 매달린 23브라켓 끝 구멍 — 닫힌 링크의 둘째 축
+J.append(dict(assembly_id=A, joint_id="link2", name="링크와 위판 연결", step=18, group_id="link2", kind="axis", rides_group_id="link1", is_driver=False,
+    part_a="링크볼트 2번", part_b="23브라켓 3번", pivot_x=0, pivot_y=0.9, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+    note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 링크볼트 하나로 물린 곳(18번)."))
+G.append(dict(assembly_id=A, group_id="link2", name="링크 위 끝", parent_group_id="link1", kind="body", link_length=None, root_joint_id="link2", members=[], note="18번 링크볼트."))
+# 19번 눈 바퀴: 5볼트 축으로 돈다(색칠 = 링크볼트, 도는 부품 = 바퀴). 위판(hinge1)에 실려 움직인다
+for _n in (1, 2):
+    J.append(dict(assembly_id=A, joint_id="wheel%d" % _n, name="눈 바퀴 %d" % _n, step=19, group_id="wheel%d" % _n, kind="axis", rides_group_id="hinge1", is_driver=False,
+        part_a="5볼트 %d번" % (_n + 29), part_b="데코바퀴 %d번" % _n, pivot_x=0, pivot_y=0.9, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 10서포트에 5볼트로 단 데코바퀴(19번)."))
+    G.append(dict(assembly_id=A, group_id="wheel%d" % _n, name="눈 바퀴 %d" % _n, parent_group_id="hinge1", kind="body", link_length=None, root_joint_id="wheel%d" % _n,
+        members=[{"name": "데코바퀴 %d번" % _n}], note="5볼트 축으로 돈다(19번)."))
+UPPER += ["링크볼트 2번", "너트 35번", "10서포트 6번", "10서포트 7번", "너트 36번", "너트 37번", "5볼트 30번", "5볼트 31번"]
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if J: post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)
 for t, f, body in (("ivs_assembly_joint_groups", "group_id=eq.hinge1", {"members": [{"name": n} for n in UPPER]}), ("ivs_assembly_joint_groups", "group_id=eq.hinge2", {"members": [{"name": n} for n in UPPER]}),
-                   ("ivs_assembly_joint_groups", "group_id=eq.link1", {"parent_group_id": "servo1"}), ("ivs_assembly_joints", "joint_id=eq.link1", {"rides_group_id": "servo1"})):
+                   ("ivs_assembly_joint_groups", "group_id=eq.link1", {"parent_group_id": "servo1"}), ("ivs_assembly_joints", "joint_id=eq.link1", {"rides_group_id": "servo1"}),
+                   ("ivs_assembly_joints", "joint_id=eq.wheel1", {"part_a": "5볼트 30번"}), ("ivs_assembly_joints", "joint_id=eq.wheel2", {"part_a": "5볼트 31번"})):
     urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/%s?assembly_id=eq.%s&%s" % (t, A, f), data=json.dumps(body).encode("utf-8"), method="PATCH",
         headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print(t, body)

@@ -135,12 +135,20 @@
 "noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"링크볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 2,
+"너트": 2,
+"5볼트": 2,
+"데코바퀴": 2
+},
+"noPart": false
 },
 "20": {
 "parts": {},

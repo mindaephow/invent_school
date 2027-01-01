@@ -339,6 +339,42 @@ for _h in _hg:
         s17.recv("너트", _Rn, {"h1": (_bt, "p1")}, dir=list(_D), against=(_h, _c), holeThick=True, hostPose=True, joinOrder=3)
 s17.cam = (2.32, 0.80, False, None, None, None); s17.camSrc = "fit"
 
+# ── 18 ── 교재 97쪽 18번: 위판 묶음(15~17번)이 경첩 핀을 축으로 열리고, 매달린 23브라켓 3구 날개 끝 구멍(h5)을 링크 세로 프레임 끝 구멍(h7)에 링크볼트 1·너트 1 로 잇는다.
+# 경첩 각도·세로 프레임 각도는 두 구멍이 만나게 linkage_meta.solve 로 푼다(손 각도 아님). 핀 = 경첩 원점, 세로 프레임 축 = 10번 링크볼트.
+import linkage_meta as lk
+s18 = A.steps[17]; s18.kw.pop("noPart", None)
+s18.note = "[교재 18] 위판을 경첩을 축으로 비스듬히 들어 올리고, 서보 링크의 세로 17프레임을 위로 돌려 위판 아래 23브라켓 구멍에 맞춰요. 링크볼트로 잇고 뒤에서 너트로 조여요. 이 자리는 돌 수 있어야 해요." + s18.note[s18.note.find("\n▣"):]
+_H18 = _hg[0].p.copy(); _L0 = _lb.p.copy(); _S18 = _sv.peg("p1")["pos"].copy()
+# 서보가 돌아 가로 링크가 수평(11번의 12도 올림 → 0도). 책 18 PnP: 서포트·판·링크볼트 13점이 h5·서보 0도에서 평균 2px(12도면 6px)
+_L18 = rot_z(12) @ (_L0 - _S18) + _S18
+_P18 = _br15.hole("h5")["pos"].copy(); _Q18 = _V.hole("h7")["pos"] + (_L18 - _L0)
+_ang = lk.solve({"경첩": (None, tuple(_H18), (0, 0, 1)), "세로": (None, tuple(_L18), (0, 0, 1))}, [("경첩", _P18, "세로", _Q18)], start={"경첩": -0.7, "세로": 3.1})
+_th18, _tv18 = float(np.degrees(_ang["경첩"])), float(np.degrees(_ang["세로"]))
+print("18번 경첩 %.1f도 · 세로 프레임 %.1f도" % (_th18, _tv18))
+for _h in _hg: _h.fold(90 + _th18, s18)
+s18.move_made(Group("위판18", list(s15.parts) + list(s16.parts) + list(s17.parts)), rot_z(_th18), pivot=(float(_H18[0]), float(_H18[1]), 0), group="위판18", noGuide=True, hover=0.01)
+s18.move_made(Group("링크18", [q for q in s10.parts + s11.parts if q is not _V]), rot_z(12), pivot=_S18, group="링크18", noGuide=True, hover=0.01)
+s18.move_made(Group("세로18", [_V]), rot_z(_tv18), pivot=_L0, shift=tuple(float(v) for v in _L18 - _L0), group="세로18", noGuide=True, hover=0.01)
+_Rlb = rot_x(-90)   # 링크볼트 머리 -Z, 돌기 +Z
+_lb18 = s18.attach("링크볼트", _Rlb, {"p1": (_br15, "h5")}, joinOrder=1, hostPose=True)
+s18.recv("너트", _Rlb @ _Rn, {"h1": (_lb18, "p1")}, dir=[0, 0, 1], against=(_V, "h7"), holeThick=True, hostPose=True, joinOrder=2)
+s18.cam = (2.66, 1.51, False, None, None, None); s18.camSrc = "fit"
+
+# ── 19 ── 교재 97쪽 19번: 26브라켓 긴 날개 위에서 3번째 구멍(h4, 분홍 링)에 10서포트 수나사를 -X 쪽에서 끼워 +X 쪽에서 너트로 조이고, 데코바퀴를 서포트에 씌워 5볼트로 고정(책 아이콘은 짧은 흰 볼트 = 5볼트, 링크볼트가 아니다). 두 날개 같다.
+s19 = A.steps[18]; s19.kw.pop("noPart", None)
+s19.note = "[교재 19] 26브라켓 긴 날개의 분홍 표시 구멍에 10서포트를 대고 반대쪽에서 너트로 조여요. 서포트에 데코바퀴를 씌우고 5볼트로 고정해요. 양쪽에 똑같이 해요." + s19.note[s19.note.find("\n▣"):]
+_Rw = rot_z(_th18) @ rot_z(90)   # 로컬 +y(암나사·바퀴 축) → 날개에서 -X 쪽
+_n19 = _Rw[:, 1]
+for _br19 in sorted((q for q in s16.parts if q.n == "26브라켓"), key=lambda q: q.p[2]):
+    _sp = s19.attach("10서포트", _Rw, {"p1": (_br19, "h4")}, joinOrder=1, hostPose=True)
+    s19.place_rest("너트", _Rw @ _Rn, "h1", _br19, "h4", toward=tuple(float(v) for v in -_n19), via=(_sp, "p1"), dir=[float(v) for v in -_n19], recv=True, hostPose=True, holeFace=True, joinOrder=2)
+    _lbw = s19.attach("5볼트", _Rw, {"p1": (_sp, "h1")}, joinOrder=4)
+    # 바퀴는 날개 면에 닿게(서포트가 바퀴 가운데 육각 홈 안): 자리 = 날개 구멍 + 날개 반두께 + 바퀴 구멍 반길이(연결점 값). place_rest 는 기운 축에서 상자 폭이 커져 못 쓴다.
+    # 구멍 방향 = 5볼트 돌기 방향(-n)이어야 결합이 잡혀서 180도 뒤집는다(바퀴는 축 둘레 대칭). 안내점 = 서포트 암나사 끝 면(= 5볼트 머리 밑, 연결점, pegTarget)
+    _wh = _br19.hole("h4"); _wl = partlib.get("데코바퀴")["holes"][0]["len"]; _g = _lbw.peg("p1")
+    s19.place_next("데코바퀴", _Rw @ rot_x(180), "h1", _br19, "h4", offset=tuple(float(v) for v in _n19 * (_wh["len"] + _wl) / 2), dir=[float(v) for v in _n19], pegTarget=True, marks=[rnd(_g["pos"] - _g["dir"] * _g["len"] / 2)], joinOrder=3)
+s19.cam = (-2.61, 0.67, False, None, None, None); s19.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
