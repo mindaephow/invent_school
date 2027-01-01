@@ -335,12 +335,44 @@ for _k, (_grp, _nm, _Rm, _spin) in enumerate(((_one, "왼쪽 모터 묶음", _R2
     s20.move_made(Group(_nm, [q for q in _grp if q not in _brk]), _Rm, pivot=np.zeros(3), shift=tuple(float(v) for v in _sh), marks="auto", recv=tuple(_sps), **_kw)
     s20.move_made(Group(_nm, _brk), _Rm @ _spin, pivot=np.zeros(3), shift=tuple(float(v) for v in _sh + _Rm @ (_c - _spin @ _c)), marks="auto", **_kw)
 
+# ── 21 ── 교재 55쪽 21번(창고 1): 2~10번 아래 묶음을 돌려(바퀴 = 모터 쪽 +X, 서보선 = 총열 쪽 −X) 두고, 20번 묶음을 뒤집어(모터 위) 위에서 내려
+#   서보모터 30서포트 3개의 수나사(분홍 링: x −15 의 z ±5 두 곳 + x 35 한 곳 — 1번에서 플랜지 3곳에만 서포트)를 메인프레임 구멍에 끼우고 너트 3
+s21 = A.steps[20]; s21.kw.pop("noPart", None)
+s21.note = "[교재 21] 20번에서 만든 것을 뒤집어 모터가 위로 가게 하고, 서보모터 위 30서포트의 나사 3개에 메인프레임 구멍을 끼운 뒤 위에서 너트 3개로 조여요."
+s21.cam = (-0.46, 0.89, False, None, None, None); s21.camSrc = "fit"
+_low21 = [q for s in A.steps[:10] for q in s.parts]
+_up21 = [q for s in A.steps[10:20] for q in s.parts]
+_sp1 = [q for q in s1.parts if q.n == "30서포트"]
+_Y = rot_y(90)
+def _mf21(R, pv, x, z):   # 돌린 메인프레임에서 세계 (x, z) 에 가장 가까운 구멍 id
+    def w(c): return R @ (pl11.hole(c["id"])["pos"] - pv) + pv
+    return min(pl11.conn["holes"], key=lambda c: float(np.hypot(w(c)[0] - x, w(c)[2] - z)))["id"]
+def _tip(q, R, pv, sh):   # 아래 묶음을 돌리고 옮긴 뒤 30서포트 수나사 자리
+    return R @ (q.peg("p1")["pos"] - pv) + pv + sh
+_pvl = sv.p.copy()
+_third = max(_sp1, key=lambda q: float(q.p[2]))   # 혼자 있는 쪽(돌리기 전 +Z)
+_t = _tip(_third, _Y, _pvl, np.zeros(3))
+_F = rot_x(180); _pvu = pl11.p.copy()
+_h3 = _mf21(_F, _pvu, 35, 0)   # 책 분홍 링: 혼자 있는 나사 = 뒤집은 메인프레임 (35, 0) 구멍(앞의 두 곳은 x −15, z ±5)
+_to = _F @ (pl11.hole(_h3)["pos"] - _pvu) + _pvu
+_shl = np.array([_to[0] - _t[0], 0.0, _to[2] - _t[2]])
+s21.move_made(Group("2~10번 아래 묶음", _low21), _Y, pivot=_pvl, shift=tuple(float(v) for v in _shl), dir=[0, 1, 0], hover=0.01, group="2~10번 아래 묶음 돌리기", noGuide=True)
+_tmf = Part("메인프레임", _F @ pl11.R, _pvu, s21)
+_shu = recv_shift(_tmf, _h3, _third, "p1")   # 뒤집은 메인프레임의 그 구멍이 나사를 받는 이동량
+s21.move_made(Group("20번 메인프레임 묶음", _up21), _F, pivot=_pvu, shift=tuple(float(v) for v in _shu), dir=[0, 1, 0], group="20번 메인프레임 묶음", marks="auto", recv=(pl11,))
+for _sp in _sp1:
+    _tp = _sp.peg("p1")["pos"]
+    _h = min(pl11.conn["holes"], key=lambda c: float(np.hypot(*(pl11.hole(c["id"])["pos"] - _tp)[[0, 2]])))["id"]
+    s21.place_rest("너트", np.eye(3), "h1", pl11, _h, [0, 1, 0], recv=True, via=(_sp, "p1"), dir=[0, 1, 0], holeFace=True, joinOrder=2)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u + (" (16~19번 2개 만들기)" if _i == 16 else "")
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 _bh = next(iter(s5.kw["moveMade"].values()))["hover"]   # 5번: 옮겨 오는 315프레임 묶음이 뜬 거리
 for _q in s5.parts: _q.extra["hover"] = round(_bh + _q.extra["hover"], 1)   # 너트는 판 위에서 — 묶음 띄움 + 너트 자신의 띄움(auto_hover 값)
+_mh = max(e["hover"] for e in s21.kw["moveMade"].values())   # 21번: 위에서 내려오는 메인프레임 묶음이 뜬 거리
+for _q in s21.parts: _q.extra["hover"] = round(_mh + _q.extra["hover"], 1)   # 너트는 띄운 메인프레임 위에서(5번과 같은 방식)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 def _wire_over(name):   # 부품 크기 상자 밖으로 +X 쪽에 나온 선 토막 길이 — floor_lift 는 상자만 재서 못 본다(부품 DB 의 STL 에서 계산)
     import base64, struct, partlib_meta
