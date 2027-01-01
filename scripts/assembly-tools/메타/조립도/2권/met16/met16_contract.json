@@ -117,12 +117,18 @@
 "noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"DC모터": 2,
+"5볼트": 8
+},
+"noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"40서포트": 4,
+"20서포트": 4
+},
+"noPart": false
 },
 "17": {
 "parts": {},

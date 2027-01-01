@@ -286,6 +286,27 @@ _lb2 = s14.attach("링크볼트", cols(_Y, -_X, _Z), {"p1": (fr2, "h7")}, hostPo
 s14.recv("너트", R_NUTX, {"h1": (_lb2, "p1")}, against=(br10, "h5"), dir=[1, 0, 0], hostPose=True, joinOrder=2)
 s14.cam = (-1.57, 1.35, False, [[0.0, 0.0, -250.0], [0.0, 0.0, 60.0], [0.0, 120.0, -250.0], [0.0, 120.0, 60.0]], None, None); s14.camSrc = "eye"
 print("14 링크: 서보축→목표 %.1fmm, 첫 프레임 %.1f도, 둘째 프레임 %.1f도, 접힌 경첩 대비 적재함 띄움 %.1f" % (_d, np.degrees(_al), np.degrees(_be), _LIFT))
+# ── 15 ── 교재 66쪽: DC모터 2개를 메인프레임 앞(+Z) 끝의 22브라켓 4개(3번) 세운 날개 바깥에 5볼트 8개(22브라켓 나사산, 너트 없음). 링: 날개 구멍 2개(높이 10) × 4 = 귀 구멍 h2~h5.
+#   책 15 왼쪽 그림 날개 링 8점 PnP 0.57px. 육각 축은 좌우 바깥, 라벨 = 바깥(축) 면, 축·선은 앞(+Z) 끝.
+s15 = A.steps[14]; s15.kw.pop("noPart", None); s15.note = "[교재 15] DC모터 2개를 22브라켓의 세운 날개 바깥에 대고 5볼트 8개로 조여요. 육각 축은 좌우 바깥의 앞쪽에 오고, 두 모터는 좌우 대칭이에요."
+_w22 = {(int(np.sign(p.p[0])), 55 if p.hole("h1")["pos"][2] > 30 else 5): p for p in s3.parts if p.n == "22브라켓"}
+_mh3 = {h["id"]: h for h in partlib.get("DC모터")["holes"]}
+for _sx in (-1, 1):
+    _R = cols(_Z, _sx * _X, _sx * _Y)                                     # 긴 축(로컬 x) = 앞, 축(로컬 y) = 바깥
+    _br = _w22[(_sx, 5)]
+    _bh = "h3" if _sx < 0 else "h4"
+    _mo = s15.place_next("DC모터", _R, "h2", _br, _bh, offset=(_sx * (_br.hole(_bh)["len"] + _mh3["h2"]["len"]) / 2, 0, 0), dir=[_sx, 0, 0], joinOrder=1)
+    _rx = cols(-_Y, _X, _Z) if _sx > 0 else cols(_Y, -_X, _Z)              # 머리 = 바깥
+    for _h in ("h2", "h3", "h4", "h5"):
+        s15.attach("5볼트", _rx, {"p1": (_mo, _h)}, joinOrder=2)
+s15.cam = (-1.54, 0.94, False, None, None, None); s15.camSrc = "fit"
+# ── 16 ── 교재 67쪽: 3번에서 아래에서 올린 8볼트 4개의 끝(x=±15, z=5·55, 22브라켓 위)에 40서포트 4개를 조이고(암나사 아래), 그 수나사에 20서포트 4개를 이어 쌓는다.
+s16 = A.steps[15]; s16.kw.pop("noPart", None); s16.note = "[교재 16] 22브라켓 위로 솟은 검은 볼트 4개에 40서포트 4개를 조이고, 그 위에 20서포트 4개를 이어 끼워요."
+for _b in [p for p in s3.parts if p.n == "8볼트"]:
+    _br = _w22[(int(np.sign(_b.p[0])), 55 if _b.p[2] > 30 else 5)]
+    _s40 = s16.recv("40서포트", R_UPSIDE, {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_br, "h2"), holeThick=True, joinOrder=1)
+    s16.recv("20서포트", R_UPSIDE, {"h1": (_s40, "p1")}, dir=[0, 1, 0], against=(_s40, "h1"), holeThick=True, joinOrder=2)
+s16.cam = (-0.6, 0.80, False, None, None, None); s16.camSrc = "eye"
 import stepchecks_meta; stepchecks_meta.apply(A, "met16")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
