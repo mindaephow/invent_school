@@ -422,6 +422,55 @@ for _fr, _hid, _sup in ((fr14, _c5, _s10a), (f17_14, "h7", _s5)):
     s17.place_rest("너트", np.eye(3), "h1", _fr, _hid, toward=(0, 1, 0), via=(_sup, "p1"), dir=[0, 1, 0], recv=True, joinOrder=3, hostPose=True, hover=_hvn)
 s17.cam = (0.56, 0.78, False, None, None, None); s17.camSrc = "fit"   # mkfit3d (fits/17_P.json, 9점 1.82px)
 
+# ── 18 ── 교재 82쪽 18번: 창고 9 — 14번의 거울. 315프레임을 눕히되 1열 = +X(A줄 = 가까운 +Z, C줄 = 먼 -Z), C줄 10열에 17프레임 1열(17은 -Z 로 뻗음), 링크볼트 1·밑 너트 1.
+s18 = SKEL[17]; s18.kw.pop("noPart", None)
+s18.note = "[교재 18] 14번과 좌우가 반대예요. 두 번째 315프레임의 C줄 10열 위에 17프레임의 1열을 올리고, 위에서 링크볼트 1개를 끼워 밑에서 너트 1개로 조여요."
+_M = _cols(-_X, _Y, -_Z)                                     # 1열이 +X 로 가게 돌린 자세(14~16번의 좌우 거울)
+fr18 = s18.place("315프레임", _M, (0.0, _t14 / 2 + _tip14, 0.0))
+_c10 = _fh(fr18, _x15(10), 5)
+f17_18 = s18.place_rest("17프레임", _cols(-_Z, _Y, _X), "h1", fr18, _c10, toward=(0, 1, 0), dir=[0, 1, 0], joinOrder=1)
+f17_18.extra["arrowFrom"] = {"name": "315프레임", "hole": _c10, "myHole": "h1", "into": True}
+_lb18 = s18.attach("링크볼트", np.eye(3), {"p1": (f17_18, "h1")}, joinOrder=2)
+s18.place_rest("너트", _FLIP, "h1", fr18, _c10, toward=(0, -1, 0), via=(_lb18, "p1"), dir=[0, -1, 0], recv=True, joinOrder=3,
+               hover=float(partlib.get("링크볼트")["pegs"][0]["len"]) + float(partlib.get("315프레임")["size"][2]) + mv.auto_hover.__defaults__[0])
+s18.cam = (-0.87, 0.75, False, None, None, None); s18.camSrc = "fit"   # mkfit3d (fits/18_P.json, 8점 1.27px)
+
+# ── 19 ── 교재 83쪽 19번: 창고 10 — 15번의 거울(1열 = +X). 315 A줄(가까운 +Z)에 135브라켓, C줄에 26브라켓. 135브라켓 3(1·3열, 날개가 1열 바깥 +X), 26브라켓 2(9·15열), 8볼트 12·너트 12. 315 링: A1·A3·C9·C15.
+s19 = SKEL[18]; s19.kw.pop("noPart", None)
+s19.note = "[교재 19] 15번과 좌우가 반대예요. 315프레임 1개와 115프레임 2개를 나란히 놓고, 1·3열 밑에 135브라켓 3개, 9·15열 밑에 26브라켓 2개를 대요. 8볼트 12개를 밑에서 끼우고 위에서 너트 12개로 조여요."
+fr19 = s19.place("315프레임", _M, (0.0, float(_n15("26브라켓")["size"][1]) + _t15 / 2, 0.0))
+br26_19 = {}
+for _c in (9, 15):
+    br26_19[_c] = s19.place_next("26브라켓", _R26d, "h2", fr19, _fh(fr19, _x15(_c), 5), offset=(0, -(_t15 + _bt15("26브라켓", "h2")) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+_p115b = [s19.place_next("115프레임", _M, "h9", br26_19[9], _bh, offset=(0, (_t15 + _bt15("26브라켓", _bh)) / 2, 0), dir=[0, 1, 0], joinOrder=1) for _bh in ("h4", "h6")]
+for _q in _p115b: _q.extra["hover"] = 0.01
+_joins19 = []
+for _fr, _z in ((fr19, -5), (_p115b[0], 0), (_p115b[1], 0)):
+    _h1, _h3 = _fh(_fr, _x15(1), _z), _fh(_fr, _x15(3), _z)
+    _br = s19.place_next("135브라켓", _M, "h1", _fr, _h1, offset=(0, -(_t15 + _bt15("135브라켓", "h1")) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+    _joins19 += [(_fr, _h1, _br, "h1"), (_fr, _h3, _br, "h2")]
+for _c in (9, 15):
+    for _fr, _z, _bh in ((fr19, 5, "h2"), (_p115b[0], 0, "h4"), (_p115b[1], 0, "h6")):
+        _joins19.append((_fr, _fh(_fr, _x15(_c), _z), br26_19[_c], _bh))
+for _fr, _h, _br, _bh in _joins19:
+    _b = s19.attach("8볼트", _FLIP, {"p1": (_br, _bh)}, joinOrder=2)
+    s19.recv("너트", np.eye(3), {"h1": (_b, "p1")}, against=(_fr, _h), dir=[0, 1, 0], joinOrder=3)
+s19.cam = (-0.63, 0.72, False, None, None, None); s19.camSrc = "fit"   # mkfit3d (fits/19_P.json, 9점 0.93px)
+
+# ── 20 ── 교재 83쪽 20번: 창고 9 — 16번의 거울. 18번 판을 세워(C줄이 위) 19번 묶음 26브라켓 끝 날개에 1·7열 × A·C 줄, 앞에서 8볼트 4·날개 뒤 너트 4.
+s20 = SKEL[19]; s20.kw.pop("noPart", None)
+s20.note = "[교재 20] 18번에서 만든 315프레임을 세워 1·7열의 A줄·C줄 구멍을 26브라켓 2개의 끝 날개에 대고, 8볼트 4개를 끼워 뒤에서 너트 4개로 조여요."
+_v7, _v8 = br26_19[9].hole("h7"), br26_19[9].hole("h8")
+_goal20 = np.array((-(_x15(9) - _x15(1)), (_v7["pos"][1] + _v8["pos"][1]) / 2, _v7["pos"][2] + _v7["len"] / 2 + _t15 / 2))
+s20.move_made(Group("19번", list(s19.parts)), np.eye(3), pivot=(0, 0, 0), shift=(0, 0, 0), hover=0.01, group="19번", noGuide=True)
+s20.move_made(Group("18번", list(s18.parts)), _Q16, pivot=fr18.p.copy(), shift=_goal20 - fr18.p, dir=[0, 0, 1], hover=_hv16, group="18번", marks="auto", recv=[fr18])
+for _bc, _pc in ((9, 1), (15, 7)):
+    for _z, _wh in ((5, "h7"), (-5, "h8")):
+        _h = _fh(fr18, _x15(_pc), _z)
+        _b = s20.attach("8볼트", _Q16 @ _M, {"p1": (fr18, _h)}, hostPose=True, joinOrder=2, hover=_hv16 + _len16 + _gap16)
+        s20.recv("너트", _Rn16, {"h1": (_b, "p1")}, against=(br26_19[_bc], _wh), dir=[0, 0, -1], joinOrder=3)
+s20.cam = (0.13, 0.94, False, None, None, None); s20.camSrc = "fit"   # mkfit3d (fits/20_P.json, 10점 0.41px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

@@ -30,6 +30,8 @@ for gid, jid, ko, names, no in (("arm_back", "arm_back_axis", "뒤 팔", ["111�
     G.append(dict(assembly_id=A, group_id=gid, name=ko, parent_group_id="hand", kind="body", link_length=None, root_joint_id=jid, members=[{"name": n} for n in names], note="링크볼트 하나로만 물려 돈다(13번)."))
 J.append(_axis("bar14_axis", "17프레임 연결대 축(링크볼트)", 14, "bar14", "링크볼트 3번", "315프레임 3번", "arm_front", "315프레임에 조인 링크볼트를 축으로 17프레임이 돈다(14번)."))
 G.append(dict(assembly_id=A, group_id="bar14", name="17프레임 연결대", parent_group_id=None, kind="body", link_length=None, root_joint_id="bar14_axis", members=[{"name": "17프레임 4번"}], note="링크볼트 하나로만 물려 돈다(14번)."))
+J.append(_axis("bar18_axis", "17프레임 연결대 축(링크볼트, 반대쪽)", 18, "bar18", "링크볼트 4번", "315프레임 5번", None, "두 번째 315프레임에 조인 링크볼트를 축으로 17프레임이 돈다(18번)."))
+G.append(dict(assembly_id=A, group_id="bar18", name="17프레임 연결대(반대쪽)", parent_group_id=None, kind="body", link_length=None, root_joint_id="bar18_axis", members=[{"name": "17프레임 5번"}], note="링크볼트 하나로만 물려 돈다(18번)."))
 HAVEG = {r["group_id"] for r in q.get("ivs_assembly_joint_groups", "assembly_id=eq.%s&select=group_id" % A)}
 for g in G:   # 이미 있는 묶음은 members 만 갱신(뒤 번호에서 붙은 부품)
     if g["group_id"] not in HAVEG: post("ivs_assembly_joint_groups", [g]); continue
