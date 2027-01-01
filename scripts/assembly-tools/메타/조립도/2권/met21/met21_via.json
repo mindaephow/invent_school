@@ -62,5 +62,69 @@
    "book_only": true,
    "what": "감독: 9번에서 너트2로 315 앞 끝 아래에 붙음"
   }
+ ],
+ "9": [
+  {
+   "step": 10,
+   "image": "10.jpg",
+   "book_only": true,
+   "what": "감독: 10번은 111·17프레임 새 묶음"
+  }
+ ],
+ "10": [
+  {
+   "step": 11,
+   "image": "11.jpg",
+   "book_only": true,
+   "what": "감독: 11번에서 이 묶음이 서보 축에 붙음"
+  }
+ ],
+ "11": [
+  {
+   "step": 12,
+   "image": "12.jpg",
+   "book_only": true,
+   "what": "감독: 12번은 창고5 새 묶음"
+  }
+ ],
+ "12": [
+  {
+   "step": 13,
+   "image": "13.jpg",
+   "book_only": true,
+   "what": "감독: 13번 메인프레임 뒤 모서리에 붙음"
+  }
+ ],
+ "13": [
+  {
+   "step": 14,
+   "image": "14.jpg",
+   "book_only": true,
+   "what": "감독: 14번에서 서포트4와 앞 브라켓이 붙음"
+  }
+ ],
+ "14": [
+  {
+   "step": 15,
+   "image": "15.jpg",
+   "book_only": true,
+   "what": "감독: 15번 315 두 장이 앞 브라켓에 붙음"
+  }
+ ],
+ "15": [
+  {
+   "step": 16,
+   "image": "16.jpg",
+   "book_only": true,
+   "what": "감독: 16번 315 아래 끝에 경첩이 붙음"
+  }
+ ],
+ "16": [
+  {
+   "step": 17,
+   "image": "17.jpg",
+   "book_only": true,
+   "what": "감독: 17번에서 40서포트에 얹어 합침"
+  }
  ]
 }
