@@ -24,6 +24,20 @@ J.append(dict(joint("link_pin2", "링크볼트 축 2", 14, None, "링크볼트 2
 def patch(gid, names):   # 이미 등록한 묶음의 부품 목록을 채운다(12~14번)
     urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/ivs_assembly_joint_groups?assembly_id=eq.%s&group_id=eq.%s" % (A, gid), data=json.dumps({"members": [{"name": n} for n in names]}).encode("utf-8"), method="PATCH",
         headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print("members", gid, len(names))
+# 22번: 중간바퀴(모터 직결, 칠할 축 = 32모터볼트) · 데코바퀴(10서포트 돌기가 37프레임 구멍에서 돈다, 칠할 축 = 10서포트)
+_st = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "met16_asm.json"), encoding="utf-8"))["steps"]
+_nm, _c = {}, {}
+for _i, _s in enumerate(_st, 1):
+    for _p in _s.get("parts") or []:
+        _c[_p["n"]] = _c.get(_p["n"], 0) + 1; _nm.setdefault((_i, _p["n"]), []).append("%s %d번" % (_p["n"], _c[_p["n"]]))
+def _side(step, n, k): return "+X" if [q for q in _st[step - 1]["parts"] if q["n"] == n][k]["p"][0] > 0 else "-X"
+for _k in (0, 1):
+    _jid, _s22 = "wheel_axis%d" % (_k + 1), _side(22, "중간바퀴", _k)
+    J.append(dict(joint(_jid, _s22 + " 뒷바퀴 모터 축", 22, "wheel%d" % (_k + 1), _nm[(22, "32모터볼트")][_k], "DC모터 %d번" % (_k + 1), None, True, "[모터직결] DC모터 육각 축으로 도는 바퀴(22번)."), pivot_y=0))
+    G.append(group("wheel%d" % (_k + 1), _s22 + " 모터 바퀴 묶음", None, _jid, (_nm[(22, "32모터볼트")][_k], _nm[(22, "중간바퀴")][_k], _nm[(22, "너트")][_k]), "바퀴·너트·32모터볼트가 모터 축과 함께 돈다(22번)."))
+    _jid, _d = "deco_axis%d" % (_k + 1), _side(22, "데코바퀴", _k)
+    J.append(dict(joint(_jid, _d + " 데코바퀴 축", 22, "deco%d" % (_k + 1), _nm[(9, "10서포트")][_k], "37프레임 %d번" % (_k + 3), None, False, "10서포트 돌기가 37프레임 구멍에서 돈다(22번, 모터 없음)."), pivot_y=-5))
+    G.append(group("deco%d" % (_k + 1), _d + " 데코바퀴 묶음", None, _jid, (_nm[(9, "10서포트")][_k], _nm[(22, "데코바퀴")][_k], _nm[(22, "5볼트")][_k], _nm[(9, "너트")][_k]), "바퀴가 서포트·5볼트·너트와 함께 돈다(22번)."))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if G: post("ivs_assembly_joint_groups", G)
 if J: post("ivs_assembly_joints", J)
