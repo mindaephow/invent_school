@@ -126,6 +126,46 @@ s5.cam = (0.71, 0.9, False, None, None, None); s5.camSrc = "fit"
 for _h in ("h13", "h26"):
     _sp = s5.attach("10서포트", I3, {"p1": (mf, _h)}, joinOrder=1)
     s5.place_rest("너트", FLIP, "h1", mf, _h, toward=(0, -1, 0), via=(_sp, "p1"), dir=[0, -1, 0], recv=True, holeFace=True, joinOrder=2)
+# ── 6 ── 교재 108쪽 6번: 책이 밑면을 위로 본 장면(검은 면) → 긴 축(X) 둘레 180° 뒤집는다. 분홍 링 = 밑면 (x15,z±5)·(x55,z±5) 4구멍(판 부품 로컬 z 는 뒤집혀 h48↔h74, h52↔h78)
+s6 = SKEL[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 뒤집어서 밑면(검은 면)이 위로 오게 놓아요. 115프레임 2개를 밑면에 대고 끝이 바깥으로 길게 나오게 한 뒤, 8볼트 4개를 끼우고 너트 4개로 조여요."
+s6.cam = (0.76, 0.77, False, None, None, None); s6.camSrc = "fit"
+FL = np.diag([1.0, -1.0, -1.0])
+_body = [q for st in A.steps[:5] for q in st.parts]
+_pv = np.array([0.0, mf.p[1], 0.0])
+_ylo = min(float((FL @ (q.p - _pv))[1] + _pv[1] - (np.abs(FL @ q.R) @ (np.array(q.conn.get("size") or partlib.get(q.n)["size"], float) / 2))[1]) for q in _body)   # 뒤집었을 때 가장 낮은 면 → 바닥 y=0
+_sh = (0.0, -_ylo, 0.0)
+s6.move_made(Group("1~5번 몸판", _body), FL, pivot=_pv, shift=_sh, hover=0.01, group="몸판 뒤집기", noGuide=True)
+s6.kw["bookMark"] = {"type": "flip", "label": "5 뒤집기"}
+_F115 = []
+for _a, _b in (("h74", "h78"), ("h48", "h52")):        # 세계 z=+5 줄 · z=−5 줄 (x15, x55)
+    _bs = [s6.attach("8볼트", FLIP, {"p1": (mf, h)}, hostPose=True, joinOrder=2) for h in (_a, _b)]
+    _f = s6.recv("115프레임", I3, {"h1": (_bs[0], "p1"), "h9": (_bs[1], "p1")}, dir=[0, 1, 0], against=(mf, _a), holeThick=True, hostPose=True, joinOrder=1)
+    for b, h in zip(_bs, ("h1", "h9")):
+        s6.place_rest("너트", I3, "h1", _f, h, toward=(0, 1, 0), via=(b, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=3)
+    _F115.append(_f)
+# ── 7 ── 교재 109쪽 7번: 다시 바로 세운다(금색 면 위). 20서포트 6개 수나사를 37프레임 밑에서 통과시켜 위에서 너트, 서포트 밑에 315프레임 2개를 5볼트로.
+s7 = SKEL[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 다시 바로 놓아요. 20서포트 6개의 수나사를 37프레임 아래에서 위로 통과시켜 너트로 조이고, 서포트 밑에 315프레임 2개를 대고 5볼트 6개를 밑에서 조여요."
+s7.cam = (1.55, 1.0, False, None, None, None); s7.camSrc = "fit"
+s7.move_made(Group("6번까지 몸판", _body + s6.parts), FL, pivot=_pv, shift=_sh, hover=0.01, group="몸판 뒤집기", noGuide=True)
+s7.kw["bookMark"] = {"type": "flip", "label": "6 뒤집기"}
+for _f37, _hs, _cz in ((_F[1], ("h6", "h21", "h19"), 50), (_F[0], ("h2", "h15", "h17"), -50)):   # 세계 (x25,|z|50) · (x35,|z|55) · (x35,|z|45)
+    _sps = [s7.attach("20서포트", FLIP, {"p1": (_f37, h)}, hostPose=True, joinOrder=1) for h in _hs]
+    _h315 = ("h16", "h3" if _cz > 0 else "h33", "h33" if _cz > 0 else "h3")
+    _f3 = s7.place_rest("315프레임", I3, "h16", _sps[0], "h1", toward=(0, -1, 0), dir=[0, -1, 0], recv=True, joinOrder=2)
+    _bs = [s7.attach("5볼트", FLIP, {"p1": (_f3, h)}, joinOrder=3) for h in _h315]
+    _f3.extra["marks"] = join_marks(_f3, _bs)
+    for sp, h in zip(_sps, _hs):
+        s7.place_rest("너트", I3, "h1", _f37, h, toward=(0, 1, 0), via=(sp, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, hostPose=True, joinOrder=3)
+# ── 8 ── 교재 109쪽 8번 (분홍 링 = 경첩 쪽 끝 모서리 (x−55,z±35)). 30서포트 2개씩 위아래로 이어 긴 다리 2개
+s8 = SKEL[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 30서포트를 2개씩 위아래로 이어 긴 다리 2개를 만들어요. 위 서포트의 수나사를 메인프레임 모서리 구멍 아래에서 위로 통과시키고 위에서 너트 2개로 조여요."
+s8.cam = (-1.05, 0.96, False, [(x, y, z) for x in (-55, 95) for y in (-60, 75) for z in (-85, 60)], None, None); s8.camSrc = "fit"
+for _h in ("h1", "h105"):
+    _up = s8.attach("30서포트", FLIP, {"p1": (mf, _h)}, hostPose=True, joinOrder=1)
+    s8.attach("30서포트", FLIP, {"p1": (_up, "h1")}, joinOrder=2)
+    s8.place_rest("너트", I3, "h1", mf, _h, toward=(0, 1, 0), via=(_up, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, hostPose=True, joinOrder=3)
 mv.auto_hover(A)
 floor_lift_all(A)
 _fdef = _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), "met19_def.json")

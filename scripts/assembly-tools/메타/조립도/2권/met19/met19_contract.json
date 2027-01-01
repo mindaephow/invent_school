@@ -38,16 +38,28 @@
 "noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 4,
+"115프레임": 2,
+"너트": 4
+},
+"noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"20서포트": 6,
+"315프레임": 2,
+"5볼트": 6,
+"너트": 6
+},
+"noPart": false
 },
 "8": {
-"parts": {},
-"noPart": true
+"parts": {
+"30서포트": 4,
+"너트": 2
+},
+"noPart": false
 },
 "9": {
 "parts": {},
