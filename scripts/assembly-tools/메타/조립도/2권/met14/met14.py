@@ -334,6 +334,7 @@ for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 br2.extra["preJoin"] = {"order": 1, "then": 1, "hover": _sp2[0].extra["hover"]}   # 책 ①: 브라켓이 먼저 떠 있는 서포트에 끼워지고 ② 함께 내려온다
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+A.meta["lift"]["21"] = A.meta["lift"].get("20", 0.0)   # 완성 화면 = 20번 높이(감독.md 완성 마무리 2)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
