@@ -131,20 +131,34 @@
 "noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 2,
+"8볼트": 4,
+"26브라켓": 2,
+"너트": 4
+},
+"noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 4,
+"30서포트": 4
+},
+"noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"20서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"111프레임": 1,
+"너트": 2
+},
+"noPart": false
 },
 "21": {
 "parts": {},

@@ -308,6 +308,47 @@ for _b in [p for p in s3.parts if p.n == "8볼트"]:
     _s40 = s16.recv("40서포트", R_UPSIDE, {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_br, "h2"), holeThick=True, joinOrder=1)
     s16.recv("20서포트", R_UPSIDE, {"h1": (_s40, "p1")}, dir=[0, 1, 0], against=(_s40, "h1"), holeThick=True, joinOrder=2)
 s16.cam = (-0.6, 0.80, False, None, None, None); s16.camSrc = "eye"
+# ── 17 ── 교재 67쪽: 새 창고 5. 26브라켓 2개(긴 팔 = 앞뒤, 앞 끝 날개는 아래로) 위에 315프레임 2장(가로). 링: 뒤 판은 앞 줄(A), 앞 판은 뒤 줄(C)의 양 끝 칸(1·15) ↔ 브라켓 구멍 뒤에서 2번째·5번째(h5·h2, 30 간격). 위에서 8볼트 4, 아래 너트 4.
+s17 = A.steps[16]; s17.kw.pop("noPart", None); s17.note = "[교재 17] 26브라켓 2개 위에 315프레임 2장을 가로로 올리고, 위에서 8볼트 4개를 꿰어 브라켓 아래에서 너트 4개로 조여요. 브라켓의 꺾인 끝은 앞쪽에서 아래로 가요."
+R_26 = cols(_Z, -_Y, _X)                                                  # 긴 팔(로컬 x) = 앞, 날개는 아래
+_h315 = lambda pl, x, z: next(h["id"] for h in partlib.get("315프레임")["holes"] if np.allclose(h["pos"][::2], (x, z), atol=0.1))
+_p17r = s17.place("315프레임", np.eye(3), (0, 1, -20))
+_br26, _p17f = {}, None
+for _sx in (-1, 1):
+    _hh = _h315(_p17r, 35 * _sx, 5)
+    _b = s17.attach("8볼트", np.eye(3), {"p1": (_p17r, _hh)}, joinOrder=2)
+    _br26[_sx] = s17.recv("26브라켓", R_26, {"h5": (_b, "p1")}, against=(_p17r, _hh), dir=[0, -1, 0], holeThick=True, joinOrder=1)
+    s17.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=3)
+_br = _br26[-1]
+_p17f = s17.place_next("315프레임", np.eye(3), _h315(None, -35, -5), _br, "h2", offset=(0, (_br.hole("h2")["len"] + 2) / 2, 0), dir=[0, 1, 0], joinOrder=1)
+for _sx in (-1, 1):
+    _hh = _h315(None, 35 * _sx, -5)
+    _b = s17.attach("8볼트", np.eye(3), {"p1": (_p17f, _hh)}, joinOrder=2)
+    s17.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, against=(_br26[_sx], "h2"), dir=[0, -1, 0], joinOrder=3)
+s17.cam = (-0.63, 0.72, False, None, None, None); s17.camSrc = "fit"
+# ── 18 ── 교재 67쪽: 30서포트 4개를 두 판의 바깥 줄(뒤 판 C, 앞 판 A) 양 끝 칸(1·15)에 세우고, 아래에서 8볼트 4(브라켓 h6·h1 구멍과 판을 꿰어 서포트 암나사에).
+s18 = A.steps[17]; s18.kw.pop("noPart", None); s18.note = "[교재 18] 30서포트 4개를 315프레임 바깥쪽 네 귀에 세우고, 브라켓 아래에서 8볼트 4개로 조여요."
+for _sx in (-1, 1):
+    for _pl, _bh, _z in ((_p17r, "h6", -5), (_p17f, "h1", 5)):
+        _b = s18.attach("8볼트", R_UPSIDE, {"p1": (_br26[_sx], _bh)}, joinOrder=1)
+        s18.recv("30서포트", R_UPSIDE, {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_pl, _h315(None, 35 * _sx, _z)), holeThick=True, joinOrder=2)
+s18.cam = (-0.63, 0.68, False, None, None, None); s18.camSrc = "fit"
+# ── 19 ── 교재 67쪽: 17·18 받침판을 16번 서포트 4기둥(x=±15, z=5·55) 위에 얹는다(판 칸 5·11 의 바깥 줄). 뒤 판 = 20서포트 2, 앞 판 = 너트 2.
+s19 = A.steps[18]; s19.kw.pop("noPart", None); s19.note = "[교재 19] 받침판을 22브라켓 위에 세운 서포트 4개에 얹어요. 뒤쪽 315프레임은 20서포트 2개로, 앞쪽 315프레임은 너트 2개로 조여요."
+_top16 = {(int(np.sign(p.p[0])), 55 if p.p[2] > 30 else 5): p for p in s16.parts if p.n == "20서포트"}
+_t = _top16[(-1, 5)].hole("h1"); _sy = float(_t["pos"][1] + _t["len"] / 2)       # 서포트 몸통 윗면
+s19.move_made(Group("받침판", s17.parts + s18.parts), np.eye(3), pivot=tuple(_p17r.p), shift=(0, float(_sy + 1 - _p17r.p[1]), float(5 - _p17r.hole(_h315(None, -15, -5))["pos"][2])), dir=[0, 1, 0], noGuide=True)
+_sp19 = {}
+for _sx in (-1, 1):
+    _sp19[_sx] = s19.recv("20서포트", R_UPSIDE, {"h1": (_top16[(_sx, 5)], "p1")}, dir=[0, 1, 0], against=(_p17r, _h315(None, 15 * _sx, -5)), hostPose=True, holeThick=True, joinOrder=1)
+    s19.place_rest("너트", np.eye(3), "h1", _p17f, _h315(None, 15 * _sx, 5), toward=(0, 1, 0), via=(_top16[(_sx, 55)], "p1"), dir=[0, 1, 0], recv=True, joinOrder=1)
+s19.cam = (-0.30, 0.68, False, None, None, None); s19.camSrc = "eye"
+# ── 20 ── 교재 68쪽: 111프레임(가로)을 19번 20서포트 2개 위에 얹고 너트 2.
+s20 = A.steps[19]; s20.kw.pop("noPart", None); s20.note = "[교재 20] 뒤쪽 20서포트 2개 위에 111프레임을 가로로 얹고 너트 2개로 조여요."
+_f111 = s20.recv("111프레임", np.eye(3), {"h3": (_sp19[-1], "p1"), "h9": (_sp19[1], "p1")}, dir=[0, 1, 0], against=(_sp19[-1], "h1"), holeThick=True, joinOrder=1)
+for _sx in (-1, 1):
+    s20.place_rest("너트", np.eye(3), "h1", _f111, "h3" if _sx < 0 else "h9", toward=(0, 1, 0), via=(_sp19[_sx], "p1"), dir=[0, 1, 0], recv=True, joinOrder=2)
+s20.cam = (-0.30, 0.68, False, None, None, None); s20.camSrc = "eye"
 import stepchecks_meta; stepchecks_meta.apply(A, "met16")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
