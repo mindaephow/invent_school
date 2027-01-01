@@ -157,6 +157,20 @@ for _fr, _R0, _ho, _hi in ((_fr4[1], np.diag([1.0, -1.0, -1.0]), "h4", "h18"), (
     for _b, _h in ((_bo, "h1"), (_bi, "h2")):
         s7.place_rest("너트", _FZ @ np.diag([1.0, -1.0, -1.0]), "h1", _br, _h, toward=(0, 1, 0), via=(_b, "p1"), recv=True, holeFace=True, dir=[0, 1, 0], joinOrder=3)
 s7.cam = (0.0, 0.84, False, None, None, None); s7.camSrc = "fit"   # mkfit3d 07_M 2.06px(16점)
+# ── 8 ── 교재 124쪽 8번: 새 창고 — 작은바퀴 2개(보스가 위, 바깥 면이 아래). 5서포트(2)를 위에서 보스 육각에 앉히고(수나사 위) 5볼트 2개를 아래에서 바퀴 가운데 구멍으로 서포트 암나사에 조인다.
+#   자리: 5서포트 수나사 뿌리 = 원판 안쪽 면(작은 구멍 h2 아래 면) + 암나사 길이(몸통이 원판에 닿음), 볼트 머리 = 메타 작은바퀴 h1 자리(asmlib _HEAD_SEAT). 수나사는 9번에서 23브라켓 구멍 → 링크너트.
+s8 = A.steps[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 작은바퀴 2개를 튀어나온 가운데가 위로 가게 놓아요. 5서포트를 위에서 끼우고(나사가 위), 아래에서 5볼트로 조여요. 같은 것을 2개 만들어요."
+_wR = Rx(180)
+_w8 = [s8.place("작은바퀴", _wR, (-24.0, 4.5, 0))]
+_w8.append(s8.place_next("작은바퀴", _wR, "h1", _w8[0], "h1", (48.0, 0, 0)))
+_h2w = next(h for h in partlib.get("작은바퀴")["holes"] if h["id"] == "h2"); _under8 = _h2w["pos"][1] - _h2w["len"] / 2   # 원판 안쪽 면 높이(바퀴 로컬)
+_sl8 = partlib.get("5서포트")["holes"][0]["len"]; _sh8 = partlib.get("5서포트")["holes"][0]["pos"][1]
+for _w in _w8:
+    _bt = s8.attach("5볼트", _wR, {"p1": (_w, "h1")}, dir=[0, -1, 0], joinOrder=2)
+    _pg8 = _bt.peg("p1")   # 서포트 안내점 = 볼트 끝(암나사에 들어가는 자리)
+    s8.place_next("5서포트", _wR, "h1", _w, "h1", (0, -_under8 + _sl8 - _sh8, 0), dir=[0, 1, 0], marks=[[round(float(v), 3) for v in _pg8["pos"] + _pg8["dir"] * _pg8["len"] / 2]], recv=True, joinOrder=1)
+s8.cam = (-0.01, 0.88, False, None, None, None); s8.camSrc = "fit"   # mkfit3d 08_P 1.29px(16점, 오른쪽 칸 중심. 간격·허브 높이는 composefit 으로 함께 풂)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
