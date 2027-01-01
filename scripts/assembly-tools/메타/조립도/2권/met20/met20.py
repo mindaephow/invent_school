@@ -308,6 +308,27 @@ for _sp18 in _sps18:
 _f17t = next(q for q in s5.parts if q.n == "17프레임")
 s18.attach("링크볼트", np.eye(3), {"p1": (_f17t, "h4")}, dir=[0, 1, 0], joinOrder=2, hostPose=True)
 s18.cam = (0.67, 0.72, False, None, None, None); s18.camSrc = "fit"   # mkfit3d 18_M 2.19px(7점, 오른쪽 칸)
+# ── 19 ── 교재 128쪽 19번: 차체를 다시 뒤집어(금색 면 위) 두 번째 메인프레임을 앞쪽 135브라켓 2개의 비스듬한 날개 위에 얹고, 8볼트를 위에서 브라켓마다 2개 + 너트 아래.
+#   분홍 링: 브라켓 날개 구멍 h3·h5(10mm) ↔ 메인프레임 위쪽 가장자리 줄과 그 다음 줄(z=-35·-25), x=±25: h108·h95 / h114·h101. 날개가 앞으로 내려가므로 판도 같은 각도.
+s19 = A.steps[18]; s19.kw.pop("noPart", None)
+s19.note = "[교재 19] 차체를 다시 뒤집어 금색 면이 위로 오게 해요. 앞쪽 135브라켓 2개의 비스듬한 곳에 메인프레임을 대고, 8볼트를 위에서 끼운 뒤 아래에서 너트로 조여요."
+_all19 = [q for _i in range(18) for q in A.steps[_i].parts]; _piv19 = base.p.copy()
+_ylo19 = min(float((_FZ @ (q.p - _piv19))[1] + _piv19[1] - (np.abs(_FZ @ q.R) @ (np.array(q.conn.get("size") or partlib.get(q.n)["size"], float) / 2))[1]) for q in _all19)
+s19.move_made(Group("18번 조립", _all19), _FZ, pivot=_piv19, shift=(0, -_ylo19, 0), dir=[0, 1, 0], hover=0.01, group="18번 조립 뒤집기", noGuide=True)
+s19.kw["bookMark"] = {"type": "flip", "label": "19 뒤집기"}
+_brs = sorted([q for q in s13.parts if q.n == "135브라켓"], key=lambda q: -q.p[0])   # [+X, -X]
+_w = _brs[0].hole("h5")["pos"] - _brs[0].hole("h3")["pos"]; _w = _w / np.linalg.norm(_w)   # 날개를 따라 앞·아래
+_n19 = np.array([0.0, _w[2], -_w[1]])   # 날개 면의 바깥(위·앞) 법선
+_R19 = np.column_stack(([-1.0, 0.0, 0.0], -_n19, _w))
+_mfh, _nh = (partlib.get(_k)["holes"][0]["len"] for _k in ("메인프레임", "너트"))
+_mf2 = s19.place_next("메인프레임", _R19, "h108", _brs[0], "h3", tuple(float(v) for v in (_brs[0].hole("h3")["len"] + _mfh) / 2 * _n19), dir=[float(v) for v in _n19], joinOrder=1)   # 띄움 = 두 구멍 두께 절반 합, 안내 화살표는 8볼트가 그린다
+_Rb = np.array([[1, 0, 0], [0, _n19[1], -_n19[2]], [0, _n19[2], _n19[1]]], float)   # 볼트 +y -> 법선
+for _br, _pairs in zip(_brs, ((("h3", "h108"), ("h5", "h95")), (("h3", "h114"), ("h5", "h101")))):
+    for _bh, _mh in _pairs:
+        _b = s19.attach("8볼트", _Rb, {"p1": (_mf2, _mh)}, dir=[float(v) for v in _n19], joinOrder=2)
+        _g = _b.peg("p1")
+        s19.place_next("너트", _Rb @ Rx(180), "h1", _br, _bh, tuple(float(v) for v in -(_br.hole(_bh)["len"] + _nh) / 2 * _n19), dir=[float(v) for v in -_n19], joinOrder=3, recv=True, thick=_nh, marks=[rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)])
+s19.cam = (0.99, 0.69, False, None, None, None); s19.camSrc = "fit"   # mkfit3d 19_M 0.84px(13점)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u

@@ -137,8 +137,12 @@
 "noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인프레임": 1,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "20": {
 "parts": {},
