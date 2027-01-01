@@ -515,6 +515,44 @@ for _fr, _hid, _sup in ((fr18, _a5, _s10a2), (f17_18, "h7", _s52)):
     s21.place_rest("너트", np.eye(3), "h1", _fr, _hid, toward=(0, 1, 0), via=(_sup, "p1"), dir=[0, 1, 0], recv=True, joinOrder=3, hostPose=True, hover=_hvn)
 s21.cam = (1.97, 0.77, False, None, None, None); s21.camSrc = "fit"   # mkfit3d (fits/21_P.json, 8점 1.90px)
 
+# ── 22 ── 교재 84쪽 22번: 115프레임 1개를 몸통 앞(손목 쪽 +X) 9번 115 위의 10서포트 2개에 가로로 얹어(5·11열, 1열 = 앞팔 쪽 +Z) 위에서 너트 2개.
+#   아래 115(10번, x=34)의 1·3열과 13·15열 밑에 22브라켓 2개(날개는 바깥·아래)를 대고 위에서 5볼트 4개(브라켓 나사산, 너트 없음).
+s22 = SKEL[21]; s22.kw.pop("noPart", None)
+s22.note = "[교재 22] 새 115프레임의 5열·11열 구멍을 10서포트 2개에 끼우고 위에서 너트 2개로 조여요. 아래 115프레임 양 끝(1·3열, 13·15열) 밑에 22브라켓 2개를 날개가 아래로 가게 대고, 위에서 5볼트 4개를 끼워 조여요."
+_sup22 = sorted((q for q in s9.parts if q.n == "10서포트"), key=lambda q: -float(q.p[2]))   # [+Z = 5열, -Z = 11열]
+_t115 = float(partlib.get("115프레임")["size"][1])
+pl22 = s22.recv("115프레임", pl9.R, {"h5": (_sup22[0], "p1"), "h11": (_sup22[1], "p1")}, dir=[0, 1, 0], hostPose=True, holeThick=True, joinOrder=1)
+for _sup, _hid in zip(_sup22, ("h5", "h11")):
+    s22.place_rest("너트", np.eye(3), "h1", pl22, _hid, toward=(0, 1, 0), via=(_sup, "p1"), dir=[0, 1, 0], recv=True, joinOrder=2, hostPose=True)
+br22 = []
+for _Rb, _h1, _h2 in ((_cols(_Z, -_Y, _X), "h1", "h3"), (_cols(-_Z, -_Y, -_X), "h15", "h13")):   # 앞(+Z, 1·3열) · 뒤(-Z, 15·13열)
+    _br = s22.place_next("22브라켓", _Rb, "h1", pl10, _h1, offset=(0, -(_t115 + _bt15("22브라켓", "h1")) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+    br22.append(_br)
+    for _hid in (_h1, _h2):
+        s22.attach("5볼트", np.eye(3), {"p1": (pl10, _hid)}, hostPose=True, joinOrder=2)
+s22.cam = (1.70, 0.75, False, None, None, None); s22.camSrc = "fit"   # mkfit3d (fits/22_P.json, 12점 1.78px)
+
+# ── 23 ── 교재 84쪽 23번: 창고 4 팔 묶음 전체를 창고 1 옆판 상자의 왼쪽 끝(x=-55 열)으로 옮겨, 22브라켓 날개 구멍 2개씩을 양쪽 옆판 안쪽에 대고(B·C줄, 위에서 둘째·셋째 줄) 바깥에서 5볼트 4개.
+#   날개 바깥 폭 81 < 옆판 안쪽 폭 83.9 → 양쪽 1.45mm 씩 남는다(팔을 가운데에 둠, 부품 규격 차이 추정).
+import moves_meta as mv
+s23 = SKEL[22]; s23.kw.pop("noPart", None)
+s23.note = "[교재 23] 팔 묶음을 옆판 상자의 끝에 넣어 22브라켓 2개의 세운 날개 구멍을 양쪽 옆판 끝 구멍(위에서 둘째·셋째 줄)에 맞추고, 바깥에서 5볼트 4개를 끼워 조여요."
+_arm23 = [q for st in A.steps[:22] if st.index in s23.kw["showMade"] for q in st.parts]
+_plates = (pl, pl5)                                              # 1번 옆판(뒤 z=6) · 5번 옆판(앞 z=92)
+def _hole_at(plate, y): return min(plate.conn["holes"], key=lambda h: float(np.linalg.norm(plate.hole(h["id"])["pos"][:2] - np.array((-55.0, y)))))["id"]
+_w = br22[0].hole("h3")["pos"]
+_sh23 = np.array((-55.0 - _w[0], 65.5 - _w[1], (pl.p[2] + pl5.p[2]) / 2))
+_marks23 = {}
+for _br in br22:
+    _plate = pl5 if _br.p[2] > 0 else pl
+    _face = _plate.p[2] - np.sign(_br.p[2]) * _t / 2            # 옆판 안쪽 면
+    _marks23[id(_br)] = [rnd(np.array((-55.0, float(_br.hole(_h)["pos"][1] + _sh23[1]), _face))) for _h in ("h3", "h4")]
+s23.move_made(Group("팔", _arm23), np.eye(3), pivot=(0, 0, 0), shift=_sh23, dir=[-1, 0, 0], hover=3 * mv.auto_hover.__defaults__[0], group="팔", marks=_marks23, recv=br22)
+for _plate, _Rb in ((pl, _cols(_X, -_Z, _Y)), (pl5, _cols(_X, _Z, -_Y))):
+    for _y in (65.5, 55.5):
+        s23.attach("5볼트", _Rb, {"p1": (_plate, _hole_at(_plate, _y))}, hostPose=True, joinOrder=2)
+s23.cam = (0.06, 0.99, False, None, None, None); s23.camSrc = "fit"   # mkfit3d (fits/23_P.json, 10점 1.16px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
