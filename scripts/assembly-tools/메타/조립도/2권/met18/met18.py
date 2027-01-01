@@ -283,6 +283,38 @@ for _k, (_zs, _holes) in enumerate(((1, ("h19", "h21")), (-1, ("h5", "h7")))):
         s14.attach("5볼트", _R5o, {"p1": (_pl, _h)}, joinOrder=2, hostPose=True)
 s14.cam = (2.01, 1.08, False, None, None, None); s14.camSrc = "fit"
 
+# ── 15 ── 교재 96쪽 15번(새 창고 6): 둘째 메인프레임(긴 쪽 ±X, A줄 -Z, 1열 -X)에 30서포트 5개(링 = 7번 10서포트 5곳: 1열 A·중앙줄·H, 5열 A·H)를 수나사 위로 세우고 밑에서 8볼트 5개.
+# 23브라켓 2구 날개를 8열 E·F(x15, z5·15) 위에 대고 밑에서 8볼트 2·너트 2(위, 넓은 면이 브라켓). 3구 날개는 H줄(+Z) 쪽 끝에서 위로. 구멍은 책 15 구멍 68점 PnP(0.24px)로 대조.
+s15 = A.steps[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 새 메인프레임 위에 30서포트 5개를 세우고 아래에서 검은 8볼트로 조여요. 23브라켓의 구멍 2개 날개를 올리고 아래에서 8볼트를 넣어 위에서 너트 2개로 조여요." + s15.note[s15.note.find("\n▣"):]
+_pl15 = s15.place("메인프레임", _I, (0, 2.2, 0))
+for _h in ("h105", "h53", "h1", "h109", "h5"):
+    _bt = s15.attach("8볼트", _Rd, {"p1": (_pl15, _h)}, joinOrder=2)
+    s15.recv("30서포트", _Rd, {"h1": (_bt, "p1")}, dir=[0, 1, 0], against=(_pl15, _h), holeThick=True, joinOrder=1)
+_bts = [s15.attach("8볼트", _Rd, {"p1": (_pl15, _h)}, joinOrder=2) for _h in ("h35", "h48")]
+_br15 = s15.recv("23브라켓", _Ry, {"h1": (_bts[0], "p1"), "h2": (_bts[1], "p1")}, dir=[0, 1, 0], against=(_pl15, "h35"), holeThick=True, joinOrder=1)
+for _h, _bt in zip(("h1", "h2"), _bts):
+    s15.place_rest("너트", _I, "h1", _br15, _h, toward=UP, via=(_bt, "p1"), dir=list(UP), recv=True, holeFace=True, joinOrder=3)
+s15.cam = (2.39, 0.69, False, None, None, None); s15.camSrc = "fit"
+
+# ── 16 ── 교재 97쪽 16번: 15번 조립품을 뒤집어(X축 180°, 1열이 -X 그대로) 서포트가 아래. 12열 쪽 A·H 두 긴 가장자리에 26브라켓의 2구 날개를 판 위에 대고(10·11열), 8볼트 4개를 위에서, 너트 4개는 판 밑.
+# 긴 6구 날개는 2구 날개의 -X 쪽 끝에서 위로. 링 = 뒤집은 뒤 x35·45, z±35.
+s16 = A.steps[15]; s16.kw.pop("noPart", None)
+s16.note = "[교재 16] 15번에서 만든 것을 뒤집어요. 메인프레임 한쪽 끝 두 가장자리에 26브라켓의 구멍 2개 날개를 대고, 위에서 검은 8볼트를 넣어 아래에서 너트로 조여요(8볼트 4개, 너트 4개). 긴 날개는 위로 서요." + s16.note[s16.note.find("\n▣"):]
+_g16 = Group("판15", list(s15.parts))
+s16.move_made(_g16, rot_x(180), pivot=_pl15.p.copy(), group="판15", noGuide=True)
+s16.move_made(_g16, _I, pivot=_pl15.p.copy(), shift=(0, -_g16.lowest(), 0), group="판15", noGuide=True)
+s16.kw["bookMark"] = {"type": "flip", "label": "16 뒤집기"}
+_at16 = {(round(float(h["pos"][0])), round(float(h["pos"][2]))): h["id"] for h in (_pl15.hole(c["id"]) for c in _pl15.conn["holes"])}
+_R26 = np.column_stack([(0, -1, 0), (1, 0, 0), (0, 0, 1)]).astype(float)   # 2구 날개(local x+)는 아래로 눕고, 6구 날개는 위로
+for _z in (35, -35):
+    _hs = (_at16[(35, _z)], _at16[(45, _z)])
+    _br = s16.place_next("26브라켓", _R26, "h7", _pl15, _hs[0], offset=(0, 1.5, 0), dir=[0, 1, 0], joinOrder=1)
+    for _hb, _hp in zip(("h7", "h8"), _hs):
+        _bt = s16.attach("8볼트", _I, {"p1": (_br, _hb)}, joinOrder=2)
+        s16.place_rest("너트", _Rn, "h1", _pl15, _hp, toward=_D, via=(_bt, "p1"), dir=list(_D), recv=True, hostPose=True, joinOrder=3)
+s16.cam = (2.35, 0.71, False, None, None, None); s16.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
