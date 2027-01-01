@@ -1,11 +1,20 @@
 {
 "1": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인프레임": 1,
+"5볼트": 4,
+"40서포트": 4,
+"39브라켓": 1,
+"너트": 4
+},
+"noPart": false
 },
 "2": {
-"parts": {},
-"noPart": true
+"parts": {
+"경첩": 1,
+"5볼트": 2
+},
+"noPart": false
 },
 "3": {
 "parts": {},
