@@ -296,6 +296,24 @@ s18.cam = (0.0, 0.74, False, None, None, None); s18.camSrc = "fit"
 bk18 = s18.place("39브라켓", rot_y(90), (0, partlib.get("39브라켓")["size"][1] / 2, 0))   # 새 창고 첫 부품(바닥에 날개)
 _sp18 = [s18.attach("10서포트", rot_x(-90), {"p1": (bk18, _h)}, joinOrder=1) for _h in ("h10", "h12")]
 
+# ── 19 ── 교재 54쪽 19번(창고 9): 18번 39브라켓 묶음을 눕힌 채 돌려(세운 날개 = 바깥 −X·수나사 +X) 3×3 날개를 DC모터 −X 귀(축에서 먼 쪽) 밑에 넣고,
+#   위에서 8볼트 2 → 모터 귀 h2·h3 → 39브라켓 h9·h7(세운 날개에서 먼 줄의 양끝) → 밑에서 너트 2. 16~19번 둘째 벌은 copy_to_slot 으로 책처럼 앞(+Z)에 나란히(19번부터 보임)
+s19 = A.steps[18]; s19.kw.pop("noPart", None)
+s19.note = "[교재 19] 18번에서 만든 브라켓의 3×3 날개를 DC모터 날개 밑에 넣고, 위에서 검은 8볼트를 두 구멍에 넣어 밑에서 너트로 조여요. 16번부터 19번까지 똑같이 2개를 만들어요."
+s19.cam = (-0.67, 0.99, False, None, None, None); s19.camSrc = "fit"
+_bts19 = [s19.attach("8볼트", np.eye(3), {"p1": (m17, _h)}, joinOrder=2) for _h in ("h3", "h2")]
+_R19 = rot_y(90) @ bk18.R
+_local = {c["id"]: np.array(c["pos"], float) for c in bk18.conn["holes"]}
+_P19 = m17.hole("h3")["pos"] - np.array([0.0, (m17.hole("h3")["len"] + bk18.hole("h7")["len"]) / 2, 0]) - _R19 @ _local["h7"]   # h7 이 모터 h3 바로 밑(날개 윗면이 귀 밑면)
+s19.move_made(Group("18번 39브라켓 묶음", [bk18] + _sp18), rot_y(90), pivot=bk18.p.copy(), shift=tuple(float(v) for v in _P19 - bk18.p), dir=[0, -1, 0], hover=float(partlib.get("39브라켓")["size"][1] + m17.hole("h3")["len"]), group="18번 39브라켓 묶음", marks="auto", recv=(bk18,))   # 책: 날개가 귀 바로 아래(약 한 브라켓 높이)에서 올라온다
+for _bt, _h in zip(_bts19, ("h7", "h9")):
+    s19.place_rest("너트", rot_x(180), "h1", bk18, _h, [0, -1, 0], recv=True, via=(_bt, "p1"), dir=[0, -1, 0], holeFace=True, joinOrder=3)
+_one = [q for s in (s16, s17, s18, s19) for q in s.parts]   # 16~19번 첫 벌
+_sh19 = np.array([0.0, 0.0, 55.0])   # 둘째 벌 자리(책 19번 오른쪽 그림: 앞쪽에 나란히 — 눈으로 읽은 간격, 결합 아님)
+_copy19 = s19.copy_to_slot(Group("16~19번 첫 벌", _one), 9, "DC모터 둘째 벌", until=19, shift=tuple(float(v) for v in _sh19))
+for _c, _o in zip(_copy19.parts, _one): _c.p, _c.R = _o.p + _sh19, _o.R.copy()   # copy_to_slot 은 옮기기 전 자세(_base)를 복사한다 → 합친 자세로
+s19.kw["bookMark"] = {"type": "twice", "label": "16~19번까지 2개 만들기"}
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u + (" (16~19번 2개 만들기)" if _i == 16 else "")
 

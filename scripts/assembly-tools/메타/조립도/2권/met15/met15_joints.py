@@ -37,6 +37,20 @@ def motor17():   # 17번: DC모터 육각 축에 끼운 모터 혼을 모터볼�
         note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] [모터직결] DC모터 육각 축에 끼운 모터 혼을 모터볼트로 조인 축.")])
     print(bolt, motor, members)
 if not q.get("ivs_assembly_joints", "assembly_id=eq.%s&joint_id=eq.motor_l_axis&select=joint_id" % A): motor17()
+def motor19():   # 19번: 둘째 벌(copy_to_slot) DC모터 축 — motor_l 과 같은 꼴. 첫 벌 = 왼쪽(motor_l), 둘째 벌 = 오른쪽(motor_r)
+    cnt, nm, cp = {}, [], {}
+    for i, s in enumerate(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "met15_asm.json"), encoding="utf-8"))["steps"][:19], 1):
+        for p in s.get("parts") or []:
+            cnt[p["n"]] = cnt.get(p["n"], 0) + 1
+            if i == 19 and p.get("copyOf"): cp[p["copyOf"]] = "%s %d번" % (p["n"], cnt[p["n"]])
+    members = [v for k, v in cp.items() if k.startswith("16:")] + [cp["17:1"]]; motor, bolt = cp["17:0"], cp["17:1"]
+    post("ivs_assembly_joint_groups", [dict(assembly_id=A, group_id="motor_r", name="DC모터 축 브라켓 묶음(둘째)", parent_group_id=None, kind="body", link_length=None, root_joint_id="motor_r_axis",
+        members=[{"name": n} for n in members], note="19번: 둘째 벌 모터 혼에 달린 23브라켓 묶음이 DC모터 축을 중심으로 돈다.")])
+    post("ivs_assembly_joints", [dict(assembly_id=A, joint_id="motor_r_axis", name="DC모터 축(모터 혼, 둘째)", step=19, group_id="motor_r", kind="axis", rides_group_id=None, is_driver=True,
+        part_a=bolt, part_b=motor, pivot_x=0, pivot_y=-0.6, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] [모터직결] DC모터 육각 축에 끼운 모터 혼을 모터볼트로 조인 축.")])
+    print(bolt, motor, members)
+if not q.get("ivs_assembly_joints", "assembly_id=eq.%s&joint_id=eq.motor_r_axis&select=joint_id" % A): motor19()
 if q.get("ivs_assembly_joints", "assembly_id=eq.%s&select=joint_id" % A): sys.exit("이미 등록됨")
 cnt, names = {}, {}
 for i, s in enumerate(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "met15_asm.json"), encoding="utf-8"))["steps"][:3], 1):
