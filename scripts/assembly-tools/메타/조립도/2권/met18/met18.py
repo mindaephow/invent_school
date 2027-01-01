@@ -225,7 +225,7 @@ _piv = _hn10.hole("h3")["pos"].copy()
 _sh = _sv.peg("p1")["pos"] - _piv   # recv 규칙(구멍 길이 = 돌기 길이)이면 구멍 가운데 = 돌기 가운데
 s11.move_made(Group("링크", s10.parts), _Rg, pivot=_piv, shift=tuple(float(v) for v in _sh), dir=[0, 0, -1], group="링크", marks={id(_hn10): [rnd(_sv.peg("p1")["pos"])]}, recv=(_hn10,))
 s11.attach("8볼트", _Rsv, {"p1": (_H, "h7")}, joinOrder=2, hostPose=True)   # 가로 17프레임 7번 칸(맨 위) → 혼 h2 → 서보 축 나사 구멍 (겹침 2+2+4 = 8)
-s11.cam = (2.88, 1.08, False, None, None, None); s11.camSrc = "eye"
+s11.cam = (2.71, 1.13, False, None, None, None); s11.camSrc = "fit"
 
 # ── 12 ── 교재 95쪽 12번: 조립품 전체를 뒤집어(X축 180°, +X 끝이 앞 그대로) 서보가 판 밑. +X 끝 두 모서리 밑에 22브라켓 2개(날개가 판 밑, 세운 팔은 +X 끝에서 아래로) + 5볼트 4개(위에서, 너트 없음).
 # 구멍(뒤집기 전 이름): 12열·11열 × A·H 두 줄 끝 = 뒤집은 뒤 z=±35 의 x=45·55.
@@ -242,7 +242,7 @@ for _z in (35, -35):
     _hs = [_holes_by[(55, _z)], _holes_by[(45, _z)]]
     _bts = [s12.attach("5볼트", _I, {"p1": (_pl7, _h)}, joinOrder=2, hostPose=True) for _h in _hs]
     s12.recv("22브라켓", _Rbk, {"h1": (_bts[0], "p1"), "h2": (_bts[1], "p1")}, dir=[0, -1, 0], against=(_pl7, _hs[0]), holeThick=True, joinOrder=1, hostPose=True)
-s12.cam = (1.95, 0.80, False, None, None, None); s12.camSrc = "eye"
+s12.cam = (2.00, 0.87, False, None, None, None); s12.camSrc = "fit"
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
