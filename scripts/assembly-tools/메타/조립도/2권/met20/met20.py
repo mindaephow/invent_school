@@ -41,6 +41,7 @@ _s.path.insert(0, _d)
 import json, sys
 import numpy as np
 from asmlib_meta import *
+import partlib_meta as partlib
 
 A = Asm("met-2-met20", "레이싱로봇 포뮬러", "교재 122~130쪽 · 레이싱로봇 포뮬러 (1~25단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
         listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
@@ -67,9 +68,27 @@ for _n in range(1, 26):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# 창고 정리(04): 책 그림 기준. hideMade = 책에 안 보이는 앞 창고 번호, showMade = 이 번호에서 합쳐 보이는 번호(6·9·16·18·22·24번 합치기)
+_HIDE = {5: range(1, 5), 8: range(1, 8), 11: range(1, 11), 12: range(1, 11), 13: range(1, 11), 14: range(1, 14), 15: range(1, 14), 16: range(1, 11), 17: range(1, 11), 21: range(1, 21), 23: range(1, 23)}
+_SHOW = {6: [5], 9: [8], 16: [14, 15], 18: [11, 12, 13, 14, 15, 16, 17], 22: [21], 24: [23]}
+for _n, _js in _HIDE.items(): A.steps[_n - 1].kw["hideMade"] = {str(_j): "창고 %d" % _SLOT[_j] for _j in _js}
+for _n, _js in _SHOW.items(): A.steps[_n - 1].kw["showMade"] = _js
+# ── 1 ── (교재 124쪽 1번) 메인프레임(검은 면 위)의 분홍 링에 22브라켓 4개, 5볼트 8개를 아랫면(금색 면)에서 브라켓 나사산 구멍에 조인다
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 메인프레임의 분홍 링 구멍에 22브라켓 4개를 올리고 5볼트 8개를 아래에서 조여요."
+_b = partlib.get("5볼트"); _head = _b["size"][1] - _b["pegs"][0]["len"]   # 아랫면에서 조인 볼트 머리 두께(부품 DB)
+base = s1.place("메인프레임", Ry(90), (0, 1 + _head, 0))   # 긴 쪽 = Z, 볼트 머리가 바닥에 닿게 긴 쪽 = Z, 열1 끝 = -Z(뒤), 행A 쪽 = +X
+# 브라켓마다 (R, 바깥 구멍(브라켓 h1), 안쪽 구멍(h2)) — 날개가 긴 가장자리 쪽(±X)
+for R_br, out_h, in_h in ((Ry(180), "h104", "h91"), (Ry(180), "h99", "h86"), (Ry(0), "h21", "h34"), (Ry(0), "h26", "h39")):
+    b1 = s1.attach("5볼트", Rx(180), {"p1": (base, out_h)}, dir=[0, -1, 0], joinOrder=2)
+    b2 = s1.attach("5볼트", Rx(180), {"p1": (base, in_h)}, dir=[0, -1, 0], joinOrder=2)
+    s1.recv("22브라켓", R_br, {"h1": (b1, "p1"), "h2": (b2, "p1")}, dir=[0, 1, 0], against=(base, out_h), holeThick=True, joinOrder=1)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
+A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
