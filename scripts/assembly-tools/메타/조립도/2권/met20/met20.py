@@ -329,6 +329,19 @@ for _br, _pairs in zip(_brs, ((("h3", "h108"), ("h5", "h95")), (("h3", "h114"), 
         _g = _b.peg("p1")
         s19.place_next("너트", _Rb @ Rx(180), "h1", _br, _bh, tuple(float(v) for v in -(_br.hole(_bh)["len"] + _nh) / 2 * _n19), dir=[float(v) for v in -_n19], joinOrder=3, recv=True, thick=_nh, marks=[rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)])
 s19.cam = (0.99, 0.69, False, None, None, None); s19.camSrc = "fit"   # mkfit3d 19_M 0.84px(13점)
+# ── 20 ── 교재 128쪽 20번: 두 번째 메인프레임 뒤 가장자리 줄(A 줄) 좌우 끝에 LED 2개를 겹쳐 얹고(LED 아래 구멍 줄이 판 위, 기판은 뒤로), 8볼트를 위에서 LED 양 끝 구멍(h1·h5)에 끼우고 아래에서 너트.
+#   분홍 링: LED 구멍 1·5 ↔ 메인프레임 열 1·3(왼쪽, h117·h115) / 열 10·12(오른쪽, h107·h105). 화면 왼쪽 = -X.
+s20 = A.steps[19]; s20.kw.pop("noPart", None)
+s20.note = "[교재 20] LED 2개를 메인프레임 뒤쪽 가장자리 좌우 끝에 겹쳐 대고, 8볼트를 위에서 끼운 뒤 아래에서 너트로 조여요."
+_R20 = np.column_stack(([1.0, 0.0, 0.0], _n19, _w))   # LED +y = 판 바깥 법선, +z = 날개를 따라(구멍 줄이 판 위, 기판은 뒤로)
+_ledh = partlib.get("LED")["holes"][0]["len"]
+for _mhs in (("h117", "h115"), ("h107", "h105")):
+    _led = s20.place_next("LED", _R20, "h1", _mf2, _mhs[0], tuple(float(v) for v in (_mfh + _ledh) / 2 * _n19), dir=[float(v) for v in _n19], joinOrder=1)
+    for _lh, _mh in (("h1", _mhs[0]), ("h5", _mhs[1])):
+        _b = s20.attach("8볼트", _Rb, {"p1": (_led, _lh)}, dir=[float(v) for v in _n19], joinOrder=2)
+        _g = _b.peg("p1")
+        s20.place_next("너트", _Rb @ Rx(180), "h1", _mf2, _mh, tuple(float(v) for v in -(_mfh + _nh) / 2 * _n19), dir=[float(v) for v in -_n19], joinOrder=3, recv=True, thick=_nh, marks=[rnd(_g["pos"] + _g["dir"] * _g["len"] / 2)])
+s20.cam = (-0.01, 0.98, False, None, None, None); s20.camSrc = "fit"   # mkfit3d 20_M 0.24px(11점)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
@@ -337,6 +350,13 @@ import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 �
 for _nt, _bt in _nuts10:   # 10번: 너트를 먼저 끼운 볼트(5_부품사전 "너트를 먼저 끼우고 조립") — 너트는 볼트에 실려 들어온다
     _nt.extra["hover"] = _bt.extra["hover"]; _nt.extra["carriedByHost"] = True; _nt.extra["noGuide"] = True
     _i = s10.parts.index(_nt); s10.parts[_i:_i + 2] = [_bt, _nt]
+# 20번 띄움: 도구한계: auto_hover 가 옮겨진 앞 부품(19번 뒤집기)을 처음 자리(_base)로 재서 20번 너트·볼트를 59·91mm 로 띄워 바퀴를 지나감(sweep). 같은 식(부품 길이 + gap, 볼트는 LED 바깥 + MIN_GAP)만 다시 계산한다.
+import hovercheck_meta as _hc
+_gap20 = mv.auto_hover.__defaults__[0]
+for _q in sorted(s20.parts, key=lambda q: q.extra["joinOrder"]):
+    _h = mv._len_along(_q, mv._v(_q.extra["dir"])) + _gap20
+    if _q.n == "8볼트": _h = max(_h, s20.parts[0].extra["hover"] + _ledh + _hc.MIN_GAP)
+    _q.extra["hover"] = round(float(_h), 1)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)

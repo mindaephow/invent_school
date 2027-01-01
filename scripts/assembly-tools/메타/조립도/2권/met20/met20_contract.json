@@ -145,8 +145,12 @@
 "noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"LED": 2,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "21": {
 "parts": {},
