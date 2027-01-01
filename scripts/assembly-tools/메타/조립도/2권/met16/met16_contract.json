@@ -95,16 +95,26 @@
 "noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"323프레임": 2,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"링크볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "15": {
 "parts": {},

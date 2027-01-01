@@ -20,6 +20,19 @@ G = [group("servo_arm", "서보 팔 묶음", None, "servo_arm", ("8볼트 14번"
 for _n in (1, 2):   # 6번 경첩: 통 가운데(로컬 원점), 축 = 로컬 x
     J.append(dict(joint("hinge%d" % _n, "적재함 경첩 %d" % _n, 6, "hinge%d" % _n, "경첩 %d번" % _n, "37프레임 %d번" % _n, None, False, "37프레임 끝의 경첩 통에서 적재함 쪽 날개가 돈다(6번)."), pivot_y=0, axis_x=1, axis_y=0))
     G.append(group("hinge%d" % _n, "적재함 경첩 %d 날개" % _n, None, "hinge%d" % _n, (), "12번에서 적재함 부품을 넣는다."))
+J.append(dict(joint("link_pin2", "링크볼트 축 2", 14, None, "링크볼트 2번", "23브라켓 3번", "link1", False, "둘째 판 끝과 적재함 아래 23브라켓을 잇는 링크볼트(14번)."), kind="pin"))
+def patch(gid, names):   # 이미 등록한 묶음의 부품 목록을 채운다(12~14번)
+    urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/ivs_assembly_joint_groups?assembly_id=eq.%s&group_id=eq.%s" % (A, gid), data=json.dumps({"members": [{"name": n} for n in names]}).encode("utf-8"), method="PATCH",
+        headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print("members", gid, len(names))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if G: post("ivs_assembly_joint_groups", G)
 if J: post("ivs_assembly_joints", J)
+# 적재함(12·13번 부품 전부)은 hinge1 묶음에 한 번만 넣는다(hinge2 에도 넣으면 같은 부품이 두 번 돈다)
+steps = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "met16_asm.json"), encoding="utf-8"))["steps"]
+cnt = {}; names = []
+for s in steps:
+    for p in s.get("parts") or []:
+        cnt[p["n"]] = cnt.get(p["n"], 0) + 1; names.append((s, "%s %d번" % (p["n"], cnt[p["n"]])))
+tray = [nm for s, nm in names if steps.index(s) + 1 in (10, 11, 12, 13)]
+patch("hinge1", tray)
+patch("link1", ["17프레임 2번", "링크볼트 1번", "너트 9번", "링크볼트 2번", [nm for s, nm in names if steps.index(s) + 1 == 14 and nm.startswith("너트")][0]])

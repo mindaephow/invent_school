@@ -230,6 +230,62 @@ for _sx in (1, -1):                                                      # 3×3 
         s11.attach("5볼트", np.eye(3), {"p1": (mf2, _h)}, joinOrder=3)
 s10.cam = (-0.68, 0.86, False, None, None, None); s11.cam = (0.57, 0.75, False, [[-190.0, 0.0, -100.0], [100.0, 0.0, -100.0], [-190.0, 60.0, 50.0], [100.0, 60.0, 50.0]], None, None)
 s10.camSrc = s11.camSrc = "fit"
+# ── 12 ── 교재 65쪽 '경첩에 결합': 창고 4 적재함 판을 다리 위 경첩에 얹는다. 링 = 판 열 -15, 줄 ±25·±35(책 12 판 네 귀 호모그래피) ↔ 경첩 날개 x=±25·±35.
+#   ⚠ 경첩은 한 덩어리(펼친 모양)라 위 날개가 눕지 않는다. 겹치지 않게 판 밑면을 세운 날개 끝에 얹는다(접힌 자리보다 _LIFT 만큼 위). 접힌 경첩 부품이 생기면 _LIFT = 0.
+s12 = A.steps[11]; s12.kw.pop("noPart", None); s12.note = "[교재 12] 적재함 판을 다리 위 경첩에 대고 위에서 8볼트 4개를 꿰어 너트 4개로 조여요. 39브라켓의 3×3 판은 위로, 23브라켓은 아래로 가게 놓아요."
+_hg1 = _legs[0]["hg"]                                                      # 8번에서 선 경첩
+_wp = [_hg1.hole(h)["pos"] for h in ("h4", "h6")]                            # 적재함 쪽 날개 구멍(선 상태)
+_tube = np.array(_hg1.p, float)                                             # 경첩 통 축
+_fold_top = _tube[1]                                                        # 앞으로 접힌 날개의 윗면 = 통 가운데 높이
+_LIFT = _tube[1] + partlib.get("경첩")["size"][2] / 2 - _fold_top               # 세운 날개 끝까지
+_hole_z = _tube[2] + float(np.linalg.norm((_wp[0] - _tube)[[1, 2]]))            # 앞으로 접으면 구멍은 통에서 앞으로 같은 거리
+_tray = s10.parts + s11.parts
+_cz = float(mf2.hole(_mh(-15, 25))["pos"][2] - mf2.p[2])
+_dy = _fold_top + _LIFT + mf2.hole(_mh(-15, 25))["len"] / 2 - mf2.p[1]
+s12.move_made(Group("적재함", _tray), np.eye(3), pivot=tuple(mf2.p), shift=(0, float(_dy), float(_hole_z - _cz - mf2.p[2])), dir=[0, 1, 0], noGuide=True)
+for _x in (25, 35):
+    for _sg in (1, -1):
+        _h = _mh(-15, _sg * _x)
+        _b = s12.attach("8볼트", np.eye(3), {"p1": (mf2, _h)}, hostPose=True, joinOrder=1)
+        s12.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, against=(mf2, _h), dir=[0, -1, 0], hostPose=True, joinOrder=2)
+s12.cam = (-2.61, 0.96, False, [[140.0, 0.0, -190.0], [-70.0, 0.0, 60.0], [140.0, 130.0, -190.0], [-70.0, 130.0, 60.0]], None, None); s12.camSrc = "fit"
+# ── 13 ── 교재 66쪽: 323프레임 2장을 39브라켓 3×3 판 바깥에 세워(앞뒤) 대고, 바깥에서 8볼트 2개씩, 안쪽 너트. 링 = 프레임 13·15번 칸 윗줄 ↔ 39 윗줄 앞뒤 끝 구멍(프레임 가운데 = 판 가운데).
+s13 = A.steps[12]; s13.kw.pop("noPart", None); s13.note = "[교재 13] 323프레임 2장을 39브라켓 판 바깥에 대고, 바깥에서 8볼트 4개를 꿰어 안쪽에서 너트 4개로 조여요. 좌우 대칭이에요."
+_f3 = lambda x, z: next(h["id"] for h in partlib.get("323프레임")["holes"] if np.allclose(h["pos"][::2], (x, z), atol=0.1))
+_b39s = [p for p in s11.parts if p.n == "39브라켓"]
+for _br in _b39s:
+    _out = 1 if _br.p[0] > 0 else -1
+    _top = [h["id"] for h in partlib.get("39브라켓")["holes"][:9] if abs(_br.hole(h["id"])["pos"][1] - max(_br.hole(k["id"])["pos"][1] for k in partlib.get("39브라켓")["holes"][:9])) < 0.1]
+    _top.sort(key=lambda h: _br.hole(h)["pos"][2]); _rear, _front = _top[0], _top[-1]
+    _R = cols(_Z, _out * _X, _out * _Y)                                        # 긴 축 = 앞(+Z), 윗면 = 바깥
+    _zr = 5 * _out                                                          # 프레임 줄(로컬 z) 중 위쪽
+    _gap = (_br.hole(_rear)["len"] + partlib.get("323프레임")["holes"][0]["len"]) / 2
+    _fr = s13.place_next("323프레임", _R, _f3(5, _zr), _br, _rear, offset=(_out * _gap, 0, 0), dir=[_out, 0, 0], joinOrder=1)
+    for _fx, _bh_ in ((5, _rear), (15, _front)):
+        _b = s13.attach("8볼트", cols(-_Y, _X, _Z) if _out > 0 else cols(_Y, -_X, _Z), {"p1": (_fr, _f3(_fx, _zr))}, joinOrder=2)
+        s13.recv("너트", cols(_Y, -_X, _Z) if _out > 0 else cols(-_Y, _X, _Z), {"h1": (_b, "p1")}, against=(_br, _bh_), dir=[-_out, 0, 0], joinOrder=3)
+s13.cam = (-2.00, 0.94, False, [[60.0, 0.0, -250.0], [-60.0, 0.0, 70.0], [60.0, 130.0, -250.0], [-60.0, 130.0, 70.0]], None, None); s13.camSrc = "fit"
+# ── 14 ── 교재 66쪽: 둘째 17프레임 끝 구멍(h7) ↔ 적재함 아래 23브라켓 맨 아래 구멍(h5), 링크볼트 1·너트 1. 서보 혼 축과 첫 링크볼트에서 두 프레임을 돌려 맞춘다.
+s14 = A.steps[13]; s14.kw.pop("noPart", None); s14.note = "[교재 14] 서보 링크의 둘째 프레임 끝 구멍을 적재함 아래 23브라켓 구멍에 맞추고 링크볼트와 너트로 조여요. 링크볼트는 돌 수 있게 이어요."
+def _rx(a): return np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
+_S = np.array(sv.peg("p1")["pos"], float)
+_J0 = np.array(fr2.hole("h1")["pos"], float)                                  # 첫 링크볼트 축(둘째 판)
+_T = np.array(br10.hole("h5")["pos"], float)
+_r1 = float(np.linalg.norm((_J0 - _S)[1:])); _r2 = float(np.linalg.norm((fr2.hole("h7")["pos"] - _J0)[1:]))
+_v = (_T - _S)[1:]; _d = float(np.linalg.norm(_v)); _u = _v / _d
+_a = (_r1 ** 2 - _r2 ** 2 + _d ** 2) / (2 * _d); _hh = (_r1 ** 2 - _a ** 2) ** 0.5
+_J = min((_S[1:] + _a * _u + s_ * _hh * np.array([-_u[1], _u[0]]) for s_ in (1, -1)), key=lambda q: np.linalg.norm(q - _J0[1:]))
+_ang = lambda w: float(np.arctan2(w[1], w[0]))
+_al = _ang(_J - _S[1:]) - _ang((_J0 - _S)[1:])
+_be = _ang(_T[1:] - _J) - _ang((fr2.hole("h7")["pos"] - _J0)[1:])
+_arm = [p for p in s4.parts if p in (fr1, horn) or p is _bh] + s5.parts
+_lnk = [fr2, _lb] + [p for p in s4.parts if p.n == "너트"]
+s14.move_made(Group("서보 팔", _arm), _rx(_al), pivot=tuple(_S), dir=[-1, 0, 0], hover=0.01, noGuide=True)
+s14.move_made(Group("연결판", _lnk), _rx(_be), pivot=tuple(_J0), shift=(0, float(_J[0] - _J0[1]), float(_J[1] - _J0[2])), dir=[-1, 0, 0], hover=0.01, noGuide=True)
+_lb2 = s14.attach("링크볼트", cols(_Y, -_X, _Z), {"p1": (fr2, "h7")}, hostPose=True, joinOrder=1)
+s14.recv("너트", R_NUTX, {"h1": (_lb2, "p1")}, against=(br10, "h5"), dir=[1, 0, 0], hostPose=True, joinOrder=2)
+s14.cam = (-1.57, 1.35, False, [[0.0, 0.0, -250.0], [0.0, 0.0, 60.0], [0.0, 120.0, -250.0], [0.0, 120.0, 60.0]], None, None); s14.camSrc = "eye"
+print("14 링크: 서보축→목표 %.1fmm, 첫 프레임 %.1f도, 둘째 프레임 %.1f도, 접힌 경첩 대비 적재함 띄움 %.1f" % (_d, np.degrees(_al), np.degrees(_be), _LIFT))
 import stepchecks_meta; stepchecks_meta.apply(A, "met16")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
