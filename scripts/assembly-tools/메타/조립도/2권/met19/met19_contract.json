@@ -1,59 +1,116 @@
 {
 "1": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인프레임": 1,
+"5볼트": 4,
+"40서포트": 4,
+"39브라켓": 1,
+"너트": 4
+},
+"noPart": false
 },
 "2": {
-"parts": {},
-"noPart": true
+"parts": {
+"경첩": 1,
+"5볼트": 2
+},
+"noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 6,
+"37프레임": 2,
+"너트": 6
+},
+"noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 8
+},
+"noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 4,
+"115프레임": 2,
+"너트": 4
+},
+"noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"20서포트": 6,
+"315프레임": 2,
+"5볼트": 6,
+"너트": 6
+},
+"noPart": false
 },
 "8": {
-"parts": {},
-"noPart": true
+"parts": {
+"30서포트": 4,
+"너트": 2
+},
+"noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"터치센서": 2,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 2,
+"32볼트": 2,
+"10서포트": 2
+},
+"noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 2
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"건전지 케이스": 1,
+"30서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"135브라켓": 2,
+"8볼트": 2,
+"너트": 2,
+"5볼트": 2,
+"5서포트": 2
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"8볼트": 2,
+"너트": 2,
+"22브라켓": 2,
+"5볼트": 4
+},
+"noPart": false
 },
 "15": {
 "parts": {},

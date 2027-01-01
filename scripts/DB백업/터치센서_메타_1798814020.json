@@ -1,0 +1,15 @@
+{
+ "id": "2bcce2d3-6e59-41a5-8201-1a015d651a07",
+ "note": "met17 3번: 터치센서 구멍 5개 연결점 추가 전 백업. 되돌리기: 이 행의 data.connectors 를 아래 connectors 값으로 다시 쓴다(update_part_spec 또는 SQL: update ivs_part_catalog set data=jsonb_set(data,'{connectors}','<connectors>') where id='2bcce2d3-6e59-41a5-8201-1a015d651a07')",
+ "connectors": {
+  "note": "교재 그림에서 추정",
+  "pegs": [],
+  "size": [
+   36,
+   2,
+   28
+  ],
+  "holes": [],
+  "confidence": "estimated"
+ }
+}
