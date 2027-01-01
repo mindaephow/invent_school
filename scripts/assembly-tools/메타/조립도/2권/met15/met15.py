@@ -36,8 +36,8 @@ import json, sys
 import numpy as np
 from asmlib_meta import *
 
-A = Asm("met-2-met15", "배틀로봇 더블샷건", "교재 48~55쪽 · 배틀로봇 더블샷건 (1~23단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+A = Asm("met-2-met15", "배틀로봇 더블샷건", "교재 48~55쪽 · 배틀로봇 더블샷건 (1~23단계)", camera={"target": [-25, 75, 0], "radius": 420, "theta": -0.95, "phi": 0.9},
+        listNote="리모컨은 조립하지 않는 부품이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met15_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met15_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -444,6 +444,15 @@ def _wire_over(name):   # 부품 크기 상자 밖으로 +X 쪽에 나온 선 �
         xs += [struct.unpack_from("<f", raw, 84 + 50 * t + 12 + 12 * v)[0] for t in range(struct.unpack_from("<I", raw, 80)[0]) for v in range(3)]
     return max(0.0, max(xs) - partlib.get(name)["size"][0] / 2)
 A.meta["lift"]["20"] += float(np.ceil(_wire_over("DC모터")))   # 20번은 모터를 세워 선 쪽(+X)이 아래 — 결합 전에도 선이 바닥 위
+
+# ── 완성 화면 ── 케이블(23번과 같게)·모드 5 불 + 책 완성 사진(48·55쪽)의 고무줄 2발: 총열 앞 끝을 감아 같은 쪽 모터의 23브라켓 끝에 건다(한 발 = 두 가닥)
+#   ⚠ 걸이 자리는 글 설명이 없어 완성 사진 눈 읽기
+def _band(s):   # s = +1 왼쪽(+Z), -1 오른쪽(-Z). 총열 앞 끝 x -129, 브라켓 날개 윗면 y 135
+    pts = [(65, 135.3, 12), (-128, 111, 12), (-130, 111, 11), (-130, 111, 6), (-128, 111, 5), (65, 135.3, 5), (66.5, 135.8, 6), (66.5, 135.8, 11), (65, 135.3, 12)]
+    return _line([np.array((x, y, s * z), float) for x, y, z in pts], 0.6, 0xd9922e)
+A.meta["finalBands"] = cables + [_band(1), _band(-1)]
+A.meta["finalSlot"] = 0      # 완성 화면은 작업 창고(감독.md 완성 마무리 2)
+A.meta["lift"][str(len(A.steps) + 1)] = A.meta["lift"][str(len(A.steps))]   # 완성은 마지막 번호와 같은 높이
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
