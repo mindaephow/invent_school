@@ -83,6 +83,18 @@ for R_br, out_h, in_h in ((Ry(180), "h104", "h91"), (Ry(180), "h99", "h86"), (Ry
     b1 = s1.attach("5볼트", Rx(180), {"p1": (base, out_h)}, dir=[0, -1, 0], joinOrder=2)
     b2 = s1.attach("5볼트", Rx(180), {"p1": (base, in_h)}, dir=[0, -1, 0], joinOrder=2)
     s1.recv("22브라켓", R_br, {"h1": (b1, "p1"), "h2": (b2, "p1")}, dir=[0, 1, 0], against=(base, out_h), holeThick=True, joinOrder=1)
+# ── 2 ── 교재 122쪽 2번: 1번 묶음을 긴 축(Z) 둘레로 180° 뒤집어 금색 면·볼트 머리가 위, 브라켓은 아래. 20서포트 4개를 위에서 판 구멍에 세우고(수나사가 아래로 지나감) 판 아래에서 너트 4개.
+#   분홍 링 4곳(holefit 02_P 격자): 2·7열의 줄1·줄8 = 뒤집은 판의 x ±35, z -45·+5 = 판 구멍 h12·h116·h6·h110. 책에는 뒤집기 화살표가 없지만 그림이 뒤집혀 있어 뒤집기 장면을 둔다.
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 1번 조립을 뒤집어 금색 면이 위로 오게 놓아요. 20서포트 4개를 메인프레임 구멍에 위에서 끼우고, 판 아래에서 너트 4개로 조여요."
+_FZ = np.diag([-1.0, -1.0, 1.0]); _piv = base.p.copy()
+_ylo = min(float((_FZ @ (q.p - _piv))[1] + _piv[1] - (np.abs(_FZ @ q.R) @ (np.array(q.conn.get("size") or partlib.get(q.n)["size"], float) / 2))[1]) for q in s1.parts)   # 뒤집었을 때 가장 낮은 면(22브라켓 날개)을 바닥에
+s2.move_made(Group("1번 조립", list(s1.parts)), _FZ, pivot=_piv, shift=(0, -_ylo, 0), dir=[0, 1, 0], hover=0.01, group="1번 조립 뒤집기", noGuide=True)
+s2.kw["bookMark"] = {"type": "flip", "label": "1 뒤집기"}
+for _h in ("h12", "h116", "h6", "h110"):
+    _sp = s2.attach("20서포트", np.eye(3), {"p1": (base, _h)}, hostPose=True, joinOrder=3)
+    s2.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", base, _h, toward=(0, -1, 0), via=(_sp, "p1"), recv=True, dir=[0, -1, 0], joinOrder=4, hostPose=True)
+s2.cam = (0.93, 0.71, False, None, None, None); s2.camSrc = "fit"   # axes_fit 02_P 0.76px
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
