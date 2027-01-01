@@ -471,6 +471,50 @@ for _bc, _pc in ((9, 1), (15, 7)):
         s20.recv("너트", _Rn16, {"h1": (_b, "p1")}, against=(br26_19[_bc], _wh), dir=[0, 0, -1], joinOrder=3)
 s20.cam = (0.13, 0.94, False, None, None, None); s20.camSrc = "fit"   # mkfit3d (fits/20_P.json, 10점 0.41px)
 
+# ── 21 ── 교재 83쪽 21번: 17번의 좌우 거울(대칭면 z=0). 18~20번 손 묶음을 눕혀(315 인쇄면 위, C줄 = 안쪽 +Z, 1열 = -X) 뒤 팔에 올린다. 바깥 A줄 5열 = 뒤 팔 10서포트(너트),
+#   A줄 15열 = 링크볼트 위 10서포트(초록, 너트 없음), 17프레임 7열 = 서보 혼 x<0 쪽 5서포트(너트). 뒤 팔이 벌어지는 각은 17번처럼 결합 점에서 계산한다(손 각도 없음).
+s21 = SKEL[20]; s21.kw.pop("noPart", None)
+s21.note = "[교재 21] 17번과 좌우가 반대예요. 두 번째 손 묶음을 눕혀 315프레임 A줄 5열·15열 구멍을 뒤 팔의 10서포트 2개에 끼우고, 17프레임 끝 구멍은 혼 위의 남은 5서포트에 끼워요. 5열과 17프레임 끝에 위에서 너트를 조여요."
+_back = s12.parts[0:6] + [q for q in s13.parts if q.n == "와셔" and q.p[2] < 0]
+_s10a2 = next(q for q in _back if q.n == "10서포트")                                              # 뒤 팔 1열 서포트(책 분홍 링)
+_s10p2 = next(q for q in s13.parts if q.n == "10서포트" and q.p[2] < 0)                          # 링크볼트 위 서포트(책 초록 링, 뒤 팔의 축)
+_s52 = next(q for q in s7.parts if q.n == "5서포트" and q.p[0] < 0)                              # 혼 위 남은 5서포트(17프레임 끝)
+_R21h = _cols(-_X, _Z, _Y)                                                                        # 눕히기 + 앞뒤 돌리기(C줄이 위 → 안쪽 +Z, 1열 = -X)
+_a5, _a15 = _fh(fr18, _x15(5), -5), _fh(fr18, _x15(15), -5)                                       # 315 A줄 5열·15열(오른손의 바깥 줄)
+_t21 = _root(_s10a2) + _up * _t15 / 2 - _R21h @ fr18.hole(_a5)["pos"]
+def _lay21(h): return _R21h @ h["pos"] + _t21
+assert np.linalg.norm((_lay21(fr18.hole(_a15)) - _root(_s10p2))[[0, 2]]) < 1.5, "315 A15 가 링크볼트 서포트 위가 아니다"
+_piv2 = _root(_s10p2) * np.array((1.0, 0.0, 1.0))
+_h1, _h7 = _lay21(f17_18.hole("h1")), _lay21(f17_18.hole("h7"))
+_S72 = _root(_s52) + _up * _half
+_L, _S = (_h1 - _piv2)[[0, 2]], (_S72 - _piv2)[[0, 2]]
+_hor = np.sqrt(np.linalg.norm(_h7 - _h1) ** 2 - (_S72[1] - _h1[1]) ** 2)
+_th = np.arccos((_L @ _L + _S @ _S - _hor ** 2) / (2 * np.linalg.norm(_L) * np.linalg.norm(_S)))
+_phi2 = (_ang(_S) + _th - _ang(_L) + np.pi) % (2 * np.pi) - np.pi                                 # 17번과 거울이라 각 부호가 반대
+_RY2 = np.array(((np.cos(_phi2), 0, -np.sin(_phi2)), (0, 1, 0), (np.sin(_phi2), 0, np.cos(_phi2))))
+print("21번 뒤 팔 벌어짐 각(도):", round(float(np.degrees(_phi2)), 2))
+_hand2 = list(s18.parts) + list(s19.parts) + list(s20.parts)
+_R21 = _RY2 @ _R21h
+_sh21 = _RY2 @ (_t21 - _piv2) + _piv2
+s21.move_made(Group("뒤 팔", list(_back)), _RY2, pivot=_piv2, hover=0.01, group="뒤 팔", noGuide=True)   # 링크볼트를 축으로 벌어진다(책에 화살표 없음)
+_marks21 = {id(fr18): [rnd(_root(_s10a2)), rnd(_root(_s10p2))], id(f17_18): [rnd(_root(_s52))]}
+s21.move_made(Group("손2", _hand2), _R21, pivot=(0, 0, 0), shift=_sh21, dir=[0, 1, 0], hover=_hv17, group="손2", marks=_marks21, recv=[fr18, f17_18])
+_a, _b = f17_18.hole("h1")["pos"], f17_18.hole("h7")["pos"]                                     # 17프레임 연결대만 링크볼트 둘레로 5서포트까지(17번과 같은 계산)
+_end = (float(partlib.get("17프레임")["size"][0]) - float(np.linalg.norm(_b - _a))) / 2
+_ang21 = _ang((_S72 - _a)[[0, 2]]) - _ang((_b - _a)[[0, 2]])
+_Ry21 = np.array(((np.cos(_ang21), 0, -np.sin(_ang21)), (0, 1, 0), (np.sin(_ang21), 0, np.cos(_ang21))))
+s21.move_made(Group("17 연결대2", [f17_18]), _Ry21, pivot=_a, dir=[0, 1, 0], hover=_hv17, group="손2", marks=_marks21, recv=[f17_18])
+_a, _b = f17_18.hole("h1")["pos"], f17_18.hole("h7")["pos"]
+_u = (_b - _a) / np.linalg.norm(_b - _a)
+_c0 = _a - _u * _end - _up * _half
+_from, _goal_dir = (_b - _c0) / np.linalg.norm(_b - _c0), (_S72 - _c0) / np.linalg.norm(_S72 - _c0)
+_k = np.cross(_from, _goal_dir); _K = np.array(((0, -_k[2], _k[1]), (_k[2], 0, -_k[0]), (-_k[1], _k[0], 0)))
+_Rt2 = np.eye(3) + _K + _K @ _K / (1 + _from @ _goal_dir)
+s21.move_made(Group("17 연결대2", [f17_18]), _Rt2, pivot=_c0, dir=[0, 1, 0], hover=_hv17, group="손2", marks=_marks21, recv=[f17_18])
+for _fr, _hid, _sup in ((fr18, _a5, _s10a2), (f17_18, "h7", _s52)):
+    s21.place_rest("너트", np.eye(3), "h1", _fr, _hid, toward=(0, 1, 0), via=(_sup, "p1"), dir=[0, 1, 0], recv=True, joinOrder=3, hostPose=True, hover=_hvn)
+s21.cam = (1.97, 0.77, False, None, None, None); s21.camSrc = "fit"   # mkfit3d (fits/21_P.json, 8점 1.90px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
