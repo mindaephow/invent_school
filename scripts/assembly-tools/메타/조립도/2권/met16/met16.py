@@ -182,6 +182,54 @@ for _L in _legs:
     _sp = s9.attach("10서포트", _rx, {"p1": (_pl, _top[2])}, joinOrder=2)
     s9.place_rest("너트", cols(_Y, -_X, _Z) if _out > 0 else cols(-_Y, _X, _Z), "h1", _pl, _top[2], toward=(-_out, 0, 0), via=(_sp, "p1"), dir=[-_out, 0, 0], recv=True, joinOrder=3)   # 안쪽 면, 넓은 면이 판 쪽(부품사전 서포트 수나사 너트)
 s9.cam = (1.94, 1.09, False, None, None, None); s9.camSrc = "fit"
+# ── 10 ── 교재 65쪽: 새 창고 4. 두 번째 메인프레임(검은 면이 위) 뒤집기 전 자세. 책 10 구멍 79점 호모그래피로 링 칸 확정 = 열 x=+45, 줄 z=5·15(메인프레임 h51·h38, 세계 X=-5·-15, Z=+45).
+#   아래에서 5볼트 2 → 5서포트 2(수나사가 위) → 23브라켓 2구 날개(긴 3구 날개는 판 가운데 줄에서 위) → 너트 2(넓은 면이 날개 쪽).
+s10 = A.steps[9]; s10.kw.pop("noPart", None); s10.note = "[교재 10] 두 번째 메인프레임 아래에서 5볼트 2개를 끼워 5서포트 2개를 조이고, 그 위에 23브라켓의 짧은 날개를 얹어 너트 2개로 조여요. 긴 날개는 위로 서요."
+mf2 = s10.place("메인프레임", R_MF, (0, 3, 0))
+_sp = []
+for _h in ("h51", "h38"):
+    _b = s10.attach("5볼트", R_UPSIDE, {"p1": (mf2, _h)}, joinOrder=1)
+    _sp.append(s10.recv("5서포트", R_UPSIDE, {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(mf2, _h), holeThick=True, joinOrder=2))
+br10 = s10.recv("23브라켓", np.eye(3), {"h1": (_sp[0], "p1"), "h2": (_sp[1], "p1")}, dir=[0, 1, 0], faceFromHole=True, joinOrder=3)
+_nl = partlib.get("너트")["holes"][0]["len"]
+for _s, _h in zip(_sp, ("h1", "h2")):                                    # 날개 윗면에 넓은 면(place_rest 는 브라켓 전체 높이를 면으로 잡아 못 씀)
+    _g = _s.peg("p1")
+    s10.place_next("너트", np.eye(3), "h1", br10, _h, offset=(0, (br10.hole(_h)["len"] + _nl) / 2, 0), dir=[0, 1, 0], recv=True, thick=_nl,
+                   marks=[[float(v) for v in _g["pos"] + _g["dir"] * _g["len"] / 2]], joinOrder=4)
+# ── 11 ── 교재 65쪽: 책은 화살표 없이 판을 뒤집어 그림(금색 면·5볼트 머리가 위, 23브라켓은 아래). 긴 축(Z)을 축으로 180도.
+#   책 11 구멍 94점 호모그래피: 135브라켓 = 뒤 끝 두 모서리(열 x=-55·-45, 줄 z=±35), 39브라켓 = 가운데 옆(열 5·15, 줄 ±35), 5볼트 머리 = h51·h38(10번과 같은 곳, 확인).
+s11 = A.steps[10]; s11.kw.pop("noPart", None); s11.note = "[교재 11] 메인프레임을 뒤집어 5볼트 머리가 위로 오게 해요. 뒤 끝에는 135브라켓 2개를 판 아래에 대고 315프레임을 비스듬히 달아 8볼트 8개와 너트 8개로 조여요. 가운데 양옆에는 39브라켓 2개를 옆 날개가 서게 아래에 대고 위에서 5볼트 4개로 조여요."
+R_flip = cols(-_X, -_Y, _Z)
+s11.move_made(Group("적재함 판", s10.parts), R_flip, pivot=tuple(mf2.p), dir=[0, 1, 0], hover=0.01, noGuide=True)
+_mh = lambda x, z: next(h["id"] for h in partlib.get("메인프레임")["holes"] if np.allclose(h["pos"][::2], (x, z), atol=0.1))   # 판 자체 좌표(열 x, 줄 z)
+_below = lambda hid, n, h: (0, -(mf2.hole(hid)["len"] + partlib.get(n)["holes"][h]["len"]) / 2, 0)
+R_135 = R_MF                                                            # 긴 축 +Z, 3구 날개는 뒤(-Z) 위로 45도
+_n135, _u135 = np.array([0, 1, 1]) / 2 ** 0.5, np.array([0, 1, -1]) / 2 ** 0.5   # 기운 날개의 윗면 방향, 오르막 방향
+_b135 = {}
+for _sx in (1, -1):                                                      # 세계 X=±35 (판 줄 z=±35)
+    _z = 35 * _sx
+    _h = _mh(-55, _z)
+    _b135[_sx] = s11.place_next("135브라켓", R_135, "h1", mf2, _h, offset=_below(_h, "135브라켓", 0), dir=[0, 0, -1], joinOrder=1)   # 책처럼 뒤 바깥에서 밀어 넣음
+_R315 = cols(-_X, _n135, _u135)
+_p315 = np.array(partlib.get("315프레임")["holes"][0]["len"] / 2 + partlib.get("135브라켓")["holes"][4]["len"] / 2)
+f315b = s11.place_next("315프레임", _R315, "h1", _b135[1], "h5", offset=tuple(_n135 * _p315), dir=[0, 1, 0], joinOrder=2)
+for _h in (_mh(-55, 35), _mh(-45, 35), _mh(-55, -35), _mh(-45, -35)):      # 판 쪽 8볼트(위) + 너트(아래)
+    _b = s11.attach("8볼트", np.eye(3), {"p1": (mf2, _h)}, joinOrder=3)
+    s11.recv("너트", R_UPSIDE, {"h1": (_b, "p1")}, joinOrder=4)
+for _h in ("h1", "h31", "h15", "h45"):                                    # 315프레임 양 끝(줄 ±5 = 날개 h5·h3)
+    _b = s11.attach("8볼트", cols(_X, _n135, -_u135), {"p1": (f315b, _h)}, hover=float(partlib.get("315프레임")["size"][0]), joinOrder=3)   # 판 볼트의 띄운 자리와 안 닿게 315 길이만큼 띄움
+    s11.recv("너트", cols(_X, -_n135, _u135), {"h1": (_b, "p1")}, joinOrder=4)
+_b39 = partlib.get("39브라켓")["holes"]
+for _sx in (1, -1):                                                      # 3×3 판은 바깥에 서고 1줄 날개(h10~h12)는 판 아래
+    _R = cols(-_Y, -_sx * _X, -_sx * _Z)
+    _z = 35 * _sx
+    _ids = (_mh(5, _z), _mh(15, _z))
+    _host = _ids[0] if _sx > 0 else _ids[1]
+    s11.place_next("39브라켓", _R, "h10", mf2, _host, offset=_below(_host, "39브라켓", 9), dir=[_sx, 0, 0], joinOrder=1)   # 책처럼 옆 바깥에서
+    for _h in _ids:
+        s11.attach("5볼트", np.eye(3), {"p1": (mf2, _h)}, joinOrder=3)
+s10.cam = (-0.68, 0.86, False, None, None, None); s11.cam = (0.57, 0.75, False, [[-190.0, 0.0, -100.0], [100.0, 0.0, -100.0], [-190.0, 60.0, 50.0], [100.0, 60.0, 50.0]], None, None)
+s10.camSrc = s11.camSrc = "fit"
 import stepchecks_meta; stepchecks_meta.apply(A, "met16")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
