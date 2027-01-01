@@ -62,16 +62,27 @@
 "noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 2
+},
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"17프레임": 1,
+"111프레임": 1,
+"링크볼트": 1,
+"너트": 2,
+"8볼트": 1,
+"모터 혼": 1
+},
+"noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 1
+},
+"noPart": false
 },
 "12": {
 "parts": {},

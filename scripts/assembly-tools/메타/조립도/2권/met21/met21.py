@@ -194,6 +194,39 @@ for _q in ("h1", "h15"):
     s8.recv("10서포트", rot_x(180), {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(_W8, _q), holeThick=True, joinOrder=1)
 s8.cam = (0.0, 1.0, False, None, None, None); s8.camSrc = "eye"
 
+# ── 9 ── 교재 139쪽 9번: 8번 묶음을 315 앞 끝(줄1) 아래에서 올려 서포트 수나사를 A·C 바깥 구멍에 끼우고 위에서 너트 2
+s9 = SKEL[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 만들어 둔 115프레임을 합쳐요. 10서포트의 나사를 315프레임 앞 끝의 바깥 구멍에 아래에서 끼우고 위에서 너트 2개로 조여요."
+s9.move_made(Group("앞연결", list(s8.parts)), np.eye(3), pivot=(0, 0, 0), dir=[0, -1, 0], group="앞연결", marks="auto")
+_sups = [q for q in s8.parts if q.n == "10서포트"]
+for _sp9 in _sups:
+    _host = (_L315, "h31") if _sp9.p[0] < 0 else (_R315_, "h1")   # 왼쪽 바깥(A) / 오른쪽 바깥(C)
+    s9.place_rest("너트", np.eye(3), "h1", _host[0], _host[1], toward=(0, 1, 0), via=(_sp9, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=2)
+s9.cam = (0.0, 1.0, False, None, None, None); s9.camSrc = "eye"
+
+# ── 10 ── 교재 140쪽 10번(창고 4): 17프레임 한쪽 끝에 111프레임(위)을 링크볼트+너트, 반대 끝에 모터 혼(아래, 턱이 프레임 쪽·보스가 아래)을 8볼트+너트
+s10 = SKEL[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 새로 시작해요. 111프레임과 17프레임의 끝을 링크볼트로 헐겁게 잇고 아래에서 너트를 끼워요. 17프레임 반대쪽 끝 아래에 모터 혼을 대고(방향 주의) 위에서 8볼트, 아래에서 너트로 조여요."
+_f17 = s10.place("17프레임", np.eye(3), (0, 0, 0))                                   # h1 = 링크 끝, h7 = 혼 끝
+_f111 = s10.place_next("111프레임", rot_y(-90), "h1", _f17, "h1", (0, (_h("111프레임", "h1")["len"] + _h("17프레임", "h1")["len"]) / 2, 0), joinOrder=1)
+_lk = s10.attach("링크볼트", np.eye(3), {"p1": (_f111, "h1")}, joinOrder=2)
+s10.recv("너트", rot_x(180), {"h1": (_lk, "p1")}, dir=[0, -1, 0], against=(_f17, "h1"), holeThick=True, joinOrder=3)
+_hb = s10.attach("8볼트", np.eye(3), {"p1": (_f17, "h7")}, joinOrder=2)
+_horn = s10.recv("모터 혼", rot_z(180), {"h1": (_hb, "p1")}, dir=[0, -1, 0], against=(_f17, "h7"), holeThick=True, joinOrder=1)
+s10.recv("너트", rot_x(180), {"h1": (_hb, "p1")}, dir=[0, -1, 0], against=(_horn, "h1"), holeThick=True, joinOrder=3)
+s10.cam = (0.79, 0.6, False, None, None, None); s10.camSrc = "eye"
+
+# ── 11 ── 교재 140쪽 11번: 10번 묶음의 혼 육각 홈(h3)을 서보 출력축(+X)에 씌우고 8볼트 1. 팔 각도 33° = 책 11 오른쪽 그림에 카메라를 맞춰 읽은 값(111은 17과 직각 그대로)
+s11 = SKEL[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 만들어 둔 팔을 합쳐요. 모터 혼을 서보모터 축에 씌우고 8볼트 1개로 조여요."
+_a = np.radians(33)
+_d11 = np.array((0, -np.cos(_a), -np.sin(_a)))                                        # 17프레임 링크 끝 → 혼 끝
+_R11 = np.column_stack([_d11, (1, 0, 0), np.cross(_d11, (1, 0, 0))])
+_pv = _horn.hole("h3")["pos"]
+s11.move_made(Group("팔", list(s10.parts)), _R11, pivot=_pv, shift=_srv.peg("p1")["pos"] - _pv, dir=[1, 0, 0], group="팔", marks="auto")
+s11.attach("8볼트", rot_z(-90), {"p1": (_f17, "h5")}, joinOrder=2)
+s11.cam = (1.97, 0.96, False, None, None, None); s11.camSrc = "eye"
+
 # 5~8번은 책이 위아래를 뒤집어 그렸다 — 화면에서만 앞뒤 축으로 뒤집어 보인다(부품 좌표는 그대로), 9번부터 바로 세움
 _FLIP = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]
 _tz = round(float(2 * _sp[2]), 2)
