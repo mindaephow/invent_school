@@ -55,8 +55,11 @@
 "noPart": false
 },
 "8": {
-"parts": {},
-"noPart": true
+"parts": {
+"23브라켓": 2,
+"너트": 4
+},
+"noPart": false
 },
 "9": {
 "parts": {},

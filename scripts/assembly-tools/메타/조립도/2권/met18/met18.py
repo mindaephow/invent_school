@@ -178,6 +178,17 @@ for _name, _holes in (("10서포트", ("h105", "h53", "h1", "h109", "h5")), ("20
         s7.recv(_name, _Rd, {"h1": (_bt, "p1")}, dir=[0, 1, 0], against=(_pl7, _h), holeThick=True, joinOrder=1)
 s7.cam = (0.90, 0.74, False, None, None, None); s7.camSrc = "fit"
 
+# ── 8 ── 교재 94쪽 8번: 7번 20서포트 쌍(7·12열의 z 5·15) 수나사에 23브라켓 2구 날개를 위에서 끼우고 너트 4(넓은 면이 브라켓). 3구 날개는 -Z(A줄) 끝에서 위로.
+s8 = A.steps[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 20서포트 2개씩 위에 23브라켓의 짧은 날개를 끼우고 너트 4개로 조여요. 구멍 3개짜리 날개는 위로 서요." + s8.note[s8.note.find("\n▣"):]
+_sps = {(round(float(q.p[0])), round(float(q.p[2]))): q for q in s7.parts if q.n == "20서포트"}
+for _x in (5, 55):
+    _a, _b = _sps[(_x, 5)], _sps[(_x, 15)]
+    _br = s8.recv("23브라켓", _Ry.T, {"h1": (_a, "p1"), "h2": (_b, "p1")}, dir=[0, 1, 0], faceFromHole=True, joinOrder=1)
+    for _h, _sp in (("h1", _a), ("h2", _b)):
+        s8.place_rest("너트", _I, "h1", _br, _h, toward=UP, via=(_sp, "p1"), dir=list(UP), recv=True, holeFace=True, joinOrder=2)
+s8.cam = (0.91, 0.72, False, None, None, None); s8.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

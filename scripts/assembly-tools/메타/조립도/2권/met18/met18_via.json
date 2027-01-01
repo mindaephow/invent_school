@@ -54,5 +54,13 @@
    "book_only": true,
    "what": "감독: 8번에서 판 서포트 위에 브라켓을 얹음"
   }
+ ],
+ "8": [
+  {
+   "step": 9,
+   "image": "09.jpg",
+   "book_only": true,
+   "what": "감독: 9번 서보모터 조립"
+  }
  ]
 }
