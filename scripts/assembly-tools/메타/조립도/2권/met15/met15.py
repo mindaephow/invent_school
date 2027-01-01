@@ -365,6 +365,67 @@ for _sp in _sp1:
     _h = min(pl11.conn["holes"], key=lambda c: float(np.hypot(*(pl11.hole(c["id"])["pos"] - _tp)[[0, 2]])))["id"]
     s21.place_rest("너트", np.eye(3), "h1", pl11, _h, [0, 1, 0], recv=True, via=(_sp, "p1"), dir=[0, 1, 0], holeFace=True, joinOrder=2)
 
+# ── 22 ── 교재 55쪽 22번(창고 1): 메인프레임 20서포트 4개 위에 건전지 케이스(날개가 위 — 몸통이 서포트 사이로 내려감), 그 날개 위에 메인보드1 날개를 겹치고 8볼트 4개로 네 모서리(분홍 링)를 서포트 암나사에 조임
+#   노란 버튼 = +X(모터·바퀴 쪽), 핀 단자 = -X(총열 쪽). 리모컨 모드 5 = 모드칸 1·4번 불
+s22 = A.steps[21]; s22.kw.pop("noPart", None)
+s22.note = "[교재 22] 서포트 4개 위에 건전지 케이스를 올리고 그 위에 메인보드를 겹친 뒤, 검은 8볼트 4개를 네 모서리에 넣어 서포트에 조여요. 노란 버튼이 모터 쪽이에요."
+s22.cam = (-0.60, 0.61, False, None, None, None); s22.camSrc = "fit"
+_sp22 = {(int(np.sign(q.p[0] + 15)), int(np.sign(q.p[2]))): q for q in s11.parts if q.n == "20서포트"}   # 서포트 4개(x -45·15, z ±35)
+_top = lambda q: q.hole("h1")["pos"] + np.array([0.0, q.hole("h1")["len"] / 2, 0])   # 서포트 윗 암나사 끝면
+_Rm22 = rot_y(90)   # 버튼(로컬 +z) → +X
+_Rc22 = _Rm22 @ rot_z(180)   # 건전지 케이스: 날개가 위, 전원 잭 면은 메인보드와 같은 +X
+_blen = partlib.get("건전지 케이스")["holes"][0]["len"]; _mlen = partlib.get("메인보드1")["holes"][0]["len"]
+_sA = _sp22[(1, -1)]
+case = s22.place_next("건전지 케이스", _Rc22, "h1", _sA, "h1", (0, (_sA.hole("h1")["len"] + _blen) / 2, 0), dir=[0, 1, 0], joinOrder=1, marks=[[round(float(v), 2) for v in _top(q)] for q in _sp22.values()])
+mb = s22.place_next("메인보드1", _Rm22, "h14", case, "h1", (0, (_blen + _mlen) / 2, 0), dir=[0, 1, 0], joinOrder=2, marks=[[round(float(v), 2) for v in case.hole(h)["pos"] + np.array([0.0, _blen / 2, 0])] for h in ("h1", "h13", "h14", "h26")])
+_bt22 = [s22.attach("8볼트", np.eye(3), {"p1": (mb, _h)}, joinOrder=3) for _h in ("h1", "h13", "h14", "h26")]
+for _q, _len in ((case, _blen), (mb, _mlen)):   # 상자에는 돌기가 없다 — 안내점 = 상자를 지나가는 8볼트 끝, 받는 면 = 그 자리 자기 구멍 윗면
+    _ms = [g["pos"] + g["dir"] * g["len"] / 2 for g in (_b.peg("p1") for _b in _bt22)]
+    _hs = [min((_q.hole(c["id"]) for c in _q.conn["holes"]), key=lambda h: float(np.hypot(*(h["pos"] - m)[[0, 2]]))) for m in _ms]
+    _q.extra.update(recv=True, thick=_len, marks=[[round(float(v), 2) for v in m] for m in _ms], faceMarks=[[round(float(v), 2) for v in h["pos"] + np.array([0.0, _len / 2, 0])] for h in _hs])
+def _line(pts, r, color): return {"pts": [[round(float(v), 2) for v in a] for a in pts], "closed": False, "r": r, "color": color}
+_v = lambda q, x, y, z: q.p + q.R @ np.array((x, y, z), float)
+_mode = [_line([_v(mb, _x + _d, 6.3, -15.5) for _d in (-1.6, 1.6)], 1.45, 0x29a9e0) for _x in (-15.5, 15.5)]   # 5번 모드 = 1·4번 칸
+s22.kw["bands"] = [dict(_m, follow="22:%d" % s22.parts.index(mb)) for _m in _mode]
+
+# ── 23 ── 교재 55쪽 23번: 케이블 연결(새 부품 없음). 짧은 토막선·플러그·좌우 색 띠(5_부품사전, 긴 중간 선은 그리지 않음)·모드 불
+#   왼쪽(+Z) 모터 → 메인보드 왼쪽(L, 빨강), 오른쪽(-Z) → 오른쪽(R, 파랑), 검정 선 아래(로컬 +z) · 서보모터 → OUT 3(검정 선 위, 초록) · 전원(보드 BAT ↔ 건전지 케이스)
+def _round(pts, n=8):   # 꺾은 점을 지나는 부드러운 곡선(Catmull-Rom)
+    P = [np.array(a, float) for a in pts]; Q = [P[0]] + P + [P[-1]]
+    return [0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+            for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]) for t in np.linspace(0, 1, n, endpoint=False)] + [P[-1]]
+BLK, WHT, L_C, R_C, SV_C, PW_C = 0x111214, 0xeee3c0, 0xef4444, 0x38a3ff, 0x22c55e, 0xff2d75
+_tie = lambda c, u, h, r, col: _line([c - u * h, c + u * h], r, col)   # 색 띠 = 핀 줄 방향 u 로, 핀 수만큼만
+_ms23 = sorted([q for q in A.parts if q.n == "DC모터"], key=lambda q: -float(q.p[2]))   # [왼쪽(+Z), 오른쪽(-Z)]
+cables = list(_mode)
+for _lx, _mo, _col in ((-21.5, _ms23[0], L_C), (21.5, _ms23[1], R_C)):
+    _s = 1 if _lx > 0 else -1                                      # 선은 보드 바깥쪽으로 고리를 그리며 휜다
+    for _z, _c, _d in ((-6.4, BLK, 0.0), (-8.6, WHT, 2.0)):        # 로컬 +z = 아래 → 검정이 아래
+        cables.append(_line(_round([_v(mb, _lx + _s * x, y, _z - dz) for x, y, dz in ((0, 11.5, 0), (3 + _d, 22 + _d, 0), (12 + _d, 27 + _d, 1), (21 + _d, 22 + _d, 3), (25 + _d, 13 + _d, 6))]), 0.9, _c))
+    cables.append(_line([_v(mb, _lx, 6.4, -7.5), _v(mb, _lx, 11.5, -7.5)], 2.4, BLK))   # 꽂힌 2핀 플러그
+    cables.append(_tie(_v(mb, _lx + _s * 1.2, 15, -7.5), mb.R[:, 2], 2.4, 1.8, _col))
+    for _z, _c in ((1.44, BLK), (-1.44, WHT)):                     # 모터 쪽: 부품 선 토막 끝(로컬 x 31)에서 조금 더 이어 보이게
+        cables.append(_line([_v(_mo, 31.0, -15.5, _z), _v(_mo, 44.0, -15.5, _z)], 0.9, _c))
+    cables.append(_tie(_v(_mo, 38.0, -15.5, 0.0), _mo.R[:, 2], 2.6, 1.8, _col))
+# 서보모터 → OUT 3(메인보드1 OUTPUT 핀 x -15.4, z -27.75·-26·-24.25)
+for _z, _c, _d in ((-27.75, BLK, 2.0), (-26.0, WHT, 1.0), (-24.25, WHT, 0.0)):
+    cables.append(_line(_round([_v(mb, -15.4 + x, y, _z - dz) for x, y, dz in ((0, 11.5, 0), (0, 20 + _d, 1 + _d), (-2, 25 + _d, 6 + _d), (-5, 20 + _d, 10 + _d), (-7, 12 + _d, 12 + _d))]), 0.8, _c))
+cables.append(_line([_v(mb, -15.4, 6.4, -26.0), _v(mb, -15.4, 11.5, -26.0)], 2.4, BLK))   # 꽂힌 3핀 플러그
+cables.append(_tie(_v(mb, -15.4, 14.5, -26.0), mb.R[:, 2], 2.7, 1.8, SV_C))
+for _z, _c in ((2.25, BLK), (0.0, WHT), (-2.25, WHT)):             # 서보 쪽: 부품 선 토막 끝(로컬 x 31.7)에서 이어 보이게
+    cables.append(_line([_v(sv, 31.0, -14.0, _z), _v(sv, 42.0, -14.0, _z)], 0.8, _c))
+cables.append(_tie(_v(sv, 37.0, -14.0, 0.0), sv.R[:, 2], 3.4, 1.8, SV_C))
+# 전원선: 보드 BAT ↔ 건전지 케이스 (둘 다 로컬 +z 면)
+for _q, _loc, _way in ((mb, (-16.5, 1.5, 35.5), ((0, 0), (4, 1), (6, 7), (6, 13))), (case, (0, 0, 35.5), ((0, 0), (4, -1), (6, -6), (6, -11)))):
+    _j = _v(_q, *_loc); _out = _q.R @ np.array((0.0, 0.0, 1.0))
+    _end = _j + _out * 6
+    cables += [_line([_j, _end], 2.4, BLK), _line(_round([_end + _out * a + np.array((0.0, b, 0.0)) for a, b in _way]), 1.2, BLK)]
+    cables.append(_tie(_end + _out * _way[-1][0] + np.array((0.0, _way[-1][1] * 0.8, 0.0)), _q.R[:, 0], 1.1, 1.7, PW_C))
+s23 = A.steps[22]
+s23.note = "[교재 23] 전원 케이블을 연결해요. 왼쪽 DC모터 선은 메인보드 왼쪽, 오른쪽 선은 오른쪽 커넥터에 검정색 선이 아래로 오게 꽂고, 서보모터 선은 OUT 3에 검정색 선이 위로 오게 꽂아요."
+s23.kw["bands"] = cables; s23.kw["madeNoPart"] = True   # noPart 는 그대로 둔다
+s23.cam = (-0.60, 0.70, False, None, None, None); s23.camSrc = "eye"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met15")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u + (" (16~19번 2개 만들기)" if _i == 16 else "")
 
