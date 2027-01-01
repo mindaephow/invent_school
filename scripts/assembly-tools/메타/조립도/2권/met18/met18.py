@@ -244,6 +244,45 @@ for _z in (35, -35):
     s12.recv("22브라켓", _Rbk, {"h1": (_bts[0], "p1"), "h2": (_bts[1], "p1")}, dir=[0, -1, 0], against=(_pl7, _hs[0]), holeThick=True, joinOrder=1, hostPose=True)
 s12.cam = (2.00, 0.87, False, None, None, None); s12.camSrc = "fit"
 
+# ── 13 ── 교재 96쪽 13번(새 창고 5): 같은 묶음 2개. 눕힌 37프레임(1칸 -X)의 1칸 A·C 위에 경첩 날개를 8볼트 2(위에서)·너트 2(밑), 3칸 A·C 에 39브라켓 3구 날개를 대고 밑에서 5볼트 2(날개 나사산, 너트 없음).
+# 39브라켓 9구 면은 2칸 자리에 위로 선다(책 13 오른쪽 그림). 경첩은 편 상태, 핀은 1칸 바깥(-X). 링 = 프레임 A1·C1(경첩)·A3·C3(브라켓).
+s13 = A.steps[12]; s13.kw.pop("noPart", None)
+s13.note = "[교재 13] 37프레임 1번 줄 위에 경첩을 대고 검은 8볼트로 조인 뒤 아래에서 너트로 조여요. 3번 줄에는 39브라켓의 구멍 3개 날개를 대고 아래에서 5볼트로 조여요. 같은 것을 2개 만들어요(8볼트 4개·너트 4개·5볼트 4개, 묶음마다 2개씩)." + s13.note[s13.note.find("\n▣"):]
+_t37 = partlib.get("37프레임")["size"][1]
+_y13 = partlib.get("8볼트")["pegs"][0]["len"] - 1.5 - _t37 / 2   # 8볼트 끝이 바닥(y=0)
+_R39 = np.column_stack([(0, -1, 0), (1, 0, 0), (0, 0, 1)]).astype(float)   # 3구 날개(local x+)는 아래, 9구 면은 위로
+_bundles = []
+for _z in (25, -25):   # 앞 묶음, 뒤 묶음
+    _n0 = len(s13.parts)
+    _pl = s13.place("37프레임", _I, (0, _y13, _z))
+    _hg = s13.place_next("경첩", rot_y(90), "h1", _pl, "h1", offset=(0, _t37 / 2 + 0.75, 0), dir=[0, 1, 0], joinOrder=1)
+    _br = s13.place_next("39브라켓", _R39, "h10", _pl, "h3", offset=(0, _t37 / 2 + 0.5, 0), dir=[0, 1, 0], joinOrder=1)
+    for _h in ("h3", "h17"):
+        s13.attach("5볼트", rot_x(180), {"p1": (_pl, _h)}, joinOrder=2)
+    for _hh, _hp in (("h1", "h1"), ("h3", "h15")):
+        _bt = s13.attach("8볼트", _I, {"p1": (_hg, _hh)}, joinOrder=2)
+        s13.place_rest("너트", _Rn, "h1", _pl, _hp, toward=_D, via=(_bt, "p1"), dir=list(_D), recv=True, joinOrder=3)
+    _bundles.append((_pl, s13.parts[_n0:]))
+s13.cam = (-0.28, 0.64, False, None, None, None); s13.camSrc = "fit"
+
+# ── 14 ── 교재 96쪽 14번: 13번 묶음 2개를 세워(7칸 위, 경첩·9구 면이 바깥 +X) 12번 22브라켓 세운 팔 바깥에 대고 5칸·7칸을 5볼트 2개씩(밖에서, 너트 없음). +Z 묶음은 A/C 중 바깥(+Z) 줄, -Z 묶음은 바깥(-Z) 줄.
+s14 = A.steps[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 13번에서 만든 묶음 2개를 세워서(7번 줄이 위) 22브라켓의 아래로 내려온 팔에 대고, 5번·7번 줄 구멍에 5볼트 4개(묶음마다 2개씩)로 조여요. 너트는 쓰지 않아요." + s14.note[s14.note.find("\n▣"):]
+_R14 = np.column_stack([(0, 1, 0), (1, 0, 0), (0, 0, -1)]).astype(float)
+_arms = {int(np.sign(q.p[2])): q for q in s12.parts if q.n == "22브라켓"}
+_R5o = np.column_stack([(0, -1, 0), (1, 0, 0), (0, 0, 1)]).astype(float)   # 볼트 머리 바깥(+X)
+# 세운 묶음의 경첩 끝(프레임 가운데에서 38 아래)이 바닥에 닿게 조립품을 먼저 들어 올린다(12번과 같은 방식, 화살표 없음)
+_lift = 38 - (_arms[1].hole("h3")["pos"][1] - 15)
+s14.move_made(Group("몸", _body + [q for q in s12.parts]), _I, pivot=_pl7.p.copy(), shift=(0, float(_lift), 0), group="몸", noGuide=True)
+for _k, (_zs, _holes) in enumerate(((1, ("h19", "h21")), (-1, ("h5", "h7")))):
+    _pl, _g = _bundles[_k]
+    _top = _arms[_zs].hole("h3")["pos"].copy(); _low = _arms[_zs].hole("h4")["pos"].copy()
+    _tgt = np.array([_top[0] + 0.5 + _t37 / 2, _top[1] - 15, _top[2] - _zs * 5])
+    s14.move_made(Group("다리%d" % _k, list(_g)), _R14, pivot=_pl.p.copy(), shift=tuple(float(v) for v in (_tgt - _pl.p)), dir=[1, 0, 0], group="다리%d" % _k, marks={id(_pl): [rnd(_low), rnd(_top)]}, recv=(_arms[_zs],))
+    for _h in _holes:
+        s14.attach("5볼트", _R5o, {"p1": (_pl, _h)}, joinOrder=2, hostPose=True)
+s14.cam = (2.01, 1.08, False, None, None, None); s14.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 

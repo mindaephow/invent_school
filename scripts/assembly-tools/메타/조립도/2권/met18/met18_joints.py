@@ -27,6 +27,13 @@ J.append(dict(assembly_id=A, joint_id="servo1", name="서보모터 축", step=11
     note=NOTE + "서보 출력축에 끼운 모터 혼(11번)."))
 G.append(dict(assembly_id=A, group_id="servo1", name="서보혼 링크", parent_group_id=None, kind="body", link_length=None, root_joint_id="servo1",
     members=[{"name": n} for n in ("모터 혼 1번", "17프레임 1번", "링크볼트 1번", "8볼트 17번", "8볼트 18번", "너트 19번", "너트 20번")], note="서보 축과 함께 돈다(11번)."))
+# 13번 경첩: 통 가운데(로컬 원점)의 핀, 축 = 로컬 x. 아래 날개에 달릴 부품은 뒤 번호에서 members 에 넣는다
+for _n, _plate in ((1, 3), (2, 4)):
+    J.append(dict(assembly_id=A, joint_id="hinge%d" % _n, name="경첩 %d" % _n, step=13, group_id="hinge%d" % _n, kind="axis", rides_group_id=None, is_driver=False,
+        part_a="경첩 %d번" % _n, part_b="37프레임 %d번" % _plate, pivot_x=0, pivot_y=0, pivot_z=0, axis_x=1, axis_y=0, axis_z=0, min_angle=None, max_angle=None,
+        note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 37프레임 끝 경첩의 핀(13번)."))
+    G.append(dict(assembly_id=A, group_id="hinge%d" % _n, name="경첩 %d 날개" % _n, parent_group_id=None, kind="body", link_length=None, root_joint_id="hinge%d" % _n,
+        members=[], note="뒤 번호에서 날개에 달릴 부품을 넣는다."))
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
 if not J: sys.exit("이미 등록됨")
 post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)

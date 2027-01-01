@@ -93,12 +93,21 @@
 "noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"37프레임": 2,
+"경첩": 2,
+"39브라켓": 2,
+"5볼트": 4,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4
+},
+"noPart": false
 },
 "15": {
 "parts": {},
