@@ -128,8 +128,11 @@
 "noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "18": {
 "parts": {},

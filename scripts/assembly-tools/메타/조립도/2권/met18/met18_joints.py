@@ -34,9 +34,11 @@ for _n, _plate in ((1, 3), (2, 4)):
         note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 37프레임 끝 경첩의 핀(13번)."))
     G.append(dict(assembly_id=A, group_id="hinge%d" % _n, name="경첩 %d 날개" % _n, parent_group_id=None, kind="body", link_length=None, root_joint_id="hinge%d" % _n,
         members=[], note="뒤 번호에서 날개에 달릴 부품을 넣는다."))
+# 17번: 위판 묶음(15·16번 부품 + 17번 볼트·너트)이 경첩 핀을 축으로 열린다 — 두 경첩 묶음 모두의 members
+UPPER = ["메인프레임 2번"] + ["30서포트 %d번" % i for i in range(1, 6)] + ["23브라켓 3번", "26브라켓 1번", "26브라켓 2번"] + ["8볼트 %d번" % i for i in range(23, 38)] + ["너트 %d번" % i for i in range(25, 35)]
 J = [j for j in J if j["joint_id"] not in HAVE]; G = [g for g in G if g["root_joint_id"] not in HAVE]
-if not J: sys.exit("이미 등록됨")
-post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)
-for t, f, body in (("ivs_assembly_joint_groups", "group_id=eq.link1", {"parent_group_id": "servo1"}), ("ivs_assembly_joints", "joint_id=eq.link1", {"rides_group_id": "servo1"})):
+if J: post("ivs_assembly_joint_groups", G); post("ivs_assembly_joints", J)
+for t, f, body in (("ivs_assembly_joint_groups", "group_id=eq.hinge1", {"members": [{"name": n} for n in UPPER]}), ("ivs_assembly_joint_groups", "group_id=eq.hinge2", {"members": [{"name": n} for n in UPPER]}),
+                   ("ivs_assembly_joint_groups", "group_id=eq.link1", {"parent_group_id": "servo1"}), ("ivs_assembly_joints", "joint_id=eq.link1", {"rides_group_id": "servo1"})):
     urllib.request.urlopen(urllib.request.Request(q.U + "/rest/v1/%s?assembly_id=eq.%s&%s" % (t, A, f), data=json.dumps(body).encode("utf-8"), method="PATCH",
         headers={"apikey": q.K, "Authorization": "Bearer " + q.K, "Content-Type": "application/json", "Prefer": "return=minimal"})); print(t, body)

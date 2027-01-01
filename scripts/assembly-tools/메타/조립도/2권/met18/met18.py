@@ -315,10 +315,37 @@ for _z in (35, -35):
         s16.place_rest("너트", _Rn, "h1", _pl15, _hp, toward=_D, via=(_bt, "p1"), dir=list(_D), recv=True, hostPose=True, joinOrder=3)
 s16.cam = (2.35, 0.71, False, None, None, None); s16.camSrc = "fit"
 
+# ── 17 ── 교재 97쪽 17번: 창고 3 조립품을 다시 뒤집어(X축 180°, +X 끝이 앞 그대로) 메인프레임이 밑·다리(경첩)가 위, 경첩 윗날개(h4~h6)를 90° 접어 안(-X)으로 눕히고,
+# 창고 6 위판(15·16번)을 그 위에 얹는다. 위판 12열 x55 z±35·±25 (책 링 = 격자 17P 의 12열 1·2·7·8줄) ↔ 경첩 날개 h4·h6. 8볼트 4(위에서)·너트 4(날개 밑, 넓은 면이 경첩).
+s17 = A.steps[16]; s17.kw.pop("noPart", None)
+s17.note = "[교재 17] 16번까지 만든 위판을 가져와 경첩 위에 얹어요. 경첩 윗날개는 안쪽으로 눕히고, 위판 한쪽 끝 좌우 모서리 2구멍씩을 날개 구멍에 맞춰 위에서 검은 8볼트 4개를 넣고 날개 밑에서 너트 4개로 조여요." + s17.note[s17.note.find("\n▣"):]
+_low3 = Group("몸17", [q for _st in A.steps[6:14] for q in _st.parts])   # 7~14번에서 만든 창고 3 조립품
+s17.move_made(_low3, rot_x(180), pivot=_pl7.p.copy(), group="몸17", noGuide=True, hover=0.01)
+s17.move_made(_low3, _I, pivot=_pl7.p.copy(), shift=(0, -_low3.lowest(), 0), group="몸17", noGuide=True, hover=0.01)
+s17.kw["bookMark"] = {"type": "flip", "label": "17 뒤집기"}
+_hg = [q for _pl, _g in _bundles for q in _g if q.n == "경첩"]
+for _h in _hg:
+    _h.fold(90, s17)
+_wing = [h.hole(c) for h in _hg for c in ("h4", "h6")]   # 접은 윗날개 구멍(가운데 두께)
+_tb = partlib.get("메인프레임")["size"][1]
+_tgt_y = _wing[0]["pos"][1] + 0.75 + _tb / 2   # 날개 윗면에 위판 밑면
+_up = Group("위판", list(s15.parts) + list(s16.parts))
+s17.move_made(_up, _I, pivot=_pl15.p.copy(), shift=(0, float(_tgt_y - _pl15.p[1]), 0), dir=[0, 1, 0], group="위판", marks={id(_pl15): [rnd(w["pos"] + np.array([0, 0.75, 0])) for w in _wing]}, recv=tuple(_hg))
+_at17 = {(round(float(h["pos"][0])), round(float(h["pos"][2]))): h["id"] for h in (_pl15.hole(c["id"]) for c in _pl15.conn["holes"])}
+for _h in _hg:
+    for _c in ("h4", "h6"):
+        _z = round(float(_h.hole(_c)["pos"][2]))
+        _bt = s17.attach("8볼트", _I, {"p1": (_pl15, _at17[(55, _z)])}, joinOrder=2, hostPose=True)
+        s17.recv("너트", _Rn, {"h1": (_bt, "p1")}, dir=list(_D), against=(_h, _c), holeThick=True, hostPose=True, joinOrder=3)
+s17.cam = (2.32, 0.80, False, None, None, None); s17.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+# 17번 너트: auto_hover 가 옮긴 앞 부품을 옮기기 전 자세로 재서 z±35 두 개만 66mm(아래판·22브라켓을 지남)가 된다 — 안쪽 너트와 같은 계산값으로 맞춘다
+_n17 = [q for q in s17.parts if q.n == "너트"]
+for _q in _n17: _q.extra["hover"] = min(q.extra["hover"] for q in _n17)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
