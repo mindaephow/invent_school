@@ -151,12 +151,20 @@
 "noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4,
+"22브라켓": 2
+},
+"noPart": false
 },
 "21": {
-"parts": {},
-"noPart": true
+"parts": {
+"111프레임": 2,
+"23브라켓": 2,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "22": {
 "parts": {},

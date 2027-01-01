@@ -375,6 +375,37 @@ for _br19 in sorted((q for q in s16.parts if q.n == "26브라켓"), key=lambda q
     s19.place_next("데코바퀴", _Rw @ rot_x(180), "h1", _br19, "h4", offset=tuple(float(v) for v in _n19 * (_wh["len"] + _wl) / 2), dir=[float(v) for v in _n19], pegTarget=True, marks=[rnd(_g["pos"] - _g["dir"] * _g["len"] / 2)], joinOrder=3)
 s19.cam = (-2.61, 0.67, False, None, None, None); s19.camSrc = "fit"
 
+# ── 20 ── 교재 98쪽 20번: 창고 1 차대(1~6번)를 90° 돌려(37 끝이 -X) 14번에서 세운 39브라켓 9구 면 밑에 넣고, 22브라켓 2개를 그 밑 바깥에 대고 5볼트 4개(위에서, 22브라켓 나사산·너트 없음).
+# 겹침(위→아래) 39 면 → 37 끝 2칸 줄 → 22브라켓. 링 = 39 면 가운데 줄(x73) 양 끝 열, 37 2칸 A·C, 브라켓 2구. 카메라 mkfit3d(16점 1.63px).
+s20 = A.steps[19]; s20.kw.pop("noPart", None)
+s20.note = "[교재 20] 1~6번에서 만든 차대를 가져와 경첩 아래 39브라켓 면 밑에 끝을 겹쳐요. 그 밑 바깥쪽에 22브라켓을 대고, 위에서 5볼트 4개(한쪽에 2개씩)로 함께 조여요. 22브라켓의 세운 팔은 바깥에서 위로 서요. 너트는 쓰지 않아요." + s20.note[s20.note.find("\n▣"):]
+_chas = [q for _st in A.steps[0:6] for q in _st.parts]
+_c37 = sorted((q for q in _chas if q.n == "37프레임"), key=lambda q: -q.p[0])   # (+X 벌 → 돌리면 z-, -X 벌 → z+)
+_b39 = sorted((q for q in s13.parts if q.n == "39브라켓"), key=lambda q: q.p[2])
+_hole_at = lambda pt, x, z: min((c["id"] for c in pt.conn["holes"] if abs(pt.hole(c["id"])["dir"][1]) > 0.9), key=lambda i: (pt.hole(i)["pos"][0] - x) ** 2 + (pt.hole(i)["pos"][2] - z) ** 2)
+_mk20 = {id(_c): [rnd(_b.hole(_hole_at(_b, 73, _s * _z))["pos"]) for _z in (35, 25)] for _c, _b, _s in zip(_c37, _b39, (-1, 1))}
+_y20 = _b39[0].hole("h4")["pos"][1] - (_b39[0].hole("h4")["len"] + partlib.get("37프레임")["size"][1]) / 2   # 37 윗면 = 39 면 밑
+s20.move_made(Group("몸20", [q for _st in A.steps[6:19] for q in _st.parts]), _I, pivot=(0, 0, 0), group="몸20", noGuide=True, hover=0.01)   # 몸체(창고 3)는 제자리 — 차대 창고 1 에 같이 놓인 것으로 센다
+s20.move_made(Group("차대", _chas), rot_y(90), pivot=(0, 0, 0), shift=(88, float(_y20 - _c37[0].p[1]), 0), dir=[1, 0, 0], group="차대", marks=_mk20, recv=tuple(_c37))
+for _c, _b, _s in zip(_c37, _b39, (-1, 1)):
+    _bts = [s20.attach("5볼트", _I, {"p1": (_b, _hole_at(_b, 73, _s * _z))}, joinOrder=2, hostPose=True) for _z in (35, 25)]   # 바깥, 안
+    _R22 = np.column_stack([(0, 0, _s), (0, 1, 0), (-_s, 0, 0)]).astype(float)   # 두 구 날개는 아래에 눕고 세운 팔은 바깥(z)에서 위로
+    s20.recv("22브라켓", _R22, {"h1": (_bts[0], "p1"), "h2": (_bts[1], "p1")}, dir=[0, -1, 0], against=(_c, _hole_at(_c, 73, _s * 35)), holeThick=True, hostPose=True, joinOrder=1)
+s20.cam = (1.05, 0.65, False, None, None, None); s20.camSrc = "fit"
+
+# ── 21 ── 교재 98쪽 21번(새 창고 7): 111프레임 2개(1칸 +X) 각각 11·9번 구멍에 23브라켓 3구 날개(가운데 구멍은 10번 위)를 대고 8볼트 2(위에서)·너트 2(밑, 넓은 면이 프레임). 선 2구 날개는 11번 끝(-X)에서 위로.
+# 두 벌은 같은 방향(책 두 그림이 같음). 카메라 mkfit3d(위 벌 12점 0.70px — 책 두 벌은 따로 그려 합친 그림).
+s21 = A.steps[20]; s21.kw.pop("noPart", None)
+s21.note = "[교재 21] 111프레임 11번·9번 구멍에 23브라켓의 구멍 3개 날개를 올리고, 검은 8볼트를 위에서 넣어 아래에서 너트로 조여요. 구멍 2개 날개는 11번 끝에서 위로 서요. 같은 것을 2개 만들어요(8볼트 4개, 너트 4개)." + s21.note[s21.note.find("\n▣"):]
+_c111 = partlib.get("111프레임")["size"][1]
+for _z in (-17.5, 17.5):
+    _f = s21.place("111프레임", rot_y(180), (0, partlib.get("8볼트")["pegs"][0]["len"] - _c111, _z))   # 8볼트 끝이 바닥(y=0)
+    _br = s21.place_next("23브라켓", _R39, "h3", _f, "h11", offset=(0, _c111 / 2 + 0.5, 0), dir=[0, 1, 0], joinOrder=1)
+    for _hb, _hf in (("h3", "h11"), ("h5", "h9")):
+        _bt = s21.attach("8볼트", _I, {"p1": (_br, _hb)}, joinOrder=2)
+        s21.place_rest("너트", _Rn, "h1", _f, _hf, toward=_D, via=(_bt, "p1"), dir=list(_D), recv=True, joinOrder=3)
+s21.cam = (0.03, 0.75, False, None, None, None); s21.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
