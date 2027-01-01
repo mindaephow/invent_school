@@ -218,6 +218,18 @@ for _fa, _fb, _na, _nb in (("h35", "h5", "h11", "h41"), ("h45", "h15", "h1", "h3
     for _b, (_f, _h, _m) in zip(_bs, _links):
         s11.place_rest("너트", np.eye(3), "h1", _f111, _m, toward=(0, 1, 0), via=(_b, "p1"), recv=True, dir=[0, 1, 0], joinOrder=3)
 s11.cam = (0.0, 0.68, False, None, None, None); s11.camSrc = "fit"   # axes_fit 11_P 0.20px
+# ── 12 ── 교재 126쪽 12번: 11번 ㅁ 틀 가운데에 서보모터(DS-800)를 아래에서 넣어 귀가 111프레임 밑에 닿게 하고, 8볼트 3개를 아래에서 귀→111 순으로, 너트 3개를 위에서.
+#   분홍 링: 왼쪽(-X) 111 의 h5·h7 ↔ 귀 구멍 2개, 오른쪽 111 의 h6 ↔ 귀 구멍 1개. 출력축(육각)은 위·-X 쪽, DS-800 스티커는 +X 쪽, 선은 -X 쪽.
+s12 = A.steps[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 서보모터를 틀 아래에서 넣고 8볼트 3개를 아래에서 끼운 뒤 위에서 너트로 조여요. 서보모터는 메인보드 OUT3에 연결해 영점을 잡은 뒤 끼워요."
+_L12, _R12 = sorted([q for q in s11.parts if q.n == "111프레임"], key=lambda q: q.p[0])
+_h6 = _R12.hole("h6")
+_ear = [h for h in partlib.get("서보모터")["holes"] if h["id"] == "h6"][0]["len"]   # 귀 두께
+_sv = s12.place_next("서보모터", Ry(180), "h6", _R12, "h6", (0, -(_h6["len"] + _ear) / 2, 0), dir=[0, -1, 0], joinOrder=1)   # 안내 화살표는 이 귀 구멍을 지나는 8볼트가 그린다(구멍끼리라 서보 자체 안내점 없음)
+for _f, _h, _m in ((_L12, "h5", "h5"), (_L12, "h7", "h4"), (_R12, "h6", "h6")):   # (111, 111 구멍, 귀 구멍)
+    _b = s12.attach("8볼트", Rx(180), {"p1": (_sv, _m)}, dir=[0, -1, 0], joinOrder=2)
+    s12.place_rest("너트", np.eye(3), "h1", _f, _h, toward=(0, 1, 0), via=(_b, "p1"), recv=True, dir=[0, 1, 0], joinOrder=3)
+s12.cam = (1.08, 0.69, False, None, None, None); s12.camSrc = "fit"   # mkfit3d 12_M 2.46px(11점, 왼쪽 칸)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
