@@ -101,12 +101,20 @@
 "noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"17프레임": 1,
+"모터 혼": 1,
+"8볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "16": {
 "parts": {},

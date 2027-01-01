@@ -251,6 +251,21 @@ for _f in _f13:
         s13.place_rest("너트", Rx(180), "h1", _br, _m, toward=(0, -1, 0), via=(_b, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3, holeFace=True)
 s13.kw["bookMark"] = {"type": "flip", "label": "13 뒤집기"}
 s13.cam = (-0.88, 0.87, False, None, None, None); s13.camSrc = "fit"   # mkfit3d 13_M 1.93px(12점)
+# ── 14 ── 교재 126쪽 14번: 새 창고 — 17프레임 3번 구멍 밑에 모터 혼(h1)을 대고 8볼트를 위에서, 너트를 아래에서. 혼 보스(h3)는 아래, 프레임 1번 쪽(+X) 끝.
+s14 = A.steps[13]; s14.kw.pop("noPart", None)
+s14.note = "[교재 14] 17프레임 3번 구멍 밑에 모터 혼을 대요. 8볼트를 위에서 끼우고 아래에서 너트로 조여요."
+_f17 = s14.place("17프레임", Ry(180), (0, 1, 0))   # 책 글자 그대로 1번 구멍(h1)이 화면 오른쪽(+X)
+_mh1 = [h for h in partlib.get("모터 혼")["holes"] if h["id"] == "h1"][0]["len"]
+_horn = s14.place_next("모터 혼", Rx(180), "h1", _f17, "h3", (0, -(_f17.hole("h3")["len"] + _mh1) / 2, 0), dir=[0, -1, 0], joinOrder=1)   # 안내 화살표는 이 구멍을 지나는 8볼트가 그린다
+_b14 = s14.attach("8볼트", np.eye(3), {"p1": (_f17, "h3")}, dir=[0, 1, 0], joinOrder=2)
+s14.place_rest("너트", Rx(180), "h1", _horn, "h1", toward=(0, -1, 0), via=(_b14, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3, holeFace=True)
+s14.cam = (-0.07, 0.91, False, None, None, None); s14.camSrc = "fit"   # mkfit3d 14_M 1.76px
+# ── 15 ── 교재 126쪽 15번: 같은 17프레임 7번 구멍 위에 10서포트(수나사 아래), 아래에서 너트 1개.
+s15 = A.steps[14]; s15.kw.pop("noPart", None)
+s15.note = "[교재 15] 17프레임 7번 구멍에 10서포트를 위에서 끼우고 아래에서 너트로 조여요."
+_sp = s15.attach("10서포트", np.eye(3), {"p1": (_f17, "h7")}, dir=[0, 1, 0], joinOrder=1)
+s15.place_rest("너트", Rx(180), "h1", _f17, "h7", toward=(0, -1, 0), via=(_sp, "p1"), recv=True, dir=[0, -1, 0], joinOrder=2)
+s15.cam = (-0.03, 0.79, False, None, None, None); s15.camSrc = "fit"   # mkfit3d 15_M 2.19px
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
