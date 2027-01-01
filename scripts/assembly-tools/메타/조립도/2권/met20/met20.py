@@ -120,6 +120,16 @@ for _mh, _fh in (("h1", "h7"), ("h105", "h21")):   # -X(화면 왼쪽), +X(화�
     _fr = s4.recv("37프레임", Ry(90), {_fh: (_lb, "p1")}, dir=[0, -1, 0], against=(base, _mh), holeThick=True, hostPose=True, joinOrder=1)
     s4.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", _fr, _fh, toward=(0, -1, 0), via=(_lb, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3, hostPose=True)
 s4.cam = (0.0, 0.84, False, None, None, None); s4.camSrc = "fit"   # mkfit3d 04_P 0.72px
+# ── 5 ── 교재 123쪽 5번: 새 창고 — 115프레임 밑에 17프레임을 대고(115 5·11열 ↔ 17 1·7열), 8볼트를 위에서 2개, 너트를 아래에서 2개.
+#   분홍 링: 115프레임 5열·11열(h5·h11) ↔ 17프레임 1열·7열(h1·h7). 두 프레임 모두 1열이 화면 왼쪽(-X).
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 115프레임 5열·11열 밑에 17프레임 1열·7열을 맞대고, 8볼트 2개를 위에서 끼운 뒤 아래에서 너트로 조여요."
+_f115 = s5.place("115프레임", np.eye(3), (0, 7.0, 0))   # 새 창고 첫 부품: 볼트 끝이 바닥에 오는 높이
+_b5 = [s5.attach("8볼트", np.eye(3), {"p1": (_f115, _h)}, dir=[0, 1, 0], joinOrder=2) for _h in ("h5", "h11")]
+_f17 = s5.recv("17프레임", np.eye(3), {"h1": (_b5[0], "p1"), "h7": (_b5[1], "p1")}, dir=[0, -1, 0], against=(_f115, "h5"), holeThick=True, joinOrder=1)
+for _b, _h in zip(_b5, ("h1", "h7")):
+    s5.place_rest("너트", np.diag([1.0, -1.0, -1.0]), "h1", _f17, _h, toward=(0, -1, 0), via=(_b, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3)
+s5.cam = (0.02, 0.81, False, None, None, None); s5.camSrc = "fit"   # mkfit3d 05_P 0.38px
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
