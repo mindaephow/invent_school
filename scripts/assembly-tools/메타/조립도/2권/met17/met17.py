@@ -61,9 +61,74 @@ for _n in range(1, 27):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# ── 04 창고 정리: 창고마다 들어 있는 번호를 따라가며 숨김(hideMade)·합침(showMade)을 정한다(책 1~26번 그림 순서) ──
+_MERGE = {4: 2, 6: 3, 11: 5, 13: 6, 16: 8, 17: 7, 20: 10, 21: 9, 23: 4}   # 번호: 이 번호에서 합쳐 오는 창고
+_IN = {}
+for _n in range(1, 27):
+    _here = _IN.setdefault(_SLOT[_n], [])
+    if _n in _MERGE:
+        _moved = _IN.pop(_MERGE[_n], [])
+        A.steps[_n - 1].kw["showMade"] = sorted(_moved)
+        _here += _moved
+    _hid = {str(_j): "창고 %d" % _s for _s, _js in _IN.items() if _s != _SLOT[_n] for _j in _js}
+    if _hid: A.steps[_n - 1].kw["hideMade"] = _hid
+    _here.append(_n)
+
+# ── 1 ── 교재 77쪽 1번: 창고 1 — 메인프레임 1장을 눕히고(책 시점: 긴 변이 가로, 1열 = 오른쪽 +X, A행 = 가까운 쪽 +Z). 책 분홍 링 8개를 homography 로 격자에 맞춰 읽음(구멍 75개, 평균 0.09px):
+#   왼쪽 22브라켓 = 11열 H·I행, 오른쪽 22브라켓 = 4열 H·I행, 40서포트 2개 = 9·8열 A행, 39브라켓 볼트 = 5·4열 B행.
+_Y, _X, _Z = np.array((0, 1, 0)), np.array((1, 0, 0)), np.array((0, 0, 1))
+_cols = lambda x, y, z: np.column_stack([x, y, z]).astype(float)
+_FLIP = np.diag([1.0, -1.0, -1.0])                      # 위아래 뒤집기(5볼트를 밑에서, 서포트 돌기 위, 너트 넓은 면 위)
+SKEL = A.steps
+s1 = SKEL[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 메인프레임에 40서포트 2개와 22브라켓 2개를 밑에서 5볼트 6개로(22브라켓은 나사산이 있어 너트 없이), 오른쪽 앞에 39브라켓 1개를 위에서 8볼트 2개와 밑의 너트 2개로 조립해요."
+_t = float(partlib.get("메인프레임")["size"][1])
+_tip = float(partlib.get("8볼트")["pegs"][0]["len"]) - float(partlib.get("39브라켓")["holes"][0]["len"]) - _t   # 39브라켓 8볼트 끝이 판 밑으로 나오는 길이(돌기 − 브라켓 두께 − 판 두께)
+pl = s1.place("메인프레임", np.eye(3), (0.0, _t / 2 + _tip, 0.0))   # 바닥 = 볼트 끝(A4)
+def _h(col, row):   # 책의 열(1~13, 1=오른쪽)·행(A~I, A=앞) → 구멍 id
+    x = [-55, -45, -35, -25, -15, -5, 0, 5, 15, 25, 35, 45, 55][13 - col]
+    z = {"A": 35, "B": 25, "C": 15, "D": 5, "E": 0, "F": -5, "G": -15, "H": -25, "I": -35}[row]
+    return next(c["id"] for c in pl.conn["holes"] if abs(c["pos"][0] - x) < 0.1 and abs(c["pos"][2] - z) < 0.1)
+def _b5(col, row): return s1.attach("5볼트", _FLIP, {"p1": (pl, _h(col, row))}, joinOrder=2)   # 밑에서 위로(서포트·브라켓 다음)
+_S40 = []
+for _c, _r in ((9, "A"), (8, "A")):                    # 40서포트 2개(돌기 위)
+    _b = _b5(_c, _r)
+    _S40.append(s1.recv("40서포트", _FLIP, {"h1": (_b, "p1")}, dir=[0, 1, 0], against=(pl, _h(_c, _r)), joinOrder=1))
+for _c in (11, 4):                                      # 22브라켓 2개(세운 날개가 뒤 = -Z)
+    _bi, _bh = _b5(_c, "I"), _b5(_c, "H")
+    s1.recv("22브라켓", _cols(-_Z, _Y, _X), {"h1": (_bi, "p1"), "h2": (_bh, "p1")}, dir=[0, 1, 0], against=(pl, _h(_c, "I")), holeThick=True, joinOrder=1)
+br39 = s1.place_rest("39브라켓", _cols(_Z, _Y, -_X), "h7", pl, _h(5, "B"), toward=(0, 1, 0), dir=[0, 1, 0], joinOrder=1)   # 3구 날개가 앞(+Z)에서 위로
+s1.cam = (0.46, 0.69, False, None, None, None); s1.camSrc = "fit"   # axes_fit (fits/01_P.json, 24점 0.14px)
+br39.extra["arrowFrom"] = {"name": "메인프레임", "hole": _h(5, "B"), "myHole": "h7", "into": True}   # 39브라켓은 돌기가 없어 h7 구멍 → 판 구멍 안내 화살표를 이름으로 지정
+for _hid in ("h7", "h9"):
+    _b8 = s1.attach("8볼트", np.eye(3), {"p1": (br39, _hid)}, joinOrder=2)
+    s1.recv("너트", _FLIP, {"h1": (_b8, "p1")}, joinOrder=3)
+
+# ── 2 ── 교재 77쪽 2번: 315프레임의 앞 끝 A·C 줄 구멍(분홍 고리, 가운데 줄은 비움 = 10mm)을 40서포트 2개의 윗돌기에 끼워 뒤(-Z)로 뻗고,
+#   윗면에 10서포트 2개를 40서포트 돌기에 돌려 끼우고, 뒤 끝 A·C 줄에는 10서포트 2개를 밑에서 올라온 5볼트 2개로 고정해요.
+s2 = SKEL[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 메인프레임을 세우고, 40서포트 2개의 끝에 315프레임 아래쪽 끝을 끼워 10서포트로 조여요. 315프레임 위쪽 끝에는 뒤에서 5볼트 2개를 끼워 서포트를 2개 더 달아요(10서포트는 모두 4개)."
+_Q = _cols(_X, _Z, -_Y)   # 책 2번부터 메인프레임을 세운다(A행 = 아래, 윗면 = 앞 +Z). 책에 세우는 화살표가 없어 noGuide
+_g1 = Group("1번", list(A.parts))
+_lo = min(float((_Q @ q.p)[1] - np.abs((_Q @ q.R)[1]) @ (np.array(q.conn["size"], float) / 2)) for q in _g1.parts)   # 세운 뒤 가장 낮은 점(39브라켓)을 바닥에
+s2.move_made(_g1, _Q, pivot=(0, 0, 0), shift=(0, -_lo, 0), noGuide=True, hover=0.01)
+_fwd = [0, 0, 1]
+_R315 = _Q @ _cols(-_Z, _Y, _X)   # 긴 변이 세로, 1열이 아래
+def _fh(part, x, z): return next(c["id"] for c in part.conn["holes"] if abs(c["pos"][0] - x) < 0.1 and abs(c["pos"][2] - z) < 0.1)
+_tmp = partlib.get("315프레임")
+fr = s2.recv("315프레임", _R315, {next(c["id"] for c in _tmp["holes"] if c["pos"][0] == -35 and c["pos"][2] == _z): (_S40[_i], "p1") for _i, _z in ((0, -5), (1, 5))}, dir=_fwd, hostPose=True, joinOrder=1)   # A·C 줄(가운데 줄 비움)
+for _i, _z in ((0, -5), (1, 5)):
+    s2.recv("10서포트", _Q @ _FLIP, {"h1": (_S40[_i], "p1")}, dir=_fwd, against=(fr, _fh(fr, -35, _z)), hostPose=True, joinOrder=2)
+for _z in (-5, 5):
+    _bb = s2.attach("5볼트", _Q @ _FLIP, {"p1": (fr, _fh(fr, 35, _z))}, joinOrder=3)
+    s2.recv("10서포트", _Q @ _FLIP, {"h1": (_bb, "p1")}, dir=_fwd, against=(fr, _fh(fr, 35, _z)), joinOrder=2)
+s2.cam = (0.71, 1.22, False, None, None, None); s2.camSrc = "fit"   # mkfit3d (fits/02_P.json, 18점 1.16px)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met17")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
