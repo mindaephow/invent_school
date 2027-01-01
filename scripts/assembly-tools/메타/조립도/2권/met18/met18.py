@@ -141,6 +141,23 @@ for _a, _h in ((_a1, "h35"), (_a2, "h5")):
     s4.place_rest("너트", _Rn, "h1", _a, _h, toward=_D, via=(_sp, "p1"), dir=list(_D), recv=True, joinOrder=3)
 s4.cam = (-1.25, 0.74, False, None, None, None); s4.camSrc = "fit"
 
+# ── 5 ── 교재 93쪽 5번: DC모터 2개를 양 끝(±X) 22브라켓 세운 팔 바깥에 대고(귀 간격 50 = 브라켓 간격) 아래 구멍(h4)에 5볼트 2개씩(너트 없음, 22브라켓 나사산).
+# 축은 바깥(±X), 두 모터 모두 축·모터선 쪽 끝이 +Z(책 5·6번) — 그래서 +X 모터는 뒤집혀 있다. 볼트는 귀의 가운데 구멍.
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] DC모터 2개를 양 끝 22브라켓 아래 구멍에 대고 5볼트로 2개씩 조여요. 두 모터의 축은 바깥 좌우를 향하고, 너트는 쓰지 않아요." + s5.note[s5.note.find("\n▣"):]
+_brks = [q for q in s1.parts if q.name.startswith("22브라켓")]
+for _sx in (-1, 1):   # -X 모터(책 앞), +X 모터(책 뒤)
+    _out = np.array([_sx, 0, 0], float)
+    _Rm = np.column_stack([(0, 0, 1), _out, np.cross((0, 0, 1), _out)]).astype(float)   # local x(귀) → +Z, y(축) → 바깥
+    _pair = sorted([q for q in _brks if q.p[0] * _sx > 0], key=lambda q: q.p[2])
+    _hm = ("h6", "h7")   # (-Z 귀, +Z 귀) 의 가운데 구멍(책 5번 왼쪽 링)
+    _th = (_pair[0].hole("h4")["len"] + next(h["len"] for h in partlib.get("DC모터")["holes"] if h["id"] == _hm[0])) / 2   # 귀 안쪽 면 = 브라켓 날개 바깥 면
+    _m = s5.place_next("DC모터", _Rm, _hm[0], _pair[0], "h4", offset=tuple(_out * _th), dir=list(_out), joinOrder=1)
+    _Rb = np.column_stack([np.cross(_out, (0, 0, 1)), _out, (0, 0, 1)]).astype(float)   # 볼트 머리가 바깥
+    for _h in _hm:
+        s5.attach("5볼트", _Rb, {"p1": (_m, _h)}, joinOrder=2)
+s5.cam = (-2.03, 1.08, False, None, None, None); s5.camSrc = "fit"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
