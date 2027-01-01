@@ -70,7 +70,7 @@ for _n in range(1, 27):
     _s = A.step("[교재 %d] (작성 전) 교재 %d쪽 — 번호만 등록한 뼈대." % (_n, _PAGE[_n]), noPart=True)
     _s.cam = (-0.79, 0.95, False, None, None, None); _s.camSrc = "guess"
     _s.kw["slot"] = _SLOT[_n]
-    if _n in _HIDE: _s.kw["hideMade"] = {_j: "창고 %d 보관" % _LOC[_j] for _j in _HIDE[_n]}
+    if _n in _HIDE: _s.kw["hideMade"] = {str(_j): "창고 %d 보관" % _LOC[_j] for _j in _HIDE[_n]}
     if _n in _SHOW: _s.kw["showMade"] = _SHOW[_n]
     for _j in _SHOW.get(_n, []) + [_n]: _LOC[_j] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
@@ -87,6 +87,20 @@ for _f in (_f1, _f2):
         _R = np.column_stack([(_side, 0, 0), (0, -1, 0), np.cross((_side, 0, 0), (0, -1, 0))]).astype(float)   # 팔은 위(프레임 밑), 세운 날개는 아래·바깥 끝
         s1.recv("22브라켓", _R, {"h2": (_bt, "p1")}, dir=[0, -1, 0], against=(_f, _hole), holeThick=True, joinOrder=1)
 s1.cam = (-0.35, 0.79, False, None, None, None); s1.camSrc = "fit"
+
+# ── 2 ── 교재 94쪽 2번: 315프레임(위) 1~3열 밑에 37프레임 5~7열을 겹치고, 315의 3열 A·C(h33·h3) = 37의 7열 A·C(h21·h7)에 8볼트를 위에서, 너트(넓은 면이 프레임)를 아래에서. 같은 것 2벌(창고 2, z 50 — 1번 두 벌과 같음, 책 2번 구멍 점 PnP 51.5).
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 315프레임 밑에 37프레임을 3칸 겹치고, 315프레임 3번 줄 A·C 구멍에 8볼트를 넣어 아래에서 너트로 조여요. 같은 것을 2개 만들어요." + s2.note[s2.note.find("\n▣"):]
+_t = partlib.get("37프레임")["size"][1]
+_a1 = s2.place("315프레임", _I, (0, partlib.get("8볼트")["pegs"][0]["len"] - _t / 2, 0))   # 8볼트 끝이 바닥(y=0)에 닿는 높이
+_a2 = s2.place_next("315프레임", _I, "h1", _a1, "h1", offset=(0, 0, 50))
+_Rn = np.diag([1.0, -1.0, -1.0])   # 너트 넓은 면(-y)이 위(프레임 쪽)
+for _a in (_a1, _a2):
+    _bts = [s2.attach("8볼트", _I, {"p1": (_a, _h)}, joinOrder=2) for _h in ("h33", "h3")]
+    _b = s2.recv("37프레임", _I, {"h21": (_bts[0], "p1"), "h7": (_bts[1], "p1")}, dir=[0, -1, 0], against=(_a, "h33"), holeThick=True, joinOrder=1)
+    for _bt, _h in zip(_bts, ("h21", "h7")):
+        s2.recv("너트", _Rn, {"h1": (_bt, "p1")}, dir=[0, -1, 0], against=(_b, _h), holeThick=True, joinOrder=3)
+s2.cam = (-0.16, 0.34, False, None, None, None); s2.camSrc = "fit"
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met18")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
