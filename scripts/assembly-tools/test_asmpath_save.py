@@ -1,5 +1,6 @@
 # 읽기 전용 x_asm.json 에 저장 → 빌드 스크립트처럼 json.dump(..., open(...)) 했을 때 종료 코드가 0 이 아니어야 한다
 import os, sys, stat, subprocess, tempfile
+sys.stdout.reconfigure(encoding="utf-8")
 tools = os.path.dirname(os.path.abspath(__file__))
 d = tempfile.mkdtemp(); f = os.path.join(d, "x_asm.json")
 open(f, "w").write("old"); os.chmod(f, stat.S_IREAD)
