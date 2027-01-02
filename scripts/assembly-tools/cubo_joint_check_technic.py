@@ -71,7 +71,7 @@ def _pen(pa, Ra, ha, pb, Rb, hb):   # 두 회전 상자(OBB)의 침투 깊이(�
 LAST = {}   # 메시지 → 화면 부품 키["만든번호:부품순서"…] — violations_technic.py 가 화면에 칠할 때 쓴다(사용자 지시 2026-11-08)
 def _ky(*os_): return ["%d:%d" % (o.src.step.index, o.src.step.parts.index(o.src)) for o in os_ if getattr(o, "src", None) is not None]
 def _em(out, msg, *os_):
-    out.append(msg); LAST[msg] = _ky(*os_)
+    LAST[msg] = list(dict.fromkeys((LAST.get(msg, []) if msg in out else []) + _ky(*os_))); out.append(msg)   # 같은 문장이 여러 곳(좌우 대칭)이면 모두 칠한다 — 덮어써서 한쪽만 표시된 사고(met18 3번, 2027-01-02)
 
 def check(A, k):
     out = []; vs = view(A, k); pf = {id(o): cc.feats(o, "pegs") for o in vs}; hf = {id(o): cc.feats(o, "holes") for o in vs}
