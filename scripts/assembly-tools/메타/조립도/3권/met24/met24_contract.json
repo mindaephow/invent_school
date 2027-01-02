@@ -23,8 +23,11 @@
 "noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"DC모터": 4,
+"5볼트": 16
+},
+"noPart": false
 },
 "5": {
 "parts": {},

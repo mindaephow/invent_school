@@ -87,18 +87,42 @@ s2.move_made(Group("1번 조립", list(s1.parts)), FLIP, pivot=pl.p.copy(), shif
 def hw(x, z): return hid(pl, x, -z)      # 뒤집은 뒤 화면 z → 판 구멍(로컬 z 는 반대)
 R_Af = cols((0, 0, 1), (0, -1, 0), (1, 0, 0))     # 뒤집은 A 쪽 브라켓: 세로 날개 +Z 바깥, 아래로
 for x in (5, 55):
-    sa = s2.attach("30서포트", I3, {"p1": (pl, hw(x, 35))}, hostPose=True, joinOrder=1)
-    sb = s2.attach("30서포트", I3, {"p1": (pl, hw(x, 25))}, hostPose=True, joinOrder=1)
+    sa = s2.attach("30서포트", I3, {"p1": (pl, hw(x, 35))}, hostPose=True, joinOrder=3)
+    sb = s2.attach("30서포트", I3, {"p1": (pl, hw(x, 25))}, hostPose=True, joinOrder=3)
     s2.place_rest("22브라켓", R_Af, "h1", pl, hw(x, 35), toward=(0, -1, 0), via=(sa, "p1"), dir=[0, -1, 0], recv=True, hostPose=True, holeFace=True, joinOrder=2)   # 서포트 돌기에 끼우는 브라켓은 recv 면 판 속에 묻힌다 → 판 밑면에 앉힌다
 cam(s2, 0.72, 0.87)
 # ── 3 ── 교재 17쪽 3번: 1열(x=-55)·6열(x=-5)의 D·E 줄에 아래에서 5볼트, 그 위에 10서포트(수나사 위), 20서포트
 s3 = A.steps[2]; s3.kw.pop("noPart", None); s3.note = "[교재 3] 10서포트 4개를 아래에서 5볼트로 고정하고 그 위에 20서포트 4개를 조립해요."
 for x in (-55, -5):
     for z in (5, -5):
-        b = s3.attach("5볼트", FLIP, {"p1": (pl, hw(x, z))}, hostPose=True, joinOrder=1)
-        s10 = s3.place_rest("10서포트", FLIP, "h1", pl, hw(x, z), toward=(0, 1, 0), via=(b, "p1"), dir=[0, 1, 0], recv=True, hostPose=True, joinOrder=2)
-        s3.recv("20서포트", FLIP, {"h1": (s10, "p1")}, joinOrder=3)
+        b = s3.attach("5볼트", FLIP, {"p1": (pl, hw(x, z))}, hostPose=True, joinOrder=3)
+        s10 = s3.place_rest("10서포트", FLIP, "h1", pl, hw(x, z), toward=(0, 1, 0), via=(b, "p1"), dir=[0, 1, 0], recv=True, hostPose=True, joinOrder=1)
+        s3.recv("20서포트", FLIP, {"h1": (s10, "p1")}, joinOrder=2)
 cam(s3, 0.71, 0.82)
+
+# ── 4 ── 교재 18쪽 4번: 긴 변 양쪽에 DC모터 2개씩. 플랜지 바깥 구멍(위·아래)을 22브라켓 세로 날개 2구멍에 겹치고, 모터 쪽에서 5볼트(16개). 축은 바깥, 두 모터의 축·선은 서로 먼 끝
+s4 = A.steps[3]; s4.kw.pop("noPart", None); s4.note = "[교재 4] DC모터 4개를 긴 변 양쪽의 22브라켓에 5볼트 16개로 달아요. 모터 축은 바깥, 두 모터의 축은 서로 먼 끝 쪽이에요."
+def wh(br, k):
+    """브라켓 세로 날개 구멍(로컬 +x 면) 중 k(0 = 위, 1 = 아래) 번째."""
+    return sorted((h for h in br.conn["holes"] if abs(h["dir"][0]) > 0.5), key=lambda h: -(br.p + br.R @ np.array(h["pos"]))[1])[k]["id"]
+def brk(x, sz):
+    return min((q for q in A.parts if q.n == "22브라켓"), key=lambda q: (q.p[0] - x) ** 2 + (q.p[2] - sz * 30) ** 2)
+EAR = {h["id"]: h for h in partlib.get("DC모터")["holes"]}
+def mh(R_m, end, k):
+    """모터 귀 바깥 구멍: end = +1(축 쪽 귀)·-1(반대 귀), k = 0(위)·1(아래)."""
+    return next(i for i, h in EAR.items() if abs(h["pos"][0] - 25 * end) < 1 and (R_m @ np.array(h["pos"]))[1] * (1 - 2 * k) > 1 and abs(h["pos"][2]) > 1)
+for sz in (1, -1):
+    for sx in (-1, 1):                       # sx = 모터가 있는 쪽 끝(로봇 길이 방향). 로컬 +x(축·선 쪽) = 그 끝, 로컬 +y(육각 축) = 바깥
+        X = np.array((sx, 0, 0)); Y = np.array((0, 0, sz)); R_m = cols(X, Y, np.cross(X, Y))
+        bo, bi = brk(55 * sx, sz), brk(5 * sx, sz)          # 끝 쪽·가운데 쪽 브라켓
+        hb = bo.hole(wh(bo, 0))
+        off = Y * 0.5 * (EAR[mh(R_m, 1, 0)]["len"] + hb["len"])      # 귀 안쪽 면이 날개 바깥 면에 닿는다(두 구멍 길이의 절반씩)
+        m = s4.place_next("DC모터", R_m, mh(R_m, 1, 0), bo, wh(bo, 0), offset=tuple(float(v) for v in off), dir=[float(v) for v in Y], joinOrder=1)
+        Rb = cols((1, 0, 0), Y, np.cross((1, 0, 0), Y))        # 볼트 머리 바깥, 나사가 로봇 안쪽
+        for end in (1, -1):
+            for k in (0, 1):
+                s4.attach("5볼트", Rb, {"p1": (m, mh(R_m, end, k))}, joinOrder=2)
+cam(s4, 0.29, 1.05)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met24")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
