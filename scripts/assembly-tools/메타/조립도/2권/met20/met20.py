@@ -355,6 +355,18 @@ for _b, _h in zip(_b21, ("h14", "h1")):
 _c21 = _cs21.p + _cs21.R @ np.array([0.0, 0.0, 35.5])
 s21.kw["bands"] = [{"pts": [[round(float(v), 2) for v in _c21 + np.array(_o, float)] for _o in ((0, 0, 0), (0, -1.0, -5.5), (-2.0, -3.5, -10.5))], "closed": False, "r": 1.2, "color": 0x111111, "follow": "21:%d" % s21.parts.index(_cs21)}]
 s21.cam = (2.77, 0.66, False, None, None, None); s21.camSrc = "fit"   # mkfit3d 21_M 2.45px(7점)
+# ── 22 ── 교재 129쪽 22번: 21번 묶음(창고 6)을 그대로(회전 없이, 버튼·전원선 = 뒤 -Z) 20서포트 4개 위에 얹고 8볼트 4개를 위에서.
+#   분홍 링·위에서 본 그림: 날개 13칸 중 앞 끝 구멍(메인보드 h26·h13)과 거기서 10칸 뒤(h16·h3). 40서포트는 맨 뒤 끝(h1·h14)이라 두 칸 뒤에 남는다. 두 볼트 간격 50 = 20서포트 z 간격.
+s22 = A.steps[21]; s22.kw.pop("noPart", None)
+s22.note = "[교재 22] 메인보드·건전지 케이스 묶음을 20서포트 4개 위에 올리고 8볼트 4개를 위에서 조여요. 전원선과 버튼은 뒤쪽이에요."
+_sl22 = next(q for q in s2.parts if q.n == "20서포트" and q.p[0] < 0 and q.p[2] > -20)   # 왼쪽 앞 서포트
+_h22, _c22 = _sl22.hole("h1"), _cs21.hole("h13")   # 서포트 암나사 ↔ 케이스 날개 앞 끝 구멍(x -35)
+_d22 = _h22["pos"] + np.array([0, (_h22["len"] + _c22["len"]) / 2, 0]) - _c22["pos"]
+s22.move_made(Group("21번 조립", list(s21.parts)), np.eye(3), shift=tuple(float(v) for v in _d22), dir=[0, 1, 0], hover=mv._len_along(_cs21, np.array([0.0, 1.0, 0.0])) + mv.auto_hover.__defaults__[0], group="보드 올리기", noGuide=True)
+for _h in ("h26", "h16", "h13", "h3"):
+    s22.attach("8볼트", np.eye(3), {"p1": (_mb21, _h)}, dir=[0, 1, 0], joinOrder=2, hostPose=True)
+s22.kw["bands"] = [dict(b, pts=[[round(float(v), 2) for v in np.array(q, float) + _d22] for q in b["pts"]]) for b in s21.kw["bands"]]   # 전원선 토막도 케이스와 함께 옮긴다(줄은 부품 이동을 스스로 따라가지 않는다)
+s22.cam = (2.62, 0.60, False, None, None, None); s22.camSrc = "fit"   # mkfit3d 22_M 0.88px(7점)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
