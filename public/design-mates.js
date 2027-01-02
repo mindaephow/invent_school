@@ -91,7 +91,8 @@
     const worldsPa = hasPa ? upto.map((u) => { const pa = u.ref.poseAt && u.ref.poseAt[si + 1]; return { u, w: worldOf(pa ? { ...u, p: pa.p, r: pa.r } : u) } }) : null
     ;(st.parts || []).forEach((pt, i) => {
       const me = upto.find((u) => u.ref === pt)
-      const hexBody = me && pt.n === '큰기어' && upto.some((u) => u.n === '15서포트' && Math.hypot(u.p[0] - me.p[0], u.p[1] - me.p[1], u.p[2] - me.p[2]) < 15) // 메타: 큰기어 육각 구멍 ↔ 서포트 육각 몸통(연결점 없음, violations_meta sweep 과 같은 짝)
+      const HEX = { '큰기어': ['15서포트', 15], '중간바퀴': ['10서포트', 20] }[me && pt.n] // 메타: 육각 구멍 ↔ 서포트 육각 몸통(연결점 없음, violations_meta sweep 과 같은 짝). [서포트, 두 중심 거리 상한 mm]
+      const hexBody = !!HEX && upto.some((u) => u.n === HEX[0] && Math.hypot(u.p[0] - me.p[0], u.p[1] - me.p[1], u.p[2] - me.p[2]) < HEX[1])
       if (conn[pt.n] && me && !pt.loose && !hexBody && !(st.stage && st.stage < 6) && !res.mated.some((m) => m.part === me.key || m.into === me.key)) issues.push(`${si + 1}단계 ${pt.n}: 어떤 구멍·돌기에도 끼워지지 않음(허공에 떠 있음)`)
       // 안내 위치: 고정된 쪽의 실제 구멍 축/돌기 끝과 맞는지(옆자리 조립품·분리 표시는 제외)
       if (pt.dir && pt.marks && !pt.side && !pt.explode && !pt.noMarkCheck) { // noMarkCheck: 안내점이 '화면에 보이는 자리'(올려 둔 자리)에 있는 부품 — 검사용 자리(옮긴 뒤 자리)와 달라 위치 검사를 건너뛴다(롤링봇 22번 축)
