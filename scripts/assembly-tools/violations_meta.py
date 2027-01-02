@@ -283,20 +283,6 @@ _BENT_LEGS = {"2열브라켓": [   # ㄴ자: 밑판(y −12.5~−7.5) + 세로 �
     (np.array([11.64, 0.0, 11.64]), np.array([30.0, 2.5, 5.0]), np.eye(3)),                                                              # 곧은 팔: x −18.4~41.6, z 6.6~16.6
     (np.array([-25.7, 0.0, -0.7]), np.array([17.5, 2.5, 5.0]), np.array([[_s2, 0, -_s2], [0, 1, 0], [_s2, 0, _s2]], float))]}          # 45° 짧은 팔(길이 35, 길이 방향 = (1,0,1)/√2)
 
-# 중간바퀴(지름 76×32)는 앞(+y)면 가운데가 허브 관으로 움푹 파여 있어 부시·T축이 축 위에서 그 안으로 들어가 허브 관 끝(로컬 y=+4)에 닿는다 — 꽉 찬 상자로 보면 그 움푹 자리가 몸통으로 쳐져 오탐(해머배틀 6번, 2026-12-11).
-#   실측: DB 의 STL(ivs_part_catalog 중간바퀴 spec.shapes[0]) 을 app/lib/cubo-part-measure.js 의 parseStl·toConnectorFrame 으로 연결점 좌표(bbox 가운데, y 위)로 바꾼 뒤 (x,z) 격자에서 y 방향 광선 교차(가운데부터 반지름 r, 각 0·22.5·45°)로 재서 정한 값 + measure_part(돌기 r5.1 길이 10.7 = y 4~14.7 의 둥근 벽).
-#   · 허브 관 안쪽 구멍(움푹 자리): 반지름 5.1, y +4(허브 관 끝) ~ +14.7(앞면 근처) — 광선: r<5 에는 y −11~+4 뿐, 위는 비어 있음 / 허브 관 바깥 반지름 10.2, y −11 ~ +16
-#   · 살(원뿔 접시) r 10.2~25: y 5.3(r16)·−1.1(r22) ~ 15.3 (사이사이 창이 뚫려 있어 상자로는 윗면 y −1~15.3 로 감쌈) / 바깥 테 r 25~38, y −16 ~ +16
-#   움푹 자리는 반폭 5.1 로 남긴 네모 고리 4칸 — 부시 상자(반폭 5, margin 뒤 4.4)가 들어간다. 원 대신 네모라 모서리가 반지름 방향으로 더 나가는 것은 기존(꽉 찬 상자)보다 작다.
-_WHEEL_SEGS = {"중간바퀴": [
-    (np.array([0.0, -3.5, 0.0]), np.array([10.2, 7.5, 10.2]), np.eye(3)),                                                        # 허브 관 몸통 y −11~4 (끝 면 y=4 가 부시가 닿는 바닥)
-    (np.array([7.65, 10.0, 0.0]), np.array([2.55, 6.0, 10.2]), np.eye(3)), (np.array([-7.65, 10.0, 0.0]), np.array([2.55, 6.0, 10.2]), np.eye(3)),   # 허브 관 벽 y 4~16, 안 반폭 5.1·밖 10.2
-    (np.array([0.0, 10.0, 7.65]), np.array([5.1, 6.0, 2.55]), np.eye(3)), (np.array([0.0, 10.0, -7.65]), np.array([5.1, 6.0, 2.55]), np.eye(3)),
-    (np.array([17.6, 7.15, 0.0]), np.array([7.4, 8.15, 25.0]), np.eye(3)), (np.array([-17.6, 7.15, 0.0]), np.array([7.4, 8.15, 25.0]), np.eye(3)),   # 살 r 10.2~25, y −1~15.3
-    (np.array([0.0, 7.15, 17.6]), np.array([10.2, 8.15, 7.4]), np.eye(3)), (np.array([0.0, 7.15, -17.6]), np.array([10.2, 8.15, 7.4]), np.eye(3)),
-    (np.array([31.5, 0.0, 0.0]), np.array([6.5, 16.0, 38.0]), np.eye(3)), (np.array([-31.5, 0.0, 0.0]), np.array([6.5, 16.0, 38.0]), np.eye(3)),     # 바깥 테 r 25~38, y −16~16
-    (np.array([0.0, 0.0, 31.5]), np.array([25.0, 16.0, 6.5]), np.eye(3)), (np.array([0.0, 0.0, -31.5]), np.array([25.0, 16.0, 6.5]), np.eye(3))]}
-
 for _n, _b in {"서보모터": [((0, -1.5, 0), (20, 17, 10)), ((23.5, 7, 0), (3.5, 1.5, 10)), ((-23.5, 7, 0), (3.5, 1.5, 10))],   # 몸통 x ±20 + 귀 x 20~27, y 5.5~8.5 (DB STL 실측, met15 1번 귀 밑 30서포트 오탐 2027-01-01)
                "DC모터": [((0, -1.5, 0), (18.5, 17, 10)), ((25, 7, 0), (3.5, 1.5, 10)), ((-25, 7, 0), (3.5, 1.5, 10))],   # 메타: 귀 달린 모터·L 브라켓은 판·날개·귀로 쪼갠다(check_local_meta.js META_BOXES 와 같은 값)
                "22브라켓": [((0, -9.25, 0), (9.75, 0.5, 4.5)), ((9.25, 0, 0), (0.5, 9.75, 4.5))], "23브라켓": [((0, -9.25, 0), (9.75, 0.5, 4.5)), ((9.25, 0, 0), (0.5, 9.75, 4.5))], "39브라켓": [((0, -4.25, 0), (9.75, 0.5, 9.5)), ((9.25, 0, 0), (0.5, 4.75, 9.5))]}.items():
@@ -313,22 +299,50 @@ _BENT_LEGS["건전지 케이스"] = [(np.array((0.0, -5.5, 0.0)), np.array((37.5
 _BENT_LEGS["메인보드1"] = _BENT_LEGS["메인보드2"] = [(np.array((0.0, -5.0, 0.0)), np.array((37.5, 1.0, 32.5)), np.eye(3)), (np.array((0.0, 0.5, 0.0)), np.array((32.0, 5.5, 35.5)), np.eye(3))]   # 메타: 건전지 케이스와 같은 metaCase(날개 2 + 높이 12 몸통) — met11 21번 너트 4개 오탐(2027-01-01)
 _BENT_LEGS["서보모터"] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in (((0, 0, 0), (20, 18.5, 10)), ((24.25, 7, 0), (4.25, 1.5, 10)), ((-24.25, 7, 0), (4.25, 1.5, 10)))]   # 메타: 몸통(폭 40) + 귀 판 2장 — 브라켓 사이로 내려오는 것을 오탐(met16 2번, 2027-01-01)
 
-# 메타 모터 혼·작은바퀴(치수 = scripts/make-metasky-parts.mjs metaHorn·metaSmallWheel, 로컬 = 부품 가운데 기준) — 꽉 찬 상자면 턱 사이에 앉는 프레임·보스 옆 너트·육각 보스에 들어가는 서포트가 "통과 못 함"으로 오탐(met02 5·6번, 2026-12-30)
-_BENT_LEGS["모터 혼"] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in (
-    ((0, -0.5, 0), (11, 1.5, 6.1)), ((5.5, -3.5, 5.35), (5.5, 1.5, 0.75)), ((5.5, -3.5, -5.35), (5.5, 1.5, 0.75)), ((4.7, 3, 0), (6, 2, 6)))]   # 판 · 양옆 턱 · 원통 보스
-_WHEEL_SEGS["작은바퀴"] = [(np.array(c, float), np.array(h, float), np.eye(3)) for c, h in (
-    [((0, 2.5, 0), (15, 1.0, 15))]                                                                                                    # 원판·살 y 1.5~3.5
-    + [((s * 18, 0, 0), (3, 4.5, 21)) for s in (1, -1)] + [((0, 0, s * 18), (15, 4.5, 3)) for s in (1, -1)]                             # 타이어 테 r 15~21
-    + [((s * 3.55, -2.0, 0), (1.05, 3.5, 4.6)) for s in (1, -1)] + [((0, -2.0, s * 3.55), (2.5, 3.5, 1.05)) for s in (1, -1)])]          # 육각 보스 벽(안 반폭 2.5) y −5.5~1.5
+
+_SHAPES = None
+def _shapes():
+    """화면 검사와 같은 부품 모양(public/design-collision.js coreBoxes) {이름: [(로컬 중심, 반치수, 로컬 회전)]} — brand_shapes.js 가 낸다."""
+    global _SHAPES
+    if _SHAPES is None:
+        import subprocess
+        r = subprocess.run(["node", "brand_shapes.js", "conn_brand_메타.json", "dims_meta.json"], capture_output=True, text=True, encoding="utf-8", cwd=HERE, check=True)
+        _SHAPES = {}
+        for n, bs in json.loads(r.stdout).items():
+            out = []
+            for b in bs:
+                y, z = np.radians(b["ry"]), np.radians(b["rz"])
+                R = np.array([[np.cos(z), -np.sin(z), 0], [np.sin(z), np.cos(z), 0], [0, 0, 1]]) if b["rz"] else np.array([[np.cos(y), 0, np.sin(y)], [0, 1, 0], [-np.sin(y), 0, np.cos(y)]])
+                out.append((np.array(b["c"], float), np.array(b["h"], float), R))
+            _SHAPES[n] = out
+    return _SHAPES
 
 def _body_segs(q, dims):
-    """이동 길 검사용 몸통 상자 목록 [(로컬 중심, 반치수, 로컬 회전)] — 굽은 프레임은 팔마다, 나머지는 _body_obb 한 상자."""
+    """이동 길 검사용 몸통 상자 목록 [(로컬 중심, 반치수, 로컬 회전)] — 접은 경첩은 접힌 날개, 모양 규칙이 있는 부품은 화면과 같은 모양, 여기만의 굽은 부품(_BENT_LEGS), 나머지는 _body_obb 한 상자."""
     if (q.conn or {}).get("legs"): return q.conn["legs"]   # 접은 경첩(partlib.folded)
+    if q.n in _shapes(): return _shapes()[q.n]
     if q.n in _BENT_LEGS: return _BENT_LEGS[q.n]
-    if q.n in _WHEEL_SEGS: return _WHEEL_SEGS[q.n]
     off, half = _body_obb(q, dims); return [(off, half, np.eye(3))]
 
-def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
+def _path_hit(sg_m, pm, Rm, u, hv, sg_o, po, Ro, margin, step):
+    """sg_m 이 pm + u×hv → pm 으로 곧게 내려오며 sg_o 를 margin 넘게 파고드는 첫 거리(없으면 None)."""
+    import cubo_joint_check_meta as cj
+    def world(sg, p, R): return [(p + R @ c, np.maximum(h - margin, 0.02), R @ Rl) for c, h, Rl in sg]
+    wm, wo = world(sg_m, pm, Rm), world(sg_o, po, Ro)
+    ext = lambda h, R: np.abs(R) @ h
+    oc = np.array([c for c, h, R in wo]); oe = np.array([ext(h, R) for c, h, R in wo])
+    pairs = []
+    for cm_, hm_, Rm_ in wm:   # 지나는 길 전체가 안 닿는 상자 쌍은 먼저 뺀다
+        e = ext(hm_, Rm_); lo, hi = np.minimum(cm_, cm_ + u * hv) - e, np.maximum(cm_, cm_ + u * hv) + e
+        for i in np.nonzero(np.all((oc + oe > lo) & (oc - oe < hi), axis=1))[0]: pairs.append((cm_, hm_, Rm_, e, i))
+    if not pairs: return None
+    for sd in np.arange(hv, 0.5, -step):
+        for cm_, hm_, Rm_, e, i in pairs:
+            co_, ho_, Ro_ = wo[i]
+            if np.all(np.abs(cm_ + u * sd - co_) < e + oe[i]) and cj._pen(cm_ + u * sd, Rm_, hm_, co_, Ro_, ho_) > 0: return sd
+    return None
+
+def sweep_bad(A, k, step=0.5, margin=0.05, lat=1.5):
     """k번에 새로 놓이는 부품이 결합 전(제자리 + dir×hover) → 제자리로 곧게 내려오는 길에서 이미 있는 다른 부품의 몸통을 지나가는지(사용자 지시 2026-12-11 "물리법칙을 기반으로 통과 못하는 거 막아" — steercar 18번: 서보혼이 17프레임보다 먼저 끼워지고 T축 밑동(머리) 쪽으로 꿰어졌는데 hovercheck·겹침 검사는 제자리 자세·hover 수치만 봐 0건이었다).
     길 위의 장애물 = 앞 번호 부품(제자리) + 같은 번호에서 joinOrder 가 더 작은 부품(제자리) + joinOrder 가 더 큰 부품(아직 자기 띄운 자리). 같은 joinOrder 끼리는 같이 내려오므로 보지 않는다.
     지나가도 되는 것은 구멍·돌기로 끼는 것뿐: 같은 축에서 내 돌기가 상대 구멍으로 들어가면(돌기가 앞장서야 함 = 이동 방향 t·돌기 방향 d > 0, 막힌 구멍은 바닥 쪽으로) 통과, 내 구멍에 상대 돌기를 꿰는 것은 돌기 끝 쪽에서 와야 한다(t·d < 0) — 밑동(T축 머리 등) 쪽에서 꿰면 막힌다. 양 끝을 쓰는 '축'은 방향을 안 따진다.
@@ -398,10 +412,7 @@ def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
             if ok: continue
             # 길 위 충돌: 몸통 상자를 margin 줄여 step 간격으로 훑는다(제자리 근처 1mm 는 맞댐이라 뺀다)
             sh_o = (so[0] * so[1]) if (so and so[2] > od) else 0.0; hit = None
-            sg_m = [(pm + Rm @ om_, np.maximum(hm_ - margin, 0.1), Rm @ Rl_) for om_, hm_, Rl_ in _body_segs(m, dims)]
-            sg_o = [(po + Ro @ oo_ + sh_o, np.maximum(ho_ - margin, 0.1), Ro @ Rl_) for oo_, ho_, Rl_ in _body_segs(o, dims)]
-            for sd in np.arange(hv, 1.0, -step):
-                if any(cj._pen(cm_ + u * sd, Rm_, hm_, co_, Ro_, ho_) > 0 for cm_, hm_, Rm_ in sg_m for co_, ho_, Ro_ in sg_o): hit = sd; break
+            hit = _path_hit(_body_segs(m, dims), pm, Rm, u, hv, _body_segs(o, dims), po + sh_o, Ro, margin, step)
             if hit is None: continue
             kk = (id(m), id(o))
             if kk in seen: continue
@@ -412,6 +423,27 @@ def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
             else:
                 msg = "%s 가 결합 전(%.0fmm 위)에서 제자리로 내려오는 길에 %s 의 몸통이 있어 지나갈 수 없음(joinOrder %d) — 부품이 다른 부품 몸통을 통과함, 끼우는 순서·방향을 바꾼다" % (m.n, hv, o.n, od)
             out.append(([key(m), key(o)], msg))
+    # 옮기는 묶음(moveMade)이 결합 전에 낮게 떠 있는 새 부품을 뚫고 내려오는 것(사용자 2027-01-02, met21 17번 너트 — 위 검사는 새 부품만 움직이는 쪽으로 봤다)
+    for _e in mm_k.values():
+        if not _e.get("dir") or float(_e.get("hover") or 0) <= 1: continue
+        _u = np.array(_e["dir"], float) / np.linalg.norm(_e["dir"])
+        for q in cur:
+            x = q.extra or {}
+            if x.get("dir") and float(np.dot(x["dir"], _u)) > 0.9 and float(x.get("hover") or (_HOVER_RECV if x.get("recv") else _HOVER)) < float(_e["hover"]):
+                rec = ([key(q)], "%s 이 옮겨 오는 묶음보다 낮게 떠 있어 묶음이 뚫고 지나감 — 띄움을 묶음 띄움보다 크게" % q.n)
+                if rec not in out: out.append(rec)
+    # 옮겨 오는 묶음에 이번 번호 볼트를 끼우면 볼트 축 방향으로 들어와야 한다(옆에서 밀려 들어오면 볼트·너트 사이에 없다, 사용자 2027-01-02)
+    for _key, _e in mm_k.items():
+        if not _e.get("dir") or float(_e.get("hover") or 0) <= 1: continue
+        _u = np.array(_e["dir"], float) / np.linalg.norm(_e["dir"])
+        _o = next((q for q in allp if key(q) == _key), None)
+        if _o is None: continue
+        for b in cur:
+            if "볼트" not in b.n or not (b.extra or {}).get("dir") or b.step is _o.step: continue
+            for bp, bd, _c in wconn(b, "pegs"):
+                if any(abs(float(np.dot(hd, bd))) > 0.95 and np.linalg.norm(np.cross(hp - bp, bd)) < 1 and abs(float(np.dot(hp - bp, bd))) < 12 for hp, hd, _h in wconn(_o, "holes")) and abs(float(np.dot(_u, bd))) < 0.9:
+                    rec = ([key(_o), key(b)], "%s 이 %s 축이 아니라 옆에서 들어옴 — move_made 의 dir 을 볼트 축으로(결합 부품은 볼트와 너트 사이)" % (_o.n, b.n))
+                    if rec not in out: out.append(rec)
     return out
 
 def float_no_target(A):
@@ -1112,6 +1144,31 @@ def collect(name):
             for keys, msg in sweep_bad(A, k): add(k, "sweep", keys, msg)
     except Exception as e_:
         print("violations: 이동 길 통과 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    try:   # 움직일 수 없는 곳의 관절 표시(사용자 2027-01-02)
+        import joint_gate_meta as jg, _jq_meta
+        aid = re.search(r'id: "([a-z]+-[^"]+)"', open(asmpath.resolve(name + "_entry.js"), encoding="utf-8").read()).group(1)
+        js = _jq_meta.get("ivs_assembly_joints", "assembly_id=eq.%s&select=step,group_id,part_a,pivot_x,pivot_y,pivot_z,axis_x,axis_y,axis_z" % aid)
+        if js:
+            gs = {g["group_id"]: (g["parent_group_id"], [m["name"] for m in g["members"]]) for g in _jq_meta.get("ivs_assembly_joint_groups", "assembly_id=eq.%s&select=group_id,parent_group_id,members" % aid)}
+            cnt, who, P, last = {}, {}, {}, len(A.steps)
+            for st in A.steps:
+                for q in st.parts:
+                    cnt[q.n] = cnt.get(q.n, 0) + 1; nm = "%s %d번" % (q.n, cnt[q.n]); who[nm] = q
+                    if not q.conn: continue
+                    p, R = (np.array(v, float) for v in _drawn_pose(A, q, last))
+                    P[nm] = ([(p + R @ np.array(c["pos"], float), R @ np.array(c["dir"], float)) for c in q.conn.get("holes", [])],
+                             [(p + R @ np.array(c["pos"], float), R @ np.array(c["dir"], float), c.get("len") or 5) for c in q.conn.get("pegs", [])])
+            J = []
+            for j in js:
+                q = who.get(j["part_a"])
+                if q is None: continue
+                p, R = (np.array(v, float) for v in _drawn_pose(A, q, last))
+                J.append((j["group_id"], j["part_a"], p + R @ np.array([j["pivot_x"], j["pivot_y"], j["pivot_z"]], float), R @ np.array([j["axis_x"], j["axis_y"], j["axis_z"]], float)))
+            for g, names, msg in jg.locked(P, J, gs):
+                k = min(int(j["step"]) for j in js if j["group_id"] == g)
+                add(k, "bond", ["%d:%d" % (who[x].step.index, who[x].step.parts.index(who[x])) for x in names], msg)
+    except Exception as e_:
+        print("violations: 움직이지 않는 관절 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 같은 부품 붙음(사용자 지시 2026-12-27, 전 브랜드): 결합 전에 같은 부품 2개가 맞닿으면 ⧉ 로 올린다
         import samepart
         for k in range(1, len(A.steps) + 1):

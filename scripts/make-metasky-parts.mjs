@@ -160,6 +160,8 @@ function metaMain() {
   const black = U(E(CS([R(118, 78, 0, 0, 1.5).subtract(R(114, 74, 0, 0, 0.8)), R(3.4, 78, 0, 0, 0), ...lines]).subtract(cut), 0.2, 2), E(CS([R(118, 78, 0, 0, 1.5).subtract(R(114, 74, 0, 0, 0.8)), R(3.4, 78, 0, 0, 0), ...lines]).subtract(cut), 0.2, -0.2))
   const marks = [...xs.filter((x) => x).flatMap((x, i) => [[i + 1, x, 38], [i + 1, x, -38]]), ...ys.filter((y) => y).reverse().flatMap((y, i) => [-57.9, 57.9].map((x) => ['ABCDEFGH'[i], x, y]))]
   const front = CS(marks.map(([t, x, y]) => glyphs(t, x, y))), back = CS(marks.map(([t, x, y]) => glyphs(t, 0, 0).mirror([1, 0]).translate([-x, y])))
+  // 뒷면은 밝은 회색(사용자 2027-01-02: 앞뒤 색이 달라야 판단하기 좋다. 책은 검정이지만 너무 어둡다)
+  p.paints.push(['뒷면', E(R(114, 74, 0, 0, 0.8).subtract(cut).subtract(CS([R(3.4, 78, 0, 0, 0), ...lines])), 0.1, -0.1), '#c9ccd1'])
   p.paints.push(['검은선', black, '#1d1e22'], ['글자', U(E(front, 0.3, 2), E(back, 0.3, -0.3)), '#d8c27e'])
   p.pitch = 5
   return p

@@ -89,7 +89,7 @@ def folded(conn, deg):
     a = math.radians(-deg); c, s = math.cos(a), math.sin(a)
     rot = lambda v: [v[0], round(v[1] * c - v[2] * s, 4) + 0.0, round(v[1] * s + v[2] * c, 4) + 0.0]
     R = np.array([[1, 0, 0], [0, c, -s], [0, s, c]])
-    legs = [(np.array((0.0, -0.75, 8.5)), np.array((15.0, 0.75, 5.5)), np.eye(3)), (np.array((0.0, 0.0, 0.0)), np.array((15.0, 2.5, 2.5)), np.eye(3)),
+    legs = [(np.array((0.0, -0.75, 8.5)), np.array((15.0, 0.75, 5.5)), np.eye(3)), *[(np.array((0.0, 0.0, 0.0)), np.array((15.0, 3 * math.sin(math.radians(g)), 3 * math.cos(math.radians(g)))), np.eye(3)) for g in (22.5, 45, 67.5)],
             (np.array(rot((0, -0.75, -8.5)), float), np.array((15.0, 0.75, 5.5)), R)]   # 고정 날개 · 통 · 접는 날개(이동 길 검사)
     return {**conn, "legs": legs, "holes": [{**h, "pos": rot(h["pos"]), "dir": rot(h["dir"])} if h["pos"][2] < 0 else h for h in conn["holes"]]}
 

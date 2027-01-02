@@ -24,7 +24,7 @@ def _lit(n):
     """숫자만으로 이루어진 값(숫자·튜플·리스트·중첩)인가 — 계산식(변수·함수)이 하나라도 있으면 손 좌표가 아니다."""
     if _is_num(n): return True
     if isinstance(n, (ast.Tuple, ast.List)): return len(n.elts) > 0 and all(_lit(e) for e in n.elts)
-    if isinstance(n, ast.Dict): return all(_lit(k) and _lit(v) if not isinstance(v, (ast.Constant, ast.List, ast.Tuple)) else True for k, v in zip(n.keys, n.values))
+    if isinstance(n, ast.Dict): return len(n.values) > 0 and all(_lit(v) for v in n.values)
     return False
 
 def _expr(n):
@@ -68,7 +68,7 @@ def _pos_assign(node):
 def _num_tuple(v):
     """값 안에 숫자가 든 좌표 묶음(길이 3 이상 튜플·리스트)이 있는가 — 안내점·자세 자리에 숫자를 직접 적은 것."""
     for n in ast.walk(v):
-        if isinstance(n, (ast.Tuple, ast.List)) and len(n.elts) >= 3 and any(_is_num(e) for e in n.elts): return True
+        if isinstance(n, (ast.Tuple, ast.List)) and len(n.elts) >= 3 and any(_is_num(e) and ast.literal_eval(e) != 0 for e in n.elts): return True
     return False
 
 def hidden(tree):
@@ -87,13 +87,16 @@ def hidden(tree):
     return out
 def scan(path):
     src = open(path, encoding="utf-8").read(); tree = ast.parse(src)
-    out = {"place": [], "원점": [], "p=": [], "안내점": [], "side": [], "이동량": [], "작업위치": [], "식": [], "Part": [], "인덱스": [], "상수": [], "띄움": [], "위치대입": []}
+    out = {"place": [], "원점": [], "p=": [], "안내점": [], "side": [], "이동량": [], "작업위치": [], "식": [], "Part": [], "인덱스": [], "상수": [], "띄움": [], "각도": [], "위치대입": []}
     for node in ast.walk(tree):   # 띄움·두께 손값 — 키워드(hover=40)와 인덱스 대입(x.extra["hover"] = 40)
         if isinstance(node, ast.Call):
             for kw in node.keywords:
                 if kw.arg in _HOVKEYS and _hand_num(kw.value): out["띄움"].append((kw.value.lineno, "", "", "%s=%s" % (kw.arg, ast.get_source_segment(src, kw.value))))
         elif isinstance(node, ast.Assign) and node.targets and any(k in _HOVKEYS for k in _keys(node.targets[0])[:1]) and _hand_num(node.value):
             out["띄움"].append((node.lineno, "", "", "%s = %s" % (_keys(node.targets[0])[0], ast.get_source_segment(src, node.value))))
+    for node in ast.walk(tree):   # 손 각도: rot_x/y/z(12) 처럼 45의 배수가 아닌 숫자(met18 18번 rot_z(12), 2027-01-02)
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") in ("rot_x", "rot_y", "rot_z") and node.args and _is_num(node.args[0]):
+            if ast.literal_eval(node.args[0]) % 45: out["각도"].append((node.lineno, "", "", ast.get_source_segment(src, node)))
     for node in ast.walk(tree):
         if _pos_assign(node): out["위치대입"].append((node.lineno, "", "", ast.get_source_segment(src, node)[:60]))
     for _ln, _kd, _nm, _v in hidden(tree): out[_kd].append((_ln, "", _nm, ast.get_source_segment(src, _v) or ""))
@@ -131,6 +134,18 @@ def scan(path):
     for node in ast.walk(tree):
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "to_side" and len(node.args) >= 4 and _lit(node.args[3]):
             out["작업위치"].append((node.lineno, "", "", ast.get_source_segment(src, node.args[3])))
+    # 손 보정 숫자(met18 7차시, 2027-01-02): ① 좌표 식에 더하고 빼는 숫자(+0.75·-15) ② offset·shift·place 좌표에 적은 0·±1 아닌 숫자. 그림용 띠·케이블(_band·_smooth·_mbw) 줄은 뺀다
+    draw = {n.lineno for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", "") in ("_band", "_smooth", "_mbw")}
+    stray = {}
+    def _bad(c): return isinstance(c, ast.Constant) and type(c.value) in (int, float) and c.value not in (0, 1, 2, 90, 180, 270, 360)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub)) and (_bad(node.left) or _bad(node.right)): stray.setdefault(node.lineno, ast.get_source_segment(src, node))
+        elif isinstance(node, ast.Call):
+            vals = [k.value for k in node.keywords if k.arg in ("offset", "shift")]
+            if getattr(node.func, "attr", "") == "place" and len(node.args) >= 3: vals.append(node.args[2])
+            for v in vals:
+                if isinstance(v, (ast.Tuple, ast.List)) and any(_bad(e.operand if isinstance(e, ast.UnaryOp) else e) for e in v.elts): stray.setdefault(v.lineno, ast.get_source_segment(src, v))
+    out["보정"] = [(k, "", "", v) for k, v in stray.items() if k not in draw]
     for k in out: out[k].sort()
     return out
 
@@ -142,11 +157,11 @@ def main():
         try: path = asmpath.ap(nm, ".py")
         except BaseException as e: print("⚠ %s 건너뜀: %s" % (nm, repr(e)[:60])); continue
         o = scan(path)
-        bad = len(o["place"]) + len(o["p="]) + len(o["안내점"]) + len(o["side"]) + len(o["이동량"]) + len(o["인덱스"]) + len(o["상수"]) + len(o["위치대입"])
+        bad = len(o["place"]) + len(o["p="]) + len(o["안내점"]) + len(o["side"]) + len(o["이동량"]) + len(o["인덱스"]) + len(o["상수"]) + len(o["위치대입"]) + len(o["각도"]) + len(o["보정"])
         base = 0
         more = len(o["식"]) + len(o["Part"])
         print("== %s: 손 좌표 %d곳 (place %d·p= %d·안내점 %d·side %d·이동량 %d·인덱스 대입 %d·위치 상수 %d·위치 대입 %d) · 식 좌표 %d곳 · Part 직접 생성 %d곳 · 띄움·두께 손값 %d곳 · 새 조립 바닥 부품(원점) %d곳 · 옆자리 작업 위치 %d곳" % (nm, bad, len(o["place"]), len(o["p="]), len(o["안내점"]), len(o["side"]), len(o["이동량"]), len(o["인덱스"]), len(o["상수"]), len(o["위치대입"]), len(o["식"]), len(o["Part"]), len(o["띄움"]), len(o["원점"]), len(o["작업위치"])))
-        for key in ("place", "p=", "안내점", "side", "이동량", "인덱스", "상수", "위치대입", "식", "Part", "띄움"):
+        for key in ("place", "p=", "안내점", "side", "이동량", "인덱스", "상수", "위치대입", "식", "Part", "띄움", "각도", "보정"):
             for line, b, who, val in o[key][:12]: print("   %s %d행 %s %s %s" % (key, line, b, who, val[:50]))
             if len(o[key]) > 12: print("   %s … 외 %d곳" % (key, len(o[key]) - 12))
         total += bad - base; total2 += more; total3 += len(o["띄움"])

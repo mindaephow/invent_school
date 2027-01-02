@@ -862,7 +862,7 @@
   }
   const jointsReady = () => !!(jointsDB.loaded && def && jointsDB.id === def.id);   // 앞 조립도의 관절로 판단하지 않는다(퍼피 7번에 🔩❌ 가 잘못 떴다, 2026-12-30)
   // 색칠 부품(part_a)이 도는 부품인 관절(2026-12-30) — part_a 는 고정 볼트·축이다(joint_gate_*.py SPIN 과 같은 목록)
-  const jointBadA = (i) => { const NM = def && JOINT_NAMES[def.category]; return NM && jointsReady() ? jointsDB.joints.filter((j) => Number(j.step) === i && NM.spin.includes(String(j.part_a || '').replace(/ \d+번$/, ''))).map((j) => j.part_a) : []; };
+  const jointBadA = (i) => { const NM = def && JOINT_NAMES[def.category]; return NM && jointsReady() ? jointsDB.joints.filter((j) => { const a = String(j.part_a || '').replace(/ \d+번$/, ''); return Number(j.step) === i && (NM.spin.includes(a) || /(브라켓|프레임)$/.test(a)); }).map((j) => j.part_a) : []; };
   const jointBlock = (i) => { const bad = jointBadA(i); if (bad.length) return i + '번: 관절의 색칠 부품이 도는 부품(' + bad.join(', ') + ')이에요. 고정 볼트·축으로 바꿔 주세요'; const r = jointMissing(i); return !r.length ? '' : jointsReady() ? i + '번: 도는 부품(' + r.join(', ') + ')의 관절이 없어요' : '관절 정보를 아직 못 읽었어요'; };   // 완료 잠금을 막는 사유
   function violMark(i) { const all = (def.violations && def.violations[i]) || [], V = all.filter((v) => !v.waived), jm = jointsReady() && (jointMissing(i).length || jointBadA(i).length) ? ' 🔩❌' : ''; return jm + (V.length ? ' ' + [...new Set(V.map((v) => VIOL_ICON[v.type] || '!'))].join('') : '') + (all.length > V.length && window.__ivsIsAdmin && window.__ivsIsAdmin() ? ' 예외' : ''); }   // 위반이 있는 번호 버튼에 종류 기호를 붙인다(관리자 예외승인은 '예외', 관리자에게만)
   function warnMark(i) {
@@ -1747,7 +1747,7 @@
     mt('met17', 7, [2, 3], { servo: 3, remote: false, motor: '터치센서 → <b>IN A</b>', moves: null, text: '<b>터치센서를 누르면</b> 팔을 오므리고, <b>누르지 않으면</b> 팔을 벌려요.',
       special: ['🧤 메탈 글러브 사용방법', [['1', '메탈 글러브에 <b>손</b>을 넣어요.'], ['2', '<b>터치센서</b>를 누르면 팔을 오므려요.'], ['3', '손을 떼면 팔을 벌려요.']]] });
     { const d = DRIVE['met-2-met17']; d.tabs.push(['zero', ZERO[0]]); d.page.zero = () => cHead(ZERO[0]) + pairSteps(ZERO[1]); }   // 특이사항 2개째: 서보모터 영점 잡기(교재 8번 글)
-    mt('met18', 8, [3, 4], { servo: 3, moves: [...CSTD, ['입 다물기', 'F1'], ['입 벌리기', 'F3']], special: ['🔧 영점·링크너트', [['1', '서보모터는 <b>달기 전에</b> <b>OUT 3</b>에 꽂고 전원을 켜서 <b>영점</b>을 잡아요.'], ['2', '링크너트는 <b>꽉</b> 조인 뒤 <b>살짝만</b> 풀어요.'], ['3', '너무 많이 풀면 바퀴가 <b>휘어져요</b>.']]] });
+    mt('met18', 8, [3, 4], { servo: 3, moves: [...CSTD, ['입 다물기', 'F1'], ['입 벌리기', 'F3'], ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']]], special: ['🔧 영점·링크너트', [['1', '서보모터는 <b>달기 전에</b> <b>OUT 3</b>에 꽂고(<b>검정색 선이 위</b>) 전원을 켜서 <b>영점</b>을 잡아요.'], ['2', '링크너트는 <b>꽉</b> 조인 뒤 <b>살짝만</b> 풀어요.'], ['3', '너무 많이 풀면 바퀴가 <b>휘어져요</b>.']]] });
     mt('met19', 9, [1, 2, 3], { servo: 3, remote: false, moves: null, motor: '가운데 터치센서 → <b>IN A</b>, 오른쪽 터치센서 → <b>IN B</b>', text: '투석기를 뒤로 당기면 <b>자동으로 장전</b>되고, <b>오른쪽 터치센서</b>를 누르면 발사돼요.', warn: '사람이나 동물을 향해 절대 발사하지 않아요.',
       special: ['🎯 투석기 장전·발사방법', [['1', '<b>고무줄 2개</b>를 엇갈려(X 모양) 걸어요.'], ['2', '투석기를 뒤로 당겨 <b>가운데 터치센서</b>에 닿으면 자동으로 장전돼요.'], ['3', '<b>오른쪽 터치센서</b>를 누르면 발사돼요.']]] });
     mt('met20', 10, [2, 3, 4], { servo: 3, motor: DC + '<br>LED센서 → <b>OUT 1</b>, <b>OUT 2</b>', moves: [...CSTD.slice(0, 4), ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']], ['LED 켜기', 'F1'], ['LED 끄기', 'F3']], special: ZERO });

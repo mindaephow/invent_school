@@ -114,10 +114,78 @@
     if (b && hs) b.forEach((x) => { x.holes = hs; });
     return b;
   }
+  // ── 메타 부품(사용자 2027-01-02 "부품은 부품규격 그대로 그 모양대로"): 부품 DB STL 을 잰 모양 — 둥근 바퀴·빈 속·꺾임·두께 그대로, 돌기(서포트 수나사)는 뺀다. 크기가 0.3 안으로 맞는 메타 부품만(같은 이름의 큐보·EQ 부품은 안 건드린다).
+  //   이동 길 검사(violations_meta.py)도 이 목록을 그대로 읽는다(brand_shapes.js) — 화면과 검사가 같은 모양을 본다.
+  // y 축 원통(반지름 r, y0~y1)을 상자 3개로(모서리가 모두 원 위 → 원 밖으로 안 나간다)
+  const disc = (r, y0, y1, more) => [22.5, 45, 67.5].map((a) => Object.assign({ c: [0, (y0 + y1) / 2, 0], h: [r * Math.cos(a * Math.PI / 180), (y1 - y0) / 2, r * Math.sin(a * Math.PI / 180)] }, more));
+  // 육각(평평한 면 ±z, 꼭짓점 ±x): 반지름 안 rIn(0=꽉 참) ~ 면 거리 af
+  const hexRing = (rIn, af, y0, y1) => [0, 60, 120, 180, 240, 300].map((d) => { const a = d * Math.PI / 180, rm = (rIn + af) / 2; return { c: [rm * Math.sin(a), (y0 + y1) / 2, rm * Math.cos(a)], h: [af / Math.sqrt(3), (y1 - y0) / 2, (af - rIn) / 2], ry: d }; });
+  const bx = (c, h, more) => Object.assign({ c, h }, more);
+  // 얇은 판 상자(반두께 1.5 이하)에 부품 DB 구멍을 뚫는다 — 판 법선과 같은 방향의 구멍을 같은 넓이의 네모(반폭 0.886r)로 비우고 남은 띠를 상자로 나눈다
+  function drill(box, holes) {
+    const h = box.h, t = [0, 1, 2].reduce((a, i) => (h[i] < h[a] ? i : a), 0);
+    if (h[t] > 1.5 || box.pin || !holes) return [box];
+    const u = t === 0 ? 1 : 0, v = t === 2 ? 1 : 2;
+    const z = (box.rz || 0) * Math.PI / 180, cs = Math.cos(z), sn = Math.sin(z);
+    const inv = (p) => [cs * p[0] + sn * p[1], cs * p[1] - sn * p[0], p[2]], fwd = (p) => [cs * p[0] - sn * p[1], sn * p[0] + cs * p[1], p[2]];
+    const cut = [];
+    for (const o of holes) {
+      const p = inv(o.pos.map((x, i) => x - box.c[i])), d = inv(o.dir), a = 0.886 * o.r;
+      if (Math.abs(d[t]) < 0.99 || Math.abs(p[t]) > h[t] + (o.len || 0) / 2 + 0.5 || Math.abs(p[u]) >= h[u] || Math.abs(p[v]) >= h[v]) continue;
+      cut.push([p[u] - a, p[u] + a, p[v] - a, p[v] + a]);
+    }
+    if (!cut.length) return [box];
+    const edges = [...new Set([-h[v], h[v], ...cut.flatMap((c) => [c[2], c[3]])].map((x) => Math.round(Math.max(-h[v], Math.min(h[v], x)) * 100) / 100))].sort((a, b) => a - b);
+    const out = [];
+    for (let k = 0; k + 1 < edges.length; k++) {
+      const v0 = edges[k], v1 = edges[k + 1], mid = (v0 + v1) / 2; if (v1 - v0 < 0.02) continue;
+      let at = -h[u];
+      const row = cut.filter((c) => c[2] < mid && c[3] > mid).sort((a, b) => a[0] - b[0]);
+      for (const c of [...row, [h[u], h[u]]]) {
+        if (c[0] - at > 0.02) {
+          const p = [0, 0, 0], hh = [0, 0, 0]; p[u] = (at + c[0]) / 2; p[v] = mid; hh[u] = (c[0] - at) / 2; hh[v] = (v1 - v0) / 2; hh[t] = h[t];
+          out.push(Object.assign({}, box, { c: fwd(p).map((x, i) => x + box.c[i]), h: hh }));
+        }
+        at = Math.max(at, c[1]);
+      }
+    }
+    return out;
+  }
+  function metaShapes(n, sx, sy, sz) {
+    const b = metaSolid(n, sx, sy, sz);
+    return b && n !== '중간바퀴' && HOLES && HOLES[n] ? b.flatMap((x) => drill(x, HOLES[n])) : b;
+  }
+  function metaSolid(n, sx, sy, sz) {
+    const is = (a, b, c) => Math.abs(sx - a) < 0.3 && Math.abs(sy - b) < 0.3 && Math.abs(sz - c) < 0.3;
+    const pitch = (x) => Math.abs((x + 2) / 10 - Math.round((x + 2) / 10)) < 0.02;   // 메타 프레임 = 두께 2 · 가로세로 10k−2
+    if ((n === '메인프레임' || /^\d+프레임$/.test(n)) && Math.abs(sy - 2) < 0.05 && pitch(sx) && pitch(sz)) return [bx([0, 0, 0], [sx / 2, 1, sz / 2])];
+    if ((n === '22브라켓' || n === '23브라켓') && is(19.5, 19.5, 9)) return [bx([0, -9.25, 0], [9.75, 0.5, 4.5]), bx([9.25, 0, 0], [0.5, 9.75, 4.5])];
+    if (n === '26브라켓' && is(59.5, 19.5, 9)) return [bx([0, -9.25, 0], [29.75, 0.5, 4.5]), bx([29.25, 0, 0], [0.5, 9.75, 4.5])];
+    if (n === '39브라켓' && is(19.5, 9.5, 19)) return [bx([0, -4.25, 0], [9.75, 0.5, 9.5]), bx([9.25, 0, 0], [0.5, 4.75, 9.5])];
+    if (n === '135브라켓' && is(33.3, 14.5, 9)) return [bx([6.89, -6.75, 0], [9.75, 0.5, 4.5]), bx([-9.96, 0.57, 0], [8.95, 0.5, 4.5], { rz: 135 })];   // 45° 날개는 둥근 꺾임만큼 짧게
+    if (/^(5볼트|8볼트|링크볼트|32모터볼트)$/.test(n) && Math.abs(sx - 5) < 0.3 && Math.abs(sz - 5) < 0.3) {   // 머리 1.2(r2.5 0.6 + r1.9 0.6) · 몸통 r1.5. 구멍을 지나는 겹침만 뺀다(pin)
+      if (!HOLES) return null;
+      const t = sy / 2, b = t - 1.2, pin = { pin: true };
+      return [...disc(2.5, b, b + 0.6, pin), ...disc(1.9, b + 0.6, t, pin), ...disc(1.5, -t, b, pin)];
+    }
+    if (n === '너트' && is(5, 2, 4.3)) return hexRing(1.5, 2.15, -1, 1);
+    if (/^\d+서포트$/.test(n) && Math.abs(sx - 5) < 0.3 && Math.abs(sz - 4.3) < 0.3) return hexRing(1.5, 2.15, -sy / 2 + 4.95, sy / 2);   // 육각 기둥(위는 암나사 r1.5), 아래 수나사(돌기)는 뺀다
+    if (n === '중간바퀴' && is(64, 24, 64)) return [...ringBoxes(21, 32, -12, 12), ...ringBoxes(19, 21, -11, 11), ...ringBoxes(4.5, 19, 8, 11), ...ringBoxes(2.3, 4.5, -11.5, 11.5)];   // 타이어 · 휠 통 · 바깥(+y) 살 판 · 축 관. 안쪽(−y)은 비어 있다
+    if (n === '작은바퀴' && is(42, 9, 42)) return [bx([0, 2.5, 0], [15, 1, 15]), ...[1, -1].map((s) => bx([s * 18, 0, 0], [3, 4.5, 21])), ...[1, -1].map((s) => bx([0, 0, s * 18], [15, 4.5, 3])),
+      ...[1, -1].map((s) => bx([s * 3.55, -2, 0], [1.05, 3.5, 4.6])), ...[1, -1].map((s) => bx([0, -2, s * 3.55], [2.5, 3.5, 1.05]))];
+    if (n === 'DC모터' && is(57, 37, 20)) return [bx([0, -1.5, 0], [18.5, 17, 10]), bx([25, 7, 0], [3.5, 1.5, 10]), bx([-25, 7, 0], [3.5, 1.5, 10])];   // 몸통 + 귀 2
+    if (n === '서보모터' && is(57, 37, 20)) return [bx([0, -1.5, 0], [20, 17, 10]), bx([23.5, 7, 0], [3.5, 1.5, 10]), bx([-23.5, 7, 0], [3.5, 1.5, 10])];
+    if (n === '모터 혼' && is(22, 10, 12.2)) return [bx([0, -1, 0], [11, 1, 6.1]), bx([5.5, -3.5, 5.35], [5.5, 1.5, 0.75]), bx([5.5, -3.5, -5.35], [5.5, 1.5, 0.75]), ...ringBoxes(2.5, 6, 0, 5).map((x) => Object.assign(x, { c: [x.c[0] + 4.7, x.c[1], x.c[2]] }))];   // 판 2 · 아래 턱 2 · 둥근 보스(r6, 육각 홈)
+    if (n === '경첩' && is(30, 6, 28)) return [bx([0, -0.75, 8.5], [15, 0.75, 5.5]), ...[22.5, 45, 67.5].map((a) => bx([0, 0, 0], [15, 3 * Math.sin(a * Math.PI / 180), 3 * Math.cos(a * Math.PI / 180)])), bx([0, -0.75, -8.5], [15, 0.75, 5.5])];   // 날개 1.5 · 통 r3 · 날개
+    if (n === '건전지 케이스' && is(75, 13, 71)) return [bx([0, -5.5, 0], [37.5, 1, 32.5]), bx([0, 1, 0], [32, 5.5, 35.5])];   // 구멍 날개 + 몸통
+    if ((n === '메인보드1' || n === '메인보드2') && is(75, 12, 71)) return [bx([0, -5, 0], [37.5, 1, 32.5]), bx([0, 0.5, 0], [32, 5.5, 35.5])];
+    return null;
+  }
   function coreBoxesRaw(name, dims) {
     const n = String(name || '');
     const sx = dims[0], sy = dims[1], sz = dims[2];
     const eqb = eqBoxes(n, sx, sy, sz); if (eqb) return eqb;
+    const metab = metaShapes(n, sx, sy, sz); if (metab) return metab;
     if (n === '기어 프레임') { const r = sx / 2 - GEAR_TOOTH; return [{ c: [0, 0, 0], h: [r, sy / 2, r], rd: r }]; }   // 톱니 원판 — 정사각 상자면 빈 모서리가 이웃 블록·프레임을 파고든 것으로 나온다(장갑차 29번, 2026-12-28)
     // 꺾인 프레임은 정사각·직사각 통상자로 보면 빈 모서리까지 몸통으로 계산돼 이웃 부품과 겹친 것으로 나온다 → 팔마다 상자로 나눈다.
     //   90도 프레임(30×5×30): 구멍 열이 x=−10(z 방향 팔)·z=−10(x 방향 팔), 팔 너비 10mm.
@@ -214,6 +282,10 @@
     if (box.rz) { // 상자 하나만 부품 로컬 z축으로 돌린 것(두께 방향으로 꺾인 EQ 프레임의 다리)
       const r = box.rz * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
       return { c, axes: [[0, 1, 2].map((i) => cs * ax[0][i] + sn * ax[1][i]), [0, 1, 2].map((i) => cs * ax[1][i] - sn * ax[0][i]), ax[2]], h: box.h };
+    }
+    if (box.rx) { // 상자 하나만 부품 로컬 x축으로 돌린 것(접은 메타 경첩 날개)
+      const r = box.rx * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
+      return { c, axes: [ax[0], [0, 1, 2].map((i) => cs * ax[1][i] + sn * ax[2][i]), [0, 1, 2].map((i) => cs * ax[2][i] - sn * ax[1][i])], h: box.h };
     }
     if (box.ry) { // 상자 하나만 부품 로컬 y축으로 돌린 것(꺾인 프레임의 비스듬한 팔)
       const r = box.ry * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
