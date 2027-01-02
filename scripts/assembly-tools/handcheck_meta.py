@@ -87,13 +87,16 @@ def hidden(tree):
     return out
 def scan(path):
     src = open(path, encoding="utf-8").read(); tree = ast.parse(src)
-    out = {"place": [], "원점": [], "p=": [], "안내점": [], "side": [], "이동량": [], "작업위치": [], "식": [], "Part": [], "인덱스": [], "상수": [], "띄움": [], "위치대입": []}
+    out = {"place": [], "원점": [], "p=": [], "안내점": [], "side": [], "이동량": [], "작업위치": [], "식": [], "Part": [], "인덱스": [], "상수": [], "띄움": [], "각도": [], "위치대입": []}
     for node in ast.walk(tree):   # 띄움·두께 손값 — 키워드(hover=40)와 인덱스 대입(x.extra["hover"] = 40)
         if isinstance(node, ast.Call):
             for kw in node.keywords:
                 if kw.arg in _HOVKEYS and _hand_num(kw.value): out["띄움"].append((kw.value.lineno, "", "", "%s=%s" % (kw.arg, ast.get_source_segment(src, kw.value))))
         elif isinstance(node, ast.Assign) and node.targets and any(k in _HOVKEYS for k in _keys(node.targets[0])[:1]) and _hand_num(node.value):
             out["띄움"].append((node.lineno, "", "", "%s = %s" % (_keys(node.targets[0])[0], ast.get_source_segment(src, node.value))))
+    for node in ast.walk(tree):   # 손 각도: rot_x/y/z(12) 처럼 45의 배수가 아닌 숫자(met18 18번 rot_z(12), 2027-01-02)
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") in ("rot_x", "rot_y", "rot_z") and node.args and _is_num(node.args[0]):
+            if ast.literal_eval(node.args[0]) % 45: out["각도"].append((node.lineno, "", "", ast.get_source_segment(src, node)))
     for node in ast.walk(tree):
         if _pos_assign(node): out["위치대입"].append((node.lineno, "", "", ast.get_source_segment(src, node)[:60]))
     for _ln, _kd, _nm, _v in hidden(tree): out[_kd].append((_ln, "", _nm, ast.get_source_segment(src, _v) or ""))
@@ -142,11 +145,11 @@ def main():
         try: path = asmpath.ap(nm, ".py")
         except BaseException as e: print("⚠ %s 건너뜀: %s" % (nm, repr(e)[:60])); continue
         o = scan(path)
-        bad = len(o["place"]) + len(o["p="]) + len(o["안내점"]) + len(o["side"]) + len(o["이동량"]) + len(o["인덱스"]) + len(o["상수"]) + len(o["위치대입"])
+        bad = len(o["place"]) + len(o["p="]) + len(o["안내점"]) + len(o["side"]) + len(o["이동량"]) + len(o["인덱스"]) + len(o["상수"]) + len(o["위치대입"]) + len(o["각도"])
         base = 0
         more = len(o["식"]) + len(o["Part"])
         print("== %s: 손 좌표 %d곳 (place %d·p= %d·안내점 %d·side %d·이동량 %d·인덱스 대입 %d·위치 상수 %d·위치 대입 %d) · 식 좌표 %d곳 · Part 직접 생성 %d곳 · 띄움·두께 손값 %d곳 · 새 조립 바닥 부품(원점) %d곳 · 옆자리 작업 위치 %d곳" % (nm, bad, len(o["place"]), len(o["p="]), len(o["안내점"]), len(o["side"]), len(o["이동량"]), len(o["인덱스"]), len(o["상수"]), len(o["위치대입"]), len(o["식"]), len(o["Part"]), len(o["띄움"]), len(o["원점"]), len(o["작업위치"])))
-        for key in ("place", "p=", "안내점", "side", "이동량", "인덱스", "상수", "위치대입", "식", "Part", "띄움"):
+        for key in ("place", "p=", "안내점", "side", "이동량", "인덱스", "상수", "위치대입", "식", "Part", "띄움", "각도"):
             for line, b, who, val in o[key][:12]: print("   %s %d행 %s %s %s" % (key, line, b, who, val[:50]))
             if len(o[key]) > 12: print("   %s … 외 %d곳" % (key, len(o[key]) - 12))
         total += bad - base; total2 += more; total3 += len(o["띄움"])
