@@ -317,6 +317,11 @@ function metaDecoWheel() {
   const body = cuboStl('데코바퀴_큐보').scale([1, 1, 15.5 / 16]).add(cyl(3.4, 10, -7.75)).subtract(E(META_HEX(), 10.1, -7.85)).simplify(0.08)   // 큐보 원본 28826 → 약 8700 삼각형(같은 방향 겹침 0)
   return { body, color: '검정', paints: [], holes: [hz(0, 0, 0, 15.5, 2.5)] }
 }
+// 메타 중간바퀴 = 큐보 중간바퀴(Ø76×32, 사용자 2027-01-02 "바퀴 규격 큐보대로"). 가운데 구멍을 두께 안에서 채우고 육각 홈을 관통(모터 축·10서포트), 허브는 두께를 넘지 않는다
+function metaMidWheel() {
+  const body = cuboStl('중간바퀴_큐보').add(cyl(5.4, 32, -16)).simplify(0.08).subtract(U(E(META_HEX(), 34, -17), E(META_HEX().offset(0.2), 0.4, -0.2)))   // 홈 가운데 0.2 턱: 화면 '연결점 허공' 검사는 꼭짓점 거리를 재므로 긴 홈 중간에도 꼭짓점이 있어야 한다
+  return { body, color: '검정', paints: [], holes: [hz(0, 0, 0, 32, 2.5)] }
+}
 // 메타 작은바퀴(1권 13·16쪽): 살 3개 + 바깥 면 원판에 작은 구멍 6(60° 간격) + 안쪽 육각 보스. 치수는 그림 비율 추정(타이어 반지름 21 기준)
 function metaSmallWheel() {
   const w = 9, p = wheel(21, w, 17, '검정', '#2a2c30', 0, 0, true)
@@ -631,7 +636,7 @@ function make(cat, name) {
     const t = {
       '너트': () => skyC(nut(4.3, 2, '검정', false, 1.5), { holes: [hz(0, 0, 1, 2, 1.5)] }), '링크너트': () => skyC(nut(4.3, 3, '은색', true, 1.5), { holes: [hz(0, 0, 2.35, 4.7, 1.5)] }), '와셔': () => skyC(washer(2.5, 1.6, '은색'), { holes: [hz(0, 0, 0.5, 1, 1.6)] }), '서포트 와셔': () => skyC(washer(2.5, 1.6, '금색'), { holes: [hz(0, 0, 0.5, 1, 1.6)] }),
       '작은기어': () => metaHole(gear(12, '검정', 0, 0, true), 2, 6), '큰기어': metaBigGear,
-      '작은바퀴': metaSmallWheel, '데코바퀴': metaDecoWheel, '중간바퀴': () => metaHole(wheel(32, 24, 21, '검정', '#2a2c30', 6, 36, true), 12, 23),
+      '작은바퀴': metaSmallWheel, '데코바퀴': metaDecoWheel, '중간바퀴': metaMidWheel,
       'DC모터': () => metaMotor('#c8202c', ['#111214', '#ffffff'], 'DC-300'), '서보모터': () => metaMotor('#2458b8', ['#111214', '#eee3c0', '#eee3c0'], 'DS-800'),
       '모터 혼': () => metaHorn(),
       '메인보드1': () => metaMainboard(),

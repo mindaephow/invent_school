@@ -107,7 +107,7 @@ s3.move_made(_G, _M, pivot=f17.p, hover=0.01, noGuide=True)
 _w = lambda v: _M @ np.array(v, float)
 _Rsup = _M @ np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1]], float)   # 10서포트: 수나사(-y) → 바깥(+Z)
 _sup_c = f115.hole("h15")["pos"]   # 바퀴 가운데 = 15번 구멍 축 위, 포크 가운데(17프레임 4번)
-_c = np.array([_sup_c[0], _sup_c[1], f17.hole("h4")["pos"][2]])
+_c = np.array([_sup_c[0], _sup_c[1], f17.hole("h4")["pos"][2]])   # 큐보 규격 폭 32 바퀴는 포크 가운데(사용자 2027-01-02)
 whl = s3.place_next("중간바퀴", _rx(90), "h1", f17, "h4", offset=tuple(_c - f17.hole("h4")["pos"]), dir=[0, 0, -1], joinOrder=2, noGuide=True)   # 육각 허브 결합이라 돌기↔구멍 연결점이 없어 화살표 없이 띄운다(G1b)
 sup3 = s3.attach("10서포트", _Rsup, {"p1": (f115, "h15")}, joinOrder=1)
 lnk = s3.place_rest("링크너트", _rx(90), "h1", f115, "h15", (0, 0, 1), holeFace=True, via=(sup3, "p1"), recv=True, dir=[0, 0, 1], joinOrder=3)
@@ -119,6 +119,52 @@ s4.note = "[교재 4] 40서포트를 115프레임 뒤에서 5번 구멍에 끼�
 sup4 = s4.attach("40서포트", _Rsup, {"p1": (f115, "h5")}, joinOrder=1)
 nut4 = s4.place_rest("너트", _rx(90), "h1", f115, "h5", (0, 0, 1), holeFace=True, via=(sup4, "p1"), recv=True, dir=[0, 0, 1], joinOrder=2)
 s4.cam = (0.55, 1.2, False, None, None, None); s4.camSrc = "eye"
+
+# ── 5 ── 교재 31쪽 5번(새 창고 2): 둘째 115프레임(1번이 바퀴 쪽 -X). 안쪽에 5서포트(암나사가 프레임 면, 수나사는 바퀴 쪽), 바깥에서 1번 구멍에 5볼트
+s5 = A.steps[4]; s5.kw.pop("noPart", None)
+s5.note = "[교재 5] 115프레임 1번 구멍 안쪽에 5서포트를 대고(수나사가 안쪽) 바깥에서 5볼트로 조여요.\n▣ 사용 부품: " + _USED[5]
+_Rf2 = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]], float)   # 둘째 115프레임: 1번 → -X(바퀴 쪽), 인쇄면 바깥(-Z)
+_Rbz = _rx(-90)   # 5볼트: 돌기(-y) → +Z (머리는 바깥 -Z)
+f2 = s5.place("115프레임", _Rf2, (0, 0, 0))
+bt5 = s5.attach("5볼트", _Rbz, {"p1": (f2, "h1")}, joinOrder=2)
+sup5 = s5.place_rest("5서포트", _Rsup, "h1", f2, "h1", (0, 0, 1), holeFace=True, recv=True, via=(bt5, "p1"), dir=[0, 0, 1], joinOrder=1)
+s5.cam = (2.6, 1.15, False, None, None, None); s5.camSrc = "eye"
+
+# ── 6 ── 교재 31쪽 6번: 창고 2 묶음을 1~4번 조립의 반대편(-Z)에 붙인다. 5서포트는 바퀴 가운데, 5볼트 3 = ① 40서포트(h11) ② ③ 왼 브라켓 맞은편 브라켓 날개(h13·h15)
+s6 = A.steps[5]; s6.kw.pop("noPart", None)
+s6.note = "[교재 6] 5번에서 만든 프레임을 반대편에 대고, 5서포트는 바퀴 가운데에 넣어요. 바깥에서 5볼트 3개를 ① 40서포트 ② ③ 브라켓 순서대로 조여요.\n▣ 사용 부품: " + _USED[6]
+_h13, _wg = f2.hole("h13"), br_r.hole("h4")   # 반대편 브라켓 날개 바깥 면에 둘째 프레임 안쪽 면이 닿는다(h13 ↔ 날개 구멍). 40서포트 끝과는 1mm 남는다(날개 바깥 폭 41, 서포트 40)
+_to = _wg["pos"] + np.array([0, 0, -1], float) * (_wg["len"] / 2 + _h13["len"] / 2)
+_wh = whl.hole("h1")   # 5서포트 수나사가 들어가는 곳 = 바퀴 가운데 홈의 5번 묶음 쪽 입구
+s6.move_made(Group("5번 묶음", [q for q in s5.parts if q is not sup5]), np.eye(3), pivot=tuple(_h13["pos"]), shift=tuple(_to - _h13["pos"]), dir=[0, 0, -1], group="5번", recv=(f2,), marks="auto")
+s6.move_made(Group("5번 서포트", [sup5]), np.eye(3), pivot=tuple(_h13["pos"]), shift=tuple(_to - _h13["pos"]), dir=[0, 0, -1], group="5번", marks={id(sup5): [rnd(_wh["pos"] + np.array([0, 0, -1], float) * _wh["len"] / 2)]})
+for _jo, _hh in ((2, "h11"), (3, "h13"), (4, "h15")):
+    s6.attach("5볼트", _Rbz, {"p1": (f2, _hh)}, joinOrder=_jo)
+s6.cam = (2.55, 1.15, False, None, None, None); s6.camSrc = "eye"
+
+# ── 7 ── 교재 32쪽 7번(새 창고 3): 서보모터(노란 출력축 위, 선 왼쪽) 오른쪽 귀 구멍 2개에 위에서 10서포트 수나사, 아래에서 너트 2
+s7 = A.steps[6]; s7.kw.pop("noPart", None)
+s7.note = "[교재 7] 서보모터는 메인보드 전원을 켜서 OUT3에 연결하여 영점을 잡아요. 오른쪽 귀 구멍 2개에 위에서 10서포트 2개를 끼우고 아래에서 너트를 조여요.\n▣ 사용 부품: " + _USED[7]
+svo = s7.place("서보모터", _ry(180), (0, 0, 0))   # 출력축이 왼쪽(-X), 지지 구멍이 있는 귀가 오른쪽(+X)
+for _h in ("h2", "h3"):
+    _sp = s7.attach("10서포트", I3, {"p1": (svo, _h)}, joinOrder=1)
+    s7.place_rest("너트", _rx(180), "h1", svo, _h, (0, -1, 0), holeFace=True, via=(_sp, "p1"), recv=True, dir=[0, -1, 0], joinOrder=2)
+s7.cam = (0.7, 1.0, False, None, None, None); s7.camSrc = "eye"
+
+# ── 8 ── 교재 32쪽 8번(새 창고 4): 135브라켓 두 장의 납작한 부분(구멍 2)을 겹쳐 아래에서 8볼트 2, 위에 너트 2. 두 벌.
+#   아래 장은 날개가 오른쪽(+X)·위, 위 장은 날개가 왼쪽(-X)·아래
+s8 = A.steps[7]; s8.kw.pop("noPart", None)
+s8.note = "[교재 8] 135브라켓 두 장의 납작한 부분을 겹쳐 아래에서 8볼트를 끼우고 위에서 너트를 조여요. 같은 것을 2벌 만들어서 8볼트 4개, 너트 4개를 써요.\n▣ 사용 부품: " + _USED[8]
+_Rlow, _Rtop = _ry(180), _rx(180)
+_low = [s8.place("135브라켓", _Rlow, (0, 0, 0))]
+_low.append(s8.place_next("135브라켓", _Rlow, "h1", _low[0], "h1", offset=(0, 0, 2 * float(_low[0].conn["size"][2]))))   # 둘째 벌은 폭 한 칸 띄워 앞(+Z)에
+for _lo in _low:
+    _b = {_h: s8.attach("8볼트", _rx(180), {"p1": (_lo, _h)}, joinOrder=2) for _h in ("h1", "h2")}
+    _up = s8.recv("135브라켓", _Rtop, {"h1": (_b["h2"], "p1"), "h2": (_b["h1"], "p1")}, dir=[0, 1, 0], against=(_lo, "h1"), holeThick=True, joinOrder=1)
+    for _h, _o in (("h1", "h2"), ("h2", "h1")):
+        _nt = s8.place_rest("너트", I3, "h1", _up, _h, (0, 1, 0), holeFace=True, via=(_b[_o], "p1"), recv=True, dir=[0, 1, 0], joinOrder=3)
+        _nh = _nt.hole("h1"); _nt.extra["faceMarks"] = [rnd(_nh["pos"] + _nh["dir"] * _nh["len"] / 2)]   # 8볼트 끝이 너트 위로 4mm 남아, 화살표 머리는 너트 구멍 윗면(연결점에서 계산)
+s8.cam = (-0.7, 0.9, False, None, None, None); s8.camSrc = "eye"
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met25")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
@@ -138,7 +184,7 @@ def _focus(k):   # 처음 화면 잘림 방지: 이 번호에 보이는 부품(�
             pts += cs
     lo = np.min(pts, axis=0); hi = np.max(pts, axis=0)
     st = A.steps[k - 1]; st.cam = (st.cam[0], st.cam[1], False, [[float(x), float(y) + lf, float(z)] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])], None, None)
-for _k in (1, 2, 3, 4): _focus(_k)
+for _k in (1, 2, 3, 4, 5, 6, 7, 8): _focus(_k)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

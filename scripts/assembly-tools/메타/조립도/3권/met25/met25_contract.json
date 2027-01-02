@@ -31,20 +31,34 @@
 "noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"115프레임": 1,
+"5볼트": 1,
+"5서포트": 1
+},
+"noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 3
+},
+"noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"서보모터": 1,
+"10서포트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "8": {
-"parts": {},
-"noPart": true
+"parts": {
+"135브라켓": 4,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "9": {
 "parts": {},
