@@ -534,6 +534,7 @@ class Step:
         if hover == 0: print("[경고] %s단계 move_made hover=0 — 0 은 화면 코드의 `hover || HOVER` 에서 기본 띄움이 되어 옮기는 묶음만 위로 뜬다. 띄움이 필요 없으면 hover=0.01 을 쓴다(큐보 부품결합규칙.md C6)" % getattr(s, "index", "?"))
         R = np.array(R, float); pv = g.center() if pivot is None else np.array(pivot, float); sh = np.array(shift, float)
         mm = s.kw.setdefault("moveMade", {})
+        s.A.__dict__.setdefault("_mvkeys", []).extend(("%d:%d" % (pt.step.index, pt.step.parts.index(pt)), pt) for pt in g.parts)
         for pt in g.parts:
             if pt._base is None: pt._base = (pt.p.copy(), pt.R.copy())
             pt.p = R @ (pt.p - pv) + pv + sh; pt.R = R @ pt.R
@@ -1176,6 +1177,9 @@ def part_dict(pt, final_of=None):
     return d
 
 def export_steps(A):
+    for k_, pt in getattr(A, "_mvkeys", []):   # move_made 키는 부품 순서 — 뒤에 순서를 바꾸면 이동이 다른 부품에 걸린다(met20 볼트·너트 뒤바뀜, 2027-01-02)
+        now_ = "%d:%d" % (pt.step.index, pt.step.parts.index(pt))
+        if now_ != k_: raise RuntimeError("move_made 뒤에 부품 순서가 바뀜: %s %s → %s. 순서 바꾸기는 그 번호를 만든 직후(뒤 번호의 move_made 전)에 한다" % (pt.n, k_, now_))
     out = []
     A.apply_axes_cams(A.id.split('-', 2)[-1])   # 모든 조립도 공통: NN_axes.json 이 있는 번호의 카메라는 손으로 적지 않고 그 값을 쓴다(사용자 지시 2026-11-09)
     _legacy = A.id in ('prt-1-airplane', 'prt-1-autogun', 'prt-1-soccer', 'prt-1-trike')   # 규칙(2026-10-05)보다 먼저 만든 조립도는 알림만

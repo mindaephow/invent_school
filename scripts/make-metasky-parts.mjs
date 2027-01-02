@@ -763,9 +763,21 @@ function make(cat, name) {
     '리튬인산철 SET': () => { const cell = (x, y) => along(cyl(7.25, 50, -25), 'x').translate([x, y, 7.25]); return { body: U(cell(0, -9), cell(0, 9)), color: '검정', paints: [['더미', U(cell(0, 29), cell(0, 47)), '#2f7fd0'], ['충전기', box(78, 46, 20, 75, 19, 0).subtract(U(box(54, 16, 14, 77, 9, 6), box(54, 16, 14, 77, 29, 6))), '#303236']], holes: [], join: true } },
   }[name]?.()
 }
-function sensorMeta(kind) {
-  const h = grid(5, 1, 5, 1.5).map(([x, , r]) => [x, -10, r])
-  const p = board(36, 28, 2, '검정', [['#c9a23c', U(chip(-11, 8, 8, 6, 5), chip(11, 8, 8, 6, 5))], kind === 'led' ? ['#e9eaec', btn(0, 3, 3, 8)] : ['#c9ccd2', chip(0, 3, 10, 10, 4)], ...(kind === 'touch' ? [['#1d1e22', btn(0, 3, 3.2, 7)]] : [])], 1.5, h)
+// 메타 센서 판의 3핀 핀헤더(메타 2권 2쪽 '센서와 케이블 연결'·부품 리스트 그림, 6권 11·91쪽): 판과 나란한 ㄱ자 핀 — 검정 받침에서 핀 끝(tip)까지 뻗고, 반대쪽 짧은 다리(back)는 판에 꽂힌다.
+// 간격 2.54 는 3P 케이블 잭(cable3)과 같게. 받침·핀 높이는 추정
+const pinHead = (x, y, tip, back) => {
+  const len = (a, b) => [Math.abs(b - a), (a + b) / 2], [fl, fc] = len(y, tip), [bl, bc] = len(y, back)
+  return [['#1d1e22', box(7.62, 3, 2.5, x, y, -0.05)], ['#d4af37', U([-2.54, 0, 2.54].flatMap((d) => [box(0.64, fl, 0.64, x + d, fc, 0.93), box(0.64, bl, 0.64, x + d, bc, 0.93), box(0.64, 0.64, 1.57, x + d, back, -0.05)]))]]
+}
+const pinMark = (x, y, c = '#d4af37', up = 1) => [c, E(poly([[-0.9, -0.7], [0.9, -0.7], [0, 0.8]]), 0.3, -0.05).rotate([0, 0, up > 0 ? 0 : 180]).translate([x, y, 0])]   // 검정 선을 맞추는 ▲(up −1 = ▼)
+function sensorMeta(kind) {   // 구멍 줄 −y, 핀 +y(구멍 반대쪽 변). LED 는 좌우 2개, 터치센서는 −x 한쪽만(+x 는 버튼)
+  const h = grid(5, 1, 5, 1.5).map(([x, , r]) => [x, -10, r]), head = (x) => [...pinHead(x, 7.3, 13.7, 3), pinMark(x + Math.sign(x) * 2.54, 0.8)]
+  const gold = [['#d4af37', U(E(R(30.5, 4.2, 0, -10, 0.5).subtract(CS(h.map(([x, y, r]) => C(r, x, y)))), 0.3, -0.05), box(33, 0.5, 0.3, 0, -3.9, -0.05))], ['#d4af37', metaText([1, 2, 3, 4, 5].map((n) => [String(n), (n - 3) * 5, -6, 2]))]]
+  const parts = kind === 'led'
+    ? [...head(-12.2), ...head(12.2), ['#8d9198', U(cyl(2.5, 4.5, -0.05, 0, 4.6), Manifold.sphere(2.5, 20).translate([0, 4.6, 4.4]))]]
+    : [...head(-12.2), ['#c9ccd2', chip(6.2, 4.8, 12, 12, 3)], ['#1d1e22', U([[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => btn(6.2 + a * 4.4, 4.8 + b * 4.4, 0.9, 3.4)), btn(6.2, 4.8, 3.4, 7.5))]]
+  const p = board(36, 28, 2, '검정', [...gold, ...parts], 1.5, h)
+  p.holes = holeInfo(h, 2)   // 구멍 5개(1~5) — 없으면 다시 만들 때 DB 연결점이 지워진다
   p.paints.push(['테두리', E(R(36, 28, 0, 0, 1.5).subtract(R(33, 25, 0, 0, 1)), 2.4, -0.2), '#c9a23c'])
   return p
 }
@@ -886,8 +898,9 @@ const META56 = {
   '벨크로테이프': () => P(box(25, 18, 1.2), '검정'),
   '집게 몸체판(위)': () => gripBody(true), '집게 몸체판(아래)': () => gripBody(false), '집게 손가락판': gripFinger, '집게 짧은 손가락판': gripTip,
   '2P 연장케이블': () => { const w = [0, 1].map((i) => loopPts(24 - i * 1.8, 14 - i * 1.8, 1.2, 25, 335)), at = [0, -1].map((k) => [w[0].at(k)[0] + 5, w[0].at(k)[1]]); const p = P(wire(w[0], 0.8), '#111214'); p.paints.push(['선2', wire(w[1], 0.8), '#c8202a'], ['커넥터', U(at.map(([x, y]) => cableEnd(x, y))), '#161616']); return p },
-  '리모컨 수신부': () => { const hs = grid(5, 1, 5, 1.5).map(([x, , r]) => [x, -8.5, r]), p = board(28, 24, 2, '검정', [['#c9ccd2', btn(0, 0, 2.6, 7)], ['#1d1e22', U(chip(-8, 1, 5, 5, 3), chip(7, 7, 9, 4, 4))], ['#d4af37', U([-1, 0, 1].map((i) => chip(7 + i * 2.5, 7, 1, 1, 9)))], ['#e9eaec', U(E(lettering('12345', 0, -4.6, 2.2, 6.5), 0.3, -0.05))]], 1.5, hs); p.holes = holeInfo(hs, 2); return p },
-  '레이저 모듈': () => { const hs = grid(5, 1, 5, 1.5).map(([x, , r]) => [x, 14, r]), p = board(28, 36, 2, '검정', [['#e9eaec', E(R(22, 24, 0, -4).subtract(R(20, 22, 0, -4)), 0.3, -0.05)], ['#c9a23c', along(cyl(3.2, 12, -21), 'y').scale([1, -1, 1]).translate([0, -36, 3.2])], ['#1d1e22', chip(0, 6, 8, 12, 3)]], 1.5, hs); p.holes = holeInfo(hs, 2); return p },
+  // 센서 판(6권 11·14쪽 리모컨 수신부, 91쪽 레이저 모듈): 수신부는 −x 에 핀헤더(핀 +y = 구멍 반대쪽), 레이저는 가운데 핀헤더(핀 +y = 구멍 줄 쪽, 케이블이 구멍 위로 지나감)
+  '리모컨 수신부': () => { const hs = grid(5, 1, 5, 1.5).map(([x, , r]) => [x, -8.5, r]), p = board(28, 24, 2, '검정', [...pinHead(-10, 6, 11.7, 2.8), pinMark(-12.54, 0.6), ['#1d1e22', U(box(5, 4.5, 6, -3.5, 4.5, -0.05), chip(8.5, 3, 3, 3, 2))], ['#8d9198', btn(-3.5, 0.6, 2.4, 5)], ['#e9eaec', metaText([['12345', 0, -4.6, 2.2, 6.5]])]], 1.5, hs); p.holes = holeInfo(hs, 2); return p },
+  '레이저 모듈': () => { const hs = grid(5, 1, 5, 1.5).map(([x, , r]) => [x, 14, r]), p = board(28, 36, 2, '검정', [['#e9eaec', E(R(22, 24, 0, -4).subtract(R(20, 22, 0, -4)), 0.3, -0.05)], ['#c9a23c', along(cyl(3.2, 12, -21), 'y').scale([1, -1, 1]).translate([0, -36, 3.2])], ['#1d1e22', chip(0, -7, 10, 10, 0.5)], ['#e9eaec', box(7.62, 3, 2.5, 0, 0.5, -0.05)], pinHead(0, 0.5, 7, -2.5)[1], pinMark(5.6, 5, '#e9eaec', -1)], 1.5, hs); p.holes = holeInfo(hs, 2); return p },
   '리튬폴리머 배터리': () => { const p = metaBattery(); p.paints.push(['선', wire([[0, 35, 6], [0, 42, 6], [6, 47, 4], [14, 48, 3]], 1.3), '#c9c8bf']); return p },   // 6권 2쪽: 건전지 케이스와 같은 상자 + 흰 전원선
   '쇼트잭': () => P(U(along(cyl(3.4, 9, -4.5), 'x').translate([0, 0, 3.4]), cyl(3, 7, 3.4, -3, 0), along(cyl(2, 5, 4.4), 'x').translate([0, 0, 3.4])), '검정'),
   '프로펠러 모터판': () => { const hs = [[-20, 15, 1.6], [20, 15, 1.6], [-20, -15, 1.6], [20, -15, 1.6]], big = CS([C(4, -21, 0), C(4, 21, 0), R(20, 11, 0, 21), R(20, 11, 0, -21), C(10.2, 0, 0).intersect(R(24, 15.4))]); return P(plate(C(32.5, 0, 0, 40).subtract(big), hs, 10), '검정', { holes: holeInfo(hs, 10) }) },
@@ -974,7 +987,8 @@ for (const [cat, id] of Object.entries(CATS)) {
     const spec = { pitch: out.pitch || 10, margin: out.pitch === 5 ? 4 : 5, thickness: out.size[1], boreRadius: out.holes[0]?.r || 0, holeCoords: [], holeLabels: [],
       shapes: [{ ...shape(out.body, hex, { x: 0, y: 0, z: 0 }, name + '.stl'), ...(out.edgeAngle ? { edgeAngle: out.edgeAngle } : {}) }, ...out.paints.map((q) => shape(q.tris, q.color, q.at, `${name}_${q.name}.stl`, true))] }
     const data = { ...r.data, color: COLOR_NAME(out.color) || r.data.color, size: `${out.size[0]}×${out.size[2]}×${out.size[1]}mm (교재 그림 추정)`, spec,
-      connectors: { note: '교재 그림에서 추정', pegs: out.pegs, holes: out.holes, size: out.size, confidence: 'estimated' }, image_svg: null, primary_image: 'front' }
+      connectors: isDeepStrictEqual([r.data.connectors?.holes, r.data.connectors?.pegs, r.data.connectors?.size], JSON.parse(JSON.stringify([out.holes, out.pegs, out.size]))) ? r.data.connectors   // 연결점이 같으면 확인 기록(note·confidence)을 남긴다
+      : { note: '교재 그림에서 추정', pegs: out.pegs, holes: out.holes, size: out.size, confidence: 'estimated' }, image_svg: null, primary_image: 'front' }
     const memo = cat === 'sky' && SKY_MEMO[name]
     if (memo) { data.size += ' · ' + memo.short; data.detail = { ...r.data.detail, ...memo.detail } }
     if (isDeepStrictEqual(r.data.spec?.shapes, spec.shapes) && isDeepStrictEqual(r.data.connectors?.holes, out.holes) && isDeepStrictEqual(r.data.connectors?.pegs, out.pegs) && (!memo || (r.data.size === data.size && isDeepStrictEqual(r.data.detail, data.detail)))) continue   // 모양·연결점이 같으면 썸네일을 지우지 않는다

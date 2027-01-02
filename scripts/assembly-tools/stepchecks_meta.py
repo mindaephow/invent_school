@@ -212,6 +212,8 @@ def mainboard_dir(A, k, txt):
     return bad
 
 def apply(A, name):
+    for _s in A.steps:   # hideMade 숫자 키도 문자열로 — 점검들이 str(번호) 로 찾는다(met18, 2027-01-02)
+        if _s.kw.get("hideMade"): _s.kw["hideMade"] = {str(k): v for k, v in _s.kw["hideMade"].items()}
     here = os.path.dirname(os.path.abspath(__file__))
     import asmpath as _apl; lst = _apl.list_counts(name)   # LIST + 관리자 확정 수량(qtyOverride)
     lst.pop("리모컨", None)   # 리모컨은 조립도에 넣지 않는다(사용자 지시 2026-10-14) — LIST 대조에서 뺀다

@@ -28,7 +28,7 @@
   // 제목 오른쪽 '완료' 표시 — 이 조립도의 모든 번호(1~끝)가 ✓ 완료(DB ivs_assembly_status)일 때만 켠다(사용자 지시 2026-11-08). ✓ 가 있는 번호는 빌드가 못 고치게 막는다(build.py).  
   // 완료 판정 한 곳: 1~총번호가 전부 ✓ 이고 위반이 없을 때만 true(paintDone·차시 드롭다운 '완' 표시가 같이 쓴다). 브리지가 없으면 false.
   function isDone(d) { const b = bridge(); if (!d || !b || !b.statusStore) return Promise.resolve(false);
-    return b.statusStore.load(d.id).then((m) => { const n = (d.steps || []).length; if (!(n > 0)) return false; for (let i = 1; i <= n; i++) if (!m || m[i] !== 'done' || ((d.violations && d.violations[i]) || []).length) return false; return true; }, () => false); }   // 위반이 있는 번호가 하나라도 있으면 완료가 아니다
+    return b.statusStore.load(d.id).then((m) => { const n = (d.steps || []).length; if (!(n > 0)) return false; for (let i = 1; i <= n; i++) if (!m || m[i] !== 'done' || ((d.violations && d.violations[i]) || []).some((v) => !v.waived)) return false; return true; }, () => false); }   // 위반이 있는 번호가 하나라도 있으면 완료가 아니다
   window.__ivsAsmIsDone = isDone;
   function paintDone() { const el = document.querySelector('.lesson-done'); if (!el) return; el.hidden = true; const d0 = def; if (!d0) return;
     isDone(d0).then((ok) => { if (def !== d0) return; el.hidden = !ok;
@@ -862,9 +862,9 @@
   }
   const jointsReady = () => !!(jointsDB.loaded && def && jointsDB.id === def.id);   // 앞 조립도의 관절로 판단하지 않는다(퍼피 7번에 🔩❌ 가 잘못 떴다, 2026-12-30)
   // 색칠 부품(part_a)이 도는 부품인 관절(2026-12-30) — part_a 는 고정 볼트·축이다(joint_gate_*.py SPIN 과 같은 목록)
-  const jointBadA = (i) => { const NM = def && JOINT_NAMES[def.category]; return NM && jointsReady() ? jointsDB.joints.filter((j) => Number(j.step) === i && NM.spin.includes(String(j.part_a || '').replace(/ \d+번$/, ''))).map((j) => j.part_a) : []; };
+  const jointBadA = (i) => { const NM = def && JOINT_NAMES[def.category]; return NM && jointsReady() ? jointsDB.joints.filter((j) => { const a = String(j.part_a || '').replace(/ \d+번$/, ''); return Number(j.step) === i && (NM.spin.includes(a) || /(브라켓|프레임)$/.test(a)); }).map((j) => j.part_a) : []; };
   const jointBlock = (i) => { const bad = jointBadA(i); if (bad.length) return i + '번: 관절의 색칠 부품이 도는 부품(' + bad.join(', ') + ')이에요. 고정 볼트·축으로 바꿔 주세요'; const r = jointMissing(i); return !r.length ? '' : jointsReady() ? i + '번: 도는 부품(' + r.join(', ') + ')의 관절이 없어요' : '관절 정보를 아직 못 읽었어요'; };   // 완료 잠금을 막는 사유
-  function violMark(i) { const V = (def.violations && def.violations[i]) || [], jm = jointsReady() && (jointMissing(i).length || jointBadA(i).length) ? ' 🔩❌' : ''; return jm + (V.length ? ' ' + [...new Set(V.map((v) => VIOL_ICON[v.type] || '!'))].join('') : ''); }   // 위반이 있는 번호 버튼에 종류 기호를 붙인다
+  function violMark(i) { const all = (def.violations && def.violations[i]) || [], V = all.filter((v) => !v.waived), jm = jointsReady() && (jointMissing(i).length || jointBadA(i).length) ? ' 🔩❌' : ''; return jm + (V.length ? ' ' + [...new Set(V.map((v) => VIOL_ICON[v.type] || '!'))].join('') : '') + (all.length > V.length && window.__ivsIsAdmin && window.__ivsIsAdmin() ? ' 예외' : ''); }   // 위반이 있는 번호 버튼에 종류 기호를 붙인다(관리자 예외승인은 '예외', 관리자에게만)
   function warnMark(i) {
     const w = warnsOf(i); if (!w.length) return (((def.violations && def.violations[i]) || []).some((x) => x.type === 'overlap')) ? ' ⚠' : '';   // 열어 보지 않은 번호도 하단 '겹침' 칩과 같은 저장 데이터(def.violations)로 ⚠ 를 보인다(사용자 지시 2026-11-13)
     const v = w.map((x) => checkVerdicts[i + '|' + x.key]);
@@ -1336,7 +1336,7 @@
         if (status) stop();
         try {
           for (let i = 1; i <= end && def === d0; i++) {
-            if (status && ((d0.violations && d0.violations[i]) || []).length) { skip.push(i); continue; }
+            if (status && ((d0.violations && d0.violations[i]) || []).some((v) => !v.waived)) { skip.push(i); continue; }
             if (status && jointBlock(i)) { skip.push(i + '(관절 없음)'); continue; }
             if (!status && stepStatus[i] !== 'done') continue;
             lb.textContent = icon + ' ' + verb + ' 중 ' + i + '/' + end;
@@ -1361,7 +1361,7 @@
     sb.addEventListener('click', async () => {
       const b2 = bridge(); if (!b2 || !b2.statusStore || !def) return;
       const cur = stepStatus[step], next = !cur ? 'edit' : cur === 'edit' ? 'done' : null, mine = step;
-      { const vio = ((def.violations && def.violations[mine]) || []);
+      { const vio = ((def.violations && def.violations[mine]) || []).filter((v) => !v.waived);
        if (next === 'done' && vio.length) { notice(mine + '단계에 규칙 위반이 ' + vio.length + '건 있어서 완료로 잠글 수 없어요. 화면의 빨간 표시를 먼저 고쳐 주세요.'); return; }
        if (next === 'done' && jointBlock(mine)) { notice(jointBlock(mine) + '. 완료로 잠그기 전에 🔩 관절에서 먼저 등록해 주세요.'); return; } }   // 규칙 위반이 있으면 완료(잠금)로 못 넘어간다(사용자 지시 2026-11-08)
       try { await b2.statusStore.set(def.id, mine, next); if (next) stepStatus[mine] = next; else delete stepStatus[mine]; paintStatus(); paintDone();
@@ -1746,10 +1746,11 @@
     mt('met16', 6, [1, 2], { servo: 3, moves: [...CSTD, ['적재함 올리기', 'F1'], ['적재함 내리기', 'F3'], ['전진 + 좌회전<br><small>함께 눌러요</small>', ['U', 'L']], ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']]], special: ZERO });
     mt('met17', 7, [2, 3], { servo: 3, remote: false, motor: '터치센서 → <b>IN A</b>', moves: null, text: '<b>터치센서를 누르면</b> 팔을 오므리고, <b>누르지 않으면</b> 팔을 벌려요.',
       special: ['🧤 메탈 글러브 사용방법', [['1', '메탈 글러브에 <b>손</b>을 넣어요.'], ['2', '<b>터치센서</b>를 누르면 팔을 오므려요.'], ['3', '손을 떼면 팔을 벌려요.']]] });
-    mt('met18', 8, [3, 4], { servo: 3, moves: [...CSTD, ['입 다물기', 'F1'], ['입 벌리기', 'F3']], special: ['🔧 영점·링크너트', [['1', '서보모터는 <b>달기 전에</b> <b>OUT 3</b>에 꽂고 전원을 켜서 <b>영점</b>을 잡아요.'], ['2', '링크너트는 <b>꽉</b> 조인 뒤 <b>살짝만</b> 풀어요.'], ['3', '너무 많이 풀면 바퀴가 <b>휘어져요</b>.']]] });
+    { const d = DRIVE['met-2-met17']; d.tabs.push(['zero', ZERO[0]]); d.page.zero = () => cHead(ZERO[0]) + pairSteps(ZERO[1]); }   // 특이사항 2개째: 서보모터 영점 잡기(교재 8번 글)
+    mt('met18', 8, [3, 4], { servo: 3, moves: [...CSTD, ['입 다물기', 'F1'], ['입 벌리기', 'F3'], ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']]], special: ['🔧 영점·링크너트', [['1', '서보모터는 <b>달기 전에</b> <b>OUT 3</b>에 꽂고(<b>검정색 선이 위</b>) 전원을 켜서 <b>영점</b>을 잡아요.'], ['2', '링크너트는 <b>꽉</b> 조인 뒤 <b>살짝만</b> 풀어요.'], ['3', '너무 많이 풀면 바퀴가 <b>휘어져요</b>.']]] });
     mt('met19', 9, [1, 2, 3], { servo: 3, remote: false, moves: null, motor: '가운데 터치센서 → <b>IN A</b>, 오른쪽 터치센서 → <b>IN B</b>', text: '투석기를 뒤로 당기면 <b>자동으로 장전</b>되고, <b>오른쪽 터치센서</b>를 누르면 발사돼요.', warn: '사람이나 동물을 향해 절대 발사하지 않아요.',
       special: ['🎯 투석기 장전·발사방법', [['1', '<b>고무줄 2개</b>를 엇갈려(X 모양) 걸어요.'], ['2', '투석기를 뒤로 당겨 <b>가운데 터치센서</b>에 닿으면 자동으로 장전돼요.'], ['3', '<b>오른쪽 터치센서</b>를 누르면 발사돼요.']]] });
-    mt('met20', 10, [2, 3, 4], { servo: 3, motor: DC + '<br>LED센서 → <b>OUT 1</b>, <b>OUT 2</b>', moves: [...CSTD, ['LED 켜기', 'F1'], ['LED 끄기', 'F3']], special: ZERO });
+    mt('met20', 10, [2, 3, 4], { servo: 3, motor: DC + '<br>LED센서 → <b>OUT 1</b>, <b>OUT 2</b>', moves: [...CSTD.slice(0, 4), ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']], ['LED 켜기', 'F1'], ['LED 끄기', 'F3']], special: ZERO });
     mt('met21', 1, [1], { servo: 3, moves: [...CSTD, ['무기 올리기', 'F1'], ['무기 내리기', 'F3'], ['전진 + 좌회전<br><small>함께 눌러요</small>', ['U', 'L']], ...CBOTH, ['후진 + F4<br><small>함께 눌러요</small>', ['D', 'F4']], ['후진 + F2<br><small>함께 눌러요</small>', ['D', 'F2']]], special: ZERO });
     mt('met22', 11, [1, 2, 3, 4], { servo: 3, motor: DC + '<br>LED센서 → <b>OUT 5</b>, <b>OUT 6</b>', moves: [...CSTD.slice(0, 4), ['전조등 켜기', 'F1'], ['전조등 끄기', 'F3'], ['좌측 방향지시등', 'F4'], ['우측 방향지시등', 'F2']], special: ZERO }); }
   // 메타 3권 1~5·7~11차시(교재 작동방법 쪽, 2026-12-29). DC모터 검정 선은 아래, 서보모터·센서 검정 선은 위(31·32 는 책에 선 색 글이 없어 적지 않는다).
@@ -2160,7 +2161,7 @@
     const bmPlan = bmPush && bmGo && !document.body.classList.contains('asm-playing') ? { idx: bmPush.idx, d: bmPush.d, hide: [], myStep: step } : bmGo && (bm.type === 'flip' || bm.type === 'rotate') ? bmPrepare(list, bmRotList) : null;   // rotate(돌리기)도 같은 보간 — 돌아가는 묶음 = 그 번호 moveMade, 축·각도는 앞 번호 자세와 이번 자세의 차이로 계산한다
     if (b.bookArrow) b.bookArrow(null);
     b.show(list.map(({ isNew, name, final, order, pre: _pre, together, rides, playDir, ...d }) => d), targets, orders, def.guideMode === 'mates' ? mateComponents(list).concat(ghostComps) : []);
-    if (b.setViolations) { const V = (def.violations && def.violations[step]) || []; b.setViolations(V.map((v) => ({ type: v.type, msg: v.msg, idx: (v.keys || []).map((k) => list.findIndex((x) => x.key === k)).filter((i) => i >= 0) })).concat(bmPlan ? (window.__ivsToolMismatch = null, []) : toolMismatch(list, step))); }   // 뒤집기 애니메이션 중에는 부품 자세가 앞 번호(뒤집기 전)라 도구-화면 검사를 건너뛴다 — 끝나 다시 그릴 때(bmSkip) 정상 검사. 규칙 위반: 종류별 색·기호로 칠한다(build.py 가 def.violations 를 만든다)
+    if (b.setViolations) { const V = (def.violations && def.violations[step]) || []; b.setViolations(V.map((v) => ({ type: v.type, msg: v.msg, waived: v.waived, idx: (v.keys || []).map((k) => list.findIndex((x) => x.key === k)).filter((i) => i >= 0) })).concat(bmPlan ? (window.__ivsToolMismatch = null, []) : toolMismatch(list, step))); }   // 뒤집기 애니메이션 중에는 부품 자세가 앞 번호(뒤집기 전)라 도구-화면 검사를 건너뛴다 — 끝나 다시 그릴 때(bmSkip) 정상 검사. 규칙 위반: 종류별 색·기호로 칠한다(build.py 가 def.violations 를 만든다)
     // 지금 단계에 보이는 부품(끼우기 직전 위치 포함)에 카메라를 맞춘다 — 처음부터 너무 멀리서 보이지 않게
     // 이번 단계에 끼우는 부품과 그 끼워지는 자리를 화면 가운데에 크게 보여준다(나머지 부품은 배경)
     const focus = list.filter((d) => d.isNew).map((d) => d.pos).concat(guides.filter((g) => g.to).map((g) => g.to)); // 맞물림 방식 안내는 좌표가 없다(연결점이 부품에 붙어 있다)

@@ -1215,6 +1215,7 @@ def collect(name):
         for k, keys, msg in split_bad(A) + move_hover_bad(A) + group_broken(A): add(k, "split", keys, msg)
     except Exception as e_:
         print("violations: 분리 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    import waive_meta; waive_meta.apply(name, out)   # 관리자 예외승인(메타/규칙/감독.md)
     return out
 
 def write_entry(name, vd=None):

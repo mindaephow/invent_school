@@ -550,6 +550,7 @@ class Step:
             if noGuide: e["noGuide"] = True
             if isinstance(marks, dict) and id(pt) in marks: e["marks"] = marks[id(pt)]
             mm["%d:%d" % (pt.step.index, pt.step.parts.index(pt))] = e
+            s.A.__dict__.setdefault("_mm_refs", []).append((s, "%d:%d" % (pt.step.index, pt.step.parts.index(pt)), pt))   # export_steps 가 키와 부품의 지금 순서를 대조
         if isinstance(marks, str) and marks == "auto":   # 옮긴 묶음이 제자리에서 합쳐지는 안내점은 결합에서 계산한다(손 좌표·숫자 금지, G21): 끼우는 돌기 → 받는 구멍 입구, 받는 구멍 ← 받는 돌기 끝
             hosts = [q for q in s.A.parts if all(q is not pt for pt in g.parts)]
             for pt in g.parts:
@@ -1191,6 +1192,10 @@ def export_steps(A):
     _legacy = A.id in ('met-1-airplane', 'met-1-autogun', 'met-1-soccer', 'met-1-trike')   # 규칙(2026-10-05)보다 먼저 만든 조립도는 알림만
     for _si, _nm, _y, _wh in floor_check(A):   # 관리자 기본 규칙: 조립도는 바닥 아래로 내려가지 않게 — 새 조립도는 build_meta.py 가 [경고] 로 막는다
         print('%s 바닥 아래로 내려가는 부품: %d단계 %s (가장 낮은 y %.1f, %s)' % ('[알림]' if _legacy else '[경고]', _si, _nm, _y, _wh))
+    for _st, _key, _pt in getattr(A, "_mm_refs", []):   # moveMade 키("만든번호:부품순서")를 적은 뒤 부품 목록 순서가 바뀌면 이동이 다른 부품에 걸린다(met20 10번 볼트↔너트)
+        _now = "%d:%d" % (_pt.step.index, _pt.step.parts.index(_pt))
+        if _now != _key and _key in (_st.kw.get("moveMade") or {}):
+            raise ValueError("%d번 move_made 키 %s 의 부품(%s)이 지금은 %s 자리다. 부품 순서는 그 번호를 만든 직후, 뒤 번호의 move_made 전에 바꾼다" % (_st.index, _key, _pt.n, _now))
     for st in A.steps:
         o = {"note": st.note}
         if st.cam:
