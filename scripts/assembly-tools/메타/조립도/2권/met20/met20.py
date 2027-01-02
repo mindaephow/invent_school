@@ -367,6 +367,30 @@ for _h in ("h26", "h16", "h13", "h3"):
     s22.attach("8볼트", np.eye(3), {"p1": (_mb21, _h)}, dir=[0, 1, 0], joinOrder=2, hostPose=True)
 s22.kw["bands"] = [dict(b, pts=[[round(float(v), 2) for v in np.array(q, float) + _d22] for q in b["pts"]]) for b in s21.kw["bands"]]   # 전원선 토막도 케이스와 함께 옮긴다(줄은 부품 이동을 스스로 따라가지 않는다)
 s22.cam = (2.62, 0.60, False, None, None, None); s22.camSrc = "fit"   # mkfit3d 22_M 0.88px(7점)
+# ── 23 ── 교재 129쪽 23번(창고 7, 새 묶음): 323프레임(검은 면 위) 양 끝 열 1·23 밑에 39브라켓의 3구 날개(나사산, 너트 없음)를 대고 위에서 5볼트 4개. 9구 면은 프레임 끝 바깥에서 위로 선다.
+#   분홍 링: 프레임 열 1·23 의 줄 z=±5 (h1·h47 / h23·h69) ↔ 날개 구멍 h10·h12(가운데 h11 은 링 없음). 브라켓은 볼트 축 방향(프레임 아래)에서 올라오고, 볼트는 위에서 끼운다.
+s23 = A.steps[22]; s23.kw.pop("noPart", None)
+s23.note = "[교재 23] 323프레임 양 끝 아래에 39브라켓의 구멍 3개짜리 날개를 대고, 위에서 5볼트 4개를 조여요. 구멍 9개짜리 면은 끝에서 위로 세워요."
+_ffh, _tabh = partlib.get("323프레임")["holes"][0]["len"], partlib.get("39브라켓")["holes"][-1]["len"]
+_f323 = s23.place("323프레임", np.eye(3), (0, _ffh / 2, 0), joinOrder=1)
+_R23 = np.column_stack(([0.0, -1.0, 0.0], [-1.0, 0.0, 0.0], [0.0, 0.0, -1.0]))   # 오른쪽 끝: 날개(로컬 +x 끝)가 수평, 9구 면이 바깥 끝에서 위로
+for _R, _pairs in ((_R23, (("h10", "h69"), ("h12", "h23"))), (Ry(180) @ _R23, (("h10", "h1"), ("h12", "h47")))):
+    s23.place_next("39브라켓", _R, _pairs[0][0], _f323, _pairs[0][1], (0, -(_ffh + _tabh) / 2, 0), dir=[0, -1, 0], joinOrder=1)
+    for _bh, _fh in _pairs:
+        s23.attach("5볼트", np.eye(3), {"p1": (_f323, _fh)}, dir=[0, 1, 0], joinOrder=2)
+s23.kw["bands"] = []   # 새 작업대(창고 7): 앞 번호의 전원선 토막은 보이지 않는다
+s23.cam = (0.03, 0.83, False, None, None, None); s23.camSrc = "fit"   # mkfit3d 23_M 1.87px(13점)
+# ── 24 ── 교재 129쪽 24번: 23번 묶음을 회전 없이 40서포트 2개 수나사 위에 얹고(프레임 열 5·19, 로봇 쪽 줄 z=+5) 위에서 너트 2개.
+s24 = A.steps[23]; s24.kw.pop("noPart", None)
+s24.note = "[교재 24] 날개 묶음을 40서포트 2개의 나사 위에 올리고, 위에서 너트 2개로 조여요."
+_sps24 = sorted([q for q in s21.parts if q.n == "40서포트"], key=lambda q: q.p[0])   # [왼쪽(-X), 오른쪽]
+_s24h, _f24h = _sps24[0].hole("h1"), _f323.hole("h5")
+_d24 = _s24h["pos"] + np.array([0, (_s24h["len"] + _f24h["len"]) / 2, 0]) - _f24h["pos"]
+s24.move_made(Group("23번 조립", list(s23.parts)), np.eye(3), shift=tuple(float(v) for v in _d24), dir=[0, 1, 0], hover=mv._len_along(_f323, np.array([0.0, 1.0, 0.0])) + mv.auto_hover.__defaults__[0], group="날개 올리기", noGuide=True)
+for _sp, _h in zip(_sps24, ("h5", "h19")):
+    s24.place_rest("너트", np.eye(3), "h1", _f323, _h, toward=(0, 1, 0), via=(_sp, "p1"), recv=True, dir=[0, 1, 0], joinOrder=2)
+s24.kw["bands"] = s22.kw["bands"]   # 전원선 토막(케이스는 그대로)을 다시 보인다
+s24.cam = (0.00, 0.85, False, None, None, None); s24.camSrc = "fit"   # mkfit3d 24_M 1.38px(15점)
 import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u

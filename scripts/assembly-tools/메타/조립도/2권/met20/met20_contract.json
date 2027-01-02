@@ -168,12 +168,18 @@
 "noPart": false
 },
 "23": {
-"parts": {},
-"noPart": true
+"parts": {
+"323프레임": 1,
+"39브라켓": 2,
+"5볼트": 4
+},
+"noPart": false
 },
 "24": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 2
+},
+"noPart": false
 },
 "25": {
 "parts": {},
