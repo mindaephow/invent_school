@@ -1,7 +1,7 @@
 # 감독 모드 도구(2026-11-18) — Sonnet 작업자(cubo-worker)에게 줄 지시문을 만들고, 번호마다 감독 결과를 기록하고, 좋아지는지 추세를 본다. 규칙은 큐보/규칙/감독.md.
 #   python supervise.py brief <이름> <번호> [--포트 N] [--아이디 계정] [--메모 "…" 필수] [--칩확인 필수]   (생략하면 pcenv 가 이 PC 의 포트·계정·저장소를 찾는다)   작업자 지시문(감독이 Agent 호출에 그대로 넣는다)
 #   python supervise.py add <이름> <번호> --판정 맞음|다름|못함 [--분 24] [--호출 90] [--저장 3] [--막힘 9] [--고침 "…"] [--메모 "…"]
-#   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"] [--재생못봄 "<사유 30자 이상>"] [--6방향없이 "<근거 15자 이상>"] [--격자없이 "<이유 15자 이상>"] [--기울임사유 "<30자 이상>"] [--관절없음 "<이유 15자 이상>"]   재생 기록(replay_log.py) 없으면 막힘. 감독 판정 = 증거(record_check --감독)
+#   python supervise.py approve <이름> <번호> <책 시점 스크린샷> "<센 값 비교 30자 이상>" [--뒤 "<N+1번 책에서 확인한 것>"] [--재생못봄 "<사유 30자 이상>"] [--6방향없이 "<근거 15자 이상>"] [--격자없이 "<이유 15자 이상>"] [--기울임사유 "<30자 이상>"] [--관절없음 "<이유 15자 이상>"] [--겹침지시 "<사용자 확인 누가 언제>"]   재생 기록(replay_log.py) 없으면 막힘. 감독 판정 = 증거(record_check --감독)
 #   python supervise.py show [<이름>]                                         번호별 기록과 추세(최근 5번호 vs 그 전)
 # 기록은 저장소 큐보/규칙/감독기록.jsonl 에 쌓인다(git 으로 모든 PC 가 같이 본다). EQ로봇 이름(eqlib.EQ 접두어)은 EQ/규칙/감독기록.jsonl 에 따로 쌓인다.
 import glob, json, os, re, sys, time, statistics as st
@@ -100,6 +100,14 @@ def brand_tool(name, base):
     """승인이 부르는 점검 도구 이름 — 메타·프로보 테크닉은 전용 사본. 공용을 부르면 큐보 부품 이름표로 지문을 내 '건전지 케이스'가 든 번호의 증거가 어긋났다(퍼피 12번, 2026-12-30)."""
     return base + {"met": "_meta", "prt": "_technic"}.get(name[:3], "")
 
+def overlaps(name, n):
+    """그 번호에 남은 몸통 겹침 줄들(violations 도구). 겹침이 ⚠ 로만 남아 승인이 통과한 사고(met18 18번 브라켓↔프레임 0.9mm, 2027-01-02)."""
+    import subprocess
+    tool = os.path.join(HERE, brand_tool(name, "violations") + ".py")
+    r = subprocess.run([sys.executable, tool, name], cwd=HERE, capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+    if r.returncode != 0 or "못 붙임" in (r.stderr or "") and "몸통 겹침" in (r.stderr or ""): sys.exit("❌ 승인 막힘: 겹침 검사가 돌지 못했다 — %s" % (r.stderr or "")[-300:])
+    return [l for l in (r.stdout or "").splitlines() if l.startswith("%d번 overlap " % int(n))]
+
 def approve(name, n, shot, note, a):
     """감독 판정 = 증거: 감독이 책과 같은 시점 화면(shot)을 직접 보고 맞다고 판정했을 때 record_check --감독 으로 증거를 남긴다.
     --뒤 "…" 를 주면 다음 번호 책(N+1)에서 이 조립을 확인한 것을 <이름>_via.json 에 적는다(뒤 번호 확인 칩)."""
@@ -119,6 +127,11 @@ def approve(name, n, shot, note, a):
     rot = __import__(jg).missing(name, n).get(int(n), []) if jg else []
     bad = __import__(jg).bad_a(name, n).get(int(n), []) if jg else []
     if bad: sys.exit("❌ 승인 막힘: %s번 관절의 색칠 부품(part_a)이 도는 부품이다(%s) — part_a 는 고정 볼트·축, 도는 부품은 묶음 members 에만(5_부품사전 G11)" % (n, ", ".join(bad)))
+    over = overlaps(name, n); okv = opt(a, "--겹침지시", "")   # 두 판은 면이 닿아야 한다 — 겹침은 사용자가 두라고 한 것만 통과
+    if over:
+        if okv.startswith("--") or len(okv.strip()) < 10:
+            sys.exit("❌ 승인 막힘: %s번에 몸통 겹침 %d건 — %s … 볼트가 지나는 두 판은 면끼리 닿게 recv/attach 로 맞물린다(각도 계산 move_made 로 붙였으면 앞뒤 깊이를 확인). 사용자가 두라고 한 것이면 --겹침지시 \"<누가 언제>\"" % (n, len(over), over[0][:200]))
+        note = note + " [겹침 둠: %s]" % okv.strip()
     nj = opt(a, "--관절없음", "")   # 관절을 뒤로 미루고 승인한 사고(퍼피 7번, 2026-12-30)
     if rot and (nj.startswith("--") or len(nj.strip()) < 15):
         sys.exit("❌ 승인 막힘: %s번에 도는 부품(%s)이 있는데 이 번호의 관절이 등록되지 않았다 — 지금 등록한다(5_부품사전 G11). 이 번호에서 아직 돌지 않으면 --관절없음 \"<이유 15자 이상>\"" % (n, ", ".join(rot)))

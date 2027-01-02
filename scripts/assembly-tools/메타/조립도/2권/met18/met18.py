@@ -352,9 +352,12 @@ _ang = lk.solve({"경첩": (None, tuple(_H18), (0, 0, 1)), "세로": (None, tupl
 _th18, _tv18 = float(np.degrees(_ang["경첩"])), float(np.degrees(_ang["세로"]))
 print("18번 경첩 %.1f도 · 세로 프레임 %.1f도" % (_th18, _tv18))
 for _h in _hg: _h.fold(90 + _th18, s18)
+# 면 맞춤: 링크 전체를 앞뒤로 옮겨 세로 프레임(두께 2) 앞면이 23브라켓 날개(두께 1) 뒷면에 닿게 한다
+_dz = (float(_P18[2]) + 0.5) - (float(_V.p[2]) - 1.0)
+print("18번 면 맞춤 z %+.2f" % _dz)
 s18.move_made(Group("위판18", list(s15.parts) + list(s16.parts) + list(s17.parts)), rot_z(_th18), pivot=(float(_H18[0]), float(_H18[1]), 0), group="위판18", noGuide=True, hover=0.01)
-s18.move_made(Group("링크18", [q for q in s10.parts + s11.parts if q is not _V]), rot_z(12), pivot=_S18, group="링크18", noGuide=True, hover=0.01)
-s18.move_made(Group("세로18", [_V]), rot_z(_tv18), pivot=_L0, shift=tuple(float(v) for v in _L18 - _L0), group="세로18", noGuide=True, hover=0.01)
+s18.move_made(Group("링크18", [q for q in s10.parts + s11.parts if q is not _V]), rot_z(12), pivot=_S18, shift=(0, 0, _dz), group="링크18", noGuide=True, hover=0.01)
+s18.move_made(Group("세로18", [_V]), rot_z(_tv18), pivot=_L0, shift=tuple(float(v) for v in _L18 - _L0 + np.array((0, 0, _dz))), group="세로18", noGuide=True, hover=0.01)
 _Rlb = rot_x(-90)   # 링크볼트 머리 -Z, 돌기 +Z
 _lb18 = s18.attach("링크볼트", _Rlb, {"p1": (_br15, "h5")}, joinOrder=1, hostPose=True)
 s18.recv("너트", _Rlb @ _Rn, {"h1": (_lb18, "p1")}, dir=[0, 0, 1], against=(_V, "h7"), holeThick=True, hostPose=True, joinOrder=2)
