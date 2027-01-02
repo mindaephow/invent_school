@@ -412,6 +412,15 @@ def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
             else:
                 msg = "%s 가 결합 전(%.0fmm 위)에서 제자리로 내려오는 길에 %s 의 몸통이 있어 지나갈 수 없음(joinOrder %d) — 부품이 다른 부품 몸통을 통과함, 끼우는 순서·방향을 바꾼다" % (m.n, hv, o.n, od)
             out.append(([key(m), key(o)], msg))
+    # 옮기는 묶음(moveMade)이 결합 전에 낮게 떠 있는 새 부품을 뚫고 내려오는 것(사용자 2027-01-02, met21 17번 너트 — 위 검사는 새 부품만 움직이는 쪽으로 봤다)
+    for _e in mm_k.values():
+        if not _e.get("dir") or float(_e.get("hover") or 0) <= 1: continue
+        _u = np.array(_e["dir"], float) / np.linalg.norm(_e["dir"])
+        for q in cur:
+            x = q.extra or {}
+            if x.get("dir") and float(np.dot(x["dir"], _u)) > 0.9 and float(x.get("hover") or (_HOVER_RECV if x.get("recv") else _HOVER)) < float(_e["hover"]):
+                rec = ([key(q)], "%s 이 옮겨 오는 묶음보다 낮게 떠 있어 묶음이 뚫고 지나감 — 띄움을 묶음 띄움보다 크게" % q.n)
+                if rec not in out: out.append(rec)
     return out
 
 def float_no_target(A):
