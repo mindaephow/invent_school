@@ -83,7 +83,7 @@ cam(s1, 1.09, 0.84)
 # ── 2 ── 교재 17쪽 2번: 1번을 뒤집고(검정 면 위, 브라켓 날개 아래) 30서포트 4 를 A7·B7, A12·B12 에 꽂아 판 밑 새 22브라켓 2개에 조여요
 s2 = A.steps[1]; s2.kw.pop("noPart", None); s2.note = "[교재 2] 1번을 뒤집고 30서포트 4개를 꽂아, 판 밑의 22브라켓 2개에 조여요."
 s2.kw["bookMark"] = {"type": "flip", "label": "01번 뒤집기"}
-s2.move_made(Group("1번 조립", list(s1.parts)), FLIP, pivot=pl.p.copy(), shift=(0, 0, 0), hover=0.01, group="1번 조립", noGuide=True)
+s2.move_made(Group("1번 조립", list(s1.parts)), FLIP, pivot=pl.p.copy(), hover=0.01, group="1번 조립", noGuide=True)
 def hw(x, z): return hid(pl, x, -z)      # 뒤집은 뒤 화면 z → 판 구멍(로컬 z 는 반대)
 R_Af = cols((0, 0, 1), (0, -1, 0), (1, 0, 0))     # 뒤집은 A 쪽 브라켓: 세로 날개 +Z 바깥, 아래로
 for x in (5, 55):
@@ -166,7 +166,8 @@ s7.cam = (0.37, 0.73, False, None, None, None); s7.camSrc = "fit"
 # ── 8 ── 교재 19쪽 8번: 7번 묶음을 긴 축으로 세워(뒷면이 앞, A 줄이 아래) A1 구멍(뒷면 23번 끝)에 뒤에서 10서포트 수나사 → 앞에서 너트. 작은바퀴 육각 보스(로컬 -y)가 프레임 쪽, 바깥 원판에서 5볼트
 s8 = A.steps[7]; s8.kw.pop("noPart", None); s8.note = "[교재 8] 7번에서 만든 것을 뒷면이 보이게 세워요. 끝 구멍 뒤에 작은바퀴를 10서포트로 달고, 앞은 너트, 바퀴 바깥은 5볼트로 조여요."
 STAND = cols((1, 0, 0), (0, 0, -1), (0, 1, 0))      # 로컬 +y(앞면·머리) -> -Z(뒤), 로컬 -z(A 줄) -> 아래
-_up = partlib.get("작은바퀴")["size"][0] / 2 + abs(f3.hole(hid(f3, -55, -5))["pos"][2]) - f3.p[1]   # 세우면 바퀴 밑이 바닥(y=0)
+_az = abs(f3.hole(hid(f3, -55, -5))["pos"][2])          # 눕힌 상태의 A1 구멍 줄 z(세우면 높이 차)
+_up = partlib.get("작은바퀴")["size"][0] / 2 + _az - f3.p[1]   # 세우면 바퀴 밑이 바닥(y=0)
 s8.move_made(Group("7번 조립", list(s7.parts)), STAND, pivot=f3.p.copy(), shift=(0, float(_up), 0), hover=0.01, group="7번 조립", noGuide=True)
 ha1 = hid(f3, -55, -5)
 sp = s8.attach("10서포트", STAND, {"p1": (f3, ha1)}, hostPose=True, joinOrder=1)
@@ -179,6 +180,106 @@ _NZ = cols((1, 0, 0), (0, 0, 1), (0, -1, 0))
 s8.place_next("너트", _NZ, "h1", f3, ha1, offset=(0, 0, _nz), dir=[0, 0, 1], recv=True, thick=_nl,
               marks=join_marks(Part("너트", _NZ, f3.hole(ha1)["pos"], s8), [sp]), joinOrder=3)
 s8.cam = (0.55, 0.97, False, None, None, None); s8.camSrc = "fit"
+
+# ── 9 ── 교재 19쪽 9번: 세운 323 의 B 줄 앞면 9·15(x=-15·15) 에 40서포트 2를 바퀴 쪽(-Z)에서 수나사로 꿰고 뒤(+Z)에서 너트 2, 40서포트 끝 암나사에 5서포트 2
+s9 = A.steps[8]; s9.kw.pop("noPart", None); s9.note = "[교재 9] 가운데 구멍 2곳에 바퀴 쪽에서 40서포트 2개를 꽂고 너트로 조인 뒤, 서포트 끝에 5서포트를 돌려 끼워요."
+SUP40, SUP5 = [], []
+for x in (-15, 15):
+    hb = hid(f3, x, 0)
+    s40 = s9.attach("40서포트", STAND, {"p1": (f3, hb)}, hostPose=True, joinOrder=1)
+    s9.place_next("너트", _NZ, "h1", f3, hb, offset=(0, 0, _nz), dir=[0, 0, 1], recv=True, thick=_nl,
+                  marks=join_marks(Part("너트", _NZ, f3.hole(hb)["pos"], s9), [s40]), joinOrder=2)
+    SUP40.append(s40); SUP5.append(s9.attach("5서포트", STAND, {"p1": (s40, "h1")}, joinOrder=2))
+cam(s9, 0.43, 0.97)
+
+# ── 10 ── 교재 20쪽 10번: 팔 묶음(7~9)을 통째로 옮겨 모터 혼 육각을 앞 서보 축(+Z)에 끼우고, 바깥(+Z)에서 8볼트 1(323 B23 → 혼 → 서보 축)
+s10 = A.steps[9]; s10.kw.pop("noPart", None); s10.note = "[교재 10] 팔을 앞쪽 서보모터 축에 끼우고 8볼트 1개로 조여요."
+_ax = sv.peg("p1")
+_tip = _ax["pos"] + _ax["dir"] * _ax["len"] / 2          # 서보 축 끝 = 혼 육각 홈 바닥
+_h3 = horn.hole("h3")["pos"]
+_sh = (float(_ax["pos"][0] - _h3[0]), float(_ax["pos"][1] - _h3[1]), float(_tip[2] - horn.p[2]))
+ARM = list(s7.parts) + list(s8.parts) + list(s9.parts)
+s10.move_made(Group("팔 묶음", ARM), I3, pivot=f3.p.copy(), shift=_sh, dir=[0, 0, 1], group="팔 묶음",
+              marks={id(horn): [rnd(_tip)]}, recv=(horn,))
+b10 = s10.attach("8볼트", _NZ, {"p1": (f3, hid(f3, 55, 0))}, hostPose=True, joinOrder=2)
+cam(s10, 0.74, 1.32)
+
+# ── 11 ── 교재 20쪽 11번(새 창고 3): 세운 323(앞면이 앞, 1번 끝이 오른쪽, A 줄 아래) A1 구멍에 10서포트를 뒤에서 수나사로 꿰고 앞에서 너트, 작은바퀴는 뒤, 바퀴 바깥에서 5볼트
+s11 = A.steps[10]; s11.kw.pop("noPart", None); s11.note = "[교재 11] 323프레임 끝 구멍 뒤에 작은바퀴를 10서포트로 달고, 앞은 너트, 바퀴 바깥은 5볼트로 조여요."
+TURN = cols((-1, 0, 0), (0, 1, 0), (0, 0, -1))      # 세로축 180도
+f4 = s11.place("323프레임", TURN @ STAND, (0, partlib.get("작은바퀴")["size"][0] / 2 + _az, 0))   # 바퀴 밑이 바닥
+ha4 = hid(f4, -55, -5)
+sp2 = s11.attach("10서포트", STAND, {"p1": (f4, ha4)}, joinOrder=1)
+whl2 = s11.place_next("작은바퀴", STAND, "h1", sp2, "h1", offset=(0, 0, _disk - sp2.hole("h1")["len"] / 2), dir=[0, 0, -1], joinOrder=2)
+s11.attach("5볼트", STAND, {"p1": (whl2, "h1")}, joinOrder=3)
+s11.place_next("너트", _NZ, "h1", f4, ha4, offset=(0, 0, _nz), dir=[0, 0, 1], recv=True, thick=_nl,
+               marks=join_marks(Part("너트", _NZ, f4.hole(ha4)["pos"], s11), [sp2]), joinOrder=3)
+cam(s11, -0.44, 1.07)
+
+# ── 12 ── 교재 20쪽 12번: 11번 묶음을 5서포트 끝(-Z)에 B9·B15 로 대고 바깥(-Z)에서 5볼트 2. 두 바퀴는 두 프레임 사이에서 마주 본다
+s12 = A.steps[11]; s12.kw.pop("noPart", None); s12.note = "[교재 12] 11번에서 만든 것을 5서포트 끝에 대고 5볼트 2개로 조여요. 두 바퀴는 프레임 사이에 마주 봐요."
+_e = SUP5[0].hole("h1")
+_end = float(_e["pos"][2]) - _e["len"] / 2           # 5서포트 바깥 끝(-Z)
+_to = np.array((f3.p[0], f3.p[1], _end - f4.conn["holes"][0]["len"] / 2))
+s12.move_made(Group("11번 조립", list(s11.parts)), TURN, pivot=f4.p.copy(), shift=tuple(float(v) for v in (_to - f4.p)),
+              dir=[0, 0, -1], group="11번 조립", marks={id(f4): [rnd(SUP5[k].hole("h1")["pos"] - np.array((0, 0, _e["len"] / 2))) for k in (0, 1)]}, recv=(f4,))
+for x in (-15, 15):
+    s12.attach("5볼트", STAND, {"p1": (f4, hid(f4, x, 0))}, hostPose=True, joinOrder=2)
+cam(s12, 2.6, 1.24)
+
+# ── 13 ── 교재 21쪽 13번(새 창고 4): 서보 플랜지 끝 구멍(h6·h7)에 23브라켓 세로 날개 맨 위 구멍(h5)을 +Z(가로 날개 쪽)에서 대고, 8볼트 2를 브라켓 쪽에서 넣어 서보 뒤에 너트 2. 축은 -Z(볼트 반대쪽, 책에서 안 보이는 면), 축·선은 +X 끝
+s13 = A.steps[12]; s13.kw.pop("noPart", None); s13.note = "[교재 13] 서보모터 양 끝에 23브라켓 2개를 대고 8볼트 2개를 브라켓 쪽에서 넣어, 뒤에서 너트 2개로 조여요. 가로 날개는 볼트 머리 쪽으로 뻗어요."
+R_rs = cols((1, 0, 0), (0, 0, -1), (0, 1, 0))       # 로컬 +y(축) -> -Z, 로컬 +x(축이 치우친 끝) -> +X
+R_23r = cols((0, 0, -1), (0, 1, 0), (1, 0, 0))      # 세로 날개(로컬 +x)는 -Z 끝, 가로 날개는 +Z 로 뻗는다
+sv2 = s13.place("서보모터", R_rs, (0, partlib.get("서보모터")["size"][2] / 2, 0))
+_bl = partlib.get("23브라켓")["holes"][4]["len"]
+BR23b = [s13.place_next("23브라켓", R_23r, "h5", sv2, h, offset=(0, 0, 0.5 * (sv2.hole(h)["len"] + _bl)), dir=[0, 0, 1], joinOrder=1) for h in ("h6", "h7")]
+_NB = cols((1, 0, 0), (0, 0, -1), (0, 1, 0))         # 너트 넓은 면(-y)이 +Z(서보 쪽)
+for br, h in zip(BR23b, ("h6", "h7")):
+    bt = s13.attach("8볼트", _NZ, {"p1": (br, "h5")}, joinOrder=2)
+    s13.recv("너트", _NB, {"h1": (bt, "p1")}, dir=[0, 0, -1], against=(sv2, h), holeThick=True, joinOrder=3)
+cam(s13, 0.55, 1.0)
+
+# ── 14 ── 교재 21쪽 14번: 13번 묶음의 브라켓 가로 날개 구멍을 2번 30서포트 4개(x=5·55, z=25·35) 윗면에 맞춰 내려 얹고, 30서포트 4개를 브라켓 구멍을 지나 아래 서포트에 돌려 조인다
+s14 = A.steps[13]; s14.kw.pop("noPart", None); s14.note = "[교재 14] 13번에서 만든 것을 30서포트 4개 위에 얹고, 30서포트 4개를 브라켓 구멍에 끼워 아래 서포트에 돌려 조여요."
+_bh1 = BR23b[0].hole("h1")
+def sup30(x, z):
+    return min((q for q in s2.parts if q.n == "30서포트"), key=lambda q: (q.p[0] - x) ** 2 + (q.p[2] - z) ** 2)
+def top_of(q, h="h1"):
+    o = q.hole(h)
+    return o["pos"] + o["dir"] * (o["len"] / 2)
+_low = [(br, h, sup30(x, z)) for br, x in zip(BR23b, (5, 55)) for h, z in (("h1", 25), ("h2", 35))]
+_sh14 = top_of(_low[0][2]) + np.array((0, _bh1["len"] / 2, 0)) - _bh1["pos"]
+s14.move_made(Group("13번 조립", list(s13.parts)), I3, pivot=sv2.p.copy(), shift=tuple(float(v) for v in _sh14), dir=[0, 1, 0], group="13번 조립",
+              marks={id(br): [rnd(top_of(q)) for b2, h, q in _low if b2 is br] for br in BR23b}, recv=tuple(BR23b))
+for br, h, q in _low:
+    s14.attach("30서포트", I3, {"p1": (br, h)}, hostPose=True, joinOrder=2)
+cam(s14, 0.36, 0.89)
+
+# ── 15 ── 교재 21쪽 15번: 중간바퀴 4개를 DC모터 축에 끼우고(살 있는 면 +y 가 바깥) 32볼트 4개를 바깥에서 축에 조인다
+s15 = A.steps[14]; s15.kw.pop("noPart", None); s15.note = "[교재 15] 중간바퀴 4개를 DC모터 축에 끼우고 32볼트 4개로 바깥에서 조여요."
+for _m in [q for q in s4.parts if q.n == "DC모터"]:
+    _o = _m.peg("p1")["dir"]
+    _Rw = _NZ if _o[2] > 0 else _NB          # 로컬 +y(살 있는 면·볼트 머리) -> 바깥
+    _w = s15.recv("중간바퀴", _Rw, {"h1": (_m, "p1")}, dir=[float(v) for v in _o], joinOrder=1)
+    s15.attach("32볼트", _Rw, {"p1": (_w, "h1")}, joinOrder=2)
+s15.cam = (1.57, 0.08, False, None, None, None); s15.camSrc = "fit"   # 곧게 위에서 본 그림: mkfit3d θ 는 φ=0 퇴화값이라 점 대응(위=-X)에서 정한 θ
+
+# ── 16 ── 교재 22쪽 16번(새 창고 5): 323프레임 B 줄 3·7열에 17프레임 h3·h7 을 겹치고 8볼트 2 를 아래에서, 3열 볼트에 모터 혼(육각은 1열 끝), 위에 너트 2. 22브라켓 2 를 13·23열 A·C 줄에 얹고 아래에서 5볼트 4, 세로 날개는 A 줄(-Z) 끝에서 위로
+s16 = A.steps[15]; s16.kw.pop("noPart", None); s16.note = "[교재 16] 323프레임에 17프레임을 겹치고 모터 혼을 얹어 8볼트 2개와 너트 2개로 조여요. 13열과 23열에는 22브라켓을 아래에서 5볼트 4개로 조여요."
+f5 = s16.place("323프레임", I3, (0, 1, 0))
+h3_, h7_ = hid(f5, -45, 0), hid(f5, -25, 0)
+b3 = s16.attach("8볼트", FLIP, {"p1": (f5, h3_)}, joinOrder=3)
+b7 = s16.attach("8볼트", FLIP, {"p1": (f5, h7_)}, joinOrder=3)
+f17b = s16.recv("17프레임", I3, {"h3": (b3, "p1"), "h7": (b7, "p1")}, dir=[0, 1, 0], against=(f5, h3_), holeThick=True, joinOrder=1)
+horn2 = s16.recv("모터 혼", TURN, {"h1": (b3, "p1")}, dir=[0, 1, 0], against=(f17b, "h3"), holeThick=True, joinOrder=2)
+nut_on(s16, horn2, "h1", b3, joinOrder=4)
+nut_on(s16, f17b, "h7", b7, joinOrder=4)
+for _x in (5, 55):
+    _ba = s16.attach("5볼트", FLIP, {"p1": (f5, hid(f5, _x, -5))}, joinOrder=2)
+    _bc = s16.attach("5볼트", FLIP, {"p1": (f5, hid(f5, _x, 5))}, joinOrder=2)
+    s16.recv("22브라켓", R_23r, {"h1": (_ba, "p1"), "h2": (_bc, "p1")}, dir=[0, 1, 0], against=(f5, hid(f5, _x, -5)), holeThick=True, joinOrder=1)
+cam(s16, 0.03, 0.76)
 
 import stepchecks_meta; stepchecks_meta.apply(A, "met24")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
