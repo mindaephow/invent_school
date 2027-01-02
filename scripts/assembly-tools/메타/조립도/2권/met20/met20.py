@@ -44,7 +44,7 @@ from asmlib_meta import *
 import partlib_meta as partlib
 
 A = Asm("met-2-met20", "레이싱로봇 포뮬러", "교재 122~130쪽 · 레이싱로봇 포뮬러 (1~25단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 번호 조립은 아직 시작 전이에요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+        listNote="리모컨은 조립하지 않는 부품이에요. 3P 케이블은 25번에서 선으로 보여 줘요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met20_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met20_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
@@ -203,6 +203,8 @@ for _mo in [q for q in s3.parts if q.n == "DC모터"]:
     _ent = _wh.hole("h1")["pos"] + np.array(_out) * _wh.hole("h1")["len"] / 2   # 바퀴 구멍 바깥 입구(너트는 볼트와 함께 떠 있어 안내점이 될 수 없다)
     _bt.extra["marks"] = [[round(float(v), 3) for v in _ent]]
     _nuts10.append((_nt, _bt))
+for _nt, _bt in _nuts10:   # 재생은 noGuide 너트를 목록 바로 앞 볼트에 실어 움직인다: 순서를 볼트 → 너트로. 뒤 번호의 move_made 가 "10:부품순서" 를 적기 전에 여기서 바꾼다
+    _i = s10.parts.index(_nt); s10.parts[_i:_i + 2] = [_bt, _nt]
 s10.cam = (-3.12, 0.77, False, [(-175.0, 23.0, -39.0), (175.0, 23.0, -39.0), (0.0, 75.0, 90.0), (0.0, 0.0, -50.0)], None, None); s10.camSrc = "fit"   # mkfit3d 10_M 1.86px(10점, 왼쪽 칸)
 # ── 11 ── 교재 125쪽 11번: 새 창고 — 315프레임 2개(앞뒤 나란히) 위에 111프레임 2개를 세로(앞뒤)로 얹어 ㅁ 모양. 8볼트 8개를 아래에서, 너트 8개를 111프레임 위에서.
 #   분홍 링: 315 는 두 개 모두 책 왼쪽에서 5·15번째 열의 A·C행, 111 은 1·3·9·11 번 구멍(1 = 가까운 쪽). 가까운 315 는 책 글자가 거꾸로(15…1)라 180° 돌려 놓는다.
@@ -354,6 +356,11 @@ for _b, _h in zip(_b21, ("h14", "h1")):
 # 건전지 선 = 짧은 토막만(케이스 버튼 쪽 면 로컬 (0,0,35.5), 모터선 표시 규칙)
 _c21 = _cs21.p + _cs21.R @ np.array([0.0, 0.0, 35.5])
 s21.kw["bands"] = [{"pts": [[round(float(v), 2) for v in _c21 + np.array(_o, float)] for _o in ((0, 0, 0), (0, -1.0, -5.5), (-2.0, -3.5, -10.5))], "closed": False, "r": 1.2, "color": 0x111111, "follow": "21:%d" % s21.parts.index(_cs21)}]
+# 모드 불: 리모컨 10번 = 2·3·4번 칸(교재 131쪽). 메타 메인보드1 모드칸 = 부품 x -15.5·-5.5·5.5·15.5, 높이 6.3, z -15.5(메타 부품 생성기 metaMainboard). cable3_meta.mode_mark 는 큐보 좌표라 쓰지 않는다
+_band = lambda P, r, c: {"pts": [[round(float(v), 2) for v in q] for q in P], "closed": False, "r": r, "color": c}
+_mbw = lambda x, y, z: _mb21.p + _mb21.R @ np.array([x, y, z], float)
+def _modes(): return [dict(_band([_mbw(x - 1.6, 6.3, -15.5), _mbw(x + 1.6, 6.3, -15.5)], 1.45, 0x29a9e0), follow="21:%d" % s21.parts.index(_mb21)) for x in (-5.5, 5.5, 15.5)]
+s21.kw["bands"] = s21.kw["bands"] + _modes()
 s21.cam = (2.77, 0.66, False, None, None, None); s21.camSrc = "fit"   # mkfit3d 21_M 2.45px(7점)
 # ── 22 ── 교재 129쪽 22번: 21번 묶음(창고 6)을 그대로(회전 없이, 버튼·전원선 = 뒤 -Z) 20서포트 4개 위에 얹고 8볼트 4개를 위에서.
 #   분홍 링·위에서 본 그림: 날개 13칸 중 앞 끝 구멍(메인보드 h26·h13)과 거기서 10칸 뒤(h16·h3). 40서포트는 맨 뒤 끝(h1·h14)이라 두 칸 뒤에 남는다. 두 볼트 간격 50 = 20서포트 z 간격.
@@ -391,14 +398,64 @@ for _sp, _h in zip(_sps24, ("h5", "h19")):
     s24.place_rest("너트", np.eye(3), "h1", _f323, _h, toward=(0, 1, 0), via=(_sp, "p1"), recv=True, dir=[0, 1, 0], joinOrder=2)
 s24.kw["bands"] = s22.kw["bands"]   # 전원선 토막(케이스는 그대로)을 다시 보인다
 s24.cam = (0.00, 0.85, False, None, None, None); s24.camSrc = "fit"   # mkfit3d 24_M 1.38px(15점)
-import stepchecks_meta; stepchecks_meta.apply(A, "met20")
+# ── 25 ── 교재 130쪽 25번: 선 연결(새 결합 부품 없음). 긴 중간 선은 그리지 않고 양 끝 잭 + 짧은 선(5_부품사전 "메인보드 연결·모드·작동방법 표시").
+#   책(위에서 본 그림, 아래 = 뒤 -Z, 왼쪽 = +X): DC 왼쪽(+X) = 메인보드 L(빨강), 오른쪽 = R(파랑), 검정 선 아래(-Z). LED 좌(+X) → OUT1, 우 → OUT2, 서보 → OUT3, 검정 선 위(+Z). LED 쪽은 두 센서 모두 안쪽 핀헤더, 검정 선 = 바깥 핀(±14.74).
+s25 = A.steps[24]   # 새 부품 없는 번호: 뼈대의 noPart 는 그대로 두고 madeNoPart 를 켠다
+s25.note = "[교재 25] 전원 케이블을 연결해요. DC모터 케이블은 같은 쪽 커넥터에 검정 선이 아래로, 왼쪽 LED는 OUT1 · 오른쪽 LED는 OUT2 · 서보모터는 OUT3에 검정 선이 위로 오게 꽂아요. 센서 쪽은 검정 선이 바깥이에요."
+def _smooth(P, n=7):
+    P = [np.array(a, float) for a in P]; Q = [P[0]] + P + [P[-1]]; out = []
+    for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:]):
+        for t in np.linspace(0, 1, n, endpoint=False):
+            out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return out + [P[-1]]
+_on = lambda q, v: q.p + q.R @ np.array(v, float)
+_BLK, _WHT, _IVO = 0x111214, 0xffffff, 0xe8dfc4
+_cab = []
+for _mo in [q for q in s3.parts if q.n == "DC모터"]:
+    _lx, _col = (-21.5, 0xef4444) if _mo.p[0] > 0 else (21.5, 0x38a3ff)   # 세계 +X 모터(로봇 왼쪽) = 메인보드 L
+    _sg = np.sign(_lx); _out = _mo.R @ np.array([1.0, 0, 0])
+    _ends = sorted([_on(_mo, (31.0, -15.5, o)) for o in (1.44, -1.44)], key=lambda q: q[1])   # [아래, 위] — 검정 선이 아래
+    for _dz, _e, _wc in ((1.3, _ends[0], _BLK), (-1.3, _ends[1], _WHT)):
+        _z = -7.5 + _dz
+        _w = [_mbw(_lx, 9, _z), _mbw(_lx, 13, _z), _mbw(_lx + _sg * 4, 15, _z + 5), _mbw(_lx + _sg * 7, 14, _z + 14)]
+        _cab += [_band([_mbw(_lx, 6, _z), _w[0]], 1.2, 0x161616), _band(_smooth(_w), 0.9, _wc), _band([_e, _e + _out * 14], 0.9, _wc)]
+    _cab.append(_band([_mbw(_lx, 9.2, -9.6), _mbw(_lx, 9.2, -5.4)], 1.5, _col))   # 색 띠: 2핀 줄만
+    _c = _mo.p + _mo.R @ np.array([31.0, -15.5, 0]) + _out * 8; _zv = _mo.R @ np.array([0, 0, 1.0])
+    _cab.append(_band([_c - _zv * 2.2, _c + _zv * 2.2], 1.5, _col))
+# 메인보드 OUT 3핀(부품 글자 123456 순서: OUT1 x -18.9 · OUT2 -17.15 · OUT3 -15.4, 핀 z -24·-26·-28). 옆 줄 간격 1.75 라 잭 굵기를 줄 간격에 맞춘다
+_OUT = {"OUT1": (-18.9, 0x22c55e, 1), "OUT2": (-17.15, 0xa855f7, 1), "OUT3": (-15.4, 0xf59e0b, -1)}
+for _ox, _col, _go in _OUT.values():
+    _cab.append(_band([_mbw(_ox, 6.5, -26), _mbw(_ox, 12.5, -26)], 0.85, 0x111111))
+    for _z, _wc in ((-28, _BLK), (-26, _IVO), (-24, _IVO)):
+        _cab.append(_band(_smooth([_mbw(_ox, 12.5, _z), _mbw(_ox, 17, _z), _mbw(_ox - 1, 19, _z + _go * 5), _mbw(_ox - 3, 18, _z + _go * 11)]), 0.5, _wc))
+    _cab.append(_band([_mbw(_ox, 13.2, -28), _mbw(_ox, 13.2, -24)], 0.85, _col))
+# LED 쪽: 안쪽 핀헤더(부품 핀 끝 y 2.25 · z -13.7, 방향 -z)
+for _led in [q for q in s20.parts if q.n == "LED"]:
+    _sg = -float(np.sign(_led.p[0]))   # 안쪽 헤더 = 차 가운데 쪽
+    _col = _OUT["OUT1" if _led.p[0] > 0 else "OUT2"][1]
+    for _ax, _wc in ((14.74, _BLK), (12.2, _IVO), (9.66, _IVO)):
+        _x = _sg * _ax
+        _cab += [_band([_on(_led, (_x, 2.25, -13.2)), _on(_led, (_x, 2.25, -21))], 1.25, 0x111111),
+                 _band(_smooth([_on(_led, (_x, 2.25, -21)), _on(_led, (_x, 2.25, -25)), _on(_led, (_x, 0.5, -29))]), 0.6, _wc)]
+    _cab.append(_band([_on(_led, (_sg * 14.74, 3.8, -17)), _on(_led, (_sg * 9.66, 3.8, -17))], 1.2, _col))
+_cab.append(_band([_on(_sv, (29.0, -14.0, -3.4)), _on(_sv, (29.0, -14.0, 3.4))], 1.4, _OUT["OUT3"][1]))   # 서보 선(부품에 붙은 토막) 색 띠
+# 전원: 메인보드 뒤 옆면 BAT 잭 + 케이스 뒤 선 토막
+_j = _mbw(-16.5, 1.5, 35.5)
+_cab += [_band([_j, _mbw(-16.5, 1.5, 40.5)], 2.2, 0x111111), _band(_smooth([_mbw(-16.5, 1.5, 40.5), _mbw(-16, 0, 44), _mbw(-12, -4, 46), _mbw(-8, -7, 45)]), 1.4, 0x111111)]
+_cj = _on(_cs21, (0, 0, 35.5)); _cf = _cs21.R @ np.array([0, 0, 1.0])
+_cab += [_band([_cj, _cj + _cf * 5], 2.2, 0x111111), _band(_smooth([_cj + _cf * 5, _cj + _cf * 9 + (0, -1, 0), _cj + _cf * 10 + (3, -4, 0), _cj + _cf * 9 + (6, -6, 0)]), 1.4, 0x111111)]
+s25.kw["bands"] = _cab + _modes(); s25.kw["madeNoPart"] = True
+s25.kw["bookMark"] = {"type": "caution", "label": "DC 왼쪽 L · 오른쪽 R(검정 아래) · LED OUT1/OUT2 · 서보 OUT3(검정 위)"}
+s25.cam = (-3.14, 0.1, False, None, None, None); s25.camSrc = "eye"
+A.meta["finalBands"] = s25.kw["bands"]
+A.meta["finalSlot"] = 0
 A.steps[0].cam = (0.92, 0.70, False, None, None, None); A.steps[0].camSrc = "fit"
+import stepchecks_meta; stepchecks_meta.apply(A, "met20")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 for _nt, _bt in _nuts10:   # 10번: 너트를 먼저 끼운 볼트(5_부품사전 "너트를 먼저 끼우고 조립") — 너트는 볼트에 실려 들어온다
     _nt.extra["hover"] = _bt.extra["hover"]; _nt.extra["carriedByHost"] = True; _nt.extra["noGuide"] = True
-    _i = s10.parts.index(_nt); s10.parts[_i:_i + 2] = [_bt, _nt]
 # 20번 띄움: 도구한계: auto_hover 가 옮겨진 앞 부품(19번 뒤집기)을 처음 자리(_base)로 재서 20번 너트·볼트를 59·91mm 로 띄워 바퀴를 지나감(sweep). 같은 식(부품 길이 + gap, 볼트는 LED 바깥 + MIN_GAP)만 다시 계산한다.
 import hovercheck_meta as _hc
 _gap20 = mv.auto_hover.__defaults__[0]
@@ -407,6 +464,7 @@ for _q in sorted(s20.parts, key=lambda q: q.extra["joinOrder"]):
     if _q.n == "8볼트": _h = max(_h, s20.parts[0].extra["hover"] + _ledh + _hc.MIN_GAP)
     _q.extra["hover"] = round(float(_h), 1)
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+A.meta["lift"]["26"] = A.meta["lift"].get("25", 0.0)   # 완성 화면 = 25번 높이(감독.md 완성 마무리 2)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
