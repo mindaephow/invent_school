@@ -1,6 +1,6 @@
-# 관리자 승인 예외(사용자 지시 2027-01-02) — 규칙은 CLAUDE.md '관리자 승인 예외' 한 곳.
-#   python waive.py add <조립도> <번호> <종류> "<관리자가 말한 사유>"   지금 항목 파일(def.violations)에 있는 그 위반만 등록한다 → 그다음 빌드 --write
-#   python waive.py test
+# 관리자 예외승인(사용자 지시 2027-01-02) — 메타 전용. 규칙은 메타/규칙/감독.md 한 곳.
+#   python waive_meta.py add <조립도> <번호> <종류> "<관리자가 말한 사유>"   지금 항목 파일(def.violations)에 있는 그 위반만 등록한다 → 그다음 빌드 --write
+#   python waive_meta.py test
 import sys, os, json, re, time
 import asmpath
 
@@ -37,4 +37,4 @@ if __name__ == "__main__":
         mark([{"step": 1, "type": "gap", "msg": "a", "n": 1, "reason": "r", "by": "관리자", "date": "d"}], o)
         assert "waived" in o["1"][0] and "waived" not in o["1"][1]; print("ok")
     elif len(sys.argv) == 6 and sys.argv[1] == "add": add(*sys.argv[2:])
-    else: sys.exit('python waive.py add <조립도> <번호> <종류> "<사유>" | test')
+    else: sys.exit('python waive_meta.py add <조립도> <번호> <종류> "<사유>" | test')
