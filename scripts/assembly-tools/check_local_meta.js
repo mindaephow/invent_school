@@ -29,11 +29,14 @@ function quat(r){const m=M.matFromEuler(r);const t=m[0][0]+m[1][1]+m[2][2];let w
 const all=[];steps.forEach((s,k)=>(s.parts||[]).forEach((pt,i)=>all.push({k:k+1,i,pt})));
 const MM={}; steps.forEach((s)=>Object.entries(s.moveMade||{}).forEach(([k,e])=>{MM[k]=e;}));   // moveMade: 앞 번호 부품을 뒤 번호에서 옮긴 자세(마지막 것)
 const fin=(pt,k,i)=>{ const me=MM[k+':'+i]; if(me&&me.p) return {p:me.p,r:me.r||pt.r||[0,0,0]}; const mv=pt.move; if(!mv) return {p:pt.p,r:pt.r||[0,0,0]}; return {p:mv.p||pt.p.map((v,k)=>v+mv.by[k]), r:mv.r||pt.r||[0,0,0]}; }; // 옮겨 붙는 부품은 마지막 자세(제자리)로 겹침을 본다
-// 메타 L 브라켓·DC모터(귀 달린 몸통)는 외곽 상자가 빈 곳까지 감싼다 — 판·날개·귀로 쪼갠다(부품 로컬 [중심, 반치수], scripts/make-metasky-parts.mjs 모양, 2026-12-23)
-// 135브라켓 45° 날개 상자는 꺾이는 쪽 끝을 1.6mm 짧게 — 실제 철판의 둥근 꺾임(각진 상자는 39브라켓 날개 끝과 0.4mm 겹쳐 보인다)
-const META_BOXES={'26브라켓':[[[0,-9.25,0],[29.75,0.5,4.5]],[[29.25,0,0],[0.5,9.75,4.5]]],'서보모터':[[[0,-1.5,0],[20,17,10]],[[23.5,7,0],[3.5,1.5,10]],[[-23.5,7,0],[3.5,1.5,10]]],'8볼트':[[[0,-0.6,0],[1.5,4,1.5]],[[0,4,0],[2.5,0.6,2.5]]],'135브라켓': [[[6.89, -6.75, 0], [9.75, 0.5, 4.5]], [[-9.96, 0.57, 0], [8.95, 0.5, 4.5], 135]],'22브라켓':[[[0,-9.25,0],[9.75,0.5,4.5]],[[9.25,0,0],[0.5,9.75,4.5]]],'23브라켓':[[[0,-9.25,0],[9.75,0.5,4.5]],[[9.25,0,0],[0.5,9.75,4.5]]],'DC모터':[[[0,-1.5,0],[18.5,17,10]],[[25,7,0],[3.5,1.5,10]],[[-25,7,0],[3.5,1.5,10]]],'39브라켓': [[[0, -4.25, 0], [9.75, 0.5, 9.5]], [[9.25, 0, 0], [0.5, 4.75, 9.5]]]};
-const boxesOf=(n)=>{const b=C.coreBoxes(n,dims[n]||[0,0,0]),m=META_BOXES[n];return m&&b?m.map(([c,h,rz])=>Object.assign({},b[0],{c,h,rz})):b;};
-const items=all.map(a=>{const f=fin(a.pt,a.k,a.i);return {a,boxes:boxesOf(a.pt.n),q:quat(f.r),pos:{x:f.p[0],y:f.p[1],z:f.p[2]}};});
+// 부품 모양은 화면과 같은 design-collision.js coreBoxes 하나(메타 모양 = metaShapes)
+require(path.join(pub,'design-fold.js'));
+// s번 화면의 부품 모양: 접힌 경첩(pt.fold, at 번호부터)은 design-fold.js 상자(화면과 같다)
+const boxesOf=(n,pt,s)=>{const f=pt&&(pt.fold||[]).filter(x=>s>=x.at).pop();if(f&&f.deg)return window.IVS_FOLD.boxes(f.deg);return C.coreBoxes(n,dims[n]||[0,0,0]);};
+// 두 부품의 바깥 공(가운데에서 가장 먼 상자 모서리)이 떨어져 있으면 상자끼리 잴 것도 없다(구멍을 뚫은 판은 상자가 많아 느리다)
+const RAD=new Map(),rad=(bs)=>{let r=RAD.get(bs);if(r===undefined){r=Math.max(...bs.map((b)=>Math.hypot(...b.c)+Math.hypot(...b.h)));RAD.set(bs,r);}return r;};
+const far=(a,p,b,q)=>Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)>rad(a)+rad(b);
+const items=all.map(a=>{const f=fin(a.pt,a.k,a.i);return {a,boxes:boxesOf(a.pt.n,a.pt,steps.length),q:quat(f.r),pos:{x:f.p[0],y:f.p[1],z:f.p[2]}};});
 const MMslot={}; steps.forEach((s)=>Object.keys(s.moveMade||{}).forEach(k=>{MMslot[k]=s.slot;}));
 const isMoved=(a)=>{const own=steps[a.k-1].slot;const ms=MMslot[a.k+':'+a.i];return ms!=null&&own!=null&&ms!==own;};   // 다른 창고에서 합치기로 옮겨진 부품만
 const hasMove=(a)=>!!(a.pt.move||a.pt.moves);   // pt.move 로 합쳐 옮겨지는 부품은 마지막 자세가 공통 좌표다 — 둘 다 그렇다면 창고가 달라도 비교한다(2026-11-13 롤링봇: 팔 315프레임↔세운 판 0.6mm 겹침을 칩이 놓침)
@@ -49,7 +52,7 @@ const visAt=(a,s)=>{if(a.k>s)return false;const st=steps[s-1],hm=st.hideMade||{}
 const coVisible=(A,B)=>{for(let s=Math.max(A.a.k,B.a.k);s<=steps.length;s++)if(visAt(A.a,s)&&visAt(B.a,s))return true;return false;};
 let n=0;
 for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const A=items[i],B=items[j];if(!A.boxes||!B.boxes)continue;
- if(!coVisible(A,B))continue;   // 어느 번호 화면에서도 둘이 함께 보이지 않으면 같은 공간이 아니다
+ if(far(A.boxes,A.pos,B.boxes,B.pos)||!coVisible(A,B))continue;   // 어느 번호 화면에서도 둘이 함께 보이지 않으면 같은 공간이 아니다
  if(sameSlotOrMoved(A,B)===false)continue;   // 다른 창고(slot)에서 원점에 따로 만든 부품끼리는 합치기(moveMade) 전엔 같은 공간이 아니다(2026-11-08 로봇팽이 29번: 팽이 부시↔손잡이 15프레임 오탐)
  const inf=C.boxesOverlapInfo?C.boxesOverlapInfo(A.boxes,A.pos,A.q,B.boxes,B.pos,B.q,0.05):(C.boxesOverlap(A.boxes,A.pos,A.q,B.boxes,B.pos,B.q,0.05)?{}:null);
  if(inf){n++;if(n<=40){const r1=(v)=>Math.round(v*10)/10;console.log('  겹침',A.a.k+'.'+A.a.i,A.a.pt.n,'<>',B.a.k+'.'+B.a.i,B.a.pt.n);
@@ -57,7 +60,7 @@ for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const A=items[i
 // 화면이 번호마다 그리는 자세(poseAt — 세우기·기울이기)로도 잰다(사용자 지시 2026-11-18 "기울기 도구와 기준을 맞춰": 화면 검사기(bridge.xray)는 번호별 poseAt 자세로 재서 16번 135도 프레임↔14번 조립품 1.1mm 겹침을 보는데 이 검사는 처음 놓인 자세만 봐서 0건이었다). 같은 짝은 처음 보인 번호에서 한 번만 낸다.
 {const seen=new Set();
  for(let s=1;s<=steps.length;s++){
-  const drawn=items.map((it)=>{if(it.a.k>s)return null;const pa=it.a.pt.poseAt&&it.a.pt.poseAt[s];if(pa)return {a:it.a,boxes:it.boxes,q:quat(pa.r),pos:{x:pa.p[0],y:pa.p[1],z:pa.p[2]},pa:true};
+  const drawn=items.map((it)=>{if(it.a.k>s)return null;it=Object.assign({},it,{boxes:boxesOf(it.a.pt.n,it.a.pt,s)});const pa=it.a.pt.poseAt&&it.a.pt.poseAt[s];if(pa)return {a:it.a,boxes:it.boxes,q:quat(pa.r),pos:{x:pa.p[0],y:pa.p[1],z:pa.p[2]},pa:true};
    let me=null;for(let j=s;j>=it.a.k;j--){const e=(steps[j-1].moveMade||{})[it.a.k+':'+it.a.i];if(e&&e.p){me=e;break;}}   // s번 시점의 자세: 그 번호까지 옮겨진 마지막 자세(없으면 처음 놓인 자세) — 아직 합치기 전이면 따로 만든 자리 그대로
    return me?{a:it.a,boxes:it.boxes,q:quat(me.r||it.a.pt.r||[0,0,0]),pos:{x:me.p[0],y:me.p[1],z:me.p[2]}}:{a:it.a,boxes:it.boxes,q:quat(it.a.pt.r||[0,0,0]),pos:{x:it.a.pt.p[0],y:it.a.pt.p[1],z:it.a.pt.p[2]}};});
   if(!drawn.some((d)=>d&&d.pa))continue;
@@ -147,7 +150,7 @@ if (process.argv[3]) {
       { const pa = pt.poseAt && pt.poseAt[step]; prior.push({ pt, ...(pa ? { p: pa.p, r: pa.r } : placedAt(pt, step - 1)), k: k + 1, i }); }   // poseAt 번호는 화면이 그리는 자세로 잰다(cubobike 5번: 1~5번 전체를 뒤집어 그린 번호를 저장 원자세로 재서 오탐)
     }));
     arriving.forEach(({ pt, mode, k, i }) => {
-      const boxes = boxesOf(pt.n); if (!boxes) return;   // 겹침 검사와 같은 상자(꺾인 브라켓을 상자 하나로 재면 오탐)
+      const boxes = boxesOf(pt.n, pt, step); if (!boxes) return;   // 겹침 검사와 같은 상자(꺾인 브라켓을 상자 하나로 재면 오탐)
       const me = mode === 'move' ? window.IVS_moveAt(pt, step) : null; const fin = mode === 'move' ? { p: me.p || pt.p.map((v, j) => v + me.by[j]), r: me.r || pt.r || [0, 0, 0] } : { p: pt.p, r: pt.r || [0, 0, 0] };
       { const pa = mode === 'own' && pt.poseAt && pt.poseAt[step]; if (pa) { fin.p = pa.p; fin.r = pa.r; } }
       const dir = mode === 'move' ? me.dir : (mode === 'settle' ? (pt.settleDir || pt.dir) : pt.dir);
@@ -158,7 +161,7 @@ if (process.argv[3]) {
       const ts = []; for (let o = hov; o >= 3.5; o -= 1) ts.push(o / hov);
       for (const t of ts) {
         const pos = { x: fin.p[0] + d[0] * hov * t, y: fin.p[1] + d[1] * hov * t, z: fin.p[2] + d[2] * hov * t };
-        const hit = prior.find((o) => { const ob = boxesOf(o.pt.n); return ob && C.boxesOverlap(boxes, pos, q, ob, { x: o.p[0], y: o.p[1], z: o.p[2] }, quat(o.r), 2.5); });
+        const hit = prior.find((o) => { const ob = boxesOf(o.pt.n, o.pt, step); return ob && !far(boxes, pos, ob, { x: o.p[0], y: o.p[1], z: o.p[2] }) && C.boxesOverlap(boxes, pos, q, ob, { x: o.p[0], y: o.p[1], z: o.p[2] }, quat(o.r), 0.05); });
         if (hit) { issuesPath.push(`${step}단계 ${pt.n}(${k}.${i}): 띄우는 방향 ${JSON.stringify(dir)}(거리 ${hov}) 쪽에 이미 놓인 ${hit.pt.n}(${hit.k}.${hit.i})가 있어 내려오는 길에 뚫고 들어옴`); break; }
       }
     });

@@ -26,9 +26,9 @@
   }
   // 겹침 검사용 상자: 고정 날개 · 통 · 접은 날개
   function boxes(deg) {
-    const R = turn(deg), a = deg * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
-    return [{ c: [0, -0.75, 8.5], h: [15, 0.75, 5.5] }, { c: [0, 0, 0], h: [15, 2.5, 2.5] },
-      { c: R([0, -0.75, -8.5]), h: [15, c * 0.75 + s * 5.5, s * 0.75 + c * 5.5] }];
+    const R = turn(deg);
+    return [{ c: [0, -0.75, 8.5], h: [15, 0.75, 5.5] }, ...[22.5, 45, 67.5].map((d) => ({ c: [0, 0, 0], h: [15, 3 * Math.sin(d * Math.PI / 180), 3 * Math.cos(d * Math.PI / 180)] })),
+      { c: R([0, -0.75, -8.5]), h: [15, 0.75, 5.5], rx: -deg }];
   }
   g.IVS_FOLD = { connectors, model, boxes };
   if (typeof require !== 'undefined' && require.main === module) {
