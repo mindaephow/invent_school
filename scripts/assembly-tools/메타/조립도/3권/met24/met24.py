@@ -124,6 +124,29 @@ for sz in (1, -1):
                 s4.attach("5볼트", Rb, {"p1": (m, mh(R_m, end, k))}, joinOrder=2)
 cam(s4, 0.29, 1.05)
 
+# ── 5 ── 교재 18쪽 5번: 3번의 20서포트 두 쌍(x=-55, x=-5) 윗 수나사에 23브라켓 가로 2구멍(h1=+Z, h2=-Z), 위에서 너트 4. 세로 3구멍 날개는 위, 두 브라켓 모두 +Z(앞) 끝
+s5 = A.steps[4]; s5.kw.pop("noPart", None); s5.note = "[교재 5] 23브라켓 2개의 가로 구멍 2곳을 20서포트 위에 끼우고 너트 4개로 조여요. 세로 날개는 위, 앞쪽 끝이에요."
+def top20(x, z):
+    return min((q for q in A.parts if q.n == "20서포트"), key=lambda q: (q.p[0] - x) ** 2 + (q.p[2] - z) ** 2)
+R_23 = cols((0, 0, 1), (0, 1, 0), (-1, 0, 0))     # 가로 날개 h1(+Z)·h2(-Z), 세로 날개(로컬 +x)는 +Z
+BR23 = {}
+for x in (-55, -5):
+    sa, sb = top20(x, 5), top20(x, -5)
+    br = s5.recv("23브라켓", R_23, {"h1": (sa, "p1"), "h2": (sb, "p1")}, dir=[0, 1, 0], faceFromHole=True, joinOrder=1)
+    BR23[x] = br
+    for sup, h in ((sa, "h1"), (sb, "h2")):
+        s5.place_next("너트", I3, "h1", br, h, offset=(0, 0.5 * (br.hole(h)["len"] + partlib.get("너트")["holes"][0]["len"]), 0), dir=[0, 1, 0], joinOrder=2, recv=True, thick=partlib.get("너트")["holes"][0]["len"],
+                     marks=join_marks(Part("너트", I3, br.hole(h)["pos"], s5), [sup]))   # 날개 윗면에 앉는다(두 구멍 길이의 절반씩), 화살표 꼬리 = 서포트 수나사 끝(연결점)
+cam(s5, 0.73, 0.87)
+# ── 6 ── 교재 18쪽 6번: 서보모터 플랜지 가운데 구멍(h6·h7) ↔ 두 23브라켓 세로 날개 맨 위 구멍(h5). 축·선은 +Z 바깥, 축은 -X 끝. 8볼트 2(서보 쪽에서), 너트 2(브라켓 뒤)
+s6 = A.steps[5]; s6.kw.pop("noPart", None); s6.note = "[교재 6] 서보모터를 23브라켓 2개의 맨 위 구멍에 8볼트 2개와 너트 2개로 달아요. 서보 축은 DC모터 축과 같은 바깥쪽이에요."
+R_sv = cols((-1, 0, 0), (0, 0, 1), (0, 1, 0))     # 로컬 +y(축) → +Z, 로컬 +x(축이 치우친 쪽) → -X
+sv = s6.place_next("서보모터", R_sv, "h6", BR23[-5], "h5", offset=(0, 0, 2.0), dir=[0, 0, 1], joinOrder=1)
+for br, h in ((BR23[-5], "h6"), (BR23[-55], "h7")):
+    bt = s6.attach("8볼트", cols((1, 0, 0), (0, 0, 1), (0, -1, 0)), {"p1": (sv, h)}, joinOrder=2)
+    s6.recv("너트", cols((1, 0, 0), (0, 0, -1), (0, 1, 0)), {"h1": (bt, "p1")}, dir=[0, 0, -1], against=(br, "h5"), holeThick=True, joinOrder=3)
+cam(s6, 0.19, 1.18)
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met24")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
