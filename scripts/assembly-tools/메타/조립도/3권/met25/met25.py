@@ -30,7 +30,7 @@ import os as _o, sys as _s  # asmpath bootstrap: 조립도 폴더에서 도구 �
 _d = _o.path.dirname(_o.path.abspath(__file__))
 while not _o.path.exists(_o.path.join(_d, "asmlib_meta.py")) and _o.path.dirname(_d) != _d: _d = _o.path.dirname(_d)
 _s.path.insert(0, _d)
-import json, sys
+import json, sys, inspect
 import numpy as np
 from asmlib_meta import *
 
@@ -59,9 +59,86 @@ for _n in range(1, 28):
     _s.kw["slot"] = _SLOT[_n]
     if _n in _HIST: _s.kw["history"] = _HIST[_n]
     elif _n > 1 and _SLOT[_n] != _SLOT[_n - 1]: _s.kw["history"] = "창고 %d에서 조립" % _SLOT[_n]
+# ── 창고 보이기/숨기기(책 그림 기준) — SHOW = 그 번호에서 다른 창고 묶음을 가져와 같이 보이는 번호, 나머지 다른 창고 번호는 숨긴다
+_SHOW = {6: [5], 10: [8, 9], 12: [11], 13: [7, 8, 9, 10, 11, 12], 16: [14, 15], 23: [22], 24: [22], 25: [19, 20, 21, 22, 23, 24]}
+_loc = {}
+for _n in range(1, 28):
+    _kw = A.steps[_n - 1].kw
+    for _m in _SHOW.get(_n, []): _loc[_m] = _SLOT[_n]
+    if _n in _SHOW: _kw["showMade"] = list(_SHOW[_n])
+    _h = {str(_j): "창고 %d" % _loc[_j] for _j in range(1, _n) if _loc[_j] != _SLOT[_n]}
+    if _h: _kw["hideMade"] = _h
+    _loc[_n] = _SLOT[_n]
+# ── 1 ── 교재 30쪽 1번: 17프레임(1~7 구멍) 위에 22브라켓 2개(날개 바깥·위). 아래에서 30서포트 2(h1·h7), 5볼트 2(h3·h5). 너트 없음.
+def _rx(deg):
+    c, s_ = np.cos(np.radians(deg)), np.sin(np.radians(deg)); return np.array([[1, 0, 0], [0, c, -s_], [0, s_, c]])
+def _ry(deg):
+    c, s_ = np.cos(np.radians(deg)), np.sin(np.radians(deg)); return np.array([[c, 0, s_], [0, 1, 0], [-s_, 0, c]])
+I3 = np.eye(3)
+s1 = A.steps[0]; s1.kw.pop("noPart", None)
+s1.note = "[교재 1] 17프레임 위에 22브라켓 2개를 날개가 바깥·위로 가게 올리고, 아래에서 30서포트 2개(바깥 구멍)와 5볼트 2개(안쪽 구멍)를 끼워요.\n▣ 사용 부품: " + _USED[1]
+f17 = s1.place("17프레임", I3, (0, 0, 0))
+_Rup = _rx(180)   # 돌기(수나사)가 위를 보게
+sp_l = s1.attach("30서포트", _Rup, {"p1": (f17, "h1")}, joinOrder=2)
+sp_r = s1.attach("30서포트", _Rup, {"p1": (f17, "h7")}, joinOrder=2)
+bt_l = s1.attach("5볼트", _Rup, {"p1": (f17, "h3")}, joinOrder=2)
+bt_r = s1.attach("5볼트", _Rup, {"p1": (f17, "h5")}, joinOrder=2)
+br_l = s1.recv("22브라켓", _ry(180), {"h2": (bt_l, "p1")}, dir=[0, 1, 0], against=(f17, "h3"), holeThick=True, joinOrder=1)
+br_r = s1.recv("22브라켓", I3, {"h2": (bt_r, "p1")}, dir=[0, 1, 0], against=(f17, "h5"), holeThick=True, joinOrder=1)
+s1.cam = (0.6, 1.1, False, None, None, None); s1.camSrc = "eye"
+
+# ── 2 ── 교재 30쪽 2번: 115프레임을 세워 왼 브라켓 날개(구멍 2) 바깥에 대고 5볼트 2개(1번·3번 구멍)
+s2 = A.steps[1]; s2.kw.pop("noPart", None)
+s2.note = "[교재 2] 115프레임을 세워 왼쪽 브라켓 날개에 대고 바깥에서 1번·3번 구멍에 5볼트 2개를 조여요.\n▣ 사용 부품: " + _USED[2]
+_Rfv = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]], float)   # 115프레임: 길이(로컬 x) → 위, 구멍 축 → -X/+X
+_Rbx = np.array([[0, -1, 0], [1, 0, 0], [0, 0, 1]], float)   # 5볼트: 돌기(-y) → +X (머리는 바깥 -X)
+f115 = s2.place_rest("115프레임", _Rfv, "h1", br_l, "h3", (-1, 0, 0), holeFace=True, recv=True, dir=[-1, 0, 0], joinOrder=1)
+b2a = s2.attach("5볼트", _Rbx, {"p1": (f115, "h1")}, joinOrder=2)
+b2b = s2.attach("5볼트", _Rbx, {"p1": (f115, "h3")}, joinOrder=2)
+f115.extra["marks"] = [rnd(b2a.peg("p1")["pos"] + b2a.peg("p1")["dir"] * b2a.peg("p1")["len"] / 2)]   # 화살표 끝점 = 볼트 끝(결합 연결점 계산, via 와 같은 식)
+s2.cam = (-0.75, 1.2, False, None, None, None); s2.camSrc = "eye"
+
+# ── 3 ── 교재 30쪽 3번: 책이 앞 번호 조립을 눕혀 그렸다(서포트가 오른쪽, 115프레임이 왼쪽). 중간바퀴에 10서포트, 115프레임 15번 구멍, 바깥에서 링크너트
+s3 = A.steps[2]; s3.kw.pop("noPart", None)
+s3.note = "[교재 3] 앞에서 만든 것을 눕히고, 중간바퀴에 10서포트를 꽂아 115프레임 끝(15번) 구멍에 끼운 뒤 바깥에서 링크너트를 조여요. 링크너트는 꽉 조인 다음 바퀴가 잘 돌아가도록 살짝 풀어요.\n▣ 사용 부품: " + _USED[3]
+_M = np.array([[0, -1, 0], [0, 0, 1], [-1, 0, 0]], float)   # 조립 좌표: 길이(+y) → -X, 왼 날개 바깥(-x) → +Z(앞), 17프레임 폭(+z) → +Y
+_G = A.group("1·2번 조립", list(s1.parts) + list(s2.parts))
+s3.move_made(_G, _M, pivot=f17.p, hover=0.01, noGuide=True)
+_w = lambda v: _M @ np.array(v, float)
+_Rsup = _M @ np.array([[0, 1, 0], [-1, 0, 0], [0, 0, 1]], float)   # 10서포트: 수나사(-y) → 바깥(+Z)
+_sup_c = f115.hole("h15")["pos"]   # 바퀴 가운데 = 15번 구멍 축 위, 포크 가운데(17프레임 4번)
+_c = np.array([_sup_c[0], _sup_c[1], f17.hole("h4")["pos"][2]])
+whl = s3.place_next("중간바퀴", _rx(90), "h1", f17, "h4", offset=tuple(_c - f17.hole("h4")["pos"]), dir=[0, 0, -1], joinOrder=2, noGuide=True)   # 육각 허브 결합이라 돌기↔구멍 연결점이 없어 화살표 없이 띄운다(G1b)
+sup3 = s3.attach("10서포트", _Rsup, {"p1": (f115, "h15")}, joinOrder=1)
+lnk = s3.place_rest("링크너트", _rx(90), "h1", f115, "h15", (0, 0, 1), holeFace=True, via=(sup3, "p1"), recv=True, dir=[0, 0, 1], joinOrder=3)
+s3.cam = (0.55, 1.2, False, None, None, None); s3.camSrc = "eye"
+
+# ── 4 ── 교재 31쪽 4번: 40서포트를 115프레임 뒤에서 5번 구멍에 수나사로 끼우고 앞에서 너트 1
+s4 = A.steps[3]; s4.kw.pop("noPart", None)
+s4.note = "[교재 4] 40서포트를 115프레임 뒤에서 5번 구멍에 끼우고 앞에서 너트를 조여요.\n▣ 사용 부품: " + _USED[4]
+sup4 = s4.attach("40서포트", _Rsup, {"p1": (f115, "h5")}, joinOrder=1)
+nut4 = s4.place_rest("너트", _rx(90), "h1", f115, "h5", (0, 0, 1), holeFace=True, via=(sup4, "p1"), recv=True, dir=[0, 0, 1], joinOrder=2)
+s4.cam = (0.55, 1.2, False, None, None, None); s4.camSrc = "eye"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met25")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
+import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
+whl.extra["hover"] = sup3.extra["hover"] + float(sup3.conn["size"][1]) + inspect.signature(mv.auto_hover).parameters["gap"].default   # 바퀴는 서포트 뒤(G1c: 아래 것 띄움 + 길이 + 간격) — 안내 없는 부품이라 auto_hover 가 계산하지 않는다
+import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
+def _focus(k):   # 처음 화면 잘림 방지: 이 번호에 보이는 부품(띄운 자리 포함)을 감싸는 상자를 화면에 담는다(cam 4번째 값)
+    hide = A.steps[k - 1].kw.get("hideMade") or {}; lf = float((A.meta.get("lift") or {}).get(str(k), 0)); pts = []
+    for j in range(1, k + 1):
+        if str(j) in hide: continue
+        for q in A.steps[j - 1].parts:
+            qp, qR = stepchecks_meta.pose_at(A, q, k)
+            size = np.array(q.conn.get("size") or [0, 0, 0], float); ext = np.abs(qR) @ (size / 2)
+            cs = [qp - ext, qp + ext]
+            if j == k and q.extra.get("hover") and q.extra.get("dir"): cs += [c + np.array(q.extra["dir"], float) * q.extra["hover"] for c in list(cs)]
+            pts += cs
+    lo = np.min(pts, axis=0); hi = np.max(pts, axis=0)
+    st = A.steps[k - 1]; st.cam = (st.cam[0], st.cam[1], False, [[float(x), float(y) + lf, float(z)] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])], None, None)
+for _k in (1, 2, 3, 4): _focus(_k)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]
