@@ -1,0 +1,38 @@
+{
+ "step": 23,
+ "speed": 1.5,
+ "durationMs": 1567,
+ "moverCount": 0,
+ "startFloating": false,
+ "order": [],
+ "finalSeated": false,
+ "movers": [],
+ "frames": [
+  {
+   "t": 0,
+   "left": []
+  },
+  {
+   "t": 310,
+   "left": []
+  },
+  {
+   "t": 624,
+   "left": []
+  },
+  {
+   "t": 939,
+   "left": []
+  },
+  {
+   "t": 1253,
+   "left": []
+  },
+  {
+   "t": 1567,
+   "left": []
+  }
+ ],
+ "savedAt": "2027-01-02 22:15:51",
+ "stepHash": "c8155d1bc255b7dd"
+}
