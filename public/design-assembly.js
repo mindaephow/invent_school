@@ -862,7 +862,7 @@
   }
   const jointsReady = () => !!(jointsDB.loaded && def && jointsDB.id === def.id);   // 앞 조립도의 관절로 판단하지 않는다(퍼피 7번에 🔩❌ 가 잘못 떴다, 2026-12-30)
   // 색칠 부품(part_a)이 도는 부품인 관절(2026-12-30) — part_a 는 고정 볼트·축이다(joint_gate_*.py SPIN 과 같은 목록)
-  const jointBadA = (i) => { const NM = def && JOINT_NAMES[def.category]; return NM && jointsReady() ? jointsDB.joints.filter((j) => Number(j.step) === i && NM.spin.includes(String(j.part_a || '').replace(/ \d+번$/, ''))).map((j) => j.part_a) : []; };
+  const jointBadA = (i) => { const NM = def && JOINT_NAMES[def.category]; return NM && jointsReady() ? jointsDB.joints.filter((j) => { const a = String(j.part_a || '').replace(/ \d+번$/, ''); return Number(j.step) === i && (NM.spin.includes(a) || /(브라켓|프레임)$/.test(a)); }).map((j) => j.part_a) : []; };
   const jointBlock = (i) => { const bad = jointBadA(i); if (bad.length) return i + '번: 관절의 색칠 부품이 도는 부품(' + bad.join(', ') + ')이에요. 고정 볼트·축으로 바꿔 주세요'; const r = jointMissing(i); return !r.length ? '' : jointsReady() ? i + '번: 도는 부품(' + r.join(', ') + ')의 관절이 없어요' : '관절 정보를 아직 못 읽었어요'; };   // 완료 잠금을 막는 사유
   function violMark(i) { const V = (def.violations && def.violations[i]) || [], jm = jointsReady() && (jointMissing(i).length || jointBadA(i).length) ? ' 🔩❌' : ''; return jm + (V.length ? ' ' + [...new Set(V.map((v) => VIOL_ICON[v.type] || '!'))].join('') : ''); }   // 위반이 있는 번호 버튼에 종류 기호를 붙인다
   function warnMark(i) {

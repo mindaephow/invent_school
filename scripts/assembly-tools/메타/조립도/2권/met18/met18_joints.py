@@ -59,9 +59,8 @@ for t, f, body in (("ivs_assembly_joint_groups", "group_id=eq.hinge1", {"members
 # 23번 링크너트를 살짝 푼 15서포트 — 39브라켓 구멍에서 돈다. 바퀴가 끼워지는 번호(24)로 등록(joint_gate 가 바퀴를 놓은 번호에서 찾는다). 24번에 큰기어·작은바퀴·5볼트를 같은 묶음에 넣는다
 JA, GA = [], []
 for _n in (1, 2):
-    _bp = [-5.8, -4.2, 0]   # 39브라켓 h8
     JA.append(dict(assembly_id=A, joint_id="axle%d" % _n, name="뒷바퀴 축 %d" % _n, step=24, group_id="axle%d" % _n, kind="axis", rides_group_id=None, is_driver=False,
-        part_a="39브라켓 %d번" % (_n + 2), part_b="15서포트 %d번" % _n, pivot_x=_bp[0], pivot_y=_bp[1], pivot_z=_bp[2], axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        part_a="15서포트 %d번" % _n, part_b="39브라켓 %d번" % (_n + 2), pivot_x=0, pivot_y=0, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
         note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] 링크너트를 살짝 풀어 서포트가 돈다(23번)."))
     GA.append(dict(assembly_id=A, group_id="axle%d" % _n, name="뒷바퀴 %d" % _n, parent_group_id=None, kind="body", link_length=None, root_joint_id="axle%d" % _n,
         members=[{"name": m} for m in ("15서포트 %d번" % _n, "링크너트 %d번" % _n, "큰기어 %d번" % _n, "작은바퀴 %d번" % _n, "5볼트 %d번" % (41 + 2 * (_n - 1)))], note="서포트에 꿴 큰기어·바퀴가 함께 돈다(24번)."))

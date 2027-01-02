@@ -25,7 +25,7 @@ def spinning(rows, n=None):
     """{번호: ["관절이름표=part_a"]} — part_a 가 도는 부품인 관절."""
     out = {}
     for j in rows:
-        if re.sub(r" \d+번$", "", j["part_a"] or "") in SPIN and (n is None or int(j["step"]) == int(n)): out.setdefault(int(j["step"]), []).append("%s=%s" % (j["joint_id"], j["part_a"]))
+        if re.sub(r" \d+번$", "", j["part_a"] or "") in SPIN + tuple(x for x in [re.sub(r" \d+번$", "", j["part_a"] or "")] if x.endswith(("브라켓", "프레임"))) and (n is None or int(j["step"]) == int(n)): out.setdefault(int(j["step"]), []).append("%s=%s" % (j["joint_id"], j["part_a"]))
     return out
 
 def bad_a(name, n=None): return spinning(joint_rows(name), n)
