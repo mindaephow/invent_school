@@ -44,7 +44,7 @@ from asmlib_meta import *
 import partlib_meta as partlib
 
 A = Asm("met-2-met20", "레이싱로봇 포뮬러", "교재 122~130쪽 · 레이싱로봇 포뮬러 (1~25단계)", camera={"target": [60, 20, 0], "radius": 380, "theta": 0.9, "phi": 1.0},
-        listNote="리모컨은 조립하지 않는 부품이에요. 3P 케이블은 25번에서 선으로 보여 줘요.", guideMode="mates")   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
+        listNote="리모컨은 조립하지 않는 부품이에요. 3P 케이블은 25번에서 선으로 보여 줘요. 8볼트·너트는 조립도 개수가 기준이에요.", guideMode="mates", qtyOverride={"8볼트": 37, "너트": 47})   # 연결점은 부품에 붙어 있고 결합할 자리일 때만 보인다(맞물림 방식, 사용자 지시 2026-10-04)
 RELOCK = "--relock" in sys.argv   # 잠금 기록을 새로 만들 때(수정 지시는 이번 빌드에서 무시한다)
 if not RELOCK: A.load_fixes("met20_fixes.json")   # 관리자 수정 지시(앞 단계 수정 → 뒤 단계가 따라온다). 파일이 없으면 아무 일도 안 한다
 A.load_links("met20_links.json", relock=RELOCK)   # 좌표로 쓴 결합·절대 좌표로 놓은 판을 이름으로 잠가 두는 기록
