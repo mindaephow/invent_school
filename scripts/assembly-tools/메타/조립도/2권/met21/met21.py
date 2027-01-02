@@ -224,7 +224,7 @@ _d11 = np.array((0, -np.cos(_a), -np.sin(_a)))                                  
 _R11 = np.column_stack([_d11, (1, 0, 0), np.cross(_d11, (1, 0, 0))])
 _pv = _horn.hole("h3")["pos"]
 s11.move_made(Group("팔", list(s10.parts)), _R11, pivot=_pv, shift=_srv.peg("p1")["pos"] - _pv, dir=[1, 0, 0], group="팔", marks="auto", hover=4.5)   # 앞 DC모터까지 틈 9mm: 60 이면 팔이 모터를 뚫고 온다(겹침 검사 2027-01-02). 6 = 혼 육각 홈 5mm 를 벗어나는 거리
-s11.attach("8볼트", rot_z(-90), {"p1": (_f17, "h5")}, joinOrder=2, hover=8.8)   # 머리가 DC모터 면(x 16.5) 앞에서 출발
+s11.attach("8볼트", rot_z(-90), {"p1": (_f17, "h5")}, joinOrder=2, hover=30)   # 멀리서 따로 들어온다(사용자 2027-01-02)
 s11.cam = (1.97, 0.96, False, None, None, None); s11.camSrc = "eye"
 
 # ── 12~16 ── 창고 5: 뒤 메인프레임 묶음. 책처럼 메인프레임을 눕혀 둔다(열 1~12 = -X→+X, 줄 A~H = -Z→+Z, 위 = +Y). 17번에서 통째로 돌려 얹는다.
