@@ -60,3 +60,21 @@ if "rwheel1" not in have:
             part_a="32모터볼트 %s번" % k, part_b="DC모터 %s번" % k, pivot_x=0, pivot_y=-0.6, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
             note="[색칠할 부품 = part_a, 좌표는 part_a 기준 로컬 mm] [모터직결] " + side + " DC모터 육각 축에 끼운 뒷바퀴.")])
 else: print("10번 이미 등록됨")
+
+# 16번: 서보모터 출력축에 끼운 모터 혼 묶음(17프레임·혼·8볼트 2·너트 2·10서포트)이 돈다. 축 = 혼을 조이는 8볼트(23번).
+if "servo1" not in have:
+    post("ivs_assembly_joint_groups", [dict(assembly_id=A, group_id="servoarm", name="서보 조향 팔", parent_group_id=None, kind="body", link_length=None, root_joint_id="servo1",
+        members=[{"name": n} for n in ("17프레임 2번", "모터 혼 1번", "8볼트 22번", "너트 32번", "10서포트 1번", "너트 33번", "8볼트 23번")], note="14~16번 혼 묶음.")])
+    post("ivs_assembly_joints", [dict(assembly_id=A, joint_id="servo1", name="서보 조향 축(모터 혼)", step=16, group_id="servoarm", kind="axis", rides_group_id=None, is_driver=True,
+        part_a="8볼트 23번", part_b="서보모터 1번", pivot_x=0, pivot_y=-0.6, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note=NOTE + "[모터직결] 서보 출력축에 끼운 모터 혼과 17프레임 팔. 축 = 8볼트.")])
+else: print("16번 이미 등록됨")
+
+# 18번: 링크볼트 5번이 연결대(17·115프레임) 가운데 구멍을 지나 서보 팔 끝 10서포트에 조여진다 → 서보 팔이 돌면 연결대가 따라 움직이는 핀.
+if "tie3" not in have:
+    post("ivs_assembly_joints", [dict(assembly_id=A, joint_id="tie3", name="서보 팔 ↔ 연결대 축(링크볼트)", step=18, group_id="tierod", kind="pin", rides_group_id="servoarm", is_driver=False,
+        part_a="링크볼트 5번", part_b="10서포트 1번", pivot_x=0, pivot_y=-0.6, pivot_z=0, axis_x=0, axis_y=1, axis_z=0, min_angle=None, max_angle=None,
+        note=NOTE + "서보 팔 끝(10서포트)에서 연결대가 링크볼트를 축으로 돈다.")])
+    g = q.get("ivs_assembly_joint_groups", "assembly_id=eq.%s&group_id=eq.tierod&select=members" % A)[0]["members"]
+    if "링크볼트 5번" not in {m["name"] for m in g}: patch("ivs_assembly_joint_groups", "assembly_id=eq.%s&group_id=eq.tierod" % A, {"members": g + [{"name": "링크볼트 5번"}]})
+else: print("18번 이미 등록됨")

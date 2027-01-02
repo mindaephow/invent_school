@@ -101,36 +101,65 @@
 "noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"17프레임": 1,
+"모터 혼": 1,
+"8볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 1
+},
+"noPart": false
 },
 "17": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4,
+"30서포트": 4
+},
+"noPart": false
 },
 "18": {
-"parts": {},
-"noPart": true
+"parts": {
+"너트": 4,
+"링크볼트": 1
+},
+"noPart": false
 },
 "19": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인프레임": 1,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "20": {
-"parts": {},
-"noPart": true
+"parts": {
+"LED": 2,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "21": {
-"parts": {},
-"noPart": true
+"parts": {
+"건전지 케이스": 1,
+"8볼트": 2,
+"메인보드1": 1,
+"40서포트": 2
+},
+"noPart": false
 },
 "22": {
 "parts": {},
