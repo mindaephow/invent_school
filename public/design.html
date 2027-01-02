@@ -3229,7 +3229,17 @@
     });
     const el = document.getElementById('asmViolZoneNote'); if (el) el.textContent = [...new Set(notes)].join(' ');
   }
+  // 관리자 예외승인 표시 — 3D 화면 위쪽 가운데(사용자 지시 2027-01-02). 아래 '규칙 위반' 카드와 따로 둔다.
+  function showWaived(list) {
+    let el = document.getElementById('asmWaiveTop');
+    if (!list.length) { if (el) el.hidden = true; return; }
+    if (!el) { el = document.createElement('div'); el.id = 'asmWaiveTop'; el.style.cssText = 'position:fixed;z-index:55;transform:translateX(-50%);max-width:92vw;background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;padding:6px 12px;box-shadow:0 4px 14px rgba(0,0,0,.18);font:13px/1.5 sans-serif;color:#92400e;pointer-events:none'; document.body.appendChild(el); }
+    const r = renderer.domElement.getBoundingClientRect(); el.style.left = (r.left + r.width / 2) + 'px'; el.style.top = (Math.max(0, r.top) + 96) + 'px';
+    el.innerHTML = list.map(v => '<div>✔ <b>관리자 예외승인</b> ' + ((v.msg || '') + ' — ' + v.waived).replace(/</g, '&lt;') + '</div>').join('');
+    el.hidden = false;
+  }
   function applyViolations(arr) {
+    const waived = arr.filter(v => v.waived); arr = arr.filter(v => !v.waived);   // 관리자 예외승인: 색칠·건수·잠금에서 빼고 카드에 따로 적는다
     lastViolRaw = arr; renderRuleBar(); arr = arr.filter(v => !ruleIsOff(v.type));
     violTinted.forEach(t => { if (t.mesh) t.mesh.material = t.orig; (t.clones || []).forEach(m => m.dispose && m.dispose()); }); violTinted = [];
     clearTimeout(violZoneTimer); violZones.forEach(z => { scene.remove(z); z.geometry.dispose(); }); violZones = [];
@@ -3247,6 +3257,7 @@
       });
     });
     let box = document.getElementById('asmViolBox');
+    showWaived(ruleAdmin() ? waived : []);   // 관리자에게만 보인다(사용자 2027-01-02)
     if (!arr.length) { if (box) box.hidden = true; return; }
     if (!box) { box = document.createElement('div'); box.id = 'asmViolBox';
       box.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:55;max-width:340px;background:#fff;border:2px solid #ef4444;border-radius:12px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.22);font:13px/1.5 sans-serif;color:#222';

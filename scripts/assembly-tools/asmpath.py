@@ -106,7 +106,11 @@ if not getattr(builtins, "_asmpath_installed", False):
                 try: old = _open(self._path, "r", encoding=self._enc).read() if os.path.exists(self._path) else None
                 except Exception: old = None
                 if old != new:
-                    with _open(self._path, "w", encoding=self._enc) as _fh: _fh.write(new)
+                    # json.dump(..., open(...)) 는 닫기를 파이썬이 뒤에서 부른다 — 거기서 난 오류는 무시되고 종료 코드가 0 이라 "저장함"으로 이어졌다(2027-01-02 met20). 실패하면 여기서 바로 끝낸다
+                    try:
+                        with _op(self._path, "w+", encoding=self._enc) as _fh: _fh.write(new)   # "w+" = 잠깐 잠긴 파일은 다시 여는 아래 길
+                    except Exception as _x:
+                        sys.stderr.write("❌ 저장 실패(끝냄): %s — %s\n" % (self._path, _x)); sys.stderr.flush(); sys.stdout.flush(); os._exit(1)
             super().close()
 
     def _lock_log(_msg):
