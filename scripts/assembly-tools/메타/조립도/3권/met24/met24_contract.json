@@ -1,67 +1,131 @@
 {
 "1": {
-"parts": {},
-"noPart": true
+"parts": {
+"메인프레임": 1,
+"5볼트": 12,
+"22브라켓": 6
+},
+"noPart": false
 },
 "2": {
-"parts": {},
-"noPart": true
+"parts": {
+"30서포트": 4,
+"22브라켓": 2
+},
+"noPart": false
 },
 "3": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 4,
+"10서포트": 4,
+"20서포트": 4
+},
+"noPart": false
 },
 "4": {
-"parts": {},
-"noPart": true
+"parts": {
+"DC모터": 4,
+"5볼트": 16
+},
+"noPart": false
 },
 "5": {
-"parts": {},
-"noPart": true
+"parts": {
+"23브라켓": 2,
+"너트": 4
+},
+"noPart": false
 },
 "6": {
-"parts": {},
-"noPart": true
+"parts": {
+"서보모터": 1,
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"323프레임": 1,
+"8볼트": 2,
+"17프레임": 1,
+"모터 혼": 1,
+"너트": 2
+},
+"noPart": false
 },
 "8": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 1,
+"작은바퀴": 1,
+"5볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"40서포트": 2,
+"너트": 2,
+"5서포트": 2
+},
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 1
+},
+"noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"323프레임": 1,
+"10서포트": 1,
+"작은바퀴": 1,
+"5볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 2
+},
+"noPart": false
 },
 "13": {
-"parts": {},
-"noPart": true
+"parts": {
+"서보모터": 1,
+"23브라켓": 2,
+"8볼트": 2,
+"너트": 2
+},
+"noPart": false
 },
 "14": {
-"parts": {},
-"noPart": true
+"parts": {
+"30서포트": 4
+},
+"noPart": false
 },
 "15": {
-"parts": {},
-"noPart": true
+"parts": {
+"중간바퀴": 4,
+"32볼트": 4
+},
+"noPart": false
 },
 "16": {
-"parts": {},
-"noPart": true
+"parts": {
+"323프레임": 1,
+"8볼트": 2,
+"17프레임": 1,
+"모터 혼": 1,
+"너트": 2,
+"5볼트": 4,
+"22브라켓": 2
+},
+"noPart": false
 },
 "17": {
 "parts": {},
