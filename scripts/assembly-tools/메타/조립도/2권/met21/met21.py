@@ -260,16 +260,18 @@ s12.cam = (0.75, 0.75, False, None, None, None); s12.camSrc = "eye"
 
 # ── 13 ── 메인프레임 뒤(줄 A·B) 두 모서리 밑에 17프레임 5·7번 구멍, 8볼트 4(위에서) + 너트 4
 s13 = SKEL[12]; s13.kw.pop("noPart", None)
-s13.note = "[교재 13] 메인프레임의 뒤쪽 두 모서리 아래에 12번 프레임의 5번·7번 구멍을 맞추고, 8볼트를 위에서 끼워 아래에서 너트로 조여요. 브라켓은 바깥 위로 꺾여요."
+s13.note = "[교재 13] 메인프레임의 뒤쪽 두 모서리 아래에 12번 프레임의 5번·7번 구멍을 맞추고, 8볼트를 아래에서 위로 끼우고 위에서 너트로 조여요. 브라켓은 바깥 위로 꺾여요."
 _fl, _fr13 = _arms[0][0], _arms[1][0]
 _mf = s13.place_next("메인프레임", np.eye(3), "h105", _fl, "h5", (0, (_h("메인프레임", "h1")["len"] + _h("17프레임", "h5")["len"]) / 2, 0), joinOrder=1)
 _mf.extra["noGuide"] = True   # 책 13: 바탕판은 가만히 있고 12번 팔이 옆에서 들어온다
-s13.move_made(Group("왼쪽뒤팔", _arms[0]), np.eye(3), pivot=(0, 0, 0), dir=[0, 0, -1], group="왼쪽뒤팔", marks="auto")
-s13.move_made(Group("오른쪽뒤팔", _arms[1]), np.eye(3), pivot=(0, 0, 0), dir=[0, 0, -1], group="오른쪽뒤팔", marks="auto")
+# 사용자 2027-01-02: 볼트는 아래에서 위로, 결합되는 팔 프레임은 결합 전에도 볼트와 너트 사이(아래에서 올라옴)
+s13.move_made(Group("왼쪽뒤팔", _arms[0]), np.eye(3), pivot=(0, 0, 0), dir=[0, -1, 0], group="왼쪽뒤팔", marks="auto")
+s13.move_made(Group("오른쪽뒤팔", _arms[1]), np.eye(3), pivot=(0, 0, 0), dir=[0, -1, 0], group="오른쪽뒤팔", marks="auto")
+_bolts13 = []
 for _f, _pairs in ((_fl, (("h105", "h5"), ("h92", "h7"))), (_fr13, (("h117", "h5"), ("h104", "h7")))):
     for _m, _fh in _pairs:
-        _bt = s13.attach("8볼트", np.eye(3), {"p1": (_mf, _m)}, joinOrder=2)
-        s13.place_rest("너트", rot_x(180), "h1", _f, _fh, toward=(0, -1, 0), via=(_bt, "p1"), dir=[0, -1, 0], recv=True, holeFace=True, joinOrder=3)
+        _bt = s13.attach("8볼트", rot_x(180), {"p1": (_f, _fh)}, joinOrder=2); _bolts13.append(_bt)
+        s13.place_rest("너트", np.eye(3), "h1", _mf, _m, toward=(0, 1, 0), via=(_bt, "p1"), dir=[0, 1, 0], recv=True, holeFace=True, joinOrder=3)
 s13.cam = (0.75, 0.65, False, None, None, None); s13.camSrc = "eye"
 
 # ── 14 ── 10서포트 4(뒤 A줄 3·10열, 앞 G줄 3·10열) + 5볼트 4(아래에서), 앞 135브라켓 2(H·G줄 밑) + 8볼트 2(H줄, 위에서) + 너트 2
@@ -368,7 +370,7 @@ _n20 = np.array((0, _q, _q))            # 판 위 면 법선(앞 아래로 45°)
 _pairs20 = [(_hgs[0], "h4", "h10"), (_hgs[0], "h6", "h11"), (_hgs[1], "h4", "h3"), (_hgs[1], "h6", "h4")]   # (경첩, 날개 구멍, 판 구멍)
 _pv20 = _mf2.hole("h10")["pos"]
 _to20 = _hgs[0].hole("h4")["pos"] + _n20 * (_hgs[0].hole("h4")["len"] + _mf2.hole("h10")["len"]) / 2
-s20.move_made(Group("앞판합침", list(s18.parts) + list(s19.parts)), rot_x(45) @ rot_y(180) @ rot_x(180).T, pivot=tuple(_pv20), shift=tuple(_to20 - _pv20), dir=[0, 0, 1], group="앞판합침", marks="auto")
+s20.move_made(Group("앞판합침", list(s18.parts) + list(s19.parts)), rot_x(45) @ rot_y(180) @ rot_x(180).T, pivot=tuple(_pv20), shift=tuple(_to20 - _pv20), dir=list(_n20), hover=25, group="앞판합침", marks="auto")
 for _hg, _hh, _mh in _pairs20:
     _bt = s20.attach("8볼트", rot_x(45), {"p1": (_mf2, _mh)}, hostPose=True, joinOrder=2)
     s20.recv("너트", _ry(-_n20), {"h1": (_bt, "p1")}, dir=list(-_n20), against=(_hg, _hh), holeThick=True, joinOrder=3)
@@ -489,8 +491,14 @@ import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든
 mv.auto_hover(A)
 # 17번: 판이 내려오며 너트를 뚫지 않게, 너트는 내려오는 묶음보다 더 높이 띄운다(묶음 띄움 + 너트 기본 띄움) (사용자 2027-01-02)
 _mh17 = max(m["hover"] for m in s17.kw["moveMade"].values())
+_mh13 = max(m["hover"] for m in s13.kw["moveMade"].values())   # 13번: 볼트는 올라오는 팔보다 더 아래에서
+for _q in _bolts13: _q.extra["hover"] = round(_q.extra["hover"] + _mh13, 2)
 for _q in s17.parts:
     if _q.n == "너트": _q.extra["hover"] = round(_q.extra["hover"] + _mh17, 2)
+# 13번은 아래에서 올라오므로 13번부터 화면을 올려 출발 자리가 바닥 위가 되게 한다
+_up13 = float(np.ceil(max(_q.extra["hover"] - _q.p[1] for _q in _bolts13) + 10))
+for _k in range(13, len(A.steps) + 1):
+    A.meta["lift"][str(_k)] = max(A.meta["lift"].get(str(_k), 0.0), _up13)
 for _n, _b in _tail22: _n.extra["hover"] = _b.extra["hover"]; _n.extra["carriedByHost"] = True; _n.extra["noGuide"] = True   # 책 22: 너트를 먼저 끼운 채 함께 들어간다
 A.meta["lift"][str(len(A.steps) + 1)] = A.meta["lift"].get(str(len(A.steps)), 0.0)   # 완성 = 마지막 번호와 같은 높이
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)

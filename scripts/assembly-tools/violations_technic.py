@@ -414,6 +414,18 @@ def sweep_bad(A, k, step=1.5, margin=0.6, lat=1.5):
             if x.get("dir") and float(np.dot(x["dir"], _u)) > 0.9 and float(x.get("hover") or (_HOVER_RECV if x.get("recv") else _HOVER)) < float(_e["hover"]):
                 rec = ([key(q)], "%s 이 옮겨 오는 묶음보다 낮게 떠 있어 묶음이 뚫고 지나감 — 띄움을 묶음 띄움보다 크게" % q.n)
                 if rec not in out: out.append(rec)
+    # 옮겨 오는 묶음에 이번 번호 볼트를 끼우면 볼트 축 방향으로 들어와야 한다(옆에서 밀려 들어오면 볼트·너트 사이에 없다, 사용자 2027-01-02)
+    for _key, _e in mm_k.items():
+        if not _e.get("dir") or float(_e.get("hover") or 0) <= 1: continue
+        _u = np.array(_e["dir"], float) / np.linalg.norm(_e["dir"])
+        _o = next((q for q in allp if key(q) == _key), None)
+        if _o is None: continue
+        for b in cur:
+            if "볼트" not in b.n or not (b.extra or {}).get("dir") or b.step is _o.step: continue
+            for bp, bd, _c in wconn(b, "pegs"):
+                if any(abs(float(np.dot(hd, bd))) > 0.95 and np.linalg.norm(np.cross(hp - bp, bd)) < 1 and abs(float(np.dot(hp - bp, bd))) < 12 for hp, hd, _h in wconn(_o, "holes")) and abs(float(np.dot(_u, bd))) < 0.9:
+                    rec = ([key(_o), key(b)], "%s 이 %s 축이 아니라 옆에서 들어옴 — move_made 의 dir 을 볼트 축으로(결합 부품은 볼트와 너트 사이)" % (_o.n, b.n))
+                    if rec not in out: out.append(rec)
     return out
 
 def float_no_target(A):
