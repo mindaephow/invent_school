@@ -166,11 +166,71 @@ for _lo in _low:
         _nh = _nt.hole("h1"); _nt.extra["faceMarks"] = [rnd(_nh["pos"] + _nh["dir"] * _nh["len"] / 2)]   # 8볼트 끝이 너트 위로 4mm 남아, 화살표 머리는 너트 구멍 윗면(연결점에서 계산)
 s8.cam = (-0.7, 0.9, False, None, None, None); s8.camSrc = "eye"
 
+# ── 9 ── 교재 32쪽 9번(창고 4): 315프레임(길이 X) 위에 8번의 135브라켓 2벌을 폭 방향으로 나란히. 아래 납작한 끝 구멍 1·3(h3·h5) ↔ 프레임 C·A 줄, 한 벌은 7열·한 벌은 9열.
+#   8번 묶음을 45도 세워 아래 끝이 바닥에 눕게 돌린다(아래 장 날개 → +Z, 겹친 부분 → -Z·위, 위 장 날개 → -Z 로 다시 수평). 8볼트 4 위에서, 너트 4 아래
+s9 = A.steps[8]; s9.kw.pop("noPart", None)
+s9.note = "[교재 9] 8번에서 만든 브라켓 2벌을 45도 세워 315프레임의 7번과 9번 칸에 나란히 올리고, A·C 줄에 8볼트를 끼워 아래에서 너트로 조여요.\n▣ 사용 부품: " + _USED[9]
+_a = 2 ** -0.5
+_R9 = np.array([[0, 0, -1], [-_a, _a, 0], [_a, _a, 0]], float)
+_pairs = [[q for q in s8.parts if (q.p[2] > 9) == bool(_i)] for _i in (0, 1)]
+_br = _low   # 프레임에 닿는 장 = 8번의 아래 장(너트 면이 위로 간다)
+f9 = s9.place_next("315프레임", _ry(180), "h7", _br[0], "h3", offset=(0, -(_br[0].hole("h3")["len"] + f17.hole("h1")["len"]) / 2, 0), joinOrder=0, preJoin=True)   # 받침 판(작업대에 눕혀 둔 것, 책에 이 판의 화살표 없음) — 브라켓 2벌이 위에서 내려와 앉는다
+for _i, _fh in enumerate(("h7", "h9")):
+    _h3 = _br[_i].hole("h3")
+    _pv = _h3["pos"].copy()
+    _to = f9.hole(_fh)["pos"] + np.array([0, 1, 0], float) * (f9.hole(_fh)["len"] + _h3["len"]) / 2
+    s9.move_made(A.group("8번 %s 벌" % ("첫", "둘째")[_i], _pairs[_i]), _R9, pivot=tuple(_pv), shift=tuple(_to - _pv), dir=[0, 1, 0], group=("첫 벌", "둘째 벌")[_i], marks="auto")
+for _b, _hs in ((_br[0], ("h7", "h37")), (_br[1], ("h9", "h39"))):
+    for _h, _fh in zip(("h3", "h5"), _hs):
+        _bt = s9.attach("8볼트", I3, {"p1": (_b, _h)}, joinOrder=2)
+        s9.place_rest("너트", _rx(180), "h1", f9, _fh, (0, -1, 0), holeFace=True, via=(_bt, "p1"), recv=True, dir=[0, -1, 0], joinOrder=3)
+s9.cam = (-0.6, 0.85, False, None, None, None); s9.camSrc = "eye"
+
+# ── 10 ── 교재 33쪽 10번: 창고 4(8·9번 묶음)를 불러와 7번 서보 묶음의 10서포트 2개(윗면 암나사)에 위 장 브라켓의 꺾임쪽 첫 구멍(h3)을 얹고 5볼트 2
+s10 = A.steps[9]; s10.kw.pop("noPart", None)
+s10.note = "[교재 10] 9번 묶음을 불러와 브라켓 위 끝의 첫 구멍을 서보모터의 10서포트 위에 얹고 5볼트 2개로 조여요. 서보모터 선은 브라켓 반대쪽이에요.\n▣ 사용 부품: " + _USED[10]
+_sps = [s7.parts[1], s7.parts[3]]   # 10서포트(-Z), 10서포트(+Z)
+_ups = [q for q in s8.parts if q.n == "135브라켓" and q not in _low]
+_g10 = [q for st in (s8, s9) for q in st.parts]
+_Rv = _ry(90)
+_h3 = _ups[0].hole("h3")
+_tops = [sp.hole("h1")["pos"] + np.array([0, 1, 0], float) * sp.hole("h1")["len"] / 2 for sp in _sps]
+_sh = _tops[0] + np.array([0, 1, 0], float) * _h3["len"] / 2 - _h3["pos"]
+s10.move_made(A.group("9번 묶음", _g10), _Rv, pivot=tuple(_h3["pos"]), shift=tuple(_sh), dir=[0, 1, 0], group="9번", recv=tuple(_ups), marks={id(_ups[0]): [rnd(_tops[0])], id(_ups[1]): [rnd(_tops[1])]})
+for _u in _ups:
+    s10.attach("5볼트", I3, {"p1": (_u, "h3")}, joinOrder=2)
+s10.cam = (0.0, 0.55, False, None, None, None); s10.camSrc = "eye"
+
+# ── 11 ── 교재 33쪽 11번(새 창고 5): 315프레임(길이 X) 위에 17프레임을 직각(폭 방향), 그 위에 모터 혼(육각 홈 위). 8볼트 1이 혼 h1 → 17프레임 1번 → 315프레임 8번 칸 C 줄, 아래에서 너트 1
+s11 = A.steps[10]; s11.kw.pop("noPart", None)
+s11.note = "[교재 11] 315프레임 위에 17프레임을 직각으로 올리고, 그 위에 모터 혼을 육각 홈이 위로 가게 얹어요. 혼 끝 구멍으로 8볼트를 넣어 17프레임 1번과 315프레임 8번 칸을 지나 아래에서 너트로 조여요.\n▣ 사용 부품: " + _USED[11]
+f11 = s11.place("315프레임", _ry(180), (0, 1, 0))
+g11 = s11.place_rest("17프레임", _ry(-90), "h1", f11, "h8", (0, 1, 0), holeFace=True, dir=[0, 1, 0], joinOrder=1, noGuide=True)   # 책에 화살표 없음(분홍 원만) — 17프레임·혼은 돌기가 없어 화살표를 만들 수 없다(8볼트가 나중에 온다)
+_hl = next(h for h in partlib.get("모터 혼")["holes"] if h["id"] == "h1")["len"]
+hn = s11.place_next("모터 혼", _ry(-90), "h1", g11, "h1", offset=(0, (g11.hole("h1")["len"] + _hl) / 2, 0), dir=[0, 1, 0], joinOrder=1, noGuide=True)   # 17프레임과 같이 위에서 내려온다(책: 두 장이 나란히 떠 있음, 화살표 없음)
+_bt11 = s11.attach("8볼트", I3, {"p1": (hn, "h1")}, joinOrder=3)
+s11.place_rest("너트", _rx(180), "h1", f11, "h8", (0, -1, 0), holeFace=True, via=(_bt11, "p1"), recv=True, dir=[0, -1, 0], joinOrder=4)
+s11.cam = (-0.8, 0.8, False, None, None, None); s11.camSrc = "eye"
+
+# ── 12 ── 교재 33쪽 12번: 창고 5(11번 묶음)를 뒤집어(육각 홈 아래) 서보모터 노란 육각 축에 끼우고 8볼트 1이 315+17 프레임 구멍 → 축 암나사. 17프레임의 남는 쪽은 브라켓 쪽(+X)
+s12 = A.steps[11]; s12.kw.pop("noPart", None)
+s12.note = "[교재 12] 11번 묶음을 뒤집어 모터 혼의 육각 홈을 서보모터 축에 끼우고, 315프레임 위에서 8볼트를 넣어 축에 조여요.\n▣ 사용 부품: " + _USED[12]
+_R12 = np.array([[0, 0, 1], [0, -1, 0], [1, 0, 0]], float)
+_pv12 = hn.hole("h3")["pos"].copy()
+_sh12 = svo.peg("p1")["pos"] - _pv12
+s12.move_made(A.group("11번 묶음", list(s11.parts)), _R12, pivot=tuple(_pv12), shift=tuple(_sh12), dir=[0, 1, 0], group="11번", recv=(hn,), marks="auto")
+s12.attach("8볼트", I3, {"p1": (f11, "h38")}, joinOrder=2)
+s12.cam = (0.8, 0.9, False, None, None, None); s12.camSrc = "eye"
+
 import stepchecks_meta; stepchecks_meta.apply(A, "met25")
 for _i, _u in _USED.items(): A.steps[_i - 1].note += "\n▣ 사용 부품: " + _u
 
 import moves_meta as mv; mv.auto_hover(A)   # 기본 셋팅: 결합 전 띄움 거리
 whl.extra["hover"] = sup3.extra["hover"] + float(sup3.conn["size"][1]) + inspect.signature(mv.auto_hover).parameters["gap"].default   # 바퀴는 서포트 뒤(G1c: 아래 것 띄움 + 길이 + 간격) — 안내 없는 부품이라 auto_hover 가 계산하지 않는다
+import hovercheck_meta as _hc; _gap = inspect.signature(mv.auto_hover).parameters["gap"].default   # 11번: 315·17프레임·모터 혼이 따로 뜬다(책) — noGuide 부품은 auto_hover 가 계산하지 않아 여기서 아래부터 쌓는다
+g11.extra["hover"] = _hc.HOVER
+hn.extra["hover"] = g11.extra["hover"] + float(g11.conn["size"][1]) + _gap
+_bt11.extra["hover"] = hn.extra["hover"] + float(hn.conn["size"][1]) + _gap   # 8볼트는 혼보다 위에서 온다
 import asmlib_meta as asmlib; asmlib.floor_lift_all(A)   # 기본 셋팅: 모든 번호 바닥 위로(G24)
 def _focus(k):   # 처음 화면 잘림 방지: 이 번호에 보이는 부품(띄운 자리 포함)을 감싸는 상자를 화면에 담는다(cam 4번째 값)
     hide = A.steps[k - 1].kw.get("hideMade") or {}; lf = float((A.meta.get("lift") or {}).get(str(k), 0)); pts = []
@@ -184,7 +244,7 @@ def _focus(k):   # 처음 화면 잘림 방지: 이 번호에 보이는 부품(�
             pts += cs
     lo = np.min(pts, axis=0); hi = np.max(pts, axis=0)
     st = A.steps[k - 1]; st.cam = (st.cam[0], st.cam[1], False, [[float(x), float(y) + lf, float(z)] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])], None, None)
-for _k in (1, 2, 3, 4, 5, 6, 7, 8): _focus(_k)
+for _k in (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12): _focus(_k)
 A.save_links()                                    # 이번 빌드의 잠금 기록 저장(수정 지시가 있는 빌드는 갱신하지 않는다)
 A.check_fixes()                                   # 적용되지 않은 수정 지시가 있으면 경고(번호가 밀렸거나 오타)
 A.report = lambda: [print("경고:", w) for w in A.warn]

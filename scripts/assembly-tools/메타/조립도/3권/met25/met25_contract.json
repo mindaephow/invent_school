@@ -61,20 +61,34 @@
 "noPart": false
 },
 "9": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"8볼트": 4,
+"너트": 4
+},
+"noPart": false
 },
 "10": {
-"parts": {},
-"noPart": true
+"parts": {
+"5볼트": 2
+},
+"noPart": false
 },
 "11": {
-"parts": {},
-"noPart": true
+"parts": {
+"315프레임": 1,
+"17프레임": 1,
+"모터 혼": 1,
+"8볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "12": {
-"parts": {},
-"noPart": true
+"parts": {
+"8볼트": 1
+},
+"noPart": false
 },
 "13": {
 "parts": {},
