@@ -45,12 +45,23 @@
 "noPart": false
 },
 "7": {
-"parts": {},
-"noPart": true
+"parts": {
+"323프레임": 1,
+"8볼트": 2,
+"17프레임": 1,
+"모터 혼": 1,
+"너트": 2
+},
+"noPart": false
 },
 "8": {
-"parts": {},
-"noPart": true
+"parts": {
+"10서포트": 1,
+"작은바퀴": 1,
+"5볼트": 1,
+"너트": 1
+},
+"noPart": false
 },
 "9": {
 "parts": {},
