@@ -1144,6 +1144,31 @@ def collect(name):
             for keys, msg in sweep_bad(A, k): add(k, "sweep", keys, msg)
     except Exception as e_:
         print("violations: 이동 길 통과 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
+    try:   # 움직일 수 없는 곳의 관절 표시(사용자 2027-01-02)
+        import joint_gate_meta as jg, _jq_meta
+        aid = re.search(r'id: "([a-z]+-[^"]+)"', open(asmpath.resolve(name + "_entry.js"), encoding="utf-8").read()).group(1)
+        js = _jq_meta.get("ivs_assembly_joints", "assembly_id=eq.%s&select=step,group_id,part_a,pivot_x,pivot_y,pivot_z,axis_x,axis_y,axis_z" % aid)
+        if js:
+            gs = {g["group_id"]: (g["parent_group_id"], [m["name"] for m in g["members"]]) for g in _jq_meta.get("ivs_assembly_joint_groups", "assembly_id=eq.%s&select=group_id,parent_group_id,members" % aid)}
+            cnt, who, P, last = {}, {}, {}, len(A.steps)
+            for st in A.steps:
+                for q in st.parts:
+                    cnt[q.n] = cnt.get(q.n, 0) + 1; nm = "%s %d번" % (q.n, cnt[q.n]); who[nm] = q
+                    if not q.conn: continue
+                    p, R = (np.array(v, float) for v in _drawn_pose(A, q, last))
+                    P[nm] = ([(p + R @ np.array(c["pos"], float), R @ np.array(c["dir"], float)) for c in q.conn.get("holes", [])],
+                             [(p + R @ np.array(c["pos"], float), R @ np.array(c["dir"], float), c.get("len") or 5) for c in q.conn.get("pegs", [])])
+            J = []
+            for j in js:
+                q = who.get(j["part_a"])
+                if q is None: continue
+                p, R = (np.array(v, float) for v in _drawn_pose(A, q, last))
+                J.append((j["group_id"], j["part_a"], p + R @ np.array([j["pivot_x"], j["pivot_y"], j["pivot_z"]], float), R @ np.array([j["axis_x"], j["axis_y"], j["axis_z"]], float)))
+            for g, names, msg in jg.locked(P, J, gs):
+                k = min(int(j["step"]) for j in js if j["group_id"] == g)
+                add(k, "bond", ["%d:%d" % (who[x].step.index, who[x].step.parts.index(who[x])) for x in names], msg)
+    except Exception as e_:
+        print("violations: 움직이지 않는 관절 점검을 못 붙임 —", str(e_)[:100], file=sys.stderr)
     try:   # 같은 부품 붙음(사용자 지시 2026-12-27, 전 브랜드): 결합 전에 같은 부품 2개가 맞닿으면 ⧉ 로 올린다
         import samepart
         for k in range(1, len(A.steps) + 1):

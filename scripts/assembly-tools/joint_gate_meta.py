@@ -44,7 +44,44 @@ def missing(name, n=None):
     cand = {i: r for i in ([int(n)] if n else range(1, len(steps) + 1)) for r in [rotary(steps, i)] if r}
     rows = joint_rows(name) if cand else []
     have, held = {int(j["step"]) for j in rows}, held_rows(name, rows) if cand else []
-    return {i: r for i in cand if i not in have for r in [rotary(steps, i, have, held)] if r}
+    out = {i: r for i in cand if i not in have for r in [rotary(steps, i, have, held)] if r}
+    # 한 조립도의 경첩 중 일부만 관절 표시(part_a)면 나머지가 안 칠해진다(met21 20번, 사용자 2027-01-02)
+    all_rows = rows or joint_rows(name)
+    painted = {j["part_a"] for j in all_rows}
+    count, hinge = {}, {}
+    for i, st in enumerate(steps, 1):
+        for p in st.get("parts") or []:
+            count[p["n"]] = count.get(p["n"], 0) + 1
+            if p["n"] == "경첩": hinge["경첩 %d번" % count[p["n"]]] = i
+    if painted & set(hinge):
+        for h, i in hinge.items():
+            if h not in painted and (n is None or i == int(n)): out.setdefault(i, []).append(h + "(관절 표시 없음)")
+    return out
+
+def locked(parts, joints, groups):
+    """움직일 수 없는 곳에 표시한 관절(사용자 2027-01-02): 묶음 부품과 바깥 부품을 함께 꿰는 돌기(볼트·서포트·축)가 어느 관절 축에도 없으면 고정된 것.
+    parts {이름: (구멍[(자리,방향)], 돌기[(자리,방향,길이)])} 완성 자리 · joints [(묶음, part_a, 축점, 축방향)] · groups {묶음: (부모, [이름])}. 경첩은 그 자체가 관절이라 뺀다. [(묶음, [부품], 설명)]"""
+    import numpy as np
+    def on(p, o, d, r=1.5): return float(np.linalg.norm(np.cross(np.asarray(p) - o, d))) < r
+    axes = [(np.asarray(o, float), np.asarray(d, float) / np.linalg.norm(d)) for _g, _a, o, d in joints]
+    def members(g):
+        s = set(groups.get(g, (None, []))[1])
+        for h, (par, _m) in groups.items():
+            if par == g: s |= members(h)
+        return s
+    lines = []
+    for n, (_h, pegs) in parts.items():
+        for pos, d, ln in pegs:
+            pos, d = np.asarray(pos, float), np.asarray(d, float)
+            th = {n} | {m for m, (hs, _p) in parts.items() if m != n and any(abs(float(np.dot(hd, d))) > 0.95 and on(hp, pos, d) and abs(float(np.dot(np.asarray(hp) - pos, d))) <= ln / 2 + 3 for hp, hd in hs)}
+            if any(x.startswith("경첩") for x in th) or any(abs(float(np.dot(d, a))) > 0.95 and on(pos, o, a) for o, a in axes): continue
+            lines.append({x for x in th if not x.startswith("너트")})
+    out = []
+    for g in sorted({j[0] for j in joints}):
+        mv = members(g)
+        bad = next((t for t in lines if t & mv and t - mv), None)
+        if bad: out.append((g, sorted(bad), "관절 묶음 %s 는 움직일 수 없음 — %s 가 회전축 밖에서 고정돼 있음(관절을 지우거나 고친다)" % (g, "·".join(sorted(bad)))))
+    return out
 
 if __name__ == "__main__":
     import sys
@@ -56,5 +93,8 @@ if __name__ == "__main__":
     assert rotary(A, 3, {1}, [(2, "작은바퀴")]) == [] and rotary(A, 3, {1}, [(1, "작은바퀴")]) == ["작은바퀴"]
     R = [{"step": 4, "joint_id": "a", "part_a": "작은바퀴 1번"}, {"step": 4, "joint_id": "b", "part_a": "5볼트 13번"}]
     assert spinning(R) == {4: ["a=작은바퀴 1번"]} and spinning(R, 5) == {}
+    P = {"볼트 1번": ([], [((0, 0, 0), (0, 1, 0), 8)]), "팔 1번": ([((0, 0, 0), (0, 1, 0))], []), "몸 1번": ([((0, 2, 0), (0, 1, 0))], [])}
+    G_ = {"arm": (None, ["팔 1번", "볼트 1번"])}
+    assert locked(P, [("arm", "볼트 1번", (0, 0, 0), (0, 1, 0))], G_) == [] and locked(P, [("arm", "x", (20, 0, 0), (0, 1, 0))], G_)
     print("시험 통과")
     for a in sys.argv[1:]: print(a, missing(a) or "빠진 관절 없음", "| part_a 위반:", bad_a(a) or "없음")

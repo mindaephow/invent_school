@@ -32,6 +32,7 @@ G.append(group("plate", "앞판(경첩)", None, "plate_hinge", plate, "앞 경�
 J += [joint("plate_hinge", "plate", "앞판 경첩 축", 20, hinges[0], hinges[1], False, None, "경첩 축 = 로컬 x."),
       joint("link_plate", "link", "111프레임-23브라켓 링크 축", 21, lk21, of(19, "23브라켓")[0], False, "arm", "링크볼트로 111프레임과 23브라켓을 잇는다(21번).")]
 J[-2].update(pivot_x=0, pivot_y=0, pivot_z=0, axis_x=1, axis_y=0, axis_z=0)
+J.append(dict(joint("plate_hinge2", "plate", "앞판 경첩 축(둘째)", 20, hinges[1], hinges[0], False, None, "둘째 경첩도 관절 표시(사용자 2027-01-02)."), pivot_y=0, axis_x=1, axis_y=0))
 for i, side in enumerate(("오른쪽", "왼쪽")):   # 22번 바퀴: 축 = 32모터볼트(로컬 y), 구동 = DC모터(-X 가 먼저)
     gid = "wheel%d" % (i + 1); bolt = of(22, "32모터볼트")[i]
     G.append(group(gid, side + " 바퀴", None, gid + "_axis", [of(22, "중간바퀴")[i], bolt, of(22, "너트")[i]], "DC모터 축에 끼운 바퀴(22번)."))
