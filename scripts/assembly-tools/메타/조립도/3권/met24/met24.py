@@ -197,7 +197,8 @@ s10 = A.steps[9]; s10.kw.pop("noPart", None); s10.note = "[교재 10] 팔을 앞
 _ax = sv.peg("p1")
 _tip = _ax["pos"] + _ax["dir"] * _ax["len"] / 2          # 서보 축 끝 = 혼 육각 홈 바닥
 _h3 = horn.hole("h3")["pos"]
-_sh = (float(_ax["pos"][0] - _h3[0]), float(_ax["pos"][1] - _h3[1]), float(_tip[2] - horn.p[2]))
+_bottom = float(_h3[2]) + horn.hole("h3")["len"] / 2   # 홈 바닥 = 프레임 쪽(+Z) 끝(혼 중심이 아니라)
+_sh = (float(_ax["pos"][0] - _h3[0]), float(_ax["pos"][1] - _h3[1]), float(_tip[2]) - _bottom)
 ARM = list(s7.parts) + list(s8.parts) + list(s9.parts)
 s10.move_made(Group("팔 묶음", ARM), I3, pivot=f3.p.copy(), shift=_sh, dir=[0, 0, 1], group="팔 묶음",
               marks={id(horn): [rnd(_tip)]}, recv=(horn,))

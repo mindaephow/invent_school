@@ -472,7 +472,7 @@ function pinWire(p, colors, sx = 1, x0 = 20) {   // x0 = 몸통 끝 // 선은 �
   return p
 }
 const hasMid = (name) => name === 'DC-300' || name === 'DS-800'   // DC모터·서보모터(DS-800): 귀 3구(가운데 구멍은 연결점 뒤에 덧붙임)·선은 출력축 쪽. 양축서보모터는 아니다
-const metaMotor = (label, colors, name) => skyC(pinWire(axleLabel(motor(label, false, true, name === 'DC-300' ? 37 : 40, name === 'DS-1200' ? 23.5 : 25, 1.5, hasMid(name) ? [-5, 0, 5] : [-5, 5]), name, label), colors, hasMid(name) ? -1 : 1, name === 'DC-300' ? 18.5 : 20), { holes: [{ ...hz(9, 0, 39.9, 4, 1.1, name === 'DC-300' ? [0, 0, -1] : [0, 0, 1]), through: false }, ...(name === 'DS-1200' ? [-23.5, 23.5] : [-25, 25]).flatMap((x) => [-5, 5].map((y) => hz(x, y, 25.5, 3, 1.5))), ...(hasMid(name) ? (name === 'DS-1200' ? [-23.5, 23.5] : [-25, 25]).map((x) => hz(x, 0, 25.5, 3, 1.5)) : [])], pegs: [hz(9, 0, 39.4, 5, 2.5)] })   // 메타 모터 돌기 = 은색 육각(사용자 2026-12-22)
+const metaMotor = (label, colors, name) => skyC(pinWire(axleLabel(motor(label, false, true, name === 'DC-300' ? 37 : 40, name === 'DS-1200' ? 23.5 : 25, 1.5, hasMid(name) ? [-5, 0, 5] : [-5, 5], name === 'DS-800' ? 2 : 3), name, label), colors, hasMid(name) ? -1 : 1, name === 'DC-300' ? 18.5 : 20), { holes: [{ ...hz(9, 0, name === 'DS-800' ? 38.9 : 39.9, 4, 1.1, name === 'DC-300' ? [0, 0, -1] : [0, 0, 1]), through: false }, ...(name === 'DS-1200' ? [-23.5, 23.5] : [-25, 25]).flatMap((x) => [-5, 5].map((y) => hz(x, y, 25.5, 3, 1.5))), ...(hasMid(name) ? (name === 'DS-1200' ? [-23.5, 23.5] : [-25, 25]).map((x) => hz(x, 0, 25.5, 3, 1.5)) : [])], pegs: [hz(9, 0, name === 'DS-800' ? 38.4 : 39.4, 5, 2.5)] })   // 서보(DS-800) 축 밑 원판 2 = 길이 36, 서포트 40+5 사이에 혼·17프레임과 맞게(사용자 2027-01-02). 메타 모터 돌기 = 은색 육각(사용자 2026-12-22)
 // 책 1단계 p13: 라벨은 옆면이 아니라 육각 돌기가 있는 면 — 빨간 띠에 흰 글자, 양옆에 META·ROSSI, 글자 윗부분이 돌기 쪽
 function axleLabel(p, name, color) {
   p.paints = p.paints.filter(([n]) => n !== '라벨')   // 옆면 색 판은 메타 모터에 없다(사용자 2026-12-22)
@@ -481,11 +481,11 @@ function axleLabel(p, name, color) {
   p.paints.push(['라벨', box(5.6, 18.6, 0.4, -7, 0, 33.9), color], ['라벨 글자', E(txt.offset(0.01, 'Miter').simplify(0.02), 0.3, 34.2), '#ffffff'])
   return p
 }
-function motor(label, withWire = true, hexAxle = false, len = 40, ear = 23.5, earR = 2, earY = [-5, 5]) {   // len = 몸통 길이(귀 사이)
-  const body = U(box(len, 20, 34), box(2 * ear + 7, 20, 3, 0, 0, 24).subtract(U([-ear, ear].flatMap((x) => earY.map((y) => cyl(earR, 6, 22, x, y))))), cyl(6, 3, 34, 9, 0))
+function motor(label, withWire = true, hexAxle = false, len = 40, ear = 23.5, earR = 2, earY = [-5, 5], boss = 3) {   // len = 몸통 길이(귀 사이)
+  const body = U(box(len, 20, 34), box(2 * ear + 7, 20, 3, 0, 0, 24).subtract(U([-ear, ear].flatMap((x) => earY.map((y) => cyl(earR, 6, 22, x, y))))), cyl(6, boss, 34, 9, 0))
   const p = P(body, '검정')
-  p.paints.push(['축', U((hexAxle ? E(META_HEX(), 5, 36.9).translate([9, 0, 0]) : cyl(3, 5, 36.9, 9, 0)).subtract(hexAxle ? cyl(1.1, 5, 37.9, 9, 0) : cross(3.5, 39, 4))), hexAxle ? HEX.은색 : '#eeeae0'], ['라벨', box(22, 0.3, 14, -4, 10.1, 6), label])
-  if (hexAxle) p.paints.push(['나사홀', cyl(1.05, 5.3, 32.9, 9, 0), '#141518'])
+  p.paints.push(['축', U((hexAxle ? E(META_HEX(), 5, 33.9 + boss).translate([9, 0, 0]) : cyl(3, 5, 36.9, 9, 0)).subtract(hexAxle ? cyl(1.1, 5, 37.9, 9, 0) : cross(3.5, 39, 4))), hexAxle ? HEX.은색 : '#eeeae0'], ['라벨', box(22, 0.3, 14, -4, 10.1, 6), label])
+  if (hexAxle) p.paints.push(['나사홀', cyl(1.05, 5.3, 29.9 + boss, 9, 0), '#141518'])
   if (withWire) p.paints.push(['선', wire([[-20, 0, 6], [-28, 0, 4], [-36, 6, 1], [-30, 14, 1], [-12, 18, 1]]), '#eee3c0'])
   return p
 }
